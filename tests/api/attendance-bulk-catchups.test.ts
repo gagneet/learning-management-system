@@ -1,0 +1,45 @@
+// The attendance screen lists the absent students who got a catch-up package from details.catchUpsGenerated.
+import { NextRequest } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
+import { ensureCatchUpForAbsence } from "@/lib/catchups";
+import { POST } from "@/app/api/academic/attendance/bulk/route";
+
+jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
+jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn() }));
+jest.mock("@/lib/catchups", () => ({ ensureCatchUpForAbsence: jest.fn() }));
+jest.mock("@/lib/prisma", () => ({
+  prisma: { session: { findUnique: jest.fn() }, attendanceRecord: { upsert: jest.fn() } },
+}));
+
+const mock = (f: unknown): jest.Mock => f as jest.Mock;
+const post = (body: unknown): NextRequest =>
+  new NextRequest("http://localhost/api/academic/attendance/bulk", { method: "POST", body: JSON.stringify(body) });
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mock(auth).mockResolvedValue({ user: { id: "t1", name: "Tutor", role: "TEACHER", centerId: "c1" } });
+  mock(prisma.session.findUnique).mockResolvedValue({
+    id: "s1", tutorId: "t1", centreId: "c1",
+    studentEnrollments: [
+      { studentId: "a", student: { id: "a", name: "Ava" } },
+      { studentId: "b", student: { id: "b", name: "Ben" } },
+    ],
+  });
+  mock(prisma.attendanceRecord.upsert).mockImplementation(({ create }) => Promise.resolve({ id: `att-${create.studentId}`, ...create }));
+});
+
+it("returns the absent students who got a new catch-up, by name, where the screen reads them", async () => {
+  mock(ensureCatchUpForAbsence).mockResolvedValue({ id: "cu1", status: "PENDING" });
+  const res = await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "ABSENT" }, { studentId: "b", status: "PRESENT" }] }));
+  const data = await res.json();
+  expect(res.status).toBe(200);
+  expect(data.details.catchUpsGenerated).toEqual([{ catchUpPackageId: "cu1", studentId: "a", studentName: "Ava" }]);
+  expect(data.results.catchUpsGenerated).toBe(1);
+});
+
+it("lists no one when the absence already had a catch-up (re-saving the register)", async () => {
+  mock(ensureCatchUpForAbsence).mockResolvedValue(null);
+  const data = await (await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "ABSENT" }] }))).json();
+  expect(data.details.catchUpsGenerated).toEqual([]);
+});
