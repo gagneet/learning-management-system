@@ -1,3 +1,4 @@
+import { login } from "./helpers/login";
 import { test, expect, Page } from "@playwright/test";
 import type { SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -160,7 +161,7 @@ test.describe("Student Help Request Page", () => {
 
   test.beforeAll(async () => {
     const e = await prisma.studentSessionEnrollment.findFirst({
-      where: { student: { email: "student@lms.com" }, session: { status: "SCHEDULED" } },
+      where: { student: { email: "student3@lms.com" }, session: { status: "SCHEDULED" } },
       select: { session: { select: { id: true, status: true } } },
       orderBy: { session: { startTime: "asc" } },
     });
@@ -175,8 +176,8 @@ test.describe("Student Help Request Page", () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    test.skip(!sessionId, "student@lms.com has no scheduled session to make live");
-    await loginAsStudent(page);
+    test.skip(!sessionId, "student3@lms.com has no scheduled session to make live");
+    await login(page, "student3"); // not student@: the TC-3 presence spec uses their live sessions
   });
 
   test("should navigate to help request page", async ({ page }) => {
