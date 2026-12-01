@@ -71,7 +71,7 @@ test.describe("Student Dashboard", () => {
   });
 
   test("should display welcome message with student name", async ({ page }) => {
-    await expect(page.getByText("Welcome back,")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Welcome back,/ })).toBeVisible(); // not the route announcer
   });
 
   test("should display Today's Lessons stat", async ({ page }) => {

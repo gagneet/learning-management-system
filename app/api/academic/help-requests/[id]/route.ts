@@ -167,11 +167,9 @@ export async function PATCH(
         );
       }
       updateData.status = next;
-      if (next === "ACKNOWLEDGED" && !existing.acknowledgedAt) {
-        updateData.acknowledgedAt = new Date();
-        updateData.resolvedById = user.id;
-      }
-      if (next === "IN_PROGRESS" && existing.status === "ACKNOWLEDGED") {
+      // "On my way" or "Helping now" — whichever comes first — is the acknowledge time (inbox response times).
+      if (next === "ACKNOWLEDGED" || next === "IN_PROGRESS") {
+        if (!existing.acknowledgedAt) updateData.acknowledgedAt = new Date();
         updateData.resolvedById = user.id;
       }
       if (next === "RESOLVED") {

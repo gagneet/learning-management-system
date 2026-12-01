@@ -25,3 +25,9 @@ Edge: request with no exercise or empty message renders; 0 open requests shows "
 
 ## Dependencies
 UX-2, UX-3.
+
+## Status (2026-12-01)
+Built. Pulled in only the UX-2 parts it needed: `lib/list-params.ts` (`parseListParams`, `listHref`) and a GET form with a result count, empty states and a pager inside `components/help/HelpRequestList.tsx`. The query lives in `lib/help-inbox.ts`; it's server-only because it uses route-helpers, which import Prisma. Left for UX-2: search auto-submit, `SortHeader`, and shared `ListToolbar`/`Pager`/`EmptyState` components.
+- The session filter was dropped: a nested session link inside a whole-card link isn't valid HTML, and the search already matches the student or message. Add a session `<select>` if tutors ask for it.
+- `acknowledgedAt` is now also set by "Helping now" when a tutor skips "On my way", so time-to-acknowledge counts every request a tutor took up.
+- My Day's "Help Requests" tile and the new TEACHER/supervisor action cards open the inbox. The help/[id] crumbs now sit under it.

@@ -46,7 +46,7 @@ test("the four summary tiles are links to their lists", async ({ page }) => {
   const tiles = page.getByRole("region", { name: "Today at a glance" });
   for (const [name, href] of [
     [/Sessions Today/, "#todays-sessions"],
-    [/Help Requests/, "#help-requests"],
+    [/Help Requests/, "/dashboard/tutor/help"],
     [/Pending Marking/, "/dashboard/tutor/marking"],
     [/Need Attention/, "/dashboard/tutor/students"],
   ] as const) {
@@ -54,10 +54,11 @@ test("the four summary tiles are links to their lists", async ({ page }) => {
   }
 });
 
-test("Help Requests tile jumps to the help list", async ({ page }) => {
-  await page.getByRole("link", { name: /Help Requests/ }).first().click();
-  await expect(page).toHaveURL(/#help-requests$/);
-  await expect(page.locator("#help-requests")).toBeInViewport();
+test("Help Requests tile opens the help inbox (open requests)", async ({ page }) => {
+  await page.getByRole("region", { name: "Today at a glance" }).getByRole("link", { name: /Help Requests/ }).click();
+  await expect(page).toHaveURL(/\/dashboard\/tutor\/help$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Help requests" })).toBeVisible();
+  await expect(page.getByLabel("Status")).toHaveValue("open");
 });
 
 test("every help request opens its detail page", async ({ page }) => {
