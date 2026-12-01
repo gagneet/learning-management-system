@@ -27,6 +27,11 @@ export default async function TutorMarkingPage() {
   if (user.role !== "TEACHER") {
     redirect("/dashboard");
   }
+  // A teacher without a centre has nothing to mark; fail closed rather than drop the centre filter.
+  const centreId = user.centerId;
+  if (!centreId) {
+    redirect("/dashboard");
+  }
 
   // Fetch students with low progress that need attention
   const enrollmentsNeedingReview = await prisma.enrollment.findMany({
@@ -93,7 +98,7 @@ export default async function TutorMarkingPage() {
       status: "SUBMITTED",
       placement: {
         placedById: user.id,
-        centreId: user.centerId ?? undefined,
+        centreId,
       },
     },
     include: {
@@ -170,7 +175,7 @@ export default async function TutorMarkingPage() {
   // Homework this tutor set (most has no course), or set on a course they teach.
   const homeworkToGrade = await prisma.homeworkAssignment.findMany({
     where: {
-      centreId: user.centerId ?? undefined,
+      centreId,
       status: "SUBMITTED", // Submitted but not yet graded
       OR: [{ assignedById: user.id }, { course: { teacherId: user.id } }],
     },

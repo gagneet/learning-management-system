@@ -36,7 +36,8 @@ export default async function HomeworkGradePage({ params }: { params: Promise<{ 
       },
     },
   });
-  if (!homework || (user.role !== "SUPER_ADMIN" && homework.student.centerId !== user.centerId)) {
+  // Same rule as the grading API (PATCH /api/v1/homework/[id]): centre staff; no centre fails closed.
+  if (!homework || (user.role !== "SUPER_ADMIN" && (!user.centerId || homework.student.centerId !== user.centerId))) {
     notFound();
   }
 
