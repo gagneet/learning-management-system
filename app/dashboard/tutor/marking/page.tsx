@@ -4,6 +4,16 @@ import { prisma } from "@/lib/prisma";
 import Header from "@/components/Header";
 import Link from "next/link";
 import LessonMarkingQueue from "./LessonMarkingQueue";
+import type { AttemptWork } from "@/components/exercises/AttemptReview";
+import { reviewAnswers } from "@/lib/exercises";
+
+/** learningObjectives is JSON: [{objective}] or [string]. */
+function lessonObjectives(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((o) => (typeof o === "string" ? o : typeof o === "object" && o && "objective" in o ? String((o as { objective: unknown }).objective) : ""))
+    .filter(Boolean);
+}
 
 export default async function TutorMarkingPage() {
   const session = await auth();
@@ -96,6 +106,8 @@ export default async function TutorMarkingPage() {
           subject: true,
           difficultyScore: true,
           estimatedMinutes: true,
+          description: true,
+          learningObjectives: true,
         },
       },
       placement: {
@@ -110,19 +122,57 @@ export default async function TutorMarkingPage() {
     take: 50,
   });
 
+  // What each student actually did on the submitted lessons: their latest answers to the lesson's exercises.
+  const lessonAttempts = submittedLessonsRaw.length
+    ? await prisma.exerciseAttempt.findMany({
+        where: {
+          studentId: { in: [...new Set(submittedLessonsRaw.map((c) => c.studentId))] },
+          status: { not: "IN_PROGRESS" },
+          exercise: { ageLessonId: { in: [...new Set(submittedLessonsRaw.map((c) => c.lessonId))] } },
+        },
+        select: {
+          id: true,
+          studentId: true,
+          exerciseId: true,
+          score: true,
+          maxScore: true,
+          submittedAt: true,
+          answers: true,
+          exercise: { select: { title: true, ageLessonId: true, exerciseType: true, questions: true, expectedAnswers: true } },
+        },
+        orderBy: { submittedAt: "desc" },
+      })
+    : [];
+
   // Serialize dates to strings for client component compatibility
-  const submittedLessons = submittedLessonsRaw.map((item) => ({
-    ...item,
-    completedAt: item.completedAt ? item.completedAt.toISOString() : null,
-  }));
+  const submittedLessons = submittedLessonsRaw.map((item) => {
+    const seen = new Set<string>();
+    const work: AttemptWork[] = lessonAttempts
+      .filter((a) => a.studentId === item.studentId && a.exercise.ageLessonId === item.lessonId)
+      .filter((a) => !seen.has(a.exerciseId) && seen.add(a.exerciseId)) // latest attempt per exercise
+      .map((a) => ({
+        id: a.id,
+        exerciseTitle: a.exercise.title,
+        score: a.score,
+        maxScore: a.maxScore,
+        submittedAt: a.submittedAt?.toISOString() ?? null,
+        review: reviewAnswers(a.exercise, a.answers),
+      }));
+    return {
+      ...item,
+      lesson: { ...item.lesson, objectives: lessonObjectives(item.lesson.learningObjectives) },
+      completedAt: item.completedAt ? item.completedAt.toISOString() : null,
+      work,
+    };
+  });
 
   // Fetch homework assignments that need grading (Phase 1 feature)
+  // Homework this tutor set (most has no course), or set on a course they teach.
   const homeworkToGrade = await prisma.homeworkAssignment.findMany({
     where: {
-      course: {
-        teacherId: user.id,
-      },
+      centreId: user.centerId ?? undefined,
       status: "SUBMITTED", // Submitted but not yet graded
+      OR: [{ assignedById: user.id }, { course: { teacherId: user.id } }],
     },
     include: {
       student: {
@@ -355,7 +405,7 @@ export default async function TutorMarkingPage() {
                       </td>
                       <td className="px-4 py-3">
                         <Link
-                          href={`/dashboard/tutor/students?id=${enrollment.userId}`}
+                          href={`/dashboard/tutor/students/${enrollment.userId}`}
                           className="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm transition-colors"
                         >
                           View Student
@@ -391,7 +441,7 @@ export default async function TutorMarkingPage() {
                     </div>
                   </div>
                   <Link
-                    href={`/dashboard/tutor/students?id=${enrollment.userId}`}
+                    href={`/dashboard/tutor/students/${enrollment.userId}`}
                     className="px-3 py-1 bg-yellow-600 hover:bg-yellow-700 text-white rounded text-sm transition-colors"
                   >
                     Contact Student

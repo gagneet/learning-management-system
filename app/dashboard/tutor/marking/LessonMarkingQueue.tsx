@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BookOpen, CheckCircle, AlertCircle, Clock, Star } from "lucide-react";
+import AttemptReview, { type AttemptWork } from "@/components/exercises/AttemptReview";
 
 interface SubmittedLesson {
   id: string;
@@ -18,12 +19,15 @@ interface SubmittedLesson {
     subject: string;
     difficultyScore: number;
     estimatedMinutes: number;
+    description: string | null;
+    objectives: string[];
   };
   placement: {
     id: string;
     subject: string;
     currentAge: { displayLabel: string; australianYear: string | null };
   };
+  work: AttemptWork[];
 }
 
 interface Props {
@@ -271,6 +275,29 @@ export default function LessonMarkingQueue({ submittedLessons }: Props) {
                   <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">
                     Mark: {lesson.student.name} — Lesson #{lesson.lesson.lessonNumber}
                   </h4>
+
+                  <div className="mb-4 space-y-3">
+                    <div>
+                      <h5 className="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">The lesson</h5>
+                      <p className="mt-1 text-sm text-gray-800 dark:text-gray-200">
+                        {lesson.lesson.description ?? lesson.lesson.title}
+                      </p>
+                      {lesson.lesson.objectives.length > 0 && (
+                        <ul className="mt-1 list-disc pl-5 text-sm text-gray-700 dark:text-gray-300">
+                          {lesson.lesson.objectives.map((o) => (
+                            <li key={o}>{o}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div>
+                      <h5 className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">What {lesson.student.name ?? "the student"} did</h5>
+                      <AttemptReview
+                        attempts={lesson.work}
+                        emptyText="No answers recorded on this lesson's exercises. Check the student's paper work or ask them before marking."
+                      />
+                    </div>
+                  </div>
 
                   <div className="grid sm:grid-cols-2 gap-4 mb-4">
                     {/* Score input */}
