@@ -12,7 +12,7 @@ export default function SortHeader({ label, sortKey, sort, dir, base, current, d
   const next: SortDir = active ? (dir === "asc" ? "desc" : "asc") : defaultDir;
   return (
     <th scope="col" aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : undefined} className={className}>
-      <Link href={listHref(base, current, { sort: sortKey, dir: next })} className="inline-flex min-h-11 items-center gap-1 underline-offset-2 hover:underline">
+      <Link href={listHref(base, current, { sort: sortKey, dir: next })} className="inline-flex min-h-11 min-w-11 items-center gap-1 underline-offset-2 hover:underline">
         {label}
         {active && <span aria-hidden="true">{dir === "asc" ? "▲" : "▼"}</span>}
       </Link>

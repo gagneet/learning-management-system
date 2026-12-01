@@ -330,7 +330,7 @@ export default async function TutorMarkingPage() {
                     </div>
                     <Link
                       href={`/dashboard/tutor/homework/${hw.id}`}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors whitespace-nowrap"
+                      className="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors whitespace-nowrap"
                     >
                       Grade Assignment
                     </Link>
@@ -448,7 +448,7 @@ export default async function TutorMarkingPage() {
                   </div>
                   <Link
                     href={`/dashboard/tutor/students/${enrollment.userId}`}
-                    className="px-3 py-1 bg-yellow-600 hover:bg-yellow-700 text-white rounded text-sm transition-colors"
+                    className="inline-flex min-h-11 items-center justify-center px-3 py-1 bg-yellow-600 hover:bg-yellow-700 text-white rounded text-sm transition-colors"
                   >
                     Contact Student
                   </Link>

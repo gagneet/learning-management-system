@@ -97,7 +97,7 @@ export default function Header({ user: appUser }: HeaderProps) {
         <div className="flex h-14 items-center gap-3">
           <Link
             href={roleHome(user?.role)}
-            className="flex shrink-0 items-center rounded-md transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="flex min-h-11 shrink-0 items-center rounded-md transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
             aria-label="AetherLearn home"
           >
             <Image src="/aetherlearn-header-logo.svg" alt="AetherLearn" width={240} height={60} className="h-8 w-auto sm:h-9" priority />

@@ -65,7 +65,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Audit Log</h1>
             <p className="text-gray-600 dark:text-gray-400">{total} event{total === 1 ? "" : "s"} for your centre</p>
           </div>
-          <Link href="/dashboard/supervisor/governance/approvals" className="text-sm text-blue-600 dark:text-blue-400 underline">
+          <Link href="/dashboard/supervisor/governance/approvals" className="inline-flex min-h-11 items-center justify-center text-sm text-blue-600 dark:text-blue-400 underline">
             View approvals →
           </Link>
         </div>
@@ -101,7 +101,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
             <input type="date" name="to" defaultValue={to ? f.to : ""} className={input} />
           </label>
           <button type="submit" className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>Apply</button>
-          <Link href="?" className="text-sm text-blue-600 dark:text-blue-400 underline">Clear</Link>
+          <Link href="?" className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-blue-600 dark:text-blue-400 underline">Clear</Link>
         </form>
 
         <ul className="space-y-2">
@@ -156,9 +156,9 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
         </ul>
 
         <nav aria-label="Pagination" className="flex items-center justify-between text-sm">
-          {page > 1 ? <Link href={pageHref(page - 1)} className="text-blue-600 dark:text-blue-400 underline">← Previous</Link> : <span />}
+          {page > 1 ? <Link href={pageHref(page - 1)} className="inline-flex min-h-11 items-center justify-center text-blue-600 dark:text-blue-400 underline">← Previous</Link> : <span />}
           <span className="text-gray-600 dark:text-gray-400">Page {Math.min(page, totalPages)} of {totalPages}</span>
-          {page < totalPages ? <Link href={pageHref(page + 1)} className="text-blue-600 dark:text-blue-400 underline">Next →</Link> : <span />}
+          {page < totalPages ? <Link href={pageHref(page + 1)} className="inline-flex min-h-11 items-center justify-center text-blue-600 dark:text-blue-400 underline">Next →</Link> : <span />}
         </nav>
       </main>
     </div>

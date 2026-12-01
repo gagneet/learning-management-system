@@ -133,7 +133,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
             </div>
             <Link
               href="/dashboard/tutor/marking"
-              className="text-sm text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+              className="inline-flex min-h-11 items-center justify-center text-sm text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
             >
               See all in Marking Queue →
             </Link>
@@ -178,7 +178,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                     </span>
                     <Link
                       href="/dashboard/tutor/marking"
-                      className="text-xs font-medium px-3 py-1.5 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap"
+                      className="inline-flex min-h-11 items-center justify-center text-xs font-medium px-3 py-1.5 rounded-md bg-indigo-600 text-white hover:bg-indigo-700 transition-colors whitespace-nowrap"
                     >
                       Mark →
                     </Link>
@@ -198,7 +198,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">📅 Today&apos;s Sessions</h2>
             <Link
               href="/dashboard/tutor/sessions"
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              className="inline-flex min-h-11 items-center justify-center text-sm text-blue-600 dark:text-blue-400 hover:underline"
             >
               View All →
             </Link>
@@ -303,7 +303,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">📝 Pending Marking</h2>
             <Link
               href="/dashboard/tutor/marking"
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              className="inline-flex min-h-11 items-center justify-center text-sm text-blue-600 dark:text-blue-400 hover:underline"
             >
               View All →
             </Link>
@@ -361,7 +361,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">⚠️ Need Attention</h2>
             <Link
               href="/dashboard/tutor/students"
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              className="inline-flex min-h-11 items-center justify-center text-sm text-blue-600 dark:text-blue-400 hover:underline"
             >
               View All →
             </Link>

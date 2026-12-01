@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import MultiStudentVideoGrid from "@/components/video/MultiStudentVideoGrid";
+import MultiStudentVideoGrid, { type VideoParticipant } from "@/components/video/MultiStudentVideoGrid";
 
 interface Student {
   id: string;
@@ -52,7 +52,7 @@ export default function MultiStudentSessionPage({
     setMode(initialModes); // eslint-disable-line react-hooks/set-state-in-effect
   }, [session.students]);
 
-  const handleParticipantUpdate = (participants: any[]) => {
+  const handleParticipantUpdate = (participants: VideoParticipant[]) => {
     // Update student session times based on video participant data
     setStudents((prev) =>
       prev.map((student) => {
@@ -69,12 +69,7 @@ export default function MultiStudentSessionPage({
     );
   };
 
-  const toggleMode = (studentId: string) => {
-    setMode((prev) => ({
-      ...prev,
-      [studentId]: prev[studentId] === "TEACH" ? "OBSERVE" : "TEACH",
-    }));
-  };
+  const chooseMode = (studentId: string, m: "TEACH" | "OBSERVE") => setMode((prev) => ({ ...prev, [studentId]: m }));
 
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
@@ -176,17 +171,23 @@ export default function MultiStudentSessionPage({
                 {students.map((student) => (
                   <div
                     key={student.id}
-                    className={`flex-shrink-0 w-64 border-2 rounded-lg p-4 ${
+                    className={`relative flex-shrink-0 w-64 border-2 rounded-lg p-4 ${
                       selectedStudentId === student.id
                         ? "border-blue-500 bg-blue-50"
                         : "border-gray-200 bg-white"
-                    } cursor-pointer hover:border-blue-300 transition-colors`}
-                    onClick={() => setSelectedStudentId(student.id)}
+                    } hover:border-blue-300 transition-colors has-[.tile-select:focus-visible]:ring-4 has-[.tile-select:focus-visible]:ring-blue-500`}
                   >
-                    {/* Student Header */}
+                    {/* Student Header — the name is the tile's one select button, stretched over the tile (UX-5). */}
                     <div className="mb-4">
                       <h3 className="font-semibold text-gray-900 text-lg">
-                        {student.name}
+                        <button
+                          type="button"
+                          aria-pressed={selectedStudentId === student.id}
+                          onClick={() => setSelectedStudentId(student.id)}
+                          className="tile-select text-left focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
+                        >
+                          {student.name}
+                        </button>
                       </h3>
                       <p className="text-sm text-gray-600">{student.gradeLevel}</p>
                       <p className="text-xs text-gray-500 mt-1">
@@ -223,13 +224,15 @@ export default function MultiStudentSessionPage({
 
                     {/* Mode Toggle (Tutor Only) */}
                     {isTutor && (
-                      <div className="mb-4">
+                      <div className="relative z-10 mb-4">
                         <div className="flex gap-2">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              toggleMode(student.id);
+                              chooseMode(student.id, "TEACH");
                             }}
+                            type="button"
+                            aria-pressed={mode[student.id] === "TEACH"}
                             className={`flex-1 px-3 py-2 rounded text-sm font-medium transition-colors ${
                               mode[student.id] === "TEACH"
                                 ? "bg-blue-600 text-white"
@@ -241,8 +244,10 @@ export default function MultiStudentSessionPage({
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              toggleMode(student.id);
+                              chooseMode(student.id, "OBSERVE");
                             }}
+                            type="button"
+                            aria-pressed={mode[student.id] === "OBSERVE"}
                             className={`flex-1 px-3 py-2 rounded text-sm font-medium transition-colors ${
                               mode[student.id] === "OBSERVE"
                                 ? "bg-green-600 text-white"
@@ -277,29 +282,6 @@ export default function MultiStudentSessionPage({
                       </div>
                     )}
 
-                    {/* Quick Actions (Tutor Only) */}
-                    {isTutor && (
-                      <div className="flex gap-2 mt-4">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // Handle assign exercise
-                          }}
-                          className="flex-1 px-3 py-2 bg-blue-100 text-blue-700 hover:bg-blue-200 rounded text-xs font-medium transition-colors"
-                        >
-                          Assign
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // Handle send message
-                          }}
-                          className="flex-1 px-3 py-2 bg-green-100 text-green-700 hover:bg-green-200 rounded text-xs font-medium transition-colors"
-                        >
-                          Message
-                        </button>
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>

@@ -35,11 +35,11 @@ export default function Wayfinding({ role }: { role: string }) {
 
   return (
     <div className="border-t border-gray-200 dark:border-gray-700">
-      <div className="container mx-auto flex h-12 items-center gap-3 px-4">
+      <div className="container mx-auto flex min-h-12 items-center gap-3 px-4 py-1">
         <Link
           href={back.href}
           data-testid="wayfinding-back"
-          className={`inline-flex h-9 min-w-0 max-w-[60vw] shrink-0 items-center gap-1 rounded-full py-1 pl-2 pr-3.5 text-sm font-semibold ring-1 ring-inset transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 sm:max-w-[16rem] ${tint.pill}`}
+          className={`inline-flex h-11 min-w-0 max-w-[60vw] shrink-0 items-center gap-1 rounded-full py-1 pl-2 pr-3.5 text-sm font-semibold ring-1 ring-inset transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 sm:max-w-[16rem] ${tint.pill}`}
         >
           <Chevron className="h-4 w-4 shrink-0 rotate-180" />
           <span className="sr-only">Back to </span>
@@ -61,7 +61,7 @@ export default function Wayfinding({ role }: { role: string }) {
                     <Link
                       href={c.href}
                       title={c.label}
-                      className="flex min-w-0 max-w-[12rem] items-center gap-1.5 truncate rounded px-1 py-0.5 underline-offset-4 hover:text-gray-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:text-white"
+                      className="flex min-h-11 min-w-0 max-w-[12rem] items-center gap-1.5 truncate rounded px-1 underline-offset-4 hover:text-gray-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:text-white"
                     >
                       {i === 0 && <HomeIcon />}
                       <span className="truncate">{c.label}</span>

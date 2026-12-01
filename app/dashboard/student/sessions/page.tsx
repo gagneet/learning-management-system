@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Footer } from "@/components/Footer";
 
 export default async function StudentSessionsPage() {
   const session = await auth();
@@ -152,7 +151,7 @@ export default async function StudentSessionsPage() {
                     <div className="relative z-10 flex gap-2 flex-wrap">
                       <Link
                         href={`/dashboard/student/session/${s.id}`}
-                        className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
+                        className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg font-semibold transition-colors ${
                           s.status === "LIVE" ? "bg-green-600 text-white hover:bg-green-700" : "bg-white text-blue-700 border border-blue-600 hover:bg-blue-50 dark:bg-gray-800 dark:text-blue-300"
                         }`}
                       >
@@ -161,7 +160,7 @@ export default async function StudentSessionsPage() {
                       {(s.sessionMode === "ONLINE" || s.sessionMode === "HYBRID") ? (
                         <Link
                           href={`/dashboard/tutor/sessions/${s.id}/video`}
-                          className={`px-4 py-2 rounded-lg transition-colors ${
+                          className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg transition-colors ${
                             s.status === "LIVE"
                               ? "bg-purple-600 text-white hover:bg-purple-700 animate-pulse"
                               : "bg-purple-600 text-white hover:bg-purple-700"
@@ -174,7 +173,7 @@ export default async function StudentSessionsPage() {
                           href={s.meetingLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`px-4 py-2 rounded-lg transition-colors ${
+                          className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg transition-colors ${
                             s.status === "LIVE"
                               ? "bg-red-600 text-white hover:bg-red-700"
                               : "bg-blue-600 text-white hover:bg-blue-700"
@@ -252,7 +251,6 @@ export default async function StudentSessionsPage() {
           )}
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

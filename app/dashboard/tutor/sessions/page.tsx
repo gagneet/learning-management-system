@@ -172,7 +172,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
                       {(s.sessionMode === "ONLINE" || s.sessionMode === "HYBRID") ? (
                         <Link
                           href={`/dashboard/tutor/sessions/${s.id}/video`}
-                          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                          className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors ${
                             s.status === "LIVE"
                               ? "bg-purple-600 text-white hover:bg-purple-700 animate-pulse"
                               : "bg-purple-600 text-white hover:bg-purple-700"
@@ -183,7 +183,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
                       ) : (
                         <Link
                           href={`/dashboard/tutor/sessions/${s.id}/live`}
-                          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                          className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors ${
                             s.status === "LIVE"
                               ? "bg-green-600 text-white hover:bg-green-700 animate-pulse"
                               : "bg-blue-600 text-white hover:bg-blue-700"
@@ -197,7 +197,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
                           href={s.meetingLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+                          className="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
                         >
                           Meeting Link
                         </a>
@@ -274,7 +274,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
                         {s.videoRoomId && (
                           <Link
                             href={`/dashboard/tutor/sessions/${s.id}/video`}
-                            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                            className="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
                           >
                             📹 Video
                           </Link>

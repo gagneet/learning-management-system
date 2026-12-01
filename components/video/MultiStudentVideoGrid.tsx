@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import DailyIframe, { DailyCall } from "@daily-co/daily-js";
+import DailyIframe, {
+  type DailyCall, type DailyEventObject, type DailyEventObjectFatalError, type DailyEventObjectParticipant,
+  type DailyEventObjectParticipantLeft, type DailyParticipant,
+} from "@daily-co/daily-js";
 
-interface VideoParticipant {
+export interface VideoParticipant {
   userId: string;
   userName: string;
   sessionTime: number; // seconds
@@ -46,24 +49,23 @@ export default function MultiStudentVideoGrid({
   useEffect(() => {
     if (!videoContainerRef.current || callFrameRef.current) return;
 
-    // Event handlers - typed as any to handle Daily.co's varying event object types
-    const handleJoinedMeeting = (event?: any) => {
+    const handleJoinedMeeting = (event?: DailyEventObject<"joined-meeting">) => {
       console.log("Joined meeting:", event);
       setIsJoined(true);
     };
 
-    const handleParticipantJoined = (event?: any) => {
+    const handleParticipantJoined = (event?: DailyEventObjectParticipant) => {
       if (!event?.participant) return;
       console.log("Participant joined:", event.participant);
       updateParticipant(event.participant);
     };
 
-    const handleParticipantUpdated = (event?: any) => {
+    const handleParticipantUpdated = (event?: DailyEventObjectParticipant) => {
       if (!event?.participant) return;
       updateParticipant(event.participant);
     };
 
-    const handleParticipantLeft = (event?: any) => {
+    const handleParticipantLeft = (event?: DailyEventObjectParticipantLeft) => {
       if (!event?.participant) return;
       console.log("Participant left:", event.participant);
 
@@ -74,12 +76,12 @@ export default function MultiStudentVideoGrid({
       });
     };
 
-    const handleError = (event?: any) => {
+    const handleError = (event?: DailyEventObjectFatalError) => {
       console.error("Daily.co error:", event);
       setError(event?.errorMsg || "An error occurred");
     };
 
-    const updateParticipant = (participant: any) => {
+    const updateParticipant = (participant: DailyParticipant) => {
       setParticipants((prev) => {
         const updated = new Map(prev);
         const existing = updated.get(participant.session_id);
@@ -246,6 +248,7 @@ export default function MultiStudentVideoGrid({
                 ? "bg-gray-700 hover:bg-gray-600 text-white"
                 : "bg-red-600 hover:bg-red-700 text-white"
             }`}
+            aria-label={localVideoEnabled ? "Turn off camera" : "Turn on camera"}
             title={localVideoEnabled ? "Turn off camera" : "Turn on camera"}
           >
             {localVideoEnabled ? (
@@ -266,6 +269,7 @@ export default function MultiStudentVideoGrid({
                 ? "bg-gray-700 hover:bg-gray-600 text-white"
                 : "bg-red-600 hover:bg-red-700 text-white"
             }`}
+            aria-label={localAudioEnabled ? "Mute microphone" : "Unmute microphone"}
             title={localAudioEnabled ? "Mute microphone" : "Unmute microphone"}
           >
             {localAudioEnabled ? (

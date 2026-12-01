@@ -50,7 +50,7 @@ export function Footer({ variant = "site" }: { variant?: "app" | "site" }) {
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <span>&copy; {year()} AetherLearn</span>
             {APP_LINKS.map((l) => (
-              <Link key={l.href} href={l.href} prefetch={false} className="underline-offset-4 hover:text-gray-900 hover:underline dark:hover:text-white">
+              <Link key={l.href} href={l.href} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:text-gray-900 hover:underline dark:hover:text-white">
                 {l.label}
               </Link>
             ))}
