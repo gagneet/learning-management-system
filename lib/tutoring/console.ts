@@ -44,8 +44,11 @@ export function studentState(s: StateInput, now: Date): { state: NeedState; reas
   if (!c) return s.openHelp ? { state: "stuck", reason: "Asked for help" } : { state: "done", reason: "Plan finished" };
 
   const t = now.getTime();
-  if (c.kind === "COMPUTER" && c.status === "IN_PROGRESS" && (!s.lastActiveAt || t - s.lastActiveAt.getTime() > IDLE_AFTER_MS)) {
-    return { state: "idle", reason: "Not active on the computer" };
+  if (c.kind === "COMPUTER" && c.status === "IN_PROGRESS") {
+    // Grace period counts from the later of the last heartbeat and the item's start, so an item
+    // that has just started (no heartbeat yet, or only one from earlier work) isn't flagged.
+    const since = Math.max(s.lastActiveAt?.getTime() ?? -Infinity, c.startedAt?.getTime() ?? -Infinity);
+    if (t - since > IDLE_AFTER_MS) return { state: "idle", reason: "Not active on the computer" };
   }
   const due = s.sessionStart.getTime() + c.startMinute * 60_000;
   if (c.kind !== "TUTOR_LED" && c.status === "TODO" && t - due > LATE_START_MS) {
