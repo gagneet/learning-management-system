@@ -11,7 +11,8 @@ import { recordWork } from "@/lib/tutoring/work-record";
 import { auditCreate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
-import { HelpRequestPriority, HelpRequestStatus } from "@prisma/client";
+import { HelpRequestPriority, HelpRequestStatus, type Prisma } from "@prisma/client";
+import { privacyFor } from "@/lib/centre-privacy";
 
 // GET /api/v1/help-requests - List help requests
 export async function GET(request: NextRequest) {
@@ -31,21 +32,24 @@ export async function GET(request: NextRequest) {
 
   try {
     // Build where clause based on role and filters
-    const where: any = {};
+    const where: Prisma.HelpRequestWhereInput = {};
+    let childIds: string[] = [];
 
     // Authorization
     if (user.role === "STUDENT") {
       where.studentId = user.id;
     } else if (user.role === "PARENT") {
-      // Parents can see their children's help requests
+      // Whether parents see help requests is the centre's decision (Centre Settings › Privacy; default off).
+      if (!(await privacyFor(user.centerId)).parentsSeeHelpRequests) {
+        return NextResponse.json({ error: "Your centre does not share help requests with parents" }, { status: 403 });
+      }
       const children = await prisma.user.findMany({
-        where: { parentId: user.id },
+        // Same centre as the parent, so the centre whose setting allowed this governs every row.
+        where: { parentId: user.id, centerId: user.centerId },
         select: { id: true },
       });
-
-      where.studentId = {
-        in: children.map((child) => child.id),
-      };
+      childIds = children.map((child) => child.id);
+      where.studentId = { in: childIds };
     } else if (user.role !== "SUPER_ADMIN") {
       // ⚡ Bolt Optimization: Use direct centreId filter instead of relation join
       // This eliminates an expensive join on the User table.
@@ -66,7 +70,6 @@ export async function GET(request: NextRequest) {
 
     // Apply filters. Parents may only narrow within their own children.
     if (studentId && user.role === "PARENT") {
-      const childIds: string[] = where.studentId.in;
       where.studentId = { in: childIds.includes(studentId) ? [studentId] : [] };
     } else if (studentId && user.role !== "STUDENT") {
       where.studentId = studentId;
@@ -84,7 +87,7 @@ export async function GET(request: NextRequest) {
       if (!Object.values(HelpRequestStatus).includes(status as HelpRequestStatus)) {
         return NextResponse.json({ error: "Invalid status" }, { status: 400 });
       }
-      where.status = status;
+      where.status = status as HelpRequestStatus;
     }
 
     const helpRequests = await prisma.helpRequest.findMany({
