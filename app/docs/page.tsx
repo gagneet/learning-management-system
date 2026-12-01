@@ -187,12 +187,6 @@ export default function DocsPage() {
                     </code>{" "}
                     - Get a live session
                   </p>
-                  <p>
-                    <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      GET /api/gamification/:userId
-                    </code>{" "}
-                    - Get user gamification data
-                  </p>
                 </div>
               </div>
 

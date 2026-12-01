@@ -1,33 +1,36 @@
-// Gamification configuration constants
+// @featuretrace:gamification — Single source of truth for XP amounts and level maths.
+// Layer: config
+// Related: lib/gamification-utils.ts
 
 export const GAMIFICATION_CONFIG = {
-  // XP required per level
   XP_PER_LEVEL: 100,
-  
-  // XP rewards for different activities
-  XP_REWARDS: {
-    LESSON_COMPLETE: 10,
-    QUIZ_COMPLETE: 20,
-    COURSE_COMPLETE: 100,
-    PERFECT_SCORE: 50,
-    DAILY_LOGIN: 5,
-  },
-  
-  // Badge types and their requirements
-  BADGE_REQUIREMENTS: {
-    FIRST_COURSE: 1,
-    COURSE_MASTER: 10,
-    STREAK_WEEK: 7,
-    STREAK_MONTH: 30,
-    PERFECT_STUDENT: 100, // 100% completion rate
-  },
 } as const;
+
+/** Every XP amount the system pays. Routes never hard-code an amount. */
+export const XP_AWARDS = {
+  HOMEWORK_EXCELLENT: 100, // ≥ 90%
+  HOMEWORK_GOOD: 60, // ≥ 70%
+  HOMEWORK_PASS: 30, // ≥ 50%
+  PROMOTION_PASSED: 50,
+  PROMOTION_LEVEL_SKIPPED: 100,
+} as const;
+
+export function homeworkXp(percentage: number): number {
+  if (!Number.isFinite(percentage)) return 0;
+  if (percentage >= 90) return XP_AWARDS.HOMEWORK_EXCELLENT;
+  if (percentage >= 70) return XP_AWARDS.HOMEWORK_GOOD;
+  if (percentage >= 50) return XP_AWARDS.HOMEWORK_PASS;
+  return 0;
+}
+
+export function promotionXp(outcome: "PROMOTED" | "LEVEL_SKIPPED"): number {
+  return outcome === "LEVEL_SKIPPED" ? XP_AWARDS.PROMOTION_LEVEL_SKIPPED : XP_AWARDS.PROMOTION_PASSED;
+}
 
 export function calculateLevel(xp: number): number {
   return Math.floor(xp / GAMIFICATION_CONFIG.XP_PER_LEVEL) + 1;
 }
 
 export function getXpForNextLevel(currentXp: number): number {
-  const currentLevel = calculateLevel(currentXp);
-  return currentLevel * GAMIFICATION_CONFIG.XP_PER_LEVEL - currentXp;
+  return calculateLevel(currentXp) * GAMIFICATION_CONFIG.XP_PER_LEVEL - currentXp;
 }

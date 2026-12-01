@@ -1,10 +1,9 @@
-/**
- * Gamification Utility Functions
- * Provides reusable XP and badge management functions
- */
+// @featuretrace:gamification — The single XP write path (award, spend, refund).
+// Layer: service
+// Related: lib/config/gamification.ts, app/api/gamification/award-xp/route.ts
 
 import { prisma } from "@/lib/prisma";
-import { Prisma, XPSource } from "@prisma/client";
+import { Prisma, XPSource, BadgeCategory } from "@prisma/client";
 import { calculateLevel } from "@/lib/config/gamification";
 
 export type { XPSource };
@@ -18,8 +17,14 @@ export class InsufficientXPError extends Error {
   }
 }
 
+function assertPositiveInt(amount: number) {
+  if (!Number.isInteger(amount) || amount <= 0) throw new RangeError(`XP amount must be a positive integer, got ${amount}`);
+}
+
 /**
- * Awards XP: `xp` (lifetime, drives level) and `totalXP` (spendable balance) both grow.
+ * The only way XP is earned: `xp` (lifetime, drives level) and `totalXP` (spendable balance) both grow.
+ * Idempotent per (userId, source, sourceId): a retried event returns null and changes nothing.
+ * Awards without a sourceId (manual recognition) are never deduplicated.
  * Pass `tx` to run inside a caller's transaction.
  */
 export async function awardXP(
@@ -30,8 +35,14 @@ export async function awardXP(
   tx?: Db,
   sourceId?: string
 ) {
+  assertPositiveInt(amount);
   const run = async (db: Db) => {
-    await db.xPTransaction.create({ data: { userId, amount, description, source, sourceId } });
+    // ON CONFLICT DO NOTHING: a duplicate never aborts the caller's transaction.
+    const { count } = await db.xPTransaction.createMany({
+      data: [{ userId, amount, description, source, sourceId }],
+      skipDuplicates: true,
+    });
+    if (count === 0) return null;
     const profile = await db.gamificationProfile.upsert({
       where: { userId },
       create: { userId, xp: amount, totalXP: amount, lastActivityAt: new Date() },
@@ -42,6 +53,28 @@ export async function awardXP(
       await db.gamificationProfile.update({ where: { userId }, data: { level } });
     }
     return { ...profile, level };
+  };
+  return tx ? run(tx) : prisma.$transaction(run);
+}
+
+/**
+ * Returns spent XP to the spendable balance (a rejected redemption). Lifetime xp/level are untouched.
+ * Idempotent per redemption: returns false if this redemption was already refunded.
+ */
+export async function refundXP(userId: string, amount: number, description: string, redemptionId: string, tx?: Db) {
+  assertPositiveInt(amount);
+  const run = async (db: Db) => {
+    const { count } = await db.xPTransaction.createMany({
+      data: [{ userId, amount, description, source: "AWARD_REFUND", sourceId: redemptionId }],
+      skipDuplicates: true,
+    });
+    if (count === 0) return false;
+    await db.gamificationProfile.upsert({
+      where: { userId },
+      create: { userId, totalXP: amount },
+      update: { totalXP: { increment: amount } },
+    });
+    return true;
   };
   return tx ? run(tx) : prisma.$transaction(run);
 }
@@ -70,53 +103,23 @@ export async function deductXP(
   return tx ? run(tx) : prisma.$transaction(run);
 }
 
-/**
- * Gets user's current XP balance
- * @param userId User ID
- * @returns Current XP total or null if profile doesn't exist
- */
-export async function getUserXP(userId: string): Promise<number | null> {
-  const profile = await prisma.gamificationProfile.findUnique({
-    where: { userId },
-    select: { totalXP: true },
-  });
+/** A badge as shown to students, parents and tutors (catalogue definition + when it was awarded). */
+export type BadgeView = {
+  id: string;
+  name: string;
+  description: string;
+  category: BadgeCategory;
+  iconUrl: string | null;
+  earnedAt: Date;
+};
 
-  return profile?.totalXP ?? null;
-}
+/** Prisma args for reading a student's badges, newest first; map the rows with toBadgeView. */
+export const badgeAwardArgs = {
+  include: { badge: true },
+  orderBy: { awardedAt: "desc" },
+} satisfies Prisma.BadgeAwardFindManyArgs;
 
-/**
- * Checks if user has enough XP for a transaction
- * @param userId User ID
- * @param requiredXP Amount of XP required
- * @returns true if user has enough XP, false otherwise
- */
-export async function hasEnoughXP(
-  userId: string,
-  requiredXP: number
-): Promise<boolean> {
-  const currentXP = await getUserXP(userId);
-  return currentXP !== null && currentXP >= requiredXP;
-}
-
-/**
- * Gets a student with their gamification profile
- * Commonly used pattern across API routes
- */
-export async function getStudentWithGamification(studentId: string) {
-  return await prisma.user.findUnique({
-    where: { id: studentId },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      centerId: true,
-      gamificationProfile: {
-        select: {
-          totalXP: true,
-          level: true,
-          streak: true,
-        },
-      },
-    },
-  });
+export function toBadgeView(award: Prisma.BadgeAwardGetPayload<{ include: { badge: true } }>): BadgeView {
+  const { badge } = award;
+  return { id: award.id, name: badge.name, description: badge.description, category: badge.category, iconUrl: badge.iconUrl, earnedAt: award.awardedAt };
 }

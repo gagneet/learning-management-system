@@ -10,7 +10,6 @@ import type {
   GamificationProfile,
   Enrollment,
   Session,
-  Badge,
   Achievement,
   Course,
   User,
@@ -18,12 +17,13 @@ import type {
   Lesson,
   Progress
 } from "@prisma/client";
+import type { BadgeView } from "@/lib/gamification-utils";
 
 interface StudentDashboardData {
   userName: string;
   academicProfile: AcademicProfile | null;
   gamificationProfile: (GamificationProfile & {
-    badges: Badge[];
+    badges: BadgeView[];
     achievements: Achievement[];
   }) | null;
   // ⚡ Bolt: Removed unused nested modules/lessons to optimize data transfer
@@ -159,21 +159,8 @@ export function StudentDashboardClient({
           </Link>
         </div>
 
-        {/* Streak & Badges Row */}
+        {/* Badges Row */}
         <div className="grid md:grid-cols-2 gap-6 mt-6">
-          <Link href="/dashboard/student/gamification" className="block">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
-              <div className="flex items-center gap-4">
-                <div className="text-4xl" aria-hidden="true">🔥</div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Activity Streak</h3>
-                  <p className="text-3xl font-bold text-orange-600 dark:text-orange-400">
-                    {gamificationProfile?.streak || 0} days
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Link>
           <Link href="/dashboard/student/gamification" className="block">
             <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
               <div className="flex items-center gap-4">
@@ -454,7 +441,7 @@ export function StudentDashboardClient({
                   {badge.name}
                 </h4>
                 <p className="text-xs text-gray-600 dark:text-gray-400">
-                  {badge.type}
+                  {badge.category}
                 </p>
               </div>
             ))}

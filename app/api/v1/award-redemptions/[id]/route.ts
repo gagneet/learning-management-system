@@ -1,8 +1,12 @@
+// @featuretrace:gamification — Rejected redemption refunds XP via refundXP (once per redemption).
+// Layer: router
+// Related: lib/gamification-utils.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { Role } from "@prisma/client";
 import { auditApprove, auditReject, auditUpdate } from "@/lib/audit";
+import { refundXP } from "@/lib/gamification-utils";
 
 // GET /api/v1/award-redemptions/:id - Get specific redemption
 export async function GET(
@@ -149,19 +153,7 @@ export async function PATCH(
 
         if (status === "REJECTED") {
           // Refund spendable XP (lifetime xp/level were never reduced) and restore stock.
-          await tx.gamificationProfile.update({
-            where: { userId: existing.studentId },
-            data: { totalXP: { increment: existing.xpSpent } },
-          });
-          await tx.xPTransaction.create({
-            data: {
-              userId: existing.studentId,
-              amount: existing.xpSpent,
-              source: "AWARD_REFUND",
-              sourceId: existing.awardId,
-              description: "Award redemption rejected",
-            },
-          });
+          await refundXP(existing.studentId, existing.xpSpent, "Award redemption rejected", redemptionId, tx);
           await tx.award.updateMany({
             where: { id: existing.awardId, stockQuantity: { not: null } },
             data: { stockQuantity: { increment: 1 } },
