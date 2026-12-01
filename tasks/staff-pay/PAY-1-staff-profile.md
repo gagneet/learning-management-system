@@ -12,6 +12,10 @@ Record what each staff member is paid as (positions: TUTOR, TEACHER, ASSESSOR, A
 - Minimal list/edit screen at `/dashboard/supervisor/staff` (finance roles).
 - CONTRACTOR shows a fixed notice that classification is the owner's responsibility (no legal claims).
 
+## Decisions applied (design §7)
+- Engagement type defaults to CASUAL. CONTRACTOR requires `adviserReviewedAt`; the profile shows a permanent banner. `superApplicable` defaults to true for all (decision 4).
+- Position defaults: tutor and assessor MA000104 (L1, then L2 after 3 months), minEngagementMinutes 120; admin MA000002, 180; supervisor award-free (decision 1).
+
 ## Out of scope
 Rates (PAY-2). A new STAFF role (open question Q3).
 

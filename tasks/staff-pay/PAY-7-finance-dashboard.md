@@ -19,6 +19,10 @@ FeatureTrace: `staff-cost-metrics`. Design §5.3 (metric → chart) and §6.
 - Every chart has a "Show table" toggle; text badges, not colour alone.
 - Action card for FINANCE_ADMIN/CENTER_ADMIN (and supervisor, ops view).
 
+## Decisions applied (design §7)
+- Primary revenue is accrual (invoiced ex-GST, minus refunds); there is always a secondary "Cash received" tile (decision 7). Absences with under 24 h notice count as billable for allocation (decision 8).
+- Supervisors get the ops view with no money unless `supervisorCanSeeMoney` is set (decision 2).
+
 ## Out of scope
 CSV export of metrics, targets/benchmarks (unverified; owner may set later).
 

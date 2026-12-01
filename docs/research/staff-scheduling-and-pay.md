@@ -105,7 +105,7 @@ model StaffProfile {            // one per staff User; absent = not on the pay s
   engagementType EngagementType
   awardCode      String?         // e.g. "MA000104" — informational, owner-entered
   classification String?         // e.g. "Level 2" — informational
-  superApplicable Boolean        @default(true)  // false default for CONTRACTOR
+  superApplicable Boolean        @default(true)  // true for everyone: SGA Act s12(3) makes labour-only contractors SG employees; turn off only after adviser review
   abn            String?         // CONTRACTOR only
   startDate      DateTime        @db.Date
   endDate        DateTime?       @db.Date
@@ -222,7 +222,11 @@ model PayLine {                 // derived; snapshot of rate at calculation time
 
 **Rate resolution** (a pure function, `resolveRate(rates, {staffId, positions, activity, mode, date})`): among the rows whose effective range contains `date` and whose activity matches, prefer staff-specific over position default, then an exact mode over `null`. Ties are a configuration error and the result reports them. Editing a rate closes the old row (`effectiveTo = day before`) and inserts a new one; rows already referenced by an approved line are never updated.
 
-**Super rate** comes from `Center.settings.payroll.superRatePct`, falling back to a code table `SG_RATES = [{from: "2025-07-01", pct: 12}]`. A staff member with `superApplicable = false` gets 0. **On-cost %** (payroll tax and workers' comp estimate) is a dashboard-only setting at `Center.settings.payroll.onCostPct`.
+**Super rate** comes from `Center.settings.payroll.superRatePct`, falling back to a code table `SG_RATES = [{from: "2023-07-01", pct: 11}, {from: "2024-07-01", pct: 11.5}, {from: "2025-07-01", pct: 12}]`. `superRateFor(date)` picks the latest entry whose `from` ≤ date and throws `RangeError` for dates before the first entry (pay is never computed without a rate). Super is calculated on qualifying earnings and, under Payday Super (from 1 Jul 2026), must reach the fund within 7 business days of payday; the export carries the super amount per pay run and the payroll system pays it.
+
+**Penalty rates** (Miscellaneous Award cl. 20, casual rates shown; part/full-time 120/150/250%): Mon–Fri 7am–7pm ordinary; Mon–Fri outside 7am–7pm and Saturday 145%; Sunday 175%; public holiday 250%. Each pay line is split by time band in the centre timezone and multiplied by the band rate, held in `Center.settings.payroll.penalties` (defaults above). After-school sessions ending by 7pm are ordinary time; Saturday sessions are not. Overtime (>38 h/week or >10 h/day) is flagged on the review screen, not calculated.
+
+**Minimum engagement** applies per attendance, not per session: a casual's lines on the same local date with gaps ≤ `attendanceGapMinutes` (default 60) form one attendance; if the attendance totals less than the position's `minEngagementMinutes` (Miscellaneous Award cl. 11.2: 120; Clerks cl. 11.4: 180), one `MIN_ENGAGEMENT` top-up line at the ordinary rate plus loading is added. A staff member with `superApplicable = false` gets 0. **On-cost %** (payroll tax and workers' comp estimate) is a dashboard-only setting at `Center.settings.payroll.onCostPct`.
 
 ### 3.5 Session status → pay
 
@@ -248,7 +252,8 @@ Session minutes = `duration ?? (endTime − startTime)`, falling back to `readTu
 
 ## 4. RBAC and audit
 
-New permissions in `lib/rbac.ts`:
+New permissions in `lib/rbac.ts`. Constants follow the existing convention, key → string, e.g. `STAFF_PROFILE_MANAGE: "staff:profile:manage"`, `FINANCE_STAFF_DASHBOARD_VIEW: "finance:staff_dashboard:view"`, `OPS_DASHBOARD_VIEW: "ops:dashboard:view"`; task files use the constant names, this table the strings.
+
 
 | Permission | SUPER_ADMIN | CENTER_ADMIN | FINANCE_ADMIN | CENTER_SUPERVISOR | TEACHER |
 |---|---|---|---|---|---|
@@ -338,21 +343,25 @@ There's no chart library, and adding one isn't justified for the first version. 
 
 ---
 
-## 7. Open questions for the owner
+## 7. Decisions (2026-12-01)
 
-1. **Award and classifications.** Which award and level does each position sit under (likely the Miscellaneous Award for school-age tutoring, and possibly Clerks for admin staff)? Are your rates above the award minimum? *(Adviser.)*
-2. **Visibility.** May CENTER_SUPERVISOR see pay rates and margins, or only operational metrics such as utilisation and fill?
-3. **Admin staff login.** Do admin staff need to log in with less access than a supervisor? If so, a `STAFF` role is needed.
-4. **Contractors.** Are any tutors on ABNs? If yes, has an adviser reviewed that under the whole-of-relationship test? *(Adviser.)*
-5. **Late cancellation.** If the centre cancels a session at short notice, is the tutor paid? What notice threshold *N* applies?
-6. **Assessment pay.** Which assessments are paid: initial placement, promotion tests, re-assessments? Is the fee flat per assessment or hourly?
-7. **Revenue basis.** Accrual (invoices issued) or cash (payments received) for the dashboard?
-8. **Billable absence.** Is a no-notice absence billable? This drives revenue allocation and must match billing.
-9. **Pay period.** Weekly, fortnightly or monthly? Which payroll system will import the export (Xero, MYOB, KeyPay/Employment Hero), and in what file format?
-10. **Minimum engagement.** Confirm the 2-hour casual minimum, and whether two sessions back-to-back count as one attendance. *(Adviser.)*
-11. **Holidays.** Should term dates and public holidays be imported per state, or entered by hand as centre closures? (Hand entry is the first-version default.)
-12. **HYBRID availability.** Does a HYBRID slot mean "either mode" (proposed), or "this tutor can run a mixed session"?
-13. **Different online and in-person rates.** Confirm that online rates differ from in-person rates; the model supports it either way.
+The owner delegated these decisions. Each was made from the verified research in §9 and what the LMS already does. Settings live in `Center.settings.payroll` unless marked fixed. **This is not legal advice**: items marked *adviser* ship as defaults that show "confirm with your adviser" next to the setting.
+
+| # | Question | Decision | Setting |
+|---|---|---|---|
+| 1 | Award and level | Tutors and assessors: Miscellaneous Award MA000104, Level 1 for the first 3 months, then Level 2. Admin: Clerks MA000002. Supervisors and managers: award-free (*adviser*). Award minimums are shown beside rate cards as a **warning**, never a block. | Per position |
+| 2 | Supervisors see money? | No. Supervisors get the ops view (utilisation, fill, attendance, no $). | `supervisorCanSeeMoney` = false |
+| 3 | Admin staff login | No new role. Admin staff have a StaffProfile; their pay comes from time claims entered by finance, or a salary line. | Fixed |
+| 4 | Contractors | Every tutor defaults to CASUAL. CONTRACTOR can only be chosen with an "adviser reviewed on" date recorded, and the profile shows a permanent banner. Super stays on unless the adviser review says otherwise (SGA Act s12(3)). | Per staff member |
+| 5 | Centre cancels late | Less than 24 h notice: tutor paid 100% (at least the minimum engagement). 24 h or more: unpaid. If the tutor has already arrived, the minimum engagement is always paid. | `lateCancelHours` = 24, `lateCancelPayPct` = 100 |
+| 6 | Assessment pay | Placement and promotion tests are paid only when run outside a paid session: hourly at the assessor rate for the default duration (placement 60 min, promotion 30 min). Flat fees only for salaried or contractor staff. | Paid types, minutes per type |
+| 7 | Revenue basis | Accrual: invoiced ex-GST `subtotal` by issue date, minus refunds. A secondary "Cash received" tile is always shown. | Fixed |
+| 8 | No-notice absence billable? | Yes when notice is under 24 h; the catch-up is still created. Billing and revenue allocation read the same setting. Tutor pay is unaffected. | `absenceNoticeHours` = 24 |
+| 9 | Pay period and export | Fortnightly (weekly or monthly optional, with an anchor date). One generic CSV, one row per staff × date × pay item, which maps to the Employment Hero/KeyPay timesheet import. Xero Payroll AU API push is a later slice (Xero has no timesheet CSV import). | Frequency, anchor, pay-item codes |
+| 10 | Minimum engagement | Per attendance, not per session (see §3.4): 120 min under the Miscellaneous Award, 180 min under Clerks, with same-day sessions grouped when the gap is 60 min or less (*adviser* on the grouping). | Per position; `attendanceGapMinutes` = 60 |
+| 11 | Holidays | Entered by hand as centre closures tagged `PUBLIC_HOLIDAY` or `TERM_BREAK`. Work on a public holiday is paid at 250%. | Centre data |
+| 12 | HYBRID availability | Means "either mode". A HYBRID session is paid at the PHYSICAL rate unless a HYBRID rate exists. | Fixed |
+| 13 | Online vs in-person rates | One rate by default (mode null), with an optional ONLINE override that is never below the award minimum. Time-of-day penalties apply to both. | Rate card |
 
 ---
 
@@ -377,3 +386,114 @@ Task files live in `tasks/scheduling/` and `tasks/staff-pay/`.
 | PAY-7 | Staff cost and margin dashboard | PAY-6 |
 
 The SCH and PAY tracks run in parallel until PAY-6, which needs availability for utilisation.
+
+---
+
+## 9. Decision research (verified 2026-12-01)
+
+Checked 2026-12-01. This is not legal advice. Where an item is marked **needs adviser**, ship it as a configurable default and show a "confirm with your adviser" note on the setting.
+
+Key sources:
+- [MA] Miscellaneous Award 2020, consolidated to 1 Jul 2026: https://awards.fairwork.gov.au/MA000104.html
+- [FWO-T] FWO, Award coverage for tutors: https://www.fairwork.gov.au/tools-and-resources/library/K600560_Award-coverage-for-tutors
+- [CL] Clerks Award: https://awards.fairwork.gov.au/MA000002.html and pay guide https://calculate.fairwork.gov.au/ArticleDocuments/872/clerks-private-sector-award-ma000002-pay-guide.pdf.aspx
+- [AWR] FWO, Annual Wage Review 2026: https://www.fairwork.gov.au/about-us/workplace-laws/annual-wage-review/annual-wage-review-2026
+- [ATO-PS] ATO, Payday Super: https://www.ato.gov.au/businesses-and-organisations/super-for-employers/about-payday-super and https://www.ato.gov.au/businesses-and-organisations/super-for-employers/missed-or-late-payday-super-payments/getting-it-right-compliance-in-the-first-year-of-payday-super
+- [REC] FWO, Record-keeping and pay slips: https://www.fairwork.gov.au/tools-and-resources/fact-sheets/rights-and-obligations/record-keeping-pay-slips
+- [WOR] FWO, Whole of relationship test: https://www.fairwork.gov.au/find-help-for/independent-contractors/whole-of-relationship-test and https://www.fairwork.gov.au/about-us/workplace-laws/legislation-changes/closing-loopholes/independent-contractor-changes
+- [TW] Teachworks, lesson statuses: https://intercom.help/teachworks-e2d272c6e669/en/articles/11472096-lesson-statuses
+- [XERO] Xero, Payroll AU timesheets API: https://developer.xero.com/documentation/api/payrollau/timesheets
+- [EH] Employment Hero, Timesheet Import (CSV): https://help.employmenthero.com/hc/en-au/articles/17426619544463-Set-up-your-Timesheet-Import-CSV
+- [GST] ATO, Choosing an accounting method for GST: https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/accounting-for-gst-in-your-business/choosing-an-accounting-method
+
+---
+
+#### 1. "Award and classifications. Which award and level does each position sit under? Are your rates above the award minimum?"
+- **Recommended decision:** Default tutors and assessors to the **Miscellaneous Award [MA000104]**, at Level 2 once they have 3 months' service and Level 1 before that. Default admin staff to the **Clerks—Private Sector Award [MA000002]**. Default managers and supervisors, and anyone engaged as a degree-qualified professional, to "award-free / adviser to confirm". Store `awardCode` and `classification` on the position as informational fields. Show the current minimums beside each rate card as a warning only, never as a block. From 1 Jul 2026 the Miscellaneous Award ordinary hourly rates are L1 $25.74, L2 $27.08, L3 $29.45 and L4 $32.13. A casual L2 tutor therefore earns at least $33.85/h with the 25% loading.
+- **Why:** FWO says tutors of primary and high-school students are covered by the Miscellaneous Award, not the Teachers Award, unless the tutoring is part of a school's curriculum [FWO-T]. FWO also says this coverage is under review. Clause 4.2 of the Miscellaneous Award excludes managerial and professional employees [MA]. Clerks covers clerical and admin work [CL].
+- **Configurable?** Yes, per position (award code, level and an optional minimum-rate warning value).
+- **Confidence:** Tutors: verified, with the coverage review caveat. Admin, supervisors and degree-qualified tutors: **needs adviser**.
+
+#### 2. "Visibility. May CENTER_SUPERVISOR see pay rates and margins…?"
+- **Recommended decision:** No by default. Supervisors get the ops view (utilisation, fill and attendance, with no dollar figures), as §4 already proposes. A centre setting `supervisorCanSeeMoney` (default false) grants the money permissions without granting rate editing.
+- **Why:** This is least privilege. Pay is personal information, and it matches the server-side stripping already planned.
+- **Configurable?** Centre setting.
+- **Confidence:** Product decision (likely).
+
+#### 3. "Admin staff login. Do admin staff need to log in… a STAFF role is needed?"
+- **Recommended decision:** No new role in v1. Admin staff get a `StaffProfile` with no login, or log in as CENTER_SUPERVISOR if they need the system. Their pay comes from time claims entered by FINANCE_ADMIN, or from a salary line. Add a `STAFF` role only when an admin needs to submit their own time claims.
+- **Why:** YAGNI. The seven-role RBAC already covers every screen they need.
+- **Configurable?** Fixed.
+- **Confidence:** Likely.
+
+#### 4. "Contractors. Are any tutors on ABNs? … whole-of-relationship test?"
+- **Recommended decision:** Default every tutor to **CASUAL employee**. Keep `CONTRACTOR` as an engagement type, but require a recorded "adviser reviewed on <date>" field before it can be selected. Show a permanent banner on contractor profiles. Contractor lines have no loading or super, and the export marks them "pay by bill, not payroll".
+- **Why:** Since 26 Aug 2024 the test is the whole of the relationship in practice, covering control, hours, tools and financial risk. The sham-contracting defence now requires a *reasonable* belief [WOR]. A tutor rostered into centre slots, using centre materials and software, under supervision, looks like an employee.
+- **Configurable?** Per staff member, gated as above.
+- **Confidence:** **Needs adviser** for each contractor.
+
+#### 5. "Late cancellation. If the centre cancels at short notice, is the tutor paid? What notice threshold N?"
+- **Recommended decision:** `lateCancelHours = 24` and `lateCancelPayPct = 100` (paid at the minimum engagement) for centre-initiated cancellations. A cancellation with more than 24 hours' notice pays nothing. A cancellation because every student withdrew is treated as centre-initiated. If the tutor has already arrived, pay at least the minimum engagement regardless.
+- **Why:** The Miscellaneous Award has no cancelled-shift clause, so a pre-start cancellation is not an award entitlement (checked [MA] cl. 11; the SCHADS Award's 12-hour rule is a contrast, not a precedent). Once a casual is "required to attend", the 2-hour minimum applies (cl. 11.2). 24 hours matches the common AU student-notice window, so the centre can still bill late student cancellations against the cost. Teachworks pays nothing on Cancelled and keeps pay on Missed, with admin override [TW].
+- **Configurable?** Centre setting (hours and %).
+- **Confidence:** Likely. The 100% is a goodwill default, not an award rule.
+
+#### 6. "Assessment pay. Which assessments are paid…? Flat or hourly?"
+- **Recommended decision:** Pay initial placement and promotion tests, but **only when they are run outside a paid session** (a separate booking). An assessment done inside a paid session earns nothing extra. Basis: **HOURLY at the assessor rate on actual minutes**, using the default duration for the assessment type (initial 60 min, promotion 30 min). PER_SESSION flat fees are allowed only for salaried or contractor staff.
+- **Why:** A flat fee for a casual employee can fall below the award minimum (hourly rate × time worked + loading, plus the 2-hour minimum). Hourly pay on a set duration is always compliant [MA cl. 11, 15].
+- **Configurable?** Centre setting: which assessment types are paid, and the default minutes per type. Rate basis is set per rate card.
+- **Confidence:** Likely.
+
+#### 7. "Revenue basis. Accrual or cash for the dashboard?"
+- **Recommended decision:** **Accrual** (ex-GST `Invoice.subtotal` by issue date, minus refunds), as §5.1 specifies. Add one secondary tile: "Cash received" (payments in the period). Label the main tile "Invoiced (accrual)".
+- **Why:** Margin compares revenue with the cost of delivery in the same period, and accrual matches that. Many small businesses lodge GST on a cash basis (under $10m turnover they may choose) [GST], so show cash alongside, never instead.
+- **Configurable?** Fixed (accrual primary). Cash is always shown as the secondary tile.
+- **Confidence:** Likely.
+
+#### 8. "Billable absence. Is a no-notice absence billable?"
+- **Recommended decision:** Yes. Treat an ABSENT with less than 24 hours' notice as billable: no credit, but a catch-up package is still created as today. Notice of 24 hours or more is not billable, or is credited. Tutor pay is unaffected either way.
+- **Why:** Late-notice cancellations are commonly charged at full fee or forfeited in AU tutoring terms (24h is common). The tutor and seat cost is already sunk (§3.5) [TW, "Missed" keeps cost and wage]. Australian Consumer Law limits blanket "no refund" terms, so keep the credit path.
+- **Configurable?** Centre setting `absenceNoticeHours` (default 24) and `noticeAbsenceBillable` (default false). Billing and revenue allocation must read the **same** setting.
+- **Confidence:** Likely.
+
+#### 9. "Pay period. Weekly, fortnightly or monthly? Which payroll system, what format?"
+- **Recommended decision:** Default to **fortnightly**, with weekly and monthly as options and an anchor date. The export has one row per staff member per date per pay item (ordinary, Saturday, Sunday, evening, public holiday, min-engagement top-up, assessment, allowance). Ship **one generic CSV**: employee external ID, DD/MM/YYYY date, start, end, units (hours), pay-item code and amount. It maps into the Employment Hero / KeyPay custom timesheet import, which needs employee code, date and either start/end or units [EH]. Add a **Xero Payroll AU API push** (timesheet lines need an earnings-rate ID, date and units) as a later slice, because Xero AU has no timesheet CSV import [XERO]. MYOB: CSV only, mapping unverified.
+- **Why:** Fortnightly is the common AU cycle. Under Payday Super, super goes out each pay run, so shorter cycles mean more super transactions [ATO-PS].
+- **Configurable?** Centre setting (frequency, anchor date, pay-item code mapping per payroll system).
+- **Confidence:** Verified for EH and Xero mechanics. MYOB unverified.
+
+#### 10. "Minimum engagement. Confirm the 2-hour casual minimum, and whether back-to-back sessions count as one attendance."
+- **Recommended decision:** Confirmed: Miscellaneous Award **cl. 11.2**, casuals must be engaged and paid for at least 2 consecutive hours each time they attend work [MA]. Clerks is **3 hours** (cl. 11.4) [CL]. Apply the minimum **per attendance, not per session**. Group a casual's lines on the same local date into one attendance when the gap between them is 60 minutes or less. If the total is under the minimum, add one `MIN_ENGAGEMENT` top-up line at the ordinary rate plus loading.
+- **Why:** The clause is "each time they are required to attend". Applying `max(minutes, minPaid)` to each session pays two back-to-back 60-minute sessions as 4 hours.
+- **Configurable?** Per position: `minEngagementMinutes` (120 for Misc, 180 for Clerks). Centre setting: `attendanceGapMinutes` (default 60).
+- **Confidence:** 2h verified. Grouping by a 60-minute gap **needs adviser**.
+
+#### 11. "Holidays. Import per state, or enter by hand as centre closures?"
+- **Recommended decision:** Hand entry in v1, as already planned. Mark each closure as `PUBLIC_HOLIDAY` or `TERM_BREAK`. Sessions on a day marked `PUBLIC_HOLIDAY` are paid at 250% for anyone who works [MA cl. 20, 26.4].
+- **Why:** Holidays vary by state and region (for example, the NT Picnic Day even moves Payday Super deadlines [ATO-PS]). A feed is a later nice-to-have.
+- **Configurable?** Centre data.
+- **Confidence:** Verified (250% rate).
+
+#### 12. "HYBRID availability: 'either mode' or 'mixed session'?"
+- **Recommended decision:** HYBRID availability means **either mode**. A HYBRID *session* (mixed) is paid at the PHYSICAL rate unless a HYBRID rate exists.
+- **Why:** It is the simplest reading and needs no new enum.
+- **Configurable?** Fixed.
+- **Confidence:** Product decision.
+
+#### 13. "Different online and in-person rates."
+- **Recommended decision:** Support both, but **default to one rate (mode = null)** and add an ONLINE override only if the centre sets one. Never let an online rate fall below the award minimum. Online is the same work under the Miscellaneous Award. Online pay is still subject to time-of-day penalties.
+- **Why:** The award does not distinguish by mode. Tutoring tools mostly use rates per service or category, not per mode (TutorBird and Teachworks wage tiers).
+- **Configurable?** Rate card.
+- **Confidence:** Likely.
+
+---
+
+### Corrections (applied above) to the research doc
+
+1. **Minimum engagement clause.** It is **cl. 11.2** in the consolidated Miscellaneous Award (to 1 Jul 2026), not "10.4(b)", and the text is now confirmed [MA]. Clerks is 3 hours, not 2 [CL].
+2. **Per-session minimum is wrong.** PAY-3's `max(minutes, minPaidMinutes)` per session over-pays back-to-back sessions. Change it to a per-attendance top-up line (Q10).
+3. **Penalty rates are missing.** For casuals, Miscellaneous Award cl. 20 pays 145% Mon–Fri outside 7am–7pm and on Saturday, 175% on Sunday and 250% on public holidays (120/150/250% for full-time and part-time). After-school sessions that end by 7pm are ordinary time. **Saturday sessions are not.** The rate cards need a time-band multiplier (weekday-evening, Saturday, Sunday, public holiday), and the PAY-3 fixture "60-min casual $40" must state its day. Overtime is 150% then 200% past 38 hours a week or 10 hours a day; this is rare for casual tutors, so flag it rather than calculate it.
+4. **Miscellaneous Award rates are now retrieved** (L1–L4 above, effective first full pay period from 1 Jul 2026). Level 1 is the $25.74 entry floor, for the first 3 months only.
+5. **Payday Super detail.** SG of 12% must *reach the fund within 7 business days of payday* (payday = day 0). It is calculated on **qualifying earnings**, and the SG charge is now ATO-assessed with daily compounding interest [ATO-PS]. The LMS export should flag the super amount per pay run, and the payroll system pays it. The $270,830 maximum contribution base was **not verified**; check it before using it.
+6. **Award coverage nuance.** FWO adds that a tutor whose teaching is part of a school's curriculum falls under the Teachers Award. A degree-qualified tutor engaged as a professional may fall outside the Miscellaneous Award (cl. 4.2) [FWO-T, MA].
+7. **Assessment flat fees** need a floor check for casual employees (Q6).

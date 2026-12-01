@@ -12,7 +12,7 @@ Cover pay that isn't a tutoring session, reusing existing records and the unused
 - **Adjustment:** FINANCE_ADMIN creates an ADJUSTMENT line (signed gross, `adjustsId`, reason required); others request via PAYROLL_EXCEPTION.
 
 ## Out of scope
-Leave accrual, overtime, penalty rates (handled by the payroll system; open question for the owner).
+Leave accrual (payroll system). Overtime is flagged on review, not calculated (design §3.4). Penalty rates are calculated in PAY-3. Assessments: paid only outside a paid session, hourly × default minutes per type (decision 6).
 
 ## Acceptance criteria
 - All new lines are DRAFT, idempotent and audited.

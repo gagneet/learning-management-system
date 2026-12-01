@@ -12,6 +12,10 @@ Finance reviews a pay period, fixes issues, approves lines, and exports a CSV fo
 - Screens: `/dashboard/supervisor/pay` (period picker, issues panel: NO_RATE / AMBIGUOUS / sessions past end still SCHEDULED, lines table, approve all, export); `/dashboard/{tutor,supervisor}/my-pay` (own lines, totals, rate shown per line).
 - Audit approve/void/export.
 
+## Decisions applied (design §7)
+- Pay period fortnightly by default (weekly or monthly, with an anchor date). Generic CSV: employee external ID, DD/MM/YYYY date, start, end, units, pay-item code, amount; one row per staff × date × pay item. It maps to the Employment Hero/KeyPay timesheet import. Xero API push is a later slice (decision 9).
+- The review screen flags overtime (>38 h/week, >10 h/day) and contractor lines ("pay by bill").
+
 ## Out of scope
 Payslips, paying super, STP lodgement (payroll system's job).
 

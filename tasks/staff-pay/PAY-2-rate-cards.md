@@ -12,6 +12,10 @@ Effective-dated pay rates per position (centre default) or per staff member (ove
 - Screen `/dashboard/supervisor/staff/rates`: centre defaults table + per-staff overrides; history per row.
 - Audit every insert/close (old and new amount).
 
+## Decisions applied (design §7)
+- Default one rate per activity (mode null); an ONLINE override is optional (decision 13). Show the award minimum beside the rate as a warning, never a block (decision 1).
+- `Center.settings.payroll.penalties` holds the time-band multipliers (weekday outside 7am–7pm and Saturday 145%, Sunday 175%, public holiday 250% for casuals); used by PAY-3.
+
 ## Out of scope
 Award minimum checks (the system stores the owner's rates; the screen links to the FWO pay guides).
 
