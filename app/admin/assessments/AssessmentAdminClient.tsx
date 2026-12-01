@@ -154,12 +154,15 @@ export function AssessmentAdminClient({ levels, stats }: Props) {
               className="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
             />
           </div>
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <div
+          <div className="flex items-center gap-2 select-none">
+            <button
+              type="button"
               role="switch"
+              id="active-only"
               aria-checked={activeOnly}
+              aria-labelledby="active-only-label"
               onClick={() => setActiveOnly((v) => !v)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
                 activeOnly ? "bg-blue-600" : "bg-gray-300 dark:bg-gray-600"
               }`}
             >
@@ -168,9 +171,9 @@ export function AssessmentAdminClient({ levels, stats }: Props) {
                   activeOnly ? "translate-x-6" : "translate-x-1"
                 }`}
               />
-            </div>
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Active Only</span>
-          </label>
+            </button>
+            <label htmlFor="active-only" id="active-only-label" className="cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300">Active Only</label>
+          </div>
         </div>
         <p className="text-xs text-gray-400 mt-2">
           Showing {filtered.length} of {optimisticLevels.length} levels

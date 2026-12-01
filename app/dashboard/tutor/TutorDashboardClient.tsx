@@ -170,7 +170,7 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
                         href={s.meetingLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm whitespace-nowrap"
+                        className="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm whitespace-nowrap"
                       >
                         {s.status === "LIVE" ? "Join Now" : "Open Session"}
                       </a>
@@ -357,7 +357,7 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
                     <div className="flex gap-2">
                       <Link
                         href={`/courses/${course.slug}`}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm whitespace-nowrap"
+                        className="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm whitespace-nowrap"
                       >
                         View
                       </Link>

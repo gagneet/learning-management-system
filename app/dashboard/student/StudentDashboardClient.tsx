@@ -266,7 +266,7 @@ export function StudentDashboardClient({
                 </div>
                 <Link
                   href={`/courses/${lesson.courseSlug}`}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm whitespace-nowrap"
+                  className="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm whitespace-nowrap"
                 >
                   Start
                 </Link>
