@@ -50,6 +50,7 @@ describe("paper tags", () => {
   it("uses 'none' when there is no exercise, and tolerates spaces and case from scanners", () => {
     expect(paperTag({ studentId: "s1", exerciseId: null, sessionId: "x1" })).toBe("AE-s1-none-x1");
     expect(parsePaperTag("  ae-s1-none-x1 ")).toEqual({ studentId: "s1", exerciseId: null, sessionId: "x1" });
+    expect(parsePaperTag("AE-S1-NONE-X1")).toEqual({ studentId: "s1", exerciseId: null, sessionId: "x1" });
   });
 
   it("rejects anything that isn't a tag", () => {
@@ -156,6 +157,14 @@ describe("POST /api/academic/paper-work", () => {
     expect(readFileSync(path.join(dir, "paper", data.storageKey))).toEqual(JPEG);
     expect(db.activityLog.createMany.mock.calls[0][0].data[0]).toMatchObject({ activityType: "PAPER_UPLOAD", enrollmentId: "e1" });
     expect(createAuditLog).toHaveBeenCalledWith(expect.objectContaining({ action: "CREATE", resourceType: "PaperWork" }));
+  });
+
+  it("removes the stored file when the PaperWork row can't be saved", async () => {
+    as("TEACHER", "t1");
+    db.paperWork.create.mockRejectedValue(new Error("db down"));
+    await expect(upload(form(JPEG, { enrollmentId: "e1" }))).rejects.toThrow("db down");
+    const { readdirSync } = await import("node:fs");
+    expect(readdirSync(path.join(dir, "paper", "c1"))).toEqual([]);
   });
 
   it("finds the student from a scanned tag", async () => {

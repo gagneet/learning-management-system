@@ -6,7 +6,7 @@
 //          components/tutoring/PaperUpload.tsx
 // Tests: tests/api/tutoring-paper.test.ts
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
@@ -74,6 +74,8 @@ export async function POST(request: NextRequest) {
   await mkdir(path.dirname(full), { recursive: true });
   await writeFile(full, bytes, { flag: "wx" });
 
+  // The row is what makes the file reachable; if it can't be saved, remove the file so no
+  // student photo is left on disk untracked.
   const paper = await prisma.paperWork.create({
     data: {
       centreId: enrolment.centreId,
@@ -86,6 +88,9 @@ export async function POST(request: NextRequest) {
       sizeBytes: bytes.length,
       uploadedById: user.id,
     },
+  }).catch(async (err: unknown) => {
+    await unlink(full).catch(() => undefined);
+    throw err;
   });
   await recordWork(prisma, { enrollmentId: enrolment.id, type: "PAPER_UPLOAD", activityId: paper.id, details: { mimeType: type.mime } });
   await createAuditLog({
