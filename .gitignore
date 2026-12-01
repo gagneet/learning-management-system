@@ -66,3 +66,6 @@ ecosystem.config.js.backup
 .repolens/function_lens.json
 .impact-tracer/
 .venv-repolens
+
+# TC-8 paper-work uploads (private; served via /api/academic/paper-work/[id]/file)
+/uploads/

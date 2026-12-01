@@ -99,7 +99,7 @@ test.describe("TC-6 student workspace", () => {
     await page.goto(`/dashboard/student/session/${sessionId}`);
     await page.getByLabel(/What do you need help with/).fill("Question 3");
     await page.getByRole("button", { name: /I need help/ }).click();
-    await expect(page.getByRole("status")).toContainText(/tutor/i, { timeout: 15_000 });
+    await expect(page.getByRole("region", { name: "Stuck?" }).getByRole("status")).toContainText(/tutor/i, { timeout: 15_000 });
     const req = await prisma.helpRequest.findFirst({ where: { enrollmentId, createdAt: { gte: startedAt } } });
     expect(req?.message).toBe("Question 3");
   });

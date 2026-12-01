@@ -109,3 +109,13 @@ concepts:
     consumers:
       - {path: "app/api/v1/exercises/[id]/route.ts", surface: "GET /api/v1/exercises/[id]"}
       - {path: "app/dashboard/student/exercises/[id]/page.tsx", surface: student exercise player}
+  - concept: paper-work-access
+    language: javascript
+    owner: lib/tutoring/paper.ts
+    symbols: [MAX_PAPER_BYTES, sniffPaperType, paperTag, parsePaperTag, paperFilePath, uploadDir, validateMark, paperActor, PAPER_ENROLMENT_SELECT]
+    rule: Accepted file types, storage paths under UPLOAD_DIR, tags, marks and who may see a student's paper work are decided only in lib/tutoring/paper.ts.
+    why: Photos of children's work are personal information; one place decides access and keeps files out of public paths.
+    detect: 'process\.env\.UPLOAD_DIR'
+    allow: [lib/tutoring/paper.ts]
+    tests: [tests/api/tutoring-paper.test.ts]
+    known_violations: []
