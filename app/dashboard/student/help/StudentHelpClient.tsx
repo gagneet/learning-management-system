@@ -118,10 +118,11 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
               Live session: <span className="font-medium">{liveEnrollment.sessionTitle}</span>
             </p>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label htmlFor="help-message" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Describe what you need help with
               </label>
               <textarea
+                id="help-message"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={4}
@@ -132,10 +133,11 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label htmlFor="help-priority" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Priority
               </label>
               <select
+                id="help-priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
                 className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"

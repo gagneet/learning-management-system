@@ -130,7 +130,7 @@ test.describe("Class Assessment — /dashboard/supervisor/class-assessment", () 
     await loginAsSupervisor(page);
     await page.goto("/dashboard");
     await expect(
-      page.getByRole("link", { name: /class assessment/i })
+      page.getByRole("main").getByRole("link", { name: /class assessment/i })
     ).toBeVisible();
   });
 
