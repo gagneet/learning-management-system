@@ -8,6 +8,7 @@ import type { Role } from "@prisma/client";
 
 export interface SupervisorDashboardData {
   userRole: string;
+  canSeeMoney: boolean;
   centerName?: string;
   finance: { outstanding: number; outstandingInvoices: number; paidThisMonth: number; pendingRefunds: number };
   studentsCount: number;
@@ -43,6 +44,8 @@ function Stat({ label, value, href, tone }: { label: string; value: string; href
 
 export function SupervisorDashboardClient({ data }: { data: SupervisorDashboardData }) {
   const { finance, attendanceTrends, tutorStats, recentPayments, unplacedStudents } = data;
+  // Same roles /admin/users admits; finance sees the counts without a link.
+  const usersHref = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR"].includes(data.userRole) ? "/admin/users" : undefined;
   const actionCards = getActionCardsForRole(data.userRole as Role, { pendingTransactionsCount: finance.pendingRefunds });
 
   return (
@@ -53,15 +56,21 @@ export function SupervisorDashboardClient({ data }: { data: SupervisorDashboardD
 
       <CollapsibleSection title="Centre at a glance" icon="📊" defaultExpanded={true} persistKey="supervisor-metrics">
         <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Students" value={String(data.studentsCount)} href="/admin/users" tone="text-blue-600 dark:text-blue-400" />
-          <Stat label="Tutors" value={String(data.tutorsCount)} href="/admin/users" tone="text-green-600 dark:text-green-400" />
-          <Stat
-            label={`Outstanding (${finance.outstandingInvoices} invoices)`}
-            value={aud(finance.outstanding)}
-            href="/dashboard/supervisor/fees"
-            tone="text-orange-600 dark:text-orange-400"
-          />
-          <Stat label="Paid this month" value={aud(finance.paidThisMonth)} href="/dashboard/supervisor/transactions" tone="text-emerald-600 dark:text-emerald-400" />
+          <Stat label="Students" value={String(data.studentsCount)} href={usersHref} tone="text-blue-600 dark:text-blue-400" />
+          <Stat label="Tutors" value={String(data.tutorsCount)} href={usersHref} tone="text-green-600 dark:text-green-400" />
+          {data.canSeeMoney ? (
+            <>
+              <Stat
+                label={`Outstanding (${finance.outstandingInvoices} invoices)`}
+                value={aud(finance.outstanding)}
+                href="/dashboard/supervisor/fees"
+                tone="text-orange-600 dark:text-orange-400"
+              />
+              <Stat label="Paid this month" value={aud(finance.paidThisMonth)} href="/dashboard/supervisor/transactions" tone="text-emerald-600 dark:text-emerald-400" />
+            </>
+          ) : (
+            <Stat label="Unpaid invoices" value={String(finance.outstandingInvoices)} tone="text-orange-600 dark:text-orange-400" />
+          )}
         </div>
         {finance.pendingRefunds > 0 && (
           <p className="mt-4 text-sm text-amber-800 dark:text-amber-300">
@@ -151,36 +160,38 @@ export function SupervisorDashboardClient({ data }: { data: SupervisorDashboardD
         </div>
       </CollapsibleSection>
 
+      {data.canSeeMoney && (
       <CollapsibleSection title="Recent payments" icon="💳" defaultExpanded={false} persistKey="supervisor-payments">
-        {recentPayments.length ? (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <th className={th}>Date</th>
-                  <th className={th}>Student</th>
-                  <th className={th}>Invoice</th>
-                  <th className={th}>Method</th>
-                  <th className={th}>Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                {recentPayments.map((p) => (
-                  <tr key={p.id}>
-                    <td className={td}>{new Date(p.date).toLocaleDateString("en-AU")}</td>
-                    <td className={td}>{p.studentName}</td>
-                    <td className={td}>{p.invoiceNumber}</td>
-                    <td className={td}>{p.method.replace(/_/g, " ").toLowerCase()}</td>
-                    <td className={`${td} font-semibold`}>{aud(p.amount)}</td>
+          {recentPayments.length ? (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-gray-50 dark:bg-gray-700">
+                  <tr>
+                    <th className={th}>Date</th>
+                    <th className={th}>Student</th>
+                    <th className={th}>Invoice</th>
+                    <th className={th}>Method</th>
+                    <th className={th}>Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <p className="mt-4 py-4 text-center text-gray-600 dark:text-gray-400">No payments recorded yet.</p>
-        )}
-      </CollapsibleSection>
+                </thead>
+                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                  {recentPayments.map((p) => (
+                    <tr key={p.id}>
+                      <td className={td}>{new Date(p.date).toLocaleDateString("en-AU")}</td>
+                      <td className={td}>{p.studentName}</td>
+                      <td className={td}>{p.invoiceNumber}</td>
+                      <td className={td}>{p.method.replace(/_/g, " ").toLowerCase()}</td>
+                      <td className={`${td} font-semibold`}>{aud(p.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="mt-4 py-4 text-center text-gray-600 dark:text-gray-400">No payments recorded yet.</p>
+          )}
+        </CollapsibleSection>
+      )}
     </>
   );
 }

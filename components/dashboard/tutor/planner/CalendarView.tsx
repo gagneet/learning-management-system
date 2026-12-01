@@ -26,7 +26,6 @@ export default function CalendarView({
   onDateChange,
   onCreateSession,
 }: CalendarViewProps) {
-  const [viewMode, setViewMode] = useState<"week" | "month">("week");
 
   const statusConfig = {
     COMPLETED: {
@@ -126,30 +125,6 @@ export default function CalendarView({
           </button>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-            <button
-              onClick={() => setViewMode("week")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                viewMode === "week"
-                  ? "bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-200 shadow-sm"
-                  : "text-gray-600 dark:text-gray-400"
-              }`}
-            >
-              📅 Week
-            </button>
-            <button
-              onClick={() => setViewMode("month")}
-              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
-                viewMode === "month"
-                  ? "bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-200 shadow-sm"
-                  : "text-gray-600 dark:text-gray-400"
-              }`}
-            >
-              📅 Month
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* Week Navigation */}
@@ -175,7 +150,7 @@ export default function CalendarView({
       </div>
 
       {/* Calendar Grid */}
-      {viewMode === "week" && (
+      {(
         <div className="grid grid-cols-7 gap-4">
           {weekDays.map((date, index) => {
             const daySessions = getSessionsForDate(date);
