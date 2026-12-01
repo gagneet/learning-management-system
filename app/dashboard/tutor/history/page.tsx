@@ -33,7 +33,6 @@ export default async function SessionHistoryPage() {
           }
         }
       },
-      attendance: true,
     },
     orderBy: {
       startTime: "desc",

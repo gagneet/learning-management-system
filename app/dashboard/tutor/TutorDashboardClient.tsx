@@ -396,12 +396,6 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
                     </div>
                     <div className="flex gap-2">
                       <Link
-                        href={`/admin/courses?id=${course.id}`}
-                        className="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-sm whitespace-nowrap"
-                      >
-                        Edit
-                      </Link>
-                      <Link
                         href={`/courses/${course.slug}`}
                         className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm whitespace-nowrap"
                       >

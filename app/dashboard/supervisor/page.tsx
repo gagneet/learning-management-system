@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
+import { hasPermission, Permissions } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone, zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
 import { SupervisorDashboardClient } from "./SupervisorDashboardClient";
@@ -108,6 +109,8 @@ export default async function SupervisorDashboardPage() {
         <SupervisorDashboardClient
           data={{
             userRole: user.role,
+            // D5: dollar figures only for roles that can open the fee pages they link to
+            canSeeMoney: hasPermission(session, Permissions.FINANCE_INVOICE_VIEW_ALL),
             centerName: user.centerName,
             // Decimal isn't serialisable across the server/client boundary
             finance: {

@@ -3,6 +3,7 @@ import { auditUpdate } from "@/lib/audit";
 import type { HelpRequest, HelpRequestStatus, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { privacyFor } from "@/lib/centre-privacy";
 
 // Terminal states (RESOLVED, CANCELLED) cannot be reopened.
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
@@ -77,6 +78,10 @@ export async function GET(
     }
 
     if (user.role === "PARENT") {
+      // Own centre only, and the centre must allow it (default off). 404, not 403: don't reveal that the request exists.
+      if (helpRequest.centreId !== user.centerId || !(await privacyFor(helpRequest.centreId)).parentsSeeHelpRequests) {
+        return NextResponse.json({ success: false, error: "Help request not found" }, { status: 404 });
+      }
       if (helpRequest.student.parentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }

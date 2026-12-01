@@ -9,6 +9,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import TutoringSettingsForm from "@/components/tutoring/TutoringSettingsForm";
+import PrivacySettingsForm from "@/components/PrivacySettingsForm";
+import { readPrivacySettings } from "@/lib/centre-privacy";
 import { GROUP_SIZE_CEILING, readTutoringSettings } from "@/lib/tutoring/capacity";
 import GamificationSettingsForm from "@/components/GamificationSettingsForm";
 import { readGamificationSettings } from "@/lib/gamification-settings";
@@ -36,6 +38,10 @@ export default async function CentreSettingsPage() {
         <section className="mt-8 rounded-xl bg-white p-6 shadow dark:bg-gray-800" aria-labelledby="rewards-heading">
           <h2 id="rewards-heading" className="mb-4 text-xl font-bold text-gray-900 dark:text-white">Rewards</h2>
           <GamificationSettingsForm initial={readGamificationSettings(centre?.settings ?? null)} />
+        </section>
+        <section className="mt-8 rounded-xl bg-white p-6 shadow dark:bg-gray-800" aria-labelledby="privacy-heading">
+          <h2 id="privacy-heading" className="mb-4 text-xl font-bold text-gray-900 dark:text-white">Privacy</h2>
+          <PrivacySettingsForm initial={readPrivacySettings(centre?.settings ?? null)} />
         </section>
       </main>
     </div>
