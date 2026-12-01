@@ -4,7 +4,7 @@
 // Data flow: typing → debounce → router.push(?q=… + the form's other fields, page dropped) → server list re-renders (global)
 // Related: components/list/ListToolbar.tsx, lib/list-params.ts
 // Without JS it is a plain field in a GET form (Apply submits it).
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export default function SearchBox({ id, label, maxLength = 100 }: { id: string; label: string; maxLength?: number }) {
@@ -15,6 +15,10 @@ export default function SearchBox({ id, label, maxLength = 100 }: { id: string; 
   const [seen, setSeen] = useState(urlQ);
   const [sent, setSent] = useState(urlQ);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Leaving the page (or the toolbar re-mounting) must not fire a stale search afterwards.
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
 
   // The URL changed under us (Back, Clear, a tile link) — show it, unless it's our own debounced push.
   if (urlQ !== seen) {
