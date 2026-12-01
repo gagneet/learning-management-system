@@ -88,7 +88,7 @@ export async function GET(
       user.role !== "SUPER_ADMIN" &&
       !["STUDENT", "PARENT"].includes(user.role)
     ) {
-      if (helpRequest.student.centerId !== user.centerId) {
+      if (helpRequest.centreId !== user.centerId) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
     }

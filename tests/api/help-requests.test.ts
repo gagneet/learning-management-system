@@ -7,7 +7,7 @@ import type { HelpRequestStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { auditUpdate } from "@/lib/audit";
-import { PATCH } from "@/app/api/academic/help-requests/[id]/route";
+import { GET, PATCH } from "@/app/api/academic/help-requests/[id]/route";
 import { POST } from "@/app/api/academic/help-requests/route";
 import { ALLOWED_TRANSITIONS, helpActions, helpTimeline } from "@/lib/help-requests";
 import { getTutorMyDayData } from "@/lib/academic/tutor-actions";
@@ -83,6 +83,20 @@ describe("PATCH — negative", () => {
   it("nothing to change is 400", async () => {
     as("TEACHER");
     expect((await patch({})).status).toBe(400);
+  });
+});
+
+describe("GET — centre comes from the request, not the student's current centre", () => {
+  const get = () => GET(new NextRequest("http://localhost/api/v1/help-requests/h1"), { params: Promise.resolve({ id: "h1" }) });
+  it("staff of the request's centre can read it after the student moved centre", async () => {
+    as("TEACHER");
+    existing("PENDING", { student: { id: "s1", centerId: "c2", parentId: null } });
+    expect((await get()).status).toBe(200);
+  });
+  it("staff of the student's new centre cannot read the old centre's request", async () => {
+    as("TEACHER", "c2");
+    existing("PENDING", { student: { id: "s1", centerId: "c2", parentId: null } });
+    expect((await get()).status).toBe(403);
   });
 });
 
