@@ -192,14 +192,14 @@ test.describe("Student Help Request Page", () => {
     await expect(page.getByText("New Help Request")).toBeVisible();
   });
 
-  test("should display priority selector", async ({ page }) => {
+  test("D1: students are not asked for a priority", async ({ page }) => {
     await page.goto("/dashboard/student/help");
-    await expect(page.locator("select")).toHaveValue("MEDIUM");
+    await expect(page.getByLabel("Priority")).toHaveCount(0);
   });
 
   test("should display submit button", async ({ page }) => {
     await page.goto("/dashboard/student/help");
-    await expect(page.getByRole("button", { name: /Submit Help Request/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /I need help/ })).toBeVisible();
   });
 
   test("should be accessible from Request Help action card", async ({ page }) => {

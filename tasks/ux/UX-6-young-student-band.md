@@ -27,3 +27,19 @@ Edge: student with no DOB/Year level → default 9+ band; timeout warning while 
 
 ## Dependencies
 UX-5, GAM-4 band helper, owner decisions D1, D4, D6.
+
+## Status (2026-12-01)
+- **D4:** `lib/student-band.ts` reads date of birth on the server; there's no Year level field yet. Under 9 is `young`. A missing, future or invalid DOB gives `standard`. The student layout sets `data-band`.
+  - `User.ageTier` is not used: users can set it themselves (`/api/users/me`) and it defaults to TIER3.
+- **Young band:** `[data-primary]` controls are ≥64px with larger text. `.young-hide` hides the optional help message, so help is one tap.
+- **D1:** the student help page has no priority picker, an optional message and one "✋ I need help" button. The API sets MEDIUM for any student-sent priority; staff can still set it.
+- **D6:**
+  - Staff mark a device in Settings → "This device" (a `centre_device` cookie, 1 year).
+  - On a marked device a student gets the `IdleSignOut` alertdialog after 4 min idle (30 s warning), or 12 min + 60 s while in a LIVE session. Focus goes to a 64px "I'm here", which can be tapped any number of times, then the student is signed out to /login.
+  - Home devices and staff are never affected.
+  - The dialog overlays the page, so drafts stay.
+- **Deferred:**
+  - per-centre times (D6 says 2–20 min);
+  - session-end sign-out of every device and a tutor "Sign out all" button;
+  - the reading-support override;
+  - Year level as the D4 source.

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import CentreDeviceToggle from "@/components/CentreDeviceToggle";
 
 export default function SettingsPage() {
   const { data: session, update } = useSession();
@@ -189,6 +190,7 @@ export default function SettingsPage() {
             </div>
           </form>
         </div>
+        {!["STUDENT", "PARENT"].includes(session.user.role) && <CentreDeviceToggle />}
       </div>
     </div>
   );
