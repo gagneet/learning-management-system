@@ -1,0 +1,53 @@
+// @featuretrace:tutoring-console — E2E: the tutor sees every student by need, opens focus (a recorded visit), and is kept out of others' sessions.
+// Layer: test
+// Data flow: tutor browser → /dashboard/tutor/sessions/[id]/live → POST visits (centre-scoped)
+// Related: components/tutoring/TutorConsole.tsx
+//          app/dashboard/tutor/sessions/[id]/live/page.tsx
+import { test, expect } from "@playwright/test";
+import { prisma } from "@/lib/prisma";
+import { login } from "./helpers/login";
+
+test.describe.configure({ mode: "serial" });
+
+test.describe("TC-7 tutor console", () => {
+  let sessionId: string | null = null;
+  let studentCount = 0;
+  let otherSessionId: string | null = null;
+  const startedAt = new Date();
+
+  test.beforeAll(async () => {
+    const s = await prisma.session.findFirst({
+      where: { tutor: { email: "teacher@lms.com" }, status: "SCHEDULED", studentEnrollments: { some: {} } },
+      select: { id: true, _count: { select: { studentEnrollments: true } } },
+      orderBy: { startTime: "asc" },
+    });
+    sessionId = s?.id ?? null;
+    studentCount = s?._count.studentEnrollments ?? 0;
+    otherSessionId = (await prisma.session.findFirst({ where: { tutor: { email: "teacher2@lms.com" } }, select: { id: true } }))?.id ?? null;
+  });
+
+  test("shows one tile per student and opens focus mode, recording a visit", async ({ page }) => {
+    test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
+    await login(page, "teacher");
+    await page.goto(`/dashboard/tutor/sessions/${sessionId}/live`);
+    const tiles = page.getByTestId("console-tile");
+    await expect(tiles).toHaveCount(studentCount);
+
+    const name = (await tiles.first().locator("span.font-semibold").first().textContent()) ?? "";
+    await tiles.first().click();
+    await expect(page.getByRole("region", { name: `Focus on ${name}` })).toBeVisible();
+    await expect(page).toHaveURL(/\?focus=/);
+    const focusId = new URL(page.url()).searchParams.get("focus")!;
+    await expect
+      .poll(() => prisma.activityLog.count({ where: { enrollmentId: focusId, activityType: "TUTOR_VISIT", timestamp: { gte: startedAt } } }))
+      .toBeGreaterThan(0);
+    await expect(page.getByRole("region", { name: `Focus on ${name}` }).getByText("Tutor visit").first()).toBeVisible();
+  });
+
+  test("another tutor's session is not found", async ({ page }) => {
+    test.skip(!otherSessionId, "seed has no session for teacher2");
+    await login(page, "teacher");
+    const res = await page.goto(`/dashboard/tutor/sessions/${otherSessionId}/live`);
+    expect(res?.status()).toBe(404);
+  });
+});

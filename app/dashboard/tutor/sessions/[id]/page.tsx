@@ -207,7 +207,7 @@ export default async function SessionDetailsPage({ params }: SessionDetailsPageP
                   href={`/dashboard/tutor/sessions/${sessionData.id}/live`}
                   className="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                 >
-                  🎯 Session Dashboard
+                  🎯 Tutor console
                 </Link>
               )}
             </div>
@@ -223,7 +223,7 @@ export default async function SessionDetailsPage({ params }: SessionDetailsPageP
                     : "bg-blue-600 text-white hover:bg-blue-700"
                 }`}
               >
-                {sessionData.status === "LIVE" ? "🎯 Live Dashboard" : "▶ Start Session"}
+                {sessionData.status === "LIVE" ? "🎯 Tutor console" : "▶ Open tutor console"}
               </Link>
             </div>
           )}

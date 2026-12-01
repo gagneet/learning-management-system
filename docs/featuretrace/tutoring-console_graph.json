@@ -1,0 +1,284 @@
+{
+  "tag": "tutoring-console",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "tag": "tutoring-console",
+      "layer": "router",
+      "description": "Records that the tutor went to a student (opening focus mode); feeds \"minutes since visit\".",
+      "data_flow": "TutorConsole focus → POST /api/academic/sessions/[sessionId]/visits → recordWork(TUTOR_VISIT) (centre-scoped)",
+      "related": [
+        "lib/tutoring/console.ts",
+        "lib/tutoring/work-record.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-console.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "tag": "tutoring-console",
+      "layer": "frontend",
+      "description": "Live tutor console: loads every enrolled student's state; ?focus= opens one student.",
+      "data_flow": "auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog → studentState/sortByNeed → TutorConsole (centre-scoped)",
+      "related": [
+        "lib/tutoring/console.ts",
+        "components/tutoring/TutorConsole.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/TutorConsole.tsx",
+      "tag": "tutoring-console",
+      "layer": "frontend",
+      "description": "Tutor console: every student as a tile sorted by need; focus mode for one student.",
+      "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)",
+      "related": [
+        "lib/tutoring/console.ts",
+        "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+        "components/tutoring/PlanEditor.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/console.ts",
+      "tag": "tutoring-console",
+      "layer": "domain",
+      "description": "How much each student needs the tutor right now, and who may run the console.",
+      "data_flow": "console page → studentState/sortByNeed → tiles; visits route → recordWork(TUTOR_VISIT) (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+        "components/tutoring/TutorConsole.tsx",
+        "app/api/academic/sessions/[sessionId]/visits/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-console.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutoring-console.test.ts",
+      "tag": "tutoring-console",
+      "layer": "test",
+      "description": "TC-7 rules: each student's need state, need ranking, tutor-visit tracking.",
+      "data_flow": "tests → lib/tutoring/console.ts, POST /api/academic/sessions/[sessionId]/visits (centre-scoped)",
+      "related": [
+        "lib/tutoring/console.ts",
+        "app/api/academic/sessions/[sessionId]/visits/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/tutoring-console.spec.ts",
+      "tag": "tutoring-console",
+      "layer": "test",
+      "description": "E2E: the tutor sees every student by need, opens focus (a recorded visit), and is kept out of others' sessions.",
+      "data_flow": "tutor browser → /dashboard/tutor/sessions/[id]/live → POST visits (centre-scoped)",
+      "related": [
+        "components/tutoring/TutorConsole.tsx",
+        "app/dashboard/tutor/sessions/[id]/live/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "to": "POST /api/academic/sessions/[sessionId]/visits",
+      "type": "data_flow",
+      "label": "TutorConsole focus → POST /api/academic/sessions/[sessionId]/visits"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "to": "recordWork(TUTOR_VISIT) (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/[sessionId]/visits → recordWork(TUTOR_VISIT) (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "canRunConsole",
+      "type": "data_flow",
+      "label": "auth() → canRunConsole"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "Session + enrolments + plans + help + ActivityLog",
+      "type": "data_flow",
+      "label": "canRunConsole → Session + enrolments + plans + help + ActivityLog"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "studentState/sortByNeed",
+      "type": "data_flow",
+      "label": "Session + enrolments + plans + help + ActivityLog → studentState/sortByNeed"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "TutorConsole (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentState/sortByNeed → TutorConsole (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status",
+      "type": "data_flow",
+      "label": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status"
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "components/tutoring/PlanEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/console.ts",
+      "to": "studentState/sortByNeed",
+      "type": "data_flow",
+      "label": "console page → studentState/sortByNeed"
+    },
+    {
+      "from": "lib/tutoring/console.ts",
+      "to": "tiles; visits route",
+      "type": "data_flow",
+      "label": "studentState/sortByNeed → tiles; visits route"
+    },
+    {
+      "from": "lib/tutoring/console.ts",
+      "to": "recordWork(TUTOR_VISIT) (centre-scoped)",
+      "type": "data_flow",
+      "label": "tiles; visits route → recordWork(TUTOR_VISIT) (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/console.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/console.ts",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/console.ts",
+      "to": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-console.test.ts",
+      "to": "lib/tutoring/console.ts, POST /api/academic/sessions/[sessionId]/visits (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/console.ts, POST /api/academic/sessions/[sessionId]/visits (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutoring-console.test.ts",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-console.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-console.spec.ts",
+      "to": "/dashboard/tutor/sessions/[id]/live",
+      "type": "data_flow",
+      "label": "tutor browser → /dashboard/tutor/sessions/[id]/live"
+    },
+    {
+      "from": "tests/tutoring-console.spec.ts",
+      "to": "POST visits (centre-scoped)",
+      "type": "data_flow",
+      "label": "/dashboard/tutor/sessions/[id]/live → POST visits (centre-scoped)"
+    },
+    {
+      "from": "tests/tutoring-console.spec.ts",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-console.spec.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}
