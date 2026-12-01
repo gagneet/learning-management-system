@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { User, BookOpen, CheckCircle, ChevronRight, AlertCircle } from "lucide-react";
 
 interface AssessmentWizardProps {
-  students: any[];
-  courses: any[];
+  students: { id: string; name: string | null }[];
+  courses: { id: string; title: string }[];
 }
 
 export default function AssessmentWizard({ students, courses }: AssessmentWizardProps) {
@@ -20,6 +20,7 @@ export default function AssessmentWizard({ students, courses }: AssessmentWizard
     assessedGradeLevel: 1,
     readingAge: "",
     numeracyAge: "",
+    spellingAge: "",
     comprehensionLevel: "",
     writingLevel: "",
     notes: ""
@@ -146,6 +147,16 @@ export default function AssessmentWizard({ students, courses }: AssessmentWizard
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900"
                 />
               </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Spelling Age (years)</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  value={formData.spellingAge}
+                  onChange={(e) => setFormData({ ...formData, spellingAge: e.target.value })}
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900"
+                />
+              </div>
             </div>
 
             <div className="pt-6 flex justify-between">
@@ -212,7 +223,7 @@ export default function AssessmentWizard({ students, courses }: AssessmentWizard
             <p className="text-gray-500">The student&apos;s academic profile has been updated and a log entry has been created.</p>
             <div className="pt-8 flex flex-col sm:flex-row gap-4 justify-center">
               <button
-                onClick={() => { setFormData({ ...formData, notes: "", readingAge: "", numeracyAge: "" }); setStep(1); }}
+                onClick={() => { setFormData({ ...formData, notes: "", readingAge: "", numeracyAge: "", spellingAge: "" }); setStep(1); }}
                 className="px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-xl font-bold hover:bg-blue-50"
               >
                 New Assessment

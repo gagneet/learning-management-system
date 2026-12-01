@@ -11,6 +11,7 @@ interface AcademicProfile {
   chronologicalAge: number | null;
   readingAge: number | null;
   numeracyAge: number | null;
+  spellingAge: number | null;
 }
 
 interface LessonCompletion {
@@ -573,7 +574,7 @@ export function AssessmentReportClient({
                 </div>
 
                 {/* Right: academic profile snapshot */}
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <div className="text-center bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3">
                     <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                       Chron. Age
@@ -601,6 +602,16 @@ export function AssessmentReportClient({
                     <p className="text-xl font-bold text-gray-900 dark:text-white mt-1">
                       {student.academicProfile?.numeracyAge != null
                         ? `${student.academicProfile.numeracyAge}y`
+                        : "—"}
+                    </p>
+                  </div>
+                  <div className="text-center bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                      Spelling Age
+                    </p>
+                    <p className="text-xl font-bold text-gray-900 dark:text-white mt-1">
+                      {student.academicProfile?.spellingAge != null
+                        ? `${student.academicProfile.spellingAge}y`
                         : "—"}
                     </p>
                   </div>

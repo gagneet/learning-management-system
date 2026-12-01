@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
       assessedGradeLevel,
       readingAge,
       numeracyAge,
+      spellingAge,
       comprehensionLevel,
       writingLevel,
       notes
@@ -80,6 +81,7 @@ export async function POST(request: NextRequest) {
         assessedGradeLevel: parseInt(assessedGradeLevel),
         readingAge: readingAge ? parseFloat(readingAge) : null,
         numeracyAge: numeracyAge ? parseFloat(numeracyAge) : null,
+        spellingAge: spellingAge ? parseFloat(spellingAge) : null,
         comprehensionLevel: comprehensionLevel ? parseFloat(comprehensionLevel) : null,
         writingLevel: writingLevel ? parseFloat(writingLevel) : null,
         notes,
@@ -92,6 +94,7 @@ export async function POST(request: NextRequest) {
         assessedGradeLevel: parseInt(assessedGradeLevel),
         readingAge: readingAge ? parseFloat(readingAge) : null,
         numeracyAge: numeracyAge ? parseFloat(numeracyAge) : null,
+        spellingAge: spellingAge ? parseFloat(spellingAge) : null,
         comprehensionLevel: comprehensionLevel ? parseFloat(comprehensionLevel) : null,
         writingLevel: writingLevel ? parseFloat(writingLevel) : null,
         notes,

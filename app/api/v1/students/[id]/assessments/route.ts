@@ -120,6 +120,7 @@ export async function POST(
       assessedGradeLevel,
       readingAge,
       numeracyAge,
+      spellingAge,
       comprehensionLevel,
       writingLevel,
       notes,
@@ -177,6 +178,7 @@ export async function POST(
         assessedGradeLevel,
         readingAge,
         numeracyAge,
+        spellingAge,
         comprehensionLevel,
         writingLevel,
         notes,
@@ -265,6 +267,7 @@ export async function PATCH(
       assessedGradeLevel,
       readingAge,
       numeracyAge,
+      spellingAge,
       comprehensionLevel,
       writingLevel,
       notes,
@@ -313,6 +316,7 @@ export async function PATCH(
     if (assessedGradeLevel !== undefined) updateData.assessedGradeLevel = assessedGradeLevel;
     if (readingAge !== undefined) updateData.readingAge = readingAge;
     if (numeracyAge !== undefined) updateData.numeracyAge = numeracyAge;
+    if (spellingAge !== undefined) updateData.spellingAge = spellingAge;
     if (comprehensionLevel !== undefined) updateData.comprehensionLevel = comprehensionLevel;
     if (writingLevel !== undefined) updateData.writingLevel = writingLevel;
     if (notes !== undefined) updateData.notes = notes;

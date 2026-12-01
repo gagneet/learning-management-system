@@ -196,6 +196,14 @@ export default async function ProfilePage() {
                     {user.academicProfile.numeracyAge ? `${user.academicProfile.numeracyAge} years` : "Not assessed"}
                   </p>
                 </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Spelling Age
+                  </label>
+                  <p className="text-lg text-gray-900 dark:text-white mt-1">
+                    {user.academicProfile.spellingAge ? `${user.academicProfile.spellingAge} years` : "Not assessed"}
+                  </p>
+                </div>
               </div>
             )}
 

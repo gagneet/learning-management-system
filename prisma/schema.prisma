@@ -407,6 +407,7 @@ model AcademicProfile {
   chronologicalAge   Float? // Age in years
   readingAge         Float? // Reading age in years
   numeracyAge        Float? // Numeracy/Math age in years
+  spellingAge        Float? // Spelling age in years
   comprehensionIndex Float? // Comprehension level (0-100)
   writingProficiency Float? // Writing proficiency level (0-100)
 
@@ -1368,6 +1369,7 @@ model SubjectAssessment {
   assessedGradeLevel Int // The grade level they're working at (e.g., 4)
   readingAge         Float? // In years, e.g., 8.5
   numeracyAge        Float?
+  spellingAge        Float? // In years
   comprehensionLevel Float?
   writingLevel       Float?
   lastAssessedAt     DateTime @default(now())
