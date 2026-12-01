@@ -63,8 +63,12 @@ describe("exerciseLinkError (attaching exercises to a level lesson)", () => {
   });
 
   it("lets a centre lesson take its own centre's exercises, never another centre's", () => {
-    expect(exerciseLinkError("c1", [courseExercise, centreLevel, orphan])).toBeNull();
+    expect(exerciseLinkError("c1", [courseExercise, centreLevel])).toBeNull();
     expect(exerciseLinkError("c1", [unitExercise])).toMatch(/centre/);
+  });
+
+  it("never lets a centre claim an ownerless exercise (it may hold another centre's content)", () => {
+    expect(exerciseLinkError("c1", [orphan])).toMatch(/owner/i);
   });
 
   it("never moves a platform exercise into a centre lesson (it would vanish from every other centre)", () => {

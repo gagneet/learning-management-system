@@ -52,7 +52,12 @@ export function canUseExercise(user: { role: string; centerId?: string | null },
 export function exerciseLinkError(lessonCentreId: string | null, exercises: ExerciseOwner[]): string | null {
   for (const e of exercises) {
     const owner = exerciseOwnerCentre(e);
-    if (owner === null || owner === (lessonCentreId ?? "PLATFORM")) continue;
+    if (owner === (lessonCentreId ?? "PLATFORM")) continue;
+    // Only platform lessons (SUPER_ADMIN-edited) may adopt an ownerless exercise: it may hold another centre's content.
+    if (owner === null) {
+      if (lessonCentreId === null) continue;
+      return "Exercises without an owner can only be attached to platform lessons";
+    }
     return owner === "PLATFORM"
       ? "Platform exercises can't be moved into a centre lesson; copy them instead"
       : "Exercises from another centre can't be attached to this lesson";

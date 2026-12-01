@@ -140,11 +140,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       const plan = await generateSessionPlans(tx, {
         centreId,
         lessonMinutes,
-        students: students.map((st) => ({
-          enrollmentId: enrolments.find((e) => e.studentId === st.studentId)?.id ?? "",
-          studentId: st.studentId,
-          subject: st.subject,
-        })),
+        students: students.map((st) => {
+          const enrolment = enrolments.find((e) => e.studentId === st.studentId);
+          // Created from the same list in this transaction; a miss is a bug, so roll back rather than write a bad FK.
+          if (!enrolment) throw new Error(`Enrolment missing for student ${st.studentId}`);
+          return { enrollmentId: enrolment.id, studentId: st.studentId, subject: st.subject };
+        }),
       });
       const full = await tx.session.findUnique({
         where: { id: s.id },
