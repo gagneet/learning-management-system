@@ -63,3 +63,59 @@ test("positive: a filter applied from the form survives in the URL and Clear res
   await expect(page).toHaveURL(/\/dashboard\/tutor\/sessions$/);
   await expect(page.getByLabel("Mode")).toHaveValue("");
 });
+
+// UX-7a — one list per role.
+test("admin users: search + role filter; a centre admin never sees another centre", async ({ page }) => {
+  await login(page, "centreAdmin");
+  await page.goto("/admin/users?role=TEACHER&centerId=other");
+  const count = page.getByRole("status").filter({ hasText: /users?$/ });
+  await expect(count).toHaveText(/^\d+ users?$/);
+  const roles = await page.locator("tbody tr td:nth-child(3)").allTextContents();
+  expect(roles.length).toBeGreaterThan(0);
+  expect(roles.every((r) => r.trim() === "TEACHER")).toBe(true);
+  const centres = new Set((await page.locator("tbody tr td:nth-child(4)").allTextContents()).map((c) => c.trim()));
+  expect(centres.size).toBe(1);
+  await page.getByLabel("Search name or email").pressSequentially("teacher2", { delay: 30 });
+  await expect(page).toHaveURL(/q=teacher2/);
+  await expect(count).toHaveText("1 user");
+});
+
+test("tutor catch-ups: the Overdue tile opens the overdue list and the count matches", async ({ page }) => {
+  await login(page, "teacher");
+  await page.goto("/dashboard/tutor/catchups");
+  const tile = page.locator("article").filter({ has: page.getByRole("link", { name: "Overdue", exact: true }) });
+  const n = (await tile.locator("span.text-3xl").textContent())?.trim();
+  await tile.getByRole("link", { name: "Overdue", exact: true }).click();
+  await expect(page).toHaveURL(/status=overdue/);
+  await expect(page.getByLabel("Status")).toHaveValue("overdue");
+  await expect(page.getByRole("status").filter({ hasText: /catch-ups?$/ })).toHaveText(new RegExp(`^${n} catch-ups?$`));
+});
+
+test("student homework: status chips live in the URL; Back returns to All", async ({ page }) => {
+  await login(page, "student");
+  await page.goto("/dashboard/student/homework");
+  await page.getByRole("link", { name: /^Graded \(/ }).click();
+  await expect(page).toHaveURL(/status=GRADED/);
+  await expect(page.getByRole("link", { name: /^Graded \(/ })).toHaveAttribute("aria-current", "page");
+  await page.reload();
+  await expect(page.getByRole("link", { name: /^Graded \(/ })).toHaveAttribute("aria-current", "page");
+  await page.goBack();
+  await expect(page.getByRole("link", { name: /^All \(/ })).toHaveAttribute("aria-current", "page");
+});
+
+test("negative: junk homework status falls back to All", async ({ page }) => {
+  await login(page, "student");
+  await page.goto("/dashboard/student/homework?status=DROP");
+  await expect(page.getByRole("link", { name: /^All \(/ })).toHaveAttribute("aria-current", "page");
+});
+
+test("parent payments: 'Paid' shows only paid invoices and keeps the outstanding total", async ({ page }) => {
+  await login(page, "parent1");
+  await page.goto("/dashboard/parent/payments");
+  const outstanding = await page.getByText(/^Outstanding:/).allTextContents();
+  await page.getByRole("link", { name: "Paid", exact: true }).click();
+  await expect(page).toHaveURL(/show=paid/);
+  const statuses = await page.locator("summary span:last-child").allTextContents();
+  expect(statuses.every((s) => s.trim() === "PAID")).toBe(true);
+  expect(await page.getByText(/^Outstanding:/).allTextContents()).toEqual(outstanding);
+});
