@@ -105,10 +105,7 @@ export async function GET(
   } catch (error) {
     console.error("Error generating video token:", error);
     return NextResponse.json(
-      {
-        error: "Failed to generate video token",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
+      { error: "Failed to generate video token" },
       { status: 500 }
     );
   }

@@ -23,6 +23,8 @@ export async function GET(
   const { user } = session;
   const { id: awardId } = await params;
 
+  const isStaff = !["STUDENT", "PARENT"].includes(user.role);
+
   try {
     const award = await withErrorHandling(
       async () =>
@@ -35,7 +37,7 @@ export async function GET(
                 name: true,
               },
             },
-            redemptions: {
+            redemptions: isStaff && {
               include: {
                 student: {
                   select: {
@@ -213,15 +215,14 @@ export async function DELETE(
     );
     if (accessError) return accessError;
 
-    // Delete award (will cascade delete redemptions)
-    await withErrorHandling(
-      async () =>
-        await prisma.award.delete({
-          where: { id: awardId },
-        }),
-      "deleting award"
-    );
+    // Redemptions reference the award (no cascade): keep their history and retire the award instead.
+    const redemptionCount = await prisma.awardRedemption.count({ where: { awardId } });
+    if (redemptionCount > 0) {
+      await prisma.award.update({ where: { id: awardId }, data: { isActive: false } });
+      return successResponse(null, "Award has redemptions; it was deactivated instead of deleted");
+    }
 
+    await prisma.award.delete({ where: { id: awardId } });
     return successResponse(null, "Award deleted successfully");
   } catch (error) {
     console.error("Error deleting award:", error);

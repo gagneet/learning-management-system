@@ -1,0 +1,64 @@
+import { Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+
+const HOUR_MS = 60 * 60 * 1000;
+export const CATCHUP_DUE_DAYS = 7;
+export const CATCHUP_SLA_HOURS = 48;
+
+/**
+ * Single source of truth for catch-up packages.
+ *
+ * Idempotently creates the catch-up package for an ABSENT attendance record.
+ * Tenant, due date and resources are derived from the attendance record and its
+ * session, never from the caller, so every entry point (attendance APIs, nightly
+ * backfill job) produces identical packages.
+ *
+ * Returns the created package, or null when the record is missing, not ABSENT,
+ * or already has a package.
+ */
+export async function ensureCatchUpForAbsence(attendanceId: string) {
+  const record = await prisma.attendanceRecord.findUnique({
+    where: { id: attendanceId },
+    include: {
+      catchUpPackage: { select: { id: true } },
+      session: {
+        select: {
+          title: true,
+          startTime: true,
+          studentEnrollments: {
+            select: {
+              studentId: true,
+              lesson: { select: { contents: { select: { id: true, title: true, type: true, url: true } } } },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!record || record.status !== "ABSENT" || record.catchUpPackage) return null;
+
+  const { session } = record;
+  const enrollment = session.studentEnrollments.find((e) => e.studentId === record.studentId);
+  const missedAt = session.startTime.getTime();
+
+  try {
+    return await prisma.catchUpPackage.create({
+      data: {
+        studentId: record.studentId,
+        sessionId: record.sessionId,
+        attendanceId: record.id,
+        centreId: record.centreId,
+        status: "PENDING",
+        dueDate: new Date(missedAt + CATCHUP_DUE_DAYS * 24 * HOUR_MS),
+        slaDueAt: new Date(missedAt + CATCHUP_SLA_HOURS * HOUR_MS),
+        resources: enrollment?.lesson?.contents ?? [],
+        notes: `Missed session "${session.title}" on ${session.startTime.toISOString().slice(0, 10)}. Review the materials and complete the catch-up work.`,
+      },
+    });
+  } catch (error) {
+    // attendanceId is unique: a concurrent request already created it.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null;
+    throw error;
+  }
+}

@@ -2,9 +2,10 @@
 
 interface SessionActionBarProps {
   sessionId: string;
-  onGenerateReport: () => void;
+  // Report and broadcast are not built yet; their buttons only render when wired.
+  onGenerateReport?: () => void;
   onMarkAttendance: () => void;
-  onBroadcast: () => void;
+  onBroadcast?: () => void;
   onEndSession: () => void;
 }
 
@@ -21,24 +22,24 @@ export default function SessionActionBar({
         <div className="flex items-center justify-between">
           {/* Left: Quick Actions */}
           <div className="flex items-center gap-3">
-            <button
+            {onGenerateReport && <button
               onClick={onGenerateReport}
               className="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors flex items-center gap-2"
             >
               📊 Session Report
-            </button>
+            </button>}
             <button
               onClick={onMarkAttendance}
               className="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors flex items-center gap-2"
             >
               👤 Mark Attendance
             </button>
-            <button
+            {onBroadcast && <button
               onClick={onBroadcast}
               className="px-4 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors flex items-center gap-2"
             >
               📢 Broadcast
-            </button>
+            </button>}
           </div>
 
           {/* Right: End Session */}

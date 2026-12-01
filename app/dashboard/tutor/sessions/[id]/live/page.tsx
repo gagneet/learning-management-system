@@ -149,6 +149,7 @@ export default async function LiveSessionPage({ params }: LiveSessionPageProps) 
           email: enrollment.student.email,
           gradeLevel: "Student",
           enrollmentId: enrollment.id,
+          courseId: enrollment.courseId,
           courseTitle: enrollment.course?.title || "Unknown Course",
           academicProfile: {
             ...enrollment.student.academicProfile,

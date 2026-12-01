@@ -35,6 +35,16 @@ export async function GET(
     }
   }
 
+  if (user.role !== "SUPER_ADMIN" && user.role !== "STUDENT" && user.role !== "PARENT") {
+    const student = await prisma.user.findUnique({
+      where: { id: studentId },
+      select: { centerId: true },
+    });
+    if (!student || student.centerId !== user.centerId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+  }
+
   if (!courseId) {
     return NextResponse.json(
       { success: false, error: "courseId is required" },

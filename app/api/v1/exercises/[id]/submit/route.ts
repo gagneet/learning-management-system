@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { awardXP } from "@/lib/gamification-utils";
 
 // POST /api/v1/exercises/:id/submit - Submit an exercise attempt
 export async function POST(
@@ -86,17 +87,18 @@ export async function POST(
       );
     }
 
-    // Determine if auto-gradable
+    // Auto-gradable only when the exercise actually carries an answer key
     const autoGradableTypes = ["MULTIPLE_CHOICE", "FILL_IN_BLANK", "NUMERICAL"];
-    const isAutoGradable = autoGradableTypes.includes(
-      attempt.exercise.exerciseType
-    );
+    const isAutoGradable =
+      autoGradableTypes.includes(attempt.exercise.exerciseType) &&
+      Array.isArray(attempt.exercise.expectedAnswers) &&
+      attempt.exercise.expectedAnswers.length > 0;
 
     let score = 0;
     let status: "AUTO_GRADED" | "SUBMITTED" = "SUBMITTED";
 
     // Auto-grading logic
-    if (isAutoGradable && attempt.exercise.expectedAnswers) {
+    if (isAutoGradable) {
       const expectedAnswers = attempt.exercise.expectedAnswers as any[];
 
       // Calculate score by comparing answers
@@ -136,108 +138,70 @@ export async function POST(
       status = "AUTO_GRADED";
     }
 
-    // Update the attempt
-    const updatedAttempt = await prisma.exerciseAttempt.update({
-      where: { id: attemptId },
-      data: {
-        answers,
-        score: isAutoGradable ? score : null,
-        status,
-        autoGraded: isAutoGradable,
-        timeSpent: timeSpent || 0,
-        questionTimes: questionTimes || null,
-        submittedAt: new Date(),
-      },
-      include: {
-        exercise: {
-          select: {
-            id: true,
-            title: true,
-            exerciseType: true,
-            maxScore: true,
-          },
-        },
-      },
-    });
+    const percentageScore =
+      isAutoGradable && attempt.exercise.maxScore > 0 ? (score / attempt.exercise.maxScore) * 100 : null;
+    const xpToAward =
+      percentageScore === null ? 0 : percentageScore >= 90 ? 50 : percentageScore >= 70 ? 30 : percentageScore >= 50 ? 15 : 0;
 
-    // Update session activity if applicable
-    if (attempt.sessionEnrollmentId) {
-      await prisma.studentSessionActivity.updateMany({
-        where: {
-          enrollmentId: attempt.sessionEnrollmentId,
-          exerciseId: attempt.exerciseId,
-          status: "WORKING",
-        },
+    await prisma.$transaction(async (tx) => {
+      // Conditional flip: a concurrent submit of the same attempt matches 0 rows.
+      const { count } = await tx.exerciseAttempt.updateMany({
+        where: { id: attemptId, status: "IN_PROGRESS" },
         data: {
-          status: "COMPLETED",
-          completedAt: new Date(),
-          progressPct: 100,
+          answers,
+          score: isAutoGradable ? score : null,
+          status,
+          autoGraded: isAutoGradable,
+          timeSpent: Number.isFinite(timeSpent) ? timeSpent : 0,
+          questionTimes: questionTimes ?? undefined,
+          submittedAt: new Date(),
         },
       });
-    }
+      if (count !== 1) throw new AlreadySubmittedError();
 
-    // Update homework assignment if applicable
-    if (attempt.homeworkAssignmentId) {
-      // Check if all exercises in the homework are completed
-      const allAttempts = await prisma.exerciseAttempt.findMany({
-        where: {
-          homeworkAssignmentId: attempt.homeworkAssignmentId,
-        },
-        select: {
-          status: true,
-        },
-      });
-
-      const allCompleted = allAttempts.every((a) =>
-        ["AUTO_GRADED", "GRADED", "SUBMITTED"].includes(a.status)
-      );
-
-      if (allCompleted) {
-        await prisma.homeworkAssignment.update({
-          where: { id: attempt.homeworkAssignmentId },
-          data: {
-            status: "SUBMITTED",
-            submittedAt: new Date(),
-          },
+      if (attempt.sessionEnrollmentId) {
+        await tx.studentSessionActivity.updateMany({
+          where: { enrollmentId: attempt.sessionEnrollmentId, exerciseId: attempt.exerciseId, status: "WORKING" },
+          data: { status: "COMPLETED", completedAt: new Date(), progressPct: 100 },
         });
       }
-    }
 
-    // Award XP if auto-graded and student passed
-    if (isAutoGradable && score > 0) {
-      const percentageScore = (score / attempt.exercise.maxScore) * 100;
-
-      // Award XP based on performance
-      let xpToAward = 0;
-      if (percentageScore >= 90) {
-        xpToAward = 50; // Excellent
-      } else if (percentageScore >= 70) {
-        xpToAward = 30; // Good
-      } else if (percentageScore >= 50) {
-        xpToAward = 15; // Pass
+      if (attempt.homeworkAssignmentId) {
+        const homeworkId = attempt.homeworkAssignmentId;
+        await tx.homeworkExercise.updateMany({
+          where: { homeworkId, exerciseId: attempt.exerciseId },
+          data: { isCompleted: true, score: isAutoGradable ? score : null },
+        });
+        // Submitted once every exercise is done: junction rows when present,
+        // otherwise the legacy single exercise is the one just submitted.
+        const [junctionTotal, junctionOpen] = await Promise.all([
+          tx.homeworkExercise.count({ where: { homeworkId } }),
+          tx.homeworkExercise.count({ where: { homeworkId, isCompleted: false } }),
+        ]);
+        if (junctionTotal === 0 || junctionOpen === 0) {
+          await tx.homeworkAssignment.updateMany({
+            where: { id: homeworkId, status: { in: ["NOT_STARTED", "IN_PROGRESS"] } },
+            data: { status: "SUBMITTED", submittedAt: new Date() },
+          });
+        }
       }
 
       if (xpToAward > 0) {
-        await prisma.xPTransaction.create({
-          data: {
-            userId: user.id,
-            amount: xpToAward,
-            description: `Completed exercise: ${attempt.exercise.title}`,
-            source: "EXERCISE_COMPLETE",
-          },
-        });
-
-        // Update user's total XP
-        await prisma.gamificationProfile.update({
-          where: { userId: user.id },
-          data: {
-            totalXP: {
-              increment: xpToAward,
-            },
-          },
-        });
+        await awardXP(
+          attempt.studentId,
+          xpToAward,
+          `Completed exercise: ${attempt.exercise.title}`,
+          "EXERCISE_COMPLETE",
+          tx,
+          attemptId
+        );
       }
-    }
+    });
+
+    const updatedAttempt = await prisma.exerciseAttempt.findUnique({
+      where: { id: attemptId },
+      include: { exercise: { select: { id: true, title: true, exerciseType: true, maxScore: true } } },
+    });
 
     return NextResponse.json({
       success: true,
@@ -246,12 +210,13 @@ export async function POST(
         autoGraded: isAutoGradable,
         score: isAutoGradable ? score : null,
         maxScore: attempt.exercise.maxScore,
-        percentageScore: isAutoGradable
-          ? (score / attempt.exercise.maxScore) * 100
-          : null,
+        percentageScore,
       },
     });
   } catch (error) {
+    if (error instanceof AlreadySubmittedError) {
+      return NextResponse.json({ success: false, error: "Attempt is not in progress" }, { status: 409 });
+    }
     console.error("Error submitting exercise:", error);
     return NextResponse.json(
       { success: false, error: "Failed to submit exercise" },
@@ -259,3 +224,5 @@ export async function POST(
     );
   }
 }
+
+class AlreadySubmittedError extends Error {}

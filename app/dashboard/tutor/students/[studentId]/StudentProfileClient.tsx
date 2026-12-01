@@ -345,7 +345,7 @@ export function StudentProfileClient({
         body: JSON.stringify({
           studentId: student.id,
           content: noteContent,
-          isVisibleToParent,
+          visibility: isVisibleToParent ? "EXTERNAL" : "INTERNAL",
         }),
       });
 

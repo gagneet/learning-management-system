@@ -12,6 +12,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { parseDate } from "@/lib/academic/route-helpers";
 
 /**
  * GET /api/cohorts
@@ -117,6 +118,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "User must be a teacher" }, { status: 400 });
     }
 
+    const startDate = body.startDate ? parseDate(body.startDate) : new Date();
+    const endDate = body.endDate ? parseDate(body.endDate) : null;
+    if (!startDate || (body.endDate && !endDate)) {
+      return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
+    }
+
     // Create cohort
     const cohort = await prisma.classCohort.create({
       data: {
@@ -125,8 +132,8 @@ export async function POST(request: NextRequest) {
         subject: body.subject,
         teacherId: body.teacherId,
         maxCapacity: body.maxCapacity || 30,
-        startDate: body.startDate ? new Date(body.startDate) : new Date(),
-        endDate: body.endDate ? new Date(body.endDate) : null,
+        startDate,
+        endDate,
         centreId: session.user.centerId,
       },
       include: {

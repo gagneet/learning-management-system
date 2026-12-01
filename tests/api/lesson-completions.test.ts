@@ -9,6 +9,8 @@
  *   • Student submitting another student's placement → 403
  *   • Invalid lessonId → 404
  *   • Subject mismatch → 400
+ *   • Lesson from a different level than the placement's current level → 400
+ *   • Student cannot self-grade (MARKED/COMPLETED) → 400
  *   • SUBMITTED status triggers notification to tutor (fire-and-forget)
  *   • MARKED status triggers readyForPromotion when 25 lessons complete
  */
@@ -75,6 +77,7 @@ const PLACEMENT = {
   studentId: "student-1",
   centreId: "centre-1",
   subject: "MATHEMATICS",
+  currentAgeId: "age-1",
   lessonsCompleted: 10,
   readyForPromotion: false,
   student: { parentId: null },
@@ -182,6 +185,27 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.error).toMatch(/subject/i);
+  });
+
+  test("returns 400 when lesson is not at the placement's current level", async () => {
+    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
+    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce({ ...LESSON, assessmentAgeId: "age-2" });
+    const res = await POST(makeRequest({ lessonId: "lesson-1", status: "IN_PROGRESS" }), {
+      params: Promise.resolve({ id: "placement-1" }),
+    });
+    expect(res.status).toBe(400);
+    expect(prisma.ageLessonCompletion.upsert).not.toHaveBeenCalled();
+  });
+
+  test("student cannot mark their own lesson as MARKED (no self-promotion)", async () => {
+    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
+    const res = await POST(makeRequest({ lessonId: "lesson-1", status: "MARKED", score: 100 }), {
+      params: Promise.resolve({ id: "placement-1" }),
+    });
+    expect(res.status).toBe(400);
+    expect(prisma.ageLessonCompletion.upsert).not.toHaveBeenCalled();
   });
 
   test("student can update their own lesson to IN_PROGRESS (201)", async () => {

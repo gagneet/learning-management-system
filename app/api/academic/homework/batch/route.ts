@@ -39,6 +39,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (assignments.some((a: any) => !a.studentId || !a.courseId)) {
+      return NextResponse.json({ success: false, error: "Every assignment needs a studentId and courseId" }, { status: 400 });
+    }
+
     // Security check: Verify all students and courses belong to the same center
     const uniqueStudentIds = Array.from(new Set(assignments.map((a: any) => a.studentId).filter(Boolean)));
     const uniqueCourseIds = Array.from(new Set(assignments.map((a: any) => a.courseId).filter(Boolean)));
@@ -91,6 +95,39 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Exercises and session enrollments must belong to the same centre
+    const uniqueExerciseIds = Array.from(new Set(assignments.map((a: any) => a.exerciseId).filter(Boolean))) as string[];
+    const uniqueEnrollmentIds = Array.from(new Set(assignments.map((a: any) => a.sessionEnrollmentId).filter(Boolean))) as string[];
+
+    const [exercises, enrollments] = await Promise.all([
+      prisma.exercise.findMany({
+        where: {
+          id: { in: uniqueExerciseIds },
+          lesson: { module: { course: { centerId: targetCenterId } } },
+        },
+        select: { id: true, maxScore: true },
+      }),
+      prisma.studentSessionEnrollment.findMany({
+        where: { id: { in: uniqueEnrollmentIds }, centreId: targetCenterId },
+        select: { id: true, studentId: true },
+      }),
+    ]);
+
+    const exerciseMaxScore = new Map(exercises.map((e) => [e.id, e.maxScore]));
+    const enrollmentStudent = new Map(enrollments.map((e) => [e.id, e.studentId]));
+
+    for (const a of assignments) {
+      if (!a.exerciseId || !exerciseMaxScore.has(a.exerciseId)) {
+        return NextResponse.json({ success: false, error: `Exercise ${a.exerciseId} not found` }, { status: 404 });
+      }
+      if (a.sessionEnrollmentId && enrollmentStudent.get(a.sessionEnrollmentId) !== a.studentId) {
+        return NextResponse.json({ success: false, error: `Session enrollment ${a.sessionEnrollmentId} not found for student` }, { status: 404 });
+      }
+      if (!a.dueDate || isNaN(new Date(a.dueDate).getTime())) {
+        return NextResponse.json({ success: false, error: "Every assignment needs a valid dueDate" }, { status: 400 });
+      }
+    }
+
     // Prepare data for batch creation
     const homeworkData = assignments.map((a: any) => ({
       studentId: a.studentId,
@@ -102,6 +139,7 @@ export async function POST(request: NextRequest) {
       dueDate: new Date(a.dueDate),
       assignedById: user.id,
       status: "NOT_STARTED" as const,
+      totalMaxScore: exerciseMaxScore.get(a.exerciseId) ?? 0,
     }));
 
     // Perform batch creation

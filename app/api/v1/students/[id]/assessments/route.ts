@@ -134,6 +134,9 @@ export async function POST(
       );
     }
 
+    const postAccessError = await assessmentAccessError(user, studentId, courseId);
+    if (postAccessError) return postAccessError;
+
     if (assessedGradeLevel < 1 || assessedGradeLevel > 12) {
       return NextResponse.json(
         {
@@ -268,6 +271,9 @@ export async function PATCH(
       );
     }
 
+    const patchAccessError = await assessmentAccessError(user, studentId, courseId);
+    if (patchAccessError) return patchAccessError;
+
     // Get existing assessment
     const existing = await prisma.subjectAssessment.findUnique({
       where: {
@@ -354,4 +360,29 @@ export async function PATCH(
       { status: 500 }
     );
   }
+}
+
+/** Staff may only assess STUDENTs (and courses) in their own centre. */
+async function assessmentAccessError(
+  user: { role: string; centerId: string },
+  studentId: string,
+  courseId: string
+) {
+  const [student, course] = await Promise.all([
+    prisma.user.findUnique({ where: { id: studentId }, select: { role: true, centerId: true } }),
+    prisma.course.findUnique({ where: { id: courseId }, select: { centerId: true } }),
+  ]);
+  if (!student || student.role !== "STUDENT") {
+    return NextResponse.json({ success: false, error: "Student not found" }, { status: 404 });
+  }
+  if (!course) {
+    return NextResponse.json({ success: false, error: "Course not found" }, { status: 404 });
+  }
+  if (course.centerId !== student.centerId) {
+    return NextResponse.json({ success: false, error: "Course is not in the student's centre" }, { status: 400 });
+  }
+  if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+  return null;
 }

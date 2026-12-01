@@ -110,86 +110,83 @@ export async function PATCH(
   try {
     const body = await request.json();
     const { fulfilled, notes } = body;
+    // `fulfilled: true` is the legacy spelling of status FULFILLED
+    const status = body.status ?? (fulfilled === true ? "FULFILLED" : undefined);
+    if (status !== undefined && status !== "FULFILLED" && status !== "REJECTED") {
+      return NextResponse.json({ success: false, error: "status must be FULFILLED or REJECTED" }, { status: 400 });
+    }
 
-    // Get existing redemption
     const existing = await prisma.awardRedemption.findUnique({
       where: { id: redemptionId },
-      include: {
-        student: {
-          select: {
-            id: true,
-            centerId: true,
-          },
-        },
-      },
+      include: { student: { select: { id: true, centerId: true } } },
     });
 
     if (!existing) {
-      return NextResponse.json(
-        { success: false, error: "Redemption not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ success: false, error: "Redemption not found" }, { status: 404 });
     }
 
-    // Verify centre access
-    if (
-      user.role !== "SUPER_ADMIN" &&
-      existing.student.centerId !== user.centerId
-    ) {
+    if (user.role !== "SUPER_ADMIN" && existing.student.centerId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Build update data
-    const updateData: any = {};
-
-    if (fulfilled === true && !existing.fulfilledAt) {
-      updateData.fulfilledAt = new Date();
-    } else if (fulfilled === false && existing.fulfilledAt) {
-      updateData.fulfilledAt = null;
+    if (status !== undefined && existing.status !== "PENDING") {
+      return NextResponse.json(
+        { success: false, error: `Redemption is already ${existing.status}` },
+        { status: 409 }
+      );
     }
 
-    if (notes !== undefined) {
-      updateData.notes = notes;
-    }
+    const redemption = await prisma.$transaction(async (tx) => {
+      if (status !== undefined) {
+        // Conditional flip: concurrent requests can't fulfil/reject twice.
+        const { count } = await tx.awardRedemption.updateMany({
+          where: { id: redemptionId, status: "PENDING" },
+          data: { status, fulfilledAt: status === "FULFILLED" ? new Date() : null },
+        });
+        if (count !== 1) throw new AlreadyProcessedError();
 
-    // Update redemption
-    const redemption = await prisma.awardRedemption.update({
-      where: { id: redemptionId },
-      data: updateData,
-      include: {
-        award: {
-          select: {
-            id: true,
-            name: true,
-            description: true,
-            awardType: true,
-            xpCost: true,
-          },
-        },
-        student: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            gamificationProfile: {
-              select: {
-                totalXP: true,
-              },
+        if (status === "REJECTED") {
+          // Refund spendable XP (lifetime xp/level were never reduced) and restore stock.
+          await tx.gamificationProfile.update({
+            where: { userId: existing.studentId },
+            data: { totalXP: { increment: existing.xpSpent } },
+          });
+          await tx.xPTransaction.create({
+            data: {
+              userId: existing.studentId,
+              amount: existing.xpSpent,
+              source: "AWARD_REFUND",
+              sourceId: existing.awardId,
+              description: "Award redemption rejected",
             },
+          });
+          await tx.award.updateMany({
+            where: { id: existing.awardId, stockQuantity: { not: null } },
+            data: { stockQuantity: { increment: 1 } },
+          });
+        }
+      }
+
+      return tx.awardRedemption.update({
+        where: { id: redemptionId },
+        data: notes !== undefined ? { notes } : {},
+        include: {
+          award: { select: { id: true, name: true, description: true, awardType: true, xpCost: true } },
+          student: {
+            select: { id: true, name: true, email: true, gamificationProfile: { select: { totalXP: true } } },
           },
         },
-      },
+      });
     });
 
-    return NextResponse.json({
-      success: true,
-      data: redemption,
-    });
+    return NextResponse.json({ success: true, data: redemption });
   } catch (error) {
+    if (error instanceof AlreadyProcessedError) {
+      return NextResponse.json({ success: false, error: "Redemption was already processed" }, { status: 409 });
+    }
     console.error("Error updating redemption:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to update redemption" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: "Failed to update redemption" }, { status: 500 });
   }
 }
+
+class AlreadyProcessedError extends Error {}

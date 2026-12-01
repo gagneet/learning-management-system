@@ -22,7 +22,8 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE)) {
+  // Curriculum is global (no centreId), so only SUPER_ADMIN may change it.
+  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE) || session.user.role !== "SUPER_ADMIN") {
     return NextResponse.json(
       { error: "Forbidden: insufficient permissions to update lessons" },
       { status: 403 }

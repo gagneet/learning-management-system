@@ -11,8 +11,10 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
-import { Decimal } from "@prisma/client/runtime/library";
+import { Prisma, Role } from "@prisma/client";
+import { BadRequestError, createWithUniqueNumber, errorToResponse } from "@/app/api/finance/_lib/shared";
+
+const { Decimal } = Prisma;
 
 /**
  * GET /api/finance/refunds
@@ -82,15 +84,8 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json({ refunds });
-  } catch (error: any) {
-    console.error("Error fetching refunds:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching refunds");
   }
 }
 
@@ -124,7 +119,6 @@ export async function POST(request: NextRequest) {
       where: { id: body.paymentId },
       include: {
         invoice: true,
-        refunds: true,
       },
     });
 
@@ -143,63 +137,68 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const totalRefunded = payment.refunds
-      .filter(r => r.status !== "REJECTED")
-      .reduce((sum, r) => sum.add(r.amount), new Decimal(0));
+    const centreId = payment.centreId;
 
-    if (totalRefunded.add(refundAmount).gt(payment.amount)) {
-      return NextResponse.json(
-        { error: "Refund amount exceeds payment amount" },
-        { status: 400 }
-      );
-    }
+    const refund = await createWithUniqueNumber(
+      "REF",
+      centreId,
+      () => prisma.refund.count({ where: { centreId } }),
+      (refundNumber) =>
+        prisma.$transaction(async (tx) => {
+          // Serialise refund requests per payment so the sum check cannot race
+          await tx.$queryRaw`SELECT id FROM "Payment" WHERE id = ${payment.id} FOR UPDATE`;
 
-    const year = new Date().getFullYear();
-    const count = await prisma.refund.count({
-      where: { centreId: session.user.centerId }
-    });
-    const refundNumber = `REF-${year}-${String(count + 1).padStart(4, '0')}`;
+          const existing = await tx.refund.aggregate({
+            where: { paymentId: payment.id, status: { not: "REJECTED" } },
+            _sum: { amount: true },
+          });
+          const totalRefunded = existing._sum.amount ?? new Decimal(0);
+          if (totalRefunded.add(refundAmount).gt(payment.amount)) {
+            throw new BadRequestError("Refund amount exceeds payment amount");
+          }
 
-    const refund = await prisma.refund.create({
-      data: {
-        refundNumber,
-        paymentId: body.paymentId,
-        amount: refundAmount,
-        reason: body.reason,
-        status: "PENDING",
-        refundMethod: body.refundMethod,
-        requestedById: session.user.id,
-        centreId: session.user.centerId,
-      },
-      include: {
-        payment: {
-          include: {
-            invoice: {
-              include: {
-                studentAccount: {
-                  include: {
-                    student: {
-                      select: {
-                        id: true,
-                        name: true,
-                        email: true,
+          return tx.refund.create({
+            data: {
+              refundNumber,
+              paymentId: payment.id,
+              amount: refundAmount,
+              reason: body.reason,
+              status: "PENDING",
+              refundMethod: body.refundMethod,
+              requestedById: session.user.id,
+              centreId,
+            },
+            include: {
+              payment: {
+                include: {
+                  invoice: {
+                    include: {
+                      studentAccount: {
+                        include: {
+                          student: {
+                            select: {
+                              id: true,
+                              name: true,
+                              email: true,
+                            },
+                          },
+                        },
                       },
                     },
                   },
                 },
               },
+              requestedBy: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                },
+              },
             },
-          },
-        },
-        requestedBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-      },
-    });
+          });
+        })
+    );
 
     await auditCreate(
       session.user.id,
@@ -213,19 +212,12 @@ export async function POST(request: NextRequest) {
         amount: refund.amount.toString(),
         status: refund.status,
       },
-      session.user.centerId,
+      centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
     return NextResponse.json({ refund }, { status: 201 });
-  } catch (error: any) {
-    console.error("Error creating refund:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "creating refund");
   }
 }

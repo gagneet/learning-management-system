@@ -62,7 +62,10 @@ export default async function AssessmentLevelDetailPage({
         },
       },
       currentPlacements: {
-        where: { status: { not: "ARCHIVED" } },
+        where: {
+          status: { not: "ARCHIVED" },
+          ...(user.role === "SUPER_ADMIN" ? {} : { centreId: user.centerId }),
+        },
         orderBy: { placedAt: "desc" },
         take: 50,
         select: {

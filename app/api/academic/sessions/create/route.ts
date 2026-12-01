@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { parseDate } from "@/lib/academic/route-helpers";
 
 // POST /api/sessions/create - Create a new live session
 export async function POST(request: NextRequest) {
@@ -45,6 +46,27 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const parsedStart = parseDate(startTime);
+    const parsedEnd = endTime ? parseDate(endTime) : null;
+    if (!parsedStart || (endTime && !parsedEnd)) {
+      return NextResponse.json({ error: "Invalid startTime or endTime" }, { status: 400 });
+    }
+
+    // Teachers always tutor their own sessions; others must pick a teacher in their centre
+    const resolvedTutorId = user.role === "TEACHER" ? user.id : tutorId || user.id;
+    if (user.role !== "TEACHER") {
+      const tutor = await prisma.user.findUnique({
+        where: { id: resolvedTutorId },
+        select: { centerId: true, role: true },
+      });
+      if (!tutor || tutor.role !== "TEACHER" || tutor.centerId !== user.centerId) {
+        return NextResponse.json(
+          { error: "tutorId must be a teacher in your center" },
+          { status: 400 }
+        );
+      }
+    }
+
     // Optional: Check if lesson exists (for backwards compatibility)
     if (lessonId) {
       const lesson = await prisma.lesson.findUnique({
@@ -83,9 +105,9 @@ export async function POST(request: NextRequest) {
         title,
         description,
         provider,
-        startTime: new Date(startTime),
-        endTime: endTime ? new Date(endTime) : null,
-        tutorId: tutorId || user.id,
+        startTime: parsedStart,
+        endTime: parsedEnd,
+        tutorId: resolvedTutorId,
         centreId: user.centerId!,
         status: "SCHEDULED",
         // These would be populated by the integration service

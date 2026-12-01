@@ -7,7 +7,7 @@ jest.mock("@/lib/prisma", () => ({
   prisma: {
     studentSessionEnrollment: {
       findUnique: jest.fn(),
-      update: jest.fn(),
+      updateMany: jest.fn(),
     },
     sessionPresenceLog: {
       create: jest.fn(),
@@ -40,7 +40,7 @@ describe("/api/academic/sessions/presence", () => {
     };
 
     (prisma.studentSessionEnrollment.findUnique as jest.Mock).mockResolvedValue(mockEnrollment);
-    (prisma.studentSessionEnrollment.update as jest.Mock).mockResolvedValue({});
+    (prisma.studentSessionEnrollment.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
 
     const { req } = createMocks({
       method: "POST",
@@ -58,10 +58,12 @@ describe("/api/academic/sessions/presence", () => {
     expect(response.status).toBe(200);
     expect(data.activeMs).toBeGreaterThan(1000);
     expect(prisma.sessionPresenceLog.create).toHaveBeenCalled();
-    expect(prisma.studentSessionEnrollment.update).toHaveBeenCalledWith(
+    // Atomic increment, conditional on lastActiveAt so concurrent heartbeats can't double-count
+    expect(prisma.studentSessionEnrollment.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
+        where: { id: "enr-1", lastActiveAt: lastActive },
         data: expect.objectContaining({
-          activeMs: expect.any(Number),
+          activeMs: { increment: expect.any(Number) },
         }),
       })
     );

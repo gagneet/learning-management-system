@@ -252,22 +252,11 @@ fi
 if [ "$SKIP_DEPS" = false ]; then
     print_step "Step 4/9: Installing dependencies"
 
-    # If package.json is newer than package-lock.json, packages were added/updated.
-    # Run npm install to regenerate the lock file, then verify with npm ci.
-    if [ "package.json" -nt "package-lock.json" ] || [ ! -f "package-lock.json" ]; then
-        print_warning "Lock file is out of sync — running npm install to update it"
-        npm install --include=dev || {
-            print_error "Failed to run npm install"
-            exit 1
-        }
-        print_success "Lock file updated"
-    else
-        # Lock file is in sync — use npm ci for reproducible install
-        npm ci --include=dev || {
-            print_error "Failed to install dependencies"
-            exit 1
-        }
-    fi
+    # The committed lockfile is the source of truth; never rewrite it during a deploy.
+    npm ci --include=dev || {
+        print_error "Failed to install dependencies (is package-lock.json in sync with package.json?)"
+        exit 1
+    }
 
     print_success "Dependencies installed"
 else

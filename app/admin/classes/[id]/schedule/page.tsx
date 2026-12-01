@@ -29,7 +29,7 @@ export default async function ClassSchedulePage({
     },
   });
 
-  if (!classData) {
+  if (!classData || (user.role !== "SUPER_ADMIN" && classData.centreId !== user.centerId)) {
     notFound();
   }
 

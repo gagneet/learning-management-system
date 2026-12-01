@@ -8,6 +8,7 @@ import Header from "@/components/Header";
 
 interface SessionPlannerClientProps {
   initialSessions: any[];
+  initialDate: string;
   students: any[];
   courses: any[];
   exercises: any[];
@@ -23,6 +24,7 @@ interface SessionPlannerClientProps {
 
 export default function SessionPlannerClient({
   initialSessions,
+  initialDate,
   students,
   courses,
   exercises,
@@ -31,13 +33,16 @@ export default function SessionPlannerClient({
   user,
 }: SessionPlannerClientProps) {
   const router = useRouter();
-  const [sessions, setSessions] = useState(initialSessions);
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const sessions = initialSessions;
+  const [currentDate, setCurrentDate] = useState(() => new Date(initialDate));
   const [showPlanningForm, setShowPlanningForm] = useState(false);
 
   const handleDateChange = (date: Date) => {
     setCurrentDate(date);
-    // TODO: Fetch sessions for the new date range
+    if (date.getFullYear() !== currentDate.getFullYear() || date.getMonth() !== currentDate.getMonth()) {
+      const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      router.push(`/dashboard/tutor/planner?month=${month}`);
+    }
   };
 
   const handleCreateSession = () => {

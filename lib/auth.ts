@@ -9,6 +9,8 @@ import {
   isAdminRole,
 } from "@/lib/admin-login-log";
 
+const ROLE_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   trustHost: true,
   providers: [
@@ -79,12 +81,37 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = user.role;
         token.centerId = user.centerId;
         token.centerName = user.centerName;
         token.themePreference = user.themePreference;
+        token.refreshedAt = Date.now();
+        return token;
+      }
+
+      // Client-side useSession().update({ user: { themePreference } }) after a theme change.
+      const requestedTheme = session?.user?.themePreference;
+      if (trigger === "update" && ["LIGHT", "GRAY", "DARK"].includes(requestedTheme)) {
+        token.themePreference = requestedTheme;
+      }
+
+      // Re-sync role/centre from the DB at most every 5 minutes so demotions,
+      // centre moves and deletions take effect without waiting for token expiry.
+      const refreshedAt = typeof token.refreshedAt === "number" ? token.refreshedAt : 0;
+      if (token.sub && Date.now() - refreshedAt > ROLE_REFRESH_INTERVAL_MS) {
+        const current = await prisma.user.findUnique({
+          where: { id: token.sub },
+          select: { role: true, centerId: true, center: { select: { name: true } } },
+        });
+        if (!current) {
+          return null; // user deleted: invalidate the session
+        }
+        token.role = current.role;
+        token.centerId = current.centerId;
+        token.centerName = current.center.name;
+        token.refreshedAt = Date.now();
       }
       return token;
     },

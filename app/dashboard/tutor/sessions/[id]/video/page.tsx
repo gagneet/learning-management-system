@@ -1,7 +1,21 @@
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
+import { videoService } from "@/lib/video-service";
 import { prisma } from "@/lib/prisma";
 import MultiStudentSessionPage from "@/components/session/MultiStudentSessionPage";
+
+// One open VideoParticipant row per user; Daily.co webhooks/clients close it on leave.
+async function trackParticipantJoin(sessionId: string, userId: string) {
+  const active = await prisma.videoParticipant.findFirst({
+    where: { sessionId, userId, leftAt: null },
+    select: { id: true },
+  });
+  if (!active) {
+    await prisma.videoParticipant.create({
+      data: { sessionId, userId, participantId: `${userId}-${Date.now()}`, joinedAt: new Date() },
+    });
+  }
+}
 
 interface VideoSessionPageProps {
   params: Promise<{
@@ -66,24 +80,22 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
     redirect("/dashboard");
   }
 
-  // Check if video room exists - if not, redirect to create it
+  // Tutors auto-create the Daily.co room on first visit (in-process, no HTTP hop).
   if (!sessionData.videoRoomUrl && isTutor) {
-    // Auto-create video room for tutors
     try {
-      const response = await fetch(
-        `${process.env.NEXTAUTH_URL}/api/sessions/${id}/video/create`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      if (response.ok) {
-        // Reload page to get updated session data
-        redirect(`/dashboard/tutor/sessions/${id}/video`);
-      }
+      const room = await videoService.createRoom({
+        sessionId: sessionData.id,
+        maxParticipants: 10,
+        enableRecording: true,
+        enableTranscription: true,
+        expiresAt: sessionData.endTime || undefined,
+      });
+      await prisma.session.update({
+        where: { id: sessionData.id },
+        data: { videoRoomId: room.name, videoRoomUrl: room.url, videoProvider: "DAILY" },
+      });
+      sessionData.videoRoomId = room.name;
+      sessionData.videoRoomUrl = room.url;
     } catch (error) {
       console.error("Failed to create video room:", error);
     }
@@ -105,22 +117,17 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
     );
   }
 
-  // Generate video token for current user
-  let videoToken = "";
+  let videoToken: string;
   try {
-    const tokenResponse = await fetch(
-      `${process.env.NEXTAUTH_URL}/api/sessions/${id}/video/token`,
-      {
-        headers: {
-          Cookie: `authjs.session-token=${session}`, // Pass session cookie
-        },
-      }
-    );
-
-    if (tokenResponse.ok) {
-      const data = await tokenResponse.json();
-      videoToken = data.token;
-    }
+    videoToken = await videoService.generateToken({
+      sessionId: sessionData.id,
+      userId: user.id,
+      userName: user.name || "Unknown User",
+      isTutor,
+      enableRecording: isTutor,
+      expiresIn: 7200,
+    });
+    await trackParticipantJoin(sessionData.id, user.id);
   } catch (error) {
     console.error("Failed to generate video token:", error);
     return (

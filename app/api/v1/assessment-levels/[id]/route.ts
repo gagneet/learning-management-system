@@ -9,6 +9,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
 
   try {
     const level = await prisma.assessmentAge.findUnique({
@@ -93,7 +98,8 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE)) {
+  // Curriculum is global (no centreId), so only SUPER_ADMIN may change it.
+  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE) || session.user.role !== "SUPER_ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

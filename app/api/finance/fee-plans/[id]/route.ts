@@ -13,6 +13,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditUpdate, auditDelete } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * GET /api/finance/fee-plans/[id]
@@ -52,15 +53,8 @@ export async function GET(
     validateCentreAccess(session, feePlan.centreId);
 
     return NextResponse.json({ feePlan });
-  } catch (error: any) {
-    console.error("Error fetching fee plan:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching fee plan");
   }
 }
 
@@ -133,20 +127,13 @@ export async function PUT(
         frequency: updatedPlan.frequency,
         status: updatedPlan.status,
       },
-      session.user.centerId,
+      existingPlan.centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
     return NextResponse.json({ feePlan: updatedPlan });
-  } catch (error: any) {
-    console.error("Error updating fee plan:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "updating fee plan");
   }
 }
 
@@ -203,9 +190,13 @@ export async function DELETE(
       status: feePlan.status,
     };
 
-    await prisma.feePlan.delete({
-      where: { id },
-    });
+    // Cancelled invoices still reference the plan (no cascade): archive instead of deleting.
+    const referenced = await prisma.invoice.count({ where: { feePlanId: id } });
+    if (referenced > 0) {
+      await prisma.feePlan.update({ where: { id }, data: { status: "ARCHIVED" } });
+    } else {
+      await prisma.feePlan.delete({ where: { id } });
+    }
 
     await auditDelete(
       session.user.id,
@@ -214,19 +205,12 @@ export async function DELETE(
       "FeePlan",
       feePlan.id,
       beforeState,
-      session.user.centerId,
+      feePlan.centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
     return NextResponse.json({ message: "Fee plan deleted successfully" });
-  } catch (error: any) {
-    console.error("Error deleting fee plan:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "deleting fee plan");
   }
 }

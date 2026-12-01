@@ -10,8 +10,10 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
-import { Decimal } from "@prisma/client/runtime/library";
+import { Prisma, Role } from "@prisma/client";
+import { errorToResponse } from "@/app/api/finance/_lib/shared";
+
+const { Decimal } = Prisma;
 
 /**
  * POST /api/finance/payments
@@ -41,9 +43,6 @@ export async function POST(request: NextRequest) {
 
     const invoice = await prisma.invoice.findUnique({
       where: { id: body.invoiceId },
-      include: {
-        studentAccount: true,
-      },
     });
 
     if (!invoice) {
@@ -51,6 +50,13 @@ export async function POST(request: NextRequest) {
     }
 
     validateCentreAccess(session, invoice.centreId);
+
+    if (!["SENT", "PARTIAL", "OVERDUE"].includes(invoice.status)) {
+      return NextResponse.json(
+        { error: `Cannot record a payment against a ${invoice.status} invoice` },
+        { status: 400 }
+      );
+    }
 
     const paymentAmount = new Decimal(body.amount);
 
@@ -61,76 +67,87 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (paymentAmount.gt(invoice.balance)) {
+    const paymentDate = new Date(body.paymentDate);
+    if (Number.isNaN(paymentDate.getTime())) {
+      return NextResponse.json({ error: "Invalid paymentDate" }, { status: 400 });
+    }
+
+    const result = await prisma.$transaction(async (tx) => {
+      // Conditional update: fails if a concurrent payment already consumed the balance
+      const applied = await tx.invoice.updateMany({
+        where: { id: invoice.id, balance: { gte: paymentAmount } },
+        data: {
+          paidAmount: { increment: paymentAmount },
+          balance: { decrement: paymentAmount },
+        },
+      });
+      if (applied.count !== 1) {
+        return null;
+      }
+
+      const { balance } = await tx.invoice.findUniqueOrThrow({
+        where: { id: invoice.id },
+        select: { balance: true },
+      });
+      const newStatus = balance.lte(0) ? "PAID" : "PARTIAL";
+      await tx.invoice.update({ where: { id: invoice.id }, data: { status: newStatus } });
+
+      await tx.studentAccount.update({
+        where: { id: invoice.studentAccountId },
+        data: {
+          totalPaid: { increment: paymentAmount },
+          balance: { decrement: paymentAmount },
+        },
+      });
+
+      const payment = await tx.payment.create({
+        data: {
+          invoiceId: invoice.id,
+          amount: paymentAmount,
+          method: body.method,
+          paymentDate,
+          reference: body.reference,
+          notes: body.notes,
+          recordedById: session.user.id,
+          centreId: invoice.centreId,
+        },
+        include: {
+          invoice: {
+            include: {
+              studentAccount: {
+                include: {
+                  student: {
+                    select: {
+                      id: true,
+                      name: true,
+                      email: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          recordedBy: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
+      });
+
+      return { payment, newStatus };
+    });
+
+    if (!result) {
       return NextResponse.json(
         { error: "Payment amount exceeds invoice balance" },
         { status: 400 }
       );
     }
 
-    const payment = await prisma.payment.create({
-      data: {
-        invoiceId: body.invoiceId,
-        amount: paymentAmount,
-        method: body.method,
-        paymentDate: new Date(body.paymentDate),
-        reference: body.reference,
-        notes: body.notes,
-        recordedById: session.user.id,
-        centreId: session.user.centerId,
-      },
-      include: {
-        invoice: {
-          include: {
-            studentAccount: {
-              include: {
-                student: {
-                  select: {
-                    id: true,
-                    name: true,
-                    email: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-        recordedBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-      },
-    });
-
-    const newPaidAmount = invoice.paidAmount.add(paymentAmount);
-    const newBalance = invoice.total.sub(newPaidAmount);
-
-    let newStatus = invoice.status;
-    if (newBalance.lte(0)) {
-      newStatus = "PAID";
-    } else if (newPaidAmount.gt(0)) {
-      newStatus = "PARTIAL";
-    }
-
-    await prisma.invoice.update({
-      where: { id: invoice.id },
-      data: {
-        paidAmount: newPaidAmount,
-        balance: newBalance,
-        status: newStatus,
-      },
-    });
-
-    await prisma.studentAccount.update({
-      where: { id: invoice.studentAccountId },
-      data: {
-        totalPaid: invoice.studentAccount.totalPaid.add(paymentAmount),
-        balance: invoice.studentAccount.balance.sub(paymentAmount),
-      },
-    });
+    const { payment, newStatus } = result;
 
     await auditCreate(
       session.user.id,
@@ -144,19 +161,12 @@ export async function POST(request: NextRequest) {
         method: payment.method,
         invoiceStatus: newStatus,
       },
-      session.user.centerId,
+      invoice.centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
     return NextResponse.json({ payment }, { status: 201 });
-  } catch (error: any) {
-    console.error("Error recording payment:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "recording payment");
   }
 }

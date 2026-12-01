@@ -11,6 +11,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { auditEscalate } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * POST /api/tickets/[id]/escalate
@@ -102,19 +103,12 @@ export async function POST(
         status: updatedTicket.status,
         priority: updatedTicket.priority,
       },
-      session.user.centerId,
+      ticket.centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
     return NextResponse.json({ ticket: updatedTicket });
-  } catch (error: any) {
-    console.error("Error escalating ticket:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "escalating ticket");
   }
 }

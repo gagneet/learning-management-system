@@ -10,16 +10,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // TODO: Once Notification model is added to Prisma schema, update in database
-    // await prisma.notification.updateMany({
-    //   where: {
-    //     userId: session.user.id,
-    //     read: false,
-    //   },
-    //   data: {
-    //     read: true,
-    //   },
-    // });
+    await prisma.notification.updateMany({
+      where: {
+        userId: session.user.id,
+        read: false,
+      },
+      data: {
+        read: true,
+      },
+    });
 
     return NextResponse.json({ success: true });
   } catch (error) {

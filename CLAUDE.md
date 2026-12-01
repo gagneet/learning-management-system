@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a **Learning Management System (LMS)** built with Next.js 16, React 19, TypeScript, Prisma, and PostgreSQL. The system supports multi-tenancy (multiple learning centers), role-based access control, course management with hierarchical structure, gamification, financial tracking, and live session integration.
+This is a **Learning Management System (LMS)** built with Next.js 16, React 19, TypeScript 6, Prisma 7, and PostgreSQL 18. The system supports multi-tenancy (multiple learning centers), role-based access control, course management with hierarchical structure, gamification, financial tracking, and live session integration.
 
 **Production URL**: https://lms.gagneet.com
 
@@ -29,9 +29,22 @@ npm run db:prod:migrate    # Apply migrations using .env.production
 npm run db:archive:legacy  # Archive explicitly named unmanaged production tables before cleanup
 npm run db:restore:archive # Replay archived table data back into managed tables when needed
 npm run db:push            # Local-only schema sync for throwaway experimentation
-npm run db:seed       # Seed database with sample data
+npm run db:seed       # Seed database with sample data (prisma db seed → tsx prisma/seed.ts)
 npx prisma studio     # Open Prisma Studio for database GUI
 ```
+
+### Scheduled Jobs (run via cron)
+```bash
+npm run job:escalateTickets        # 01:00 — escalate tickets past SLA
+npm run job:generateCatchups       # 02:00 — backfill catch-ups for ABSENT attendance
+npm run job:updateOverdueCatchups  # 03:00 — mark past-due catch-ups OVERDUE
+```
+
+### Prisma 7 Notes
+- Datasource URL and seed command live in `prisma.config.ts` (not `schema.prisma`); it loads `.env` via `dotenv/config`
+- Prisma 7 is Rust-free: `PrismaClient` requires the `@prisma/adapter-pg` driver adapter — always import the singleton from `@/lib/prisma`, never `new PrismaClient()`
+- Use `Prisma.Decimal` (the old `@prisma/client/runtime/library` path no longer exists)
+- npm 12 blocks install scripts by default; `allowScripts` in `package.json` approves `prisma`, `@prisma/engines` and `esbuild`
 
 ### Production Deployment
 ```bash
@@ -96,7 +109,8 @@ Course (status: DRAFT/PUBLISHED/ARCHIVED)
 ```
 
 ### Database Schema Patterns
-- **Prisma Client**: Singleton pattern in `lib/prisma.ts`
+- **Prisma Client**: Singleton pattern in `lib/prisma.ts` (pg driver adapter)
+- **Catch-up packages**: Always create via `ensureCatchUpForAbsence()` in `lib/catchups.ts` (due = session start + 7 days, SLA = start + 48h, tenant from the attendance record)
 - **Multi-tenancy**: `centerId` foreign key on most models
 - **Parent-Student Relationships**: Self-referential relationship on User model (parentId/children)
 - **Soft Deletes**: Use `ARCHIVED` status instead of deletion
@@ -470,10 +484,12 @@ If deployment fails or issues occur:
 - Path alias `@/` for root directory
 - JSX: `react-jsx` (new JSX transform)
 - Target: ES2017
+- TypeScript pinned to 6.0.x: typescript-eslint requires `<6.1` and ts-jest `<7`
 
 ### ESLint Configuration
 - **Version**: ESLint v9 with flat config (`eslint.config.mjs`)
 - Uses `eslint-config-next` for Next.js 16 rules
+- Stays on ESLint 9.x: eslint-plugin-react/import/jsx-a11y peer ranges stop at ESLint 9 (v10 would need `--legacy-peer-deps`)
 - `npm run lint` runs `eslint app/ components/ contexts/ lib/ types/`
 - `npm run lint:fix` auto-fixes issues
 - **Note**: Next.js 16 removed `next lint` command - use `eslint` directly

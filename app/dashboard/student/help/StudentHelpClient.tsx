@@ -17,8 +17,8 @@ type HelpRequest = {
 };
 
 interface StudentHelpClientProps {
-  studentId: string;
   helpRequests: HelpRequest[];
+  liveEnrollment: { id: string; sessionTitle: string } | null;
 }
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -35,7 +35,7 @@ const STATUS_COLORS: Record<string, string> = {
   RESOLVED: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
 };
 
-export default function StudentHelpClient({ studentId, helpRequests }: StudentHelpClientProps) {
+export default function StudentHelpClient({ helpRequests, liveEnrollment }: StudentHelpClientProps) {
   const { data: session } = useSession();
   const [message, setMessage] = useState("");
   const [priority, setPriority] = useState("MEDIUM");
@@ -46,7 +46,7 @@ export default function StudentHelpClient({ studentId, helpRequests }: StudentHe
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
+    if (!message.trim() || !liveEnrollment) return;
 
     setSubmitting(true);
     setError("");
@@ -56,12 +56,12 @@ export default function StudentHelpClient({ studentId, helpRequests }: StudentHe
       const res = await fetch("/api/v1/help-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: message.trim(), priority }),
+        body: JSON.stringify({ sessionEnrollmentId: liveEnrollment.id, helpText: message.trim(), priority }),
       });
 
       if (res.ok) {
         const data = await res.json();
-        setRequests([data.helpRequest, ...requests]);
+        setRequests([{ ...data.data, session: { id: data.data.sessionId, title: liveEnrollment.sessionTitle }, exercise: null }, ...requests]);
         setMessage("");
         setPriority("MEDIUM");
         setSuccess("Your help request has been submitted. A tutor will respond shortly.");
@@ -123,7 +123,15 @@ export default function StudentHelpClient({ studentId, helpRequests }: StudentHe
             </div>
           )}
 
+          {!liveEnrollment ? (
+            <p className="text-gray-600 dark:text-gray-400">
+              Help requests are available during a live session. Join your session and come back here, or ask your tutor directly.
+            </p>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Live session: <span className="font-medium">{liveEnrollment.sessionTitle}</span>
+            </p>
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Describe what you need help with
@@ -162,6 +170,7 @@ export default function StudentHelpClient({ studentId, helpRequests }: StudentHe
               {submitting ? "Submitting..." : "Submit Help Request"}
             </button>
           </form>
+          )}
         </div>
 
         {/* Open Requests */}

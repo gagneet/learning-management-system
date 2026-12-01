@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { HomeworkStatus } from "@prisma/client";
 
 // GET /api/v1/homework/:id - Get homework assignment details
 export async function GET(
@@ -155,15 +156,32 @@ export async function PATCH(
 
   try {
     const body = await request.json();
-    const {
-      title,
-      description,
-      dueDate,
-      estimatedTime,
-      status,
-      totalScore,
-      feedback,
-    } = body;
+    const { dueDate, status, totalScore, feedback } = body;
+
+    if (status !== undefined && !Object.values(HomeworkStatus).includes(status)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid status" },
+        { status: 400 }
+      );
+    }
+
+    if (
+      totalScore !== undefined &&
+      (typeof totalScore !== "number" || !Number.isFinite(totalScore) || totalScore < 0)
+    ) {
+      return NextResponse.json(
+        { success: false, error: "totalScore must be a non-negative number" },
+        { status: 400 }
+      );
+    }
+
+    const parsedDueDate = dueDate !== undefined ? new Date(dueDate) : undefined;
+    if (parsedDueDate && isNaN(parsedDueDate.getTime())) {
+      return NextResponse.json(
+        { success: false, error: "dueDate must be a valid date" },
+        { status: 400 }
+      );
+    }
 
     // Get existing homework
     const existing = await prisma.homeworkAssignment.findUnique({
@@ -172,6 +190,11 @@ export async function PATCH(
         student: {
           select: {
             centerId: true,
+          },
+        },
+        exercise: {
+          select: {
+            maxScore: true,
           },
         },
       },
@@ -195,11 +218,7 @@ export async function PATCH(
     // Build update data
     const updateData: any = {};
 
-    if (title !== undefined) updateData.title = title;
-    if (description !== undefined) updateData.description = description;
-    if (dueDate !== undefined)
-      updateData.dueDate = dueDate ? new Date(dueDate) : null;
-    if (estimatedTime !== undefined) updateData.estimatedTime = estimatedTime;
+    if (parsedDueDate) updateData.dueDate = parsedDueDate;
     if (feedback !== undefined) updateData.feedback = feedback;
 
     // Status updates
@@ -213,76 +232,94 @@ export async function PATCH(
       }
     }
 
-    // Update homework
-    const homework = await prisma.homeworkAssignment.update({
-      where: { id: homeworkId },
-      data: updateData,
-      include: {
-        student: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        course: {
-          select: {
-            id: true,
-            title: true,
-            slug: true,
-          },
-        },
-        assignedBy: {
-          select: {
-            id: true,
-            name: true,
-            role: true,
-          },
-        },
-        exercise: {
-          select: {
-            id: true,
-            title: true,
-            exerciseType: true,
-            maxScore: true,
-          },
-        },
-      },
-    });
+    // Award XP only on the first transition to GRADED, and only when the
+    // homework has a real max score (avoids divide-by-zero XP inflation).
+    // Legacy rows have totalMaxScore 0, so fall back to the exercise's maxScore.
+    const maxScore =
+      existing.totalMaxScore > 0 ? existing.totalMaxScore : existing.exercise.maxScore;
+    const shouldAwardXp =
+      status === "GRADED" &&
+      totalScore !== undefined &&
+      existing.status !== "GRADED" &&
+      maxScore > 0;
 
-    // Award XP if homework is graded and student scored well
-    if (status === "GRADED" && totalScore !== undefined) {
-      const percentageScore = (totalScore / existing.totalMaxScore) * 100;
-
-      let xpToAward = 0;
-      if (percentageScore >= 90) {
-        xpToAward = 100; // Excellent homework
-      } else if (percentageScore >= 70) {
-        xpToAward = 60; // Good homework
-      } else if (percentageScore >= 50) {
-        xpToAward = 30; // Pass
-      }
-
-      if (xpToAward > 0) {
-        await prisma.xPTransaction.create({
-          data: {
-            userId: existing.studentId,
-            amount: xpToAward,
-            description: `Homework graded: ${homework.exercise.title}`,
-            source: "HOMEWORK_SUBMISSION",
-          },
-        });
-
-        await prisma.gamificationProfile.update({
-          where: { userId: existing.studentId },
-          data: {
-            totalXP: {
-              increment: xpToAward,
+    const homework = await prisma.$transaction(async (tx) => {
+      const updated = await tx.homeworkAssignment.update({
+        where: { id: homeworkId },
+        data: updateData,
+        include: {
+          student: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
             },
           },
-        });
+          course: {
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+            },
+          },
+          assignedBy: {
+            select: {
+              id: true,
+              name: true,
+              role: true,
+            },
+          },
+          exercise: {
+            select: {
+              id: true,
+              title: true,
+              exerciseType: true,
+              maxScore: true,
+            },
+          },
+        },
+      });
+
+      if (shouldAwardXp) {
+        const percentageScore = (totalScore / maxScore) * 100;
+
+        let xpToAward = 0;
+        if (percentageScore >= 90) {
+          xpToAward = 100; // Excellent homework
+        } else if (percentageScore >= 70) {
+          xpToAward = 60; // Good homework
+        } else if (percentageScore >= 50) {
+          xpToAward = 30; // Pass
+        }
+
+        if (xpToAward > 0) {
+          await tx.xPTransaction.create({
+            data: {
+              userId: existing.studentId,
+              amount: xpToAward,
+              description: `Homework graded: ${updated.exercise.title}`,
+              sourceId: updated.id,
+              source: "HOMEWORK_SUBMISSION",
+            },
+          });
+
+          await tx.gamificationProfile.upsert({
+            where: { userId: existing.studentId },
+            update: {
+              xp: { increment: xpToAward },
+              totalXP: { increment: xpToAward },
+            },
+            create: {
+              userId: existing.studentId,
+              xp: xpToAward,
+              totalXP: xpToAward,
+            },
+          });
+        }
       }
-    }
+
+      return updated;
+    });
 
     return NextResponse.json({
       success: true,

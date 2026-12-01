@@ -110,6 +110,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.SESSION_CREATE,
     Permissions.SESSION_CANCEL,
     Permissions.SESSION_VIEW,
+    Permissions.SESSION_MANAGE_STUDENTS,
     Permissions.ATTENDANCE_MARK,
     Permissions.ATTENDANCE_VIEW_ALL,
     Permissions.CATCHUP_VIEW_ALL,

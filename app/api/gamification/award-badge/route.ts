@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { auditCreate } from "@/lib/audit";
+import { BadgeType, Role } from "@prisma/client";
 
 // POST /api/gamification/award-badge - Award a badge to a user
 export async function POST(request: NextRequest) {
@@ -42,6 +44,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    if (userId === user.id) {
+      return NextResponse.json({ error: "You cannot award a badge to yourself" }, { status: 403 });
+    }
+
+    if (!Object.values(BadgeType).includes(type)) {
+      return NextResponse.json({ error: "Invalid badge type" }, { status: 400 });
+    }
+
     // Get or create gamification profile
     let profile = await prisma.gamificationProfile.findUnique({
       where: { userId },
@@ -63,6 +73,17 @@ export async function POST(request: NextRequest) {
         iconUrl,
       },
     });
+
+    await auditCreate(
+      user.id,
+      user.name || user.email || "Unknown",
+      user.role as Role,
+      "Badge",
+      badge.id,
+      { userId, name: badge.name, type: badge.type },
+      targetUser.centerId,
+      request.headers.get("x-forwarded-for") || undefined
+    );
 
     return NextResponse.json(badge);
   } catch (error) {

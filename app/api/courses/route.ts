@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { auditCreate } from "@/lib/audit";
+import { Role } from "@prisma/client";
 
 // GET /api/courses - List courses
 export async function GET(request: NextRequest) {
@@ -121,6 +123,17 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    await auditCreate(
+      user.id,
+      user.name || user.email || "Unknown",
+      user.role as Role,
+      "Course",
+      course.id,
+      { title: course.title, slug: course.slug, status: course.status },
+      course.centerId,
+      request.headers.get("x-forwarded-for") || undefined
+    );
 
     return NextResponse.json(course, { status: 201 });
   } catch (error) {

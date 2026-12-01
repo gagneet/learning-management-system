@@ -61,7 +61,6 @@ export async function GET(request: NextRequest) {
             break;
           case "REFUND":
             summary.totalRefunds += transaction.amount;
-            summary.totalRevenue -= transaction.amount;
             break;
         }
       } else if (transaction.status === "pending") {
@@ -71,15 +70,22 @@ export async function GET(request: NextRequest) {
       }
     });
 
-    // Calculate profit margin
-    const totalCosts = summary.totalTutorPayments + summary.totalOperationalCosts;
-    const netRevenue = summary.totalRevenue - summary.totalRefunds;
-    const profitMargin = netRevenue - totalCosts;
+    // Amounts are Float in the schema: round every figure to cents.
+    const cents = (n: number) => Math.round(n * 100) / 100;
+    const totalCosts = cents(summary.totalTutorPayments + summary.totalOperationalCosts);
+    const netRevenue = cents(summary.totalRevenue - summary.totalRefunds);
+    const profitMargin = cents(netRevenue - totalCosts);
     const profitMarginPercentage = netRevenue > 0 ? (profitMargin / netRevenue) * 100 : 0;
 
     return NextResponse.json({
       summary: {
         ...summary,
+        totalRevenue: cents(summary.totalRevenue),
+        totalTutorPayments: cents(summary.totalTutorPayments),
+        totalOperationalCosts: cents(summary.totalOperationalCosts),
+        totalRefunds: cents(summary.totalRefunds),
+        pendingPayments: cents(summary.pendingPayments),
+        completedPayments: cents(summary.completedPayments),
         netRevenue,
         totalCosts,
         profitMargin,

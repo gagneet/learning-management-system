@@ -5,6 +5,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { parseDate } from "@/lib/academic/route-helpers";
 
 // POST /api/sessions/manage - Create a new session with multiple student enrollments
 export async function POST(request: NextRequest) {
@@ -96,6 +97,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (tutor.role !== "TEACHER") {
+      return NextResponse.json({ error: "Tutor must be a teacher" }, { status: 400 });
+    }
+
+    // Teachers can only schedule their own sessions
+    if (user.role === "TEACHER" && tutorId !== user.id) {
+      return NextResponse.json(
+        { error: "Teachers can only create sessions for themselves" },
+        { status: 403 }
+      );
+    }
+
+    const parsedStart = parseDate(startTime);
+    const parsedEnd = endTime ? parseDate(endTime) : null;
+    if (!parsedStart || (endTime && !parsedEnd)) {
+      return NextResponse.json({ error: "Invalid startTime or endTime" }, { status: 400 });
+    }
+
     // If classId provided, verify it exists and belongs to same center
     if (classId) {
       const classExists = await prisma.classCohort.findUnique({
@@ -167,8 +186,12 @@ export async function POST(request: NextRequest) {
         }
 
         if (enrollment.lessonId) {
-          const lesson = await prisma.lesson.findUnique({
-            where: { id: enrollment.lessonId },
+          const lesson = await prisma.lesson.findFirst({
+            where: {
+              id: enrollment.lessonId,
+              ...(user.role === "SUPER_ADMIN" ? {} : { module: { course: { centerId: user.centerId } } }),
+            },
+            select: { id: true },
           });
 
           if (!lesson) {
@@ -191,8 +214,8 @@ export async function POST(request: NextRequest) {
           sessionMode,
           meetingLink: sessionMode === "ONLINE" ? meetingLink : null,
           physicalLocation: sessionMode === "PHYSICAL" ? physicalLocation : null,
-          startTime: new Date(startTime),
-          endTime: endTime ? new Date(endTime) : null,
+          startTime: parsedStart,
+          endTime: parsedEnd,
           tutorId,
           classId: classId || null,
           status: "SCHEDULED",

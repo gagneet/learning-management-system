@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { NoteVisibility } from "@prisma/client";
+import { isOneOf } from "@/lib/academic/route-helpers";
 
 // GET /api/v1/tutor-notes - List tutor notes
 export async function GET(request: NextRequest) {
@@ -15,7 +17,6 @@ export async function GET(request: NextRequest) {
 
   const studentId = searchParams.get("studentId");
   const sessionId = searchParams.get("sessionId");
-  const noteType = searchParams.get("noteType");
   const visibility = searchParams.get("visibility");
   const tutorId = searchParams.get("tutorId");
 
@@ -39,34 +40,32 @@ export async function GET(request: NextRequest) {
       // Students can only see EXTERNAL notes about themselves
       where.studentId = user.id;
       where.visibility = "EXTERNAL";
+    } else if (user.role === "FINANCE_ADMIN") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     } else if (user.role !== "SUPER_ADMIN") {
-      // Teachers, supervisors, admins - filter by center
-      const student = studentId
-        ? await prisma.user.findUnique({
-            where: { id: studentId },
-            select: { centerId: true },
-          })
-        : null;
-
-      if (student && student.centerId !== user.centerId) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
+      // Staff: always confined to their own centre
+      where.student = { centerId: user.centerId };
     }
 
-    // Apply filters
-    if (studentId && !["PARENT", "STUDENT"].includes(user.role)) {
+    // Parents/students may narrow within what they're allowed to see
+    if (studentId) {
+      if (user.role === "STUDENT" && studentId !== user.id) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      if (user.role === "PARENT" && !(where.studentId.in as string[]).includes(studentId)) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
       where.studentId = studentId;
     }
 
     if (sessionId) {
-      where.sessionId = sessionId;
-    }
-
-    if (noteType) {
-      where.noteType = noteType;
+      where.enrollment = { sessionId };
     }
 
     if (visibility && !["PARENT", "STUDENT"].includes(user.role)) {
+      if (!isOneOf(NoteVisibility, visibility)) {
+        return NextResponse.json({ error: "Invalid visibility" }, { status: 400 });
+      }
       where.visibility = visibility;
     }
 
@@ -213,10 +212,10 @@ export async function POST(request: NextRequest) {
     if (enrollmentId) {
       const enrollmentExists = await prisma.studentSessionEnrollment.findUnique({
         where: { id: enrollmentId },
-        select: { id: true },
+        select: { studentId: true },
       });
 
-      if (!enrollmentExists) {
+      if (!enrollmentExists || enrollmentExists.studentId !== studentId) {
         return NextResponse.json(
           { success: false, error: "Session enrollment not found" },
           { status: 404 }

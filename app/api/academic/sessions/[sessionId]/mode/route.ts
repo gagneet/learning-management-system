@@ -85,6 +85,11 @@ export async function PATCH(
     }
     validateCentreAccess(session, sessionCentreId);
 
+    // Teachers may only change sessions they teach
+    if (session.user.role === "TEACHER" && existingSession.tutorId !== session.user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     // Prepare update data based on mode
     const updateData: any = {
       sessionMode: body.sessionMode,

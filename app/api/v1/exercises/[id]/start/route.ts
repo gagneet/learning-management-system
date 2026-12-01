@@ -32,6 +32,12 @@ export async function POST(
         id: true,
         maxScore: true,
         isActive: true,
+        lesson: {
+          select: {
+            module: { select: { course: { select: { centerId: true } } } },
+            unit: { select: { course: { select: { centerId: true } } } },
+          },
+        },
       },
     });
 
@@ -47,6 +53,34 @@ export async function POST(
         { success: false, error: "Exercise is not active" },
         { status: 400 }
       );
+    }
+
+    const courseCenter =
+      exercise.lesson.module?.course?.centerId || exercise.lesson.unit?.course?.centerId;
+    if (user.role !== "SUPER_ADMIN" && courseCenter && courseCenter !== user.centerId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Linked enrollment/homework must be the caller's own and must include this exercise
+    if (sessionEnrollmentId) {
+      const enrollment = await prisma.studentSessionEnrollment.findUnique({
+        where: { id: sessionEnrollmentId },
+        select: { studentId: true },
+      });
+      if (!enrollment || enrollment.studentId !== user.id) {
+        return NextResponse.json({ success: false, error: "Invalid sessionEnrollmentId" }, { status: 403 });
+      }
+    }
+    if (homeworkAssignmentId) {
+      const homework = await prisma.homeworkAssignment.findUnique({
+        where: { id: homeworkAssignmentId },
+        select: { studentId: true, exerciseId: true, exercises: { select: { exerciseId: true } } },
+      });
+      const includesExercise =
+        homework?.exerciseId === exerciseId || homework?.exercises.some((e) => e.exerciseId === exerciseId);
+      if (!homework || homework.studentId !== user.id || !includesExercise) {
+        return NextResponse.json({ success: false, error: "Invalid homeworkAssignmentId" }, { status: 403 });
+      }
     }
 
     // Check for existing in-progress attempt

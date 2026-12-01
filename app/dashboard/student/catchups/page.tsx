@@ -104,12 +104,16 @@ export default async function StudentCatchupsPage() {
                     </div>
                     <div>
                       {cp.status !== "COMPLETED" ? (
-                        <Link
-                          href={`/dashboard/student/catchups/${cp.id}`}
-                          className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 inline-block text-center w-full md:w-auto"
-                        >
-                          Start Catch-Up
-                        </Link>
+                        <div className="space-y-1">
+                          {cp.notes && <p className="text-sm text-gray-600 dark:text-gray-400">{cp.notes}</p>}
+                          {(Array.isArray(cp.resources) ? (cp.resources as { id?: string; title?: string; url?: string }[]) : []).map((r, i) =>
+                            r?.url ? (
+                              <a key={r.id ?? i} href={r.url} target="_blank" rel="noopener noreferrer" className="block text-blue-600 dark:text-blue-400 hover:underline text-sm">
+                                {r.title || r.url}
+                              </a>
+                            ) : null
+                          )}
+                        </div>
                       ) : (
                         <div className="text-green-600 dark:text-green-400 font-medium">
                           Completed on {cp.completedAt && new Date(cp.completedAt).toLocaleDateString()}

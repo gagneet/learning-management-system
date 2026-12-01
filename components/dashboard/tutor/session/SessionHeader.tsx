@@ -40,9 +40,12 @@ export default function SessionHeader({
     return () => clearInterval(interval);
   }, [isRunning, startTime]);
 
-  useEffect(() => {
+  // Sync with external status changes (React "adjust state on prop change" pattern)
+  const [prevStatus, setPrevStatus] = useState(status);
+  if (status !== prevStatus) {
+    setPrevStatus(status);
     setIsRunning(status === "LIVE");
-  }, [status]);
+  }
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);

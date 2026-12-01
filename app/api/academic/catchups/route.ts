@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { CatchUpStatus } from "@prisma/client";
+import { isOneOf, isUniqueViolation, parseDate } from "@/lib/academic/route-helpers";
 
 /**
  * GET /api/academic/catchups - List catch-up packages
@@ -42,6 +44,9 @@ export async function GET(request: NextRequest) {
     }
 
     if (status) {
+      if (!isOneOf(CatchUpStatus, status)) {
+        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      }
       where.status = status;
     }
 
@@ -85,7 +90,7 @@ export async function POST(request: NextRequest) {
   const { user } = session;
 
   // Only tutors and admins can create catch-ups
-  if (user.role === "STUDENT" || user.role === "PARENT") {
+  if (!["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR", "TEACHER"].includes(user.role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -105,6 +110,11 @@ export async function POST(request: NextRequest) {
         { error: "Missing required fields" },
         { status: 400 }
       );
+    }
+
+    const parsedDueDate = parseDate(dueDate);
+    if (!parsedDueDate) {
+      return NextResponse.json({ error: "Invalid dueDate" }, { status: 400 });
     }
 
     // Validate existence and ownership
@@ -133,7 +143,7 @@ export async function POST(request: NextRequest) {
         studentId,
         sessionId,
         attendanceId,
-        dueDate: new Date(dueDate),
+        dueDate: parsedDueDate,
         resources: resources || [],
         notes,
         centreId: student.centerId,
@@ -143,6 +153,12 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: catchup }, { status: 201 });
   } catch (error) {
+    if (isUniqueViolation(error)) {
+      return NextResponse.json(
+        { error: "A catch-up already exists for this attendance record" },
+        { status: 409 }
+      );
+    }
     console.error("Error creating catchup:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }

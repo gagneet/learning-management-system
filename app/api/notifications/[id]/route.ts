@@ -15,13 +15,16 @@ export async function DELETE(
 
     const { id } = await params;
 
-    // TODO: Once Notification model is added to Prisma schema, delete from database
-    // await prisma.notification.delete({
-    //   where: {
-    //     id,
-    //     userId: session.user.id, // Ensure user owns this notification
-    //   },
-    // });
+    const result = await prisma.notification.deleteMany({
+      where: {
+        id,
+        userId: session.user.id, // Ensure user owns this notification
+      },
+    });
+
+    if (result.count === 0) {
+      return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -10,10 +10,7 @@ import {
   notFoundResponse,
   badRequestResponse,
 } from "@/lib/api-utils";
-import {
-  deductXP,
-  getStudentWithGamification,
-} from "@/lib/gamification-utils";
+import { deductXP, InsufficientXPError } from "@/lib/gamification-utils";
 
 // POST /api/v1/awards/:id/redeem - Redeem an award
 export async function POST(
@@ -35,133 +32,75 @@ export async function POST(
   ]);
   if (roleError) return roleError;
 
+  let body: { studentId?: unknown } = {};
   try {
-    const body = await request.json();
-    const { studentId } = body;
+    body = await request.json();
+  } catch {
+    // Students may POST with no body; admins must send studentId (checked below).
+  }
 
-    // Determine the actual student ID
-    const actualStudentId = user.role === "STUDENT" ? user.id : studentId;
+  const actualStudentId = user.role === "STUDENT" ? user.id : body.studentId;
+  if (typeof actualStudentId !== "string" || !actualStudentId) {
+    return badRequestResponse("studentId is required for admin redemptions");
+  }
 
-    if (!actualStudentId) {
-      return badRequestResponse(
-        "studentId is required for admin redemptions"
-      );
-    }
-
-    // Get award details
+  let xpCost = 0;
+  try {
     const award = await prisma.award.findUnique({
       where: { id: awardId },
-      select: {
-        id: true,
-        name: true,
-        xpCost: true,
-        awardType: true,
-        isActive: true,
-        stockQuantity: true,
-        centreId: true,
-      },
+      select: { id: true, name: true, xpCost: true, isActive: true, stockQuantity: true, centreId: true },
     });
+    if (!award) return notFoundResponse("Award");
+    if (!award.isActive) return badRequestResponse("Award is not currently available");
+    xpCost = award.xpCost;
 
-    if (!award) {
-      return notFoundResponse("Award");
+    const student = await prisma.user.findUnique({
+      where: { id: actualStudentId },
+      select: { id: true, role: true, centerId: true },
+    });
+    if (!student || student.role !== "STUDENT") return notFoundResponse("Student");
+
+    if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-
-    // Verify award is active
-    if (!award.isActive) {
-      return badRequestResponse("Award is not currently available");
-    }
-
-    // Check stock availability
-    if (award.stockQuantity !== null && award.stockQuantity <= 0) {
-      return badRequestResponse("Award is out of stock");
-    }
-
-    // Get student details with gamification profile
-    const student = await getStudentWithGamification(actualStudentId);
-
-    if (!student) {
-      return notFoundResponse("Student");
-    }
-
-    const studentTotalXP = student.gamificationProfile?.totalXP || 0;
-
-    // Verify centre match
     if (award.centreId !== student.centerId) {
       return badRequestResponse("Award not available in student's centre");
     }
 
-    // Check if student has enough XP
-    if (studentTotalXP < award.xpCost) {
-      return badRequestResponse(
-        `Insufficient XP. Required: ${award.xpCost}, Available: ${studentTotalXP}`
-      );
-    }
-
-    // Use a transaction to ensure atomicity
     const redemption = await prisma.$transaction(async (tx) => {
-      // Deduct XP using utility function (handles both XP transaction and profile update)
-      await deductXP(
-        actualStudentId,
-        award.xpCost,
-        `Redeemed award: ${award.name}`,
-        "AWARD_REDEMPTION"
-      );
-
-      // Decrement stock if applicable
       if (award.stockQuantity !== null) {
-        await tx.award.update({
-          where: { id: awardId },
-          data: {
-            stockQuantity: {
-              decrement: 1,
-            },
-          },
+        const { count } = await tx.award.updateMany({
+          where: { id: awardId, stockQuantity: { gt: 0 } },
+          data: { stockQuantity: { decrement: 1 } },
         });
+        if (count !== 1) throw new OutOfStockError();
       }
 
-      // Create redemption record
-      return await tx.awardRedemption.create({
-        data: {
-          studentId: actualStudentId,
-          awardId,
-          xpSpent: award.xpCost,
-        },
+      await deductXP(actualStudentId, award.xpCost, `Redeemed award: ${award.name}`, "AWARD_REDEMPTION", tx, awardId);
+
+      return tx.awardRedemption.create({
+        data: { studentId: actualStudentId, awardId, xpSpent: award.xpCost },
         include: {
-          award: {
-            select: {
-              id: true,
-              name: true,
-              description: true,
-              awardType: true,
-              xpCost: true,
-            },
-          },
+          award: { select: { id: true, name: true, description: true, awardType: true, xpCost: true } },
           student: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              gamificationProfile: {
-                select: {
-                  totalXP: true,
-                },
-              },
-            },
+            select: { id: true, name: true, email: true, gamificationProfile: { select: { totalXP: true } } },
           },
         },
       });
     });
 
     return NextResponse.json(
-      {
-        success: true,
-        data: redemption,
-        message: `Successfully redeemed ${award.name}!`,
-      },
+      { success: true, data: redemption, message: `Successfully redeemed ${award.name}!` },
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof InsufficientXPError) {
+      return badRequestResponse(`Insufficient XP. Required: ${xpCost}`);
+    }
+    if (error instanceof OutOfStockError) return badRequestResponse("Award is out of stock");
     console.error("Error redeeming award:", error);
     return errorResponse("Failed to redeem award");
   }
 }
+
+class OutOfStockError extends Error {}

@@ -4,12 +4,18 @@
  * This configuration follows the healthapp pattern with cluster mode
  * for optimal performance and reliability.
  *
- * Start: pm2 start ecosystem.config.js --env production
+ * Start: pm2 start ecosystem.config.cjs --env production
  * Stop: pm2 stop lms-nextjs
  * Restart: pm2 restart lms-nextjs
  * Logs: pm2 logs lms-nextjs
  * Monitoring: pm2 monit
  */
+
+const path = require('path');
+const prodEnv = require('dotenv').config({ path: path.join(__dirname, '.env.production'), quiet: true }).parsed || {};
+for (const key of ['DATABASE_URL', 'NEXTAUTH_URL', 'NEXTAUTH_SECRET']) {
+  if (!prodEnv[key]) throw new Error(`ecosystem.config.cjs: ${key} missing from .env.production`);
+}
 
 module.exports = {
   apps: [
@@ -21,13 +27,14 @@ module.exports = {
       exec_mode: 'cluster',
       watch: false,
       max_memory_restart: '1G',
+      // Secrets come from the gitignored .env.production (loaded below), never from this file.
       env_production: {
         NODE_ENV: 'production',
         PORT: 3001,
         NEXT_TELEMETRY_DISABLED: 1,
-        DATABASE_URL: 'postgresql://lms_user:VgYeGQQpUZPwZpSaK1JQR9olIfxn5iIn@localhost:5432/lms_production?schema=public',
-        NEXTAUTH_URL: 'https://lms.gagneet.com',
-        NEXTAUTH_SECRET: 'npJ7pycjjUKyvau30OaU5FohUlHZI5dfT0hbPCS7ddk=',
+        DATABASE_URL: prodEnv.DATABASE_URL,
+        NEXTAUTH_URL: prodEnv.NEXTAUTH_URL,
+        NEXTAUTH_SECRET: prodEnv.NEXTAUTH_SECRET,
         AUTH_TRUST_HOST: 'true',
       },
       error_file: './logs/pm2-error.log',

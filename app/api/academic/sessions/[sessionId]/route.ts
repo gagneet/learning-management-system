@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { auditUpdate } from "@/lib/audit";
+import { Role, SessionStatus } from "@prisma/client";
+import { isOneOf, parseDate } from "@/lib/academic/route-helpers";
+
+// Completed and cancelled sessions are terminal.
+const SESSION_TRANSITIONS: Record<SessionStatus, SessionStatus[]> = {
+  SCHEDULED: ["LIVE", "COMPLETED", "CANCELLED"],
+  LIVE: ["COMPLETED", "CANCELLED"],
+  COMPLETED: [],
+  CANCELLED: [],
+};
 
 // GET /api/sessions/[sessionId] - Get session details
 export async function GET(
@@ -77,6 +88,39 @@ export async function GET(
       }
     }
 
+    // Participant-level access for roles that can't view every session
+    const enrolledIds = liveSession.studentEnrollments.map((e) => e.studentId);
+    if (user.role === "STUDENT" && !enrolledIds.includes(user.id)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (user.role === "PARENT") {
+      const child = await prisma.user.findFirst({
+        where: { parentId: user.id, id: { in: enrolledIds } },
+        select: { id: true },
+      });
+      if (!child) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+    }
+    if (user.role === "FINANCE_ADMIN") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Students and parents must not see other students' contact details
+    if (user.role === "STUDENT" || user.role === "PARENT") {
+      return NextResponse.json({
+        ...liveSession,
+        studentEnrollments: liveSession.studentEnrollments.map((e) => ({
+          ...e,
+          student: { ...e.student, email: null },
+        })),
+        attendance: liveSession.attendance.map((a) => ({
+          ...a,
+          user: { ...a.user, email: null },
+        })),
+      });
+    }
+
     return NextResponse.json(liveSession);
   } catch (error) {
     console.error("Error fetching session:", error);
@@ -151,14 +195,37 @@ export async function PUT(
       }
     }
 
+    // Teachers may only edit sessions they teach
+    if (user.role === "TEACHER" && existingSession.tutorId !== user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    if (status !== undefined && status !== existingSession.status) {
+      if (!isOneOf(SessionStatus, status)) {
+        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      }
+      if (!SESSION_TRANSITIONS[existingSession.status].includes(status)) {
+        return NextResponse.json(
+          { error: `Cannot change status from ${existingSession.status} to ${status}` },
+          { status: 400 }
+        );
+      }
+    }
+
+    const parsedStart = startTime ? parseDate(startTime) : undefined;
+    const parsedEnd = endTime ? parseDate(endTime) : undefined;
+    if (parsedStart === null || parsedEnd === null) {
+      return NextResponse.json({ error: "Invalid startTime or endTime" }, { status: 400 });
+    }
+
     // Update session
     const updatedSession = await prisma.session.update({
       where: { id: sessionId },
       data: {
         title,
         description,
-        startTime: startTime ? new Date(startTime) : undefined,
-        endTime: endTime ? new Date(endTime) : undefined,
+        startTime: parsedStart,
+        endTime: parsedEnd,
         status,
         recordingUrl,
         transcriptUrl,
@@ -191,6 +258,28 @@ export async function PUT(
         },
       },
     });
+
+    await auditUpdate(
+      user.id,
+      user.name || "Unknown",
+      user.role as Role,
+      "Session",
+      updatedSession.id,
+      {
+        title: existingSession.title,
+        startTime: existingSession.startTime,
+        endTime: existingSession.endTime,
+        status: existingSession.status,
+      },
+      {
+        title: updatedSession.title,
+        startTime: updatedSession.startTime,
+        endTime: updatedSession.endTime,
+        status: updatedSession.status,
+      },
+      user.centerId,
+      request.headers.get("x-forwarded-for") || undefined
+    );
 
     return NextResponse.json(updatedSession);
   } catch (error) {

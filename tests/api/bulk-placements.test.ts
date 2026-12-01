@@ -30,7 +30,7 @@ jest.mock("@/lib/prisma", () => ({
   prisma: {
     user: { findFirst: jest.fn(), findUnique: jest.fn() },
     assessmentAge: { findFirst: jest.fn() },
-    studentAgeAssessment: { findFirst: jest.fn() },
+    studentAgeAssessment: { findUnique: jest.fn() },
     $transaction: jest.fn(async (cb: any) =>
       cb({
         studentAgeAssessment: {
@@ -140,7 +140,7 @@ describe("POST /api/v1/student-placements/bulk", () => {
     (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
     (prisma.user.findUnique as jest.Mock).mockResolvedValueOnce(VALID_STUDENT);
     (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValueOnce(ASSESSMENT_AGE);
-    (prisma.studentAgeAssessment.findFirst as jest.Mock).mockResolvedValueOnce(null); // no existing
+    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(null); // no existing
     mockTxStudentCreate.mockResolvedValueOnce(NEW_PLACEMENT);
     mockTxHistoryCreate.mockResolvedValueOnce({});
 
@@ -163,7 +163,7 @@ describe("POST /api/v1/student-placements/bulk", () => {
     (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
     (prisma.user.findUnique as jest.Mock).mockResolvedValueOnce(VALID_STUDENT);
     (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValueOnce(ASSESSMENT_AGE);
-    (prisma.studentAgeAssessment.findFirst as jest.Mock).mockResolvedValueOnce({
+    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce({
       id: "existing-placement",
       currentAgeId: "age-8-1",
     });

@@ -5,6 +5,8 @@
  * Handles room creation, token generation, and recording management
  */
 
+import { createHmac, timingSafeEqual } from 'crypto';
+
 interface DailyRoomConfig {
   name: string;
   privacy: 'public' | 'private';
@@ -52,6 +54,11 @@ interface DailyTokenResponse {
 interface RecordingConfig {
   room_name: string;
   instance_id?: string;
+}
+
+/** Response of the room-level recording start/stop endpoints. */
+interface RecordingCommandResponse {
+  status: string;
 }
 
 interface RecordingResponse {
@@ -108,9 +115,11 @@ export class VideoService {
     const roomName = `session-${config.sessionId}`;
     
     // Calculate expiration (default: 24 hours from now)
-    const exp = config.expiresAt 
+    // Room expires at the session end (or in 24h), but never in the past.
+    const nowSec = Math.floor(Date.now() / 1000);
+    const exp = config.expiresAt && config.expiresAt.getTime() / 1000 > nowSec
       ? Math.floor(config.expiresAt.getTime() / 1000)
-      : Math.floor(Date.now() / 1000) + (24 * 60 * 60);
+      : nowSec + (24 * 60 * 60);
 
     const roomConfig: DailyRoomConfig = {
       name: roomName,
@@ -238,22 +247,20 @@ export class VideoService {
   /**
    * Start recording a session
    */
-  async startRecording(sessionId: string): Promise<RecordingResponse> {
+  async startRecording(sessionId: string): Promise<RecordingCommandResponse> {
     if (!this.isConfigured()) {
       throw new Error('Video service not configured');
     }
 
     const roomName = `session-${sessionId}`;
 
-    const response = await fetch(`${this.baseUrl}/recordings/start`, {
+    // Daily REST: POST /rooms/:name/recordings/start -> { status: "sent" }
+    const response = await fetch(`${this.baseUrl}/rooms/${encodeURIComponent(roomName)}/recordings/start`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${this.apiKey}`,
       },
-      body: JSON.stringify({
-        room_name: roomName,
-      }),
     });
 
     if (!response.ok) {
@@ -267,22 +274,20 @@ export class VideoService {
   /**
    * Stop recording a session
    */
-  async stopRecording(sessionId: string): Promise<RecordingResponse> {
+  async stopRecording(sessionId: string): Promise<RecordingCommandResponse> {
     if (!this.isConfigured()) {
       throw new Error('Video service not configured');
     }
 
     const roomName = `session-${sessionId}`;
 
-    const response = await fetch(`${this.baseUrl}/recordings/stop`, {
+    // Daily REST: POST /rooms/:name/recordings/stop -> { status: "sent" }
+    const response = await fetch(`${this.baseUrl}/rooms/${encodeURIComponent(roomName)}/recordings/stop`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${this.apiKey}`,
       },
-      body: JSON.stringify({
-        room_name: roomName,
-      }),
     });
 
     if (!response.ok) {
@@ -383,13 +388,13 @@ export class VideoService {
     secret: string
   ): boolean {
     // Daily.co uses HMAC-SHA256 for webhook signatures
-    const crypto = require('crypto');
-    const expectedSignature = crypto
-      .createHmac('sha256', secret)
+    const expectedSignature = createHmac('sha256', secret)
       .update(payload)
       .digest('hex');
-    
-    return signature === expectedSignature;
+
+    const a = Buffer.from(signature);
+    const b = Buffer.from(expectedSignature);
+    return a.length === b.length && timingSafeEqual(a, b);
   }
 }
 
@@ -403,4 +408,5 @@ export type {
   DailyTokenConfig,
   RecordingConfig,
   RecordingResponse,
+  RecordingCommandResponse,
 };

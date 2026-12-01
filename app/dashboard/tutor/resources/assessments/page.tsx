@@ -13,6 +13,9 @@ export default async function AssessmentToolsPage() {
   }
 
   const { user } = session;
+  if (!["TEACHER", "CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"].includes(user.role)) {
+    redirect("/dashboard");
+  }
 
   const rubrics = await prisma.assessmentRubric.findMany({
     where: {

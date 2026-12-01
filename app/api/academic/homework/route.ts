@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { HomeworkStatus, Role } from "@prisma/client";
 
 // GET /api/v1/homework - List homework assignments
 export async function GET(request: NextRequest) {
@@ -56,8 +56,11 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Apply filters
-    if (studentId && user.role !== "STUDENT") {
+    // Apply filters. Parents may only narrow within their own children.
+    if (studentId && user.role === "PARENT") {
+      const childIds: string[] = where.studentId.in;
+      where.studentId = { in: childIds.includes(studentId) ? [studentId] : [] };
+    } else if (studentId && user.role !== "STUDENT") {
       where.studentId = studentId;
     }
 
@@ -66,6 +69,9 @@ export async function GET(request: NextRequest) {
     }
 
     if (status) {
+      if (!Object.values(HomeworkStatus).includes(status as HomeworkStatus)) {
+        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      }
       where.status = status;
     }
 
@@ -212,9 +218,48 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    const parsedDueDate = new Date(dueDate);
+    if (isNaN(parsedDueDate.getTime())) {
+      return NextResponse.json(
+        { success: false, error: "Invalid dueDate" },
+        { status: 400 }
+      );
+    }
+
+    // Course, exercise and enrollment must all belong to the student's centre
+    const [course, enrollment] = await Promise.all([
+      prisma.course.findFirst({
+        where: { id: courseId, centerId: student.centerId },
+        select: { id: true },
+      }),
+      sessionEnrollmentId
+        ? prisma.studentSessionEnrollment.findFirst({
+            where: { id: sessionEnrollmentId, studentId, centreId: student.centerId },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
+    ]);
+
+    if (!course) {
+      return NextResponse.json(
+        { success: false, error: "Course not found" },
+        { status: 404 }
+      );
+    }
+
+    if (sessionEnrollmentId && !enrollment) {
+      return NextResponse.json(
+        { success: false, error: "Session enrollment not found" },
+        { status: 404 }
+      );
+    }
+
     // Verify exercise exists
-    const exercise = await prisma.exercise.findUnique({
-      where: { id: exerciseId },
+    const exercise = await prisma.exercise.findFirst({
+      where: {
+        id: exerciseId,
+        lesson: { module: { course: { centerId: student.centerId } } },
+      },
       select: {
         id: true,
         title: true,
@@ -238,9 +283,10 @@ export async function POST(request: NextRequest) {
         exerciseId,
         sessionEnrollmentId,
         notes,
-        dueDate: new Date(dueDate),
+        dueDate: parsedDueDate,
         assignedById: user.id,
         status: "NOT_STARTED",
+        totalMaxScore: exercise.maxScore,
       },
       include: {
         student: {

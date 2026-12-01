@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { createAuditLog } from '@/lib/audit';
+import { ensureCatchUpForAbsence } from '@/lib/catchups';
+import { AttendanceStatus, Role } from '@prisma/client';
 
 /**
  * POST /api/academic/attendance/bulk
@@ -84,10 +86,10 @@ export async function POST(request: NextRequest) {
       try {
         const { studentId, status, notes } = record;
 
-        if (!studentId || !status) {
+        if (!studentId || !Object.values(AttendanceStatus).includes(status)) {
           results.errors.push({
             studentId,
-            error: 'studentId and status are required',
+            error: 'studentId and a valid status are required',
           });
           continue;
         }
@@ -120,7 +122,7 @@ export async function POST(request: NextRequest) {
             notes,
             markedAt: new Date(),
             markedById: session.user.id,
-            centreId: session.user.centerId!,
+            centreId: sessionData.centreId,
           },
           update: {
             status,
@@ -132,58 +134,25 @@ export async function POST(request: NextRequest) {
 
         results.created.push(attendanceRecord);
 
-        // CRITICAL BUSINESS LOGIC: Auto-generate Catch-Up Package for ABSENT students
         if (status === 'ABSENT') {
-          // Check if catch-up already exists for this session/student
-          const existingCatchUp = await prisma.catchUpPackage.findFirst({
-            where: {
-              sessionId,
-              studentId,
-            },
-          });
-
-          if (!existingCatchUp) {
-            // Get session content to assign as catch-up work
-            // This could be the exercises that were planned for the session
-            const catchUpData: any = {
-              sessionTitle: sessionData.title,
-              missedDate: sessionData.startTime,
-              courseId: enrollment.courseId,
-              courseName: enrollment.course?.title || 'N/A',
-            };
-
-            // Create catch-up package
-            const catchUpPackage = await prisma.catchUpPackage.create({
-              data: {
-                sessionId,
-                studentId,
-                attendanceId: attendanceRecord.id,
-                status: 'PENDING',
-                dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
-                slaDueAt: new Date(sessionData.startTime.getTime() + 48 * 60 * 60 * 1000), // 48 hours after session
-                resources: [], // Empty array - tutor can add resources later
-                notes: `Auto-generated catch-up for missed session: ${sessionData.title}`,
-                centreId: session.user.centerId!,
-              },
-            });
-
+          const catchUpPackage = await ensureCatchUpForAbsence(attendanceRecord.id);
+          if (catchUpPackage) {
             results.catchUpsGenerated.push({
               catchUpPackageId: catchUpPackage.id,
               studentId,
               studentName: enrollment.student.name,
             });
 
-            // Log audit trail
             await createAuditLog({
               userId: session.user.id,
               userName: session.user.name!,
-              userRole: session.user.role as any,
+              userRole: session.user.role as Role,
               action: 'CREATE',
               resourceType: 'CatchUpPackage',
               resourceId: catchUpPackage.id,
               beforeState: null,
-              afterState: catchUpData,
-              centreId: session.user.centerId!,
+              afterState: { studentId, sessionId, status: catchUpPackage.status },
+              centreId: sessionData.centreId,
             });
           }
         }
@@ -192,18 +161,19 @@ export async function POST(request: NextRequest) {
         await createAuditLog({
           userId: session.user.id,
           userName: session.user.name!,
-          userRole: session.user.role as any,
+          userRole: session.user.role as Role,
           action: 'CREATE',
           resourceType: 'AttendanceRecord',
           resourceId: attendanceRecord.id,
           beforeState: null,
           afterState: { sessionId, studentId, status },
-          centreId: session.user.centerId!,
+          centreId: sessionData.centreId,
         });
       } catch (error: any) {
+        console.error('Error marking attendance record:', error);
         results.errors.push({
           studentId: record.studentId,
-          error: error.message,
+          error: 'Failed to record attendance',
         });
       }
     }

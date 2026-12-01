@@ -18,6 +18,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const subject = searchParams.get("subject");
 
@@ -76,7 +81,8 @@ export async function POST(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE)) {
+  // Curriculum is global (no centreId), so only SUPER_ADMIN may change it.
+  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE) || session.user.role !== "SUPER_ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -151,13 +157,13 @@ export async function POST(
       update: {
         title,
         description: description ?? null,
-        learningObjectives: learningObjectives ?? null,
+        learningObjectives: learningObjectives ?? undefined,
         difficultyScore: calculatedDifficultyScore,
-        estimatedMinutes: estimatedMinutes ?? null,
+        estimatedMinutes: estimatedMinutes ?? undefined,
         curriculumCode: curriculumCode ?? null,
         strandArea: strandArea ?? null,
         exerciseIds: exerciseIds ?? [],
-        contentData: contentData ?? null,
+        contentData: contentData ?? undefined,
       },
       create: {
         assessmentAgeId: id,
@@ -165,13 +171,13 @@ export async function POST(
         lessonNumber: parsedLessonNumber,
         title,
         description: description ?? null,
-        learningObjectives: learningObjectives ?? null,
+        learningObjectives: learningObjectives ?? undefined,
         difficultyScore: calculatedDifficultyScore,
-        estimatedMinutes: estimatedMinutes ?? null,
+        estimatedMinutes: estimatedMinutes ?? undefined,
         curriculumCode: curriculumCode ?? null,
         strandArea: strandArea ?? null,
         exerciseIds: exerciseIds ?? [],
-        contentData: contentData ?? null,
+        contentData: contentData ?? undefined,
         isActive: true,
       },
     });

@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { RecurrenceType } from "@prisma/client";
+import {
+  DEFAULT_TIMEZONE,
+  isOneOf,
+  isValidTimeZone,
+  parseDate,
+  zonedParts,
+  zonedTimeToUtc,
+} from "@/lib/academic/route-helpers";
 
 /**
  * GET /api/academic/classes/[id]/schedule - List schedule rules for a class
@@ -68,15 +77,29 @@ export async function POST(
   }
 
   try {
+    // Class must exist and belong to the caller's centre
+    const classCohort = await prisma.classCohort.findUnique({
+      where: { id },
+      select: { centreId: true },
+    });
+
+    if (!classCohort) {
+      return NextResponse.json({ error: "Class not found" }, { status: 404 });
+    }
+
+    if (user.role !== "SUPER_ADMIN" && classCohort.centreId !== user.centerId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await request.json();
     const {
-      recurrence,
+      recurrence = "WEEKLY",
       startDate,
       endDate,
-      daysOfWeek,
+      daysOfWeek = [],
       startTime,
-      durationMin,
-      timezone,
+      durationMin = 60,
+      timezone = DEFAULT_TIMEZONE,
     } = body;
 
     // Validate required fields
@@ -87,25 +110,50 @@ export async function POST(
       );
     }
 
-    // Validate startTime format (HH:MM)
-    if (!/^\d{2}:\d{2}$/.test(startTime)) {
+    // Validate startTime format (HH:MM, 00:00-23:59)
+    if (typeof startTime !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) {
       return NextResponse.json(
         { error: "startTime must be in HH:MM format" },
         { status: 400 }
       );
     }
 
+    const parsedStart = parseDate(startDate);
+    const parsedEnd = endDate ? parseDate(endDate) : null;
+    if (!parsedStart || (endDate && !parsedEnd)) {
+      return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
+    }
+
+    if (!isOneOf(RecurrenceType, recurrence)) {
+      return NextResponse.json({ error: "Invalid recurrence" }, { status: 400 });
+    }
+
+    if (
+      !Array.isArray(daysOfWeek) ||
+      !daysOfWeek.every((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6)
+    ) {
+      return NextResponse.json({ error: "daysOfWeek must be integers 0-6" }, { status: 400 });
+    }
+
+    if (!Number.isInteger(durationMin) || durationMin < 1 || durationMin > 24 * 60) {
+      return NextResponse.json({ error: "durationMin must be a positive integer" }, { status: 400 });
+    }
+
+    if (!isValidTimeZone(timezone)) {
+      return NextResponse.json({ error: "Invalid timezone" }, { status: 400 });
+    }
+
     const newRule = await prisma.classScheduleRule.create({
       data: {
         classId: id,
-        centreId: user.centerId!,
-        recurrence: recurrence || "WEEKLY",
-        startDate: new Date(startDate),
-        endDate: endDate ? new Date(endDate) : null,
-        daysOfWeek: daysOfWeek || [],
+        centreId: classCohort.centreId,
+        recurrence,
+        startDate: parsedStart,
+        endDate: parsedEnd,
+        daysOfWeek,
         startTime,
-        durationMin: durationMin || 60,
-        timezone: timezone || "Australia/Sydney",
+        durationMin,
+        timezone,
       },
     });
 
@@ -129,23 +177,25 @@ async function generateSessionsFromRule(ruleId: string) {
   if (!rule || rule.recurrence !== "WEEKLY" || !rule.daysOfWeek.length) return;
 
   const sessions = [];
-  const start = new Date(rule.startDate);
+  const tz = rule.timezone;
+  const [hours, minutes] = rule.startTime.split(":").map(Number);
+  // Walk calendar days in the rule's timezone, not the server's.
+  const first = zonedParts(rule.startDate, tz);
   // Generate sessions for the next 12 weeks or until endDate
-  const endLimit = rule.endDate ? new Date(rule.endDate) : new Date(start.getTime() + 12 * 7 * 24 * 60 * 60 * 1000);
+  const endLimit = rule.endDate
+    ? new Date(rule.endDate)
+    : new Date(rule.startDate.getTime() + 12 * 7 * 24 * 60 * 60 * 1000);
 
   // Safety check to prevent infinite loop or excessive iterations
   const maxIterations = 365;
-  let iterationCount = 0;
 
-  let current = new Date(start);
-  while (current <= endLimit && iterationCount < maxIterations) {
-    iterationCount++;
-    if (rule.daysOfWeek.includes(current.getDay())) {
-      // Create session for this day
-      const sessionStart = new Date(current);
-      const [hours, minutes] = rule.startTime.split(':').map(Number);
-      sessionStart.setHours(hours, minutes, 0, 0);
+  for (let i = 0; i < maxIterations; i++) {
+    const dayStart = zonedTimeToUtc(first.year, first.month, first.day + i, 0, 0, tz);
+    if (dayStart > endLimit) break;
 
+    const weekday = new Date(Date.UTC(first.year, first.month, first.day + i)).getUTCDay();
+    if (rule.daysOfWeek.includes(weekday)) {
+      const sessionStart = zonedTimeToUtc(first.year, first.month, first.day + i, hours, minutes, tz);
       const sessionEnd = new Date(sessionStart.getTime() + rule.durationMin * 60 * 1000);
 
       sessions.push({
@@ -158,10 +208,9 @@ async function generateSessionsFromRule(ruleId: string) {
         status: "SCHEDULED",
         sessionMode: "PHYSICAL", // Default
         provider: "OTHER",
-        timezone: rule.timezone,
+        timezone: tz,
       });
     }
-    current.setDate(current.getDate() + 1);
   }
 
   // Bulk create sessions (skipDuplicates to avoid overlaps if schema supported it,

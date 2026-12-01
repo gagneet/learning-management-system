@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import SessionHeader from "@/components/dashboard/tutor/session/SessionHeader";
 import HelpRequestPanel from "@/components/dashboard/tutor/session/HelpRequestPanel";
 import StudentGridView from "@/components/dashboard/tutor/session/StudentGridView";
@@ -14,6 +14,7 @@ interface Student {
   email: string;
   gradeLevel: string;
   enrollmentId: string;
+  courseId: string | null;
   courseTitle: string;
   academicProfile?: any;
 }
@@ -72,64 +73,27 @@ export default function LiveSessionDashboard({
   const [sessionStatus, setSessionStatus] = useState(session.status);
   const [helpRequests, setHelpRequests] = useState(initialHelpRequests);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
-  const [studentStatuses, setStudentStatuses] = useState<StudentStatusState[]>(
-    session.students.map((student) => ({
-      id: student.id,
-      name: student.name,
-      gradeLevel: student.gradeLevel,
-      currentExercise: undefined,
-      status: "NOT_STARTED" as const,
-      progress: 0,
-      activeMs: student.academicProfile?.activeMs || 0, // Fallback or from session
-      lastActiveAt: undefined,
-    }))
+  const [nextContent, setNextContent] = useState<
+    Record<string, { id: string; title: string; type: string; difficulty: number; estimatedTime: number }[]>
+  >({});
+
+  // Real status comes from help requests; live progress needs a realtime feed (not built yet).
+  const studentStatuses = useMemo<StudentStatusState[]>(
+    () =>
+      session.students.map((student) => ({
+        id: student.id,
+        name: student.name,
+        gradeLevel: student.gradeLevel,
+        currentExercise: undefined,
+        status: helpRequests.some((req) => req.studentId === student.id && req.status === "PENDING")
+          ? ("WAITING_HELP" as const)
+          : ("NOT_STARTED" as const),
+        progress: 0,
+        activeMs: student.academicProfile?.activeMs || 0,
+        lastActiveAt: undefined,
+      })),
+    [session.students, helpRequests]
   );
-
-  // Simulate real-time updates (in production, use WebSocket)
-  useEffect(() => {
-    const interval = setInterval(() => {
-      // Simulate student progress updates
-      setStudentStatuses((prev) =>
-        prev.map((student) => {
-          const hasHelpRequest = helpRequests.some(
-            (req) => req.studentId === student.id && req.status === "PENDING"
-          );
-
-          if (hasHelpRequest && student.status !== "WAITING_HELP") {
-            return { ...student, status: "WAITING_HELP" as const };
-          }
-
-          // Random status simulation for demo (remove in production)
-          if (sessionStatus === "LIVE") {
-            let updatedStudent = { ...student };
-
-            // Increment active time if student is working
-            if (student.status === "WORKING") {
-              updatedStudent.activeMs += 5000;
-            }
-
-            if (Math.random() < 0.1) {
-              const statuses = ["WORKING", "IDLE", "COMPLETED"] as const;
-              const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
-              const newProgress = Math.min(100, student.progress + Math.floor(Math.random() * 10));
-
-              updatedStudent = {
-                ...updatedStudent,
-                status: randomStatus,
-                progress: newProgress,
-                currentExercise: student.currentExercise || "Fraction Problems",
-              };
-            }
-            return updatedStudent;
-          }
-
-          return student;
-        })
-      );
-    }, 5000); // Update every 5 seconds
-
-    return () => clearInterval(interval);
-  }, [helpRequests, sessionStatus]);
 
   const handleStatusChange = async (newStatus: string) => {
     try {
@@ -188,25 +152,38 @@ export default function LiveSessionDashboard({
           prev.filter((req) => req.id !== requestId)
         );
 
-        // Update student status
-        const request = helpRequests.find((req) => req.id === requestId);
-        if (request) {
-          setStudentStatuses((prev) =>
-            prev.map((student) =>
-              student.id === request.studentId && student.status === "WAITING_HELP"
-                ? { ...student, status: "WORKING" as const }
-                : student
-            )
-          );
-        }
       }
     } catch (error) {
       console.error("Failed to resolve request:", error);
     }
   };
 
-  const handleViewStudent = (studentId: string) => {
+  const DIFFICULTY_STARS: Record<string, number> = { EASY: 1, MEDIUM: 2, HARD: 3, CHALLENGE: 4 };
+
+  const handleViewStudent = async (studentId: string) => {
     setSelectedStudentId(studentId);
+    const student = session.students.find((s) => s.id === studentId);
+    if (!student?.courseId || nextContent[studentId]) return;
+    try {
+      const res = await fetch(`/api/v1/students/${studentId}/next-content?courseId=${student.courseId}`);
+      if (!res.ok) return;
+      const { data } = await res.json();
+      const ex = data?.nextExercise;
+      setNextContent((prev) => ({
+        ...prev,
+        [studentId]: ex
+          ? [{
+              id: ex.id,
+              title: ex.title,
+              type: ex.exerciseType,
+              difficulty: DIFFICULTY_STARS[ex.difficulty] ?? 1,
+              estimatedTime: ex.timeLimit ?? 0,
+            }]
+          : [],
+      }));
+    } catch (error) {
+      console.error("Failed to load next content:", error);
+    }
   };
 
   const handleAddNote = async (content: string, visibility: "INTERNAL" | "EXTERNAL") => {
@@ -220,6 +197,7 @@ export default function LiveSessionDashboard({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          studentId: selectedStudentId,
           enrollmentId: enrollment.enrollmentId,
           content,
           visibility,
@@ -240,7 +218,7 @@ export default function LiveSessionDashboard({
 
     try {
       const enrollment = session.students.find((s) => s.id === selectedStudentId);
-      if (!enrollment) return;
+      if (!enrollment?.courseId) return;
 
       // Assign exercise via homework API
       const response = await fetch("/api/v1/homework", {
@@ -248,6 +226,7 @@ export default function LiveSessionDashboard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           studentId: selectedStudentId,
+          courseId: enrollment.courseId,
           sessionEnrollmentId: enrollment.enrollmentId,
           exerciseId: contentId,
           dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // 1 week
@@ -256,25 +235,17 @@ export default function LiveSessionDashboard({
 
       if (response.ok) {
         alert("Content assigned successfully!");
+      } else {
+        const data = await response.json().catch(() => ({}));
+        alert(data.error || "Failed to assign content");
       }
     } catch (error) {
       console.error("Failed to assign content:", error);
     }
   };
 
-  const handleGenerateReport = () => {
-    // Navigate to session report page (to be implemented)
-    router.push(`/dashboard/tutor/sessions/${session.id}/report`);
-  };
-
   const handleMarkAttendance = () => {
-    // Navigate to attendance marking page (to be implemented)
-    router.push(`/dashboard/tutor/sessions/${session.id}/attendance`);
-  };
-
-  const handleBroadcast = () => {
-    // Open broadcast modal (to be implemented)
-    alert("Broadcast feature coming soon!");
+    router.push(`/dashboard/tutor/attendance/${session.id}`);
   };
 
   const handleEndSession = () => {
@@ -297,23 +268,7 @@ export default function LiveSessionDashboard({
         assessments: assessments.filter((a) => a.studentId === selectedStudent.id),
         notes: tutorNotes,
         exerciseHistory: exerciseAttempts.filter((a) => a.studentId === selectedStudent.id),
-        // Mock data for timeline and content (replace with real data in production)
-        sessionTimeline: [
-          {
-            time: new Date(),
-            event: "Started working on Fraction Problems",
-            type: "info" as const,
-          },
-        ],
-        nextContent: [
-          {
-            id: "demo-1",
-            title: "Advanced Fraction Word Problems",
-            type: "Exercise",
-            difficulty: 3,
-            estimatedTime: 25,
-          },
-        ],
+        nextContent: nextContent[selectedStudent.id] ?? [],
       }
     : null;
 
@@ -350,10 +305,6 @@ export default function LiveSessionDashboard({
                   </div>
                   <div className="absolute top-2 right-2 flex gap-1">
                     <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-                  </div>
-                  {/* Timer placeholder */}
-                  <div className="absolute bottom-2 right-2 text-[10px] text-gray-400">
-                    00:45:12
                   </div>
                 </div>
               ))}
@@ -461,20 +412,22 @@ export default function LiveSessionDashboard({
                 <h2 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">Session Activity</h2>
               </div>
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {session.students.map((student, idx) => (
-                  <div key={student.id} className="flex gap-3 text-xs">
-                    <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
-                      {student.name[0]}
+                {helpRequests.length === 0 ? (
+                  <p className="text-xs text-gray-500">No activity yet.</p>
+                ) : (
+                  helpRequests.map((req) => (
+                    <div key={req.id} className="flex gap-3 text-xs">
+                      <div className="w-6 h-6 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center flex-shrink-0">
+                        {req.studentName[0]}
+                      </div>
+                      <div>
+                        <span className="font-bold dark:text-gray-200">{req.studentName}</span>
+                        <span className="text-gray-500 ml-1">asked for help ({req.status.toLowerCase().replace("_", " ")})</span>
+                        <div className="text-[10px] text-gray-400 mt-0.5">{new Date(req.timestamp).toLocaleTimeString()}</div>
+                      </div>
                     </div>
-                    <div>
-                      <span className="font-bold dark:text-gray-200">{student.name}</span>
-                      <span className="text-gray-500 ml-1">
-                        {idx === 0 ? "joined the session" : idx === 1 ? "started Reading Exercise 4" : "completed quiz"}
-                      </span>
-                      <div className="text-[10px] text-gray-400 mt-0.5">2m ago</div>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -492,9 +445,7 @@ export default function LiveSessionDashboard({
 
       <SessionActionBar
         sessionId={session.id}
-        onGenerateReport={handleGenerateReport}
         onMarkAttendance={handleMarkAttendance}
-        onBroadcast={handleBroadcast}
         onEndSession={handleEndSession}
       />
     </div>

@@ -22,15 +22,24 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // Multi-tenant authorization check
-    if (user.role !== "SUPER_ADMIN") {
-      const student = await prisma.user.findUnique({
-        where: { id: studentId },
-        select: { centerId: true },
-      });
+    if (type !== "STRENGTH" && type !== "WEAKNESS") {
+      return NextResponse.json({ error: "type must be STRENGTH or WEAKNESS" }, { status: 400 });
+    }
 
-      if (!student || student.centerId !== user.centerId) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    const student = await prisma.user.findUnique({
+      where: { id: studentId },
+      select: { centerId: true, role: true },
+    });
+    if (!student || student.role !== "STUDENT") {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    }
+    if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (courseId) {
+      const course = await prisma.course.findUnique({ where: { id: courseId }, select: { centerId: true } });
+      if (!course || course.centerId !== student.centerId) {
+        return NextResponse.json({ error: "Course not found in the student's centre" }, { status: 400 });
       }
     }
 
@@ -79,14 +88,20 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "studentId is required" }, { status: 400 });
     }
 
-    // Multi-tenant authorization check
+    // Students: self only. Parents: own children only. Staff: own centre.
+    if (user.role === "STUDENT" && studentId !== user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
     if (user.role !== "SUPER_ADMIN") {
       const student = await prisma.user.findUnique({
         where: { id: studentId },
-        select: { centerId: true },
+        select: { centerId: true, parentId: true },
       });
 
       if (!student || student.centerId !== user.centerId) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      if (user.role === "PARENT" && student.parentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
     }

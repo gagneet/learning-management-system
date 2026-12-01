@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import SessionPlannerClient from "./SessionPlannerClient";
 
-export default async function SessionPlannerPage() {
+export default async function SessionPlannerPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string }>;
+}) {
   const session = await auth();
 
   if (!session) {
@@ -16,17 +20,21 @@ export default async function SessionPlannerPage() {
     redirect("/dashboard");
   }
 
-  // Fetch tutor's sessions for the current month
+  // Month shown is ?month=YYYY-MM (defaults to the current month).
+  const { month } = await searchParams;
+  const match = /^(\d{4})-(\d{2})$/.exec(month ?? "");
   const now = new Date();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const year = match ? Number(match[1]) : now.getFullYear();
+  const monthIndex = match && Number(match[2]) >= 1 && Number(match[2]) <= 12 ? Number(match[2]) - 1 : now.getMonth();
+  const startOfMonth = new Date(year, monthIndex, 1);
+  const startOfNextMonth = new Date(year, monthIndex + 1, 1);
 
   const sessions = await prisma.session.findMany({
     where: {
       tutorId: user.id,
       startTime: {
         gte: startOfMonth,
-        lte: endOfMonth,
+        lt: startOfNextMonth,
       },
     },
     include: {
@@ -127,6 +135,7 @@ export default async function SessionPlannerPage() {
 
   return (
     <SessionPlannerClient
+      initialDate={startOfMonth.toISOString()}
       initialSessions={sessionData}
       students={studentData}
       courses={courses}

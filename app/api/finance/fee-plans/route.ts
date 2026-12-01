@@ -12,6 +12,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * GET /api/finance/fee-plans
@@ -53,15 +54,8 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json({ feePlans });
-  } catch (error: any) {
-    console.error("Error fetching fee plans:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching fee plans");
   }
 }
 
@@ -122,14 +116,7 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({ feePlan }, { status: 201 });
-  } catch (error: any) {
-    console.error("Error creating fee plan:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "creating fee plan");
   }
 }

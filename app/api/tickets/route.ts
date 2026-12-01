@@ -12,6 +12,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { createWithUniqueNumber, errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * GET /api/tickets
@@ -97,12 +98,8 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json({ tickets });
-  } catch (error: any) {
-    console.error("Error fetching tickets:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching tickets");
   }
 }
 
@@ -135,9 +132,10 @@ export async function POST(request: NextRequest) {
     preventCentreIdInjection(body);
 
     // Validate required fields
-    if (!body.title || !body.description || !body.type || !body.priority) {
+    const subject = body.subject || body.title;
+    if (!subject || !body.description || !body.type || !body.priority) {
       return NextResponse.json(
-        { error: "Missing required fields: title, description, type, priority" },
+        { error: "Missing required fields: subject, description, type, priority" },
         { status: 400 }
       );
     }
@@ -156,24 +154,22 @@ export async function POST(request: NextRequest) {
       ? new Date(Date.now() + slaConfig.resolutionTimeHours * 60 * 60 * 1000)  // Convert hours to ms
       : new Date(Date.now() + 24 * 60 * 60 * 1000); // Default 24 hours
 
-    // Generate ticket number (TICK-YYYY-NNNN)
-    const year = new Date().getFullYear();
-    const count = await prisma.ticket.count({
-      where: { centreId: session.user.centerId }
-    });
-    const ticketNumber = `TICK-${year}-${String(count + 1).padStart(4, '0')}`;
-
-    // Create the ticket
-    const ticket = await prisma.ticket.create({
+    // Generate ticket number (TICK-YYYY-<centre>-NNNN) and create the ticket
+    const centreId = session.user.centerId;
+    const ticket = await createWithUniqueNumber(
+      "TICK",
+      centreId,
+      () => prisma.ticket.count({ where: { centreId } }),
+      (ticketNumber) => prisma.ticket.create({
       data: {
         ticketNumber,
-        subject: body.subject,  // Correct field name
+        subject,
         description: body.description,
         type: body.type,
         priority: body.priority,
         status: "OPEN",
         slaDueAt,
-        centreId: session.user.centerId,
+        centreId,
         createdById: session.user.id,
       },
       include: {
@@ -185,7 +181,7 @@ export async function POST(request: NextRequest) {
           },
         },
       },
-    });
+    }));
 
     // Audit log
     await auditCreate(
@@ -205,11 +201,7 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({ ticket }, { status: 201 });
-  } catch (error: any) {
-    console.error("Error creating ticket:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "creating ticket");
   }
 }

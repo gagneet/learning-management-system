@@ -12,7 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditUpdate, auditDelete } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { ClassStatus, Role } from "@prisma/client";
+import { isOneOf, parseDate } from "@/lib/academic/route-helpers";
 
 /**
  * GET /api/cohorts/[id]
@@ -145,6 +146,26 @@ export async function PUT(
     // Validate centre access
     validateCentreAccess(session, existingCohort.centreId);
 
+    // Teachers may only edit their own cohorts and cannot reassign them
+    if (session.user.role === "TEACHER") {
+      if (existingCohort.teacherId !== session.user.id) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      if (body.teacherId && body.teacherId !== existingCohort.teacherId) {
+        return NextResponse.json({ error: "Teachers cannot reassign cohorts" }, { status: 403 });
+      }
+    }
+
+    if (body.status !== undefined && !isOneOf(ClassStatus, body.status)) {
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
+
+    const startDate = body.startDate ? parseDate(body.startDate) : undefined;
+    const endDate = body.endDate ? parseDate(body.endDate) : undefined;
+    if (startDate === null || endDate === null) {
+      return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
+    }
+
     // If changing tutor, verify new tutor
     if (body.teacherId && body.teacherId !== existingCohort.teacherId) {
       const tutor = await prisma.user.findUnique({
@@ -185,8 +206,8 @@ export async function PUT(
         teacherId: body.teacherId,
         maxCapacity: body.maxCapacity,
         status: body.status,
-        startDate: body.startDate ? new Date(body.startDate) : undefined,
-        endDate: body.endDate ? new Date(body.endDate) : undefined,
+        startDate,
+        endDate,
       },
       include: {
         teacher: {

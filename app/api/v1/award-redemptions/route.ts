@@ -42,7 +42,13 @@ export async function GET(request: NextRequest) {
     }
 
     // Apply filters
-    if (studentId && user.role !== "STUDENT") {
+    if (studentId) {
+      if (user.role === "STUDENT" && studentId !== user.id) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      if (user.role === "PARENT" && !(where.studentId.in as string[]).includes(studentId)) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
       where.studentId = studentId;
     }
 

@@ -56,7 +56,7 @@ export default async function EditClassPage({
     }),
   ]);
 
-  if (!classData) {
+  if (!classData || (user.role !== "SUPER_ADMIN" && classData.centreId !== user.centerId)) {
     notFound();
   }
 

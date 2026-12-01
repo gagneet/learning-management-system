@@ -1,8 +1,8 @@
 /**
  * Jest unit tests for /api/v1/assessment-levels route
  *
- * GET is a PUBLIC endpoint (no auth required): returns { success, data, total }
- * POST requires CENTER_ADMIN with ASSESSMENT_LEVEL_MANAGE permission
+ * GET requires an authenticated session: returns { success, data, total }
+ * POST is SUPER_ADMIN-only: assessment levels are global curriculum shared by every centre
  *
  * Response shapes confirmed from route.ts:
  *   GET  → { success: true, data: [...], total: N }
@@ -39,13 +39,21 @@ function makePostRequest(url: string, body: unknown) {
   });
 }
 
-// ─── GET (public) ────────────────────────────────────────────────────────────
+// ─── GET ─────────────────────────────────────────────────────────────────────
 
 describe("GET /api/v1/assessment-levels", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+  });
 
-  it("returns 200 even for unauthenticated requests (public endpoint)", async () => {
+  it("returns 401 for unauthenticated requests", async () => {
     (auth as jest.Mock).mockResolvedValue(null);
+    const res = await GET(makeGetRequest("http://localhost/api/v1/assessment-levels") as any);
+    expect(res.status).toBe(401);
+  });
+
+  it("returns 200 for an authenticated user", async () => {
     (prisma.assessmentAge.findMany as jest.Mock).mockResolvedValue([]);
     const res = await GET(makeGetRequest("http://localhost/api/v1/assessment-levels") as any);
     expect(res.status).toBe(200);
@@ -127,6 +135,13 @@ describe("POST /api/v1/assessment-levels", () => {
     expect(res.status).toBe(403);
   });
 
+  it("returns 403 for CENTER_ADMIN (curriculum is global; SUPER_ADMIN only)", async () => {
+    (auth as jest.Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
+    const res = await POST(makePostRequest("http://localhost/api/v1/assessment-levels", { ageYear: 6, ageMonth: 1 }) as any);
+    expect(res.status).toBe(403);
+    expect(prisma.assessmentAge.create).not.toHaveBeenCalled();
+  });
+
   it("returns 403 for STUDENT", async () => {
     (auth as jest.Mock).mockResolvedValue({ user: { id: "s1", role: "STUDENT", centerId: "c1" } });
     const res = await POST(makePostRequest("http://localhost/api/v1/assessment-levels", { ageYear: 6, ageMonth: 1 }) as any);
@@ -134,32 +149,32 @@ describe("POST /api/v1/assessment-levels", () => {
   });
 
   it("returns 400 when ageYear is missing", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
+    (auth as jest.Mock).mockResolvedValue({ user: { id: "sa1", role: "SUPER_ADMIN", centerId: "c1" } });
     const res = await POST(makePostRequest("http://localhost/api/v1/assessment-levels", { ageMonth: 1 }) as any);
     expect(res.status).toBe(400);
   });
 
   it("returns 400 when ageYear is out of range (>18)", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
+    (auth as jest.Mock).mockResolvedValue({ user: { id: "sa1", role: "SUPER_ADMIN", centerId: "c1" } });
     const res = await POST(makePostRequest("http://localhost/api/v1/assessment-levels", { ageYear: 99, ageMonth: 1 }) as any);
     expect(res.status).toBe(400);
   });
 
   it("returns 400 when ageMonth is 0 (must be 1–12)", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
+    (auth as jest.Mock).mockResolvedValue({ user: { id: "sa1", role: "SUPER_ADMIN", centerId: "c1" } });
     const res = await POST(makePostRequest("http://localhost/api/v1/assessment-levels", { ageYear: 7, ageMonth: 0 }) as any);
     expect(res.status).toBe(400);
   });
 
   it("returns 409 when level already exists for that ageYear+ageMonth", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
+    (auth as jest.Mock).mockResolvedValue({ user: { id: "sa1", role: "SUPER_ADMIN", centerId: "c1" } });
     (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue({ id: "existing", ageYear: 7, ageMonth: 6 });
     const res = await POST(makePostRequest("http://localhost/api/v1/assessment-levels", { ageYear: 7, ageMonth: 6 }) as any);
     expect(res.status).toBe(409);
   });
 
-  it("returns 201 and creates level for CENTER_ADMIN with valid data", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
+  it("returns 201 and creates level for SUPER_ADMIN with valid data", async () => {
+    (auth as jest.Mock).mockResolvedValue({ user: { id: "sa1", role: "SUPER_ADMIN", centerId: "c1" } });
     (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue(null);
     (prisma.assessmentAge.create as jest.Mock).mockResolvedValue({
       id: "new-l1", ageYear: 8, ageMonth: 6, displayLabel: "8.6", australianYear: "Year 3", isActive: true,
