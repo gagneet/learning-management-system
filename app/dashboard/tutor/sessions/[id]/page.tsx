@@ -202,14 +202,12 @@ export default async function SessionDetailsPage({ params }: SessionDetailsPageP
               >
                 {sessionData.status === "LIVE" ? "📹 Live Video Session" : "📹 Start Video Session"}
               </Link>
-              {sessionData.status !== "LIVE" && (
-                <Link
-                  href={`/dashboard/tutor/sessions/${sessionData.id}/live`}
-                  className="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  🎯 Tutor console
-                </Link>
-              )}
+              <Link
+                href={`/dashboard/tutor/sessions/${sessionData.id}/live`}
+                className="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              >
+                🎯 Tutor console
+              </Link>
             </div>
           )}
 

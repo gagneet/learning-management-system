@@ -42,7 +42,7 @@ export function paperTag(p: PaperTagParts): string {
 const TAG = /^AE-([a-z0-9]+)-([a-z0-9]+)-([a-z0-9]+)$/;
 /** Scanners and phone QR readers may add spaces or change case; ids are lowercase cuids. */
 export function parsePaperTag(raw: string): PaperTagParts | null {
-  const m = TAG.exec(raw.trim().replace(/^ae-/i, "AE-"));
+  const m = TAG.exec(raw.trim().toLowerCase().replace(/^ae-/, "AE-"));
   if (!m) return null;
   return { studentId: m[1], exerciseId: m[2] === "none" ? null : m[2], sessionId: m[3] };
 }

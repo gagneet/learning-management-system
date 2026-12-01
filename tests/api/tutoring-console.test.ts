@@ -30,6 +30,13 @@ describe("studentState", () => {
     expect(studentState({ ...base, lastActiveAt: at(9) }, at(10)).state).toBe("on_track");
   });
 
+  it("gives computer work that has just started the idle grace period, even with no or an older heartbeat", () => {
+    const justStarted = { ...base, current: { ...base.current!, startedAt: at(9) } };
+    expect(studentState({ ...justStarted, lastActiveAt: null }, at(10)).state).toBe("on_track");
+    expect(studentState({ ...justStarted, lastActiveAt: at(1) }, at(10)).state).toBe("on_track");
+    expect(studentState({ ...justStarted, lastActiveAt: null }, at(12)).state).toBe("idle");
+  });
+
   it("is idle when the student hasn't started their own work 3 minutes after it was due", () => {
     const todo = { ...base, current: { kind: "WRITTEN" as const, status: "TODO" as const, startMinute: 20, plannedMinutes: 20, startedAt: null } };
     expect(studentState(todo, at(22)).state).toBe("on_track");
