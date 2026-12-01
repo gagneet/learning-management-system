@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { ClipboardCheck, Plus, ExternalLink } from "lucide-react";
+import { ClipboardCheck, Plus } from "lucide-react";
 
 export default async function AssessmentToolsPage() {
   const session = await auth();
@@ -57,7 +57,6 @@ export default async function AssessmentToolsPage() {
                        <h3 className="font-bold text-gray-900 dark:text-white">{rubric.name}</h3>
                        <p className="text-xs text-gray-500 mt-1">{rubric.course.title} • Max Score: {rubric.maxScore}</p>
                      </div>
-                     <button className="text-blue-600 hover:underline text-xs font-bold">Edit</button>
                    </div>
                  </div>
                ))}
@@ -73,9 +72,6 @@ export default async function AssessmentToolsPage() {
                  Consistently apply rubrics to ensure fair evaluation across all students.
                  Provide actionable feedback that helps students understand their specific areas for improvement.
                </p>
-               <button className="px-6 py-2 bg-white text-indigo-600 rounded-lg font-bold text-sm flex items-center gap-2">
-                 Read Guide <ExternalLink className="h-4 w-4" />
-               </button>
              </div>
 
              <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
@@ -83,11 +79,11 @@ export default async function AssessmentToolsPage() {
                <div className="space-y-3">
                  <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-xl">
                    <span className="text-sm font-medium">Initial Reading Level Test</span>
-                   <button className="text-blue-600 text-xs font-bold">Launch</button>
+                   <Link href="/dashboard/tutor/assessments/create" className="text-blue-600 text-xs font-bold hover:underline">Set up</Link>
                  </div>
                  <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-xl">
                    <span className="text-sm font-medium">Numeracy Placement Exam</span>
-                   <button className="text-blue-600 text-xs font-bold">Launch</button>
+                   <Link href="/dashboard/tutor/assessments/create" className="text-blue-600 text-xs font-bold hover:underline">Set up</Link>
                  </div>
                </div>
              </div>

@@ -177,13 +177,6 @@ export default function ContentLibraryClient({
                     </div>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button className="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">
-                      Preview
-                    </button>
-                    <span className="mx-2 text-gray-300">|</span>
-                    <button className="text-green-600 dark:text-green-400 font-semibold text-sm hover:underline">
-                      Assign
-                    </button>
                   </td>
                 </tr>
               ))}

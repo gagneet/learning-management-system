@@ -219,12 +219,6 @@ export function getActionCardsForRole(
           href: "/admin/users",
         },
         {
-          title: "Admin Login Logs",
-          description: "Review admin sign-in history",
-          icon: createElement(ClipboardList, { className: "w-6 h-6" }),
-          href: "/admin/login-logs",
-        },
-        {
           title: "Assessment Analytics",
           description: "Age-band distribution and promotion stats",
           icon: createElement(LineChart, { className: "w-6 h-6" }),
@@ -243,19 +237,10 @@ export function getActionCardsForRole(
           href: "/dashboard/supervisor/class-assessment",
         },
         {
-          title: "Transactions",
-          description: "View payment history",
-          icon: createElement(FileText, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/transactions",
-          badge: context.pendingTransactionsCount
-            ? `${context.pendingTransactionsCount} pending`
-            : undefined,
-        },
-        {
-          title: "Classes",
-          description: "Manage class cohorts and schedules",
-          icon: createElement(LayoutList, { className: "w-6 h-6" }),
-          href: "/admin/classes",
+          title: "Assessment Risk",
+          description: "Students stalled or overdue for promotion",
+          icon: createElement(TrendingUp, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/assessment-risk",
         },
         {
           title: "Assessment Levels",
@@ -285,6 +270,27 @@ export function getActionCardsForRole(
         ...(role === "CENTER_ADMIN"
           ? [
             {
+              title: "Admin Login Logs",
+              description: "Review admin sign-in history",
+              icon: createElement(ClipboardList, { className: "w-6 h-6" }),
+              href: "/admin/login-logs",
+            },
+            {
+              title: "Transactions",
+              description: "View payment history",
+              icon: createElement(FileText, { className: "w-6 h-6" }),
+              href: "/dashboard/supervisor/transactions",
+              badge: context.pendingTransactionsCount
+                ? `${context.pendingTransactionsCount} pending refunds`
+                : undefined,
+            },
+            {
+              title: "Classes",
+              description: "Manage class cohorts and schedules",
+              icon: createElement(LayoutList, { className: "w-6 h-6" }),
+              href: "/admin/classes",
+            },
+            {
               title: "Centre Settings",
               description: "Group size and lesson length",
               icon: createElement(Settings, { className: "w-6 h-6" }),
@@ -308,7 +314,7 @@ export function getActionCardsForRole(
           icon: createElement(FileText, { className: "w-6 h-6" }),
           href: "/dashboard/supervisor/transactions",
           badge: context.pendingTransactionsCount
-            ? `${context.pendingTransactionsCount} pending`
+            ? `${context.pendingTransactionsCount} pending refunds`
             : undefined,
         },
         {
@@ -328,6 +334,12 @@ export function getActionCardsForRole(
           description: "Trace every privileged action",
           icon: createElement(History, { className: "w-6 h-6" }),
           href: "/dashboard/supervisor/governance/audit",
+        },
+        {
+          title: "Support Tickets",
+          description: "Billing questions and other requests",
+          icon: createElement(Ticket, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/tickets",
         },
       ];
 
@@ -399,6 +411,30 @@ export function getActionCardsForRole(
           icon: createElement(Ticket, { className: "w-6 h-6" }),
           href: "/dashboard/supervisor/tickets",
         },
+        {
+          title: "Assessment Analytics",
+          description: "Age-band distribution and promotion stats",
+          icon: createElement(LineChart, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/assessment-analytics",
+        },
+        {
+          title: "Assessment KPIs",
+          description: "Placements, promotions and risk",
+          icon: createElement(Gauge, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/assessment-kpis",
+        },
+        {
+          title: "Class Assessment",
+          description: "Assessment levels across classes",
+          icon: createElement(Users, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/class-assessment",
+        },
+        {
+          title: "Assessment Risk",
+          description: "Students stalled or overdue for promotion",
+          icon: createElement(TrendingUp, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/assessment-risk",
+        },
       ];
 
     case "PARENT":
@@ -440,7 +476,7 @@ const SHORTCUT_HREFS: Partial<Record<Role, string[]>> = {
   TEACHER: ["/dashboard/tutor/my-day", "/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/sessions"],
   PARENT: ["/dashboard/parent/assessment", "/dashboard/parent/payments", "/dashboard/parent/tickets"],
   CENTER_ADMIN: ["/admin/classes", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
-  CENTER_SUPERVISOR: ["/admin/classes", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
+  CENTER_SUPERVISOR: ["/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
   FINANCE_ADMIN: ["/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/approvals"],
   SUPER_ADMIN: ["/admin/users", "/admin/analytics", "/admin/classes", "/dashboard/supervisor/governance/approvals"],
 };

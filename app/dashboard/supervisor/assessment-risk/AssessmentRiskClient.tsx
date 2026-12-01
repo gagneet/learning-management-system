@@ -92,18 +92,6 @@ function subjectBadgeClass(subject: string): string {
   return map[subject] ?? "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200";
 }
 
-// ── Toast ────────────────────────────────────────────────────────────────────
-
-function useToast() {
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  function showToast(message: string) {
-    setToastMessage(message);
-    setTimeout(() => setToastMessage(null), 3000);
-  }
-
-  return { toastMessage, showToast };
-}
 
 // ── Collapsible Section ───────────────────────────────────────────────────────
 
@@ -179,7 +167,6 @@ export function AssessmentRiskClient({
   promotionOverdue,
 }: AssessmentRiskClientProps) {
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
-  const { toastMessage, showToast } = useToast();
 
   const totalAtRisk =
     noProgressPlacements.length + needsRevisionPlacements.length + promotionOverdue.length;
@@ -201,13 +188,6 @@ export function AssessmentRiskClient({
 
   return (
     <div className="space-y-6">
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed top-4 right-4 z-50 bg-green-600 text-white px-5 py-3 rounded-lg shadow-lg text-sm font-medium animate-fade-in">
-          {toastMessage}
-        </div>
-      )}
-
       {/* Page header */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
@@ -355,13 +335,6 @@ export function AssessmentRiskClient({
                     >
                       View Assessment
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => showToast(`Reminder sent to ${p.student.name}`)}
-                      className="flex-1 text-center text-xs font-medium px-3 py-2 rounded-md border border-orange-400 text-orange-700 dark:text-orange-300 hover:bg-orange-100 dark:hover:bg-orange-900/30 transition-colors"
-                    >
-                      Send Reminder
-                    </button>
                   </div>
                 </div>
               );

@@ -1,8 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
-import { FileText, Plus } from "lucide-react";
+import { FileText } from "lucide-react";
 
 export default async function LessonTemplatesPage() {
   const session = await auth();
@@ -31,9 +30,6 @@ export default async function LessonTemplatesPage() {
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Lesson Templates</h1>
             <p className="text-gray-600 dark:text-gray-400">Manage your recurring session structures and templates</p>
           </div>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg flex items-center gap-2 hover:bg-blue-700">
-            <Plus className="h-4 w-4" /> Create Template
-          </button>
         </div>
 
         {templates.length > 0 ? (
@@ -45,9 +41,6 @@ export default async function LessonTemplatesPage() {
                 <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">{template.description || 'No description provided.'}</p>
                 <div className="flex justify-between items-center pt-4 border-t border-gray-50 dark:border-gray-700">
                   <span className="text-xs font-semibold text-gray-400 uppercase">{template.dayOfWeek}</span>
-                  <Link href={`/dashboard/tutor/planner?templateId=${template.id}`} className="text-blue-600 text-sm font-bold hover:underline">
-                    Use Template
-                  </Link>
                 </div>
               </div>
             ))}
@@ -56,7 +49,7 @@ export default async function LessonTemplatesPage() {
           <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700">
              <div className="text-5xl mb-4">📝</div>
              <h2 className="text-xl font-bold text-gray-900 dark:text-white">No templates found</h2>
-             <p className="text-gray-500 mt-2">Create your first template to speed up session planning.</p>
+             <p className="text-gray-500 mt-2">Templates will appear here once they are set up for your centre.</p>
           </div>
         )}
       </main>
