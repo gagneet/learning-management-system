@@ -84,6 +84,20 @@ describe("parents and help requests", () => {
     expect(m(prisma.center.findUnique).mock.calls.at(-1)?.[0]).toMatchObject({ where: { id: "c1" } });
   });
 
+  it("on: a parent only lists children in their own centre", async () => {
+    shareWithParents(true);
+    await list(req("/api/v1/help-requests"));
+    expect(m(prisma.user.findMany).mock.calls[0][0].where).toEqual({ parentId: "p1", centerId: "c1" });
+  });
+
+  it("on: 404 for a request held by another centre, even for the parent's own child", async () => {
+    shareWithParents(true);
+    m(prisma.helpRequest.findUnique).mockResolvedValue({
+      id: "h1", studentId: "s1", centreId: "c2", student: { id: "s1", centerId: "c2", parentId: "p1" },
+    });
+    expect((await getOne()).status).toBe(404);
+  });
+
   it("staff and students are unaffected by the setting", async () => {
     m(auth).mockResolvedValue({ user: { id: "s1", name: "Ava", role: "STUDENT", centerId: "c1" } });
     expect((await list(req("/api/v1/help-requests"))).status).toBe(200);
@@ -97,6 +111,7 @@ describe("/api/academic/centre-settings/privacy", () => {
   it("GET returns the centre's setting; 401 signed out", async () => {
     m(auth).mockResolvedValueOnce(null);
     expect((await getPrivacy()).status).toBe(401);
+    expect((await getPrivacy()).status).toBe(403); // parent: settings are for centre managers
     m(auth).mockResolvedValue(admin);
     expect(await (await getPrivacy()).json()).toEqual({ privacy: { parentsSeeHelpRequests: false } });
   });

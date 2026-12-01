@@ -20,6 +20,9 @@ const asObject = (v: Prisma.JsonValue | null): Prisma.JsonObject =>
 export async function GET(): Promise<NextResponse> {
   const session = await auth();
   if (!session?.user.centerId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasPermission(session, Permissions.CENTRE_SETTINGS_MANAGE)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const centre = await prisma.center.findUnique({ where: { id: session.user.centerId }, select: { settings: true } });
   return NextResponse.json({ privacy: readPrivacySettings(centre?.settings ?? null) });
 }

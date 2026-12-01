@@ -44,7 +44,8 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: "Your centre does not share help requests with parents" }, { status: 403 });
       }
       const children = await prisma.user.findMany({
-        where: { parentId: user.id },
+        // Same centre as the parent, so the centre whose setting allowed this governs every row.
+        where: { parentId: user.id, centerId: user.centerId },
         select: { id: true },
       });
       childIds = children.map((child) => child.id);

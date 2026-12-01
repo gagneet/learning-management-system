@@ -78,8 +78,8 @@ export async function GET(
     }
 
     if (user.role === "PARENT") {
-      // Centre decision (default off). 404, not 403: don't reveal that the request exists.
-      if (!(await privacyFor(helpRequest.centreId)).parentsSeeHelpRequests) {
+      // Own centre only, and the centre must allow it (default off). 404, not 403: don't reveal that the request exists.
+      if (helpRequest.centreId !== user.centerId || !(await privacyFor(helpRequest.centreId)).parentsSeeHelpRequests) {
         return NextResponse.json({ success: false, error: "Help request not found" }, { status: 404 });
       }
       if (helpRequest.student.parentId !== user.id) {
