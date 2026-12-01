@@ -62,3 +62,26 @@ export function listHref(base: string, current: Record<string, string | undefine
   const qs = new URLSearchParams(Object.entries(merged).filter((e): e is [string, string] => !!e[1])).toString();
   return qs ? `${base}?${qs}` : base;
 }
+
+/** Prisma passes `contains` straight into LIKE, so `%` and `_` would match anything; escape them (and `\`). */
+export const escapeLike = (s: string): string => s.replace(/[\\%_]/g, "\\$&");
+
+/**
+ * What a list page needs from its parsed params: the URL state for links (defaults left out), whether the
+ * viewer narrowed the list (shows Clear, "no matches"), and a key that changes when filters/sort change
+ * (re-mounts the toolbar's uncontrolled fields; excludes q so typing keeps focus).
+ */
+export function listState<S extends string, F extends string>(p: ListParams<S, F>, spec: ListSpec<S, F>) {
+  const current: Record<string, string | undefined> = {
+    q: p.q || undefined,
+    sort: p.sort === spec.defaultSort ? undefined : p.sort,
+    dir: p.dir === spec.defaultDir ? undefined : p.dir,
+    page: p.page > 1 ? String(p.page) : undefined,
+  };
+  for (const k of Object.keys(spec.filters) as F[]) {
+    current[k] = p.filters[k] === spec.filters[k].default ? undefined : p.filters[k];
+  }
+  const filtered = !!p.q || (Object.keys(spec.filters) as F[]).some((k) => p.filters[k] !== spec.filters[k].default);
+  const { q: _q, page: _page, ...rest } = current;
+  return { current, filtered, stateKey: JSON.stringify(rest) };
+}

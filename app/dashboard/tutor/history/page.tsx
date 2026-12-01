@@ -1,128 +1,147 @@
+// @featuretrace:list-toolkit — Session history: completed sessions with search, month filter, sort and pages (UX-2 pilot).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(TUTOR_HISTORY_SPEC) → Session (this tutor, COMPLETED) → stretched-link cards
+// Related: lib/list-specs.ts, components/list/ListToolbar.tsx
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { Calendar, Clock, Users, ArrowRight } from "lucide-react";
+import { centreTimezone, zonedTimeToUtc } from "@/lib/academic/route-helpers";
+import { escapeLike, listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { TUTOR_HISTORY_SPEC } from "@/lib/list-specs";
+import ListToolbar, { field, fieldLabel } from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
 
-export default async function SessionHistoryPage() {
+const BASE = "/dashboard/tutor/history";
+
+export default async function SessionHistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
+  if (user.role !== "TEACHER" && user.role !== "CENTER_ADMIN" && user.role !== "CENTER_SUPERVISOR") redirect("/dashboard");
 
-  if (user.role !== "TEACHER" && user.role !== "CENTER_ADMIN" && user.role !== "CENTER_SUPERVISOR") {
-    redirect("/dashboard");
-  }
+  const p = parseListParams(await searchParams, TUTOR_HISTORY_SPEC);
+  const { current, filtered, stateKey } = listState(p, TUTOR_HISTORY_SPEC);
+  const tz = await centreTimezone(user.centerId);
+  const month = p.filters.month?.split("-").map(Number);
+  const where: Prisma.SessionWhereInput = {
+    tutorId: user.id,
+    status: "COMPLETED",
+    ...(p.q && { title: { contains: escapeLike(p.q), mode: "insensitive" } }),
+    ...(month && {
+      startTime: { gte: zonedTimeToUtc(month[0], month[1] - 1, 1, 0, 0, tz), lt: zonedTimeToUtc(month[0], month[1], 1, 0, 0, tz) },
+    }),
+  };
 
-  const pastSessions = await prisma.session.findMany({
-    where: {
-      tutorId: user.id,
-      status: "COMPLETED",
-    },
-    include: {
-      studentEnrollments: {
-        include: {
-          student: {
-            select: { name: true, avatar: true }
-          },
-          course: {
-            select: { title: true }
-          }
-        }
+  const [total, pastSessions] = await Promise.all([
+    prisma.session.count({ where }),
+    prisma.session.findMany({
+      where,
+      include: {
+        studentEnrollments: {
+          include: { student: { select: { id: true, name: true } }, course: { select: { title: true } } },
+        },
       },
-    },
-    orderBy: {
-      startTime: "desc",
-    },
-    take: 50,
-  });
+      orderBy: p.sort === "title" ? [{ title: p.dir }, { startTime: "desc" }] : [{ startTime: p.dir }],
+      skip: p.skip,
+      take: p.take,
+    }),
+  ]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-
-      <main className="container mx-auto px-4 py-8 flex-1">
-        <div className="mb-8 flex justify-between items-center">
+      <main className="container mx-auto flex-1 space-y-6 px-4 py-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Session History</h1>
-            <p className="text-gray-600 dark:text-gray-400">Review your past completed teaching sessions</p>
+            <p className="text-gray-700 dark:text-gray-300">Your past completed teaching sessions</p>
           </div>
-          <Link
-            href="/dashboard/tutor/sessions"
-            className="text-blue-600 hover:underline flex items-center gap-1"
-          >
-            View Upcoming <ArrowRight className="h-4 w-4" />
+          <Link href="/dashboard/tutor/sessions" className="inline-flex min-h-11 items-center gap-1 font-semibold text-blue-700 underline dark:text-blue-300">
+            View upcoming <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        {pastSessions.length > 0 ? (
-          <div className="space-y-6">
+        <ListToolbar
+          id="history"
+          label="Session history"
+          searchLabel="Search session title"
+          stateKey={stateKey}
+          clearHref={BASE}
+          filtered={filtered}
+          total={total}
+          noun={["session", "sessions"]}
+          selects={[
+            { name: "sort", label: "Sort by", value: p.sort, options: [["date", "Date"], ["title", "Title"]] },
+            { name: "dir", label: "Order", value: p.dir, options: [["desc", "Newest / Z–A first"], ["asc", "Oldest / A–Z first"]] },
+          ]}
+        >
+          <div>
+            <label htmlFor="history-month" className={fieldLabel}>Month</label>
+            <input id="history-month" type="month" name="month" defaultValue={p.filters.month} className={field} />
+          </div>
+        </ListToolbar>
+
+        {pastSessions.length === 0 ? (
+          <EmptyState filtered={filtered} clearHref={BASE} none="No session history yet — sessions appear here once they are completed." />
+        ) : (
+          <ul className="space-y-4">
             {pastSessions.map((s) => (
-              <div key={s.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-md transition-shadow">
-                <div className="p-6">
-                  <div className="flex flex-col md:flex-row justify-between gap-4">
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 text-xs font-bold rounded uppercase">
-                          Completed
-                        </span>
-                        <h2 className="text-xl font-bold text-gray-900 dark:text-white">{s.title}</h2>
-                      </div>
-
-                      <div className="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
-                        <div className="flex items-center gap-1.5">
-                          <Calendar className="h-4 w-4" />
-                          {new Date(s.startTime).toLocaleDateString(undefined, { dateStyle: 'medium' })}
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="h-4 w-4" />
-                          {new Date(s.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                          {s.endTime && ` - ${new Date(s.endTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Users className="h-4 w-4" />
-                          {s.studentEnrollments.length} Students
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <Link
-                        href={`/dashboard/tutor/sessions/${s.id}`}
-                        className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 transition-colors text-sm font-semibold"
-                      >
-                        View Details
+              <li
+                key={s.id}
+                className="relative rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 dark:border-gray-700 dark:bg-gray-800"
+              >
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded bg-green-100 px-2 py-1 text-xs font-bold uppercase text-green-800 dark:bg-green-900 dark:text-green-200">Completed</span>
+                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                      <Link href={`/dashboard/tutor/sessions/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-xl after:content-['']">
+                        {s.title}
                       </Link>
-                    </div>
+                    </h2>
                   </div>
+                  <div className="flex flex-wrap gap-4 text-sm text-gray-700 dark:text-gray-300">
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="h-4 w-4" aria-hidden="true" />
+                      {s.startTime.toLocaleDateString("en-AU", { timeZone: tz, dateStyle: "medium" })}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Clock className="h-4 w-4" aria-hidden="true" />
+                      {s.startTime.toLocaleTimeString("en-AU", { timeZone: tz, hour: "2-digit", minute: "2-digit" })}
+                      {s.endTime && ` – ${s.endTime.toLocaleTimeString("en-AU", { timeZone: tz, hour: "2-digit", minute: "2-digit" })}`}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <Users className="h-4 w-4" aria-hidden="true" />
+                      {s.studentEnrollments.length} students
+                    </span>
+                  </div>
+                </div>
 
-                  <div className="mt-6 pt-6 border-t border-gray-50 dark:border-gray-700">
-                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Participating Students</h3>
-                    <div className="flex flex-wrap gap-3">
+                {s.studentEnrollments.length > 0 && (
+                  <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-700">
+                    <h3 className="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-300">Students</h3>
+                    <div className="relative z-10 flex flex-wrap gap-2">
                       {s.studentEnrollments.map((en) => (
-                        <div key={en.id} className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 dark:bg-gray-900 rounded-full border border-gray-100 dark:border-gray-800">
-                          <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-[10px] font-bold text-blue-600">
-                            {en.student.name.charAt(0)}
-                          </div>
-                          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{en.student.name}</span>
-                          <span className="text-[10px] text-gray-400">• {en.course?.title || 'General'}</span>
-                        </div>
+                        <Link
+                          key={en.id}
+                          href={`/dashboard/tutor/students/${en.student.id}`}
+                          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 bg-gray-50 px-3 text-sm font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
+                        >
+                          {en.student.name}
+                          <span className="text-xs text-gray-600 dark:text-gray-400">· {en.course?.title || "General"}</span>
+                        </Link>
                       ))}
                     </div>
                   </div>
-                </div>
-              </div>
+                )}
+              </li>
             ))}
-          </div>
-        ) : (
-          <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700">
-            <div className="text-5xl mb-4">📭</div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">No session history found</h2>
-            <p className="text-gray-500 mt-2">Sessions will appear here once they are marked as completed.</p>
-          </div>
+          </ul>
         )}
+
+        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
       </main>
     </div>
   );

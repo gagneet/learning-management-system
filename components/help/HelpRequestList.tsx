@@ -12,14 +12,13 @@ import { prisma } from "@/lib/prisma";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { LinkCard, StatTile } from "@/components/ui/Card";
 import { centreTimezone, dayRangeInZone, zonedParts } from "@/lib/academic/route-helpers";
-import { listHref, parseListParams, type SearchParams } from "@/lib/list-params";
+import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import ListToolbar, { field, fieldLabel, textLink } from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
 import { HELP_STATUS_LABEL, OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { HELP_LIST_SPEC, HELP_PRIORITIES, formatDuration, helpInboxOrderBy, helpInboxWhere, median } from "@/lib/help-inbox";
 
-const card = "rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800";
-const field = "min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white";
-const lbl = "block text-sm font-medium text-gray-700 dark:text-gray-200";
-const link = "inline-flex min-h-11 items-center font-semibold text-blue-700 underline dark:text-blue-300";
 const STATUS_OPTIONS = [["open", "Open"], ["all", "All"], ...Object.entries(HELP_STATUS_LABEL)] as const;
 const isoDay = (d: Date, tz: string) => {
   const p = zonedParts(d, tz);
@@ -64,13 +63,7 @@ export default async function HelpRequestList({
       : [],
   ]);
 
-  const pages = Math.max(1, Math.ceil(total / p.take));
-  const current: Record<string, string | undefined> = {
-    q: p.q || undefined, sort: p.sort === HELP_LIST_SPEC.defaultSort ? undefined : p.sort,
-    dir: p.dir === HELP_LIST_SPEC.defaultDir ? undefined : p.dir, ...p.filters,
-    status: p.filters.status === "open" ? undefined : p.filters.status, page: String(p.page),
-  };
-  const filtered = !!(p.q || p.filters.priority || p.filters.from || p.filters.to || p.filters.status !== "open");
+  const { current, filtered, stateKey } = listState(p, HELP_LIST_SPEC);
   const medianAck = median(ackedToday.map((r) => r.acknowledgedAt!.getTime() - r.createdAt.getTime()));
   const todayIso = isoDay(now, tz);
 
@@ -97,71 +90,51 @@ export default async function HelpRequestList({
           </div>
         )}
 
-        {/* key: re-mount on client navigation so the fields show the new URL, not the last one */}
-        <form key={JSON.stringify(p)} method="get" role="search" aria-label="Help requests" className={`${card} flex flex-wrap items-end gap-3`}>
-          <div className="min-w-48 flex-1">
-            <label htmlFor="help-q" className={lbl}>Search student or message</label>
-            <input id="help-q" type="search" name="q" defaultValue={p.q} maxLength={100} className={`${field} w-full`} />
-          </div>
+        <ListToolbar
+          id="help"
+          label="Help requests"
+          searchLabel="Search student or message"
+          stateKey={stateKey}
+          clearHref={basePath}
+          filtered={filtered}
+          total={total}
+          noun={["request", "requests"]}
+          selects={[
+            { name: "status", label: "Status", value: p.filters.status, options: STATUS_OPTIONS },
+            { name: "priority", label: "Priority", value: p.filters.priority, any: "Any", options: HELP_PRIORITIES.map((v) => [v, v.toLowerCase()] as const) },
+          ]}
+        >
           <div>
-            <label htmlFor="help-status" className={lbl}>Status</label>
-            <select id="help-status" name="status" defaultValue={p.filters.status} className={field}>
-              {STATUS_OPTIONS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="help-priority" className={lbl}>Priority</label>
-            <select id="help-priority" name="priority" defaultValue={p.filters.priority ?? ""} className={field}>
-              <option value="">Any</option>
-              {HELP_PRIORITIES.map((v) => <option key={v} value={v}>{v.toLowerCase()}</option>)}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="help-from" className={lbl}>From</label>
+            <label htmlFor="help-from" className={fieldLabel}>From</label>
             <input id="help-from" type="date" name="from" defaultValue={p.filters.from} className={field} />
           </div>
           <div>
-            <label htmlFor="help-to" className={lbl}>To</label>
+            <label htmlFor="help-to" className={fieldLabel}>To</label>
             <input id="help-to" type="date" name="to" defaultValue={p.filters.to} className={field} />
           </div>
           <div>
-            <label htmlFor="help-sort" className={lbl}>Sort by</label>
+            <label htmlFor="help-sort" className={fieldLabel}>Sort by</label>
             <select id="help-sort" name="sort" defaultValue={p.sort} className={field}>
               <option value="created">Time asked</option>
               <option value="priority">Priority</option>
             </select>
           </div>
           <div>
-            <label htmlFor="help-dir" className={lbl}>Order</label>
+            <label htmlFor="help-dir" className={fieldLabel}>Order</label>
             <select id="help-dir" name="dir" defaultValue={p.dir} className={field}>
               <option value="asc">Oldest or lowest first</option>
               <option value="desc">Newest or highest first</option>
             </select>
           </div>
-          <button type="submit" className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400">
-            Apply
-          </button>
-          {filtered && <Link href={basePath} className={link}>Clear</Link>}
-        </form>
-
-        <p role="status" className="font-medium text-gray-800 dark:text-gray-200">
-          {total === 1 ? "1 request" : `${total} requests`}
-        </p>
+        </ListToolbar>
 
         {total === 0 ? (
-          <div className={`${card} text-center`}>
-            {filtered ? (
-              <>
-                <p className="text-lg text-gray-900 dark:text-white">No requests match.</p>
-                <Link href={basePath} className={link}>Clear search and filters</Link>
-              </>
-            ) : (
-              <>
-                <p className="text-lg text-gray-900 dark:text-white">All clear — nobody is waiting for help.</p>
-                <Link href={`${basePath}?status=RESOLVED&sort=created&dir=desc`} className={link}>See helped requests</Link>
-              </>
-            )}
-          </div>
+          <EmptyState
+            filtered={filtered}
+            clearHref={basePath}
+            none="All clear — nobody is waiting for help."
+            noneAction={<Link href={`${basePath}?status=RESOLVED&sort=created&dir=desc`} className={textLink}>See helped requests</Link>}
+          />
         ) : (
           <ul className="space-y-3">
             {rows.map((r) => {
@@ -193,13 +166,7 @@ export default async function HelpRequestList({
           </ul>
         )}
 
-        {pages > 1 && (
-          <nav aria-label="Pages" className="flex items-center justify-between">
-            {p.page > 1 ? <Link href={listHref(basePath, current, { page: String(p.page - 1) })} className={link}>← Previous</Link> : <span />}
-            <span className="text-gray-800 dark:text-gray-200">Page {p.page} of {pages}</span>
-            {p.page < pages ? <Link href={listHref(basePath, current, { page: String(p.page + 1) })} className={link}>Next →</Link> : <span />}
-          </nav>
-        )}
+        <Pager base={basePath} current={current} page={p.page} total={total} pageSize={p.take} />
       </main>
     </div>
   );
