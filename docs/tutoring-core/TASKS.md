@@ -17,7 +17,7 @@ before it is written. Status: `todo` → `tests` (failing tests committed) → `
 | TC-4 | Unified work record (append-only `ActivityLog`) | `tutoring-work-record` | done (paper/plan events wired in TC-5/TC-8) |
 | TC-5 | Per-student session plan (TUTOR_LED / COMPUTER / WRITTEN) | `tutoring-plan` | done (computer blocks link the level lesson's first exercise) |
 | TC-L | Remove legacy schema/routes; exercises on level lessons, courses an add-on | `exercise-ownership` | done |
-| TC-6 | Student workspace ("my session") | `tutoring-workspace` | todo |
+| TC-6 | Student workspace ("my session") | `tutoring-workspace` | done (paper upload arrives with TC-8) |
 | TC-7 | Tutor console: all students, need-sorted, focus on one | `tutoring-console` | todo |
 | TC-8 | Paper work: upload, QR, mark as the student's work | `tutoring-paper` | todo |
 | TC-9 | Consent ledger + recording gate | `tutoring-consent` | todo |

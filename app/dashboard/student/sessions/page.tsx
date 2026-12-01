@@ -159,6 +159,14 @@ export default async function StudentSessionsPage() {
                       </div>
                     </div>
                     <div className="flex gap-2 flex-wrap">
+                      <Link
+                        href={`/dashboard/student/session/${s.id}`}
+                        className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
+                          s.status === "LIVE" ? "bg-green-600 text-white hover:bg-green-700" : "bg-white text-blue-700 border border-blue-600 hover:bg-blue-50 dark:bg-gray-800 dark:text-blue-300"
+                        }`}
+                      >
+                        {s.status === "LIVE" ? "Open my session" : "See my plan"}
+                      </Link>
                       {(s.sessionMode === "ONLINE" || s.sessionMode === "HYBRID") ? (
                         <Link
                           href={`/dashboard/tutor/sessions/${s.id}/video`}

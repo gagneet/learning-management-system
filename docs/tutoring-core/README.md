@@ -105,6 +105,19 @@ to IN_PROGRESS/DONE. Status changes are conditional on the status read (409 on a
 WHERE e."sessionId" = '…' ORDER BY e.id, i."order";`. Items with `ageLessonId` NULL mean the student has no active
 placement, or no lesson exists for their level/subject/lesson number.
 
+## TC-6 Student workspace
+
+- `/dashboard/student/session/[sessionId]` is the student's own session. `loadStudentWorkspace` (lib/tutoring/workspace.ts)
+  looks the enrolment up by session **and** the signed-in student **and** their centre, so any other enrolment is a 404.
+- "Now" is `currentPlanItem`: the item in progress, else the first still to do. COMPUTER items with an active exercise
+  link to the player with `?enrollment=`, so starting/submitting advances the plan (TC-4/TC-5). The student can mark
+  their own COMPUTER/WRITTEN items started/finished while the session is LIVE; TUTOR_LED items are the tutor's.
+- "I need help" posts to `/api/v1/help-requests` (one open request per student per session; a message is optional).
+- Entry points: the student dashboard's upcoming sessions and "See my plan / Open my session" on My sessions. The
+  exercise player leads back to "My session" when opened from it.
+- Debugging: a 404 for a student who should see the session means the enrolment's `centreId` differs from the
+  student's centre, or they aren't enrolled. Buttons disabled → the session isn't LIVE.
+
 ## TC-L Legacy removal and exercises on the level curriculum
 
 - **Exercises** belong to a level lesson (`Exercise.ageLessonId`) or to a course lesson (`lessonId`, the optional

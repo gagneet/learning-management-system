@@ -40,6 +40,15 @@ Open **Plan Session** (`/dashboard/tutor/planner`) and choose **+ Plan a session
 On the session page, under **Student plans**, you can move items up or down, change minutes, skip or restore an item,
 and mark an item done. Students start and finish their own computer and written work during the session.
 
+## Students: my session
+
+1. Open **My sessions** (or the session on your dashboard) and choose **Open my session**.
+2. The big **Now** box shows what to do: practice on the computer, written work, or time with your tutor.
+3. For computer practice press **Start practice**. When you finish an activity press **I've finished** and the next
+   one appears. Your tutor comes to you for the "With your tutor" part.
+4. Stuck? Type what you need (or leave it blank) and press **I need help**. The page tells you when your tutor has seen it.
+5. Before the session starts you can see your plan; the buttons work once your tutor starts the session.
+
 ## Tutors and management: the work record
 
 Everything a student does in a session is kept in one timeline: exercises started and submitted (with scores), help
