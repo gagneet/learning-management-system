@@ -90,8 +90,8 @@ test.describe("Student Dashboard", () => {
     await expect(page.getByRole("heading", { name: "Level", exact: true })).toBeVisible();
   });
 
-  test("should display Activity Streak section", async ({ page }) => {
-    await expect(page.getByText("Activity Streak")).toBeVisible();
+  test("shows no loss-framed streak (removed in GAM-1)", async ({ page }) => {
+    await expect(page.getByText("Activity Streak")).toHaveCount(0);
   });
 
   test("should display Badges Earned section", async ({ page }) => {
