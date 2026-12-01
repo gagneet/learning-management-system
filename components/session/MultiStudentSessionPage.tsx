@@ -69,12 +69,7 @@ export default function MultiStudentSessionPage({
     );
   };
 
-  const toggleMode = (studentId: string) => {
-    setMode((prev) => ({
-      ...prev,
-      [studentId]: prev[studentId] === "TEACH" ? "OBSERVE" : "TEACH",
-    }));
-  };
+  const chooseMode = (studentId: string, m: "TEACH" | "OBSERVE") => setMode((prev) => ({ ...prev, [studentId]: m }));
 
   const formatTime = (seconds: number): string => {
     const mins = Math.floor(seconds / 60);
@@ -234,8 +229,10 @@ export default function MultiStudentSessionPage({
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              toggleMode(student.id);
+                              chooseMode(student.id, "TEACH");
                             }}
+                            type="button"
+                            aria-pressed={mode[student.id] === "TEACH"}
                             className={`flex-1 px-3 py-2 rounded text-sm font-medium transition-colors ${
                               mode[student.id] === "TEACH"
                                 ? "bg-blue-600 text-white"
@@ -247,8 +244,10 @@ export default function MultiStudentSessionPage({
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              toggleMode(student.id);
+                              chooseMode(student.id, "OBSERVE");
                             }}
+                            type="button"
+                            aria-pressed={mode[student.id] === "OBSERVE"}
                             className={`flex-1 px-3 py-2 rounded text-sm font-medium transition-colors ${
                               mode[student.id] === "OBSERVE"
                                 ? "bg-green-600 text-white"
