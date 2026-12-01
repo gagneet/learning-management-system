@@ -13,6 +13,7 @@ export const USERS = {
   student: ["student@lms.com", "student123"],
   student2: ["student2@lms.com", "student123"],
   student3: ["student3@lms.com", "student123"],
+  student4: ["student4@lms.com", "student123"],
 } as const satisfies Record<string, readonly [string, string]>;
 
 async function attempt(page: Page, email: string, password: string): Promise<boolean> {

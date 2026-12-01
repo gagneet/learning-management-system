@@ -160,7 +160,8 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { sessionEnrollmentId, helpText } = body;
-    const priority = body.priority ?? "MEDIUM";
+    // D1: students just ask; priority is a staff-only field.
+    const priority = user.role === "STUDENT" ? HelpRequestPriority.MEDIUM : (body.priority ?? HelpRequestPriority.MEDIUM);
     if (!Object.values(HelpRequestPriority).includes(priority)) {
       return NextResponse.json({ error: "Invalid priority" }, { status: 400 });
     }

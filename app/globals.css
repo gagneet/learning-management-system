@@ -209,3 +209,13 @@ html.theme-gray:not(.dark) .text-indigo-600 { color: #4338ca; }
     }
   }
 }
+
+/* UX-6 young band (D4, ages 5–8): the screen's primary action is ≥64px (≈2 cm); optional typing is hidden. */
+[data-band="young"] [data-primary] {
+  min-height: 64px;
+  min-width: 64px;
+  font-size: 1.25rem;
+}
+[data-band="young"] .young-hide {
+  display: none;
+}

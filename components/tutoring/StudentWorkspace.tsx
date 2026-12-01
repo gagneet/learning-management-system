@@ -143,15 +143,17 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
           </div>
         ) : (
           <div className="mt-3 space-y-3">
-            <label htmlFor="help-text" className="block text-gray-700 dark:text-gray-200">What do you need help with? (optional)</label>
-            <input
-              id="help-text"
-              value={helpText}
-              maxLength={300}
-              onChange={(e) => setHelpText(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-lg dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-            />
-            <button type="button" disabled={!live || busy} onClick={askForHelp} className={`${bigBtn} bg-orange-500 text-white hover:bg-orange-600 focus-visible:ring-orange-300`}>
+            <div className="young-hide space-y-3">
+              <label htmlFor="help-text" className="block text-gray-700 dark:text-gray-200">What do you need help with? (optional)</label>
+              <input
+                id="help-text"
+                value={helpText}
+                maxLength={300}
+                onChange={(e) => setHelpText(e.target.value)}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-lg dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+              />
+            </div>
+            <button type="button" data-primary disabled={!live || busy} onClick={askForHelp} className={`${bigBtn} bg-orange-500 text-white hover:bg-orange-600 focus-visible:ring-orange-300`}>
               ✋ I need help
             </button>
           </div>

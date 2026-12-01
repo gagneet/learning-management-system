@@ -26,7 +26,6 @@ interface StudentHelpClientProps {
 
 export default function StudentHelpClient({ helpRequests, liveEnrollment }: StudentHelpClientProps) {
   const [message, setMessage] = useState("");
-  const [priority, setPriority] = useState("MEDIUM");
   const [submitting, setSubmitting] = useState(false);
   const [requests, setRequests] = useState(helpRequests);
   const [error, setError] = useState("");
@@ -34,7 +33,7 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim() || !liveEnrollment) return;
+    if (!liveEnrollment) return;
 
     setSubmitting(true);
     setError("");
@@ -44,15 +43,14 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
       const res = await fetch("/api/v1/help-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionEnrollmentId: liveEnrollment.id, helpText: message.trim(), priority }),
+        body: JSON.stringify({ sessionEnrollmentId: liveEnrollment.id, helpText: message.trim() || undefined }),
       });
 
       if (res.ok) {
         const data = await res.json();
         setRequests([{ ...data.data, session: { id: data.data.sessionId, title: liveEnrollment.sessionTitle }, exercise: null }, ...requests]);
         setMessage("");
-        setPriority("MEDIUM");
-        setSuccess("Your help request has been submitted. A tutor will respond shortly.");
+        setSuccess("Your tutor has been told you need help.");
       } else {
         const data = await res.json().catch(() => ({}));
         setError(data.error || "Failed to submit request. Please try again.");
@@ -107,44 +105,27 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Live session: <span className="font-medium">{liveEnrollment.sessionTitle}</span>
             </p>
-            <div>
+            <div className="young-hide">
               <label htmlFor="help-message" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Describe what you need help with
+                What do you need help with? (optional)
               </label>
               <textarea
                 id="help-message"
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                rows={4}
+                rows={3}
+                maxLength={300}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                placeholder="E.g. I&apos;m stuck on the quadratic equations exercise, specifically the step where..."
-                required
               />
-            </div>
-
-            <div>
-              <label htmlFor="help-priority" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Priority
-              </label>
-              <select
-                id="help-priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="LOW">Low – When you get a chance</option>
-                <option value="MEDIUM">Medium – I&apos;m working on it now</option>
-                <option value="HIGH">High – Blocking my progress</option>
-                <option value="URGENT">Urgent – In a session right now</option>
-              </select>
             </div>
 
             <button
               type="submit"
-              disabled={submitting || !message.trim()}
-              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              disabled={submitting}
+              data-primary
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-orange-600 px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-orange-700 disabled:opacity-60 focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-300"
             >
-              {submitting ? "Submitting..." : "Submit Help Request"}
+              {submitting ? "Asking…" : "✋ I need help"}
             </button>
           </form>
           )}

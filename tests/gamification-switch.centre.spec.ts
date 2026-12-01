@@ -34,7 +34,7 @@ test("rewards off: students and parents see no XP, levels or badges", async ({ b
   const student = await browser.newPage();
   await login(student, "student");
   await student.goto("/dashboard/student");
-  await expect(student.getByRole("heading", { name: "Total XP" })).toHaveCount(0);
+  await expect(student.getByText("Total XP", { exact: true })).toHaveCount(0);
   await expect(student.getByText("Badges Earned")).toHaveCount(0);
   await expect(student.locator("a[href='/dashboard/student/gamification']")).toHaveCount(0);
   expect((await student.goto("/dashboard/student/gamification"))?.status()).toBe(404);
@@ -54,7 +54,7 @@ test("rewards on: they come back; the prize shop stays closed by default", async
   const student = await browser.newPage();
   await login(student, "student");
   await student.goto("/dashboard/student");
-  await expect(student.getByRole("heading", { name: "Total XP" })).toBeVisible();
+  await expect(student.getByText("Total XP", { exact: true })).toBeVisible();
   expect((await student.goto("/dashboard/student/gamification"))?.status()).toBe(200);
   expect((await student.goto("/dashboard/student/awards"))?.status()).toBe(404);
 });

@@ -178,6 +178,15 @@ describe("POST — tutor is notified", () => {
     expect((await post({ sessionEnrollmentId: "e1" })).status).toBe(201);
   });
 
+  it("D1 negative: a student's priority is ignored — the request is MEDIUM", async () => {
+    expect((await post({ sessionEnrollmentId: "e1", priority: "URGENT" })).status).toBe(201);
+    expect(m(prisma.helpRequest.create).mock.calls[0][0].data.priority).toBe("MEDIUM");
+  });
+
+  it("D1 edge: a student's junk priority is not an error either", async () => {
+    expect((await post({ sessionEnrollmentId: "e1", priority: "NOPE" })).status).toBe(201);
+  });
+
   it("no notification when the request is refused (already one open)", async () => {
     m(prisma.helpRequest.findFirst).mockResolvedValue({ id: "h1" });
     expect((await post({ sessionEnrollmentId: "e1" })).status).toBe(409);
