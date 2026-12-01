@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auditUpdate } from "@/lib/audit";
+import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
@@ -275,6 +277,10 @@ export async function PATCH(
         },
       },
     });
+
+    await auditUpdate(user.id, user.name ?? "", user.role as Role, "HelpRequest", helpRequestId,
+      { status: existing.status }, { status: helpRequest.status },
+      existing.student.centerId ?? "PLATFORM", request.headers.get("x-forwarded-for") ?? undefined);
 
     // TODO: Trigger real-time notification to student via WebSocket
 

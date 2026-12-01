@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { setLessonExercises } from "@/lib/exercises";
+import type { Role } from "@prisma/client";
+import { auditCreate, auditUpdate } from "@/lib/audit";
 
 class ExerciseLinkError extends Error {}
 import { hasPermission, Permissions } from "@/lib/rbac";
@@ -216,6 +218,16 @@ export async function POST(
         return NextResponse.json({ success: false, error: "Unknown centreId" }, { status: 400 });
       }
       throw error;
+    }
+
+    const u = session.user;
+    const auditState = { assessmentAgeId: id, subject, lessonNumber: parsedLessonNumber, title, centreId: owner };
+    const auditCentre = owner ?? u.centerId ?? "PLATFORM";
+    const ip = request.headers.get("x-forwarded-for") ?? undefined;
+    if (existing) {
+      await auditUpdate(u.id, u.name ?? "", u.role as Role, "AgeAssessmentLesson", lesson.id, null, auditState, auditCentre, ip);
+    } else {
+      await auditCreate(u.id, u.name ?? "", u.role as Role, "AgeAssessmentLesson", lesson.id, auditState, auditCentre, ip);
     }
 
     return NextResponse.json(

@@ -8,6 +8,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { recordWork } from "@/lib/tutoring/work-record";
+import { auditCreate } from "@/lib/audit";
+import type { Role } from "@prisma/client";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { HelpRequestPriority, HelpRequestStatus } from "@prisma/client";
 
@@ -287,6 +289,8 @@ export async function POST(request: NextRequest) {
       activityId: helpRequest.id,
       details: { priority },
     });
+    await auditCreate(user.id, user.name ?? "", user.role as Role, "HelpRequest", helpRequest.id,
+      { enrollmentId: sessionEnrollmentId, priority }, enrollment.centreId, request.headers.get("x-forwarded-for") ?? undefined);
 
     // TODO: Trigger real-time notification to tutor via WebSocket
 

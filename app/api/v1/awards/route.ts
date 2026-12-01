@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { AwardType } from "@prisma/client";
+import { AwardType, type Role } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
 import { isOneOf } from "@/lib/academic/route-helpers";
 
 // GET /api/v1/awards - List awards (catalog + student redemptions)
@@ -212,6 +213,13 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    await auditCreate(
+      user.id, user.name ?? "", user.role as Role, "Award", award.id,
+      { name: award.name, xpCost: award.xpCost, awardType: award.awardType, stockQuantity: award.stockQuantity },
+      award.centreId,
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json(
       {

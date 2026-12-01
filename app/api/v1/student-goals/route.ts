@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import type { Role } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
 
 // GET /api/v1/student-goals - List student goals
 export async function GET(request: NextRequest) {
@@ -181,6 +183,13 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    await auditCreate(
+      user.id, user.name ?? "", user.role as Role, "StudentGoal", goal.id,
+      { studentId, category: goal.category, targetDate: goal.targetDate },
+      student.centerId ?? user.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json(
       {

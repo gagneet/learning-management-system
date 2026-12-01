@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auditUpdate, auditDelete } from "@/lib/audit";
+import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
@@ -230,6 +232,11 @@ export async function PATCH(
       },
     });
 
+    // Note text is never copied into the audit trail.
+    await auditUpdate(user.id, user.name ?? "", user.role as Role, "TutorNote", noteId,
+      { visibility: existing.visibility }, { visibility: note.visibility, contentEdited: content !== undefined },
+      existing.student.centerId ?? "PLATFORM", request.headers.get("x-forwarded-for") ?? undefined);
+
     return NextResponse.json({
       success: true,
       data: note,
@@ -294,6 +301,9 @@ export async function DELETE(
     await prisma.tutorNote.delete({
       where: { id: noteId },
     });
+    await auditDelete(user.id, user.name ?? "", user.role as Role, "TutorNote", noteId,
+      { studentId: existing.studentId, visibility: existing.visibility },
+      existing.student.centerId ?? "PLATFORM", request.headers.get("x-forwarded-for") ?? undefined);
 
     return NextResponse.json({
       success: true,

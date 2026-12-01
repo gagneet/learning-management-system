@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
 import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
 import { isEffectiveForCentre } from "@/lib/academic/curriculum";
+import type { Role } from "@prisma/client";
+import { auditUpdate } from "@/lib/audit";
 
 // GET /api/v1/student-placements/:id/lesson-completions - Get lesson completions for a placement
 export async function GET(
@@ -312,6 +314,15 @@ export async function POST(
         },
       },
     });
+
+    // Upsert: the before state isn't loaded; the after state says what was recorded.
+    await auditUpdate(
+      user.id, user.name ?? "", user.role as Role, "AgeLessonCompletion", completion.id,
+      null,
+      { placementId, lessonId, studentId: placement.studentId, status, score: completion.score, graded: status === "MARKED" && isGrader },
+      placement.centreId,
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     // If the lesson is now MARKED or COMPLETED, update placement lessonsCompleted count
     // and check if all 25 lessons are done → set readyForPromotion = true

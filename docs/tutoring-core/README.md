@@ -164,6 +164,15 @@ placement, or no lesson exists for their level/subject/lesson number.
 - Photo gate: `POST /api/academic/paper-work` returns 409 without WORK_PHOTOS consent for that student, telling the tutor to mark by hand and the student to hand in their paper.
 - Seed: student1–3's parents have given both consents; Sophia (student4) has none, so both states can be shown. **Production has no consents until parents give them** (or a reseed).
 
+## TC-10 Audit coverage
+
+- Every POST/PUT/PATCH/DELETE route under `app/api/{academic,v1,sessions,catchups,tickets}` writes an `AuditEvent` through `lib/audit.ts`. `tests/api/audit-coverage.test.ts` scans the routes and fails on any new write route without an audit call.
+- Exemptions are listed in that test, each with a reason:
+  - presence heartbeats (`SessionPresenceLog`);
+  - a student's own exercise start and submit (kept in the append-only work record);
+  - `sessions/[id]` (it forwards to the audited academic session PUT).
+- Entries record who acted, the resource, the record's own centre and small before/after values. They never include note text, answers, answer keys, descriptions or goal text; a `…Changed` flag records that those changed.
+
 ## TC-L Legacy removal and exercises on the level curriculum
 
 - **Exercises** belong to a level lesson (`Exercise.ageLessonId`) or to a course lesson (`lessonId`, the optional

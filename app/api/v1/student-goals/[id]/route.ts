@@ -12,6 +12,8 @@ import {
 } from "@/lib/api-utils";
 import { awardXP } from "@/lib/gamification-utils";
 import { parseDate } from "@/lib/academic/route-helpers";
+import type { Role } from "@prisma/client";
+import { auditDelete, auditUpdate } from "@/lib/audit";
 
 function goalXp(category: string | null) {
   switch (category?.toUpperCase()) {
@@ -207,6 +209,15 @@ export async function PATCH(
       return goal;
     });
 
+    const { goalText: newText, ...changed } = goalUpdatePayload;
+    await auditUpdate(
+      user.id, user.name ?? "", user.role as Role, "StudentGoal", goalId,
+      { category: existingGoal.category, targetDate: existingGoal.targetDate, isAchieved: existingGoal.isAchieved },
+      { ...changed, goalTextChanged: newText !== undefined },
+      existingGoal.student.centerId ?? user.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
+
     return successResponse(updatedGoal);
   } catch (error) {
     console.error("Error updating student goal:", error);
@@ -265,6 +276,12 @@ export async function DELETE(
     await prisma.studentGoal.delete({
       where: { id: goalId },
     });
+    await auditDelete(
+      user.id, user.name ?? "", user.role as Role, "StudentGoal", goalId,
+      { studentId: existing.studentId, category: existing.category, isAchieved: existing.isAchieved },
+      existing.student.centerId ?? user.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json({
       success: true,

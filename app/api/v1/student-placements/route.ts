@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
-import { TuitionSubject } from "@prisma/client";
+import { TuitionSubject, type Role } from "@prisma/client";
+import { auditCreate, auditUpdate } from "@/lib/audit";
 import { isOneOf } from "@/lib/academic/route-helpers";
 
 const PLACEMENT_STATUSES = ["ACTIVE", "PROMOTION_PENDING", "ARCHIVED"] as const;
@@ -287,6 +288,17 @@ export async function POST(request: NextRequest) {
 
       return placement;
     });
+
+    const after = { studentId, subject, currentAgeId: assessmentAge.id, status: "ACTIVE" };
+    const ip = request.headers.get("x-forwarded-for") ?? undefined;
+    if (existingPlacement) {
+      await auditUpdate(
+        user.id, user.name ?? "", user.role as Role, "StudentAgeAssessment", result.id,
+        { currentAgeId: existingPlacement.currentAgeId, status: existingPlacement.status }, after, centreId, ip,
+      );
+    } else {
+      await auditCreate(user.id, user.name ?? "", user.role as Role, "StudentAgeAssessment", result.id, after, centreId, ip);
+    }
 
     return NextResponse.json(
       { success: true, data: result },

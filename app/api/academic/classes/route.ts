@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auditCreate } from "@/lib/audit";
+import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
 import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
@@ -144,6 +146,8 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    await auditCreate(user.id, user.name ?? "", user.role as Role, "ClassCohort", newClass.id,
+      { name: newClass.name, teacherId: newClass.teacherId, maxCapacity: newClass.maxCapacity }, newClass.centreId, request.headers.get("x-forwarded-for") ?? undefined);
     return NextResponse.json({ success: true, data: newClass }, { status: 201 });
   } catch (error) {
     console.error("Error creating class:", error);

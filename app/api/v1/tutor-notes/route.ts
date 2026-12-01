@@ -8,7 +8,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { recordWork } from "@/lib/tutoring/work-record";
-import { NoteVisibility } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
+import { NoteVisibility, type Role } from "@prisma/client";
 import { isOneOf } from "@/lib/academic/route-helpers";
 
 // GET /api/v1/tutor-notes - List tutor notes
@@ -286,6 +287,11 @@ export async function POST(request: NextRequest) {
         details: { visibility: finalVisibility },
       });
     }
+
+    // Audit who wrote a note about whom and its visibility — never the note text.
+    await auditCreate(user.id, user.name ?? "", user.role as Role, "TutorNote", note.id,
+      { studentId, enrollmentId: enrollmentId ?? null, visibility: finalVisibility },
+      student.centerId ?? "PLATFORM", request.headers.get("x-forwarded-for") ?? undefined);
 
     return NextResponse.json(
       {

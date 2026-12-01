@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auditUpdate } from "@/lib/audit";
+import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
 import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
@@ -75,6 +77,8 @@ export async function PATCH(
       },
     });
 
+    await auditUpdate(user.id, user.name ?? "", user.role as Role, "ClassCohort", id, null,
+      { name, subject, teacherId, maxCapacity: updatedClass.maxCapacity, gradeMin, gradeMax }, classCohort.centreId, request.headers.get("x-forwarded-for") ?? undefined);
     return NextResponse.json({ success: true, data: updatedClass });
   } catch (error) {
     const tenancy = tenancyErrorResponse(error);

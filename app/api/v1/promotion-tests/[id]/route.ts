@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { canEditCurriculumRow } from "@/lib/academic/curriculum";
+import type { Role } from "@prisma/client";
+import { auditUpdate } from "@/lib/audit";
 
 const VALID_SUBJECTS = [
   "ENGLISH",
@@ -277,6 +279,18 @@ export async function PATCH(
         },
       },
     });
+
+    // Never log questions (they hold the answer key) or free-text descriptions.
+    const { questions: _q, description: _d, ...changed } = updateData;
+    const before = Object.fromEntries(Object.keys(changed).map((k) => [k, existing[k as keyof typeof existing]]));
+    const u = session.user;
+    await auditUpdate(
+      u.id, u.name ?? "", u.role as Role, "AgePromotionTest", id,
+      before,
+      { ...changed, questionsChanged: questions !== undefined },
+      existing.centreId ?? u.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {

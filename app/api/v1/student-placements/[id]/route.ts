@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
+import type { Role } from "@prisma/client";
+import { auditUpdate } from "@/lib/audit";
 
 // GET /api/v1/student-placements/:id - Get single placement with full details
 export async function GET(
@@ -363,6 +365,16 @@ export async function PATCH(
 
       return updated;
     });
+
+    const { placementNotes: newNotes, ...changed } = updateData;
+    const before = Object.fromEntries(Object.keys(changed).map((k) => [k, existing[k as keyof typeof existing]]));
+    await auditUpdate(
+      user.id, user.name ?? "", user.role as Role, "StudentAgeAssessment", placementId,
+      before,
+      { ...changed, notesChanged: newNotes !== undefined },
+      existing.centreId,
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json({ success: true, data: result });
   } catch (error) {
