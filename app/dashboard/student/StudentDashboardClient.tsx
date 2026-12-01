@@ -198,7 +198,7 @@ export function StudentDashboardClient({
           defaultExpanded={false}
           persistKey="student-academic"
         >
-          <div className="grid md:grid-cols-4 gap-6 mt-4">
+          <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-6 mt-4">
             {academicProfile.readingAge && (
               <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                 <div className="text-3xl mb-2">📖</div>
@@ -214,6 +214,15 @@ export function StudentDashboardClient({
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Numeracy Age</h4>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                   {academicProfile.numeracyAge.toFixed(1)} yrs
+                </p>
+              </div>
+            )}
+            {academicProfile.spellingAge && (
+              <div className="text-center p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+                <div className="text-3xl mb-2">🔤</div>
+                <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Spelling Age</h4>
+                <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                  {academicProfile.spellingAge.toFixed(1)} yrs
                 </p>
               </div>
             )}

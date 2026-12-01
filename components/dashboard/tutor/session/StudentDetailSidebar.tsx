@@ -11,6 +11,7 @@ interface StudentDetail {
   academicProfile?: {
     readingAge: number;
     numeracyAge: number;
+    spellingAge: number | null;
     comprehensionIndex: number;
     writingProficiency: string;
   };
@@ -86,7 +87,7 @@ export default function StudentDetailSidebar({
     { id: "activity", label: "⚡ Activity", icon: "⚡" },
     { id: "content", label: "📚 Content", icon: "📚" },
     { id: "notes", label: "📝 Notes", icon: "📝" },
-  ];
+  ] as const;
 
   const getInitials = (name: string) => {
     return name
@@ -113,6 +114,7 @@ export default function StudentDetailSidebar({
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold">
               {student.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
                 <img
                   src={student.avatar}
                   alt={student.name}
@@ -144,7 +146,7 @@ export default function StudentDetailSidebar({
           {tabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`
                 flex-1 px-3 py-2 text-xs font-medium rounded-md transition-colors
                 ${
@@ -182,6 +184,12 @@ export default function StudentDetailSidebar({
                     <span className="text-gray-600 dark:text-gray-400">Numeracy Age</span>
                     <span className="font-semibold text-gray-900 dark:text-white">
                       {student.academicProfile.numeracyAge} years
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">Spelling Age</span>
+                    <span className="font-semibold text-gray-900 dark:text-white">
+                      {student.academicProfile.spellingAge} years
                     </span>
                   </div>
                   <div className="flex justify-between">

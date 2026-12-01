@@ -106,6 +106,7 @@ export default async function AssessmentReportPage({ params }: Props) {
               chronologicalAge: student.academicProfile.chronologicalAge,
               readingAge: student.academicProfile.readingAge,
               numeracyAge: student.academicProfile.numeracyAge,
+              spellingAge: student.academicProfile.spellingAge,
             }
           : null,
         center: { name: student.center.name },

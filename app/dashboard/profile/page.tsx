@@ -82,6 +82,7 @@ export default async function ProfilePage() {
             <div className="relative">
               <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg">
                 {user.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
                   <img
                     src={user.avatar}
                     alt={user.name}
@@ -203,6 +204,14 @@ export default async function ProfilePage() {
                   </label>
                   <p className="text-lg text-gray-900 dark:text-white mt-1">
                     {user.academicProfile.numeracyAge ? `${user.academicProfile.numeracyAge} years` : "Not assessed"}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    Spelling Age
+                  </label>
+                  <p className="text-lg text-gray-900 dark:text-white mt-1">
+                    {user.academicProfile.spellingAge ? `${user.academicProfile.spellingAge} years` : "Not assessed"}
                   </p>
                 </div>
               </div>

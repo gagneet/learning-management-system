@@ -21,6 +21,7 @@ type AcademicProfile = {
   chronologicalAge: number | null;
   readingAge: number | null;
   numeracyAge: number | null;
+  spellingAge: number | null;
   comprehensionIndex: number | null;
   writingProficiency: number | null;
   subjectLevels: unknown;
@@ -79,6 +80,7 @@ type StudentAssessment = {
   assessedGradeLevel: number;
   readingAge: number | null;
   numeracyAge: number | null;
+  spellingAge: number | null;
   comprehensionLevel: number | null;
   writingLevel: number | null;
   lastAssessedAt: Date;
@@ -436,6 +438,7 @@ export function StudentProfileClient({
           <div className="flex items-center space-x-4">
             <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl font-bold">
               {student.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
                 <img src={student.avatar} alt={student.name} className="w-20 h-20 rounded-full object-cover" />
               ) : (
                 student.name.charAt(0).toUpperCase()
@@ -545,7 +548,7 @@ export function StudentProfileClient({
               {academicProfile && (
                 <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-6">
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Academic Profile</h3>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                     <div>
                       <div className="text-sm text-gray-600 dark:text-gray-400">Reading Age</div>
                       <div className="text-xl font-bold text-gray-900 dark:text-white">
@@ -556,6 +559,12 @@ export function StudentProfileClient({
                       <div className="text-sm text-gray-600 dark:text-gray-400">Numeracy Age</div>
                       <div className="text-xl font-bold text-gray-900 dark:text-white">
                         {academicProfile.numeracyAge || "N/A"}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-gray-600 dark:text-gray-400">Spelling Age</div>
+                      <div className="text-xl font-bold text-gray-900 dark:text-white">
+                        {academicProfile.spellingAge || "N/A"}
                       </div>
                     </div>
                     <div>
@@ -674,6 +683,9 @@ export function StudentProfileClient({
                         Numeracy Age
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                        Spelling Age
+                      </th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                         Notes
                       </th>
                     </tr>
@@ -695,6 +707,9 @@ export function StudentProfileClient({
                         </td>
                         <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                           {assessment.numeracyAge || "N/A"}
+                        </td>
+                        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                          {assessment.spellingAge || "N/A"}
                         </td>
                         <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">
                           {assessment.notes ? assessment.notes.substring(0, 50) + (assessment.notes.length > 50 ? "..." : "") : "No notes"}
@@ -936,6 +951,10 @@ export function StudentProfileClient({
                             <div className="flex justify-between">
                               <span className="text-gray-600 dark:text-gray-400">Numeracy Age:</span>
                               <span className="font-semibold text-gray-900 dark:text-white">{latest.numeracyAge || 'N/A'}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600 dark:text-gray-400">Spelling Age:</span>
+                              <span className="font-semibold text-gray-900 dark:text-white">{latest.spellingAge || 'N/A'}</span>
                             </div>
                           </div>
                         </div>

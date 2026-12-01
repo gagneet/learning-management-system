@@ -139,6 +139,7 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
               >
                 <div className="text-4xl mb-2">
                   {child.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
                     <img
                       src={child.avatar}
                       alt={child.name}
@@ -285,7 +286,7 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
         </h3>
 
         {selectedChild.academicProfile ? (
-          <div className="grid md:grid-cols-3 gap-6 mb-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
               <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">
                 Reading Age
@@ -304,6 +305,16 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
               <div className="text-2xl font-bold text-gray-900 dark:text-white">
                 {selectedChild.academicProfile.numeracyAge
                   ? `${selectedChild.academicProfile.numeracyAge} years`
+                  : "Not assessed"}
+              </div>
+            </div>
+            <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+              <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">
+                Spelling Age
+              </div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                {selectedChild.academicProfile.spellingAge
+                  ? `${selectedChild.academicProfile.spellingAge} years`
                   : "Not assessed"}
               </div>
             </div>
@@ -576,6 +587,7 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
                   >
                     <div className="text-3xl mb-1">
                       {badge.iconUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
                         <img src={badge.iconUrl} alt={badge.name} className="w-12 h-12" />
                       ) : (
                         "🏅"
