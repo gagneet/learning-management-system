@@ -1,4 +1,4 @@
-import { gradeAnswers, parseNumber, publicQuestions } from "@/lib/exercises";
+import { gradeAnswers, parseNumber, publicQuestions, reviewAnswers } from "@/lib/exercises";
 
 describe("lib/exercises", () => {
   it("grades MCQ by questionIndex with equal shares of maxScore", () => {
@@ -37,5 +37,36 @@ describe("lib/exercises", () => {
       { questionIndex: 1, answer: "9" },
     ];
     expect(gradeAnswers("NUMERICAL", expected, answers, 20)).toBe(20);
+  });
+
+  describe("reviewAnswers (what the tutor sees when marking)", () => {
+    const mcq = {
+      exerciseType: "MULTIPLE_CHOICE",
+      questions: [{ question: "2 + 2?", options: ["3", "4", "5"] }, { question: "Pick red", options: ["red", "blue"] }],
+      expectedAnswers: [{ questionIndex: 0, answer: 1 }, { questionIndex: 1, answer: 0 }],
+    };
+
+    it("pairs every question with the student's answer, the expected answer and whether it was right", () => {
+      expect(reviewAnswers(mcq, [{ questionIndex: 0, selectedOption: 1 }, { questionIndex: 1, selectedOption: 1 }])).toEqual([
+        { question: "2 + 2?", given: "4", expected: "4", correct: true },
+        { question: "Pick red", given: "blue", expected: "red", correct: false },
+      ]);
+    });
+
+    it("shows unanswered questions as blank and not correct", () => {
+      expect(reviewAnswers(mcq, [])[0]).toEqual({ question: "2 + 2?", given: "", expected: "4", correct: false });
+    });
+
+    it("leaves correctness to the tutor for types that aren't auto-graded", () => {
+      const sa = { exerciseType: "SHORT_ANSWER", questions: [{ question: "Why?" }], expectedAnswers: null };
+      expect(reviewAnswers(sa, [{ questionIndex: 0, answer: "Because" }])).toEqual([{ question: "Why?", given: "Because", expected: "", correct: null }]);
+    });
+
+    it("agrees with gradeAnswers for numeric and fill-in answers", () => {
+      const num = { exerciseType: "NUMERICAL", questions: [{ question: "Half?" }], expectedAnswers: [{ questionIndex: 0, answer: 0.5 }] };
+      expect(reviewAnswers(num, [{ questionIndex: 0, answer: "1/2" }])[0].correct).toBe(true);
+      const fib = { exerciseType: "FILL_IN_BLANK", questions: [{ question: "The cat ___" }], expectedAnswers: [{ questionIndex: 0, answer: "sat", acceptableVariants: ["sits"] }] };
+      expect(reviewAnswers(fib, [{ questionIndex: 0, answer: "Sits" }])[0]).toMatchObject({ given: "Sits", expected: "sat", correct: true });
+    });
   });
 });
