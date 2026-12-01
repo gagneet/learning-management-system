@@ -66,19 +66,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [tier, accessibilityMode, themeMode]);
 
-  // Load theme from user preferences or localStorage
+  // Load theme from user preferences or localStorage. Keyed on the stored preference, not the
+  // session object: next-auth hands out a new session on every refetch (window focus, polling),
+  // and re-applying then would revert a theme the user just picked before the PATCH lands.
+  const serverTheme = session?.user?.themePreference;
   useEffect(() => {
     if (status === "loading") {
       return;
     }
 
-    if (session?.user) {
-      // Use theme from session if available
-      const userTheme = session.user.themePreference;
-      if (userTheme && (THEME_MODES as readonly string[]).includes(userTheme)) {
+    if (status === "authenticated") {
+      if (serverTheme && (THEME_MODES as readonly string[]).includes(serverTheme)) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setThemeModeState(userTheme as ThemeMode);
-        rememberTheme(userTheme as ThemeMode); // so the next page load paints in this theme straight away
+        setThemeModeState(serverTheme as ThemeMode);
+        rememberTheme(serverTheme as ThemeMode); // so the next page load paints in this theme straight away
       }
     } else {
       // Load from localStorage for non-authenticated users
@@ -92,7 +93,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         setThemeModeState(savedTheme as ThemeMode);
       }
     }
-  }, [session, status]);
+  }, [serverTheme, status]);
 
   // Load from localStorage
   useEffect(() => {

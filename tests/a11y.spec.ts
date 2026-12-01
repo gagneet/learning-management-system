@@ -17,6 +17,10 @@ const PAGES: Record<string, string[]> = {
   centreAdmin: ["/admin/settings", "/admin/users"],
 };
 const THEMES = ["LIGHT", "GRAY", "DARK"] as const;
+
+// Each theme writes the same users' themePreference, so run this file's tests one at a time
+// (fullyParallel is on globally); "default" mode keeps going after a failure, unlike "serial".
+test.describe.configure({ mode: "default" });
 const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function audit(page: Page, url: string): Promise<string[]> {
