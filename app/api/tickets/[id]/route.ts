@@ -12,7 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditUpdate, auditDelete } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { Role, TicketPriority, TicketStatus } from "@prisma/client";
+import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * GET /api/tickets/[id]
@@ -29,6 +30,8 @@ export async function GET(
     }
 
     const { id } = await params;
+    const canViewAll = hasPermission(session, Permissions.TICKET_VIEW_ALL);
+    const canViewOwn = hasPermission(session, Permissions.TICKET_VIEW_OWN);
 
     const ticket = await prisma.ticket.findUnique({
       where: { id },
@@ -48,6 +51,8 @@ export async function GET(
           },
         },
         comments: {
+          // Internal staff notes are hidden from non-staff (VIEW_OWN) users
+          where: canViewAll ? undefined : { isInternal: false },
           include: {
             user: {
               select: {
@@ -84,9 +89,6 @@ export async function GET(
 
     validateCentreAccess(session, ticket.centreId);
 
-    const canViewAll = hasPermission(session, Permissions.TICKET_VIEW_ALL);
-    const canViewOwn = hasPermission(session, Permissions.TICKET_VIEW_OWN);
-
     if (!canViewAll && !canViewOwn) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
@@ -98,15 +100,8 @@ export async function GET(
     }
 
     return NextResponse.json({ ticket });
-  } catch (error: any) {
-    console.error("Error fetching ticket:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching ticket");
   }
 }
 
@@ -142,6 +137,28 @@ export async function PUT(
     }
 
     validateCentreAccess(session, existingTicket.centreId);
+
+    if (body.status !== undefined && !Object.values(TicketStatus).includes(body.status)) {
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
+    if (body.priority !== undefined && !Object.values(TicketPriority).includes(body.priority)) {
+      return NextResponse.json({ error: "Invalid priority" }, { status: 400 });
+    }
+    if (body.status === "CLOSED" && !hasPermission(session, Permissions.TICKET_CLOSE)) {
+      return NextResponse.json({ error: "Forbidden - Missing ticket close permission" }, { status: 403 });
+    }
+    if (body.assignedToId) {
+      if (!hasPermission(session, Permissions.TICKET_ASSIGN)) {
+        return NextResponse.json({ error: "Forbidden - Missing ticket assign permission" }, { status: 403 });
+      }
+      const assignee = await prisma.user.findFirst({
+        where: { id: body.assignedToId, centerId: existingTicket.centreId },
+        select: { id: true },
+      });
+      if (!assignee) {
+        return NextResponse.json({ error: "Assignee not found in this centre" }, { status: 400 });
+      }
+    }
 
     const updateData: any = {};
 
@@ -199,20 +216,13 @@ export async function PUT(
         assignedToId: updatedTicket.assignedToId,
         resolution: updatedTicket.resolution,
       },
-      session.user.centerId,
+      existingTicket.centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
     return NextResponse.json({ ticket: updatedTicket });
-  } catch (error: any) {
-    console.error("Error updating ticket:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "updating ticket");
   }
 }
 
@@ -268,19 +278,12 @@ export async function DELETE(
       "Ticket",
       ticket.id,
       beforeState,
-      session.user.centerId,
+      ticket.centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
     return NextResponse.json({ message: "Ticket deleted successfully" });
-  } catch (error: any) {
-    console.error("Error deleting ticket:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "deleting ticket");
   }
 }

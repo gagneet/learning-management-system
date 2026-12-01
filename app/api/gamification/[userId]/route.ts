@@ -20,11 +20,16 @@ export async function GET(
     // Check if user has permission to view this profile
     const targetUser = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, centerId: true, role: true },
+      select: { id: true, centerId: true, role: true, parentId: true },
     });
 
     if (!targetUser) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    // Parents can only view their own children (or themselves)
+    if (user.role === "PARENT" && userId !== user.id && targetUser.parentId !== user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Students can only view their own profile

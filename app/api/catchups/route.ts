@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery } from "@/lib/tenancy";
+import { CatchUpStatus } from "@prisma/client";
 
 /**
  * GET /api/catchups
@@ -38,59 +39,36 @@ export async function GET(request: NextRequest) {
     const studentId = searchParams.get("studentId");
     const status = searchParams.get("status");
 
-    // Build where clause
-    const where: any = {};
+    if (status && !Object.values(CatchUpStatus).includes(status as CatchUpStatus)) {
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
 
-    // Filter by centre through student
-    where.student = {
-      centreId,
-    };
+    // Build where clause (CatchUpPackage carries centreId directly)
+    const where: any = { centreId };
 
     if (status) {
       where.status = status;
     }
 
-    // Students can only view their own catch-ups
-    if (canViewOwn && !canViewAll) {
+    // Roles without VIEW_ALL only see their own scope
+    if (!canViewAll) {
       if (session.user.role === "STUDENT") {
         where.studentId = session.user.id;
       } else if (session.user.role === "TEACHER") {
-        // Teachers can view catch-ups for their students (through classes)
-        where.student = {
-          ...where.student,
-          classMemberships: {
-            some: {
-              classCohort: {
-                teacherId: session.user.id,
-              },
-            },
-          },
-        };
+        // Teachers see catch-ups for sessions they taught
+        where.session = { tutorId: session.user.id };
+        if (studentId) where.studentId = studentId;
       } else if (session.user.role === "PARENT") {
-        // Parents can view their children's catch-ups
-        where.student = {
-          ...where.student,
-          parentId: session.user.id,
-        };
+        where.student = { parentId: session.user.id };
+        if (studentId) where.studentId = studentId;
+      } else {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
     } else if (studentId) {
       where.studentId = studentId;
     }
 
-    // Update overdue status
-    await prisma.catchUpPackage.updateMany({
-      where: {
-        dueDate: {
-          lt: new Date(),
-        },
-        status: {
-          in: ["PENDING", "IN_PROGRESS"],
-        },
-      },
-      data: {
-        status: "OVERDUE",
-      },
-    });
+    // OVERDUE transitions are handled by scripts/updateOverdueCatchups.ts
 
     const catchUps = await prisma.catchUpPackage.findMany({
       where,

@@ -82,7 +82,7 @@ function autoGrade(
       answer: studentAnswer,
       isCorrect,
       marksAwarded,
-      correctAnswer,
+      // correctAnswer deliberately not stored: attempts are readable by students/parents
     });
   }
 
@@ -192,18 +192,8 @@ export async function GET(
       orderBy: { startedAt: "desc" },
     });
 
-    // For STUDENT role: remove correctAnswer from answers array
-    const responseAttempts =
-      user.role === "STUDENT"
-        ? attempts.map((attempt) => ({
-            ...attempt,
-            answers: Array.isArray(attempt.answers)
-              ? (attempt.answers as any[]).map(
-                  ({ correctAnswer: _ca, ...rest }: any) => rest
-                )
-              : attempt.answers,
-          }))
-        : attempts;
+    // Only staff may see the answer key
+    const responseAttempts = canViewAll ? attempts : attempts.map(stripAnswerKey);
 
     return NextResponse.json({
       success: true,
@@ -356,6 +346,14 @@ export async function POST(
       );
     }
 
+    // The test must be for the level the student is currently at
+    if (test.assessmentAgeId !== placement.currentAgeId) {
+      return NextResponse.json(
+        { success: false, error: "This promotion test is not for the student's current level" },
+        { status: 400 }
+      );
+    }
+
     // Validate promotion test matches placement subject
     if (test.subject !== placement.subject) {
       return NextResponse.json(
@@ -367,8 +365,8 @@ export async function POST(
       );
     }
 
-    // Multi-tenancy guard for staff submissions
-    if (isStaff && user.role !== "SUPER_ADMIN") {
+    // Multi-tenancy guard (staff and students alike; a transferred student's stale placement is rejected)
+    if (user.role !== "SUPER_ADMIN") {
       if (placement.centreId !== user.centerId) {
         return NextResponse.json(
           {
@@ -404,8 +402,7 @@ export async function POST(
     }
 
     // Determine centreId for the attempt record
-    const centreId =
-      user.role === "SUPER_ADMIN" ? placement.centreId : user.centerId!;
+    const centreId = placement.centreId;
 
     // ---------------------------------------------------------------------------
     // Create the initial attempt record
@@ -474,9 +471,10 @@ export async function POST(
         });
 
         if ((outcome === "PROMOTED" || outcome === "LEVEL_SKIPPED") && nextAge) {
-          // Advance the student's placement to the next assessment age
-          await tx.studentAgeAssessment.update({
-            where: { id: placementId },
+          // Advance the placement only if it is still ready at the same level:
+          // a concurrent submission that already promoted makes this a no-op and rolls back.
+          const advanced = await tx.studentAgeAssessment.updateMany({
+            where: { id: placementId, readyForPromotion: true, currentAgeId: placement.currentAgeId },
             data: {
               currentAgeId: nextAge.id,
               currentLessonNumber: 1,
@@ -487,6 +485,7 @@ export async function POST(
               placedById: user.id,
             },
           });
+          if (advanced.count !== 1) throw new AlreadyPromotedError();
 
           // Record the promotion in the audit history
           await tx.ageAssessmentHistory.create({
@@ -601,15 +600,35 @@ export async function POST(
       },
     });
 
+    if (!fullAttempt) {
+      return NextResponse.json({ success: false, error: "Internal Server Error" }, { status: 500 });
+    }
     return NextResponse.json(
-      { success: true, data: fullAttempt },
+      { success: true, data: isStaff ? fullAttempt : stripAnswerKey(fullAttempt) },
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof AlreadyPromotedError) {
+      return NextResponse.json(
+        { success: false, error: "This placement was already promoted" },
+        { status: 409 }
+      );
+    }
     console.error("Error submitting promotion test attempt:", error);
     return NextResponse.json(
       { success: false, error: "Internal Server Error" },
       { status: 500 }
     );
   }
+}
+
+class AlreadyPromotedError extends Error {}
+
+/** Removes correctAnswer from each graded answer so non-staff never see the key. */
+function stripAnswerKey<T extends { answers: unknown }>(attempt: T): T {
+  if (!Array.isArray(attempt.answers)) return attempt;
+  return {
+    ...attempt,
+    answers: (attempt.answers as Record<string, unknown>[]).map(({ correctAnswer: _ca, ...rest }) => rest),
+  };
 }

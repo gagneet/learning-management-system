@@ -80,57 +80,6 @@ export default async function TutorResourcesPage() {
               </Link>
             </div>
           </div>
-
-          {/* Best Practices */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
-            <div className="text-4xl mb-4">💡</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Best Practices</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Teaching guides, tips, and strategies for effective online instruction
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="/dashboard/tutor/resources/guides"
-                className="block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-center transition-colors"
-              >
-                Read Guides
-              </Link>
-            </div>
-          </div>
-
-          {/* Course Materials */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
-            <div className="text-4xl mb-4">📚</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Course Materials</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Textbooks, workbooks, and supplementary materials for different subjects
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="/dashboard/tutor/resources/materials"
-                className="block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-center transition-colors"
-              >
-                View Materials
-              </Link>
-            </div>
-          </div>
-
-          {/* Tech Support */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
-            <div className="text-4xl mb-4">🛠️</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Tech Support</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Platform guides, troubleshooting tips, and technical documentation
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="/dashboard/tutor/resources/support"
-                className="block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-center transition-colors"
-              >
-                Get Help
-              </Link>
-            </div>
-          </div>
         </div>
 
         {/* Coming Soon Notice */}

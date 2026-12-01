@@ -6,6 +6,9 @@ import { PlayCircle, Image as ImageIcon, Music } from "lucide-react";
 export default async function MediaLibraryPage() {
   const session = await auth();
   if (!session) redirect("/login");
+  if (!["TEACHER", "CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"].includes(session.user.role)) {
+    redirect("/dashboard");
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { auditUpdate } from "@/lib/audit";
+import { Role } from "@prisma/client";
 
 // GET /api/academic-profile/[userId] - Get academic profile for a user
 export async function GET(
@@ -20,7 +22,7 @@ export async function GET(
     // Check if user has permission to view this profile
     const targetUser = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, centerId: true, role: true },
+      select: { id: true, centerId: true, role: true, parentId: true },
     });
 
     if (!targetUser) {
@@ -31,6 +33,11 @@ export async function GET(
     // Tutors can view their students' profiles
     // Admins can view all profiles in their center
     // Super admins can view all profiles
+    // Parents can only view their own children (or themselves)
+    if (user.role === "PARENT" && userId !== user.id && targetUser.parentId !== user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     if (
       user.role === "STUDENT" &&
       userId !== user.id
@@ -139,6 +146,8 @@ export async function PUT(
       return NextResponse.json({ error: "subjectLevels must be an object" }, { status: 400 });
     }
 
+    const before = await prisma.academicProfile.findUnique({ where: { userId } });
+
     // Update or create profile
     const profile = await prisma.academicProfile.upsert({
       where: { userId },
@@ -169,6 +178,18 @@ export async function PUT(
         },
       },
     });
+
+    await auditUpdate(
+      user.id,
+      user.name || user.email || "Unknown",
+      user.role as Role,
+      "AcademicProfile",
+      profile.id,
+      before,
+      { chronologicalAge, readingAge, numeracyAge, comprehensionIndex, writingProficiency, subjectLevels },
+      targetUser.centerId,
+      request.headers.get("x-forwarded-for") || undefined
+    );
 
     return NextResponse.json(profile);
   } catch (error) {

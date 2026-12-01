@@ -9,6 +9,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery } from "@/lib/tenancy";
+import { getPaginationParams } from "@/lib/query-helpers";
+import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * GET /api/governance/audit
@@ -42,8 +44,8 @@ export async function GET(request: NextRequest) {
     const resourceType = searchParams.get("resourceType");
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
-    const page = parseInt(searchParams.get("page") || "1");
-    const perPage = Math.min(parseInt(searchParams.get("perPage") || "50"), 100);
+    if (!searchParams.has("perPage")) searchParams.set("perPage", "50");
+    const { page, perPage, skip } = getPaginationParams(searchParams);
 
     // Build where clause
     const where: any = { centreId };
@@ -56,6 +58,9 @@ export async function GET(request: NextRequest) {
       where.createdAt = {};
       if (startDate) where.createdAt.gte = new Date(startDate);
       if (endDate) where.createdAt.lte = new Date(endDate);
+      if (Number.isNaN(where.createdAt.gte?.getTime()) || Number.isNaN(where.createdAt.lte?.getTime())) {
+        return NextResponse.json({ error: "Invalid startDate/endDate" }, { status: 400 });
+      }
     }
 
     // Fetch audit events with pagination
@@ -65,7 +70,7 @@ export async function GET(request: NextRequest) {
         orderBy: {
           createdAt: 'desc',
         },
-        skip: (page - 1) * perPage,
+        skip,
         take: perPage,
       }),
       prisma.auditEvent.count({ where }),
@@ -80,11 +85,7 @@ export async function GET(request: NextRequest) {
         totalPages: Math.ceil(total / perPage),
       },
     });
-  } catch (error: any) {
-    console.error("Error fetching audit log:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching audit log");
   }
 }

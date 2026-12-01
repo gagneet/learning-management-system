@@ -25,6 +25,15 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
 
   const { studentId } = await params;
 
+  // Tenancy guard before loading any student data.
+  const target = await prisma.user.findUnique({
+    where: { id: studentId },
+    select: { role: true, centerId: true },
+  });
+  if (!target || target.role !== "STUDENT" || target.centerId !== user.centerId) {
+    notFound();
+  }
+
   // Fetch comprehensive student data
   const [
     student,
@@ -83,6 +92,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
             slug: true,
             teacher: {
               select: {
+                id: true,
                 name: true,
               },
             },
@@ -259,7 +269,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
 
   // Only allow tutors to view their own students
   if (user.role === "TEACHER") {
-    const hasEnrollment = enrollments.some((e) => e.course.teacher.name === user.name);
+    const hasEnrollment = enrollments.some((e) => e.course.teacher.id === user.id);
     if (!hasEnrollment) {
       redirect("/dashboard");
     }

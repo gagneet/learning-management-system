@@ -2,6 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
+// Terminal states (RESOLVED, CANCELLED) cannot be reopened.
+const ALLOWED_TRANSITIONS: Record<string, string[]> = {
+  PENDING: ["ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED", "CANCELLED"],
+  ACKNOWLEDGED: ["IN_PROGRESS", "RESOLVED", "CANCELLED"],
+  IN_PROGRESS: ["RESOLVED", "CANCELLED"],
+  RESOLVED: [],
+  CANCELLED: [],
+};
+
 // GET /api/v1/help-requests/:id - Get specific help request
 export async function GET(
   request: NextRequest,
@@ -146,8 +155,8 @@ export async function PATCH(
       if (existing.studentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      // Students can only change status to CANCELLED
-      if (status && status !== "CANCELLED") {
+      // Students can only change status to CANCELLED, and cannot write responses
+      if ((status && status !== "CANCELLED") || responseText !== undefined) {
         return NextResponse.json(
           { error: "Students can only cancel help requests" },
           { status: 403 }
@@ -193,6 +202,16 @@ export async function PATCH(
           { status: 400 }
         );
       }
+      const allowedNext = ALLOWED_TRANSITIONS[existing.status] ?? [];
+      if (status !== existing.status && !allowedNext.includes(status)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Cannot change status from ${existing.status} to ${status}`,
+          },
+          { status: 400 }
+        );
+      }
       updateData.status = status;
 
       // Set timestamps based on status transitions
@@ -218,7 +237,7 @@ export async function PATCH(
 
     if (responseText !== undefined) {
       updateData.responseText = responseText;
-      if (!existing.resolvedById) {
+      if (!existing.resolvedById && !updateData.resolvedById) {
         updateData.resolvedById = user.id;
       }
     }

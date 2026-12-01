@@ -27,6 +27,8 @@ export default async function CoursePage({ params }: CoursePageProps) {
     where: {
       centerId: user.centerId,
       slug,
+      // Learners and parents only see published courses; staff can preview drafts.
+      ...(["STUDENT", "PARENT"].includes(user.role) ? { status: "PUBLISHED" as const } : {}),
     },
     include: {
       teacher: {

@@ -12,7 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditUpdate, auditDelete } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { ClassStatus, Role } from "@prisma/client";
+import { isOneOf, parseDate } from "@/lib/academic/route-helpers";
 
 interface RouteParams {
   params: Promise<{
@@ -90,9 +91,37 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // If can only view own, check if they are the teacher
-    if (canViewOwn && !canViewAll && classCohort.teacherId !== session.user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    // Without VIEW_ALL: teacher of the class, an enrolled student, or a parent of one
+    if (!canViewAll) {
+      const role = session.user.role;
+      let allowed = classCohort.teacherId === session.user.id;
+      if (role === "STUDENT") {
+        allowed = classCohort.members.some((m) => m.studentId === session.user.id);
+      } else if (role === "PARENT") {
+        const child = await prisma.user.findFirst({
+          where: {
+            parentId: session.user.id,
+            id: { in: classCohort.members.map((m) => m.studentId) },
+          },
+          select: { id: true },
+        });
+        allowed = !!child;
+      }
+      if (!allowed) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      if (role === "STUDENT" || role === "PARENT") {
+        // Don't expose classmates' contact details
+        return NextResponse.json({
+          class: {
+            ...classCohort,
+            members: classCohort.members.map((m) => ({
+              ...m,
+              student: { ...m.student, email: null },
+            })),
+          },
+        });
+      }
     }
 
     return NextResponse.json({ class: classCohort });
@@ -149,10 +178,32 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     if (body.name !== undefined) updateData.name = body.name;
     if (body.subject !== undefined) updateData.subject = body.subject;
     if (body.description !== undefined) updateData.description = body.description;
-    if (body.startDate !== undefined) updateData.startDate = new Date(body.startDate);
-    if (body.endDate !== undefined) updateData.endDate = body.endDate ? new Date(body.endDate) : null;
-    if (body.capacity !== undefined) updateData.capacity = body.capacity;
-    if (body.status !== undefined) updateData.status = body.status;
+    if (body.startDate !== undefined) {
+      const startDate = parseDate(body.startDate);
+      if (!startDate) {
+        return NextResponse.json({ error: "Invalid startDate" }, { status: 400 });
+      }
+      updateData.startDate = startDate;
+    }
+    if (body.endDate !== undefined) {
+      const endDate = body.endDate ? parseDate(body.endDate) : null;
+      if (body.endDate && !endDate) {
+        return NextResponse.json({ error: "Invalid endDate" }, { status: 400 });
+      }
+      updateData.endDate = endDate;
+    }
+    if (body.capacity !== undefined) {
+      if (!Number.isInteger(body.capacity) || body.capacity < 1) {
+        return NextResponse.json({ error: "capacity must be a positive integer" }, { status: 400 });
+      }
+      updateData.maxCapacity = body.capacity;
+    }
+    if (body.status !== undefined) {
+      if (!isOneOf(ClassStatus, body.status)) {
+        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      }
+      updateData.status = body.status;
+    }
 
     // Update the class
     const updatedClass = await prisma.classCohort.update({

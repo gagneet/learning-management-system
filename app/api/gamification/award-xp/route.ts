@@ -1,115 +1,83 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Role, XPSource } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { calculateLevel } from "@/lib/config/gamification";
+import { awardXP } from "@/lib/gamification-utils";
+import { auditCreate } from "@/lib/audit";
+import { isOneOf } from "@/lib/academic/route-helpers";
 
-// POST /api/gamification/award-xp - Award XP to a user
+const MAX_MANUAL_XP = 1000;
+
+// POST /api/gamification/award-xp - Staff award XP to a student
 export async function POST(request: NextRequest) {
   const session = await auth();
-
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { user } = session;
-
-  // Only teachers, supervisors, and admins can award XP
   if (!["TEACHER", "CENTER_SUPERVISOR", "CENTER_ADMIN", "SUPER_ADMIN"].includes(user.role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
+  let body: { userId?: unknown; xp?: unknown; reason?: unknown; source?: unknown };
   try {
-    const body = await request.json();
-    const { userId, xp, reason } = body;
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
 
-    if (!userId || !xp) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
-    }
+  const { userId, xp, reason } = body;
+  if (typeof userId !== "string" || !userId) {
+    return NextResponse.json({ error: "userId is required" }, { status: 400 });
+  }
+  if (typeof xp !== "number" || !Number.isInteger(xp) || xp <= 0 || xp > MAX_MANUAL_XP) {
+    return NextResponse.json({ error: `xp must be an integer between 1 and ${MAX_MANUAL_XP}` }, { status: 400 });
+  }
+  const source = body.source === undefined ? XPSource.LESSON_COMPLETION : body.source;
+  if (!isOneOf(XPSource, source)) {
+    return NextResponse.json({ error: "Invalid source" }, { status: 400 });
+  }
+  if (userId === user.id) {
+    return NextResponse.json({ error: "You cannot award XP to yourself" }, { status: 403 });
+  }
 
-    // Check if target user exists and is in the same center
-    const targetUser = await prisma.user.findUnique({
+  try {
+    const target = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, centerId: true },
+      select: { id: true, centerId: true, role: true },
     });
-
-    if (!targetUser) {
+    if (!target) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
-
-    if (user.role !== "SUPER_ADMIN" && targetUser.centerId !== user.centerId) {
+    if (user.role !== "SUPER_ADMIN" && target.centerId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-
-    // Get or create gamification profile
-    let profile = await prisma.gamificationProfile.findUnique({
-      where: { userId },
-    });
-
-    if (!profile) {
-      profile = await prisma.gamificationProfile.create({
-        data: { userId },
-      });
+    if (target.role !== "STUDENT") {
+      return NextResponse.json({ error: "XP can only be awarded to students" }, { status: 400 });
     }
 
-    // Calculate new XP and level
-    const newXp = profile.xp + xp;
-    const newLevel = calculateLevel(newXp);
+    const description = typeof reason === "string" && reason.trim() ? reason.trim().slice(0, 500) : "Awarded by staff";
+    const before = await prisma.gamificationProfile.findUnique({ where: { userId }, select: { level: true } });
+    const profile = await awardXP(userId, xp, description, source);
 
-    // Update streak if active today
-    const now = new Date();
-    const lastActivity = profile.lastActivityAt;
-    let newStreak = profile.streak;
-
-    if (lastActivity) {
-      const daysSinceLastActivity = Math.floor(
-        (now.getTime() - lastActivity.getTime()) / (1000 * 60 * 60 * 24)
-      );
-
-      if (daysSinceLastActivity === 0) {
-        // Same day, keep streak
-        newStreak = profile.streak;
-      } else if (daysSinceLastActivity === 1) {
-        // Consecutive day, increment streak
-        newStreak = profile.streak + 1;
-      } else {
-        // Streak broken
-        newStreak = 1;
-      }
-    } else {
-      newStreak = 1;
-    }
-
-    // Update profile
-    const updatedProfile = await prisma.gamificationProfile.update({
-      where: { userId },
-      data: {
-        xp: newXp,
-        level: newLevel,
-        streak: newStreak,
-        lastActivityAt: now,
-      },
-      include: {
-        badges: true,
-        achievements: true,
-      },
-    });
+    await auditCreate(
+      user.id,
+      user.name || user.email || "Unknown",
+      user.role as Role,
+      "XPTransaction",
+      userId,
+      { userId, xp, source, reason: description },
+      target.centerId,
+      request.headers.get("x-forwarded-for") || undefined
+    );
 
     return NextResponse.json({
-      profile: updatedProfile,
-      awarded: {
-        xp,
-        reason,
-        levelUp: newLevel > profile.level,
-      },
+      profile,
+      awarded: { xp, reason: description, levelUp: profile.level > (before?.level ?? 1) },
     });
   } catch (error) {
     console.error("Error awarding XP:", error);
-    return NextResponse.json(
-      { error: "Failed to award XP" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to award XP" }, { status: 500 });
   }
 }

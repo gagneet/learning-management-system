@@ -6,7 +6,7 @@
  *   POST → { success: true, data: placement } with status 201
  *
  * POST body: { studentId, subject, ageYear, ageMonth }
- *   Uses prisma.$transaction internally — both tx.studentAgeAssessment.create
+ *   Uses prisma.$transaction internally — both tx.studentAgeAssessment.upsert
  *   and tx.ageAssessmentHistory.create must be mocked.
  */
 
@@ -22,6 +22,7 @@ jest.mock("@/lib/prisma", () => ({
     studentAgeAssessment: {
       findMany: jest.fn(),
       findFirst: jest.fn(),
+      findUnique: jest.fn(),
       create: jest.fn(),
     },
     user: {
@@ -37,7 +38,7 @@ jest.mock("@/lib/prisma", () => ({
     // Transaction mock: executes the callback with a mock tx object
     $transaction: jest.fn(async (cb: any) => {
       const tx = {
-        studentAgeAssessment: { create: mockTxCreate },
+        studentAgeAssessment: { upsert: mockTxCreate },
         ageAssessmentHistory: { create: mockTxHistoryCreate },
       };
       return cb(tx);
@@ -186,7 +187,7 @@ describe("POST /api/v1/student-placements", () => {
     (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
     (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
     (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue({ id: "a1", ageYear: 7, ageMonth: 1, displayLabel: "7.1" });
-    (prisma.studentAgeAssessment.findFirst as jest.Mock).mockResolvedValue(null); // no duplicate
+    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValue(null); // no duplicate
 
     const createdPlacement = {
       id: "p-new", studentId: "s1", subject: "ENGLISH", centreId: "centre-1",
@@ -210,10 +211,28 @@ describe("POST /api/v1/student-placements", () => {
     (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
     (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
     (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue({ id: "a1", ageYear: 7, ageMonth: 1 });
-    (prisma.studentAgeAssessment.findFirst as jest.Mock).mockResolvedValue({ id: "existing-p", status: "ACTIVE" });
+    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValue({ id: "existing-p", status: "ACTIVE" });
 
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
       { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as any);
     expect(res.status).toBe(409);
+  });
+
+  it("re-activates an ARCHIVED placement instead of hitting the unique key", async () => {
+    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
+    (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue({ id: "a2", ageYear: 8, ageMonth: 1 });
+    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValue({ id: "old-p", status: "ARCHIVED", currentAgeId: "a1" });
+    mockTxCreate.mockResolvedValue({ id: "old-p", studentId: "s1", subject: "ENGLISH", status: "ACTIVE" });
+    mockTxHistoryCreate.mockResolvedValue({});
+
+    const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
+      { studentId: "s1", subject: "ENGLISH", ageYear: 8, ageMonth: 1 }) as any);
+    expect(res.status).toBe(201);
+    expect(mockTxHistoryCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ fromAgeId: "a1", toAgeId: "a2", changeType: "MANUAL_OVERRIDE" }),
+      })
+    );
   });
 });

@@ -46,6 +46,57 @@ export default function MultiStudentVideoGrid({
   useEffect(() => {
     if (!videoContainerRef.current || callFrameRef.current) return;
 
+    // Event handlers - typed as any to handle Daily.co's varying event object types
+    const handleJoinedMeeting = (event?: any) => {
+      console.log("Joined meeting:", event);
+      setIsJoined(true);
+    };
+
+    const handleParticipantJoined = (event?: any) => {
+      if (!event?.participant) return;
+      console.log("Participant joined:", event.participant);
+      updateParticipant(event.participant);
+    };
+
+    const handleParticipantUpdated = (event?: any) => {
+      if (!event?.participant) return;
+      updateParticipant(event.participant);
+    };
+
+    const handleParticipantLeft = (event?: any) => {
+      if (!event?.participant) return;
+      console.log("Participant left:", event.participant);
+
+      setParticipants((prev) => {
+        const updated = new Map(prev);
+        updated.delete(event.participant.session_id);
+        return updated;
+      });
+    };
+
+    const handleError = (event?: any) => {
+      console.error("Daily.co error:", event);
+      setError(event?.errorMsg || "An error occurred");
+    };
+
+    const updateParticipant = (participant: any) => {
+      setParticipants((prev) => {
+        const updated = new Map(prev);
+        const existing = updated.get(participant.session_id);
+
+        updated.set(participant.session_id, {
+          userId: participant.user_id || participant.session_id,
+          userName: participant.user_name || "Unknown",
+          sessionTime: existing?.sessionTime || 0,
+          totalTime: existing?.totalTime || 0,
+          videoEnabled: participant.video || false,
+          audioEnabled: participant.audio || false,
+        });
+
+        return updated;
+      });
+    };
+
     const initializeCall = async () => {
       try {
         setIsJoining(true);
@@ -98,62 +149,6 @@ export default function MultiStudentVideoGrid({
       }
     };
   }, [roomUrl, videoToken]);
-
-  // Event handlers - typed as any to handle Daily.co's varying event object types
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleJoinedMeeting = (event?: any) => {
-    console.log("Joined meeting:", event);
-    setIsJoined(true);
-  };
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleParticipantJoined = (event?: any) => {
-    if (!event?.participant) return;
-    console.log("Participant joined:", event.participant);
-    updateParticipant(event.participant);
-  };
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleParticipantUpdated = (event?: any) => {
-    if (!event?.participant) return;
-    updateParticipant(event.participant);
-  };
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleParticipantLeft = (event?: any) => {
-    if (!event?.participant) return;
-    console.log("Participant left:", event.participant);
-
-    setParticipants((prev) => {
-      const updated = new Map(prev);
-      updated.delete(event.participant.session_id);
-      return updated;
-    });
-  };
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleError = (event?: any) => {
-    console.error("Daily.co error:", event);
-    setError(event?.errorMsg || "An error occurred");
-  };
-
-  const updateParticipant = (participant: any) => {
-    setParticipants((prev) => {
-      const updated = new Map(prev);
-      const existing = updated.get(participant.session_id);
-
-      updated.set(participant.session_id, {
-        userId: participant.user_id || participant.session_id,
-        userName: participant.user_name || "Unknown",
-        sessionTime: existing?.sessionTime || 0,
-        totalTime: existing?.totalTime || 0,
-        videoEnabled: participant.video || false,
-        audioEnabled: participant.audio || false,
-      });
-
-      return updated;
-    });
-  };
 
   // Update session timers
   useEffect(() => {

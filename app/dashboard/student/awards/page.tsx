@@ -61,7 +61,7 @@ export default async function AwardsRedemptionPage() {
 
       <main className="container mx-auto px-4 py-8 flex-1">
         <AwardsRedemptionClient
-          currentXP={gamificationProfile?.xp || 0}
+          currentXP={gamificationProfile?.totalXP || 0}
           awards={availableAwards}
           redemptions={redemptions}
           studentId={user.id}

@@ -73,16 +73,14 @@ export async function GET(
       );
     }
 
-    // For STUDENT role: strip correctAnswer from every question so the answer
-    // key is not exposed to the client.
-    const isStudent = user.role === "STUDENT";
+    // Only staff may see the answer key (students and parents get questions only).
+    const isStudent = !canViewAll;
 
     let questions = test.questions as any[];
 
     if (isStudent) {
       questions = questions.map((q: any) => {
         // Destructure out correctAnswer and keep the rest
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { correctAnswer, ...safeQuestion } = q;
         return safeQuestion;
       });
@@ -122,7 +120,8 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE)) {
+  // Promotion tests are global curriculum (no centreId), so only SUPER_ADMIN may change them.
+  if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE) || session.user.role !== "SUPER_ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -231,7 +230,10 @@ export async function PATCH(
     }
 
     if (timeLimit !== undefined) {
-      updateData.timeLimit = timeLimit ?? null;
+      if (!Number.isInteger(timeLimit) || timeLimit <= 0) {
+        return NextResponse.json({ success: false, error: "timeLimit must be a positive integer (minutes)" }, { status: 400 });
+      }
+      updateData.timeLimit = timeLimit;
     }
 
     if (isAutoGraded !== undefined) {

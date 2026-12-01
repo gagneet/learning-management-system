@@ -28,11 +28,15 @@ export async function GET(
     // Get session first to check permissions
     const liveSession = await prisma.session.findUnique({
       where: { id: sessionId },
-      select: { id: true, tutorId: true },
+      select: { id: true, tutorId: true, centreId: true },
     });
 
     if (!liveSession) {
       return NextResponse.json({ error: "Session not found" }, { status: 404 });
+    }
+
+    if (user.role !== "SUPER_ADMIN" && liveSession.centreId !== user.centerId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Teachers can only view students in their own sessions
@@ -128,11 +132,15 @@ export async function POST(
     // Verify session exists
     const liveSession = await prisma.session.findUnique({
       where: { id: sessionId },
-      select: { id: true, tutorId: true },
+      select: { id: true, tutorId: true, centreId: true },
     });
 
     if (!liveSession) {
       return NextResponse.json({ error: "Session not found" }, { status: 404 });
+    }
+
+    if (user.role !== "SUPER_ADMIN" && liveSession.centreId !== user.centerId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Teachers can only manage students in their own sessions
@@ -163,9 +171,9 @@ export async function POST(
       );
     }
 
-    if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
+    if (student.centerId !== liveSession.centreId) {
       return NextResponse.json(
-        { error: "Student must belong to your center" },
+        { error: "Student must belong to the session's center" },
         { status: 403 }
       );
     }
@@ -191,8 +199,12 @@ export async function POST(
 
     // Verify lesson if provided
     if (lessonId) {
-      const lesson = await prisma.lesson.findUnique({
-        where: { id: lessonId },
+      const lesson = await prisma.lesson.findFirst({
+        where: {
+          id: lessonId,
+          ...(user.role === "SUPER_ADMIN" ? {} : { module: { course: { centerId: user.centerId } } }),
+        },
+        select: { id: true },
       });
 
       if (!lesson) {
@@ -225,7 +237,7 @@ export async function POST(
         courseId: courseId || null,
         lessonId: lessonId || null,
         exerciseContent: exerciseContent || null,
-        centreId: user.centerId!,
+        centreId: liveSession.centreId,
       },
       include: {
         student: {

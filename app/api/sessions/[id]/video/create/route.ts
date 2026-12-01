@@ -70,6 +70,17 @@ export async function POST(
       enableTranscription = true,
     } = body;
 
+    if (
+      !Number.isInteger(maxParticipants) ||
+      maxParticipants < 1 ||
+      maxParticipants > 200
+    ) {
+      return NextResponse.json(
+        { error: "maxParticipants must be an integer between 1 and 200" },
+        { status: 400 }
+      );
+    }
+
     // Create video room via Daily.co
     const room = await videoService.createRoom({
       sessionId: sessionData.id,
@@ -102,10 +113,7 @@ export async function POST(
   } catch (error) {
     console.error("Error creating video room:", error);
     return NextResponse.json(
-      {
-        error: "Failed to create video room",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
+      { error: "Failed to create video room" },
       { status: 500 }
     );
   }
@@ -172,10 +180,7 @@ export async function DELETE(
   } catch (error) {
     console.error("Error deleting video room:", error);
     return NextResponse.json(
-      {
-        error: "Failed to delete video room",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
+      { error: "Failed to delete video room" },
       { status: 500 }
     );
   }

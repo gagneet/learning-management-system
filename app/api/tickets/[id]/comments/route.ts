@@ -12,6 +12,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * GET /api/tickets/[id]/comments
@@ -54,7 +55,7 @@ export async function GET(
     }
 
     const comments = await prisma.ticketComment.findMany({
-      where: { ticketId: id },
+      where: canViewAll ? { ticketId: id } : { ticketId: id, isInternal: false },
       include: {
         user: {
           select: {
@@ -70,15 +71,8 @@ export async function GET(
     });
 
     return NextResponse.json({ comments });
-  } catch (error: any) {
-    console.error("Error fetching comments:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching comments");
   }
 }
 
@@ -138,7 +132,7 @@ export async function POST(
         userId: session.user.id,
         userName: session.user.name || session.user.email || 'Unknown',
         text: body.text,
-        isInternal: body.isInternal || false,
+        isInternal: canViewAll ? Boolean(body.isInternal) : false,
       },
       include: {
         user: {
@@ -162,19 +156,12 @@ export async function POST(
         text: comment.text,
         isInternal: comment.isInternal,
       },
-      session.user.centerId,
+      ticket.centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
     return NextResponse.json({ comment }, { status: 201 });
-  } catch (error: any) {
-    console.error("Error creating comment:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "creating comment");
   }
 }

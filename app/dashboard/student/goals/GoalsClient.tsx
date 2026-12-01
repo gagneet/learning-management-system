@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { StudentGoal } from "@prisma/client";
 
@@ -10,7 +11,10 @@ interface GoalsClientProps {
 }
 
 export function GoalsClient({ goals, studentId }: GoalsClientProps) {
+  const router = useRouter();
   const [showForm, setShowForm] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     goalText: "",
     category: "ACADEMIC",
@@ -75,12 +79,32 @@ export function GoalsClient({ goals, studentId }: GoalsClientProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // TODO: Implement API call to create goal
-    console.log("Creating goal:", formData);
-
-    // Reset form
-    setFormData({ goalText: "", category: "ACADEMIC", targetDate: "" });
-    setShowForm(false);
+    setSaving(true);
+    setError("");
+    try {
+      const res = await fetch("/api/v1/student-goals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId,
+          goalText: formData.goalText.trim(),
+          category: formData.category,
+          targetDate: formData.targetDate || undefined,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || "Failed to create goal");
+        return;
+      }
+      setFormData({ goalText: "", category: "ACADEMIC", targetDate: "" });
+      setShowForm(false);
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -174,6 +198,7 @@ export function GoalsClient({ goals, studentId }: GoalsClientProps) {
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
           <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Create New Goal</h3>
           <form onSubmit={handleSubmit} className="space-y-4">
+            {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
             <div>
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Goal Description
@@ -220,6 +245,7 @@ export function GoalsClient({ goals, studentId }: GoalsClientProps) {
             <div className="flex gap-3">
               <button
                 type="submit"
+                disabled={saving}
                 className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition"
               >
                 Create Goal

@@ -287,6 +287,9 @@ export async function PATCH(
     }
 
     if (status !== undefined) {
+      if (!["ACTIVE", "PROMOTION_PENDING", "ARCHIVED"].includes(status)) {
+        return NextResponse.json({ success: false, error: "Invalid status" }, { status: 400 });
+      }
       updateData.status = status;
     }
 
@@ -294,8 +297,15 @@ export async function PATCH(
       updateData.placementNotes = placementNotes;
     }
 
-    // Recalculate readyForPromotion if lessonsCompleted >= 25
-    if (readyForPromotion !== undefined) {
+    const levelChanging =
+      newAssessmentAge !== null && newAssessmentAge.id !== existing.currentAgeId;
+
+    if (levelChanging) {
+      // A new level starts from scratch; progress at the old level doesn't carry over.
+      updateData.currentLessonNumber ??= 1;
+      updateData.lessonsCompleted = 0;
+      updateData.readyForPromotion = false;
+    } else if (readyForPromotion !== undefined) {
       updateData.readyForPromotion = Boolean(readyForPromotion);
     } else if (existing.lessonsCompleted >= 25) {
       updateData.readyForPromotion = true;

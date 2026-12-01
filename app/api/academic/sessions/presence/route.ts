@@ -8,6 +8,8 @@ import { auth } from "@/lib/auth";
  * Records student presence events (JOIN, LEAVE, HEARTBEAT)
  * and updates accumulated active time.
  */
+const PRESENCE_EVENTS = ["JOIN", "LEAVE", "HEARTBEAT", "DISCONNECT", "RECONNECT"];
+
 export async function POST(request: NextRequest) {
   const session = await auth();
 
@@ -23,6 +25,10 @@ export async function POST(request: NextRequest) {
 
     if (!sessionId || !enrollmentId || !event) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    if (!PRESENCE_EVENTS.includes(event)) {
+      return NextResponse.json({ error: "Invalid event" }, { status: 400 });
     }
 
     const now = new Date();
@@ -49,27 +55,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid session context" }, { status: 400 });
     }
 
-    // Ensure user is authorized
-    if (user.role === "STUDENT" && enrollment.studentId !== user.id) {
+    // Only the enrolled student reports their own presence
+    if (enrollment.studentId !== user.id || enrollment.centreId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Multi-tenancy check for non-SUPER_ADMIN
-    if (user.role !== "SUPER_ADMIN" && enrollment.centreId !== user.centerId) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    let updatedActiveMs = enrollment.activeMs;
     const lastActive = enrollment.lastActiveAt ? new Date(enrollment.lastActiveAt) : null;
 
     // Logic for updating active time based on heartbeats
+    let incrementMs = 0;
     if (event === "HEARTBEAT" && lastActive) {
       const diffMs = now.getTime() - lastActive.getTime();
 
       // If the gap is reasonable (e.g. < 2 minutes), accumulate it
       // This handles network jitters while preventing massive jumps from stale sessions
-      if (diffMs < 120000) {
-        updatedActiveMs += diffMs;
+      if (diffMs > 0 && diffMs < 120000) {
+        incrementMs = diffMs;
       }
     }
 
@@ -81,24 +82,26 @@ export async function POST(request: NextRequest) {
         enrollmentId,
         event,
         timestamp: now,
-        centreId: user.centerId!,
+        centreId: enrollment.centreId,
       }
     });
 
     // Update enrollment state
-    const updatedEnrollment = await prisma.studentSessionEnrollment.update({
-      where: { id: enrollmentId },
+    // Conditional on lastActiveAt so concurrent heartbeats (multiple tabs) can't double-count
+    const result = await prisma.studentSessionEnrollment.updateMany({
+      where: { id: enrollmentId, lastActiveAt: enrollment.lastActiveAt },
       data: {
         lastActiveAt: now,
-        activeMs: updatedActiveMs,
+        activeMs: { increment: incrementMs },
         // Update joinedAt if first join
         joinedAt: event === "JOIN" && !enrollment.lastActiveAt ? now : undefined,
+        leftAt: event === "LEAVE" || event === "DISCONNECT" ? now : undefined,
       }
     });
 
     return NextResponse.json({
       success: true,
-      activeMs: updatedActiveMs,
+      activeMs: enrollment.activeMs + (result.count > 0 ? incrementMs : 0),
       timestamp: now,
     });
 

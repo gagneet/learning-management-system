@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { signOut } from "next-auth/react";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
 
@@ -38,7 +38,6 @@ export default function Header({ user, title = "LMS Dashboard", breadcrumbs }: H
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -69,11 +68,7 @@ export default function Header({ user, title = "LMS Dashboard", breadcrumbs }: H
   const handleSignOut = async () => {
     try {
       setIsSigningOut(true);
-      const response = await fetch("/api/auth/signout", { method: "POST" });
-      if (!response.ok) {
-        throw new Error("Sign out failed");
-      }
-      router.push("/login");
+      await signOut({ callbackUrl: "/login" });
     } catch (error) {
       console.error("Sign out failed:", error);
       setIsSigningOut(false);

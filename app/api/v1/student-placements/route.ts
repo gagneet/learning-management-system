@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
+import { TuitionSubject } from "@prisma/client";
+import { isOneOf } from "@/lib/academic/route-helpers";
+
+const PLACEMENT_STATUSES = ["ACTIVE", "PROMOTION_PENDING", "ARCHIVED"] as const;
 
 // GET /api/v1/student-placements - List student placements for the centre
 export async function GET(request: NextRequest) {
@@ -60,10 +64,16 @@ export async function GET(request: NextRequest) {
     }
 
     if (subject) {
+      if (!isOneOf(TuitionSubject, subject)) {
+        return NextResponse.json({ success: false, error: "Invalid subject" }, { status: 400 });
+      }
       where.subject = subject;
     }
 
     if (status) {
+      if (!isOneOf(PLACEMENT_STATUSES, status)) {
+        return NextResponse.json({ success: false, error: "Invalid status" }, { status: 400 });
+      }
       where.status = status;
     }
 
@@ -148,6 +158,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (!isOneOf(TuitionSubject, subject)) {
+      return NextResponse.json({ success: false, error: "Invalid subject" }, { status: 400 });
+    }
+
     // Validate the student exists, is a STUDENT role, and is in the same centre
     const student = await prisma.user.findUnique({
       where: { id: studentId },
@@ -194,16 +208,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check for existing placement for this student + subject
-    const existingPlacement = await prisma.studentAgeAssessment.findFirst({
-      where: {
-        studentId,
-        subject,
-        status: { not: "ARCHIVED" },
-      },
+    // (studentId, subject) is unique: an ARCHIVED placement is re-activated, not duplicated.
+    const existingPlacement = await prisma.studentAgeAssessment.findUnique({
+      where: { studentId_subject: { studentId, subject } },
+      select: { id: true, status: true, currentAgeId: true },
     });
 
-    if (existingPlacement) {
+    if (existingPlacement && existingPlacement.status !== "ARCHIVED") {
       return NextResponse.json(
         {
           success: false,
@@ -214,25 +225,31 @@ export async function POST(request: NextRequest) {
     }
 
     // Determine the centreId to use (from session, respecting SUPER_ADMIN cross-centre)
-    const centreId = user.role === "SUPER_ADMIN" ? student.centerId! : user.centerId!;
+    const centreId = student.centerId!;
 
     // Create the placement and history record in a transaction
     const result = await prisma.$transaction(async (tx) => {
-      const placement = await tx.studentAgeAssessment.create({
-        data: {
+      const placementData = {
+        currentAgeId: assessmentAge.id,
+        currentLessonNumber: 1,
+        lessonsCompleted: 0,
+        placedById: user.id,
+        placedAt: new Date(),
+        placementMethod: placementMethod ?? "MANUAL",
+        placementNotes: placementNotes ?? null,
+        status: "ACTIVE",
+        readyForPromotion: false,
+        centreId,
+      };
+      const placement = await tx.studentAgeAssessment.upsert({
+        where: { studentId_subject: { studentId, subject } },
+        update: placementData,
+        create: {
+          ...placementData,
           studentId,
           subject,
           currentAgeId: assessmentAge.id,
           initialAgeId: assessmentAge.id,
-          currentLessonNumber: 1,
-          lessonsCompleted: 0,
-          placedById: user.id,
-          placedAt: new Date(),
-          placementMethod: placementMethod ?? "MANUAL",
-          placementNotes: placementNotes ?? null,
-          status: "ACTIVE",
-          readyForPromotion: false,
-          centreId,
         },
         include: {
           student: {
@@ -258,9 +275,9 @@ export async function POST(request: NextRequest) {
           studentId,
           placementId: placement.id,
           subject,
-          fromAgeId: null,
+          fromAgeId: existingPlacement?.currentAgeId ?? null,
           toAgeId: assessmentAge.id,
-          changeType: "INITIAL_PLACEMENT",
+          changeType: existingPlacement ? "MANUAL_OVERRIDE" : "INITIAL_PLACEMENT",
           reason: placementNotes ?? "Initial placement",
           testScore: null,
           changedById: user.id,

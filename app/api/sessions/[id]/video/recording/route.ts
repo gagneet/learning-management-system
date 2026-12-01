@@ -54,40 +54,38 @@ export async function POST(
       );
     }
 
-    // Start recording
-    const recording = await videoService.startRecording(sessionData.id);
+    // Start recording (Daily returns only { status }; the real recording id
+    // arrives later, so store a unique placeholder until it is reconciled).
+    await videoService.startRecording(sessionData.id);
 
-    // Update session
-    await prisma.session.update({
-      where: { id: sessionId },
-      data: {
-        recordingStartedAt: new Date(),
-      },
-    });
+    const startedAt = new Date();
+    const recordingId = `pending-${sessionData.id}-${startedAt.getTime()}`;
 
-    // Create VideoRecording record
-    await prisma.videoRecording.create({
-      data: {
-        sessionId: sessionData.id,
-        recordingId: recording.id,
-        startedAt: new Date(),
-        status: "PROCESSING",
-        centreId: sessionData.centreId,
-      },
-    });
+    await prisma.$transaction([
+      prisma.session.update({
+        where: { id: sessionId },
+        data: { recordingStartedAt: startedAt },
+      }),
+      prisma.videoRecording.create({
+        data: {
+          sessionId: sessionData.id,
+          recordingId,
+          startedAt,
+          status: "PROCESSING",
+          centreId: sessionData.centreId,
+        },
+      }),
+    ]);
 
     return NextResponse.json({
       success: true,
-      recordingId: recording.id,
-      startedAt: new Date().toISOString(),
+      recordingId,
+      startedAt: startedAt.toISOString(),
     });
   } catch (error) {
     console.error("Error starting recording:", error);
     return NextResponse.json(
-      {
-        error: "Failed to start recording",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
+      { error: "Failed to start recording" },
       { status: 500 }
     );
   }
@@ -137,48 +135,42 @@ export async function DELETE(
     }
 
     // Stop recording
-    const recording = await videoService.stopRecording(sessionData.id);
+    await videoService.stopRecording(sessionData.id);
 
-    // Update session
-    await prisma.session.update({
-      where: { id: sessionId },
-      data: {
-        recordingStartedAt: null,
-      },
-    });
+    const endedAt = new Date();
+    const durationMs = endedAt.getTime() - sessionData.recordingStartedAt.getTime();
 
-    // Update VideoRecording record
+    // Close the open VideoRecording row for this session
     const videoRecording = await prisma.videoRecording.findFirst({
-      where: {
-        sessionId: sessionData.id,
-        recordingId: recording.id,
-      },
+      where: { sessionId: sessionData.id, endedAt: null },
+      orderBy: { startedAt: "desc" },
     });
 
-    if (videoRecording) {
-      await prisma.videoRecording.update({
-        where: { id: videoRecording.id },
-        data: {
-          endedAt: new Date(),
-          durationMs: recording.duration,
-          status: recording.status === "finished" ? "PROCESSING" : "FAILED",
-        },
-      });
-    }
+    await prisma.$transaction([
+      prisma.session.update({
+        where: { id: sessionId },
+        data: { recordingStartedAt: null },
+      }),
+      ...(videoRecording
+        ? [
+            prisma.videoRecording.update({
+              where: { id: videoRecording.id },
+              data: { endedAt, durationMs, status: "PROCESSING" },
+            }),
+          ]
+        : []),
+    ]);
 
     return NextResponse.json({
       success: true,
-      recordingId: recording.id,
-      endedAt: new Date().toISOString(),
-      duration: recording.duration,
+      recordingId: videoRecording?.recordingId ?? null,
+      endedAt: endedAt.toISOString(),
+      duration: durationMs,
     });
   } catch (error) {
     console.error("Error stopping recording:", error);
     return NextResponse.json(
-      {
-        error: "Failed to stop recording",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
+      { error: "Failed to stop recording" },
       { status: 500 }
     );
   }
@@ -213,7 +205,10 @@ export async function GET(
 
     // Check authorization
     const isTutor = sessionData.tutorId === session.user.id;
-    const isAdmin = ["SUPER_ADMIN", "CENTER_ADMIN"].includes(session.user.role);
+    const isAdmin =
+      session.user.role === "SUPER_ADMIN" ||
+      (["CENTER_ADMIN", "CENTER_SUPERVISOR"].includes(session.user.role) &&
+        sessionData.centreId === session.user.centerId);
 
     if (!isTutor && !isAdmin) {
       return NextResponse.json(
@@ -245,10 +240,7 @@ export async function GET(
   } catch (error) {
     console.error("Error fetching recordings:", error);
     return NextResponse.json(
-      {
-        error: "Failed to fetch recordings",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
+      { error: "Failed to fetch recordings" },
       { status: 500 }
     );
   }

@@ -82,7 +82,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Authorization check: Only admin roles can notify anyone
+    // Only same-origin relative links (blocks external/phishing redirects)
+    if (link !== undefined && link !== null &&
+        (typeof link !== 'string' || !link.startsWith('/') || link.startsWith('//') || link.startsWith('/\\'))) {
+      return NextResponse.json({ error: 'link must be a relative path' }, { status: 400 });
+    }
+
+    // Recipient must exist and (except for SUPER_ADMIN) be in the caller's centre
+    const recipient = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { centerId: true },
+    });
+    if (!recipient) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+    if (authUser.role !== "SUPER_ADMIN" && recipient.centerId !== authUser.centerId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    // Authorization check: Only admin roles can notify anyone (within their centre)
     const isAdmin = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR"].includes(authUser.role);
 
     if (!isAdmin) {

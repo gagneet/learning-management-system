@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireAuth, checkRole, RoleGroups } from "@/lib/api-middleware";
 import { paginatedResponse, errorResponse } from "@/lib/api-utils";
 import { getCentreIdForQuery } from "@/lib/tenancy";
+import { getPaginationParams } from "@/lib/query-helpers";
 
 export async function GET(request: Request) {
   try {
@@ -18,8 +19,8 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const page = Number(searchParams.get("page") || "1");
-    const perPage = Number(searchParams.get("perPage") || "20");
+    if (!searchParams.has("perPage")) searchParams.set("perPage", "20");
+    const { page, perPage, skip } = getPaginationParams(searchParams);
     const success = searchParams.get("success");
     const email = searchParams.get("email");
     const userId = searchParams.get("userId");
@@ -51,6 +52,12 @@ export async function GET(request: Request) {
     if (userId) {
       where.userId = userId;
     }
+    if (
+      (startDate && Number.isNaN(Date.parse(startDate))) ||
+      (endDate && Number.isNaN(Date.parse(endDate)))
+    ) {
+      return errorResponse("Invalid startDate/endDate", 400);
+    }
     if (startDate || endDate) {
       where.createdAt = {
         ...(startDate ? { gte: new Date(startDate) } : {}),
@@ -62,7 +69,7 @@ export async function GET(request: Request) {
       prisma.adminLoginLog.findMany({
         where,
         orderBy: { createdAt: "desc" },
-        skip: (page - 1) * perPage,
+        skip,
         take: perPage,
       }),
       prisma.adminLoginLog.count({ where }),

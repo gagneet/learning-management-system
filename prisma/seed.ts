@@ -1,7 +1,9 @@
-import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-
-const prisma = new PrismaClient();
+import { prisma } from '../lib/prisma';
+import { approveRefund } from '../app/api/finance/_lib/shared';
+import { generateCatchups } from '../scripts/generateCatchups';
+import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 
 // Constants for time calculations
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -403,10 +405,11 @@ async function main() {
   // Create Gamification Profiles for students
   const gamProfile1 = await prisma.gamificationProfile.upsert({
     where: { userId: student1.id },
-    update: {},
+    update: { xp: 2450, totalXP: 2400 },
     create: {
       userId: student1.id,
       xp: 2450,
+      totalXP: 2400, // spendable balance = earned - redeemed
       level: 8,
       streak: 12,
       lastActivityAt: new Date(),
@@ -415,10 +418,11 @@ async function main() {
 
   const gamProfile2 = await prisma.gamificationProfile.upsert({
     where: { userId: student2.id },
-    update: {},
+    update: { xp: 1200, totalXP: 1200 },
     create: {
       userId: student2.id,
       xp: 1200,
+      totalXP: 1200, // spendable balance = earned - redeemed
       level: 5,
       streak: 5,
       lastActivityAt: new Date(),
@@ -427,10 +431,11 @@ async function main() {
 
   const gamProfile3 = await prisma.gamificationProfile.upsert({
     where: { userId: student3.id },
-    update: {},
+    update: { xp: 450, totalXP: 450 },
     create: {
       userId: student3.id,
       xp: 450,
+      totalXP: 450, // spendable balance = earned - redeemed
       level: 2,
       streak: 1,
       lastActivityAt: new Date(Date.now() - TWO_DAYS_MS), // 2 days ago
@@ -439,10 +444,11 @@ async function main() {
 
   const gamProfile4 = await prisma.gamificationProfile.upsert({
     where: { userId: student4.id },
-    update: {},
+    update: { xp: 150, totalXP: 150 },
     create: {
       userId: student4.id,
       xp: 150,
+      totalXP: 150, // spendable balance = earned - redeemed
       level: 1,
       streak: 3,
       lastActivityAt: new Date(),
@@ -2183,46 +2189,6 @@ async function main() {
 
   console.log('✅ Attendance records created (8 records)');
 
-  // Create Catch-up Packages for absent students
-  await prisma.catchUpPackage.create({
-    data: {
-      studentId: student3.id,
-      sessionId: completedSession1.id,
-      attendanceId: attendance3.id,
-      status: 'PENDING',
-      dueDate: new Date(completedSession1.startTime.getTime() + 7 * ONE_DAY_MS),
-      resources: {
-        materials: [
-          { type: 'VIDEO', url: 'https://example.com/recordings/session1.mp4', title: 'Session Recording', duration: 60 },
-          { type: 'PDF', url: 'https://example.com/materials/lesson-notes.pdf', title: 'Lesson Notes' },
-          { type: 'QUIZ', url: 'https://example.com/quiz/checkpoint-1', title: 'Checkpoint Quiz' },
-        ],
-      },
-      notes: 'Complete recording review and checkpoint quiz by due date',
-      centreId: center1.id,
-    },
-  });
-
-  await prisma.catchUpPackage.create({
-    data: {
-      studentId: student4.id,
-      sessionId: completedSession2.id,
-      attendanceId: attendance6.id,
-      status: 'COMPLETED',
-      dueDate: new Date(completedSession2.startTime.getTime() + 7 * ONE_DAY_MS),
-      completedAt: new Date(completedSession2.startTime.getTime() + 5 * ONE_DAY_MS),
-      resources: {
-        materials: [
-          { type: 'VIDEO', url: 'https://example.com/recordings/session2.mp4', title: 'HTML Basics Recording', duration: 90 },
-          { type: 'PDF', url: 'https://example.com/materials/html-guide.pdf', title: 'HTML Quick Guide' },
-        ],
-      },
-      notes: 'Completed ahead of schedule - excellent work!',
-      centreId: center1.id,
-    },
-  });
-
-  console.log('✅ Catch-up packages created (2 packages)');
 
   // Create Tickets with various types and statuses
   const ticketNumber = (n: number) => `TICK-2026-${String(n).padStart(4, '0')}`;
@@ -2902,21 +2868,32 @@ async function main() {
   // Create Refunds
   const refundNumber = (n: number) => `REF-2026-${String(n).padStart(4, '0')}`;
 
-  const refund1 = await prisma.refund.create({
+  const refund1Pending = await prisma.refund.create({
     data: {
       refundNumber: refundNumber(1),
       paymentId: payment2.id,
       amount: 100.00,
       reason: 'Student cancelled one course mid-month. Prorated refund for unused portion.',
-      status: 'APPROVED',
+      status: 'PENDING',
       refundMethod: 'ORIGINAL_METHOD',
-      processedDate: new Date(Date.now() - TEN_DAYS_MS),
-      processedReference: 'REF-CARD-456',
       requestedById: financeAdmin.id,
-      approvedById: centerAdmin.id,
-      approvedAt: new Date(Date.now() - TEN_DAYS_MS),
       centreId: center1.id,
       createdAt: new Date(Date.now() - FIFTEEN_DAYS_MS),
+    },
+  });
+  // Approve through the same code path as the API so invoice/account balances stay consistent.
+  await approveRefund(refund1Pending.id, {
+    id: centerAdmin.id,
+    name: centerAdmin.name,
+    email: centerAdmin.email,
+    role: centerAdmin.role,
+  });
+  const refund1 = await prisma.refund.update({
+    where: { id: refund1Pending.id },
+    data: {
+      approvedAt: new Date(Date.now() - TEN_DAYS_MS),
+      processedDate: new Date(Date.now() - TEN_DAYS_MS),
+      processedReference: 'REF-CARD-456',
     },
   });
 
@@ -3585,6 +3562,7 @@ async function main() {
           studentId: student1.id,
           courseId: englishCourse.id,
           exerciseId: exercises[0].id,
+          totalMaxScore: exercises[0].maxScore,
           assignedById: teacher1.id,
           dueDate: new Date(Date.now() + TWO_DAYS_MS),
           status: 'NOT_STARTED',
@@ -3595,6 +3573,7 @@ async function main() {
           studentId: student2!.id,
           courseId: englishCourse.id,
           exerciseId: exercises[1].id,
+          totalMaxScore: exercises[1].maxScore,
           assignedById: teacher1.id,
           dueDate: new Date(Date.now() - ONE_DAY_MS),
           status: 'SUBMITTED',
@@ -3874,6 +3853,7 @@ async function main() {
         studentId: student1.id,
         awardId: awards[0].id,
         xpSpent: 50,
+        status: 'FULFILLED',
         fulfilledAt: new Date(Date.now() - FIVE_DAYS_MS),
         notes: 'Redeemed for excellent performance on reading quiz',
       },
@@ -4063,36 +4043,6 @@ async function main() {
     }
   });
 
-  // 2. Multiple overdue catch-ups for Student 3
-  if (student3 && mathCourse) {
-    await prisma.catchUpPackage.createMany({
-      skipDuplicates: true,
-      data: [
-        {
-          studentId: student3.id,
-          sessionId: todaySession1.id,
-          attendanceId: attendance3.id, // Reusing but usually it would be new
-          status: 'PENDING',
-          dueDate: new Date(Date.now() - TWO_DAYS_MS),
-          slaDueAt: new Date(Date.now() - FIVE_DAYS_MS),
-          resources: [],
-          notes: 'Math Overdue Catchup 1',
-          centreId: center1.id,
-        },
-        {
-          studentId: student3.id,
-          sessionId: todaySession3.id,
-          attendanceId: attendance8.id,
-          status: 'PENDING',
-          dueDate: new Date(Date.now() - ONE_DAY_MS),
-          slaDueAt: new Date(Date.now() - THREE_DAYS_MS),
-          resources: [],
-          notes: 'Math Overdue Catchup 2',
-          centreId: center1.id,
-        }
-      ]
-    });
-  }
 
   // 3. Escalated and SLA breached help requests
   if (student2 && todaySession1) {
@@ -4533,6 +4483,15 @@ async function main() {
   console.log('    Alex  (10.5yr): ENGLISH 9y→BELOW, MATHS 11y→ABOVE, READING 10y→SLIGHTLY_BELOW');
   console.log('    Michael(11.3yr): ENGLISH 8y→SIGNIFICANTLY_BELOW, MATHS 10y→BELOW');
   console.log('    Sophia (8.2yr): ENGLISH 8y→ON_LEVEL, MATHS 9y→ABOVE');
+
+  // Catch-ups are derived from ABSENT attendance by the same logic the app uses,
+  // then one is marked completed and past-due ones are flagged by the nightly rule.
+  await generateCatchups();
+  await prisma.catchUpPackage.updateMany({
+    where: { attendanceId: attendance6.id },
+    data: { status: 'COMPLETED', completedAt: new Date(completedSession2.startTime.getTime() + 5 * ONE_DAY_MS) },
+  });
+  await updateOverdueCatchups();
 }
 
 main()

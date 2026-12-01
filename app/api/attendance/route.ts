@@ -11,7 +11,10 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { AttendanceStatus, Role } from "@prisma/client";
+import { ensureCatchUpForAbsence } from "@/lib/catchups";
+
+const ATTENDANCE_STATUSES = Object.values(AttendanceStatus);
 
 /**
  * POST /api/attendance
@@ -44,18 +47,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Fetch the session
     const sessionRecord = await prisma.session.findUnique({
       where: { id: body.sessionId },
-      include: {
-        class: true,  // Correct relation name is 'class', not 'classCohort'
-        studentEnrollments: {
-          include: {
-            student: true,
-            course: true,
-            lesson: true,
-          },
-        },
+      select: {
+        centreId: true,
+        tutorId: true,
+        studentEnrollments: { select: { studentId: true } },
       },
     });
 
@@ -63,26 +60,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Session not found" }, { status: 404 });
     }
 
-    // Validate centre access (session belongs to a class, which has a centreId)
-    if (session.user.role !== "SUPER_ADMIN" && sessionRecord.class && sessionRecord.class.centreId !== session.user.centerId) {
+    if (session.user.role !== "SUPER_ADMIN" && sessionRecord.centreId !== session.user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Teachers can only mark attendance for their own sessions
-    if (session.user.role === "TEACHER" && sessionRecord.class?.teacherId !== session.user.id) {
+    if (session.user.role === "TEACHER" && sessionRecord.tutorId !== session.user.id) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const enrolled = new Set(sessionRecord.studentEnrollments.map((e) => e.studentId));
+    const invalid = body.records.filter(
+      (r: { studentId?: string; status?: string }) =>
+        !r.studentId || !enrolled.has(r.studentId) || !ATTENDANCE_STATUSES.includes(r.status as AttendanceStatus)
+    );
+    if (invalid.length > 0) {
+      return NextResponse.json(
+        { error: "Each record needs a studentId enrolled in this session and a valid status", invalid },
+        { status: 400 }
+      );
     }
 
     const results = [];
     const absentStudents = [];
 
-    // Process each attendance record
-    for (const record of body.records) {
-      if (!record.studentId || !record.status) {
-        continue; // Skip invalid records
-      }
-
-      // Upsert attendance record
+    for (const record of body.records as { studentId: string; status: AttendanceStatus; notes?: string }[]) {
       const attendanceRecord = await prisma.attendanceRecord.upsert({
         where: {
           sessionId_studentId: {
@@ -97,7 +99,7 @@ export async function POST(request: NextRequest) {
           markedById: session.user.id,
           markedAt: new Date(),
           notes: record.notes || null,
-          centreId: sessionRecord.class?.centreId || session.user.centerId, // From class or user's center
+          centreId: sessionRecord.centreId,
         },
         update: {
           status: record.status,
@@ -108,76 +110,24 @@ export async function POST(request: NextRequest) {
       });
 
       results.push(attendanceRecord);
-
-      // Track absent students for catch-up generation
-      if (record.status === "ABSENT") {
-        absentStudents.push({
-          studentId: record.studentId,
-          attendanceRecordId: attendanceRecord.id,
-        });
-      }
+      if (record.status === "ABSENT") absentStudents.push(attendanceRecord);
     }
 
-    // Generate catch-up packages for absent students
     const catchUpPackages = [];
     for (const absent of absentStudents) {
-      // Check if catch-up already exists
-      const existing = await prisma.catchUpPackage.findFirst({
-        where: {
-          studentId: absent.studentId,
-          attendanceId: absent.attendanceRecordId,  // Field name is 'attendanceId'
-        },
-      });
-
-      if (!existing) {
-        // Get the student's enrollment to find their lesson content
-        const studentEnrollment = sessionRecord.studentEnrollments?.find(
-          (e) => e.studentId === absent.studentId
-        );
-
-        // Fetch lesson contents if available
-        const lessonContents = studentEnrollment?.lessonId
-          ? await prisma.content.findMany({
-              where: { lessonId: studentEnrollment.lessonId },
-            })
-          : [];
-
-        // Create catch-up package
-        const catchUp = await prisma.catchUpPackage.create({
-          data: {
-            studentId: absent.studentId,
-            sessionId: body.sessionId,
-            attendanceId: absent.attendanceRecordId,  // Correct field name
-            dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
-            status: "PENDING",
-            centreId: sessionRecord.class?.centreId || session.user.centerId,  // Required field
-            resources: lessonContents.map((c) => ({
-              id: c.id,
-              title: c.title,
-              type: c.type,
-              url: c.url,
-            })) || [],
-          },
-        });
-
-        catchUpPackages.push(catchUp);
-
-        // Audit log for catch-up creation
-        await auditCreate(
-          session.user.id,
-          session.user.name || session.user.email || "Unknown",
-          session.user.role as Role,
-          "CatchUpPackage",
-          catchUp.id,
-          {
-            studentId: absent.studentId,
-            sessionId: body.sessionId,
-            status: "PENDING",
-          },
-          session.user.centerId,
-          request.headers.get("x-forwarded-for") || undefined
-        );
-      }
+      const catchUp = await ensureCatchUpForAbsence(absent.id);
+      if (!catchUp) continue;
+      catchUpPackages.push(catchUp);
+      await auditCreate(
+        session.user.id,
+        session.user.name || session.user.email || "Unknown",
+        session.user.role as Role,
+        "CatchUpPackage",
+        catchUp.id,
+        { studentId: catchUp.studentId, sessionId: catchUp.sessionId, status: catchUp.status },
+        sessionRecord.centreId,
+        request.headers.get("x-forwarded-for") || undefined
+      );
     }
 
     // Audit log for attendance marking
@@ -192,7 +142,7 @@ export async function POST(request: NextRequest) {
         recordCount: results.length,
         absentCount: absentStudents.length,
       },
-      session.user.centerId,
+      sessionRecord.centreId,
       request.headers.get("x-forwarded-for") || undefined
     );
 
@@ -246,55 +196,51 @@ export async function GET(request: NextRequest) {
     const startDate = searchParams.get("startDate");
     const endDate = searchParams.get("endDate");
 
-    // Build where clause
-    const where: any = {};
+    if (status && !ATTENDANCE_STATUSES.includes(status as AttendanceStatus)) {
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    }
+    const from = startDate ? new Date(startDate) : null;
+    const to = endDate ? new Date(endDate) : null;
+    if ((from && isNaN(from.getTime())) || (to && isNaN(to.getTime()))) {
+      return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
+    }
 
-    // Add centre filter through session relation
+    // Build where clause. The centre filter is always applied, even with sessionId.
+    const where: any = { session: { centreId } };
+
     if (sessionId) {
       where.sessionId = sessionId;
-    } else {
-      // Filter by centre through session
-      where.session = {
-        centreId,
-      };
     }
 
     if (status) {
       where.status = status;
     }
 
-    // Students and parents can only view their own/children's attendance
-    if (canViewOwn && !canViewAll) {
+    // Roles without VIEW_ALL only see their own scope
+    if (!canViewAll) {
       if (session.user.role === "STUDENT") {
         where.studentId = session.user.id;
+      } else if (session.user.role === "PARENT") {
+        where.student = { parentId: session.user.id };
+        if (studentId) where.studentId = studentId;
       } else if (session.user.role === "TEACHER") {
-        // Teachers can view attendance for sessions they teach
-        where.session = {
-          ...where.session,
-          classCohort: {
-            teacherId: session.user.id,
-          },
-        };
+        where.session.tutorId = session.user.id;
+        if (studentId) where.studentId = studentId;
+      } else {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
     } else if (studentId) {
       where.studentId = studentId;
     }
 
     if (classId) {
-      where.session = {
-        ...where.session,
-        classId,
-      };
+      where.session.classId = classId;
     }
 
-    if (startDate || endDate) {
+    if (from || to) {
       where.markedAt = {};
-      if (startDate) {
-        where.markedAt.gte = new Date(startDate);
-      }
-      if (endDate) {
-        where.markedAt.lte = new Date(endDate);
-      }
+      if (from) where.markedAt.gte = from;
+      if (to) where.markedAt.lte = to;
     }
 
     const attendance = await prisma.attendanceRecord.findMany({

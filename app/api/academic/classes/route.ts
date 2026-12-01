@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { parseDate } from "@/lib/academic/route-helpers";
 
 /**
  * GET /api/academic/classes - List class cohorts
@@ -95,6 +96,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const parsedStart = parseDate(startDate);
+    const parsedEnd = endDate ? parseDate(endDate) : null;
+    if (!parsedStart || (endDate && !parsedEnd)) {
+      return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
+    }
+
     // Verify teacher exists and belongs to the same center
     const teacher = await prisma.user.findUnique({
       where: { id: teacherId },
@@ -119,8 +126,8 @@ export async function POST(request: NextRequest) {
         subject,
         subjectEnum,
         description,
-        startDate: new Date(startDate),
-        endDate: endDate ? new Date(endDate) : null,
+        startDate: parsedStart,
+        endDate: parsedEnd,
         teacherId,
         maxCapacity: maxCapacity || 20,
         gradeMin,

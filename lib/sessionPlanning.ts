@@ -61,7 +61,7 @@ export function generateContentRecommendations(
         exerciseId: exercise.id,
         exerciseTitle: exercise.title,
         difficulty: exercise.difficulty,
-        estimatedTime: exercise.estimatedMinutes || 15,
+        estimatedTime: exercise.timeLimit || 15,
         reason: `Targets struggling area: ${area}`,
         priority: 'HIGH',
       });
@@ -79,7 +79,7 @@ export function generateContentRecommendations(
         exerciseId: exercise.id,
         exerciseTitle: exercise.title,
         difficulty: exercise.difficulty,
-        estimatedTime: exercise.estimatedMinutes || 20,
+        estimatedTime: exercise.timeLimit || 20,
         reason: `Reinforces strength: ${strength}`,
         priority: 'MEDIUM',
       });
@@ -88,10 +88,11 @@ export function generateContentRecommendations(
 
   // 3. Goal-aligned content (MEDIUM priority)
   for (const goal of performanceData.goalProgress) {
-    if (goal.progress < 80) {
+    const keyword = goal.goalText.trim().toLowerCase().split(/\s+/)[0];
+    if (goal.progress < 80 && keyword) {
       // Focus on incomplete goals
       const relevantExercises = availableExercises.filter((exercise) =>
-        exercise.title.toLowerCase().includes(goal.goalText.toLowerCase().split(' ')[0])
+        exercise.title?.toLowerCase().includes(keyword)
       );
 
       for (const exercise of relevantExercises.slice(0, 1)) {
@@ -99,7 +100,7 @@ export function generateContentRecommendations(
           exerciseId: exercise.id,
           exerciseTitle: exercise.title,
           difficulty: exercise.difficulty,
-          estimatedTime: exercise.estimatedMinutes || 15,
+          estimatedTime: exercise.timeLimit || 15,
           reason: `Aligns with goal: ${goal.goalText}`,
           priority: 'MEDIUM',
         });
@@ -119,7 +120,7 @@ export function generateContentRecommendations(
         exerciseId: exercise.id,
         exerciseTitle: exercise.title,
         difficulty: exercise.difficulty,
-        estimatedTime: exercise.estimatedMinutes || 25,
+        estimatedTime: exercise.timeLimit || 25,
         reason: 'Challenge: Student ready for advanced content',
         priority: 'LOW',
       });
@@ -141,9 +142,16 @@ export function generateSessionRecommendation(
   availableExercises: any[],
   courseId: string
 ): SessionRecommendation {
-  // Find common struggling areas
-  const allStrugglingAreas = studentsData.flatMap((s) => s.strugglingAreas);
-  const commonStruggles = Array.from(new Set(allStrugglingAreas));
+  // Find struggling areas, most widely shared first
+  const struggleCounts = new Map<string, number>();
+  studentsData.forEach((s) =>
+    new Set(s.strugglingAreas).forEach((area) =>
+      struggleCounts.set(area, (struggleCounts.get(area) || 0) + 1)
+    )
+  );
+  const commonStruggles = Array.from(struggleCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([area]) => area);
 
   // Find common goals
   const allGoals = studentsData.flatMap((s) => s.goalProgress);
@@ -209,7 +217,7 @@ export function getAutoSequencedPath(
         exerciseId: ex.id,
         exerciseTitle: ex.title,
         difficulty: ex.difficulty,
-        estimatedTime: ex.estimatedMinutes || 15,
+        estimatedTime: ex.timeLimit || 15,
         reason: 'Foundation building',
         priority: 'HIGH' as const,
       }))
@@ -224,7 +232,7 @@ export function getAutoSequencedPath(
         exerciseId: ex.id,
         exerciseTitle: ex.title,
         difficulty: ex.difficulty,
-        estimatedTime: ex.estimatedMinutes || 20,
+        estimatedTime: ex.timeLimit || 20,
         reason: 'Skill development',
         priority: 'MEDIUM' as const,
       }))
@@ -239,7 +247,7 @@ export function getAutoSequencedPath(
         exerciseId: ex.id,
         exerciseTitle: ex.title,
         difficulty: ex.difficulty,
-        estimatedTime: ex.estimatedMinutes || 25,
+        estimatedTime: ex.timeLimit || 25,
         reason: 'Mastery & challenge',
         priority: 'LOW' as const,
       }))

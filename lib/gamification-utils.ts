@@ -4,80 +4,70 @@
  */
 
 import { prisma } from "@/lib/prisma";
-import { XPSource } from "@prisma/client";
+import { Prisma, XPSource } from "@prisma/client";
+import { calculateLevel } from "@/lib/config/gamification";
 
 export type { XPSource };
 
+type Db = Prisma.TransactionClient;
+
+/** Thrown by deductXP when the balance is too low; aborts the surrounding transaction. */
+export class InsufficientXPError extends Error {
+  constructor() {
+    super("INSUFFICIENT_XP");
+  }
+}
+
 /**
- * Awards XP to a user and updates their gamification profile
- * @param userId User to award XP to
- * @param amount Amount of XP to award
- * @param description Description of why XP was awarded
- * @param source Source of the XP transaction
- * @param tx Optional Prisma transaction client
+ * Awards XP: `xp` (lifetime, drives level) and `totalXP` (spendable balance) both grow.
+ * Pass `tx` to run inside a caller's transaction.
  */
 export async function awardXP(
   userId: string,
   amount: number,
   description: string,
   source: XPSource,
-  tx?: typeof prisma
+  tx?: Db,
+  sourceId?: string
 ) {
-  const client = tx || prisma;
-
-  await client.$transaction(async (transaction) => {
-    // Create XP transaction record
-    await transaction.xPTransaction.create({
-      data: {
-        userId,
-        amount,
-        description,
-        source,
-      },
-    });
-
-    // Update gamification profile
-    await transaction.gamificationProfile.update({
+  const run = async (db: Db) => {
+    await db.xPTransaction.create({ data: { userId, amount, description, source, sourceId } });
+    const profile = await db.gamificationProfile.upsert({
       where: { userId },
-      data: {
-        totalXP: { increment: amount },
-      },
+      create: { userId, xp: amount, totalXP: amount, lastActivityAt: new Date() },
+      update: { xp: { increment: amount }, totalXP: { increment: amount }, lastActivityAt: new Date() },
     });
-  });
+    const level = calculateLevel(profile.xp);
+    if (level !== profile.level) {
+      await db.gamificationProfile.update({ where: { userId }, data: { level } });
+    }
+    return { ...profile, level };
+  };
+  return tx ? run(tx) : prisma.$transaction(run);
 }
 
 /**
- * Deducts XP from a user (for award redemption, etc.)
- * @param userId User to deduct XP from
- * @param amount Amount of XP to deduct (positive number)
- * @param description Description of why XP was deducted
- * @param source Source of the XP transaction
+ * Spends XP from the spendable balance (totalXP) only; lifetime xp/level are untouched.
+ * Throws InsufficientXPError when the balance is too low (atomic guard).
  */
 export async function deductXP(
   userId: string,
   amount: number,
   description: string,
-  source: XPSource
+  source: XPSource,
+  tx?: Db,
+  sourceId?: string
 ) {
-  await prisma.$transaction(async (tx) => {
-    // Create XP transaction with negative amount
-    await tx.xPTransaction.create({
-      data: {
-        userId,
-        amount: -Math.abs(amount),
-        description,
-        source,
-      },
+  const cost = Math.abs(amount);
+  const run = async (db: Db) => {
+    const { count } = await db.gamificationProfile.updateMany({
+      where: { userId, totalXP: { gte: cost } },
+      data: { totalXP: { decrement: cost } },
     });
-
-    // Update gamification profile
-    await tx.gamificationProfile.update({
-      where: { userId },
-      data: {
-        totalXP: { decrement: Math.abs(amount) },
-      },
-    });
-  });
+    if (count !== 1) throw new InsufficientXPError();
+    await db.xPTransaction.create({ data: { userId, amount: -cost, description, source, sourceId } });
+  };
+  return tx ? run(tx) : prisma.$transaction(run);
 }
 
 /**

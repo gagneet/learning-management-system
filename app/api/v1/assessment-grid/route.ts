@@ -148,7 +148,7 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      studentWhere.classEnrollments = {
+      studentWhere.classMemberships = {
         some: {
           classId,
           status: "ACTIVE",

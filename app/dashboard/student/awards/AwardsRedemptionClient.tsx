@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { Award, AwardRedemption } from "@prisma/client";
 
@@ -24,6 +25,8 @@ export function AwardsRedemptionClient({
   redemptions,
   studentId,
 }: AwardsRedemptionClientProps) {
+  const router = useRouter();
+  const [redeemingId, setRedeemingId] = useState<string | null>(null);
   const [awardTypeFilter, setAwardTypeFilter] = useState<AwardTypeFilter>("ALL");
   const [statusFilter, setStatusFilter] = useState<RedemptionStatusFilter>("ALL");
 
@@ -77,8 +80,22 @@ export function AwardsRedemptionClient({
       return;
     }
 
-    // TODO: Implement API call to create redemption request
-    console.log("Redeeming award:", awardId);
+    if (!confirm(`Redeem this award for ${xpCost} XP?`)) return;
+
+    setRedeemingId(awardId);
+    try {
+      const res = await fetch(`/api/v1/awards/${awardId}/redeem`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || "Failed to redeem award");
+        return;
+      }
+      router.refresh();
+    } catch {
+      alert("Network error. Please try again.");
+    } finally {
+      setRedeemingId(null);
+    }
   };
 
   return (
@@ -222,7 +239,7 @@ export function AwardsRedemptionClient({
 
                   <button
                     onClick={() => handleRedeem(award.id, award.xpCost)}
-                    disabled={!affordable || (award.stockQuantity !== null && award.stockQuantity === 0)}
+                    disabled={redeemingId !== null || !affordable || (award.stockQuantity !== null && award.stockQuantity === 0)}
                     className={`w-full py-3 rounded-lg font-medium transition ${
                       affordable && (award.stockQuantity === null || award.stockQuantity > 0)
                         ? "bg-blue-600 hover:bg-blue-700 text-white"

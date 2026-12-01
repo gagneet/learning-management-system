@@ -20,7 +20,11 @@ export default async function AdminAssessmentsPage() {
   const levels = await prisma.assessmentAge.findMany({
     include: {
       _count: {
-        select: { lessons: true, promotionTests: true, currentPlacements: true },
+        select: {
+          lessons: true,
+          promotionTests: true,
+          currentPlacements: user.role === "SUPER_ADMIN" ? true : { where: { centreId: user.centerId } },
+        },
       },
       lessons: {
         where: { isActive: true },

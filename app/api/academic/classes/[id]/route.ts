@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { validateCentreAccess } from "@/lib/tenancy";
+import { parseDate, tenancyErrorResponse } from "@/lib/academic/route-helpers";
 
 export async function PATCH(
   request: NextRequest,
@@ -36,14 +37,30 @@ export async function PATCH(
     const body = await request.json();
     const { name, subject, teacherId, startDate, endDate, maxCapacity, gradeMin, gradeMax } = body;
 
+    if (teacherId !== undefined) {
+      const teacher = await prisma.user.findUnique({
+        where: { id: teacherId },
+        select: { centerId: true, role: true },
+      });
+      if (!teacher || teacher.role !== "TEACHER" || teacher.centerId !== classCohort.centreId) {
+        return NextResponse.json({ error: "Teacher must be a teacher in this class's centre" }, { status: 400 });
+      }
+    }
+
+    const parsedStart = startDate ? parseDate(startDate) : undefined;
+    const parsedEnd = endDate ? parseDate(endDate) : undefined;
+    if (parsedStart === null || parsedEnd === null) {
+      return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
+    }
+
     const updatedClass = await prisma.classCohort.update({
       where: { id },
       data: {
         name,
         subject,
         teacherId,
-        startDate: startDate ? new Date(startDate) : undefined,
-        endDate: endDate ? new Date(endDate) : undefined,
+        startDate: parsedStart,
+        endDate: parsedEnd,
         maxCapacity,
         gradeMin,
         gradeMax,
@@ -52,6 +69,8 @@ export async function PATCH(
 
     return NextResponse.json({ success: true, data: updatedClass });
   } catch (error) {
+    const tenancy = tenancyErrorResponse(error);
+    if (tenancy) return tenancy;
     console.error("Error updating class:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }

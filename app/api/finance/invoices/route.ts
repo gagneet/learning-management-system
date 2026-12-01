@@ -11,8 +11,10 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
-import { Decimal } from "@prisma/client/runtime/library";
+import { Prisma, Role } from "@prisma/client";
+import { createWithUniqueNumber, errorToResponse } from "@/app/api/finance/_lib/shared";
+
+const { Decimal } = Prisma;
 
 /**
  * GET /api/finance/invoices
@@ -40,7 +42,19 @@ export async function GET(request: NextRequest) {
     const where: any = { centreId };
 
     if (canViewOwn && !canViewAll) {
-      where.studentId = session.user.id;
+      if (session.user.role === "PARENT") {
+        const children = await prisma.user.findMany({
+          where: { parentId: session.user.id },
+          select: { id: true },
+        });
+        const childIds = children.map((c) => c.id);
+        if (studentId && !childIds.includes(studentId)) {
+          return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+        where.studentId = studentId || { in: childIds };
+      } else {
+        where.studentId = session.user.id;
+      }
     } else if (studentId) {
       where.studentId = studentId;
     }
@@ -88,15 +102,8 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json({ invoices });
-  } catch (error: any) {
-    console.error("Error fetching invoices:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching invoices");
   }
 }
 
@@ -126,93 +133,132 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let studentAccount = await prisma.studentAccount.findUnique({
-      where: { studentId: body.studentId },
-    });
+    const centreId = session.user.centerId;
 
-    if (!studentAccount) {
-      studentAccount = await prisma.studentAccount.create({
-        data: {
-          studentId: body.studentId,
-          centreId: session.user.centerId,
-          totalBilled: 0,
-          totalPaid: 0,
-          totalRefunded: 0,
-          balance: 0,
-        },
+    const student = await prisma.user.findFirst({
+      where: { id: body.studentId, centerId: centreId, role: "STUDENT" },
+      select: { id: true },
+    });
+    if (!student) {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    }
+
+    if (body.feePlanId) {
+      const feePlan = await prisma.feePlan.findFirst({
+        where: { id: body.feePlanId, centreId },
+        select: { id: true },
+      });
+      if (!feePlan) {
+        return NextResponse.json({ error: "Fee plan not found" }, { status: 404 });
+      }
+    }
+
+    const dueDate = new Date(body.dueDate);
+    if (Number.isNaN(dueDate.getTime())) {
+      return NextResponse.json({ error: "Invalid dueDate" }, { status: 400 });
+    }
+
+    const status = body.status ?? "DRAFT";
+    if (!["DRAFT", "SENT"].includes(status)) {
+      return NextResponse.json(
+        { error: "status must be DRAFT or SENT" },
+        { status: 400 }
+      );
+    }
+
+    const lines: { description: string; quantity: number; unitPrice: Prisma.Decimal; amount: Prisma.Decimal; order: number }[] = [];
+    for (const [index, item] of (body.lineItems as any[]).entries()) {
+      const quantity = item.quantity ?? 1;
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        return NextResponse.json({ error: "Line item quantity must be a positive integer" }, { status: 400 });
+      }
+      const unitPrice = new Decimal(item.unitPrice);
+      if (unitPrice.isNaN() || unitPrice.lt(0)) {
+        return NextResponse.json({ error: "Line item unitPrice must be >= 0" }, { status: 400 });
+      }
+      if (!item.description) {
+        return NextResponse.json({ error: "Line item description is required" }, { status: 400 });
+      }
+      lines.push({
+        description: item.description,
+        quantity,
+        unitPrice,
+        amount: unitPrice.mul(quantity),
+        order: index,
       });
     }
 
-    const year = new Date().getFullYear();
-    const count = await prisma.invoice.count({
-      where: { centreId: session.user.centerId }
-    });
-    const invoiceNumber = `INV-${year}-${String(count + 1).padStart(4, '0')}`;
-
-    let subtotal = new Decimal(0);
-    for (const item of body.lineItems) {
-      const quantity = item.quantity || 1;
-      const unitPrice = new Decimal(item.unitPrice);
-      const amount = unitPrice.mul(quantity);
-      subtotal = subtotal.add(amount);
-    }
-
+    const subtotal = lines.reduce((sum, l) => sum.add(l.amount), new Decimal(0));
     const tax = body.tax ? new Decimal(body.tax) : new Decimal(0);
+    if (tax.isNaN() || tax.lt(0)) {
+      return NextResponse.json({ error: "tax must be >= 0" }, { status: 400 });
+    }
     const total = subtotal.add(tax);
 
-    const invoice = await prisma.invoice.create({
-      data: {
-        invoiceNumber,
-        studentAccountId: studentAccount.id,
-        studentId: body.studentId,
-        feePlanId: body.feePlanId,
-        dueDate: new Date(body.dueDate),
-        status: body.status || "DRAFT",
-        subtotal,
-        tax,
-        total,
-        paidAmount: 0,
-        balance: total,
-        notes: body.notes,
-        centreId: session.user.centerId,
-        lineItems: {
-          create: body.lineItems.map((item: any, index: number) => {
-            const quantity = item.quantity || 1;
-            const unitPrice = new Decimal(item.unitPrice);
-            const amount = unitPrice.mul(quantity);
-            return {
-              description: item.description,
-              quantity,
-              unitPrice,
-              amount,
-              order: index,
-            };
-          }),
-        },
-      },
-      include: {
-        lineItems: true,
-        studentAccount: {
-          include: {
-            student: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
+    const existingAccount = await prisma.studentAccount.findUnique({
+      where: { studentId: student.id },
+      select: { centreId: true },
+    });
+    if (existingAccount && existingAccount.centreId !== centreId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const invoice = await createWithUniqueNumber(
+      "INV",
+      centreId,
+      () => prisma.invoice.count({ where: { centreId } }),
+      (invoiceNumber) =>
+        prisma.$transaction(async (tx) => {
+          const studentAccount = await tx.studentAccount.upsert({
+            where: { studentId: student.id },
+            update: {
+              totalBilled: { increment: total },
+              balance: { increment: total },
+            },
+            create: {
+              studentId: student.id,
+              centreId,
+              totalBilled: total,
+              totalPaid: 0,
+              totalRefunded: 0,
+              balance: total,
+            },
+          });
+
+          return tx.invoice.create({
+            data: {
+              invoiceNumber,
+              studentAccountId: studentAccount.id,
+              studentId: student.id,
+              feePlanId: body.feePlanId,
+              dueDate,
+              status,
+              subtotal,
+              tax,
+              total,
+              paidAmount: 0,
+              balance: total,
+              notes: body.notes,
+              centreId,
+              lineItems: { create: lines },
+            },
+            include: {
+              lineItems: true,
+              studentAccount: {
+                include: {
+                  student: {
+                    select: {
+                      id: true,
+                      name: true,
+                      email: true,
+                    },
+                  },
+                },
               },
             },
-          },
-        },
-      },
-    });
-
-    await prisma.studentAccount.update({
-      where: { id: studentAccount.id },
-      data: {
-        totalBilled: studentAccount.totalBilled.add(total),
-        balance: studentAccount.balance.add(total),
-      },
-    });
+          });
+        })
+    );
 
     await auditCreate(
       session.user.id,
@@ -231,14 +277,7 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({ invoice }, { status: 201 });
-  } catch (error: any) {
-    console.error("Error creating invoice:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
-      );
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "creating invoice");
   }
 }

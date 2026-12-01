@@ -136,19 +136,18 @@ export async function POST(request: NextRequest) {
       }
 
       // Determine centreId (from session unless SUPER_ADMIN placing cross-centre)
-      const centreId =
-        user.role === "SUPER_ADMIN" ? student.centerId! : user.centerId!;
+      const centreId = student.centerId!;
 
+      if (!(Object.values(TuitionSubject) as string[]).includes(subject)) {
+        errors.push({ studentId, subject, error: "Invalid subject" });
+        continue;
+      }
       const subjectEnum = subject as TuitionSubject;
 
-      // Check for an existing active placement (studentId + subject is @@unique)
-      const existingPlacement = await prisma.studentAgeAssessment.findFirst({
-        where: {
-          studentId,
-          subject: subjectEnum,
-          status: { not: "ARCHIVED" },
-        },
-        select: { id: true, currentAgeId: true },
+      // (studentId, subject) is unique, so look up any placement, archived ones included.
+      const existingPlacement = await prisma.studentAgeAssessment.findUnique({
+        where: { studentId_subject: { studentId, subject: subjectEnum } },
+        select: { id: true, currentAgeId: true, status: true },
       });
 
       if (existingPlacement) {
@@ -162,6 +161,12 @@ export async function POST(request: NextRequest) {
               placedAt: new Date(),
               placementMethod: placementMethod ?? "MANUAL_OVERRIDE",
               placementNotes: placementNotes ?? null,
+              status: "ACTIVE",
+              centreId,
+              // Moving level (or reviving an archived placement) restarts progress
+              ...(existingPlacement.currentAgeId !== assessmentAge.id || existingPlacement.status === "ARCHIVED"
+                ? { currentLessonNumber: 1, lessonsCompleted: 0, readyForPromotion: false }
+                : {}),
             },
           });
 

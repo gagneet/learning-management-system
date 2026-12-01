@@ -1,3 +1,5 @@
+import { TuitionSubject } from "@prisma/client";
+import { isOneOf } from "@/lib/academic/route-helpers";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,15 +18,20 @@ export async function GET(request: NextRequest) {
   const subjectFilter = searchParams.get("subject");
   const statusFilter = searchParams.get("status");
 
+  if (subjectFilter && !isOneOf(TuitionSubject, subjectFilter)) {
+    return NextResponse.json({ error: "Invalid subject" }, { status: 400 });
+  }
+  if (statusFilter && !["ACTIVE", "PROMOTION_PENDING", "ARCHIVED"].includes(statusFilter)) {
+    return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+  }
+
   try {
     const placements = await prisma.studentAgeAssessment.findMany({
       where: {
         centreId:
           user.role !== "SUPER_ADMIN" ? (user.centerId ?? undefined) : undefined,
-        status: statusFilter
-          ? (statusFilter as string)
-          : { not: "ARCHIVED" },
-        subject: subjectFilter ? (subjectFilter as any) : undefined,
+        status: statusFilter ?? { not: "ARCHIVED" },
+        subject: subjectFilter ? (subjectFilter as TuitionSubject) : undefined,
       },
       include: {
         student: {
@@ -98,7 +105,11 @@ export async function GET(request: NextRequest) {
         new Date(p.placedAt).toLocaleDateString("en-AU"),
         new Date(p.updatedAt).toLocaleDateString("en-AU"),
       ]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        .map((v) => {
+          // Neutralise spreadsheet formula injection (=, +, -, @, tab, CR) from user-entered text
+          const text = String(v).replace(/^([=+\-@\t\r])/, "'$1");
+          return `"${text.replace(/"/g, '""')}"`;
+        })
         .join(",");
     });
 

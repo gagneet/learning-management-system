@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { DEFAULT_TIMEZONE, zonedTimeToUtc } from '@/lib/academic/route-helpers';
+
+const MAX_RANGE_DAYS = 93;
 
 // GET /api/sessions/by-date?startDate=YYYY-MM-DD&endDate=YYYY-MM-DD
 export async function GET(request: NextRequest) {
@@ -21,9 +24,29 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    end.setHours(23, 59, 59, 999); // Include full end date
+    const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRe.test(startDate) || !dateRe.test(endDate)) {
+      return NextResponse.json(
+        { error: 'startDate and endDate must be YYYY-MM-DD' },
+        { status: 400 }
+      );
+    }
+
+    // Interpret the dates as calendar days in the centre's timezone
+    const [sy, sm, sd] = startDate.split('-').map(Number);
+    const [ey, em, ed] = endDate.split('-').map(Number);
+    const start = zonedTimeToUtc(sy, sm - 1, sd, 0, 0, DEFAULT_TIMEZONE);
+    const end = new Date(zonedTimeToUtc(ey, em - 1, ed + 1, 0, 0, DEFAULT_TIMEZONE).getTime() - 1);
+
+    if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) {
+      return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });
+    }
+    if (end.getTime() - start.getTime() > MAX_RANGE_DAYS * 24 * 60 * 60 * 1000) {
+      return NextResponse.json(
+        { error: `Date range cannot exceed ${MAX_RANGE_DAYS} days` },
+        { status: 400 }
+      );
+    }
 
     // Build query based on user role
     const whereClause: any = {
@@ -36,6 +59,12 @@ export async function GET(request: NextRequest) {
     // Filter by tutor for TEACHER role
     if (session.user.role === 'TEACHER') {
       whereClause.tutorId = session.user.id;
+    } else if (session.user.role === 'STUDENT') {
+      whereClause.studentEnrollments = { some: { studentId: session.user.id } };
+    } else if (session.user.role === 'PARENT') {
+      whereClause.studentEnrollments = { some: { student: { parentId: session.user.id } } };
+    } else if (session.user.role === 'FINANCE_ADMIN') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     // Filter by centre for non-SUPER_ADMIN
@@ -53,6 +82,13 @@ export async function GET(request: NextRequest) {
           },
         },
         studentEnrollments: {
+          // Students/parents only see their own enrolment rows, not classmates'
+          where:
+            session.user.role === 'STUDENT'
+              ? { studentId: session.user.id }
+              : session.user.role === 'PARENT'
+                ? { student: { parentId: session.user.id } }
+                : undefined,
           select: {
             student: {
               select: {

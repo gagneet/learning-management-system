@@ -11,6 +11,20 @@ import {
   notFoundResponse,
 } from "@/lib/api-utils";
 import { awardXP } from "@/lib/gamification-utils";
+import { parseDate } from "@/lib/academic/route-helpers";
+
+function goalXp(category: string | null) {
+  switch (category?.toUpperCase()) {
+    case "ACADEMIC":
+      return 150;
+    case "SKILL":
+      return 100;
+    case "PERSONAL":
+      return 75;
+    default:
+      return 50;
+  }
+}
 
 // GET /api/v1/student-goals/:id - Get specific student goal
 export async function GET(
@@ -142,78 +156,56 @@ export async function PATCH(
       if (accessError) return accessError;
     }
 
-    // Build goal update payload with proper typing
+    if (isAchieved !== undefined && typeof isAchieved !== "boolean") {
+      return NextResponse.json({ error: "isAchieved must be a boolean" }, { status: 400 });
+    }
+    // Achievement pays XP, so only staff can confirm it (students could otherwise farm XP).
+    if (isAchieved !== undefined && user.role === "STUDENT") {
+      return NextResponse.json({ error: "Only staff can mark goals as achieved" }, { status: 403 });
+    }
+    const parsedTarget = targetDate ? parseDate(targetDate) : null;
+    if (targetDate && !parsedTarget) {
+      return NextResponse.json({ error: "Invalid targetDate" }, { status: 400 });
+    }
+
     const goalUpdatePayload: {
       goalText?: string;
       category?: string;
       targetDate?: Date | null;
       isAchieved?: boolean;
-      achievedAt?: Date | null;
     } = {};
-
     if (goalText !== undefined) goalUpdatePayload.goalText = goalText;
     if (category !== undefined) goalUpdatePayload.category = category;
-    if (targetDate !== undefined)
-      goalUpdatePayload.targetDate = targetDate ? new Date(targetDate) : null;
+    if (targetDate !== undefined) goalUpdatePayload.targetDate = parsedTarget;
+    if (isAchieved !== undefined) goalUpdatePayload.isAchieved = isAchieved;
 
-    if (isAchieved !== undefined) {
-      goalUpdatePayload.isAchieved = isAchieved;
+    const updatedGoal = await prisma.$transaction(async (tx) => {
+      const goal = await tx.studentGoal.update({
+        where: { id: goalId },
+        data: goalUpdatePayload,
+        include: { student: { select: { id: true, name: true, email: true } } },
+      });
 
-      // Set achievedAt when goal is achieved
-      if (isAchieved && !existingGoal.achievedAt) {
-        goalUpdatePayload.achievedAt = new Date();
-      }
-
-      // Clear achievedAt when goal is unachieved
-      if (!isAchieved && existingGoal.achievedAt) {
-        goalUpdatePayload.achievedAt = null;
-      }
-    }
-
-    // Update goal
-    const updatedGoal = await prisma.studentGoal.update({
-      where: { id: goalId },
-      data: goalUpdatePayload,
-      include: {
-        student: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-      },
-    });
-
-    // Award XP when goal is achieved
-    if (isAchieved && !existingGoal.isAchieved) {
-      // Award XP based on goal category
-      let xpAmount = 100; // Base XP for achieving a goal
-
-      if (updatedGoal.category) {
-        switch (updatedGoal.category.toUpperCase()) {
-          case "ACADEMIC":
-            xpAmount = 150;
-            break;
-          case "SKILL":
-            xpAmount = 100;
-            break;
-          case "PERSONAL":
-            xpAmount = 75;
-            break;
-          default:
-            xpAmount = 50;
+      // XP is paid once per goal: achievedAt is set the first time and never cleared,
+      // and the conditional update makes concurrent requests pay at most once.
+      if (isAchieved) {
+        const { count } = await tx.studentGoal.updateMany({
+          where: { id: goalId, achievedAt: null },
+          data: { achievedAt: new Date() },
+        });
+        if (count === 1) {
+          await awardXP(
+            existingGoal.studentId,
+            goalXp(goal.category),
+            `Goal achieved: ${goal.goalText}`,
+            "GOAL_COMPLETE",
+            tx,
+            goalId
+          );
         }
       }
-
-      // Use utility function for XP awarding
-      await awardXP(
-        existingGoal.studentId,
-        xpAmount,
-        `Goal achieved: ${updatedGoal.goalText}`,
-        "GOAL_COMPLETE"
-      );
-    }
+      return goal;
+    });
 
     return successResponse(updatedGoal);
   } catch (error) {

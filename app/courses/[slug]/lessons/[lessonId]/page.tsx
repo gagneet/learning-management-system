@@ -31,6 +31,12 @@ export default async function LessonDetailPage({ params }: LessonDetailPageProps
         course: {
           slug,
           ...(user.role === "SUPER_ADMIN" ? {} : { centerId: user.centerId }),
+          // Lesson content is for enrolled learners (and their parents) only.
+          ...(user.role === "STUDENT"
+            ? { status: "PUBLISHED" as const, enrollments: { some: { userId: user.id } } }
+            : user.role === "PARENT"
+              ? { status: "PUBLISHED" as const, enrollments: { some: { user: { parentId: user.id } } } }
+              : {}),
         },
       },
     },

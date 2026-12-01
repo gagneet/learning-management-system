@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { HelpRequestPriority, HelpRequestStatus } from "@prisma/client";
 
 // GET /api/v1/help-requests - List help requests
 export async function GET(request: NextRequest) {
@@ -53,25 +54,28 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Apply filters
-    if (studentId && user.role !== "STUDENT") {
+    // Apply filters. Parents may only narrow within their own children.
+    if (studentId && user.role === "PARENT") {
+      const childIds: string[] = where.studentId.in;
+      where.studentId = { in: childIds.includes(studentId) ? [studentId] : [] };
+    } else if (studentId && user.role !== "STUDENT") {
       where.studentId = studentId;
     }
 
     if (sessionEnrollmentId) {
-      where.sessionEnrollmentId = sessionEnrollmentId;
+      where.enrollmentId = sessionEnrollmentId;
     }
 
     if (sessionId) {
-      where.sessionEnrollment = {
-        sessionId,
-      };
+      where.sessionId = sessionId;
     }
 
     if (status) {
+      if (!Object.values(HelpRequestStatus).includes(status as HelpRequestStatus)) {
+        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      }
       where.status = status;
     }
-
 
     const helpRequests = await prisma.helpRequest.findMany({
       where,
@@ -141,6 +145,10 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { sessionEnrollmentId, helpText } = body;
+    const priority = body.priority ?? "MEDIUM";
+    if (!Object.values(HelpRequestPriority).includes(priority)) {
+      return NextResponse.json({ error: "Invalid priority" }, { status: 400 });
+    }
 
     // Validation
     if (!sessionEnrollmentId) {
@@ -158,6 +166,7 @@ export async function POST(request: NextRequest) {
       where: { id: sessionEnrollmentId },
       select: {
         studentId: true,
+        centreId: true,
         session: {
           select: {
             id: true,
@@ -182,6 +191,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    if (user.role !== "SUPER_ADMIN" && enrollment.centreId !== user.centerId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     // Verify session is active
     if (enrollment.session.status !== "LIVE") {
       return NextResponse.json(
@@ -199,7 +212,7 @@ export async function POST(request: NextRequest) {
         studentId: user.role === "STUDENT" ? user.id : enrollment.studentId,
         sessionId: enrollment.session.id,
         status: {
-          in: ["PENDING", "ACKNOWLEDGED"],
+          in: ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"],
         },
       },
     });
@@ -222,8 +235,9 @@ export async function POST(request: NextRequest) {
         sessionId: enrollment.session.id,
         enrollmentId: sessionEnrollmentId,
         message: helpText,
+        priority,
         status: "PENDING",
-        centreId: user.centerId!,
+        centreId: enrollment.centreId,
       },
       include: {
         student: {

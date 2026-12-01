@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery } from "@/lib/tenancy";
+import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * GET /api/governance/approvals
@@ -67,11 +68,7 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json({ approvals });
-  } catch (error: any) {
-    console.error("Error fetching approvals:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+  } catch (error) {
+    return errorToResponse(error, "fetching approvals");
   }
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import type {
   User,
   AcademicProfile,
@@ -599,27 +598,6 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
         </div>
       )}
 
-      {/* Action Buttons */}
-      <div className="mt-8 flex gap-4">
-        <Link
-          href={`/dashboard/parent/child/${selectedChildId}`}
-          className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
-        >
-          View Full Profile
-        </Link>
-        <Link
-          href="/dashboard/parent/messages"
-          className="px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg transition-colors"
-        >
-          Messages
-        </Link>
-        <Link
-          href="/dashboard/parent/invoices"
-          className="px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
-        >
-          Billing & Invoices
-        </Link>
-      </div>
     </>
   );
 }

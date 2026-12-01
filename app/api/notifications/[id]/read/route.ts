@@ -15,16 +15,19 @@ export async function POST(
 
     const { id } = await params;
 
-    // TODO: Once Notification model is added to Prisma schema, update in database
-    // const notification = await prisma.notification.update({
-    //   where: {
-    //     id,
-    //     userId: session.user.id, // Ensure user owns this notification
-    //   },
-    //   data: {
-    //     read: true,
-    //   },
-    // });
+    const result = await prisma.notification.updateMany({
+      where: {
+        id,
+        userId: session.user.id, // Ensure user owns this notification
+      },
+      data: {
+        read: true,
+      },
+    });
+
+    if (result.count === 0) {
+      return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

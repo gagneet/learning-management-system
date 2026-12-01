@@ -127,7 +127,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE)) {
+  // Promotion tests are global curriculum (no centreId), so only SUPER_ADMIN may change them.
+  if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE) || session.user.role !== "SUPER_ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -246,7 +247,7 @@ export async function POST(request: NextRequest) {
         totalMarks: resolvedTotalMarks,
         passingScore: passingScore ?? 60,
         excellenceScore: excellenceScore ?? 85,
-        timeLimit: timeLimit ?? null,
+        timeLimit: timeLimit ?? undefined,
         isAutoGraded: isAutoGraded ?? false,
         isActive: true,
       },

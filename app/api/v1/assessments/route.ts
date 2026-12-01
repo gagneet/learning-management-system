@@ -43,6 +43,17 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const [targetStudent, course] = await Promise.all([
+      prisma.user.findUnique({ where: { id: studentId }, select: { role: true, centerId: true } }),
+      prisma.course.findUnique({ where: { id: courseId }, select: { centerId: true } }),
+    ]);
+    if (!targetStudent || targetStudent.role !== "STUDENT") {
+      return NextResponse.json({ error: "Student not found" }, { status: 404 });
+    }
+    if (!course || course.centerId !== targetStudent.centerId) {
+      return NextResponse.json({ error: "Course not found in the student's centre" }, { status: 400 });
+    }
+
     // Fetch existing assessment to get previousLevel
     const existingAssessment = await prisma.subjectAssessment.findUnique({
       where: {
@@ -123,14 +134,20 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "studentId is required" }, { status: 400 });
     }
 
-    // Multi-tenant authorization check
+    // Students: self only. Parents: own children only. Staff: own centre.
+    if (user.role === "STUDENT" && studentId !== user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
     if (user.role !== "SUPER_ADMIN") {
       const student = await prisma.user.findUnique({
         where: { id: studentId },
-        select: { centerId: true },
+        select: { centerId: true, parentId: true },
       });
 
       if (!student || student.centerId !== user.centerId) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      if (user.role === "PARENT" && student.parentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
     }

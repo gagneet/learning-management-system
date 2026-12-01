@@ -110,6 +110,9 @@ export async function GET(
 }
 
 // POST /api/v1/student-placements/:id/lesson-completions - Record or update a lesson completion
+const STUDENT_STATUSES = ["IN_PROGRESS", "SUBMITTED"];
+const GRADER_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "SUBMITTED", "MARKED", "COMPLETED", "NEEDS_REVISION"];
+
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -142,6 +145,7 @@ export async function POST(
         subject: true,
         lessonsCompleted: true,
         readyForPromotion: true,
+        currentAgeId: true,
       },
     });
 
@@ -157,6 +161,11 @@ export async function POST(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    // Parents can view but never submit work
+    if (user.role === "PARENT") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     // STUDENT: can only submit completions for their own placement, and cannot grade
     if (user.role === "STUDENT") {
       if (placement.studentId !== user.id) {
@@ -165,7 +174,19 @@ export async function POST(
     }
 
     const body = await request.json();
-    const { lessonId, status, score, feedback, timeSpentMinutes, sessionId } = body;
+    const { lessonId, status, timeSpentMinutes, sessionId } = body;
+    // Determine grading fields - only teachers/admins can grade
+    const isGrader = canGrade && user.role !== "STUDENT";
+    // Non-graders may only progress/submit; completion statuses count toward promotion.
+    const allowedStatuses = isGrader ? GRADER_STATUSES : STUDENT_STATUSES;
+    if (status && !allowedStatuses.includes(status)) {
+      return NextResponse.json(
+        { success: false, error: `status must be one of: ${allowedStatuses.join(", ")}` },
+        { status: 400 }
+      );
+    }
+    const score = isGrader ? body.score : undefined;
+    const feedback = isGrader ? body.feedback : undefined;
 
     // Validate required fields
     if (!lessonId || !status) {
@@ -194,6 +215,13 @@ export async function POST(
       );
     }
 
+    if (lesson.assessmentAgeId !== placement.currentAgeId) {
+      return NextResponse.json(
+        { success: false, error: "Lesson is not part of the student's current level" },
+        { status: 400 }
+      );
+    }
+
     if (lesson.subject !== placement.subject) {
       return NextResponse.json(
         {
@@ -203,9 +231,6 @@ export async function POST(
         { status: 400 }
       );
     }
-
-    // Determine grading fields - only teachers/admins can grade
-    const isGrader = canGrade && user.role !== "STUDENT";
 
     // Build upsert data
     const completionData: Record<string, unknown> = {
@@ -286,6 +311,8 @@ export async function POST(
         where: {
           placementId,
           status: { in: ["MARKED", "COMPLETED"] },
+          // Only the current level counts: completions from before a promotion stay as history.
+          lesson: { assessmentAgeId: placement.currentAgeId },
         },
       });
 

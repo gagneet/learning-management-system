@@ -35,21 +35,17 @@ export async function GET(request: NextRequest) {
         in: children.map((child) => child.id),
       };
     } else if (user.role !== "SUPER_ADMIN") {
-      // Teachers, supervisors, admins - filter by center
-      const student = studentId
-        ? await prisma.user.findUnique({
-            where: { id: studentId },
-            select: { centerId: true },
-          })
-        : null;
-
-      if (student && student.centerId !== user.centerId) {
-        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-      }
+      // Staff: always confined to their own centre
+      where.student = { centerId: user.centerId };
     }
 
-    // Apply filters
-    if (studentId && user.role !== "STUDENT") {
+    if (studentId) {
+      if (user.role === "STUDENT" && studentId !== user.id) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      if (user.role === "PARENT" && !(where.studentId.in as string[]).includes(studentId)) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
       where.studentId = studentId;
     }
 

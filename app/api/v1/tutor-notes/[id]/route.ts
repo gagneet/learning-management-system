@@ -128,7 +128,7 @@ export async function PATCH(
 
   try {
     const body = await request.json();
-    const { noteType, visibility, content, tags, attachments } = body;
+    const { visibility, content } = body;
 
     // Get existing note
     const existing = await prisma.tutorNote.findUnique({
@@ -173,27 +173,6 @@ export async function PATCH(
       updatedAt: new Date(),
     };
 
-    if (noteType !== undefined) {
-      const validNoteTypes = [
-        "STRENGTH",
-        "WEAKNESS",
-        "OBSERVATION",
-        "GOAL",
-        "CONCERN",
-        "ACHIEVEMENT",
-      ];
-      if (!validNoteTypes.includes(noteType)) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Invalid noteType. Must be one of: ${validNoteTypes.join(", ")}`,
-          },
-          { status: 400 }
-        );
-      }
-      updateData.noteType = noteType;
-    }
-
     if (visibility !== undefined) {
       const validVisibility = ["INTERNAL", "EXTERNAL"];
       if (!validVisibility.includes(visibility)) {
@@ -209,8 +188,6 @@ export async function PATCH(
     }
 
     if (content !== undefined) updateData.content = content;
-    if (tags !== undefined) updateData.tags = tags;
-    if (attachments !== undefined) updateData.attachments = attachments;
 
     // Update note
     const note = await prisma.tutorNote.update({

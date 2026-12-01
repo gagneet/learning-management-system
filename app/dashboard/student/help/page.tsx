@@ -25,10 +25,17 @@ export default async function StudentHelpPage() {
     take: 20,
   });
 
+  // Help requests are tied to a live session the student is enrolled in.
+  const liveEnrollment = await prisma.studentSessionEnrollment.findFirst({
+    where: { studentId: session.user.id, session: { status: "LIVE" } },
+    select: { id: true, session: { select: { title: true } } },
+    orderBy: { session: { startTime: "desc" } },
+  });
+
   return (
     <StudentHelpClient
-      studentId={session.user.id}
       helpRequests={helpRequests}
+      liveEnrollment={liveEnrollment ? { id: liveEnrollment.id, sessionTitle: liveEnrollment.session.title } : null}
     />
   );
 }

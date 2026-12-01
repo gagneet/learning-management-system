@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
+import { parseRequestBody } from "@/lib/api-utils";
 
 // GET /api/users - List users (with filtering by center for non-super-admins)
 export async function GET(request: NextRequest) {
@@ -13,8 +15,18 @@ export async function GET(request: NextRequest) {
   }
 
   const { user } = session;
+
+  // Students and parents must not enumerate the centre's users
+  if (user.role === "STUDENT" || user.role === "PARENT") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const { searchParams } = new URL(request.url);
   const role = searchParams.get("role");
+
+  if (role && !Object.values(Role).includes(role as Role)) {
+    return NextResponse.json({ error: "Invalid role" }, { status: 400 });
+  }
 
   try {
     const where: any = {};
@@ -74,8 +86,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json();
-    const { email, name, password, role, centerId } = body;
+    const parsed = await parseRequestBody<Record<string, any>>(request);
+    if ("error" in parsed) return parsed.error;
+    const { email, name, password, role, centerId } = parsed.body;
 
     // Validate required fields
     if (!email || !name || !password || !role) {
@@ -170,6 +183,17 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    await auditCreate(
+      user.id,
+      user.name || user.email || "Unknown",
+      user.role as Role,
+      "User",
+      newUser.id,
+      { email: newUser.email, name: newUser.name, role: newUser.role, centerId: targetCenterId },
+      targetCenterId,
+      request.headers.get("x-forwarded-for") || undefined
+    );
 
     return NextResponse.json(newUser, { status: 201 });
   } catch (error) {

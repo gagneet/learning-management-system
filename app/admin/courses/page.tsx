@@ -19,9 +19,7 @@ export default async function AdminCoursesPage() {
 
   // Fetch courses
   const courses = await prisma.course.findMany({
-    where: {
-      centerId: user.centerId as string,
-    },
+    where: user.role === "SUPER_ADMIN" ? {} : { centerId: user.centerId },
     include: {
       teacher: {
         select: {

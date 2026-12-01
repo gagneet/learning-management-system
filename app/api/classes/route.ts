@@ -11,7 +11,8 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { ClassStatus, Role } from "@prisma/client";
+import { isOneOf, parseDate } from "@/lib/academic/route-helpers";
 
 /**
  * GET /api/classes
@@ -47,6 +48,9 @@ export async function GET(request: NextRequest) {
     const where: any = { centreId };
 
     if (status) {
+      if (!isOneOf(ClassStatus, status)) {
+        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      }
       where.status = status;
     }
 
@@ -54,9 +58,16 @@ export async function GET(request: NextRequest) {
       where.subject = subject;
     }
 
-    // Teachers can only see their own classes unless they have VIEW_ALL permission
-    if (canViewOwn && !canViewAll) {
-      where.teacherId = session.user.id;
+    // Without VIEW_ALL: teachers see classes they teach, students their own
+    // memberships, parents their children's memberships
+    if (!canViewAll) {
+      if (session.user.role === "STUDENT") {
+        where.members = { some: { studentId: session.user.id, status: "ACTIVE" } };
+      } else if (session.user.role === "PARENT") {
+        where.members = { some: { status: "ACTIVE", student: { parentId: session.user.id } } };
+      } else {
+        where.teacherId = session.user.id;
+      }
     } else if (teacherId) {
       where.teacherId = teacherId;
     }
@@ -134,15 +145,29 @@ export async function POST(request: NextRequest) {
     // Get centreId from session
     const centreId = session.user.centerId;
 
-    // Determine teacher
+    const startDate = parseDate(body.startDate);
+    const endDate = body.endDate ? parseDate(body.endDate) : null;
+    if (!startDate || (body.endDate && !endDate)) {
+      return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
+    }
+
+    // Determine teacher: teachers always own the classes they create
     let teacherId = body.teacherId;
-    if (!teacherId) {
-      // If teacher is creating, assign to themselves
-      if (session.user.role === "TEACHER") {
-        teacherId = session.user.id;
-      } else {
+    if (session.user.role === "TEACHER") {
+      teacherId = session.user.id;
+    } else if (!teacherId) {
+      return NextResponse.json(
+        { error: "teacherId is required" },
+        { status: 400 }
+      );
+    } else {
+      const teacher = await prisma.user.findUnique({
+        where: { id: teacherId },
+        select: { centerId: true, role: true },
+      });
+      if (!teacher || teacher.role !== "TEACHER" || teacher.centerId !== centreId) {
         return NextResponse.json(
-          { error: "teacherId is required" },
+          { error: "teacherId must be a teacher in your centre" },
           { status: 400 }
         );
       }
@@ -154,8 +179,8 @@ export async function POST(request: NextRequest) {
         name: body.name,
         subject: body.subject,
         description: body.description,
-        startDate: new Date(body.startDate),
-        endDate: body.endDate ? new Date(body.endDate) : null,
+        startDate,
+        endDate,
         maxCapacity: body.capacity || 20,  // Correct field name with default
         status: "ACTIVE",
         centreId,

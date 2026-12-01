@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useNotifications } from './NotificationProvider';
 import { getNotificationIcon, getNotificationColor } from '@/lib/notifications';
@@ -41,7 +40,8 @@ export default function NotificationBell() {
   const handleNotificationClick = (id: string, link?: string) => {
     markAsRead(id);
     setIsOpen(false);
-    if (link) {
+    // Only follow in-app links (older notifications may carry external URLs).
+    if (link && link.startsWith("/") && !link.startsWith("//")) {
       router.push(link);
     }
   };
@@ -179,18 +179,6 @@ export default function NotificationBell() {
             )}
           </div>
 
-          {/* Footer */}
-          {notifications.length > 0 && (
-            <div className="sticky bottom-0 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 px-4 py-3">
-              <Link
-                href="/dashboard/notifications"
-                className="text-sm text-blue-600 dark:text-blue-400 hover:underline block text-center"
-                onClick={() => setIsOpen(false)}
-              >
-                View all notifications
-              </Link>
-            </div>
-          )}
         </div>
       )}
     </div>

@@ -88,9 +88,12 @@ export default function LessonBuilderClient({
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
-  useEffect(() => {
+  // Adopt fresh server data (e.g. after router.refresh()) without an effect.
+  const [prevInitialCourses, setPrevInitialCourses] = useState(initialCourses);
+  if (initialCourses !== prevInitialCourses) {
+    setPrevInitialCourses(initialCourses);
     setCourses(initialCourses);
-  }, [initialCourses]);
+  }
 
   const currentCourse = useMemo(
     () => courses.find((course) => course.id === selectedCourseId) || null,
@@ -105,33 +108,23 @@ export default function LessonBuilderClient({
 
   const currentLessons = currentModule?.lessons || [];
 
-  useEffect(() => {
-    if (courses.length === 0 || selectedCourseId) {
-      return;
-    }
-
+  // Selection repair during render; each branch's condition is false after its update.
+  if (courses.length > 0 && !selectedCourseId) {
     setSelectedCourseId(courses[0].id);
     setSelectedModuleId(courses[0].modules[0]?.id || "");
     setUseNewModule(courses[0].modules.length === 0);
     setFormData(createBlankForm(courses[0].modules[0]));
-  }, [courses, selectedCourseId]);
-
-  useEffect(() => {
-    if (!currentCourse) {
-      return;
-    }
-
-    if (useNewModule) {
-      return;
-    }
-
-    if (!selectedModuleId || !currentCourse.modules.some((module) => module.id === selectedModuleId)) {
-      const firstModule = currentCourse.modules[0];
-      setSelectedModuleId(firstModule?.id || "");
-      setEditingLessonId(null);
-      setFormData(createBlankForm(firstModule));
-    }
-  }, [currentCourse, selectedModuleId, useNewModule]);
+  } else if (
+    currentCourse &&
+    !useNewModule &&
+    currentCourse.modules.length > 0 &&
+    !currentCourse.modules.some((module) => module.id === selectedModuleId)
+  ) {
+    const firstModule = currentCourse.modules[0];
+    setSelectedModuleId(firstModule.id);
+    setEditingLessonId(null);
+    setFormData(createBlankForm(firstModule));
+  }
 
   const handleCourseChange = (courseId: string) => {
     const course = courses.find((entry) => entry.id === courseId);

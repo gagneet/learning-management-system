@@ -52,7 +52,6 @@ export async function GET() {
       database: 'disconnected',
       uptime: process.uptime(),
       version: process.env.NODE_ENV || 'development',
-      error: error instanceof Error ? error.message : 'Unknown error'
     }, {
       status: 503,
       headers: {

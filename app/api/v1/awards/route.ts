@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { AwardType } from "@prisma/client";
+import { isOneOf } from "@/lib/academic/route-helpers";
 
 // GET /api/v1/awards - List awards (catalog + student redemptions)
 export async function GET(request: NextRequest) {
@@ -29,7 +31,25 @@ export async function GET(request: NextRequest) {
 
     // Apply filters
     if (awardType) {
+      if (!isOneOf(AwardType, awardType)) {
+        return NextResponse.json({ error: "Invalid awardType" }, { status: 400 });
+      }
       where.awardType = awardType;
+    }
+
+    // Redemption visibility: students see their own, parents their children's, staff any in-centre student.
+    let redemptionWhere: { studentId?: string | { in: string[] } } = {};
+    if (user.role === "STUDENT") {
+      redemptionWhere = { studentId: user.id };
+    } else if (user.role === "PARENT") {
+      const children = await prisma.user.findMany({ where: { parentId: user.id }, select: { id: true } });
+      const childIds = children.map((c) => c.id);
+      if (studentId && !childIds.includes(studentId)) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      redemptionWhere = { studentId: studentId ?? { in: childIds } };
+    } else if (studentId) {
+      redemptionWhere = { studentId };
     }
 
     if (isActive !== null && isActive !== undefined) {
@@ -56,15 +76,7 @@ export async function GET(request: NextRequest) {
         redemptions:
           includeRedemptions === "true"
             ? {
-                where: studentId
-                  ? {
-                      studentId,
-                    }
-                  : user.role === "STUDENT"
-                  ? {
-                      studentId: user.id,
-                    }
-                  : {},
+                where: redemptionWhere,
                 include: {
                   student: {
                     select: {
