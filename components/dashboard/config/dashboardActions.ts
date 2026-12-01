@@ -160,6 +160,12 @@ export function getActionCardsForRole(
             : undefined,
         },
         {
+          title: "Help Requests",
+          description: "Students waiting for help, and past requests",
+          icon: createElement(MessageCircle, { className: "w-6 h-6" }),
+          href: "/dashboard/tutor/help",
+        },
+        {
           title: "All Sessions",
           description: "View all scheduled sessions",
           icon: createElement(Calendar, { className: "w-6 h-6" }),
@@ -247,6 +253,12 @@ export function getActionCardsForRole(
           description: "Manage age-band levels, lessons and promotion tests",
           icon: createElement(Grid3x3, { className: "w-6 h-6" }),
           href: "/admin/assessments",
+        },
+        {
+          title: "Help Requests",
+          description: "Every help request in the centre, with response times",
+          icon: createElement(MessageCircle, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/help",
         },
         {
           title: "Support Tickets",

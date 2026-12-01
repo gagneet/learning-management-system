@@ -11,8 +11,8 @@ import { login, USERS } from "./helpers/login";
 
 const PAGES: Record<string, string[]> = {
   student: ["/dashboard", "/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/help", "/dashboard/student/goals"],
-  teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/planner", "/dashboard/tutor/students"],
-  supervisor: ["/dashboard", "/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/audit"],
+  teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/help", "/dashboard/tutor/help?status=RESOLVED", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/planner", "/dashboard/tutor/students"],
+  supervisor: ["/dashboard", "/dashboard/supervisor/help", "/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/audit"],
   parent1: ["/dashboard", "/dashboard/parent/payments"],
   centreAdmin: ["/admin/settings", "/admin/users"],
 };

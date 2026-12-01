@@ -108,6 +108,18 @@ describe("PATCH — positive", () => {
     expect(updateData().acknowledgedAt).toBeInstanceOf(Date);
     expect(auditUpdate).toHaveBeenCalledTimes(1);
   });
+  it("'Helping now' straight from waiting also counts as acknowledged (time-to-acknowledge, UX-4)", async () => {
+    as("TEACHER");
+    expect((await patch({ status: "IN_PROGRESS" })).status).toBe(200);
+    expect(updateData()).toMatchObject({ status: "IN_PROGRESS", resolvedById: "TEACHER-1" });
+    expect(updateData().acknowledgedAt).toBeInstanceOf(Date);
+  });
+  it("edge: 'Helping now' after 'On my way' keeps the first acknowledge time", async () => {
+    as("TEACHER");
+    existing("ACKNOWLEDGED", { acknowledgedAt: new Date("2026-12-01T00:00:00Z") });
+    expect((await patch({ status: "IN_PROGRESS" })).status).toBe(200);
+    expect(updateData().acknowledgedAt).toBeUndefined();
+  });
   it("a reply is saved trimmed", async () => {
     as("TEACHER");
     expect((await patch({ responseText: "  Try drawing it  " })).status).toBe(200);

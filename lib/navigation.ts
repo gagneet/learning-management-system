@@ -87,7 +87,8 @@ const ROUTES: Record<string, Route> = {
 
   // Tutor
   "/dashboard/tutor/my-day": { label: "Today's Sessions" },
-  "/dashboard/tutor/help/[id]": { label: "Help Request", parent: "/dashboard/tutor/my-day" },
+  "/dashboard/tutor/help": { label: "Help Requests" },
+  "/dashboard/tutor/help/[id]": { label: "Help Request", parent: "/dashboard/tutor/help" },
   "/dashboard/tutor/planner": { label: "Plan Session" },
   "/dashboard/tutor/lessons": { label: "Lesson Builder" },
   "/dashboard/tutor/students": { label: "My Students" },
@@ -125,7 +126,8 @@ const ROUTES: Record<string, Route> = {
 
   // Centre (supervisor, centre admin, finance)
   "/dashboard/supervisor/fees": { label: "Fees & Invoices" },
-  "/dashboard/supervisor/help/[id]": { label: "Help Request", parent: "/dashboard/supervisor" },
+  "/dashboard/supervisor/help": { label: "Help Requests" },
+  "/dashboard/supervisor/help/[id]": { label: "Help Request", parent: "/dashboard/supervisor/help" },
   "/dashboard/supervisor/fees/invoices/[id]": { label: "Invoice", parent: "/dashboard/supervisor/fees" },
   "/dashboard/supervisor/transactions": { label: "Transactions" },
   "/dashboard/supervisor/governance/approvals": { label: "Approvals" },

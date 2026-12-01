@@ -114,7 +114,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
       {/* Quick Stats — each tile leads to its list */}
       <section aria-label="Today at a glance" className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Tile href="#todays-sessions" icon="📅" value={stats.sessionsToday} label="Sessions Today" tone="text-blue-600 dark:text-blue-400" />
-        <Tile href="#help-requests" icon="🆘" value={stats.activeHelpRequests} label="Help Requests" tone="text-red-600 dark:text-red-400" />
+        <Tile href="/dashboard/tutor/help" icon="🆘" value={stats.activeHelpRequests} label="Help Requests" tone="text-red-600 dark:text-red-400" />
         <Tile href="/dashboard/tutor/marking" icon="📝" value={stats.pendingMarking} label="Pending Marking" tone="text-orange-600 dark:text-orange-400" />
         <Tile href="/dashboard/tutor/students" icon="⚠️" value={stats.studentsNeedingAttention} label="Need Attention" tone="text-yellow-600 dark:text-yellow-400" />
       </section>
@@ -257,6 +257,9 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
               {helpRequests.length} Active
             </span>
           </div>
+          <Link href="/dashboard/tutor/help" className="mb-3 inline-flex min-h-11 items-center font-semibold text-blue-700 underline dark:text-blue-300">
+            All help requests
+          </Link>
 
           {helpRequests.length === 0 ? (
             <div className="text-center py-8 text-gray-500 dark:text-gray-400">
