@@ -357,14 +357,235 @@ Supervisor: /dashboard/supervisor/help (+ [id]) — centre list,
 
 ## 5. Decisions (2026-12-01)
 
-The owner delegated these decisions. They were taken from the recommendations below and stay consistent with the gamification (GAM-4) and staff-pay decisions (`docs/research/staff-scheduling-and-pay.md` §7).
+These are **provisional defaults**, checked against outside evidence in §6 and to be confirmed with tutors, teachers, students and parents (see §6 "Validation plan"). The owner delegated them. They were taken from the recommendations below and stay consistent with the gamification (GAM-4) and staff-pay decisions (`docs/research/staff-scheduling-and-pay.md` §7).
 
 | # | Question | Decision |
 |---|---|---|
-| D1 | Should students choose a help **priority**? The current picker offers "Urgent" to a 6-year-old. | No. Students send help without a priority; the tutor console ranks by wait time and need. Keep the API field for staff. |
-| D2 | Can **parents** see their child's help requests? (The API already allows it.) | Not in v1. Show a count in the weekly summary later. |
-| D3 | Can students ask for help **outside a live session** (homework)? | Not now. This would need a ticket-like async flow and is a separate feature. |
-| D4 | What decides the student **age band** (5–8 vs 9+)? `dateOfBirth`, Year level or assessment age? | Use the GAM-4 helper. Year level falls back to date of birth. |
-| D5 | Should CENTER_SUPERVISOR see the Outstanding and Paid **money tiles** when they cannot open the finance pages? | Hide the tiles. This matches staff-pay decision 2 (supervisors see the ops view, with no money unless `supervisorCanSeeMoney` is on). Never show a link that bounces. |
-| D6 | **Shared-device sign-out**: idle logout time on student tablets? | 10 minutes idle → log out, with a large "Are you still there?" prompt at 9. It applies only to student sessions on centre devices; centres can change the time. |
-| D7 | Page size for long lists | 25 by default, 50 for staff tables. |
+| D1 | Should students choose a help **priority**? | **No.** Students just ask. The console ranks requests by wait time, then how long the child has been stuck on the current plan item, then "not helped yet this session". Priority stays as a staff-only field. *Strong evidence.* |
+| D2 | Can **parents** see their child's help requests? | **Not in v1.** Also close the API gap: parents can currently GET a single request. If visibility is added later, the child sees that it is on, and students 13+ can see exactly what their parents see. *Moderate.* |
+| D3 | Help **outside a live session**? | **Not now.** If it is built later: a question visible to the group and to staff, never a private 1:1 chat. Parents are copied for under-13s, replies only in staffed hours, and everything is logged (Child Safe Principle 8). *Strong on safeguarding.* |
+| D4 | What decides the **age band**? | **Year level, falling back to date of birth,** for layout, touch size and privacy rules. Separately, a **reading-support override** applies when reading age is 2+ years behind, or under 8. It adds read-aloud and larger text but never switches to a younger-looking theme. Shared with GAM-4. *Moderate; the 2-year threshold is a judgement.* |
+| D5 | Supervisor **money tiles**? | **Hide them.** Show an overdue count with no dollars or names. This matches staff-pay decision 2 (`supervisorCanSeeMoney`, default off). *Strong.* |
+| D6 | **Idle sign-out** on shared student devices? | On centre devices: **12 min idle + 60 s warning during a live session; 4 min + 30 s when no session is running.** Session end signs out every device in the session, and the tutor console has a "Sign out all" button. **No idle sign-out on home devices.** Work is saved to the server first, so a sign-out loses nothing (WCAG 2.2.6); the warning lets the student extend (2.2.1). *Moderate; tune the times from logged idle gaps.* |
+| D7 | **Page size**? | Students and parents: 20 cards with "Show more", no infinite scroll. Staff tables: 50 rows with numbered pages and a 25/50/100 choice. The live console is never paginated. *Moderate.* |
+
+---
+
+## 6. Decision evidence and validation plan (2026-12-01)
+
+These are provisional defaults that tutors, students and parents still need to confirm. Each one checks the answer in `docs/research/ux-cards-lists-touch.md` §5 against outside evidence. **Verdict** says whether that answer stands.
+
+---
+
+### D1. Should students choose a help-request priority?
+
+**Verdict: keep "No".** Students tap "I need help" and that is all. The tutor console ranks open requests by:
+1. Wait time since the request.
+2. Stuck signals: minutes with no progress on the current plan item, and repeated wrong attempts.
+3. "Not helped yet this session", so a request from a child who hasn't been helped yet comes first.
+
+The `priority` field stays, but only staff can set it, as an override. One optional extra for ages 9 and up: a single "I'm totally stuck / I can keep going meanwhile" toggle. Never offer "Urgent".
+
+**Evidence**
+- Ryan, Pintrich & Midgley (2001), *Avoiding seeking help in the classroom*. Help avoidance rises when asking feels like a threat to self-worth, and is higher among lower achievers. Extra steps or labels at the moment of asking add friction for exactly these children. https://public.websites.umich.edu/~pals/AERA2002%20handout.pdf
+- Research on children's metacognition: under about 7–8, children systematically overestimate their own performance, and self-judgement accuracy improves with age. So a self-rated urgency score is unreliable. https://pmc.ncbi.nlm.nih.gov/articles/PMC3586194 ; https://boris.unibe.ch/101010/8/Van%20Loon%20et%20al.%2C%202017%20JECP.pdf
+- EDM 2025, K-12 classes using an AI tutor: teachers mostly helped students who looked *idle*, while help-seeking in the software tracked *struggle*. The system should surface the struggle signal for the tutor. https://educationaldatamining.org/EDM2025/proceedings/2025.EDM.poster-demo-papers.276/index.html
+- EDM 2024 queue simulation: when the queue is busy, prioritising students not yet helped today beat first-come-first-served for fairness. https://educationaldatamining.org/edm2024/proceedings/2024.EDM-short-papers.48/
+- Holstein, McLaren & Aleven (2018), a study with 286 students: giving teachers real-time analytics (who is struggling) improved learning. https://par.nsf.gov/servlets/purl/10113028
+
+**Confidence:** strong that children should not pick a priority. Moderate on the exact ranking formula.
+
+**Risk if wrong:** a rare genuine emergency (injury, upset) gets no fast path. Mitigation: emergencies are handled verbally in the room. In online sessions, add a separate "Tell my tutor something's wrong" button that is not part of the help queue.
+
+**Validate**
+- Watch 5 sessions. How often does the request the tutor picks next differ from the console's top-ranked request? Why?
+- Ask tutors whether "not helped yet" ranking feels fair or causes them to neglect children who are truly stuck.
+- Ask children aged 9–12 whether a "can keep going" toggle makes sense to them, or whether they ignore it.
+
+---
+
+### D2. Should parents see their child's help requests?
+
+**Verdict: keep "Not in v1", and tighten it.** Parents never see individual requests or their message text. A later weekly summary may show an aggregate, framed positively ("asked for help 3 times; tutor worked through fractions together").
+
+Close the existing API path now. Parent GET on `/help-requests/[id]` currently allows parents to read requests. Remove that access so the API matches the UI. If parent visibility is added later, the student must see an indicator that it is on (ICO Std 11), and students aged 13+ must be able to see exactly what parents see.
+
+**Evidence**
+- ICO Children's Code, Standard 11: where parents can monitor a child, the child must get a clear, obvious sign that monitoring is active. Persistent monitoring can harm the child's sense of private space. https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/11-parental-controls/
+- OAIC Children's Online Privacy Code exposure draft: has a best-interests duty and a division on monitoring and control. Submissions urge that monitoring be treated as an interference, not just a notice issue. Registration is due by 10 Dec 2026; re-check the final text then. https://www.oaic.gov.au/privacy/privacy-registers/privacy-codes/childrens-online-privacy-code ; https://www.oaic.gov.au/__data/assets/pdf_file/0031/266728/Individual-30.PDF
+- Help-avoidance research (Ryan et al., above): perceived audience judgement suppresses asking for help. A parent audience plausibly does the same; this is an inference, not studied directly.
+- Learning-analytics attitude studies: students want control over who can access their data. Most studies are of university students, so this is weak for children. https://link.springer.com/article/10.1007/s40593-021-00254-2
+
+**Confidence:** moderate. The regulatory direction is clear, but no study directly measures children's help-seeking under parental view.
+
+**Risk if wrong:** parents feel the centre is hiding problems. Mitigation: tutors write session notes that mention persistent struggle.
+
+**Validate**
+- Parent survey: "What would you want to know about how your child asks for help?" Compare preferences for counts, themes and full messages.
+- Student interviews (ages 10–16): "Would you still press 'I need help' if your parent could read it?"
+- Pilot the weekly-summary wording with 5 parents. Check that they read it as normal and not as a sign of a problem.
+
+---
+
+### D3. Help outside a live session (homework help)
+
+**Verdict: keep "Not now".** When it is built, it should not be 1:1 private chat. Build a homework question attached to the homework item, with these safeguards:
+- Visible to the tutor *and* centre staff (supervisor or admin), with parents copied for under-13s, so there is never a private adult-child channel.
+- Text only, no attachments of the child's face.
+- Replies only within staffed hours, with an auto-reply giving the expected reply time.
+- Fully logged and audited.
+- Reuses the ticket model.
+
+Until then, the homework screen tells the child "Bring this to your next session" and lets them flag the item, so it appears on the tutor's plan.
+
+**Evidence**
+- National Principles for Child Safe Organisations, Principle 8: online environments must minimise opportunities for harm. In practice organisations apply this as "staff should not privately message children". https://www.childsafety.gov.au/node/1122 ; https://www.ryde.nsw.gov.au/files/assets/public/library/online-safety.pdf
+- Victorian Department of Education Child Safety Code of Conduct and messaging guidance: contact students only through official channels with a valid educational purpose, and no personal chats. https://www.vic.gov.au/department-education-child-safety-code-conduct ; https://www.vic.gov.au/email-and-instant-messaging
+- eSafety guidance for one-to-one online work with students: follow policies on working alone with children, and add extra safeguards. https://esafety.gov.au/about-us/blog/covid-19-5-steps-keep-students-safe-during-online-learning
+- Workload: an unstaffed async channel creates unpaid work. Under staff-pay decision 6, work outside sessions is paid only if it is booked.
+
+**Confidence:** strong on the safeguarding constraints. Moderate that demand justifies building it.
+
+**Risk if wrong:** families move to tutors' personal phones or WhatsApp, which is a worse safeguarding outcome. Watch for this.
+
+**Validate**
+- Ask tutors how often families contact them outside the platform today, and through which channel.
+- Track for 6 weeks how many homework items are flagged "bring to session".
+- Ask parents whether a reply within 24 hours on school days is useful, or too slow to matter.
+
+---
+
+### D4. Age band for UI presentation
+
+**Verdict: refine.** Use two separate inputs. Do not use one number for everything.
+1. **Base band (layout, target size, gestures, privacy and gamification rules): Year level.** If Year level is missing, derive it from date of birth using the centre's state school-entry rule. Bands: 5–8 ≈ Foundation–Year 2/3, 9–12 ≈ Years 3/4–6, 13–16 ≈ Year 7+.
+   - Motor skills and legal or privacy duties follow chronological age, not attainment. Privacy codes are written by age.
+   - So rules from privacy codes (ICO, OAIC) use date of birth when it is known.
+2. **Reading-support override:** if the latest reading assessment age is at least 2 years below chronological age, *or* below 8, switch on the following, whatever the base band:
+   - read-aloud
+   - icon + word labels
+   - shorter copy
+   - larger text
+
+   The override only *adds* support. It never moves a child into a younger-looking theme, because an 11-year-old shown a "little kids" look is a known dignity problem. Tutors can turn it on or off per student.
+
+**Evidence**
+- NN/g, physical development: fine motor skill improves by age band (very limited at 3–5, limited at 6–8, well developed at 9–12), and needs larger targets and no dragging under 9. This is tied to age, not reading. https://www.nngroup.com/articles/children-ux-physical-development/
+- Grattan Institute, *Targeted Teaching* (2015): within one Year level, the most and least advanced 10% are 5–6 years apart, and up to 8 in Year 8 maths. Year level is a poor proxy for reading. https://grattan.edu.au/report/targeted-teaching
+- ICO Children's Code age bands, and OAIC draft code duties by age: privacy obligations follow age. https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/
+- NN/g, teenagers: write at roughly a 6th-grade level for everyone, so plain copy helps all bands. https://www.nngroup.com/articles/usability-of-websites-for-teenagers/
+
+**Confidence:** moderate. The split is well grounded. The 2-year threshold and the band cut-offs are my inference; there is no study of these exact numbers.
+
+**Risk if wrong:** older weak readers feel babied, or young strong readers get cluttered screens. The override is per student, so tutors can fix individual cases.
+
+**Validate**
+- Think-aloud with 3 students who trigger the override (age 9+, reading age at least 2 years lower): task success and comfort ("does this look like it's for little kids?").
+- Ask tutors whether the auto-flag matches the children they would choose by hand. Target at least 80% agreement.
+- Compare help-request rate and plan completion before and after for children with the override on.
+
+---
+
+### D5. Should CENTER_SUPERVISOR see revenue and outstanding money tiles?
+
+**Verdict: keep "Hide".** It stays consistent with staff-pay decision 2 (`supervisorCanSeeMoney` = false). Show supervisors operational tiles instead:
+- overdue *count*, with no dollar amount and no family names
+- attendance
+- fill rate
+- catch-ups due
+
+If the setting is on, show the money tiles *and* grant the finance read permission. Never show a tile whose link returns 403.
+
+**Evidence**
+- OAIC guidance: staff should only access the personal information their role needs. https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/handling-personal-information/protecting-customers-personal-information
+- OAIC APP 11 guidelines: access controls and audit trails are reasonable security steps. https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-11-app-11-security-of-personal-information
+- `staff-scheduling-and-pay.md` §7 decision 2: supervisors get the ops view with no money figures. The two decisions must match.
+
+**Confidence:** strong as a default, because it is least privilege. Whether supervisors *need* the figures is a business question.
+
+**Risk if wrong:** supervisors can't chase overdue families. The overdue count mitigates this, and a centre can turn the setting on.
+
+**Validate**
+- Ask 2–3 supervisors what decisions they make each week that need a dollar figure, rather than a count.
+- Check whether supervisors ask finance for numbers in the first month (log the requests).
+
+---
+
+### D6. Idle sign-out on shared student devices
+
+**Verdict: refine** the single 10-minute rule into one rule per context. The rule applies only on devices a staff member has marked as "centre device" (a device cookie), never on home devices.
+
+| Context | Idle before warning | Warning | Then |
+|---|---|---|---|
+| In a live session on a centre device | 12 min | 60 s full-screen "Are you still there?" with a big "I'm here" button and the child's first name and avatar | Sign out to the student picker |
+| Centre device, no live session (before or after the session) | 4 min | 30 s | Sign out |
+| Session ends (tutor ends it, or end time + 10 min) | n/a | 60 s countdown | Sign out every student device in that session |
+| Home device | No idle sign-out for students | n/a | Sign out after 7 days of inactivity (the normal session lifetime) |
+
+Supporting rules:
+- Work in progress (answers, drafts) is autosaved to the server on every change and kept at least 20 hours. A timeout therefore loses no work, which meets WCAG 2.2.6, and the warning text says "your work is saved".
+- "I'm here" counts as an extension, with unlimited extensions while in a session (WCAG 2.2.1 Extend allows this).
+- The tutor console shows who is signed in on each device and has "Sign out all", the same idea as Clever's teacher class log-out.
+- The times are centre settings, within a range of 2–20 minutes.
+
+**Evidence**
+- WCAG 2.2 SC 2.2.1 (Level A), Extend option: warn before expiry, give at least 20 s to extend with a simple action, and allow at least 10 extensions. https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html
+- WCAG SC 2.2.6 (Level AAA): warn of any timeout that causes data loss, unless data is kept for 20 hours or more. Server-side autosave meets it. https://www.w3.org/WAI/WCAG21/Understanding/timeouts.html
+- NIST SP 800-63B-4: inactivity timeout is optional at AAL1, and at most 1 hour at AAL2. 12 minutes is well inside that; the real driver is the next child on the device. https://pages.nist.gov/800-63-4/sp800-63b/session
+- Shared-device practice:
+  - Chromebook managed sessions use a configurable idle action of "exit session". https://support.google.com/chrome/a/answer/3017014
+  - Shared iPad has a configurable logout-on-inactivity timer, with a 2-minute auto-lock that can't be changed. https://support.apple.com/guide/deployment/dep6fa9dd532
+  - Clever relies on manual and teacher-triggered log-out. https://help.waterford.org/teacher-portal/logging-out-on-a-browser-after-logging-in-with-clever ; https://www.clever.com/march-product-release-notes
+  - A US district used 30 minutes on student Chromebooks, which is long for small groups that rotate.
+- NN/g, large shared touchscreens: use an idle timeout and expect shared, non-private use. https://www.nngroup.com/articles/very-large-touchscreen-ux-design/
+
+**Confidence:** moderate. The standards fix the warning UX firmly. The exact minutes are judgement, because no source tests idle times for children's tutoring.
+
+**Risk if wrong:** too short, and a child doing paper work is signed out mid-task (annoying, but no data is lost). Too long, and the next child sees the previous child's work. The bulk sign-out at session end removes most of that second risk.
+
+**Validate**
+- Log idle gaps per student during sessions for 4 weeks. Set the in-session time at the 95th percentile of genuine gaps where the child came back to the device.
+- Watch 5 shift changes. Count how often the next child finds the previous child still signed in.
+- Test the warning with students aged 5–7: can they find and tap "I'm here" without help?
+
+---
+
+### D7. Default page size for lists and tables
+
+**Verdict: keep 25 and 50, but choose the control by role.**
+
+| Role | Lists | Control |
+|---|---|---|
+| Student and parent | Card lists of 20 items | "Show more" button, no infinite scroll. Lists that usually hold 20 or fewer show everything with no control. |
+| Staff | Data tables of 50 rows | Numbered pagination with a page-size choice of 25, 50 or 100. Page, filter and sort are kept in the URL. A total count is shown. |
+| Live console | n/a | Never paginated, because a group holds at most 25. |
+
+**Evidence**
+- NN/g, infinite scrolling: it hides footers and hurts goal-directed finding. A Load More button removes most of these problems. https://nngroup.com/articles/infinite-scrolling-tips
+- NN/g, alternatives to pagination: Show More fits small and medium sets; avoid infinite scroll for large ones. https://www.nngroup.com/articles/alternatives-pagination-listing-pages/
+- Baymard: a "Load more" hybrid outperformed both pagination and infinite scroll for browsing. https://baymard.com/blog/external-load-more-vs-pagination-vs-infinite-scroll
+- SAP Fiori table-loading guidance: use paging or growing for data tables, and choose by task (find a known row versus browse). https://www.sap.com/design-system/cx-ux-best-practice-guide/patterns/table-loading-behavior
+
+**Confidence:** moderate. The pattern choice is well supported; the exact numbers are convention.
+
+**Risk if wrong:** small. Staff scroll a bit more or change the page size.
+
+**Validate**
+- Log page-size changes. If more than 30% of a table's users switch to 100, raise that table's default.
+- Staff think-aloud: "find invoice X" or "find student Y". Measure time and whether they used search or paging.
+
+---
+
+### Validation plan
+
+| Who | Method | Decisions | Metric that decides |
+|---|---|---|---|
+| Tutors (5) | Classroom observation of 5 live sessions, then a 20-minute debrief | D1, D6 | Console-rank vs actual pick agreement ≥70%; forced re-logins ≤1 per session; next child never sees the previous child's data |
+| Students, 3 per age band (5–8, 9–12, 13–16) | Think-aloud on tablet: ask for help, survive the idle warning, find homework | D1, D4, D6 | ≥80% task success unaided; the 5–8 group taps "I'm here" within 20 s |
+| Older weak readers (3) | Think-aloud with the override on and off | D4 | Success up with no "babyish" complaints |
+| Parents (survey of 30+, plus 5 interviews) | Preferences on help visibility and homework messaging | D2, D3 | Majority are content with the weekly aggregate; demand for async help ≥40% before building it |
+| Supervisors (2–3) | Interview, plus a 1-month log of finance requests | D5 | Fewer than 2 money requests per week keeps the default |
+| Staff (5) | Table task timing and page-size telemetry | D7 | Median find time under 30 s; page-size switch rate under 30% |
+| All | Telemetry for 4–6 weeks: idle gaps, help wait times, flagged homework items | D1, D3, D6 | Tune the numbers to the 95th percentile of real use |
+
+Re-check the OAIC Children's Online Privacy Code after registration (due 10 Dec 2026) and update D2 and D4 if the age thresholds or monitoring rules change.
