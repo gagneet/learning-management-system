@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { gamificationFor } from "@/lib/gamification-settings";
 import { prisma } from "@/lib/prisma";
 import { AwardsRedemptionClient } from "./AwardsRedemptionClient";
 
@@ -15,6 +16,8 @@ export default async function AwardsRedemptionPage() {
   if (user.role !== "STUDENT") {
     redirect("/dashboard");
   }
+  // Prize shop is a centre opt-in, off by default.
+  if (!(await gamificationFor(user.centerId)).prizeShop) notFound();
 
   // Fetch gamification profile for XP balance
   const gamificationProfile = await prisma.gamificationProfile.findUnique({

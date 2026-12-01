@@ -6,6 +6,7 @@ import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { auditCreate } from "@/lib/audit";
+import { gamificationFor } from "@/lib/gamification-settings";
 
 const STAFF = ["TEACHER", "CENTER_SUPERVISOR", "CENTER_ADMIN", "SUPER_ADMIN"];
 
@@ -35,6 +36,9 @@ export async function POST(request: NextRequest) {
     }
     if (target.role !== "STUDENT") {
       return NextResponse.json({ error: "Badges can only be awarded to students" }, { status: 400 });
+    }
+    if (!(await gamificationFor(target.centerId)).enabled) {
+      return NextResponse.json({ error: "Rewards are switched off for this centre" }, { status: 403 });
     }
 
     const definition = await prisma.badgeDefinition.findUnique({ where: { id: badgeId } });

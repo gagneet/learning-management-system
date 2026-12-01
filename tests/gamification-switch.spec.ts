@@ -1,0 +1,60 @@
+// @featuretrace:gamification — E2E: a centre admin turns rewards off and on; students and parents follow the switch.
+// Layer: test
+// Data flow: admin settings form → PUT /api/academic/centre-settings/gamification → student/parent pages
+// Related: components/GamificationSettingsForm.tsx, lib/gamification-settings.ts
+import { test, expect, type Page } from "@playwright/test";
+import { prisma } from "@/lib/prisma";
+import { login, USERS } from "./helpers/login";
+
+// One centre-wide switch: these steps must not interleave with each other.
+test.describe.configure({ mode: "serial" });
+
+async function setRewards(page: Page, on: boolean): Promise<void> {
+  await login(page, "centreAdmin");
+  await page.goto("/admin/settings");
+  const box = page.getByRole("checkbox", { name: /Show rewards/ });
+  await box.setChecked(on);
+  await page.getByRole("button", { name: "Save rewards settings" }).click();
+  await expect(page.getByRole("region", { name: "Rewards" }).getByRole("status")).toHaveText("Rewards settings saved.");
+}
+
+test.afterAll(async () => {
+  // Leave the demo centre as seeded: rewards on, shop off.
+  const admin = await prisma.user.findUnique({ where: { email: USERS.centreAdmin[0] }, select: { centerId: true } });
+  if (!admin?.centerId) return;
+  const centre = await prisma.center.findUnique({ where: { id: admin.centerId }, select: { settings: true } });
+  const settings = (centre?.settings && typeof centre.settings === "object" && !Array.isArray(centre.settings) ? centre.settings : {}) as Record<string, unknown>;
+  await prisma.center.update({ where: { id: admin.centerId }, data: { settings: { ...settings, gamification: { enabled: true, prizeShop: false } } } });
+});
+
+test("rewards off: students and parents see no XP, levels or badges", async ({ browser }) => {
+  const adminPage = await browser.newPage();
+  await setRewards(adminPage, false);
+
+  const student = await browser.newPage();
+  await login(student, "student");
+  await student.goto("/dashboard/student");
+  await expect(student.getByRole("heading", { name: "Total XP" })).toHaveCount(0);
+  await expect(student.getByText("Badges Earned")).toHaveCount(0);
+  await expect(student.locator("a[href='/dashboard/student/gamification']")).toHaveCount(0);
+  expect((await student.goto("/dashboard/student/gamification"))?.status()).toBe(404);
+
+  const parent = await browser.newPage();
+  await login(parent, "parent1");
+  await parent.goto("/dashboard/parent");
+  await expect(parent.getByText("Achievements & Badges")).toHaveCount(0);
+  await expect(parent.getByText("Badges Earned")).toHaveCount(0);
+});
+
+test("rewards on: they come back; the prize shop stays closed by default", async ({ browser }) => {
+  const adminPage = await browser.newPage();
+  await setRewards(adminPage, true);
+  await expect(adminPage.getByRole("checkbox", { name: /Prize shop/ })).not.toBeChecked();
+
+  const student = await browser.newPage();
+  await login(student, "student");
+  await student.goto("/dashboard/student");
+  await expect(student.getByRole("heading", { name: "Total XP" })).toBeVisible();
+  expect((await student.goto("/dashboard/student/gamification"))?.status()).toBe(200);
+  expect((await student.goto("/dashboard/student/awards"))?.status()).toBe(404);
+});

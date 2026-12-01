@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
+import { gamificationFor } from "@/lib/gamification-settings";
 import { StudentDashboardClient } from "./StudentDashboardClient";
 
 export default async function StudentDashboardPage() {
@@ -152,6 +153,7 @@ export default async function StudentDashboardPage() {
   }));
 
   const badges = (await prisma.badgeAward.findMany({ ...badgeAwardArgs, where: { userId: user.id }, take: 5 })).map(toBadgeView);
+  const { enabled: rewards } = await gamificationFor(user.centerId);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 flex flex-col">
@@ -160,6 +162,7 @@ export default async function StudentDashboardPage() {
         <StudentDashboardClient
           data={{
             userName: user.name!,
+            rewards,
             academicProfile,
             gamificationProfile: gamificationProfile && { ...gamificationProfile, badges },
             enrollments,
