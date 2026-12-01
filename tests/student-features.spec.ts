@@ -63,10 +63,10 @@ test.describe("Student Awards Page", () => {
     await expect(page).toHaveURL(/.*awards.*/);
   });
 
-  test("should display awards without error", async ({ page }) => {
-    await page.goto("/dashboard/student/awards");
+  test("the prize shop is closed by default (centre opt-in)", async ({ page }) => {
+    const res = await page.goto("/dashboard/student/awards");
+    expect(res?.status()).toBe(404);
     await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
-    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 });
 

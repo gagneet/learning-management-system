@@ -16,6 +16,7 @@ import {
 import { deductXP, InsufficientXPError } from "@/lib/gamification-utils";
 import type { Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
+import { gamificationFor } from "@/lib/gamification-settings";
 
 // POST /api/v1/awards/:id/redeem - Redeem an award
 export async function POST(
@@ -56,6 +57,8 @@ export async function POST(
       select: { id: true, name: true, xpCost: true, isActive: true, stockQuantity: true, centreId: true },
     });
     if (!award) return notFoundResponse("Award");
+    // The prize shop is a centre opt-in (off by default); while closed, prizes do not exist for students.
+    if (!(await gamificationFor(award.centreId)).prizeShop) return notFoundResponse("Award");
     if (!award.isActive) return badRequestResponse("Award is not currently available");
     xpCost = award.xpCost;
 

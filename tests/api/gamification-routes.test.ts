@@ -20,6 +20,7 @@ jest.mock("@/lib/prisma", () => ({
     badgeDefinition: { findUnique: jest.fn() },
     badgeAward: { createMany: jest.fn(), findUnique: jest.fn() },
     gamificationProfile: { findUnique: jest.fn() },
+    center: { findUnique: jest.fn() },
   },
 }));
 
@@ -35,6 +36,23 @@ beforeEach(() => {
   m(prisma.badgeDefinition.findUnique).mockResolvedValue({ id: "b1", name: "First Steps", isActive: true });
   m(prisma.badgeAward.createMany).mockResolvedValue({ count: 1 });
   m(prisma.badgeAward.findUnique).mockResolvedValue({ id: "a1", userId: "s1", badgeId: "b1" });
+  m(prisma.center.findUnique).mockResolvedValue({ settings: null });
+});
+
+describe("rewards switched off for the student's centre", () => {
+  beforeEach(() => m(prisma.center.findUnique).mockResolvedValue({ settings: { gamification: { enabled: false, prizeShop: false } } }));
+
+  it("award-badge and award-xp refuse with 403 and write nothing", async () => {
+    expect((await badge({ userId: "s1", badgeId: "b1" })).status).toBe(403);
+    expect((await awardXp(post("/api/gamification/award-xp", { userId: "s1", xp: 10 }))).status).toBe(403);
+    expect(prisma.badgeAward.createMany).not.toHaveBeenCalled();
+    expect(awardXP).not.toHaveBeenCalled();
+  });
+
+  it("reads the switch from the student's centre, not the caller's", async () => {
+    await badge({ userId: "s1", badgeId: "b1" });
+    expect(m(prisma.center.findUnique).mock.calls[0][0]).toMatchObject({ where: { id: "c1" } });
+  });
 });
 
 describe("POST /api/gamification/award-badge", () => {

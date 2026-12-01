@@ -21,6 +21,8 @@ import type { BadgeView } from "@/lib/gamification-utils";
 
 interface StudentDashboardData {
   userName: string;
+  /** Centre rewards switch (lib/gamification-settings.ts): false hides XP, level and badges. */
+  rewards: boolean;
   academicProfile: AcademicProfile | null;
   gamificationProfile: (GamificationProfile & {
     badges: BadgeView[];
@@ -69,6 +71,7 @@ export function StudentDashboardClient({
     completedCourses,
     avgProgress,
     pendingLessons,
+    rewards,
   } = data;
 
   // Get action cards with dynamic badges
@@ -76,7 +79,7 @@ export function StudentDashboardClient({
     todaySessionsCount: todaySessions.length,
     pendingLessonsCount: pendingLessons.length,
     gamificationLevel: gamificationProfile?.level,
-  });
+  }).filter((card) => rewards || card.href !== "/dashboard/student/gamification");
 
   return (
     <>
@@ -121,6 +124,7 @@ export function StudentDashboardClient({
             </div>
           </Link>
 
+          {rewards && (
           <Link href="/dashboard/student/gamification" className="block">
             <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-6 rounded-xl shadow-lg text-white hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
               <div className="flex items-center justify-between">
@@ -132,6 +136,7 @@ export function StudentDashboardClient({
               </div>
             </div>
           </Link>
+          )}
 
           <div className="bg-gradient-to-br from-green-400 to-green-600 p-6 rounded-xl shadow-lg text-white">
             <div className="flex items-center justify-between">
@@ -146,6 +151,7 @@ export function StudentDashboardClient({
             </div>
           </div>
 
+          {rewards && (
           <Link href="/dashboard/student/gamification" className="block">
             <div className="bg-gradient-to-br from-yellow-400 to-orange-500 p-6 rounded-xl shadow-lg text-white hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
               <div className="flex items-center justify-between">
@@ -157,9 +163,11 @@ export function StudentDashboardClient({
               </div>
             </div>
           </Link>
+          )}
         </div>
 
         {/* Badges Row */}
+        {rewards && (
         <div className="grid md:grid-cols-2 gap-6 mt-6">
           <Link href="/dashboard/student/gamification" className="block">
             <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
@@ -175,6 +183,7 @@ export function StudentDashboardClient({
             </div>
           </Link>
         </div>
+        )}
       </CollapsibleSection>
 
       {/* Academic Profile */}
@@ -420,7 +429,7 @@ export function StudentDashboardClient({
       </CollapsibleSection>
 
       {/* Recent Badges */}
-      {gamificationProfile && gamificationProfile.badges.length > 0 && (
+      {rewards && gamificationProfile && gamificationProfile.badges.length > 0 && (
         <CollapsibleSection
           title="Recent Badges"
           icon="🏅"
