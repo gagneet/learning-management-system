@@ -25,93 +25,25 @@ NextAuth.js authentication handler for login/logout.
 
 ### Gamification
 
-#### GET /api/gamification/[userId]
-Get gamification profile for a user.
-
-**Authorization:**
-- Students: Can view their own profile only
-- Others: Can view profiles in their center
-
-**Response:**
-```json
-{
-  "id": "profile_id",
-  "userId": "user_id",
-  "xp": 1250,
-  "level": 13,
-  "streak": 7,
-  "lastActivityAt": "2024-01-15T00:00:00.000Z",
-  "badges": [
-    {
-      "id": "badge_id",
-      "name": "First Course Completed",
-      "description": "Completed your first course",
-      "type": "COMPLETION",
-      "iconUrl": "🏆",
-      "earnedAt": "2024-01-10T00:00:00.000Z"
-    }
-  ],
-  "achievements": [
-    {
-      "id": "achievement_id",
-      "title": "Reading Master",
-      "description": "Achieved 100% in reading comprehension",
-      "category": "reading",
-      "value": 100,
-      "earnedAt": "2024-01-12T00:00:00.000Z"
-    }
-  ]
-}
-```
+XP is written only through `awardXP`/`deductXP`/`refundXP` in `lib/gamification-utils.ts`; amounts live in
+`lib/config/gamification.ts`. Each event pays once per `(userId, source, sourceId)`.
 
 #### POST /api/gamification/award-xp
-Award XP points to a user.
+Staff recognition XP for a student in their centre. Recorded as `TUTOR_RECOGNITION` (the client cannot choose the source); audited.
 
-**Authorization:**
-- TEACHER, CENTER_SUPERVISOR, CENTER_ADMIN, SUPER_ADMIN roles
+**Authorization:** TEACHER, CENTER_SUPERVISOR, CENTER_ADMIN, SUPER_ADMIN (not to themselves).
 
-**Request Body:**
-```json
-{
-  "userId": "user_id",
-  "xp": 50,
-  "reason": "Completed quiz with 100% score"
-}
-```
+**Request Body:** `{ "userId": "student_id", "xp": 10, "reason": "Kept going on a tricky one" }` (xp: integer 1–1000)
 
-**Response:**
-```json
-{
-  "profile": {
-    "id": "profile_id",
-    "xp": 1300,
-    "level": 14,
-    "streak": 7
-  },
-  "awarded": {
-    "xp": 50,
-    "reason": "Completed quiz with 100% score",
-    "levelUp": true
-  }
-}
-```
+**Response:** `{ "profile": { "xp": 1300, "totalXP": 900, "level": 14 }, "awarded": { "xp": 10, "reason": "...", "levelUp": false } }`
 
 #### POST /api/gamification/award-badge
-Award a badge to a user.
+Award a catalogue badge (`BadgeDefinition`) to a student in the same centre. Idempotent: `201` when newly
+awarded (audited), `200` when the student already has it.
 
-**Authorization:**
-- TEACHER, CENTER_SUPERVISOR, CENTER_ADMIN, SUPER_ADMIN roles
+**Authorization:** TEACHER, CENTER_SUPERVISOR, CENTER_ADMIN, SUPER_ADMIN.
 
-**Request Body:**
-```json
-{
-  "userId": "user_id",
-  "name": "Perfect Attendance",
-  "description": "Attended all sessions for a month",
-  "type": "PARTICIPATION",
-  "iconUrl": "🎖️"
-}
-```
+**Request Body:** `{ "userId": "student_id", "badgeId": "badge_definition_id" }`
 
 ---
 

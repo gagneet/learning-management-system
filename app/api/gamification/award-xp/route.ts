@@ -1,10 +1,12 @@
+// @featuretrace:gamification — Staff manual XP award (TUTOR_RECOGNITION), audited.
+// Layer: router
+// Related: lib/gamification-utils.ts
 import { NextRequest, NextResponse } from "next/server";
 import { Role, XPSource } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { awardXP } from "@/lib/gamification-utils";
 import { auditCreate } from "@/lib/audit";
-import { isOneOf } from "@/lib/academic/route-helpers";
 
 const MAX_MANUAL_XP = 1000;
 
@@ -20,7 +22,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  let body: { userId?: unknown; xp?: unknown; reason?: unknown; source?: unknown };
+  let body: { userId?: unknown; xp?: unknown; reason?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -34,10 +36,8 @@ export async function POST(request: NextRequest) {
   if (typeof xp !== "number" || !Number.isInteger(xp) || xp <= 0 || xp > MAX_MANUAL_XP) {
     return NextResponse.json({ error: `xp must be an integer between 1 and ${MAX_MANUAL_XP}` }, { status: 400 });
   }
-  const source = body.source === undefined ? XPSource.LESSON_COMPLETION : body.source;
-  if (!isOneOf(XPSource, source)) {
-    return NextResponse.json({ error: "Invalid source" }, { status: 400 });
-  }
+  // Manual awards are always recognition; the client never chooses the source.
+  const source = XPSource.TUTOR_RECOGNITION;
   if (userId === user.id) {
     return NextResponse.json({ error: "You cannot award XP to yourself" }, { status: 403 });
   }
@@ -59,7 +59,9 @@ export async function POST(request: NextRequest) {
 
     const description = typeof reason === "string" && reason.trim() ? reason.trim().slice(0, 500) : "Awarded by staff";
     const before = await prisma.gamificationProfile.findUnique({ where: { userId }, select: { level: true } });
+    // No sourceId: manual recognition is never deduplicated, so awardXP always returns a profile.
     const profile = await awardXP(userId, xp, description, source);
+    if (!profile) return NextResponse.json({ error: "Not awarded" }, { status: 409 });
 
     await auditCreate(
       user.id,

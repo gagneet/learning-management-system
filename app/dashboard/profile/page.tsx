@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getXpForNextLevel } from "@/lib/config/gamification";
 import Link from "next/link";
 
 export default async function ProfilePage() {
@@ -254,7 +255,7 @@ export default async function ProfilePage() {
         {user.role === "STUDENT" && user.gamificationProfile && (
           <div className="bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg shadow-lg p-8 mb-8 text-white">
             <h2 className="text-2xl font-bold mb-6">🎮 Gamification Stats</h2>
-            <div className="grid md:grid-cols-4 gap-6">
+            <div className="grid md:grid-cols-3 gap-6">
               <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
                 <div className="text-3xl font-bold mb-1">{user.gamificationProfile.level}</div>
                 <div className="text-sm opacity-90">Level</div>
@@ -264,12 +265,8 @@ export default async function ProfilePage() {
                 <div className="text-sm opacity-90">XP Points</div>
               </div>
               <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
-                <div className="text-3xl font-bold mb-1">{user.gamificationProfile.streak}</div>
-                <div className="text-sm opacity-90">Day Streak</div>
-              </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
-                <div className="text-3xl font-bold mb-1">{user.gamificationProfile.nextLevelXP || 100}</div>
-                <div className="text-sm opacity-90">Next Level XP</div>
+                <div className="text-3xl font-bold mb-1">{getXpForNextLevel(user.gamificationProfile.xp)}</div>
+                <div className="text-sm opacity-90">XP to Next Level</div>
               </div>
             </div>
           </div>

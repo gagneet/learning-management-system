@@ -1,5 +1,10 @@
+// @featuretrace:gamification — Promotion test pays XP via awardXP (idempotent per attempt).
+// Layer: router
+// Related: lib/gamification-utils.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { awardXP } from "@/lib/gamification-utils";
+import { promotionXp } from "@/lib/config/gamification";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { isEffectiveForCentre } from "@/lib/academic/curriculum";
@@ -51,17 +56,19 @@ async function findNextAssessmentAge(
  * Each student answer is expected to have:
  *   { questionId, answer }
  */
+type TestQuestion = { id: string; correctAnswer?: string | number | null; marks?: number; points?: number };
+type StudentAnswer = { questionId: string; answer: string | number | null };
+type GradedAnswer = { questionId: string; answer: string | number | null; isCorrect: boolean; marksAwarded: number };
+
 function autoGrade(
-  questions: any[],
-  answers: any[],
+  questions: TestQuestion[],
+  answers: StudentAnswer[],
   totalMarks: number
-): { score: number; percentageScore: number; gradedAnswers: any[] } {
-  const answerMap = new Map<string, string>(
-    answers.map((a: any) => [a.questionId, a.answer])
-  );
+): { score: number; percentageScore: number; gradedAnswers: GradedAnswer[] } {
+  const answerMap = new Map<string, string | number | null>(answers.map((a) => [a.questionId, a.answer]));
 
   let rawScore = 0;
-  const gradedAnswers: any[] = [];
+  const gradedAnswers: GradedAnswer[] = [];
 
   for (const question of questions) {
     const studentAnswer = answerMap.get(question.id) ?? null;
@@ -435,7 +442,7 @@ export async function POST(
     // Auto-grading (if test.isAutoGraded)
     // ---------------------------------------------------------------------------
     if (test.isAutoGraded) {
-      const questions = test.questions as any[];
+      const questions = test.questions as TestQuestion[];
       const { score, percentageScore, gradedAnswers } = autoGrade(
         questions,
         answers,
@@ -514,32 +521,17 @@ export async function POST(
             },
           });
 
-          // Award XP to the student
-          const xpSource =
-            outcome === "LEVEL_SKIPPED" ? "QUIZ_PERFECT" : "QUIZ_COMPLETION";
-          const xpAmount = outcome === "LEVEL_SKIPPED" ? 100 : 50;
-
-          await tx.xPTransaction.create({
-            data: {
-              userId: studentId,
-              amount: xpAmount,
-              source: xpSource,
-              sourceId: gradedAttempt.id,
-              description:
-                outcome === "LEVEL_SKIPPED"
-                  ? `Level skipped! Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`
-                  : `Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`,
-            },
-          });
-
-          // Update gamification profile XP totals
-          await tx.gamificationProfile.updateMany({
-            where: { userId: studentId },
-            data: {
-              xp: { increment: xpAmount },
-              totalXP: { increment: xpAmount },
-            },
-          });
+          // Award XP to the student (creates the profile if missing; idempotent per attempt)
+          await awardXP(
+            studentId,
+            promotionXp(outcome),
+            outcome === "LEVEL_SKIPPED"
+              ? `Level skipped! Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`
+              : `Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`,
+            outcome === "LEVEL_SKIPPED" ? "QUIZ_PERFECT" : "QUIZ_COMPLETION",
+            tx,
+            gradedAttempt.id
+          );
         }
 
         return gradedAttempt;

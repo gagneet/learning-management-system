@@ -87,20 +87,21 @@ test.describe("Student Gamification Page", () => {
   });
 });
 
-test.describe("Student Achievements Page", () => {
+test.describe("Student Achievements (one page, no leaderboard)", () => {
   test.beforeEach(async ({ page }) => {
     await loginAsStudent(page);
   });
 
-  test("should navigate to achievements page", async ({ page }) => {
-    await page.goto("/dashboard/student/achievements");
-    await expect(page).toHaveURL(/.*achievements.*/);
+  test("the old achievements page is gone; My Achievements holds badges", async ({ page }) => {
+    const res = await page.goto("/dashboard/student/achievements");
+    expect(res?.status()).toBe(404);
+    await page.goto("/dashboard/student/gamification");
+    await expect(page.getByRole("heading", { name: /My Badges/ })).toBeVisible();
   });
 
-  test("should display achievements without error", async ({ page }) => {
-    await page.goto("/dashboard/student/achievements");
-    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
-    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
+  test("no ranked list of children is shown", async ({ page }) => {
+    await page.goto("/dashboard/student/gamification");
+    await expect(page.locator("body")).not.toContainText(/Leaderboard|Day Streak/i);
   });
 });
 

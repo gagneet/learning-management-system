@@ -127,8 +127,6 @@ model User {
   gamificationProfile GamificationProfile?
   xpTransactions      XPTransaction[]
   badgeAwards         BadgeAward[]
-  streaks             Streak[]
-  leaderboardOptIn    LeaderboardOptIn?
 
   // Financial transactions
 
@@ -564,48 +562,21 @@ model GamificationProfile {
   id             String    @id @default(cuid())
   xp             Int       @default(0)
   level          Int       @default(1)
-  streak         Int       @default(0) // Consecutive days of activity
   lastActivityAt DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
   // NEW: Additional tracking (nullable - won't break existing)
-  totalXP     Int? @default(0) // Lifetime XP
-  nextLevelXP Int? @default(100)
+  totalXP     Int? @default(0) // Spendable balance (lifetime XP is `xp`)
 
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  badges       Badge[]
   achievements Achievement[]
 
   @@index([userId])
   @@index([level])
   @@index([xp])
-}
-
-// Badge - Achievement badges
-enum BadgeType {
-  COMPLETION // Course/lesson completion
-  STREAK // Activity streak
-  MASTERY // Subject mastery
-  PARTICIPATION // Active participation
-  SPECIAL // Special achievements
-}
-
-model Badge {
-  id          String    @id @default(cuid())
-  name        String
-  description String?
-  type        BadgeType
-  iconUrl     String?
-  earnedAt    DateTime  @default(now())
-
-  profileId String
-  profile   GamificationProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-
-  @@index([profileId])
-  @@index([type])
 }
 
 // Achievement - Milestones and accomplishments
@@ -625,7 +596,7 @@ model Achievement {
 }
 
 // ============================================================================
-// ENHANCED GAMIFICATION MODELS - XP Transactions, Badges, Streaks
+// ENHANCED GAMIFICATION MODELS - XP Transactions, Badges
 // ============================================================================
 
 // XP Transaction Log
@@ -639,6 +610,8 @@ model XPTransaction {
   description String?
   createdAt   DateTime @default(now())
 
+  // Each event pays once (NULL sourceId = manual award, never deduplicated).
+  @@unique([userId, source, sourceId])
   @@index([userId])
   @@index([createdAt])
   @@index([source])
@@ -658,6 +631,7 @@ enum XPSource {
   AWARD_REFUND
   GOAL_COMPLETE
   EXERCISE_COMPLETE
+  TUTOR_RECOGNITION
 }
 
 // Badge Definitions (reusable templates)
@@ -708,43 +682,6 @@ model BadgeAward {
   @@unique([userId, badgeId])
   @@index([userId])
   @@index([awardedAt])
-}
-
-// Streak Tracking
-model Streak {
-  id               String     @id @default(cuid())
-  userId           String     @unique
-  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type             StreakType
-  currentStreak    Int        @default(0)
-  longestStreak    Int        @default(0)
-  lastActivityAt   DateTime   @default(now())
-  freezesAvailable Int        @default(1)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([userId])
-  @@index([type])
-}
-
-enum StreakType {
-  ATTENDANCE
-  HOMEWORK
-  READING
-  LOGIN
-}
-
-// Leaderboard Opt-In
-model LeaderboardOptIn {
-  id      String  @id @default(cuid())
-  userId  String  @unique
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  enabled Boolean @default(false)
-  scope   String  @default("class") // "class", "centre", "global"
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 // ============================================================================

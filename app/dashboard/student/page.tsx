@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
 import { StudentDashboardClient } from "./StudentDashboardClient";
 
 export default async function StudentDashboardPage() {
@@ -32,10 +33,6 @@ export default async function StudentDashboardPage() {
     prisma.gamificationProfile.findUnique({
       where: { userId: user.id },
       include: {
-        badges: {
-          orderBy: { earnedAt: "desc" },
-          take: 5,
-        },
         achievements: {
           orderBy: { earnedAt: "desc" },
           take: 5,
@@ -154,6 +151,8 @@ export default async function StudentDashboardPage() {
     moduleName: lesson.module.title,
   }));
 
+  const badges = (await prisma.badgeAward.findMany({ ...badgeAwardArgs, where: { userId: user.id }, take: 5 })).map(toBadgeView);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 flex flex-col">
 
@@ -162,7 +161,7 @@ export default async function StudentDashboardPage() {
           data={{
             userName: user.name!,
             academicProfile,
-            gamificationProfile,
+            gamificationProfile: gamificationProfile && { ...gamificationProfile, badges },
             enrollments,
             upcomingSessions,
             todaySessions,

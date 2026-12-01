@@ -1,7 +1,11 @@
+// @featuretrace:gamification — The student's one rewards page: XP, badges, achievements. No leaderboard, no streak.
+// Layer: frontend
+// Related: lib/gamification-utils.ts, lib/config/gamification.ts
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { calculateLevel, getXpForNextLevel, GAMIFICATION_CONFIG } from "@/lib/config/gamification";
 
 export default async function StudentGamificationPage() {
   const session = await auth();
@@ -28,7 +32,7 @@ export default async function StudentGamificationPage() {
   });
 
   // Fetch remaining data
-  const [recentXPTransactions, allBadges, currentStreak] = await Promise.all([
+  const [recentXPTransactions, allBadges] = await Promise.all([
     prisma.xPTransaction.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "desc" },
@@ -41,19 +45,15 @@ export default async function StudentGamificationPage() {
       },
       orderBy: { awardedAt: "desc" },
     }),
-    prisma.streak.findFirst({
-      where: {
-        userId: user.id,
-        currentStreak: { gt: 0 },
-      },
-    }),
   ]);
 
   const allAchievements = gamificationProfile?.achievements || [];
 
-  const xpToNextLevel = gamificationProfile
-    ? (gamificationProfile.level + 1) * 100 - (gamificationProfile.totalXP || 0)
-    : 100;
+  // Level comes from lifetime XP (`xp`); `totalXP` is the spendable balance.
+  const lifetimeXp = gamificationProfile?.xp ?? 0;
+  const level = calculateLevel(lifetimeXp);
+  const xpToNextLevel = getXpForNextLevel(lifetimeXp);
+  const levelProgress = ((lifetimeXp % GAMIFICATION_CONFIG.XP_PER_LEVEL) / GAMIFICATION_CONFIG.XP_PER_LEVEL) * 100;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -69,11 +69,11 @@ export default async function StudentGamificationPage() {
         </div>
 
         {/* Stats Overview */}
-        <div className="grid md:grid-cols-4 gap-6 mb-8">
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
             <div className="text-3xl mb-2">⭐</div>
             <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-              {gamificationProfile?.totalXP || 0}
+              {lifetimeXp}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">Total XP</div>
           </div>
@@ -81,7 +81,7 @@ export default async function StudentGamificationPage() {
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
             <div className="text-3xl mb-2">📊</div>
             <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-              Level {gamificationProfile?.level || 1}
+              Level {level}
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">{xpToNextLevel} XP to next level</div>
           </div>
@@ -93,14 +93,6 @@ export default async function StudentGamificationPage() {
             </div>
             <div className="text-sm text-gray-600 dark:text-gray-400">Badges Earned</div>
           </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="text-3xl mb-2">🔥</div>
-            <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-              {currentStreak?.currentStreak || 0}
-            </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Day Streak</div>
-          </div>
         </div>
 
         {/* Progress Bar */}
@@ -111,26 +103,22 @@ export default async function StudentGamificationPage() {
             </h2>
             <div className="flex items-center gap-4">
               <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                {gamificationProfile.level}
+                {level}
               </div>
               <div className="flex-1">
                 <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
-                  <span>{gamificationProfile.totalXP || 0} XP</span>
-                  <span>{(gamificationProfile.level + 1) * 100} XP</span>
+                  <span>{lifetimeXp} XP</span>
+                  <span>{level * GAMIFICATION_CONFIG.XP_PER_LEVEL} XP</span>
                 </div>
                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4">
                   <div
                     className="bg-gradient-to-r from-blue-500 to-purple-600 h-4 rounded-full transition-all"
-                    style={{
-                      width: `${
-                        (((gamificationProfile.totalXP || 0) % 100) / 100) * 100
-                      }%`,
-                    }}
+                    style={{ width: `${levelProgress}%` }}
                   />
                 </div>
               </div>
               <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                {gamificationProfile.level + 1}
+                {level + 1}
               </div>
             </div>
           </div>
@@ -255,7 +243,10 @@ export default async function StudentGamificationPage() {
                       {new Date(transaction.createdAt).toLocaleString()}
                     </p>
                   </div>
-                  <div className="text-lg font-bold text-green-600">+{transaction.amount} XP</div>
+                  <div className={`text-lg font-bold ${transaction.amount < 0 ? "text-gray-700 dark:text-gray-300" : "text-green-700 dark:text-green-400"}`}>
+                    {transaction.amount > 0 ? "+" : ""}
+                    {transaction.amount} XP
+                  </div>
                 </div>
               ))}
             </div>

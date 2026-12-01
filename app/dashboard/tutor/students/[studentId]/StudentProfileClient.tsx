@@ -1,5 +1,6 @@
 "use client";
 
+import type { BadgeView } from "@/lib/gamification-utils";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -29,14 +30,6 @@ type AcademicProfile = {
   updatedAt: Date;
 } | null;
 
-type Badge = {
-  id: string;
-  type: string;
-  name: string;
-  description: string | null;
-  iconUrl: string | null;
-  earnedAt: Date;
-};
 
 type Achievement = {
   id: string;
@@ -52,8 +45,7 @@ type GamificationProfile = {
   userId: string;
   xp: number;
   level: number;
-  streak: number;
-  badges: Badge[];
+  badges: BadgeView[];
   achievements: Achievement[];
 } | null;
 
@@ -469,9 +461,6 @@ export function StudentProfileClient({
                 <div className="text-sm text-gray-600 dark:text-gray-400">
                   {gamificationProfile.xp.toLocaleString()} XP
                 </div>
-                <div className="text-sm text-orange-600 dark:text-orange-400">
-                  🔥 {gamificationProfile.streak} day streak
-                </div>
               </div>
             )}
             <Link
@@ -635,7 +624,7 @@ export function StudentProfileClient({
                       >
                         <div className="text-3xl mb-2">🏅</div>
                         <div className="font-medium text-gray-900 dark:text-white text-sm">{badge.name}</div>
-                        <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">{badge.type}</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">{badge.category}</div>
                       </div>
                     ))}
                   </div>
@@ -972,7 +961,7 @@ export function StudentProfileClient({
               {/* XP and Level */}
               {gamificationProfile && (
                 <div className="bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg p-6 text-white">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <div className="text-sm opacity-90">Level</div>
                       <div className="text-3xl font-bold">{gamificationProfile.level}</div>
@@ -980,10 +969,6 @@ export function StudentProfileClient({
                     <div>
                       <div className="text-sm opacity-90">Total XP</div>
                       <div className="text-3xl font-bold">{gamificationProfile.xp.toLocaleString()}</div>
-                    </div>
-                    <div>
-                      <div className="text-sm opacity-90">Current Streak</div>
-                      <div className="text-3xl font-bold">🔥 {gamificationProfile.streak} days</div>
                     </div>
                   </div>
                 </div>
@@ -1001,7 +986,7 @@ export function StudentProfileClient({
                       >
                         <div className="text-4xl mb-2">🏅</div>
                         <div className="font-medium text-gray-900 dark:text-white text-sm">{badge.name}</div>
-                        <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">{badge.type}</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-400 mt-1">{badge.category}</div>
                         <div className="text-xs text-gray-500 dark:text-gray-500 mt-1">
                           {formatDate(badge.earnedAt)}
                         </div>
