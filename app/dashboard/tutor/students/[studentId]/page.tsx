@@ -1,8 +1,8 @@
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { StudentProfileClient } from "./StudentProfileClient";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 interface StudentProfilePageProps {
   params: Promise<{
@@ -295,10 +295,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title={`Student Profile: ${student.name}`}
-      />
+      <PageCrumb label={student.name} />
 
       <main className="container mx-auto px-4 py-8 flex-1">
         <StudentProfileClient

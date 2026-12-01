@@ -4,7 +4,6 @@ import type { ApprovalStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
-import Header from "@/components/Header";
 import ApprovalActions from "@/components/governance/ApprovalActions";
 import { badge, card, label } from "@/components/tickets/ticketUi";
 
@@ -37,7 +36,6 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="Approvals" />
       <main className="container mx-auto px-4 py-8 flex-1 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

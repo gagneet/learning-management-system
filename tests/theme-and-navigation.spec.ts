@@ -59,9 +59,9 @@ test.describe("Theme Toggle Functionality", () => {
   test("should toggle between themes when clicked", async ({ page }) => {
     await login(page, "student");
     const html = page.locator("html");
-    await page.getByRole("button", { name: "Switch to Dark theme" }).click();
+    await page.getByRole("button", { name: "Dark theme", exact: true }).click();
     await expect.poll(() => html.evaluate((el) => el.classList.contains("dark"))).toBe(true);
-    await page.getByRole("button", { name: "Switch to Light theme" }).click();
+    await page.getByRole("button", { name: "Light theme", exact: true }).click();
     await expect.poll(() => html.evaluate((el) => el.classList.contains("dark"))).toBe(false);
   });
 });
@@ -127,21 +127,20 @@ test.describe("Dashboard Card Navigation - Supervisor", () => {
 });
 
 test.describe("Dashboard Footer", () => {
+  // Signed-in pages get the slim app footer: help and legal links, no marketing site map.
   for (const who of ["student", "teacher", "supervisor"] as const) {
-    test(`should display footer in ${who} dashboard`, async ({ page }) => {
+    test(`shows the app footer in the ${who} dashboard`, async ({ page }) => {
       await login(page, who);
       const footer = page.getByRole("contentinfo");
-      for (const name of ["About", "Resources", "Legal"]) {
-        await expect(footer.getByRole("heading", { name, exact: true })).toBeVisible();
-      }
+      await expect(footer.getByRole("link", { name: "Help & support" })).toHaveAttribute("href", "/support");
+      await expect(footer.getByRole("heading")).toHaveCount(0);
     });
   }
 
   test("footer links should be functional", async ({ page }) => {
     await login(page, "student");
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
-    await expect(footer.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "/terms");
-    await expect(footer.getByRole("link", { name: "Contact Us" })).toHaveAttribute("href", "/contact");
+    await expect(footer.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
+    await expect(footer.getByRole("link", { name: "Terms", exact: true })).toHaveAttribute("href", "/terms");
   });
 });

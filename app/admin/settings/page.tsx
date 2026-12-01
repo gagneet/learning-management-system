@@ -8,7 +8,6 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
-import Header from "@/components/Header";
 import TutoringSettingsForm from "@/components/tutoring/TutoringSettingsForm";
 import { GROUP_SIZE_CEILING, readTutoringSettings } from "@/lib/tutoring/capacity";
 
@@ -25,11 +24,6 @@ export default async function CentreSettingsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Centre Settings"
-        breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Centre Settings" }]}
-      />
       <main className="container mx-auto px-4 py-8 flex-1">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Centre Settings</h1>
         <p className="mb-8 text-gray-600 dark:text-gray-400">{centre?.name ?? "Your centre"} — tutoring groups and lessons</p>

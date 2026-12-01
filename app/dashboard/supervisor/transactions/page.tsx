@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasAnyPermission, hasPermission, Permissions } from "@/lib/rbac";
-import Header from "@/components/Header";
 import { card, money, shortDate, statusClass, td, th } from "@/components/finance/format";
 import { ActionButton } from "@/components/finance/FinanceForms";
 
@@ -50,11 +49,6 @@ export default async function TransactionsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Payments & Refunds"
-        breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Payments & Refunds" }]}
-      />
 
       <main className="container mx-auto px-4 py-8 flex-1 space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">

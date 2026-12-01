@@ -6,7 +6,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import ConsentSettings from "@/components/tutoring/ConsentSettings";
 import { CONSENT_POLICY_VERSION } from "@/lib/tutoring/consent";
 
@@ -31,11 +30,6 @@ export default async function ParentPermissionsPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name ?? "", email: user.email ?? "", role: user.role }}
-        title="Permissions"
-        breadcrumbs={[{ label: "Dashboard", href: "/dashboard" }, { label: "Permissions" }]}
-      />
       <main id="main-content" className="container mx-auto max-w-3xl flex-1 space-y-6 px-4 py-8">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Permissions</h1>

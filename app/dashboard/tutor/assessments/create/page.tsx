@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import AssessmentWizard from "@/components/dashboard/tutor/AssessmentWizard";
 
 export default async function CreateAssessmentPage() {
@@ -49,7 +48,6 @@ export default async function CreateAssessmentPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="New Assessment" />
 
       <main className="container mx-auto px-4 py-12 flex-1">
         <div className="mb-10 text-center">

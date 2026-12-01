@@ -1,8 +1,8 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { ClassAssessmentClient } from "./ClassAssessmentClient";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 interface PageProps {
   params: Promise<{ classId: string }>;
@@ -130,15 +130,7 @@ export default async function ClassAssessmentDetailPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title={`Class Assessment – ${classData.name}`}
-        breadcrumbs={[
-          { label: "Supervisor Dashboard", href: "/dashboard/supervisor" },
-          { label: "Class Assessment", href: "/dashboard/supervisor/class-assessment" },
-          { label: classData.name },
-        ]}
-      />
+      <PageCrumb label={classData.name} />
 
       <main className="container mx-auto px-4 py-8">
         <ClassAssessmentClient classData={clientClassData} canEdit={canEdit} />

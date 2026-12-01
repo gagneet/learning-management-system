@@ -7,9 +7,9 @@ import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import Header from "@/components/Header";
 import PlanEditor from "@/components/tutoring/PlanEditor";
 import { levelLabel } from "@/lib/tutoring/levels";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 interface SessionDetailsPageProps {
   params: Promise<{
@@ -117,13 +117,7 @@ export default async function SessionDetailsPage({ params }: SessionDetailsPageP
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name || "", email: user.email || "", role: user.role || "" }}
-        breadcrumbs={[
-          { label: "Sessions", href: "/dashboard/tutor/sessions" },
-          { label: "Details" },
-        ]}
-      />
+      <PageCrumb label={sessionData.title} />
 
       <main className="container mx-auto px-4 py-8">
         {/* Session Header */}

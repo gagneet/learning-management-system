@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { ParentDashboardClient } from "./ParentDashboardClient";
 
 export default async function ParentDashboardPage() {
@@ -141,7 +140,6 @@ export default async function ParentDashboardPage() {
   if (children.length === 0) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-        <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="Parent Dashboard" />
         <main id="main-content" className="container mx-auto px-4 py-8 flex-1 scroll-mt-20">
           <div className="text-center py-12">
             <div className="text-6xl mb-4">👨‍👩‍👧‍👦</div>
@@ -189,7 +187,6 @@ export default async function ParentDashboardPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="Parent Dashboard" />
 
       <main id="main-content" className="container mx-auto px-4 py-8 flex-1 scroll-mt-20">
         <ParentDashboardClient

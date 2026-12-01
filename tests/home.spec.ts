@@ -6,7 +6,7 @@ test.describe("Home Page", () => {
   });
 
   test("should display the AetherLearn branding", async ({ page }) => {
-    await expect(page.getByRole("navigation").getByRole("img", { name: "AetherLearn" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("img", { name: "AetherLearn" })).toBeVisible();
   });
 
   test("should display the main heading", async ({ page }) => {
@@ -14,7 +14,7 @@ test.describe("Home Page", () => {
   });
 
   test("should have a Sign In button in the navigation", async ({ page }) => {
-    const signInLink = page.getByRole("navigation").getByRole("link", { name: "Sign In" });
+    const signInLink = page.getByRole("banner").getByRole("link", { name: "Sign In" });
     await expect(signInLink).toBeVisible();
     await expect(signInLink).toHaveAttribute("href", "/login");
   });
@@ -40,8 +40,8 @@ test.describe("Home Page", () => {
 
   test("should display footer", async ({ page }) => {
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByRole("img", { name: "Aether Learn" })).toBeVisible();
-    await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
+    await expect(footer.getByRole("img", { name: "AetherLearn" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
   });
 
   test("Get Started should navigate to the login page", async ({ page }) => {

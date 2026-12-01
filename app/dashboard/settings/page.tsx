@@ -83,12 +83,6 @@ export default function SettingsPage() {
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center justify-between mb-8">
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Settings</h1>
-            <button
-              onClick={() => router.push("/dashboard/profile")}
-              className="text-gray-600 dark:text-gray-400 hover:text-blue-600"
-            >
-              ← Back to Profile
-            </button>
           </div>
 
           {message && (
