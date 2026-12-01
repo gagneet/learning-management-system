@@ -171,11 +171,10 @@ test.describe("Tutor Dashboard", () => {
     ).toBeVisible();
   });
 
-  test("should display My Courses section with create button", async ({ page }) => {
+  test("should display My Courses add-on section", async ({ page }) => {
     await expect(
       page.getByRole("heading", { name: "My Courses" })
     ).toBeVisible();
-    await expect(page.getByText("+ Create Course")).toBeVisible();
   });
 
   test("should have sign out button", async ({ page }) => {
@@ -190,53 +189,24 @@ test.describe("Supervisor Dashboard", () => {
     await login(page, "centeradmin@lms.com", "admin123");
   });
 
-  test("should display Supervisor Dashboard heading", async ({ page }) => {
-    await expect(page.getByText("Supervisor Dashboard")).toBeVisible();
+  test("should display Centre Overview heading", async ({ page }) => {
+    await expect(page.getByText("Centre Overview")).toBeVisible();
   });
 
-  test("should display Financial Overview section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Financial Overview" })
-    ).toBeVisible();
+  test("should display centre metrics from invoices and payments", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Centre at a glance" })).toBeVisible();
+    await expect(page.getByText("Students", { exact: true })).toBeVisible();
+    await expect(page.getByText("Tutors", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Outstanding \(\d+ invoices\)/)).toBeVisible();
+    await expect(page.getByText("Paid this month")).toBeVisible();
   });
 
-  test("should display revenue metrics", async ({ page }) => {
-    await expect(page.getByText("Total Revenue")).toBeVisible();
-    await expect(page.getByText("Tutor Payments")).toBeVisible();
-    await expect(page.getByText("Operational Costs")).toBeVisible();
-    await expect(page.getByText("Profit Margin")).toBeVisible();
+  test("should display attendance, tutor and payment sections", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Attendance" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tutors this month" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Recent payments" })).toBeVisible();
   });
 
-  test("should display centre performance metrics", async ({ page }) => {
-    await expect(page.getByText("Total Students")).toBeVisible();
-    await expect(page.getByText("Total Tutors")).toBeVisible();
-    await expect(page.getByText("Active Courses")).toBeVisible();
-    await expect(page.getByText("Pending Payments")).toBeVisible();
-  });
-
-  test("should display Attendance Trends section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Attendance Trends" })
-    ).toBeVisible();
-  });
-
-  test("should display Tutor Performance Analytics section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Tutor Performance Analytics" })
-    ).toBeVisible();
-  });
-
-  test("should display attendance rates for sessions", async ({ page }) => {
-    // Check that attendance trends section has content
-    const attendanceSection = page.locator('text="Attendance Trends"').locator('..');
-    await expect(attendanceSection).toBeVisible();
-  });
-
-  test("should display financial transaction data", async ({ page }) => {
-    // Revenue metrics should show actual values from seed data
-    const revenueSection = page.locator('text="Total Revenue"').locator('..');
-    await expect(revenueSection).toBeVisible();
-  });
 
   test("should have sign out button", async ({ page }) => {
     await expect(

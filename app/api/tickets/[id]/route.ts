@@ -1,12 +1,13 @@
 /**
  * Single Ticket API - GET, PUT, DELETE operations
  * 
- * GET /api/tickets/[id] - Fetch single ticket with comments and attachments
+ * GET /api/tickets/[id] - Fetch single ticket with comments
  * PUT /api/tickets/[id] - Update ticket (status, priority, assignedToId)
  * DELETE /api/tickets/[id] - Delete ticket (only if creator or admin)
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
@@ -17,7 +18,7 @@ import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
  * GET /api/tickets/[id]
- * Fetch single ticket with comments and attachments
+ * Fetch single ticket with comments
  */
 export async function GET(
   request: NextRequest,
@@ -64,20 +65,6 @@ export async function GET(
           },
           orderBy: {
             createdAt: 'asc',
-          },
-        },
-        attachments: {
-          include: {
-            uploadedBy: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-              },
-            },
-          },
-          orderBy: {
-            createdAt: 'desc',
           },
         },
       },
@@ -160,7 +147,7 @@ export async function PUT(
       }
     }
 
-    const updateData: any = {};
+    const updateData: Prisma.TicketUncheckedUpdateInput = {};
 
     if (body.status) {
       updateData.status = body.status;

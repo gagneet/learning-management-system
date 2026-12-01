@@ -62,9 +62,9 @@ export async function GET(
             },
           },
         },
-        attendance: {
+        attendanceRecords: {
           include: {
-            user: {
+            student: {
               select: {
                 id: true,
                 name: true,
@@ -114,9 +114,9 @@ export async function GET(
           ...e,
           student: { ...e.student, email: null },
         })),
-        attendance: liveSession.attendance.map((a) => ({
+        attendanceRecords: liveSession.attendanceRecords.map((a) => ({
           ...a,
-          user: { ...a.user, email: null },
+          student: { ...a.student, email: null },
         })),
       });
     }
@@ -159,7 +159,6 @@ export async function PUT(
       endTime,
       status,
       recordingUrl,
-      transcriptUrl,
     } = body;
 
     // Get existing session
@@ -228,7 +227,6 @@ export async function PUT(
         endTime: parsedEnd,
         status,
         recordingUrl,
-        transcriptUrl,
       },
       include: {
         class: true,
@@ -245,9 +243,9 @@ export async function PUT(
             lesson: true,
           },
         },
-        attendance: {
+        attendanceRecords: {
           include: {
-            user: {
+            student: {
               select: {
                 id: true,
                 name: true,

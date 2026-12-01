@@ -273,9 +273,9 @@ export function StudentDashboardClient({
                         )}
                       </div>
                     </div>
-                    {s.joinUrl && (
+                    {s.meetingLink && (
                       <a
-                        href={s.joinUrl}
+                        href={s.meetingLink}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm whitespace-nowrap"

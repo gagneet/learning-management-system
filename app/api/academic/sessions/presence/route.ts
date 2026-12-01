@@ -1,3 +1,10 @@
+// @featuretrace:tutoring-presence — Records presence events; only HEARTBEATs under 120 s apart add active time.
+// Layer: router
+// Data flow: PresenceReporter → POST /api/academic/sessions/presence → SessionPresenceLog + StudentSessionEnrollment.activeMs (centre-scoped)
+// Related: lib/tutoring/presence.ts
+//          components/tutoring/PresenceReporter.tsx
+// Table: SessionPresenceLog, StudentSessionEnrollment
+// Tests: tests/api/presence.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";

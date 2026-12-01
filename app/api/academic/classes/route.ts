@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
+import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { auth } from "@/lib/auth";
 import { parseDate } from "@/lib/academic/route-helpers";
 
@@ -120,6 +122,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Teacher must belong to your center" }, { status: 403 });
     }
 
+    const groupSize = parseGroupSizeInput(maxCapacity, await loadTutoringSettings(prisma, user.centerId!));
+    if (!groupSize.ok) {
+      return NextResponse.json({ error: groupSize.error }, { status: 400 });
+    }
+
     const newClass = await prisma.classCohort.create({
       data: {
         name,
@@ -129,7 +136,7 @@ export async function POST(request: NextRequest) {
         startDate: parsedStart,
         endDate: parsedEnd,
         teacherId,
-        maxCapacity: maxCapacity || 20,
+        maxCapacity: groupSize.value,
         gradeMin,
         gradeMax,
         centreId: user.centerId!,

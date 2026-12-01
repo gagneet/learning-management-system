@@ -1,0 +1,253 @@
+{
+  "group": "governance",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/governance/approvals/{id}/reject",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/governance/approvals/[id]/reject/route.ts",
+          "line": 24
+        }
+      ],
+      "callers": [
+        "components/governance/ApprovalActions.tsx:21"
+      ],
+      "stores": [
+        "ApprovalRequest",
+        "AuditEvent",
+        "Refund"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/governance/approvals",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/governance/approvals/route.ts",
+          "line": 22
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "ApprovalRequest"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/governance/approvals/{id}/approve",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/governance/approvals/[id]/approve/route.ts",
+          "line": 24
+        }
+      ],
+      "callers": [
+        "components/governance/ApprovalActions.tsx:21"
+      ],
+      "stores": [
+        "ApprovalRequest",
+        "AuditEvent",
+        "Invoice",
+        "Refund",
+        "StudentAccount"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/finance/_lib/shared.ts",
+      "layer": "service"
+    },
+    {
+      "path": "app/api/governance/approvals/[id]/approve/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/governance/approvals/[id]/reject/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/governance/approvals/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "components/governance/ApprovalActions.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ApprovalRequest",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Refund",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentAccount",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Invoice",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/governance/approvals.",
+      "evidence": "app/api/governance/approvals/route.ts"
+    }
+  ],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query governance",
+    "traces": [
+      {
+        "request": "POST /api/governance/approvals/{id}/reject",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/governance/ApprovalActions.tsx:21",
+          "POST /api/governance/approvals/{id}/reject",
+          "app/api/governance/approvals/[id]/reject/route.ts:24",
+          "ApprovalRequest",
+          "AuditEvent",
+          "Refund"
+        ],
+        "caller_locations": [
+          "components/governance/ApprovalActions.tsx:21"
+        ],
+        "handler_locations": [
+          "app/api/governance/approvals/[id]/reject/route.ts:24"
+        ],
+        "stores": [
+          "ApprovalRequest",
+          "AuditEvent",
+          "Refund"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/governance/approvals",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/governance/approvals",
+          "app/api/governance/approvals/route.ts:22",
+          "ApprovalRequest"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/governance/approvals/route.ts:22"
+        ],
+        "stores": [
+          "ApprovalRequest"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/governance/approvals/{id}/approve",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/governance/ApprovalActions.tsx:21",
+          "POST /api/governance/approvals/{id}/approve",
+          "app/api/governance/approvals/[id]/approve/route.ts:24",
+          "ApprovalRequest",
+          "AuditEvent",
+          "Invoice",
+          "Refund",
+          "StudentAccount"
+        ],
+        "caller_locations": [
+          "components/governance/ApprovalActions.tsx:21"
+        ],
+        "handler_locations": [
+          "app/api/governance/approvals/[id]/approve/route.ts:24"
+        ],
+        "stores": [
+          "ApprovalRequest",
+          "AuditEvent",
+          "Invoice",
+          "Refund",
+          "StudentAccount"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [
+      "API_HANDLER_WITHOUT_STATIC_CALLER"
+    ],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

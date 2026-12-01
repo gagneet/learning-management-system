@@ -1,6 +1,14 @@
+// @featuretrace:tutoring-work-record — Start an exercise attempt; in a session it is added to the work record.
+// Layer: router
+// Data flow: student exercise player → POST /api/v1/exercises/[id]/start → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)
+// Related: lib/tutoring/work-record.ts
+// Table: ExerciseAttempt, ActivityLog
+// Tests: tests/api/tutoring-work-record.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { recordWork } from "@/lib/tutoring/work-record";
+import { canUseExercise, EXERCISE_OWNER_SELECT } from "@/lib/exercises";
 
 // POST /api/v1/exercises/:id/start - Start an exercise attempt
 export async function POST(
@@ -32,12 +40,7 @@ export async function POST(
         id: true,
         maxScore: true,
         isActive: true,
-        lesson: {
-          select: {
-            module: { select: { course: { select: { centerId: true } } } },
-            unit: { select: { course: { select: { centerId: true } } } },
-          },
-        },
+        ...EXERCISE_OWNER_SELECT,
       },
     });
 
@@ -55,9 +58,7 @@ export async function POST(
       );
     }
 
-    const courseCenter =
-      exercise.lesson.module?.course?.centerId || exercise.lesson.unit?.course?.centerId;
-    if (user.role !== "SUPER_ADMIN" && courseCenter && courseCenter !== user.centerId) {
+    if (!canUseExercise(user, exercise)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -133,16 +134,12 @@ export async function POST(
       });
     }
 
-    // Update session activity if in a session
+    // In a session: record the work and move the matching computer item of the student's plan along
     if (sessionEnrollmentId) {
-      await prisma.studentSessionActivity.create({
-        data: {
-          enrollmentId: sessionEnrollmentId,
-          exerciseId,
-          status: "WORKING",
-          startedAt: new Date(),
-          progressPct: 0,
-        },
+      await recordWork(prisma, { enrollmentId: sessionEnrollmentId, type: "EXERCISE_START", activityId: exerciseId, details: { attemptId: attempt.id } });
+      await prisma.sessionPlanItem.updateMany({
+        where: { enrollmentId: sessionEnrollmentId, exerciseId, kind: "COMPUTER", status: "TODO" },
+        data: { status: "IN_PROGRESS", startedAt: new Date() },
       });
     }
 

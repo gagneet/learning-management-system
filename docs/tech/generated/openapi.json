@@ -1,0 +1,6501 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "learning-management-system",
+    "version": "1.0.0",
+    "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
+  },
+  "paths": {
+    "/api/academic/attendance/bulk": {
+      "post": {
+        "operationId": "post_api_academic_attendance_bulk",
+        "summary": "Handled by POST (app/api/academic/attendance/bulk/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/attendance/bulk/route.ts",
+          "line": 25
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:96"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AttendanceRecord",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "CatchUpPackage",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/centre-settings": {
+      "get": {
+        "operationId": "get_api_academic_centre_settings",
+        "summary": "Handled by GET (app/api/academic/centre-settings/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/route.ts",
+          "line": 27
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_centre_settings",
+        "summary": "Handled by PUT (app/api/academic/centre-settings/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/route.ts",
+          "line": 37
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/TutoringSettingsForm.tsx:37"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/classes": {
+      "get": {
+        "operationId": "get_api_academic_classes",
+        "summary": "Handled by GET (app/api/academic/classes/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/classes/route.ts",
+          "line": 12
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_academic_classes",
+        "summary": "Handled by POST (app/api/academic/classes/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/classes/route.ts",
+          "line": 65
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/classes/create/CreateClassForm.tsx:39"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/classes/{id}": {
+      "patch": {
+        "operationId": "patch_api_academic_classes_id",
+        "summary": "Handled by PATCH (app/api/academic/classes/[id]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/academic/classes/[id]/route.ts",
+          "line": 9
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:38"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/classes/{id}/members": {
+      "delete": {
+        "operationId": "delete_api_academic_classes_id_members",
+        "summary": "Handled by DELETE (app/api/academic/classes/[id]/members/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/academic/classes/[id]/members/route.ts",
+          "line": 80
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:54"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassMembership",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_academic_classes_id_members",
+        "summary": "Handled by POST (app/api/academic/classes/[id]/members/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/classes/[id]/members/route.ts",
+          "line": 9
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:32"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassMembership",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/classes/{id}/schedule": {
+      "get": {
+        "operationId": "get_api_academic_classes_id_schedule",
+        "summary": "Handled by GET (app/api/academic/classes/[id]/schedule/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/classes/[id]/schedule/route.ts",
+          "line": 18
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassScheduleRule",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_academic_classes_id_schedule",
+        "summary": "Handled by POST (app/api/academic/classes/[id]/schedule/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/classes/[id]/schedule/route.ts",
+          "line": 62
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:45"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassScheduleRule",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/help-requests": {
+      "get": {
+        "operationId": "get_api_academic_help_requests",
+        "summary": "Handled by GET (app/api/academic/help-requests/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/help-requests/route.ts",
+          "line": 15
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "HelpRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_academic_help_requests",
+        "summary": "Handled by POST (app/api/academic/help-requests/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/help-requests/route.ts",
+          "line": 139
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HelpRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/help-requests/{id}": {
+      "get": {
+        "operationId": "get_api_academic_help_requests_id",
+        "summary": "Handled by GET (app/api/academic/help-requests/[id]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/help-requests/[id]/route.ts",
+          "line": 15
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "HelpRequest",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_academic_help_requests_id",
+        "summary": "Handled by PATCH (app/api/academic/help-requests/[id]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/academic/help-requests/[id]/route.ts",
+          "line": 106
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "HelpRequest",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/homework": {
+      "get": {
+        "operationId": "get_api_academic_homework",
+        "summary": "Handled by GET (app/api/academic/homework/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/homework/route.ts",
+          "line": 17
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_academic_homework",
+        "summary": "Handled by POST (app/api/academic/homework/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/homework/route.ts",
+          "line": 157
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/homework/batch": {
+      "post": {
+        "operationId": "post_api_academic_homework_batch",
+        "summary": "Handled by POST (app/api/academic/homework/batch/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/homework/batch/route.ts",
+          "line": 23
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/homework/{id}": {
+      "get": {
+        "operationId": "get_api_academic_homework_id",
+        "summary": "Handled by GET (app/api/academic/homework/[id]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/homework/[id]/route.ts",
+          "line": 7
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_academic_homework_id",
+        "summary": "Handled by PATCH (app/api/academic/homework/[id]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/academic/homework/[id]/route.ts",
+          "line": 132
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "XPTransaction",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/plan-items/{id}": {
+      "patch": {
+        "operationId": "patch_api_academic_plan_items_id",
+        "summary": "Handled by PATCH (app/api/academic/plan-items/[id]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/academic/plan-items/[id]/route.ts",
+          "line": 24
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/PlanEditor.tsx:44"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/by-date": {
+      "get": {
+        "operationId": "get_api_academic_sessions_by_date",
+        "summary": "Handled by GET (app/api/academic/sessions/by-date/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/sessions/by-date/route.ts",
+          "line": 9
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/manage": {
+      "post": {
+        "operationId": "post_api_academic_sessions_manage",
+        "summary": "Handled by POST (app/api/academic/sessions/manage/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/manage/route.ts",
+          "line": 33
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/PlanSessionForm.tsx:66"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/presence": {
+      "post": {
+        "operationId": "post_api_academic_sessions_presence",
+        "summary": "Handled by POST (app/api/academic/sessions/presence/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/presence/route.ts",
+          "line": 20
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/PresenceReporter.tsx:22"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "SessionPresenceLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/{sessionId}": {
+      "get": {
+        "operationId": "get_api_academic_sessions_sessionId",
+        "summary": "Handled by GET (app/api/academic/sessions/[sessionId]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/sessions/[sessionId]/route.ts",
+          "line": 17
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_sessions_sessionId",
+        "summary": "Handled by PUT (app/api/academic/sessions/[sessionId]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/sessions/[sessionId]/route.ts",
+          "line": 135
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/{sessionId}/attendance": {
+      "post": {
+        "operationId": "post_api_academic_sessions_sessionId_attendance",
+        "summary": "Handled by POST (app/api/academic/sessions/[sessionId]/attendance/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
+          "line": 28
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AttendanceRecord",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "CatchUpPackage",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/{sessionId}/mode": {
+      "patch": {
+        "operationId": "patch_api_academic_sessions_sessionId_mode",
+        "summary": "Handled by PATCH (app/api/academic/sessions/[sessionId]/mode/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/academic/sessions/[sessionId]/mode/route.ts",
+          "line": 28
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/{sessionId}/students": {
+      "get": {
+        "operationId": "get_api_academic_sessions_sessionId_students",
+        "summary": "Handled by GET (app/api/academic/sessions/[sessionId]/students/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
+          "line": 18
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_academic_sessions_sessionId_students",
+        "summary": "Handled by POST (app/api/academic/sessions/[sessionId]/students/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
+          "line": 110
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Lesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/{sessionId}/students/{studentId}": {
+      "delete": {
+        "operationId": "delete_api_academic_sessions_sessionId_students_studentId",
+        "summary": "Handled by DELETE (app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          },
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+          "line": 186
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_academic_sessions_sessionId_students_studentId",
+        "summary": "Handled by PATCH (app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          },
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+          "line": 10
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Lesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/tutor/my-day": {
+      "get": {
+        "operationId": "get_api_academic_tutor_my_day",
+        "summary": "Handled by GET (app/api/academic/tutor/my-day/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/tutor/my-day/route.ts",
+          "line": 11
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/my-day/MyDayClient.tsx:29"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Enrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ExerciseAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HelpRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/auth/{nextauth}": {
+      "get": {
+        "operationId": "get_api_auth_nextauth",
+        "summary": "Handled by app/api/auth/[...nextauth]/route.ts (app/api/auth/[...nextauth]/route.ts)",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "nextauth",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "app/api/auth/[...nextauth]/route.ts",
+          "file": "app/api/auth/[...nextauth]/route.ts",
+          "line": null
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "lib/video-service.ts:164",
+          "lib/video-service.ts:309"
+        ],
+        "x-repolens-stores": [],
+        "x-repolens-feature": "auth",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema",
+          "catch-all route: the last parameter spans several segments"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_auth_nextauth",
+        "summary": "Handled by app/api/auth/[...nextauth]/route.ts (app/api/auth/[...nextauth]/route.ts)",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "name": "nextauth",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "app/api/auth/[...nextauth]/route.ts",
+          "file": "app/api/auth/[...nextauth]/route.ts",
+          "line": null
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "lib/video-service.ts:139",
+          "lib/video-service.ts:229",
+          "lib/video-service.ts:258",
+          "lib/video-service.ts:285"
+        ],
+        "x-repolens-stores": [],
+        "x-repolens-feature": "auth",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema",
+          "catch-all route: the last parameter spans several segments"
+        ]
+      }
+    },
+    "/api/catchups/{id}": {
+      "patch": {
+        "operationId": "patch_api_catchups_id",
+        "summary": "Handled by PATCH (app/api/catchups/[id]/route.ts)",
+        "tags": [
+          "catchups"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/catchups/[id]/route.ts",
+          "line": 16
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/catchups/CatchUpControls.tsx:37"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "CatchUpPackage",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "catchups",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/finance/fee-plans": {
+      "get": {
+        "operationId": "get_api_finance_fee_plans",
+        "summary": "Handled by GET (app/api/finance/fee-plans/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/finance/fee-plans/route.ts",
+          "line": 21
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "FeePlan",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_finance_fee_plans",
+        "summary": "Handled by POST (app/api/finance/fee-plans/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/finance/fee-plans/route.ts",
+          "line": 66
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "FeePlan",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/finance/fee-plans/{id}": {
+      "delete": {
+        "operationId": "delete_api_finance_fee_plans_id",
+        "summary": "Handled by DELETE (app/api/finance/fee-plans/[id]/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/finance/fee-plans/[id]/route.ts",
+          "line": 144
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "FeePlan",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invoice",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "get": {
+        "operationId": "get_api_finance_fee_plans_id",
+        "summary": "Handled by GET (app/api/finance/fee-plans/[id]/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/finance/fee-plans/[id]/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "FeePlan",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_finance_fee_plans_id",
+        "summary": "Handled by PUT (app/api/finance/fee-plans/[id]/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/finance/fee-plans/[id]/route.ts",
+          "line": 65
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "FeePlan",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/finance/invoices": {
+      "get": {
+        "operationId": "get_api_finance_invoices",
+        "summary": "Handled by GET (app/api/finance/invoices/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/finance/invoices/route.ts",
+          "line": 23
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Invoice",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_finance_invoices",
+        "summary": "Handled by POST (app/api/finance/invoices/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/finance/invoices/route.ts",
+          "line": 114
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "FeePlan",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invoice",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAccount",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/finance/invoices/{id}": {
+      "patch": {
+        "operationId": "patch_api_finance_invoices_id",
+        "summary": "Handled by PATCH (app/api/finance/invoices/[id]/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/finance/invoices/[id]/route.ts",
+          "line": 14
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invoice",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/finance/payments": {
+      "post": {
+        "operationId": "post_api_finance_payments",
+        "summary": "Handled by POST (app/api/finance/payments/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/finance/payments/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invoice",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Payment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAccount",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/finance/refunds": {
+      "get": {
+        "operationId": "get_api_finance_refunds",
+        "summary": "Handled by GET (app/api/finance/refunds/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/finance/refunds/route.ts",
+          "line": 23
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Refund",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_finance_refunds",
+        "summary": "Handled by POST (app/api/finance/refunds/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/finance/refunds/route.ts",
+          "line": 96
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Payment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Refund",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/finance/refunds/{id}/approve": {
+      "post": {
+        "operationId": "post_api_finance_refunds_id_approve",
+        "summary": "Handled by POST (app/api/finance/refunds/[id]/approve/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/finance/refunds/[id]/approve/route.ts",
+          "line": 18
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invoice",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Refund",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAccount",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/gamification/award-badge": {
+      "post": {
+        "operationId": "post_api_gamification_award_badge",
+        "summary": "Handled by POST (app/api/gamification/award-badge/route.ts)",
+        "tags": [
+          "gamification"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/gamification/award-badge/route.ts",
+          "line": 8
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Badge",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "gamification",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/gamification/award-xp": {
+      "post": {
+        "operationId": "post_api_gamification_award_xp",
+        "summary": "Handled by POST (app/api/gamification/award-xp/route.ts)",
+        "tags": [
+          "gamification"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/gamification/award-xp/route.ts",
+          "line": 12
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "XPTransaction",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "gamification",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/gamification/{userId}": {
+      "get": {
+        "operationId": "get_api_gamification_userId",
+        "summary": "Handled by GET (app/api/gamification/[userId]/route.ts)",
+        "tags": [
+          "gamification"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/gamification/[userId]/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "gamification",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      }
+    },
+    "/api/governance/approvals": {
+      "get": {
+        "operationId": "get_api_governance_approvals",
+        "summary": "Handled by GET (app/api/governance/approvals/route.ts)",
+        "tags": [
+          "governance"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/governance/approvals/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "ApprovalRequest",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "governance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/governance/approvals/{id}/approve": {
+      "post": {
+        "operationId": "post_api_governance_approvals_id_approve",
+        "summary": "Handled by POST (app/api/governance/approvals/[id]/approve/route.ts)",
+        "tags": [
+          "governance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/governance/approvals/[id]/approve/route.ts",
+          "line": 24
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/governance/ApprovalActions.tsx:21"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ApprovalRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invoice",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Refund",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAccount",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "governance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/governance/approvals/{id}/reject": {
+      "post": {
+        "operationId": "post_api_governance_approvals_id_reject",
+        "summary": "Handled by POST (app/api/governance/approvals/[id]/reject/route.ts)",
+        "tags": [
+          "governance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/governance/approvals/[id]/reject/route.ts",
+          "line": 24
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/governance/ApprovalActions.tsx:21"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ApprovalRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Refund",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "governance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "get_api_health",
+        "summary": "Handled by GET (app/api/health/route.ts)",
+        "tags": [
+          "health"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/health/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [],
+        "x-repolens-feature": "health",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/lesson-builder": {
+      "post": {
+        "operationId": "post_api_lesson_builder",
+        "summary": "Handled by POST (app/api/lesson-builder/route.ts)",
+        "tags": [
+          "lesson-builder"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/lesson-builder/route.ts",
+          "line": 24
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:238"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Lesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "LessonPlan",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Module",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lesson-builder",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/notifications": {
+      "delete": {
+        "operationId": "delete_api_notifications",
+        "summary": "Handled by DELETE (app/api/notifications/route.ts)",
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/notifications/route.ts",
+          "line": 170
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/NotificationProvider.tsx:97"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "notifications",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "get": {
+        "operationId": "get_api_notifications",
+        "summary": "Handled by GET (app/api/notifications/route.ts)",
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/notifications/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/NotificationProvider.tsx:40"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "notifications",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_notifications",
+        "summary": "Handled by PATCH (app/api/notifications/route.ts)",
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/notifications/route.ts",
+          "line": 33
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "notifications",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_notifications",
+        "summary": "Handled by POST (app/api/notifications/route.ts)",
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/notifications/route.ts",
+          "line": 66
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Enrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "notifications",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/notifications/read-all": {
+      "post": {
+        "operationId": "post_api_notifications_read_all",
+        "summary": "Handled by POST (app/api/notifications/read-all/route.ts)",
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/notifications/read-all/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/NotificationProvider.tsx:79"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "notifications",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/notifications/{id}": {
+      "delete": {
+        "operationId": "delete_api_notifications_id",
+        "summary": "Handled by DELETE (app/api/notifications/[id]/route.ts)",
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/notifications/[id]/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/NotificationProvider.tsx:88"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "notifications",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      }
+    },
+    "/api/notifications/{id}/read": {
+      "post": {
+        "operationId": "post_api_notifications_id_read",
+        "summary": "Handled by POST (app/api/notifications/[id]/read/route.ts)",
+        "tags": [
+          "notifications"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/notifications/[id]/read/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/NotificationProvider.tsx:68"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "notifications",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/sessions/{id}": {
+      "get": {
+        "operationId": "get_api_sessions_id",
+        "summary": "Handled by GET (app/api/sessions/[id]/route.ts)",
+        "tags": [
+          "sessions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/sessions/[id]/route.ts",
+          "line": 7
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "sessions",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_sessions_id",
+        "summary": "Handled by PUT (app/api/sessions/[id]/route.ts)",
+        "tags": [
+          "sessions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/sessions/[id]/route.ts",
+          "line": 17
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "sessions",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/sessions/{id}/video/create": {
+      "delete": {
+        "operationId": "delete_api_sessions_id_video_create",
+        "summary": "Handled by DELETE (app/api/sessions/[id]/video/create/route.ts)",
+        "tags": [
+          "sessions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/sessions/[id]/video/create/route.ts",
+          "line": 128
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "sessions",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_sessions_id_video_create",
+        "summary": "Handled by POST (app/api/sessions/[id]/video/create/route.ts)",
+        "tags": [
+          "sessions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/sessions/[id]/video/create/route.ts",
+          "line": 12
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "sessions",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/sessions/{id}/video/token": {
+      "get": {
+        "operationId": "get_api_sessions_id_video_token",
+        "summary": "Handled by GET (app/api/sessions/[id]/video/token/route.ts)",
+        "tags": [
+          "sessions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/sessions/[id]/video/token/route.ts",
+          "line": 12
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "VideoParticipant",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "sessions",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      }
+    },
+    "/api/tickets": {
+      "get": {
+        "operationId": "get_api_tickets",
+        "summary": "Handled by GET (app/api/tickets/route.ts)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/tickets/route.ts",
+          "line": 30
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Ticket",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tickets",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_tickets",
+        "summary": "Handled by POST (app/api/tickets/route.ts)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/tickets/route.ts",
+          "line": 127
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tickets/TicketCreateForm.tsx:20"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SLAConfig",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Ticket",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tickets",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/tickets/{id}": {
+      "delete": {
+        "operationId": "delete_api_tickets_id",
+        "summary": "Handled by DELETE (app/api/tickets/[id]/route.ts)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/tickets/[id]/route.ts",
+          "line": 220
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Ticket",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tickets",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "get": {
+        "operationId": "get_api_tickets_id",
+        "summary": "Handled by GET (app/api/tickets/[id]/route.ts)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/tickets/[id]/route.ts",
+          "line": 23
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Ticket",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tickets",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_tickets_id",
+        "summary": "Handled by PUT (app/api/tickets/[id]/route.ts)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/tickets/[id]/route.ts",
+          "line": 99
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Ticket",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tickets",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/tickets/{id}/comments": {
+      "get": {
+        "operationId": "get_api_tickets_id_comments",
+        "summary": "Handled by GET (app/api/tickets/[id]/comments/route.ts)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/tickets/[id]/comments/route.ts",
+          "line": 21
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Ticket",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "TicketComment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tickets",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_tickets_id_comments",
+        "summary": "Handled by POST (app/api/tickets/[id]/comments/route.ts)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/tickets/[id]/comments/route.ts",
+          "line": 83
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Ticket",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "TicketComment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tickets",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/tickets/{id}/escalate": {
+      "post": {
+        "operationId": "post_api_tickets_id_escalate",
+        "summary": "Handled by POST (app/api/tickets/[id]/escalate/route.ts)",
+        "tags": [
+          "tickets"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/tickets/[id]/escalate/route.ts",
+          "line": 20
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Ticket",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "TicketComment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tickets",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "operationId": "get_api_users_me",
+        "summary": "Handled by GET (app/api/users/me/route.ts)",
+        "tags": [
+          "users"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/users/me/route.ts",
+          "line": 5
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/settings/page.tsx:26"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "users",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_users_me",
+        "summary": "Handled by PATCH (app/api/users/me/route.ts)",
+        "tags": [
+          "users"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/users/me/route.ts",
+          "line": 40
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/settings/page.tsx:52"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "users",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/users/theme": {
+      "patch": {
+        "operationId": "patch_api_users_theme",
+        "summary": "Handled by PATCH (app/api/users/theme/route.ts)",
+        "tags": [
+          "users"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/users/theme/route.ts",
+          "line": 18
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "contexts/ThemeContext.tsx:95"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "users",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/assessment-export": {
+      "get": {
+        "operationId": "get_api_v1_assessment_export",
+        "summary": "Handled by GET (app/api/v1/assessment-export/route.ts)",
+        "tags": [
+          "assessment-export"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/assessment-export/route.ts",
+          "line": 8
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-export",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/assessment-grid": {
+      "get": {
+        "operationId": "get_api_v1_assessment_grid",
+        "summary": "Handled by GET (app/api/v1/assessment-grid/route.ts)",
+        "tags": [
+          "assessment-grid"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/assessment-grid/route.ts",
+          "line": 67
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "ClassCohort",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-grid",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/assessment-kpis": {
+      "get": {
+        "operationId": "get_api_v1_assessment_kpis",
+        "summary": "Handled by GET (app/api/v1/assessment-kpis/route.ts)",
+        "tags": [
+          "assessment-kpis"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/assessment-kpis/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeLessonCompletion",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgePromotionAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-kpis",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/assessment-levels": {
+      "get": {
+        "operationId": "get_api_v1_assessment_levels",
+        "summary": "Handled by GET (app/api/v1/assessment-levels/route.ts)",
+        "tags": [
+          "assessment-levels"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/assessment-levels/route.ts",
+          "line": 8
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-levels",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_assessment_levels",
+        "summary": "Handled by POST (app/api/v1/assessment-levels/route.ts)",
+        "tags": [
+          "assessment-levels"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/assessment-levels/route.ts",
+          "line": 111
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-levels",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/assessment-levels/{id}": {
+      "get": {
+        "operationId": "get_api_v1_assessment_levels_id",
+        "summary": "Handled by GET (app/api/v1/assessment-levels/[id]/route.ts)",
+        "tags": [
+          "assessment-levels"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/assessment-levels/[id]/route.ts",
+          "line": 8
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-levels",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_assessment_levels_id",
+        "summary": "Handled by PATCH (app/api/v1/assessment-levels/[id]/route.ts)",
+        "tags": [
+          "assessment-levels"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/assessment-levels/[id]/route.ts",
+          "line": 99
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/assessments/AssessmentAdminClient.tsx:90"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-levels",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/assessment-levels/{id}/lessons": {
+      "get": {
+        "operationId": "get_api_v1_assessment_levels_id_lessons",
+        "summary": "Handled by GET (app/api/v1/assessment-levels/[id]/lessons/route.ts)",
+        "tags": [
+          "assessment-levels"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/assessment-levels/[id]/lessons/route.ts",
+          "line": 26
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-levels",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_assessment_levels_id_lessons",
+        "summary": "Handled by POST (app/api/v1/assessment-levels/[id]/lessons/route.ts)",
+        "tags": [
+          "assessment-levels"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/assessment-levels/[id]/lessons/route.ts",
+          "line": 87
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessment-levels",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/assessments": {
+      "get": {
+        "operationId": "get_api_v1_assessments",
+        "summary": "Handled by GET (app/api/v1/assessments/route.ts)",
+        "tags": [
+          "assessments"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/assessments/route.ts",
+          "line": 122
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "SubjectAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessments",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_assessments",
+        "summary": "Handled by POST (app/api/v1/assessments/route.ts)",
+        "tags": [
+          "assessments"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/assessments/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/dashboard/tutor/AssessmentWizard.tsx:31"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AcademicProfileLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SubjectAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "assessments",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/award-redemptions": {
+      "get": {
+        "operationId": "get_api_v1_award_redemptions",
+        "summary": "Handled by GET (app/api/v1/award-redemptions/route.ts)",
+        "tags": [
+          "award-redemptions"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/award-redemptions/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AwardRedemption",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "award-redemptions",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/award-redemptions/{id}": {
+      "get": {
+        "operationId": "get_api_v1_award_redemptions_id",
+        "summary": "Handled by GET (app/api/v1/award-redemptions/[id]/route.ts)",
+        "tags": [
+          "award-redemptions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/award-redemptions/[id]/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AwardRedemption",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "award-redemptions",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_award_redemptions_id",
+        "summary": "Handled by PATCH (app/api/v1/award-redemptions/[id]/route.ts)",
+        "tags": [
+          "award-redemptions"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/award-redemptions/[id]/route.ts",
+          "line": 85
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Award",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AwardRedemption",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "XPTransaction",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "award-redemptions",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/awards": {
+      "get": {
+        "operationId": "get_api_v1_awards",
+        "summary": "Handled by GET (app/api/v1/awards/route.ts)",
+        "tags": [
+          "awards"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/awards/route.ts",
+          "line": 8
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Award",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "awards",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_awards",
+        "summary": "Handled by POST (app/api/v1/awards/route.ts)",
+        "tags": [
+          "awards"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/awards/route.ts",
+          "line": 128
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Award",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "awards",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/awards/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_awards_id",
+        "summary": "Handled by DELETE (app/api/v1/awards/[id]/route.ts)",
+        "tags": [
+          "awards"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/v1/awards/[id]/route.ts",
+          "line": 184
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Award",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AwardRedemption",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "awards",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_awards_id",
+        "summary": "Handled by GET (app/api/v1/awards/[id]/route.ts)",
+        "tags": [
+          "awards"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/awards/[id]/route.ts",
+          "line": 15
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Award",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "awards",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_awards_id",
+        "summary": "Handled by PATCH (app/api/v1/awards/[id]/route.ts)",
+        "tags": [
+          "awards"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/awards/[id]/route.ts",
+          "line": 85
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Award",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "awards",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/awards/{id}/redeem": {
+      "post": {
+        "operationId": "post_api_v1_awards_id_redeem",
+        "summary": "Handled by POST (app/api/v1/awards/[id]/redeem/route.ts)",
+        "tags": [
+          "awards"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/awards/[id]/redeem/route.ts",
+          "line": 16
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/student/awards/AwardsRedemptionClient.tsx:87"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Award",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AwardRedemption",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "XPTransaction",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "awards",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/exercises/{id}": {
+      "get": {
+        "operationId": "get_api_v1_exercises_id",
+        "summary": "Handled by GET (app/api/v1/exercises/[id]/route.ts)",
+        "tags": [
+          "exercises"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/exercises/[id]/route.ts",
+          "line": 12
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "exercises",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/exercises/{id}/start": {
+      "post": {
+        "operationId": "post_api_v1_exercises_id_start",
+        "summary": "Handled by POST (app/api/v1/exercises/[id]/start/route.ts)",
+        "tags": [
+          "exercises"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/exercises/[id]/start/route.ts",
+          "line": 14
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/exercises/ExercisePlayer.tsx:66"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ExerciseAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "exercises",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/exercises/{id}/submit": {
+      "post": {
+        "operationId": "post_api_v1_exercises_id_submit",
+        "summary": "Handled by POST (app/api/v1/exercises/[id]/submit/route.ts)",
+        "tags": [
+          "exercises"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/exercises/[id]/submit/route.ts",
+          "line": 15
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/exercises/ExercisePlayer.tsx:92"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ExerciseAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkExercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "XPTransaction",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "exercises",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/lesson-marking-queue": {
+      "get": {
+        "operationId": "get_api_v1_lesson_marking_queue",
+        "summary": "Handled by GET (app/api/v1/lesson-marking-queue/route.ts)",
+        "tags": [
+          "lesson-marking-queue"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/lesson-marking-queue/route.ts",
+          "line": 5
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/my-day/MyDayClient.tsx:20"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeLessonCompletion",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lesson-marking-queue",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/lessons/{lessonId}": {
+      "get": {
+        "operationId": "get_api_v1_lessons_lessonId",
+        "summary": "Handled by GET (app/api/v1/lessons/[lessonId]/route.ts)",
+        "tags": [
+          "lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/lessons/[lessonId]/route.ts",
+          "line": 161
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_lessons_lessonId",
+        "summary": "Handled by PATCH (app/api/v1/lessons/[lessonId]/route.ts)",
+        "tags": [
+          "lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/lessons/[lessonId]/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:246"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/promotion-tests": {
+      "get": {
+        "operationId": "get_api_v1_promotion_tests",
+        "summary": "Handled by GET (app/api/v1/promotion-tests/route.ts)",
+        "tags": [
+          "promotion-tests"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/promotion-tests/route.ts",
+          "line": 35
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "promotion-tests",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_promotion_tests",
+        "summary": "Handled by POST (app/api/v1/promotion-tests/route.ts)",
+        "tags": [
+          "promotion-tests"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/promotion-tests/route.ts",
+          "line": 131
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "promotion-tests",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/promotion-tests/{id}": {
+      "get": {
+        "operationId": "get_api_v1_promotion_tests_id",
+        "summary": "Handled by GET (app/api/v1/promotion-tests/[id]/route.ts)",
+        "tags": [
+          "promotion-tests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/promotion-tests/[id]/route.ts",
+          "line": 27
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "promotion-tests",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_promotion_tests_id",
+        "summary": "Handled by PATCH (app/api/v1/promotion-tests/[id]/route.ts)",
+        "tags": [
+          "promotion-tests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/promotion-tests/[id]/route.ts",
+          "line": 117
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "promotion-tests",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/promotion-tests/{id}/attempts": {
+      "get": {
+        "operationId": "get_api_v1_promotion_tests_id_attempts",
+        "summary": "Handled by GET (app/api/v1/promotion-tests/[id]/attempts/route.ts)",
+        "tags": [
+          "promotion-tests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+          "line": 108
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgePromotionAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "promotion-tests",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_promotion_tests_id_attempts",
+        "summary": "Handled by POST (app/api/v1/promotion-tests/[id]/attempts/route.ts)",
+        "tags": [
+          "promotion-tests"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+          "line": 238
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentHistory",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgePromotionAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "XPTransaction",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "promotion-tests",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/student-goals": {
+      "get": {
+        "operationId": "get_api_v1_student_goals",
+        "summary": "Handled by GET (app/api/v1/student-goals/route.ts)",
+        "tags": [
+          "student-goals"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/student-goals/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "StudentGoal",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-goals",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_student_goals",
+        "summary": "Handled by POST (app/api/v1/student-goals/route.ts)",
+        "tags": [
+          "student-goals"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/student-goals/route.ts",
+          "line": 91
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/student/goals/GoalsClient.tsx:85"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "StudentGoal",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-goals",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/student-goals/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_student_goals_id",
+        "summary": "Handled by DELETE (app/api/v1/student-goals/[id]/route.ts)",
+        "tags": [
+          "student-goals"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/v1/student-goals/[id]/route.ts",
+          "line": 218
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "StudentGoal",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-goals",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_student_goals_id",
+        "summary": "Handled by GET (app/api/v1/student-goals/[id]/route.ts)",
+        "tags": [
+          "student-goals"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/student-goals/[id]/route.ts",
+          "line": 30
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "StudentGoal",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-goals",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_student_goals_id",
+        "summary": "Handled by PATCH (app/api/v1/student-goals/[id]/route.ts)",
+        "tags": [
+          "student-goals"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/student-goals/[id]/route.ts",
+          "line": 92
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "GamificationProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentGoal",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "XPTransaction",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-goals",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/student-placements": {
+      "get": {
+        "operationId": "get_api_v1_student_placements",
+        "summary": "Handled by GET (app/api/v1/student-placements/route.ts)",
+        "tags": [
+          "student-placements"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/student-placements/route.ts",
+          "line": 11
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-placements",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_student_placements",
+        "summary": "Handled by POST (app/api/v1/student-placements/route.ts)",
+        "tags": [
+          "student-placements"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/student-placements/route.ts",
+          "line": 126
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentHistory",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-placements",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/student-placements/bulk": {
+      "post": {
+        "operationId": "post_api_v1_student_placements_bulk",
+        "summary": "Handled by POST (app/api/v1/student-placements/bulk/route.ts)",
+        "tags": [
+          "student-placements"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/student-placements/bulk/route.ts",
+          "line": 23
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:162"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentHistory",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-placements",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/student-placements/{id}": {
+      "get": {
+        "operationId": "get_api_v1_student_placements_id",
+        "summary": "Handled by GET (app/api/v1/student-placements/[id]/route.ts)",
+        "tags": [
+          "student-placements"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/student-placements/[id]/route.ts",
+          "line": 7
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-placements",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_student_placements_id",
+        "summary": "Handled by PATCH (app/api/v1/student-placements/[id]/route.ts)",
+        "tags": [
+          "student-placements"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/student-placements/[id]/route.ts",
+          "line": 190
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentHistory",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-placements",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/student-placements/{id}/lesson-completions": {
+      "get": {
+        "operationId": "get_api_v1_student_placements_id_lesson_completions",
+        "summary": "Handled by GET (app/api/v1/student-placements/[id]/lesson-completions/route.ts)",
+        "tags": [
+          "student-placements"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+          "line": 9
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeLessonCompletion",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-placements",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_student_placements_id_lesson_completions",
+        "summary": "Handled by POST (app/api/v1/student-placements/[id]/lesson-completions/route.ts)",
+        "tags": [
+          "student-placements"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+          "line": 117
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:180",
+          "app/dashboard/tutor/marking/LessonMarkingQueue.tsx:125"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgeLessonCompletion",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-placements",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/student-traits": {
+      "get": {
+        "operationId": "get_api_v1_student_traits",
+        "summary": "Handled by GET (app/api/v1/student-traits/route.ts)",
+        "tags": [
+          "student-traits"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/student-traits/route.ts",
+          "line": 76
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "StudentStrengthWeakness",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-traits",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_student_traits",
+        "summary": "Handled by POST (app/api/v1/student-traits/route.ts)",
+        "tags": [
+          "student-traits"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/student-traits/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:311"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentStrengthWeakness",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-traits",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/students/{id}/assessments": {
+      "get": {
+        "operationId": "get_api_v1_students_id_assessments",
+        "summary": "Handled by GET (app/api/v1/students/[id]/assessments/route.ts)",
+        "tags": [
+          "students"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/students/[id]/assessments/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "SubjectAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "students",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_students_id_assessments",
+        "summary": "Handled by PATCH (app/api/v1/students/[id]/assessments/route.ts)",
+        "tags": [
+          "students"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/students/[id]/assessments/route.ts",
+          "line": 233
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AcademicProfileLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SubjectAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "students",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_students_id_assessments",
+        "summary": "Handled by POST (app/api/v1/students/[id]/assessments/route.ts)",
+        "tags": [
+          "students"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/students/[id]/assessments/route.ts",
+          "line": 96
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AcademicProfileLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Course",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SubjectAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "students",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/students/{id}/next-content": {
+      "get": {
+        "operationId": "get_api_v1_students_id_next_content",
+        "summary": "Handled by GET (app/api/v1/students/[id]/next-content/route.ts)",
+        "tags": [
+          "students"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/students/[id]/next-content/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:168"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ContentUnit",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ExerciseAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SubjectAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "students",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/tutor-notes": {
+      "get": {
+        "operationId": "get_api_v1_tutor_notes",
+        "summary": "Handled by GET (app/api/v1/tutor-notes/route.ts)",
+        "tags": [
+          "tutor-notes"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/tutor-notes/route.ts",
+          "line": 15
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "TutorNote",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tutor-notes",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_tutor_notes",
+        "summary": "Handled by POST (app/api/v1/tutor-notes/route.ts)",
+        "tags": [
+          "tutor-notes"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/tutor-notes/route.ts",
+          "line": 139
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "TutorNote",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tutor-notes",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/tutor-notes/{id}": {
+      "delete": {
+        "operationId": "delete_api_v1_tutor_notes_id",
+        "summary": "Handled by DELETE (app/api/v1/tutor-notes/[id]/route.ts)",
+        "tags": [
+          "tutor-notes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/v1/tutor-notes/[id]/route.ts",
+          "line": 247
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "TutorNote",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tutor-notes",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "get": {
+        "operationId": "get_api_v1_tutor_notes_id",
+        "summary": "Handled by GET (app/api/v1/tutor-notes/[id]/route.ts)",
+        "tags": [
+          "tutor-notes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/tutor-notes/[id]/route.ts",
+          "line": 6
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "TutorNote",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tutor-notes",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_api_v1_tutor_notes_id",
+        "summary": "Handled by PATCH (app/api/v1/tutor-notes/[id]/route.ts)",
+        "tags": [
+          "tutor-notes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/tutor-notes/[id]/route.ts",
+          "line": 104
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "TutorNote",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "tutor-notes",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "academic"
+    },
+    {
+      "name": "assessment-export"
+    },
+    {
+      "name": "assessment-grid"
+    },
+    {
+      "name": "assessment-kpis"
+    },
+    {
+      "name": "assessment-levels"
+    },
+    {
+      "name": "assessments"
+    },
+    {
+      "name": "auth"
+    },
+    {
+      "name": "award-redemptions"
+    },
+    {
+      "name": "awards"
+    },
+    {
+      "name": "catchups"
+    },
+    {
+      "name": "exercises"
+    },
+    {
+      "name": "finance"
+    },
+    {
+      "name": "gamification"
+    },
+    {
+      "name": "governance"
+    },
+    {
+      "name": "health"
+    },
+    {
+      "name": "lesson-builder"
+    },
+    {
+      "name": "lesson-marking-queue"
+    },
+    {
+      "name": "lessons"
+    },
+    {
+      "name": "notifications"
+    },
+    {
+      "name": "promotion-tests"
+    },
+    {
+      "name": "sessions"
+    },
+    {
+      "name": "student-goals"
+    },
+    {
+      "name": "student-placements"
+    },
+    {
+      "name": "student-traits"
+    },
+    {
+      "name": "students"
+    },
+    {
+      "name": "tickets"
+    },
+    {
+      "name": "tutor-notes"
+    },
+    {
+      "name": "users"
+    }
+  ],
+  "x-repolens-build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "x-repolens-complete": false,
+  "x-repolens-incomplete-reasons": [
+    "SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)"
+  ],
+  "x-repolens-unserved-calls": [
+    {
+      "method": "DELETE",
+      "path": "/recordings/{param1}",
+      "callers": [
+        "lib/video-service.ts:359"
+      ],
+      "issues": [
+        "No matching backend handler was found for DELETE /recordings/{dynamic}."
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/rooms/{param1}",
+      "callers": [
+        "lib/video-service.ts:186"
+      ],
+      "issues": [
+        "No matching backend handler was found for DELETE /rooms/{dynamic}."
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/help-requests/{param1}",
+      "callers": [
+        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:121",
+        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:141"
+      ],
+      "issues": [
+        "No matching backend handler was found for PATCH /api/v1/help-requests/{dynamic}."
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/homework/{param1}",
+      "callers": [
+        "app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx:31"
+      ],
+      "issues": [
+        "No matching backend handler was found for PATCH /api/v1/homework/{dynamic}."
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/help-requests",
+      "callers": [
+        "app/dashboard/student/help/StudentHelpClient.tsx:56"
+      ],
+      "issues": [
+        "No matching backend handler was found for POST /api/v1/help-requests."
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/homework",
+      "callers": [
+        "app/dashboard/tutor/content-library/ContentLibraryClient.tsx:115",
+        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:224"
+      ],
+      "issues": [
+        "No matching backend handler was found for POST /api/v1/homework."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,342 @@
+{
+  "group": "tutor-notes",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/v1/tutor-notes",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/v1/tutor-notes/route.ts",
+          "line": 139
+        }
+      ],
+      "callers": [
+        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196",
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342"
+      ],
+      "stores": [
+        "ActivityLog",
+        "StudentSessionEnrollment",
+        "TutorNote",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/tutor-notes/{id}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/v1/tutor-notes/[id]/route.ts",
+          "line": 104
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "TutorNote"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tutor-notes/{id}",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/v1/tutor-notes/[id]/route.ts",
+          "line": 6
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "TutorNote"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/tutor-notes",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/v1/tutor-notes/route.ts",
+          "line": 15
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "TutorNote",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/tutor-notes/{id}",
+      "handlers": [
+        {
+          "symbol": "DELETE",
+          "file": "app/api/v1/tutor-notes/[id]/route.ts",
+          "line": 247
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "TutorNote"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/v1/tutor-notes/[id]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/v1/tutor-notes/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "lib/tutoring/work-record.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201040000_work_record/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "StudentSessionEnrollment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ActivityLog",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "TutorNote",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for DELETE /api/v1/tutor-notes/{dynamic}.",
+      "evidence": "app/api/v1/tutor-notes/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/v1/tutor-notes/{dynamic}.",
+      "evidence": "app/api/v1/tutor-notes/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/v1/tutor-notes/{dynamic}.",
+      "evidence": "app/api/v1/tutor-notes/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/v1/tutor-notes.",
+      "evidence": "app/api/v1/tutor-notes/route.ts"
+    }
+  ],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query tutor-notes",
+    "traces": [
+      {
+        "request": "POST /api/v1/tutor-notes",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342",
+          "POST /api/v1/tutor-notes",
+          "app/api/v1/tutor-notes/route.ts:139",
+          "ActivityLog",
+          "StudentSessionEnrollment",
+          "TutorNote",
+          "User"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342"
+        ],
+        "handler_locations": [
+          "app/api/v1/tutor-notes/route.ts:139"
+        ],
+        "stores": [
+          "ActivityLog",
+          "StudentSessionEnrollment",
+          "TutorNote",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/v1/tutor-notes/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/v1/tutor-notes/{id}",
+          "app/api/v1/tutor-notes/[id]/route.ts:104",
+          "TutorNote"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/tutor-notes/[id]/route.ts:104"
+        ],
+        "stores": [
+          "TutorNote"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/v1/tutor-notes/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/v1/tutor-notes/{id}",
+          "app/api/v1/tutor-notes/[id]/route.ts:6",
+          "TutorNote"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/tutor-notes/[id]/route.ts:6"
+        ],
+        "stores": [
+          "TutorNote"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/v1/tutor-notes",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/v1/tutor-notes",
+          "app/api/v1/tutor-notes/route.ts:15",
+          "TutorNote",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/tutor-notes/route.ts:15"
+        ],
+        "stores": [
+          "TutorNote",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "DELETE /api/v1/tutor-notes/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "DELETE /api/v1/tutor-notes/{id}",
+          "app/api/v1/tutor-notes/[id]/route.ts:247",
+          "TutorNote"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/tutor-notes/[id]/route.ts:247"
+        ],
+        "stores": [
+          "TutorNote"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [
+      "API_HANDLER_WITHOUT_STATIC_CALLER"
+    ],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

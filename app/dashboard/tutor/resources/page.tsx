@@ -63,45 +63,8 @@ export default async function TutorResourcesPage() {
               </Link>
             </div>
           </div>
-
-          {/* Media Library */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
-            <div className="text-4xl mb-4">🎬</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Media Library</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Videos, images, and interactive content to enhance your lessons
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="/dashboard/tutor/resources/media"
-                className="block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-center transition-colors"
-              >
-                Browse Media
-              </Link>
-            </div>
-          </div>
         </div>
 
-        {/* Coming Soon Notice */}
-        <div className="mt-12 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
-          <div className="flex items-start gap-4">
-            <div className="text-3xl">ℹ️</div>
-            <div>
-              <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">
-                Resource Library Coming Soon
-              </h3>
-              <p className="text-blue-800 dark:text-blue-200">
-                We&apos;re building a comprehensive resource library to support your teaching. Check back soon for
-                ready-to-use templates, assessments, and teaching materials. In the meantime, you can create
-                custom content through the{" "}
-                <Link href="/admin/courses" className="underline font-semibold">
-                  course management
-                </Link>{" "}
-                interface.
-              </p>
-            </div>
-          </div>
-        </div>
       </main>
     </div>
   );

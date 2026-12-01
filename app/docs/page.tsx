@@ -130,11 +130,6 @@ export default function DocsPage() {
                     Analytics & Reports
                   </a>
                 </li>
-                <li>
-                  <a href="#financial" className="text-blue-600 hover:underline">
-                    Financial Management
-                  </a>
-                </li>
               </ul>
             </div>
           </div>
@@ -170,27 +165,27 @@ export default function DocsPage() {
                 <div className="space-y-2 text-gray-600 dark:text-gray-300">
                   <p>
                     <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      GET /api/courses
+                      POST /api/academic/sessions/manage
                     </code>{" "}
-                    - List all courses
+                    - Plan a session and generate each student&apos;s plan
                   </p>
                   <p>
                     <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      POST /api/courses
+                      PATCH /api/academic/plan-items/:id
                     </code>{" "}
-                    - Create a new course
+                    - Update a student&apos;s plan item
                   </p>
                   <p>
                     <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      GET /api/users
+                      GET /api/v1/exercises/:id
                     </code>{" "}
-                    - List all users
+                    - Get an exercise (answer keys hidden from students)
                   </p>
                   <p>
                     <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      GET /api/sessions
+                      GET /api/sessions/:id
                     </code>{" "}
-                    - List all sessions
+                    - Get a live session
                   </p>
                   <p>
                     <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">

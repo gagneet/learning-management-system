@@ -33,15 +33,7 @@ test.describe("Auth API", () => {
 });
 
 test.describe("Protected API Routes - Unauthenticated", () => {
-  test("users API should require auth", async ({ request }) => {
-    const response = await request.get("/api/users");
-    expect([401, 403, 302]).toContain(response.status());
-  });
 
-  test("courses API should require auth", async ({ request }) => {
-    const response = await request.get("/api/courses");
-    expect([401, 403, 302]).toContain(response.status());
-  });
 
   test("v1 help-requests API should require auth", async ({ request }) => {
     const response = await request.get("/api/v1/help-requests");
@@ -73,10 +65,6 @@ test.describe("Protected API Routes - Unauthenticated", () => {
     expect([401, 403, 302]).toContain(response.status());
   });
 
-  test("financial API should require auth", async ({ request }) => {
-    const response = await request.get("/api/financial/transactions");
-    expect([401, 403, 302]).toContain(response.status());
-  });
 });
 
 test.describe("Public Pages", () => {

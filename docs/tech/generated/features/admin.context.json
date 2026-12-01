@@ -1,0 +1,392 @@
+{
+  "group": "admin",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [
+    {
+      "route": "/admin/assessments",
+      "file": "app/admin/assessments/page.tsx"
+    },
+    {
+      "route": "/admin/classes/{id}/edit",
+      "file": "app/admin/classes/[id]/edit/page.tsx"
+    },
+    {
+      "route": "/admin/courses",
+      "file": "app/admin/courses/page.tsx"
+    },
+    {
+      "route": "/admin/login-logs",
+      "file": "app/admin/login-logs/page.tsx"
+    },
+    {
+      "route": "/admin/classes/{id}/schedule",
+      "file": "app/admin/classes/[id]/schedule/page.tsx"
+    },
+    {
+      "route": "/admin/classes/create",
+      "file": "app/admin/classes/create/page.tsx"
+    },
+    {
+      "route": "/admin/settings",
+      "file": "app/admin/settings/page.tsx"
+    },
+    {
+      "route": "/admin/users",
+      "file": "app/admin/users/page.tsx"
+    },
+    {
+      "route": "/admin/classes",
+      "file": "app/admin/classes/page.tsx"
+    },
+    {
+      "route": "/admin/assessments/{levelId}",
+      "file": "app/admin/assessments/[levelId]/page.tsx"
+    },
+    {
+      "route": "/admin/analytics",
+      "file": "app/admin/analytics/page.tsx"
+    }
+  ],
+  "endpoints": [],
+  "files": [
+    {
+      "path": "app/admin/analytics/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/assessments/[levelId]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/assessments/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/classes/[id]/edit/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/classes/[id]/schedule/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/classes/create/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/classes/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/courses/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/login-logs/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/settings/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/users/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201030000_tutoring_group_size/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "AssessmentAge",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ClassCohort",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Course",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AdminLoginLog",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Enrollment",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [
+    "PATCH /api/v1/assessment-levels/{dynamic}",
+    "POST /api/academic/classes/{dynamic}/members",
+    "DELETE /api/academic/classes/{dynamic}/members",
+    "PATCH /api/academic/classes/{dynamic}",
+    "POST /api/academic/classes/{dynamic}/schedule",
+    "POST /api/academic/classes",
+    "PUT /api/academic/centre-settings",
+    "POST /api/v1/promotion-tests"
+  ],
+  "gaps": [],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query admin",
+    "traces": [
+      {
+        "request": "PATCH /api/v1/assessment-levels/{id}",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/v1/assessment-levels/{id}",
+          "app/api/v1/assessment-levels/[id]/route.ts:99",
+          "AssessmentAge"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/assessment-levels/[id]/route.ts:99"
+        ],
+        "stores": [
+          "AssessmentAge"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/classes/{id}/members",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/classes/{id}/members",
+          "app/api/academic/classes/[id]/members/route.ts:9",
+          "ClassCohort",
+          "ClassMembership",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/members/route.ts:9"
+        ],
+        "stores": [
+          "ClassCohort",
+          "ClassMembership",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "DELETE /api/academic/classes/{id}/members",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "DELETE /api/academic/classes/{id}/members",
+          "app/api/academic/classes/[id]/members/route.ts:80",
+          "ClassCohort",
+          "ClassMembership"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/members/route.ts:80"
+        ],
+        "stores": [
+          "ClassCohort",
+          "ClassMembership"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/classes/{id}",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/academic/classes/{id}",
+          "app/api/academic/classes/[id]/route.ts:9",
+          "Center",
+          "ClassCohort",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/route.ts:9"
+        ],
+        "stores": [
+          "Center",
+          "ClassCohort",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/classes/{id}/schedule",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/classes/{id}/schedule",
+          "app/api/academic/classes/[id]/schedule/route.ts:62",
+          "Center",
+          "ClassCohort",
+          "ClassScheduleRule",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/schedule/route.ts:62"
+        ],
+        "stores": [
+          "Center",
+          "ClassCohort",
+          "ClassScheduleRule",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/classes",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/classes",
+          "app/api/academic/classes/route.ts:65",
+          "Center",
+          "ClassCohort",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/route.ts:65"
+        ],
+        "stores": [
+          "Center",
+          "ClassCohort",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/centre-settings",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/centre-settings",
+          "app/api/academic/centre-settings/route.ts:37",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/route.ts:37"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/promotion-tests",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/promotion-tests",
+          "app/api/v1/promotion-tests/route.ts:131",
+          "AgePromotionTest",
+          "AssessmentAge"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/promotion-tests/route.ts:131"
+        ],
+        "stores": [
+          "AgePromotionTest",
+          "AssessmentAge"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

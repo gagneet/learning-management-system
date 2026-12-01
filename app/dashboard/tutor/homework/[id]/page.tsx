@@ -41,7 +41,7 @@ export default async function HomeworkGradePage({ params }: { params: Promise<{ 
         </Link>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mt-4 mb-1">{homework.exercise.title}</h1>
         <p className="text-gray-600 dark:text-gray-400 mb-6">
-          {homework.student.name} · {homework.course.title} · Status: {homework.status.replace(/_/g, " ")}
+          {homework.student.name} · {homework.course?.title ?? "Tutoring"} · Status: {homework.status.replace(/_/g, " ")}
           {homework.submittedAt && ` · Submitted ${homework.submittedAt.toLocaleDateString()}`}
         </p>
 

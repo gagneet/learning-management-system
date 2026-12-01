@@ -1,0 +1,130 @@
+# Tutoring core — technical guide
+
+The in-centre and online tutoring core, built task by task from [TASKS.md](TASKS.md).
+Research and the product decisions behind it: [docs/research](../research/README.md).
+
+## How to work on it
+
+1. Read the feature tour first: `docs/featuretrace/<tag>_tour.md`
+   (regenerate: `.venv-repolens/bin/repolens featuretrace map <tag> --format all --out docs/featuretrace/`).
+2. Before writing a helper, check for an owner: `repolens lens similar --like "<what it does>"` and
+   [canonical_owners.yaml](../repolens/canonical_owners.yaml).
+3. Write the failing test, then the code. Jest: `npx jest tests/api/tutoring-*`. E2E:
+   `npx playwright test tests/tutoring-*.spec.ts` (log in with `tests/helpers/login.ts`).
+4. Before committing: `repolens featuretrace audit <tag> --strict`, `repolens owners --check`, `repolens lens`
+   (commits `.repolens/function_lens_digest.json`), and `repolens docs generate --out docs/tech/generated`.
+
+Generated references: [OpenAPI](../tech/generated/openapi.json), [schema ER](../tech/generated/schema.md),
+[architecture](../tech/generated/architecture.md), [debugging map](../tech/generated/debugging.md),
+[feature pages](../tech/generated/features/).
+
+## TC-1 Group size
+
+| Piece | Where |
+|---|---|
+| Rules (ceiling 25, warn > 6, defaults, validation) | `lib/tutoring/capacity.ts` |
+| Seat reservation for existing sessions | `lib/tutoring/session-capacity.ts` → `reserveSessionSeats(tx, …)` |
+| Centre settings API | `GET/PUT /api/academic/centre-settings` (`Center.settings.tutoring`) |
+| Settings page | `/admin/settings` (permission `centre:settings:manage`: CENTER_ADMIN, SUPER_ADMIN) |
+| Database guard | `Session.maxStudents`, CHECK 1–25 on `Session.maxStudents`, `ClassCohort.maxCapacity`, `SessionTemplate.maxCapacity` (migration `20261201030000_tutoring_group_size`) |
+
+Effective capacity of a session = `Session.maxStudents ?? centre defaultGroupSize`, clamped to the centre's
+`maxGroupSize` (never above 25). Adding a student takes `pg_advisory_xact_lock(hashtext('session-seats:<id>'))`
+inside the enrolment transaction, counts enrolments, and refuses with **409** when full. Creating a session with
+students (`POST /api/academic/sessions/manage`) checks the list against capacity and returns
+`warnings: ["GROUP_ABOVE_EFFECTIVE_SIZE"]` above 6. Every class/cohort route validates capacity with
+`parseGroupSizeInput` (missing → centre default).
+
+**Debugging**: a 409 "Session is full: capacity N" names the effective capacity; check
+`Center.settings->'tutoring'` and `Session."maxStudents"`. A Postgres error naming `*_range` means a write
+bypassed the rules (the CHECK constraint caught it).
+
+## TC-2 Level labels
+
+| Piece | Where |
+|---|---|
+| Label rules | `lib/tutoring/levels.ts` → `levelLabel(age, "FAMILY" \| "STAFF")`, `yearLevelRange` |
+| Parent page | `app/dashboard/parent/assessment/page.tsx` converts every level on the server |
+
+Families get Year levels only (`AssessmentAge.australianYear`; missing → "Year level pending"); staff get
+`8.3 · Year 3`. The parent page never serialises `displayLabel`, `ageYear` or `ageMonth` to the browser;
+`tests/tutoring-levels.spec.ts` fails if any assessment age appears in the page or its props.
+Lessons and promotion tests remain authored per assessment-age level (`AgeAssessmentLesson`, `AgePromotionTest`).
+
+## TC-3 Presence and active time
+
+| Piece | Where |
+|---|---|
+| Which event to send | `lib/tutoring/presence.ts` → `presenceEvent(signal, visible)` |
+| Reporter | `components/tutoring/PresenceReporter.tsx`, mounted by `app/dashboard/student/layout.tsx` when the student has a LIVE enrolment |
+| Server | `POST /api/academic/sessions/presence` (unchanged) |
+
+JOIN on open, HEARTBEAT every 30 s while the tab is visible, DISCONNECT when hidden, RECONNECT when shown again,
+LEAVE on close (`sendBeacon`). The server adds the gap between consecutive HEARTBEATs only when it is under
+120 s, so time in a hidden tab or after a dropped connection is never counted.
+
+**Debugging**: `SessionPresenceLog` holds every event per enrolment; `StudentSessionEnrollment.activeMs` stays 0
+if only JOIN rows appear (the tab was hidden, or heartbeats are blocked).
+
+## TC-4 Work record
+
+| Piece | Where |
+|---|---|
+| Writer (only one) | `lib/tutoring/work-record.ts` → `recordWork(db, {enrollmentId, type, activityId?, details?, clientEventId?})` |
+| Table | `ActivityLog` (+ `clientEventId`, unique per enrolment; index `enrollmentId, timestamp`) |
+| Append-only | trigger `ActivityLog_no_update` (migration `20261201040000_work_record`); DELETE only via enrolment cascade |
+| Wired | exercise start/submit (in a session), help requests, tutor notes on an enrolment |
+
+Event types (`WORK_EVENTS`): EXERCISE_START, EXERCISE_SUBMIT, PAPER_UPLOAD, PAPER_MARKED, TUTOR_NOTE, HELP_REQUESTED,
+PLAN_ACTIVITY_STARTED, PLAN_ACTIVITY_COMPLETED. Student and centre always come from the enrolment row. Tutor note
+text is never copied in; the row points at the `TutorNote`, which keeps its visibility rules. Exercise submit records
+inside the grading transaction, so a failed record rolls the submit back.
+
+**Debugging**: `SELECT "activityType", "activityId", details, timestamp FROM "ActivityLog" WHERE "enrollmentId" = '…'
+ORDER BY timestamp;` is the full story of one student's session. "ActivityLog is append-only" in a log means code
+tried to UPDATE a row; write a new event instead.
+
+## TC-5 Per-student session plan
+
+| Piece | Where |
+|---|---|
+| Rules | `lib/tutoring/plan.ts`: `buildStudentPlan`, `tutorSlotMinutes` (≤ 20 min, lesson ÷ group), `planWarnings` (< 5 min), `canTransition` |
+| Generation | `lib/tutoring/session-plan.ts` → `generateSessionPlans(tx, …)`: placement (chosen subject, else most recent) → centre-resolved `AgeAssessmentLesson` |
+| Create | `POST /api/academic/sessions/manage`: `startLocal` (centre time) or `startTime`, `lessonMinutes`, `studentEnrollments[{studentId, subject?}]`; session, enrolments and plans in one transaction |
+| Change | `PATCH /api/academic/plan-items/[id]`: `status`, `title`, `kind`, `plannedMinutes`, `move: up/down` |
+| UI | `/dashboard/tutor/planner` (`PlanSessionForm`), `/dashboard/tutor/sessions/[id]` (`PlanEditor`) |
+| Table | `SessionPlanItem` (migration `20261201050000_session_plan`, replaces `StudentSessionActivity`) |
+
+Student *i* of *n* is with the tutor from minute *i × slot*, so tutor-led blocks never overlap; computer practice
+comes before and written work after. Students may only start/finish their own COMPUTER and WRITTEN items while the
+session is LIVE; the tutor (or centre staff) can do everything, and their changes are audited. Starting or finishing
+an item writes PLAN_ACTIVITY_STARTED/COMPLETED to the work record; starting/submitting the item's exercise moves it
+to IN_PROGRESS/DONE. Status changes are conditional on the status read (409 on a race).
+
+**Debugging**: `SELECT e."studentId", i.* FROM "SessionPlanItem" i JOIN "StudentSessionEnrollment" e ON e.id = i."enrollmentId"
+WHERE e."sessionId" = '…' ORDER BY e.id, i."order";`. Items with `ageLessonId` NULL mean the student has no active
+placement, or no lesson exists for their level/subject/lesson number.
+
+## TC-L Legacy removal and exercises on the level curriculum
+
+- **Exercises** belong to a level lesson (`Exercise.ageLessonId`) or to a course lesson (`lessonId`, the optional
+  course add-on). `AgeAssessmentLesson.exerciseIds` was replaced by that relation. Who may use an exercise is
+  decided only in `lib/exercises.ts`: `canUseExercise` (code) and `usableExerciseWhere` (queries). Platform
+  exercises are open to every centre, centre ones to that centre, and an exercise with no owner to SUPER_ADMIN only.
+- **Linking** exercises to a level lesson goes through `setLessonExercises`, which moves an exercise only within its
+  owner scope (a platform exercise is never pulled into one centre's lesson).
+- **Homework** `courseId` is optional; assigned exercises must pass `usableExerciseWhere(student's centre)`.
+- **Removed**: chat, whiteboard state, old physical uploads and reviews, content assignments, `SessionAttendance`
+  (reads now use `AttendanceRecord`), ticket attachments, `VideoRecording` and the recording route, the
+  `FinancialTransaction` ledger and its pages/routes, the deprecated `Session` provider fields, caller-less API
+  routes, placeholder pages, action cards that only redirected, and every `next.config.ts` redirect.
+- **Kept**: courses (add-on), the Daily.co room (`videoRoomId`/`videoRoomUrl`), `Session.recordingUrl` (TC-9 gates
+  it behind consent), `Progress` (course lesson completion), gamification (pending the research decision).
+- **Debugging**: an exercise 403/404 for a student usually means its level lesson belongs to another centre; check
+  `exerciseOwnerCentre(...)`. Seed exercises come from `prisma/seed-level-exercises.ts`.
+- Prisma does not flag unknown keys in **nested** selects/includes, so grep for removed fields after a schema change.
+
+## Known limits
+
+- repolens lens computes guards for Python only, so TypeScript routes show "0 guarded".
+- SQLGlot cannot parse `NULLS NOT DISTINCT`, so `docs generate` reports the analysis as incomplete.

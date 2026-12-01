@@ -1,3 +1,11 @@
+// @featuretrace:exercise-ownership — Which centre owns an exercise, and who may use it.
+// Layer: service
+// Data flow: exercise routes/pages → EXERCISE_OWNER_SELECT → canUseExercise (centre-scoped)
+// Related: app/api/v1/exercises/[id]/route.ts
+//          app/dashboard/student/exercises/[id]/page.tsx
+//          app/api/academic/homework/route.ts
+//          app/api/v1/lessons/[lessonId]/route.ts
+// Tests: tests/api/exercise-ownership.test.ts
 /**
  * Exercise answer-key handling and auto-grading, shared by the submit API and
  * the student player page.
@@ -8,6 +16,86 @@
  *                       acceptableVariants?, tolerance?, points? }]
  *   student answers: [{ questionIndex, selectedOption? , answer? }]
  */
+
+import type { Prisma } from "@prisma/client";
+
+/** Select this on an exercise to resolve its owner. */
+export const EXERCISE_OWNER_SELECT = {
+  lesson: {
+    select: {
+      title: true,
+      module: { select: { course: { select: { centerId: true } } } },
+      unit: { select: { course: { select: { centerId: true } } } },
+    },
+  },
+  ageLesson: { select: { title: true, centreId: true } },
+} satisfies Prisma.ExerciseSelect;
+export type ExerciseOwner = Prisma.ExerciseGetPayload<{ select: typeof EXERCISE_OWNER_SELECT }>;
+
+/** The owning centre id, "PLATFORM" for platform curriculum, or null when nothing owns it. */
+export function exerciseOwnerCentre(e: ExerciseOwner): string | "PLATFORM" | null {
+  if (e.ageLesson) return e.ageLesson.centreId ?? "PLATFORM";
+  return e.lesson?.module?.course?.centerId ?? e.lesson?.unit?.course?.centerId ?? null;
+}
+
+/** Platform exercises are open to every centre; centre-owned ones to that centre; orphans to SUPER_ADMIN only. */
+export function canUseExercise(user: { role: string; centerId?: string | null }, e: ExerciseOwner): boolean {
+  if (user.role === "SUPER_ADMIN") return true;
+  const owner = exerciseOwnerCentre(e);
+  return owner === "PLATFORM" || (owner !== null && owner === user.centerId);
+}
+
+/**
+ * Why these exercises can't be attached to a level lesson owned by `lessonCentreId` (null = platform), or null if
+ * they can. An exercise belongs to one level lesson, so attaching moves it: it may only move within its owner scope.
+ */
+export function exerciseLinkError(lessonCentreId: string | null, exercises: ExerciseOwner[]): string | null {
+  for (const e of exercises) {
+    const owner = exerciseOwnerCentre(e);
+    if (owner === (lessonCentreId ?? "PLATFORM")) continue;
+    // Only platform lessons (SUPER_ADMIN-edited) may adopt an ownerless exercise: it may hold another centre's content.
+    if (owner === null) {
+      if (lessonCentreId === null) continue;
+      return "Exercises without an owner can only be attached to platform lessons";
+    }
+    return owner === "PLATFORM"
+      ? "Platform exercises can't be moved into a centre lesson; copy them instead"
+      : "Exercises from another centre can't be attached to this lesson";
+  }
+  return null;
+}
+
+/** Replace a level lesson's exercise list (validated by exerciseLinkError). Returns an error message or null. */
+export async function setLessonExercises(
+  db: Prisma.TransactionClient,
+  lesson: { id: string; centreId: string | null },
+  ids: string[],
+): Promise<string | null> {
+  const unique = [...new Set(ids.map((id) => id.trim()).filter(Boolean))];
+  const found = await db.exercise.findMany({ where: { id: { in: unique } }, select: EXERCISE_OWNER_SELECT });
+  if (found.length !== unique.length) return "One or more exercises do not exist";
+  const error = exerciseLinkError(lesson.centreId, found);
+  if (error) return error;
+  await db.ageAssessmentLesson.update({ where: { id: lesson.id }, data: { exercises: { set: unique.map((id) => ({ id })) } } });
+  return null;
+}
+
+/** Query form of canUseExercise for a centre (keep the two in step). */
+export function usableExerciseWhere(centreId: string): Prisma.ExerciseWhereInput {
+  return {
+    OR: [
+      { ageLesson: { OR: [{ centreId }, { centreId: null }] } },
+      {
+        ageLessonId: null,
+        lesson: { OR: [{ module: { course: { centerId: centreId } } }, { unit: { course: { centerId: centreId } } }] },
+      },
+    ],
+  };
+}
+
+export function exerciseLessonTitle(e: ExerciseOwner): string {
+  return e.ageLesson?.title ?? e.lesson?.title ?? "Practice";
+}
 
 /** Fields that reveal the answer and must never reach a student or parent. */
 const ANSWER_KEY_FIELDS = [

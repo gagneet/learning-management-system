@@ -23,7 +23,7 @@ type AcademicProfile = {
   numeracyAge: number | null;
   comprehensionIndex: number | null;
   writingProficiency: number | null;
-  subjectLevels: any;
+  subjectLevels: unknown;
   createdAt: Date;
   updatedAt: Date;
 } | null;
@@ -148,8 +148,8 @@ type StudentSessionEnrollment = {
   sessionId: string;
   courseId: string | null;
   lessonId: string | null;
-  exerciseContent: any;
-  assessmentData: any;
+  exerciseContent: unknown;
+  assessmentData: unknown;
   completed: boolean;
   notes: string | null;
   createdAt: Date;
@@ -174,7 +174,7 @@ type HomeworkAssignment = {
   id: string;
   centreId: string;
   studentId: string;
-  courseId: string;
+  courseId: string | null;
   exerciseId: string;
   assignedById: string;
   sessionEnrollmentId: string | null;
@@ -192,7 +192,7 @@ type HomeworkAssignment = {
   updatedAt: Date;
   course: {
     title: string;
-  };
+  } | null;
   exercise: {
     title: string;
   };
@@ -1323,7 +1323,7 @@ export function StudentProfileClient({
                               {homework.exercise.title}
                             </td>
                             <td className="px-4 py-4 text-sm text-gray-600 dark:text-gray-400">
-                              {homework.course.title}
+                              {homework.course?.title ?? "Tutoring"}
                             </td>
                             <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
                               {formatDate(homework.dueDate)}

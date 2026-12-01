@@ -1,0 +1,262 @@
+{
+  "tag": "exercise-ownership",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/api/academic/homework/route.ts",
+      "tag": "exercise-ownership",
+      "layer": "router",
+      "description": "Homework list/assign; assigned exercises must be usable by the student's centre (course optional).",
+      "data_flow": "tutor → POST /api/academic/homework → usableExerciseWhere → HomeworkAssignment (centre-scoped)",
+      "related": [
+        "lib/exercises.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/exercises/[id]/route.ts",
+      "tag": "exercise-ownership",
+      "layer": "router",
+      "description": "Exercise details, only for centres allowed to use the exercise; answer keys stripped for students/parents.",
+      "data_flow": "GET /api/v1/exercises/[id] → canUseExercise → publicQuestions (centre-scoped)",
+      "related": [
+        "lib/exercises.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/lessons/[lessonId]/route.ts",
+      "tag": "exercise-ownership",
+      "layer": "router",
+      "description": "Edit a level lesson, including which exercises belong to it (validated by exerciseLinkError).",
+      "data_flow": "admin → PATCH /api/v1/lessons/[id] → setLessonExercises → Exercise.ageLessonId (centre-scoped)",
+      "related": [
+        "lib/exercises.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/exercises/[id]/page.tsx",
+      "tag": "exercise-ownership",
+      "layer": "frontend",
+      "description": "Student exercise player page; 404 unless the student's centre may use the exercise.",
+      "data_flow": "student → /dashboard/student/exercises/[id] → canUseExercise → ExercisePlayer (centre-scoped)",
+      "related": [
+        "lib/exercises.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/exercises.ts",
+      "tag": "exercise-ownership",
+      "layer": "service",
+      "description": "Which centre owns an exercise, and who may use it.",
+      "data_flow": "exercise routes/pages → EXERCISE_OWNER_SELECT → canUseExercise (centre-scoped)",
+      "related": [
+        "app/api/v1/exercises/[id]/route.ts",
+        "app/dashboard/student/exercises/[id]/page.tsx",
+        "app/api/academic/homework/route.ts",
+        "app/api/v1/lessons/[lessonId]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/exercise-ownership.test.ts",
+      "tag": "exercise-ownership",
+      "layer": "test",
+      "description": "Who may use an exercise: course add-on centre, centre level lesson, or platform curriculum.",
+      "data_flow": "tests → lib/exercises.ts canUseExercise/exerciseOwnerCentre (centre-scoped)",
+      "related": [
+        "lib/exercises.ts",
+        "app/api/v1/exercises/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/homework/route.ts",
+      "to": "POST /api/academic/homework",
+      "type": "data_flow",
+      "label": "tutor → POST /api/academic/homework"
+    },
+    {
+      "from": "app/api/academic/homework/route.ts",
+      "to": "usableExerciseWhere",
+      "type": "data_flow",
+      "label": "POST /api/academic/homework → usableExerciseWhere"
+    },
+    {
+      "from": "app/api/academic/homework/route.ts",
+      "to": "HomeworkAssignment (centre-scoped)",
+      "type": "data_flow",
+      "label": "usableExerciseWhere → HomeworkAssignment (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/homework/route.ts",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/route.ts",
+      "to": "canUseExercise",
+      "type": "data_flow",
+      "label": "GET /api/v1/exercises/[id] → canUseExercise"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/route.ts",
+      "to": "publicQuestions (centre-scoped)",
+      "type": "data_flow",
+      "label": "canUseExercise → publicQuestions (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/route.ts",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/route.ts",
+      "to": "PATCH /api/v1/lessons/[id]",
+      "type": "data_flow",
+      "label": "admin → PATCH /api/v1/lessons/[id]"
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/route.ts",
+      "to": "setLessonExercises",
+      "type": "data_flow",
+      "label": "PATCH /api/v1/lessons/[id] → setLessonExercises"
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/route.ts",
+      "to": "Exercise.ageLessonId (centre-scoped)",
+      "type": "data_flow",
+      "label": "setLessonExercises → Exercise.ageLessonId (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/route.ts",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/exercises/[id]/page.tsx",
+      "to": "/dashboard/student/exercises/[id]",
+      "type": "data_flow",
+      "label": "student → /dashboard/student/exercises/[id]"
+    },
+    {
+      "from": "app/dashboard/student/exercises/[id]/page.tsx",
+      "to": "canUseExercise",
+      "type": "data_flow",
+      "label": "/dashboard/student/exercises/[id] → canUseExercise"
+    },
+    {
+      "from": "app/dashboard/student/exercises/[id]/page.tsx",
+      "to": "ExercisePlayer (centre-scoped)",
+      "type": "data_flow",
+      "label": "canUseExercise → ExercisePlayer (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/exercises/[id]/page.tsx",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "EXERCISE_OWNER_SELECT",
+      "type": "data_flow",
+      "label": "exercise routes/pages → EXERCISE_OWNER_SELECT"
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "canUseExercise (centre-scoped)",
+      "type": "data_flow",
+      "label": "EXERCISE_OWNER_SELECT → canUseExercise (centre-scoped)"
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "app/api/v1/exercises/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "app/dashboard/student/exercises/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "app/api/academic/homework/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "app/api/v1/lessons/[lessonId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/exercise-ownership.test.ts",
+      "to": "lib/exercises.ts canUseExercise/exerciseOwnerCentre (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/exercises.ts canUseExercise/exerciseOwnerCentre (centre-scoped)"
+    },
+    {
+      "from": "tests/api/exercise-ownership.test.ts",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/exercise-ownership.test.ts",
+      "to": "app/api/v1/exercises/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

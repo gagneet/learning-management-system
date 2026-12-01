@@ -18,6 +18,8 @@ scope_values = ["centre-scoped", "global", "scope param: centreId (SUPER_ADMIN)"
 [lens]
 python_roots = []
 frontend_roots = ["app", "components", "contexts", "lib", "prisma", "scripts"]
+# Tree-sitter extracts calls; the regex default sees declarations only (no callers).
+javascript_parser = "tree-sitter"
 tests_dir = "tests"
 # Calls that establish a trust boundary (auth dependencies, role guards). The lens answers
 # "what gates this function?" from them.

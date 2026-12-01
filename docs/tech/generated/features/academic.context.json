@@ -1,0 +1,2019 @@
+{
+  "group": "academic",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "PUT",
+      "path": "/api/academic/centre-settings",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/route.ts",
+          "line": 37
+        }
+      ],
+      "callers": [
+        "components/tutoring/TutoringSettingsForm.tsx:37"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Center"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/homework",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/homework/route.ts",
+          "line": 17
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "HomeworkAssignment",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/academic/homework/{id}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/academic/homework/[id]/route.ts",
+          "line": 132
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "GamificationProfile",
+        "HomeworkAssignment",
+        "XPTransaction"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/sessions/presence",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/presence/route.ts",
+          "line": 20
+        }
+      ],
+      "callers": [
+        "components/tutoring/PresenceReporter.tsx:22"
+      ],
+      "stores": [
+        "SessionPresenceLog",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/help-requests",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/help-requests/route.ts",
+          "line": 139
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "ActivityLog",
+        "HelpRequest",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/sessions/{sessionId}",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/sessions/[sessionId]/route.ts",
+          "line": 17
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/help-requests/{id}",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/help-requests/[id]/route.ts",
+          "line": 15
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "HelpRequest"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/academic/sessions/{sessionId}/students/{studentId}",
+      "handlers": [
+        {
+          "symbol": "DELETE",
+          "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+          "line": 186
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Session",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/sessions/{sessionId}/students",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
+          "line": 18
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/sessions/manage",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/manage/route.ts",
+          "line": 33
+        }
+      ],
+      "callers": [
+        "components/tutoring/PlanSessionForm.tsx:66"
+      ],
+      "stores": [
+        "AgeAssessmentLesson",
+        "AuditEvent",
+        "Center",
+        "ClassCohort",
+        "Session",
+        "SessionPlanItem",
+        "StudentAgeAssessment",
+        "StudentSessionEnrollment",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/academic/classes/{id}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/academic/classes/[id]/route.ts",
+          "line": 9
+        }
+      ],
+      "callers": [
+        "app/admin/classes/[id]/edit/EditClassForm.tsx:38"
+      ],
+      "stores": [
+        "Center",
+        "ClassCohort",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/academic/classes/{id}/members",
+      "handlers": [
+        {
+          "symbol": "DELETE",
+          "file": "app/api/academic/classes/[id]/members/route.ts",
+          "line": 80
+        }
+      ],
+      "callers": [
+        "app/admin/classes/[id]/edit/StudentManagement.tsx:54"
+      ],
+      "stores": [
+        "ClassCohort",
+        "ClassMembership"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/classes",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/classes/route.ts",
+          "line": 12
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "ClassCohort"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/tutor/my-day",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/tutor/my-day/route.ts",
+          "line": 11
+        }
+      ],
+      "callers": [
+        "app/dashboard/tutor/my-day/MyDayClient.tsx:29"
+      ],
+      "stores": [
+        "Center",
+        "Enrollment",
+        "ExerciseAttempt",
+        "HelpRequest",
+        "HomeworkAssignment",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/classes",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/classes/route.ts",
+          "line": 65
+        }
+      ],
+      "callers": [
+        "app/admin/classes/create/CreateClassForm.tsx:39"
+      ],
+      "stores": [
+        "Center",
+        "ClassCohort",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/sessions/{sessionId}/students",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
+          "line": 110
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Center",
+        "Course",
+        "Lesson",
+        "Session",
+        "StudentSessionEnrollment",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/sessions/by-date",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/sessions/by-date/route.ts",
+          "line": 9
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Center",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/classes/{id}/schedule",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/classes/[id]/schedule/route.ts",
+          "line": 62
+        }
+      ],
+      "callers": [
+        "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:45"
+      ],
+      "stores": [
+        "Center",
+        "ClassCohort",
+        "ClassScheduleRule",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/sessions/{sessionId}/attendance",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
+          "line": 28
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AttendanceRecord",
+        "AuditEvent",
+        "CatchUpPackage",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academic/sessions/{sessionId}",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/sessions/[sessionId]/route.ts",
+          "line": 135
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/classes/{id}/members",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/classes/[id]/members/route.ts",
+          "line": 9
+        }
+      ],
+      "callers": [
+        "app/admin/classes/[id]/edit/StudentManagement.tsx:32"
+      ],
+      "stores": [
+        "ClassCohort",
+        "ClassMembership",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/homework",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/homework/route.ts",
+          "line": 157
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Course",
+        "Exercise",
+        "HomeworkAssignment",
+        "StudentSessionEnrollment",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/homework/batch",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/homework/batch/route.ts",
+          "line": 23
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Course",
+        "Exercise",
+        "HomeworkAssignment",
+        "StudentSessionEnrollment",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/homework/{id}",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/homework/[id]/route.ts",
+          "line": 7
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "HomeworkAssignment",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/academic/sessions/{sessionId}/mode",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/academic/sessions/[sessionId]/mode/route.ts",
+          "line": 28
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/classes/{id}/schedule",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/classes/[id]/schedule/route.ts",
+          "line": 18
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "ClassCohort",
+        "ClassScheduleRule"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/centre-settings",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/route.ts",
+          "line": 27
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Center"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/academic/plan-items/{id}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/academic/plan-items/[id]/route.ts",
+          "line": 24
+        }
+      ],
+      "callers": [
+        "components/tutoring/PlanEditor.tsx:44"
+      ],
+      "stores": [
+        "ActivityLog",
+        "AuditEvent",
+        "SessionPlanItem",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/academic/help-requests/{id}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/academic/help-requests/[id]/route.ts",
+          "line": 106
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "HelpRequest"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/academic/attendance/bulk",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/attendance/bulk/route.ts",
+          "line": 25
+        }
+      ],
+      "callers": [
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:96"
+      ],
+      "stores": [
+        "AttendanceRecord",
+        "AuditEvent",
+        "CatchUpPackage",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/help-requests",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/help-requests/route.ts",
+          "line": 15
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "HelpRequest",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/academic/sessions/{sessionId}/students/{studentId}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+          "line": 10
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Course",
+        "Lesson",
+        "Session",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/admin/classes/[id]/edit/EditClassForm.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/classes/[id]/edit/StudentManagement.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/classes/create/CreateClassForm.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/api/academic/attendance/bulk/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/centre-settings/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/classes/[id]/members/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/classes/[id]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/classes/[id]/schedule/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/classes/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/help-requests/[id]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/help-requests/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/homework/[id]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/homework/batch/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/homework/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/plan-items/[id]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/mode/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/by-date/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/manage/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/presence/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/tutor/my-day/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "components/tutoring/PlanEditor.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "components/tutoring/PlanSessionForm.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "components/tutoring/PresenceReporter.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "components/tutoring/TutoringSettingsForm.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "lib/academic/route-helpers.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/academic/tutor-actions.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/catchups.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/session-capacity.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/session-plan.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/work-record.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201030000_tutoring_group_size/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201040000_work_record/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201050000_session_plan/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "HomeworkAssignment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "XPTransaction",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "GamificationProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentSessionEnrollment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SessionPresenceLog",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "HelpRequest",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ActivityLog",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Session",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ClassCohort",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentAgeAssessment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentLesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SessionPlanItem",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ClassMembership",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Enrollment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ExerciseAttempt",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Course",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Lesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ClassScheduleRule",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "CatchUpPackage",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Exercise",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/centre-settings.",
+      "evidence": "app/api/academic/centre-settings/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/classes/{dynamic}/schedule.",
+      "evidence": "app/api/academic/classes/[id]/schedule/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/classes.",
+      "evidence": "app/api/academic/classes/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/help-requests/{dynamic}.",
+      "evidence": "app/api/academic/help-requests/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/academic/help-requests/{dynamic}.",
+      "evidence": "app/api/academic/help-requests/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/help-requests.",
+      "evidence": "app/api/academic/help-requests/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/academic/help-requests.",
+      "evidence": "app/api/academic/help-requests/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/homework/{dynamic}.",
+      "evidence": "app/api/academic/homework/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/academic/homework/{dynamic}.",
+      "evidence": "app/api/academic/homework/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/academic/homework/batch.",
+      "evidence": "app/api/academic/homework/batch/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/homework.",
+      "evidence": "app/api/academic/homework/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/academic/homework.",
+      "evidence": "app/api/academic/homework/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/academic/sessions/{dynamic}/attendance.",
+      "evidence": "app/api/academic/sessions/[sessionId]/attendance/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/academic/sessions/{dynamic}/mode.",
+      "evidence": "app/api/academic/sessions/[sessionId]/mode/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/sessions/{dynamic}.",
+      "evidence": "app/api/academic/sessions/[sessionId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PUT /api/academic/sessions/{dynamic}.",
+      "evidence": "app/api/academic/sessions/[sessionId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for DELETE /api/academic/sessions/{dynamic}/students/{dynamic}.",
+      "evidence": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/academic/sessions/{dynamic}/students/{dynamic}.",
+      "evidence": "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/sessions/{dynamic}/students.",
+      "evidence": "app/api/academic/sessions/[sessionId]/students/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/academic/sessions/{dynamic}/students.",
+      "evidence": "app/api/academic/sessions/[sessionId]/students/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/sessions/by-date.",
+      "evidence": "app/api/academic/sessions/by-date/route.ts"
+    }
+  ],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query academic",
+    "traces": [
+      {
+        "request": "PUT /api/academic/centre-settings",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/tutoring/TutoringSettingsForm.tsx:37",
+          "PUT /api/academic/centre-settings",
+          "app/api/academic/centre-settings/route.ts:37",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [
+          "components/tutoring/TutoringSettingsForm.tsx:37"
+        ],
+        "handler_locations": [
+          "app/api/academic/centre-settings/route.ts:37"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/homework",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/homework",
+          "app/api/academic/homework/route.ts:17",
+          "HomeworkAssignment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/homework/route.ts:17"
+        ],
+        "stores": [
+          "HomeworkAssignment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/homework/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/academic/homework/{id}",
+          "app/api/academic/homework/[id]/route.ts:132",
+          "GamificationProfile",
+          "HomeworkAssignment",
+          "XPTransaction"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/homework/[id]/route.ts:132"
+        ],
+        "stores": [
+          "GamificationProfile",
+          "HomeworkAssignment",
+          "XPTransaction"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/sessions/presence",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/tutoring/PresenceReporter.tsx:22",
+          "POST /api/academic/sessions/presence",
+          "app/api/academic/sessions/presence/route.ts:20",
+          "SessionPresenceLog",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [
+          "components/tutoring/PresenceReporter.tsx:22"
+        ],
+        "handler_locations": [
+          "app/api/academic/sessions/presence/route.ts:20"
+        ],
+        "stores": [
+          "SessionPresenceLog",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/help-requests",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/help-requests",
+          "app/api/academic/help-requests/route.ts:139",
+          "ActivityLog",
+          "HelpRequest",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/help-requests/route.ts:139"
+        ],
+        "stores": [
+          "ActivityLog",
+          "HelpRequest",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/sessions/{sessionId}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/sessions/{sessionId}",
+          "app/api/academic/sessions/[sessionId]/route.ts:17",
+          "Session",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/route.ts:17"
+        ],
+        "stores": [
+          "Session",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/help-requests/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/help-requests/{id}",
+          "app/api/academic/help-requests/[id]/route.ts:15",
+          "HelpRequest"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/help-requests/[id]/route.ts:15"
+        ],
+        "stores": [
+          "HelpRequest"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "DELETE /api/academic/sessions/{sessionId}/students/{studentId}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "DELETE /api/academic/sessions/{sessionId}/students/{studentId}",
+          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:186",
+          "AuditEvent",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:186"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/sessions/{sessionId}/students",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/sessions/{sessionId}/students",
+          "app/api/academic/sessions/[sessionId]/students/route.ts:18",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/students/route.ts:18"
+        ],
+        "stores": [
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/sessions/manage",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/tutoring/PlanSessionForm.tsx:66",
+          "POST /api/academic/sessions/manage",
+          "app/api/academic/sessions/manage/route.ts:33",
+          "AgeAssessmentLesson",
+          "AuditEvent",
+          "Center",
+          "ClassCohort",
+          "Session",
+          "SessionPlanItem",
+          "StudentAgeAssessment",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "caller_locations": [
+          "components/tutoring/PlanSessionForm.tsx:66"
+        ],
+        "handler_locations": [
+          "app/api/academic/sessions/manage/route.ts:33"
+        ],
+        "stores": [
+          "AgeAssessmentLesson",
+          "AuditEvent",
+          "Center",
+          "ClassCohort",
+          "Session",
+          "SessionPlanItem",
+          "StudentAgeAssessment",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/classes/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:38",
+          "PATCH /api/academic/classes/{id}",
+          "app/api/academic/classes/[id]/route.ts:9",
+          "Center",
+          "ClassCohort",
+          "User"
+        ],
+        "caller_locations": [
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:38"
+        ],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/route.ts:9"
+        ],
+        "stores": [
+          "Center",
+          "ClassCohort",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "DELETE /api/academic/classes/{id}/members",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:54",
+          "DELETE /api/academic/classes/{id}/members",
+          "app/api/academic/classes/[id]/members/route.ts:80",
+          "ClassCohort",
+          "ClassMembership"
+        ],
+        "caller_locations": [
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:54"
+        ],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/members/route.ts:80"
+        ],
+        "stores": [
+          "ClassCohort",
+          "ClassMembership"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/classes",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/classes",
+          "app/api/academic/classes/route.ts:12",
+          "ClassCohort"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/route.ts:12"
+        ],
+        "stores": [
+          "ClassCohort"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/tutor/my-day",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/tutor/my-day/MyDayClient.tsx:29",
+          "GET /api/academic/tutor/my-day",
+          "app/api/academic/tutor/my-day/route.ts:11",
+          "Center",
+          "Enrollment",
+          "ExerciseAttempt",
+          "HelpRequest",
+          "HomeworkAssignment",
+          "Session"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/my-day/MyDayClient.tsx:29"
+        ],
+        "handler_locations": [
+          "app/api/academic/tutor/my-day/route.ts:11"
+        ],
+        "stores": [
+          "Center",
+          "Enrollment",
+          "ExerciseAttempt",
+          "HelpRequest",
+          "HomeworkAssignment",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/classes",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/classes/create/CreateClassForm.tsx:39",
+          "POST /api/academic/classes",
+          "app/api/academic/classes/route.ts:65",
+          "Center",
+          "ClassCohort",
+          "User"
+        ],
+        "caller_locations": [
+          "app/admin/classes/create/CreateClassForm.tsx:39"
+        ],
+        "handler_locations": [
+          "app/api/academic/classes/route.ts:65"
+        ],
+        "stores": [
+          "Center",
+          "ClassCohort",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/sessions/{sessionId}/students",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/sessions/{sessionId}/students",
+          "app/api/academic/sessions/[sessionId]/students/route.ts:110",
+          "AuditEvent",
+          "Center",
+          "Course",
+          "Lesson",
+          "Session",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/students/route.ts:110"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center",
+          "Course",
+          "Lesson",
+          "Session",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/sessions/by-date",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/sessions/by-date",
+          "app/api/academic/sessions/by-date/route.ts:9",
+          "Center",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/by-date/route.ts:9"
+        ],
+        "stores": [
+          "Center",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/classes/{id}/schedule",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:45",
+          "POST /api/academic/classes/{id}/schedule",
+          "app/api/academic/classes/[id]/schedule/route.ts:62",
+          "Center",
+          "ClassCohort",
+          "ClassScheduleRule",
+          "Session"
+        ],
+        "caller_locations": [
+          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:45"
+        ],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/schedule/route.ts:62"
+        ],
+        "stores": [
+          "Center",
+          "ClassCohort",
+          "ClassScheduleRule",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/sessions/{sessionId}/attendance",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/sessions/{sessionId}/attendance",
+          "app/api/academic/sessions/[sessionId]/attendance/route.ts:28",
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/attendance/route.ts:28"
+        ],
+        "stores": [
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/sessions/{sessionId}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/sessions/{sessionId}",
+          "app/api/academic/sessions/[sessionId]/route.ts:135",
+          "AuditEvent",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/route.ts:135"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/classes/{id}/members",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:32",
+          "POST /api/academic/classes/{id}/members",
+          "app/api/academic/classes/[id]/members/route.ts:9",
+          "ClassCohort",
+          "ClassMembership",
+          "User"
+        ],
+        "caller_locations": [
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:32"
+        ],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/members/route.ts:9"
+        ],
+        "stores": [
+          "ClassCohort",
+          "ClassMembership",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/homework",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/homework",
+          "app/api/academic/homework/route.ts:157",
+          "AuditEvent",
+          "Course",
+          "Exercise",
+          "HomeworkAssignment",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/homework/route.ts:157"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Course",
+          "Exercise",
+          "HomeworkAssignment",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/homework/batch",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/homework/batch",
+          "app/api/academic/homework/batch/route.ts:23",
+          "AuditEvent",
+          "Course",
+          "Exercise",
+          "HomeworkAssignment",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/homework/batch/route.ts:23"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Course",
+          "Exercise",
+          "HomeworkAssignment",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/homework/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/homework/{id}",
+          "app/api/academic/homework/[id]/route.ts:7",
+          "HomeworkAssignment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/homework/[id]/route.ts:7"
+        ],
+        "stores": [
+          "HomeworkAssignment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/sessions/{sessionId}/mode",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/academic/sessions/{sessionId}/mode",
+          "app/api/academic/sessions/[sessionId]/mode/route.ts:28",
+          "AuditEvent",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/mode/route.ts:28"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/classes/{id}/schedule",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/classes/{id}/schedule",
+          "app/api/academic/classes/[id]/schedule/route.ts:18",
+          "ClassCohort",
+          "ClassScheduleRule"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/schedule/route.ts:18"
+        ],
+        "stores": [
+          "ClassCohort",
+          "ClassScheduleRule"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/centre-settings",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/centre-settings",
+          "app/api/academic/centre-settings/route.ts:27",
+          "Center"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/route.ts:27"
+        ],
+        "stores": [
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/plan-items/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/tutoring/PlanEditor.tsx:44",
+          "PATCH /api/academic/plan-items/{id}",
+          "app/api/academic/plan-items/[id]/route.ts:24",
+          "ActivityLog",
+          "AuditEvent",
+          "SessionPlanItem",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [
+          "components/tutoring/PlanEditor.tsx:44"
+        ],
+        "handler_locations": [
+          "app/api/academic/plan-items/[id]/route.ts:24"
+        ],
+        "stores": [
+          "ActivityLog",
+          "AuditEvent",
+          "SessionPlanItem",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/help-requests/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/academic/help-requests/{id}",
+          "app/api/academic/help-requests/[id]/route.ts:106",
+          "HelpRequest"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/help-requests/[id]/route.ts:106"
+        ],
+        "stores": [
+          "HelpRequest"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/attendance/bulk",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:96",
+          "POST /api/academic/attendance/bulk",
+          "app/api/academic/attendance/bulk/route.ts:25",
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Session"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:96"
+        ],
+        "handler_locations": [
+          "app/api/academic/attendance/bulk/route.ts:25"
+        ],
+        "stores": [
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/help-requests",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/help-requests",
+          "app/api/academic/help-requests/route.ts:15",
+          "HelpRequest",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/help-requests/route.ts:15"
+        ],
+        "stores": [
+          "HelpRequest",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/sessions/{sessionId}/students/{studentId}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/academic/sessions/{sessionId}/students/{studentId}",
+          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:10",
+          "AuditEvent",
+          "Course",
+          "Lesson",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:10"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Course",
+          "Lesson",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [
+      "API_HANDLER_WITHOUT_STATIC_CALLER"
+    ],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

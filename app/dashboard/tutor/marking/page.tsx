@@ -242,7 +242,7 @@ export default async function TutorMarkingPage() {
                         {hw.student.name}
                       </h3>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                        {hw.course.title} - {hw.exercise?.title || "Assignment"}
+                        {hw.course?.title ?? "Tutoring"} - {hw.exercise?.title || "Assignment"}
                       </p>
                       <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
                         <span>

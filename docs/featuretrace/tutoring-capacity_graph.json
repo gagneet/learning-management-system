@@ -1,0 +1,491 @@
+{
+  "tag": "tutoring-capacity",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 10,
+  "nodes": [
+    {
+      "file": "app/admin/settings/page.tsx",
+      "tag": "tutoring-capacity",
+      "layer": "frontend",
+      "description": "Centre settings page: group size and lesson length.",
+      "data_flow": "this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)",
+      "related": [
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/capacity.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/centre-settings/route.ts",
+      "tag": "tutoring-capacity",
+      "layer": "router",
+      "description": "Read/update the centre's tutoring settings (group size, lesson length).",
+      "data_flow": "admin settings page → GET/PUT /api/academic/centre-settings → Center.settings.tutoring (centre-scoped)",
+      "related": [
+        "lib/tutoring/capacity.ts",
+        "app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/tutoring-capacity-routes.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "tag": "tutoring-capacity",
+      "layer": "router",
+      "description": "List/add/remove students in a session; adds reserve a seat first.",
+      "data_flow": "tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-capacity.ts",
+        "lib/tutoring/capacity.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/tutoring-capacity-routes.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/sessions/manage/route.ts",
+      "tag": "tutoring-capacity",
+      "layer": "router",
+      "description": "Create a session with its students; enforces group size and maxStudents.",
+      "data_flow": "session planner → POST /api/academic/sessions/manage → effectiveCapacity → Session + StudentSessionEnrollment (centre-scoped)",
+      "related": [
+        "lib/tutoring/capacity.ts",
+        "lib/tutoring/session-capacity.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Session",
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/tutoring-capacity-routes.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/GroupSizeWarning.tsx",
+      "tag": "tutoring-capacity",
+      "layer": "frontend",
+      "description": "Inline warning shown wherever an admin sets a group size above 6.",
+      "data_flow": "group-size inputs → GroupSizeWarning (no I/O) (global)",
+      "related": [
+        "lib/tutoring/capacity.ts",
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/TutoringSettingsForm.tsx",
+      "tag": "tutoring-capacity",
+      "layer": "frontend",
+      "description": "Admin form for centre group size and lesson length.",
+      "data_flow": "this form → PUT /api/academic/centre-settings → Center.settings.tutoring (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "components/tutoring/GroupSizeWarning.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/capacity.ts",
+      "tag": "tutoring-capacity",
+      "layer": "domain",
+      "description": "Owner of group-size rules: centre settings, session capacity, >6 warning.",
+      "data_flow": "Center.settings.tutoring + Session.maxStudents → effectiveCapacity → enrolment routes (centre-scoped)",
+      "related": [
+        "app/api/academic/sessions/[sessionId]/students/route.ts",
+        "app/api/academic/sessions/manage/route.ts",
+        "app/api/academic/centre-settings/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center",
+        "Session"
+      ],
+      "tests": [
+        "tests/api/tutoring-capacity.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/session-capacity.ts",
+      "tag": "tutoring-capacity",
+      "layer": "service",
+      "description": "Transactional seat reservation for session enrolments.",
+      "data_flow": "enrolment routes → reserveSessionSeats(tx) → pg_advisory_xact_lock + StudentSessionEnrollment count (centre-scoped)",
+      "related": [
+        "lib/tutoring/capacity.ts",
+        "app/api/academic/sessions/[sessionId]/students/route.ts",
+        "app/api/academic/sessions/manage/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Session",
+        "Center",
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/tutoring-capacity-routes.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutoring-capacity-routes.test.ts",
+      "tag": "tutoring-capacity",
+      "layer": "test",
+      "description": "Route-level enforcement of group size (TC-1).",
+      "data_flow": "POST students / POST manage / PUT centre-settings → reserveSessionSeats → Session, Center (centre-scoped)",
+      "related": [
+        "app/api/academic/sessions/[sessionId]/students/route.ts",
+        "app/api/academic/sessions/manage/route.ts",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/session-capacity.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutoring-capacity.test.ts",
+      "tag": "tutoring-capacity",
+      "layer": "test",
+      "description": "Rules for configurable group size (TC-1).",
+      "data_flow": "lib/tutoring/capacity.ts pure rules (centre-scoped)",
+      "related": [
+        "lib/tutoring/capacity.ts",
+        "docs/tutoring-core/TASKS.md"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "prisma.center.findUnique",
+      "type": "data_flow",
+      "label": "this page → prisma.center.findUnique"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "TutoringSettingsForm",
+      "type": "data_flow",
+      "label": "prisma.center.findUnique → TutoringSettingsForm"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "PUT /api/academic/centre-settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/centre-settings/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings",
+      "type": "data_flow",
+      "label": "admin settings page → GET/PUT /api/academic/centre-settings"
+    },
+    {
+      "from": "app/api/academic/centre-settings/route.ts",
+      "to": "Center.settings.tutoring (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings → Center.settings.tutoring (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/route.ts",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/centre-settings/route.ts",
+      "to": "app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "POST /api/academic/sessions/[sessionId]/students",
+      "type": "data_flow",
+      "label": "tutor/admin UI → POST /api/academic/sessions/[sessionId]/students"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "reserveSessionSeats",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/[sessionId]/students → reserveSessionSeats"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "StudentSessionEnrollment (centre-scoped)",
+      "type": "data_flow",
+      "label": "reserveSessionSeats → StudentSessionEnrollment (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/session-capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "POST /api/academic/sessions/manage",
+      "type": "data_flow",
+      "label": "session planner → POST /api/academic/sessions/manage"
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "effectiveCapacity",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/manage → effectiveCapacity"
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "Session + StudentSessionEnrollment (centre-scoped)",
+      "type": "data_flow",
+      "label": "effectiveCapacity → Session + StudentSessionEnrollment (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "lib/tutoring/session-capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/GroupSizeWarning.tsx",
+      "to": "GroupSizeWarning (no I/O) (global)",
+      "type": "data_flow",
+      "label": "group-size inputs → GroupSizeWarning (no I/O) (global)"
+    },
+    {
+      "from": "components/tutoring/GroupSizeWarning.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/GroupSizeWarning.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/GroupSizeWarning.tsx",
+      "to": "app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutoringSettingsForm.tsx",
+      "to": "PUT /api/academic/centre-settings",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/centre-settings"
+    },
+    {
+      "from": "components/tutoring/TutoringSettingsForm.tsx",
+      "to": "Center.settings.tutoring (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings → Center.settings.tutoring (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/TutoringSettingsForm.tsx",
+      "to": "app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutoringSettingsForm.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutoringSettingsForm.tsx",
+      "to": "components/tutoring/GroupSizeWarning.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/capacity.ts",
+      "to": "effectiveCapacity",
+      "type": "data_flow",
+      "label": "Center.settings.tutoring + Session.maxStudents → effectiveCapacity"
+    },
+    {
+      "from": "lib/tutoring/capacity.ts",
+      "to": "enrolment routes (centre-scoped)",
+      "type": "data_flow",
+      "label": "effectiveCapacity → enrolment routes (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/capacity.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/capacity.ts",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/capacity.ts",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-capacity.ts",
+      "to": "reserveSessionSeats(tx)",
+      "type": "data_flow",
+      "label": "enrolment routes → reserveSessionSeats(tx)"
+    },
+    {
+      "from": "lib/tutoring/session-capacity.ts",
+      "to": "pg_advisory_xact_lock + StudentSessionEnrollment count (centre-scoped)",
+      "type": "data_flow",
+      "label": "reserveSessionSeats(tx) → pg_advisory_xact_lock + StudentSessionEnrollment count (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/session-capacity.ts",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-capacity.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-capacity.ts",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-capacity-routes.test.ts",
+      "to": "reserveSessionSeats",
+      "type": "data_flow",
+      "label": "POST students / POST manage / PUT centre-settings → reserveSessionSeats"
+    },
+    {
+      "from": "tests/api/tutoring-capacity-routes.test.ts",
+      "to": "Session, Center (centre-scoped)",
+      "type": "data_flow",
+      "label": "reserveSessionSeats → Session, Center (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutoring-capacity-routes.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-capacity-routes.test.ts",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-capacity-routes.test.ts",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-capacity-routes.test.ts",
+      "to": "lib/tutoring/session-capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-capacity.test.ts",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-capacity.test.ts",
+      "to": "docs/tutoring-core/TASKS.md",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center",
+      "Session",
+      "StudentSessionEnrollment"
+    ]
+  },
+  "feature_toggles": []
+}

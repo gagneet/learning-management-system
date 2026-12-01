@@ -1,0 +1,101 @@
+flowchart TD
+    n_postgres_table_075822ad551207[("postgres_table: AcademicProfileLog")]
+    n_postgres_table_77508c97b4c33b[("postgres_table: AgeAssessmentLesson")]
+    n_postgres_table_64f716164b7071[("postgres_table: AgePromotionTest")]
+    n_postgres_table_6b8a62af43d581[("postgres_table: ApprovalRequest")]
+    n_postgres_table_50e3aceebd8db4[("postgres_table: AssessmentAge")]
+    n_postgres_table_4d093ec9256b81[("postgres_table: AttendanceRecord")]
+    n_postgres_table_767553fb515452[("postgres_table: Award")]
+    n_postgres_table_0618d8a1fcfd60[("postgres_table: CatchUpPackage")]
+    n_postgres_table_a96ed217628ab2[("postgres_table: Center")]
+    n_postgres_table_6961c78223ce21[("postgres_table: ClassCohort")]
+    n_postgres_table_cac29c9c75919d[("postgres_table: Course")]
+    n_postgres_table_e2c182a82f84b8[("postgres_table: Enrollment")]
+    n_postgres_table_4d6cf3b4419b2a[("postgres_table: Exercise")]
+    n_postgres_table_b04490c41bc4c7[("postgres_table: ExerciseAttempt")]
+    n_postgres_table_f2130cd75c389a[("postgres_table: FeePlan")]
+    n_postgres_table_447c0e37ef54b6[("postgres_table: GamificationProfile")]
+    n_postgres_table_527207acbc46ab[("postgres_table: HelpRequest")]
+    n_postgres_table_623a1edf1f0eac[("postgres_table: HomeworkAssignment")]
+    n_postgres_table_e34b9976bac913[("postgres_table: Invoice")]
+    n_postgres_table_42f13cec6e26a8[("postgres_table: Lesson")]
+    n_postgres_table_0b90a0650ad599[("postgres_table: Payment")]
+    n_postgres_table_45e5dcdb824012[("postgres_table: Refund")]
+    n_postgres_table_8f33570a3c1c51[("postgres_table: Session")]
+    n_postgres_table_de74164594ee25[("postgres_table: StudentAgeAssessment")]
+    n_postgres_table_be97ea3fff2291[("postgres_table: StudentSessionEnrollment")]
+    n_postgres_table_b5de8682223a2d[("postgres_table: SubjectAssessment")]
+    n_postgres_table_02f60646d9cdb2[("postgres_table: Ticket")]
+    n_postgres_table_c48e18ce2f9a86[("postgres_table: TutorNote")]
+    n_postgres_table_a422a2cfaae6ef[("postgres_table: User")]
+    n_postgres_table_7fef0865d8abf7[("postgres_table: pg_constraint")]
+    n_postgres_table_02f60646d9cdb2 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_02f60646d9cdb2 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_02f60646d9cdb2 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_4d093ec9256b81
+    n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
+    n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_b5de8682223a2d
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
+    n_postgres_table_0b90a0650ad599 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_0b90a0650ad599 -->|REFERENCES · exact| n_postgres_table_e34b9976bac913
+    n_postgres_table_447c0e37ef54b6 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_45e5dcdb824012 -->|REFERENCES · exact| n_postgres_table_0b90a0650ad599
+    n_postgres_table_45e5dcdb824012 -->|REFERENCES · exact| n_postgres_table_6b8a62af43d581
+    n_postgres_table_45e5dcdb824012 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_45e5dcdb824012 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_4d093ec9256b81 -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
+    n_postgres_table_4d093ec9256b81 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_4d093ec9256b81 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_4d6cf3b4419b2a -->|REFERENCES · exact| n_postgres_table_42f13cec6e26a8
+    n_postgres_table_4d6cf3b4419b2a -->|REFERENCES · exact| n_postgres_table_77508c97b4c33b
+    n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
+    n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
+    n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_be97ea3fff2291
+    n_postgres_table_623a1edf1f0eac -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
+    n_postgres_table_623a1edf1f0eac -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_623a1edf1f0eac -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_623a1edf1f0eac -->|REFERENCES · exact| n_postgres_table_be97ea3fff2291
+    n_postgres_table_623a1edf1f0eac -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
+    n_postgres_table_64f716164b7071 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_6961c78223ce21 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_6961c78223ce21 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_6b8a62af43d581 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_6b8a62af43d581 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_6b8a62af43d581 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_767553fb515452 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_77508c97b4c33b -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_6961c78223ce21
+    n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_a422a2cfaae6ef -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_a422a2cfaae6ef -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
+    n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_623a1edf1f0eac
+    n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_be97ea3fff2291
+    n_postgres_table_b5de8682223a2d -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_b5de8682223a2d -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_b5de8682223a2d -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
+    n_postgres_table_be97ea3fff2291 -->|REFERENCES · exact| n_postgres_table_42f13cec6e26a8
+    n_postgres_table_be97ea3fff2291 -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
+    n_postgres_table_be97ea3fff2291 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_be97ea3fff2291 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_be97ea3fff2291 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
+    n_postgres_table_c48e18ce2f9a86 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_c48e18ce2f9a86 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_c48e18ce2f9a86 -->|REFERENCES · exact| n_postgres_table_be97ea3fff2291
+    n_postgres_table_c48e18ce2f9a86 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
+    n_postgres_table_cac29c9c75919d -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_cac29c9c75919d -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_e2c182a82f84b8 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_e2c182a82f84b8 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
+    n_postgres_table_e34b9976bac913 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_e34b9976bac913 -->|REFERENCES · exact| n_postgres_table_f2130cd75c389a
+    n_postgres_table_f2130cd75c389a -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+%% produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter

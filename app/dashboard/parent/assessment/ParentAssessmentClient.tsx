@@ -1,7 +1,12 @@
 "use client";
+// @featuretrace:tutoring-levels — Parent assessment UI; renders only family (Year level) labels.
+// Layer: frontend
+// Data flow: page.tsx props (already Year levels) → placement cards, history, comparison (centre-scoped)
+// Related: app/dashboard/parent/assessment/page.tsx
+//          lib/tutoring/levels.ts
+// Tests: tests/tutoring-levels.spec.ts
 
 import { useState } from "react";
-import { StudentAssessmentClient } from "@/app/dashboard/tutor/students/[studentId]/assessment/StudentAssessmentClient";
 import { ChevronDown, ChevronUp, User, TrendingUp, BookOpen, Award } from "lucide-react";
 
 // ---------------------------------------------------------------------------
@@ -24,14 +29,27 @@ type LessonCompletion = {
   };
 };
 
+/** Levels arrive already converted to a family label (Year level) on the server. */
+type FamilyLevel = { label: string };
+
+type PromotionAttempt = {
+  id: string;
+  submitted: boolean;
+  outcome: string;
+  percentageScore: number | null;
+  startedAt: string;
+  promotionTest: { title: string; subject: string; totalMarks: number; passingScore: number };
+  promotedTo: string | null;
+};
+
 type HistoryEntry = {
   id: string;
   changeType: string;
   reason: string | null;
   testScore: number | null;
   createdAt: string;
-  fromAge: { displayLabel: string } | null;
-  toAge: { displayLabel: string };
+  fromAge: FamilyLevel | null;
+  toAge: FamilyLevel;
   changedBy: { name: string | null; role: string };
 };
 
@@ -43,31 +61,22 @@ type Placement = {
   status: string;
   readyForPromotion: boolean;
   placedAt: string;
-  currentAge: {
-    id: string;
-    ageYear: number;
-    ageMonth: number;
-    displayLabel: string;
-    australianYear: string | null;
-  };
-  initialAge: {
-    id: string;
-    ageYear: number;
-    ageMonth: number;
-    displayLabel: string;
-  } | null;
+  currentAge: FamilyLevel;
+  initialAge: FamilyLevel | null;
   lessonCompletions: LessonCompletion[];
   historyLog: HistoryEntry[];
-  promotionAttempts: any[];
+  promotionAttempts: PromotionAttempt[];
   placedBy: { name: string | null; role: string };
   placementMethod: string;
   placementNotes: string | null;
 };
 
-type ChildData = {
+export type ChildData = {
   id: string;
   name: string;
   chronoAge: number | null;
+  /** Year-level summary across subjects, e.g. "Year 2–3" (lib/tutoring/levels.ts) */
+  overallLevel: string;
   placements: Placement[];
 };
 
@@ -250,11 +259,12 @@ function PromotionHistoryTimeline({ historyLog }: { historyLog: HistoryEntry[] }
                 </span>
                 {entry.fromAge ? (
                   <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {entry.fromAge.displayLabel} &rarr; {entry.toAge.displayLabel}
+                    <span data-testid="level-label">{entry.fromAge.label}</span> &rarr;{" "}
+                    <span data-testid="level-label">{entry.toAge.label}</span>
                   </span>
                 ) : (
                   <span className="text-xs text-gray-500 dark:text-gray-400">
-                    at {entry.toAge.displayLabel}
+                    at <span data-testid="level-label">{entry.toAge.label}</span>
                   </span>
                 )}
                 <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto">
@@ -295,14 +305,9 @@ function EnhancedPlacementCard({ placement }: { placement: Placement }) {
             {placement.subject.charAt(0) + placement.subject.slice(1).toLowerCase()}
           </span>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className="text-base font-bold text-gray-900 dark:text-white">
-              {placement.currentAge.displayLabel}
+            <span data-testid="level-label" className="text-base font-bold text-gray-900 dark:text-white">
+              {placement.currentAge.label}
             </span>
-            {placement.currentAge.australianYear && (
-              <span className="text-xs text-gray-500 dark:text-gray-400">
-                {placement.currentAge.australianYear}
-              </span>
-            )}
           </div>
         </div>
         <div className="text-right">
@@ -367,6 +372,28 @@ function EnhancedPlacementCard({ placement }: { placement: Placement }) {
         </div>
       )}
 
+      {placement.promotionAttempts.length > 0 && (
+        <div className="px-4 pb-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-1">
+            Recent level tests
+          </p>
+          <ul className="space-y-1 text-xs text-gray-600 dark:text-gray-300">
+            {placement.promotionAttempts.map((a) => (
+              <li key={a.id} className="flex flex-wrap gap-x-2">
+                <span className="font-medium">{a.promotionTest.title}</span>
+                {a.percentageScore !== null && <span>{Math.round(a.percentageScore)}%</span>}
+                <span className="text-gray-400">{a.outcome.replace(/_/g, " ").toLowerCase()}</span>
+                {a.promotedTo && (
+                  <span>
+                    → <span data-testid="level-label">{a.promotedTo}</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Promotion History Timeline */}
       {placement.historyLog.length > 0 && (
         <div className="px-4 pb-4">
@@ -420,18 +447,8 @@ function ChildrenComparisonCard({ items }: { items: ChildData[] }) {
           // Subjects ready for promotion
           const readyCount = placements.filter((p) => p.readyForPromotion).length;
 
-          // Avg level progress: average (ageYear + ageMonth/12) across placements
-          const avgLevel =
-            numPlacements > 0
-              ? placements.reduce(
-                  (acc, p) =>
-                    acc + (p.currentAge.ageYear + p.currentAge.ageMonth / 12),
-                  0
-                ) / numPlacements
-              : 0;
-
-          // Normalise bar: 4.0–18.0 range → 0–100%
-          const barPct = Math.max(0, Math.min(((avgLevel - 4) / 14) * 100, 100));
+          // Families see a Year-level range (computed on the server), never an assessment age
+          const barPct = avgCompletion;
 
           const gradient = CHILD_GRADIENT_COLORS[idx % CHILD_GRADIENT_COLORS.length];
 
@@ -496,9 +513,9 @@ function ChildrenComparisonCard({ items }: { items: ChildData[] }) {
               {/* Mini bar chart — avg level progress */}
               <div>
                 <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
-                  <span>Avg level</span>
-                  <span className="font-semibold text-gray-700 dark:text-gray-300">
-                    {numPlacements > 0 ? avgLevel.toFixed(1) : "—"}
+                  <span>Year level</span>
+                  <span data-testid="level-label" className="font-semibold text-gray-700 dark:text-gray-300">
+                    {child.overallLevel}
                   </span>
                 </div>
                 <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
@@ -507,10 +524,7 @@ function ChildrenComparisonCard({ items }: { items: ChildData[] }) {
                     style={{ width: `${barPct}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-xs text-gray-300 dark:text-gray-600 mt-0.5">
-                  <span>4.0</span>
-                  <span>18.0</span>
-                </div>
+                <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Lessons completed at current level</p>
               </div>
             </div>
           );
@@ -587,18 +601,6 @@ function ChildSection({ child, childIndex }: { child: ChildData; childIndex: num
             </div>
           )}
 
-          {/* Full StudentAssessmentClient below for complete view */}
-          <div className="mt-6 border-t border-gray-100 dark:border-gray-700 pt-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4">
-              Full Assessment Detail
-            </p>
-            <StudentAssessmentClient
-              student={{ id: child.id, name: child.name, chronoAge: child.chronoAge }}
-              placements={child.placements as any}
-              assessmentAges={[]}
-              canEdit={false}
-            />
-          </div>
         </div>
       )}
     </div>

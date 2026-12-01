@@ -24,7 +24,6 @@ export default async function TutorDashboardPage() {
   // Fetch tutor data
   // ⚡ Bolt Optimization: Eliminated redundant and deep includes.
   // Using _count for enrollments and lessons instead of fetching full arrays.
-  // Removed unused attendance user names.
   const [courses, enrollments, upcomingSessions, todaySessions] = await Promise.all([
     prisma.course.findMany({
       where: { teacherId: user.id },
@@ -80,7 +79,7 @@ export default async function TutorDashboardPage() {
             lesson: { select: { title: true } },
           },
         },
-        attendance: true, // Only .length used in client
+        attendanceRecords: { where: { status: { in: ["PRESENT", "LATE"] } }, select: { id: true } },
       },
       orderBy: {
         startTime: "asc",
@@ -101,7 +100,7 @@ export default async function TutorDashboardPage() {
             lesson: { select: { title: true } },
           },
         },
-        attendance: true, // Only .length used in client
+        attendanceRecords: { where: { status: { in: ["PRESENT", "LATE"] } }, select: { id: true } },
       },
       orderBy: { startTime: "asc" },
     }),

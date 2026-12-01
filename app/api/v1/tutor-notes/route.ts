@@ -1,6 +1,13 @@
+// @featuretrace:tutoring-work-record — Tutor notes; a note on an enrolment is referenced (not copied) in the work record.
+// Layer: router
+// Data flow: tutor UI → POST /api/v1/tutor-notes → TutorNote + recordWork(TUTOR_NOTE) (centre-scoped)
+// Related: lib/tutoring/work-record.ts
+// Table: TutorNote, ActivityLog
+// Tests: tests/api/tutoring-work-record.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { recordWork } from "@/lib/tutoring/work-record";
 import { NoteVisibility } from "@prisma/client";
 import { isOneOf } from "@/lib/academic/route-helpers";
 
@@ -269,6 +276,16 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    if (enrollmentId) {
+      // The note text stays in TutorNote (visibility-controlled); the work record only points at it.
+      await recordWork(prisma, {
+        enrollmentId,
+        type: "TUTOR_NOTE",
+        activityId: note.id,
+        details: { visibility: finalVisibility },
+      });
+    }
 
     return NextResponse.json(
       {

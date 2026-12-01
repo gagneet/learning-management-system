@@ -1,7 +1,12 @@
+// @featuretrace:exercise-ownership — Exercise details, only for centres allowed to use the exercise; answer keys stripped for students/parents.
+// Layer: router
+// Data flow: GET /api/v1/exercises/[id] → canUseExercise → publicQuestions (centre-scoped)
+// Related: lib/exercises.ts
+// Tests: tests/api/exercise-ownership.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { publicQuestions } from "@/lib/exercises";
+import { canUseExercise, EXERCISE_OWNER_SELECT, publicQuestions } from "@/lib/exercises";
 
 // GET /api/v1/exercises/:id - Get exercise details
 export async function GET(
@@ -21,41 +26,8 @@ export async function GET(
     const exercise = await prisma.exercise.findUnique({
       where: { id: exerciseId },
       include: {
-        lesson: {
-          include: {
-            module: {
-              include: {
-                course: {
-                  select: {
-                    id: true,
-                    title: true,
-                    slug: true,
-                    centerId: true,
-                  },
-                },
-              },
-            },
-            unit: {
-              include: {
-                course: {
-                  select: {
-                    id: true,
-                    title: true,
-                    slug: true,
-                    centerId: true,
-                  },
-                },
-                gradeLevel: {
-                  select: {
-                    id: true,
-                    level: true,
-                    label: true,
-                  },
-                },
-              },
-            },
-          },
-        },
+        ...EXERCISE_OWNER_SELECT,
+        ageLesson: { select: { id: true, title: true, centreId: true, subject: true, lessonNumber: true } },
       },
     });
 
@@ -66,11 +38,7 @@ export async function GET(
       );
     }
 
-    // Check center access
-    const courseCenter = exercise.lesson.module?.course?.centerId ||
-                         exercise.lesson.unit?.course?.centerId;
-
-    if (user.role !== "SUPER_ADMIN" && courseCenter && courseCenter !== user.centerId) {
+    if (!canUseExercise(user, exercise)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

@@ -1,0 +1,100 @@
+<!-- produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter -->
+# Feature group: awards
+
+A feature group is a route area named by its first path segment, not a business feature. Rename it and write its purpose; the facts below are what the source shows.
+
+> The analysis was incomplete, so this page may miss evidence. See index.md.
+
+```mermaid
+mindmap
+  root(("awards"))
+    m1["API"]
+      m2["GET /api/v1/awards"]
+      m3["DELETE /api/v1/awards/#123;id#125;"]
+      m4["POST /api/v1/awards"]
+      m5["PATCH /api/v1/awards/#123;id#125;"]
+      m6["POST /api/v1/awards/#123;id#125;/redeem"]
+      m7["GET /api/v1/awards/#123;id#125;"]
+    m8["Code: router"]
+      m9["app/api/v1/awards/#91;id#93;/redeem/route.ts"]
+      m10["app/api/v1/awards/#91;id#93;/route.ts"]
+      m11["app/api/v1/awards/route.ts"]
+    m12["Code: service"]
+      m13["lib/gamification-utils.ts"]
+    m14["Code: model"]
+      m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m16["prisma/schema.prisma"]
+    m17["Code: frontend"]
+      m18["app/dashboard/student/awards/AwardsRedemptionClient.tsx"]
+    m19["Stores"]
+      m20["User (PostgreSQL table)"]
+      m21["Award (PostgreSQL table)"]
+      m22["GamificationProfile (PostgreSQL table)"]
+      m23["AwardRedemption (PostgreSQL table)"]
+      m24["XPTransaction (PostgreSQL table)"]
+    m25["Gaps"]
+      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
+      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
+      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
+      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
+      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
+```
+
+## Endpoints
+
+| Method | Path | Handler | Callers | Stores | Resolution |
+|---|---|---|---|---|---|
+| GET | `/api/v1/awards` | app/api/v1/awards/route.ts:8 | none found | Award, GamificationProfile, User | exact |
+| DELETE | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:184 | none found | Award, AwardRedemption | exact |
+| POST | `/api/v1/awards` | app/api/v1/awards/route.ts:128 | none found | Award | exact |
+| PATCH | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:85 | none found | Award | exact |
+| POST | `/api/v1/awards/{id}/redeem` | app/api/v1/awards/[id]/redeem/route.ts:16 | app/dashboard/student/awards/AwardsRedemptionClient.tsx:87 | Award, AwardRedemption, GamificationProfile, User, XPTransaction | exact |
+| GET | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:15 | none found | Award | exact |
+
+## Pages
+
+None found.
+
+## Files by layer
+
+| File | Layer |
+|---|---|
+| app/api/v1/awards/[id]/redeem/route.ts | router |
+| app/api/v1/awards/[id]/route.ts | router |
+| app/api/v1/awards/route.ts | router |
+| app/dashboard/student/awards/AwardsRedemptionClient.tsx | frontend |
+| lib/gamification-utils.ts | service |
+| prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/schema.prisma | model |
+
+## Gaps
+
+| Code | Severity | Evidence | Message |
+|---|---|---|---|
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/awards/[id]/route.ts | No static frontend caller was found for DELETE /api/v1/awards/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/awards/[id]/route.ts | No static frontend caller was found for GET /api/v1/awards/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/awards/[id]/route.ts | No static frontend caller was found for PATCH /api/v1/awards/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/awards/route.ts | No static frontend caller was found for GET /api/v1/awards. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/awards/route.ts | No static frontend caller was found for POST /api/v1/awards. |
+
+## Debugging plan
+
+These are static trace candidates. Repository Lens adds no logger, span, dependency or build hook to the application.
+
+Start with `repolens analyze --query awards`. If you add runtime telemetry, carry one trace or request id across the client, handler and store boundaries; record route templates, status, duration and error class, and exclude bodies, authorization headers, cookies and secrets.
+
+| Request | Direction | Static chain | First check | Resolution |
+|---|---|---|---|---|
+| `GET /api/v1/awards` | feature endpoint | no static caller found → GET /api/v1/awards → app/api/v1/awards/route.ts:8 → Award → GamificationProfile → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/awards/{id}` | feature endpoint | no static caller found → DELETE /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:184 → Award → AwardRedemption | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/awards` | feature endpoint | no static caller found → POST /api/v1/awards → app/api/v1/awards/route.ts:128 → Award | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/awards/{id}` | feature endpoint | no static caller found → PATCH /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:85 → Award | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/awards/{id}/redeem` | feature endpoint | app/dashboard/student/awards/AwardsRedemptionClient.tsx:87 → POST /api/v1/awards/{id}/redeem → app/api/v1/awards/[id]/redeem/route.ts:16 → Award → AwardRedemption → GamificationProfile → User → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/awards/{id}` | feature endpoint | no static caller found → GET /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:15 → Award | the client and handler locations, then each store boundary | exact |
+
+## Not known from the source
+
+- Business purpose and rules: the source shows what the code touches, not why.
+- Authorization: middleware, guards and server-action checks are not modelled.
+- Request and response shapes the source does not declare as models.
+- Runtime behaviour: which branches run, feature flags, environment configuration.

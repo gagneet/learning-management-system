@@ -72,12 +72,6 @@ export default async function TutorCoursesPage() {
             >
               Build Lessons
             </Link>
-            <Link
-              href="/courses/create"
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              + Create New Course
-            </Link>
           </div>
         </div>
 
@@ -89,14 +83,8 @@ export default async function TutorCoursesPage() {
               No Courses Yet
             </h2>
             <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Create your first course to start teaching
+              Courses are an optional add-on; tutoring sessions are planned from each student&apos;s level.
             </p>
-            <Link
-              href="/courses/create"
-              className="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Create Your First Course
-            </Link>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

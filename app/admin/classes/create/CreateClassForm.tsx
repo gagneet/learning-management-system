@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import GroupSizeWarning from "@/components/tutoring/GroupSizeWarning";
+import { GROUP_SIZE_CEILING } from "@/lib/tutoring/capacity";
 
 interface Teacher {
   id: string;
@@ -23,7 +25,7 @@ export function CreateClassForm({ teachers }: CreateClassFormProps) {
     teacherId: "",
     startDate: "",
     endDate: "",
-    maxCapacity: 20,
+    maxCapacity: 5,
     gradeMin: "",
     gradeMax: "",
   });
@@ -153,17 +155,20 @@ export function CreateClassForm({ teachers }: CreateClassFormProps) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Max Capacity
+          <label htmlFor="maxCapacity" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Group size (max {GROUP_SIZE_CEILING})
           </label>
           <input
+            id="maxCapacity"
             type="number"
             name="maxCapacity"
             min="1"
+            max={GROUP_SIZE_CEILING}
             value={formData.maxCapacity}
             onChange={handleChange}
             className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
           />
+          <GroupSizeWarning size={Number(formData.maxCapacity)} />
         </div>
 
         <div className="grid grid-cols-2 gap-4">

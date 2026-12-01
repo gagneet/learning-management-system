@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { setLessonExercises } from "@/lib/exercises";
+
+class ExerciseLinkError extends Error {}
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import {
@@ -165,7 +168,6 @@ export async function POST(
       estimatedMinutes: estimatedMinutes ?? undefined,
       curriculumCode: curriculumCode ?? null,
       strandArea: strandArea ?? null,
-      exerciseIds: exerciseIds ?? [],
       contentData: contentData ?? undefined,
     };
 
@@ -175,21 +177,35 @@ export async function POST(
       select: { id: true },
     });
 
+    if (exerciseIds !== undefined && (!Array.isArray(exerciseIds) || exerciseIds.some((x: unknown) => typeof x !== "string"))) {
+      return NextResponse.json({ success: false, error: "exerciseIds must be an array of strings" }, { status: 400 });
+    }
+
     let lesson;
     try {
-      lesson = existing
-        ? await prisma.ageAssessmentLesson.update({ where: { id: existing.id }, data: fields })
-        : await prisma.ageAssessmentLesson.create({
-            data: {
-              ...fields,
-              assessmentAgeId: id,
-              subject,
-              lessonNumber: parsedLessonNumber,
-              centreId: owner,
-              isActive: true,
-            },
-          });
+      lesson = await prisma.$transaction(async (tx) => {
+        const row = existing
+          ? await tx.ageAssessmentLesson.update({ where: { id: existing.id }, data: fields })
+          : await tx.ageAssessmentLesson.create({
+              data: {
+                ...fields,
+                assessmentAgeId: id,
+                subject,
+                lessonNumber: parsedLessonNumber,
+                centreId: owner,
+                isActive: true,
+              },
+            });
+        if (exerciseIds !== undefined) {
+          const linkError = await setLessonExercises(tx, row, exerciseIds as string[]);
+          if (linkError) throw new ExerciseLinkError(linkError);
+        }
+        return row;
+      });
     } catch (error) {
+      if (error instanceof ExerciseLinkError) {
+        return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+      }
       if (isUniqueViolation(error)) {
         return NextResponse.json(
           { success: false, error: "A lesson with this number already exists for this level and subject" },

@@ -1,297 +1,178 @@
+// @featuretrace:tutoring-plan — Create a tutoring session: students, group size, and every student's plan in one transaction.
+// Layer: router
+// Data flow: tutor planner → POST /api/academic/sessions/manage → effectiveCapacity → Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)
+// Related: lib/tutoring/capacity.ts
+//          lib/tutoring/session-plan.ts
+//          app/dashboard/tutor/planner/SessionPlannerClient.tsx
+// Table: Session, StudentSessionEnrollment, SessionPlanItem
+// Tests: tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts
 import { NextRequest, NextResponse } from "next/server";
+import { SessionMode, SessionProvider, TuitionSubject, type Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
-import { parseDate } from "@/lib/academic/route-helpers";
+import { centreTimezone, isOneOf, parseDate, tenancyErrorResponse, zonedTimeToUtc } from "@/lib/academic/route-helpers";
+import { checkCapacity, capacityErrorMessage, effectiveCapacity, groupSizeWarnings } from "@/lib/tutoring/capacity";
+import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
+import { generateSessionPlans } from "@/lib/tutoring/session-plan";
 
-// POST /api/sessions/manage - Create a new session with multiple student enrollments
-export async function POST(request: NextRequest) {
+const bad = (error: string, status = 400): NextResponse => NextResponse.json({ error }, { status });
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+
+/** "YYYY-MM-DDTHH:MM" wall-clock time in the centre's timezone → UTC instant. */
+async function parseLocal(value: unknown, centreId: string): Promise<Date | null> {
+  const m = typeof value === "string" ? /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value) : null;
+  if (!m) return null;
+  const [y, mo, d, h, mi] = m.slice(1).map(Number);
+  return zonedTimeToUtc(y, mo - 1, d, h, mi, await centreTimezone(centreId));
+}
+
+/** POST /api/academic/sessions/manage — create a session with its students and their plans. */
+export async function POST(request: NextRequest): Promise<NextResponse> {
   const session = await auth();
-
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+  if (!session?.user.centerId) return bad("Unauthorized", 401);
   const { user } = session;
+  if (!hasPermission(session, Permissions.SESSION_CREATE)) return bad("Forbidden", 403);
+  const centreId = user.centerId;
 
-  if (!hasPermission(session, Permissions.SESSION_CREATE)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+    preventCentreIdInjection(body);
+  } catch (error) {
+    return tenancyErrorResponse(error) ?? bad("Invalid JSON");
   }
+
+  const title = str(body.title);
+  const sessionMode = body.sessionMode;
+  const provider = body.provider ?? "OTHER";
+  const meetingLink = str(body.meetingLink);
+  const tutorId = str(body.tutorId) ?? (user.role === "TEACHER" ? user.id : null);
+  const classId = str(body.classId);
+  const start = body.startLocal !== undefined ? await parseLocal(body.startLocal, centreId) : parseDate(body.startTime);
+  const end = body.endTime ? parseDate(body.endTime) : null;
+
+  if (!title || !tutorId || !start) return bad("title, startTime and tutorId are required");
+  if (!isOneOf(Object.values(SessionMode), sessionMode)) return bad("sessionMode must be PHYSICAL, ONLINE or HYBRID");
+  if (!isOneOf(Object.values(SessionProvider), provider)) return bad("Invalid provider");
+  if (sessionMode !== "PHYSICAL" && !meetingLink) return bad("meetingLink is required for online and hybrid sessions");
+  if (body.endTime && (!end || end <= start)) return bad("endTime must be after startTime");
+  const minutesInput = body.lessonMinutes;
+  if (minutesInput !== undefined && (!Number.isInteger(minutesInput) || (minutesInput as number) < 15 || (minutesInput as number) > 240)) {
+    return bad("lessonMinutes must be 15–240");
+  }
+  if (user.role === "TEACHER" && tutorId !== user.id) return bad("Teachers can only create sessions for themselves", 403);
+
+  const enrolInput = Array.isArray(body.studentEnrollments) ? (body.studentEnrollments as unknown[]) : [];
+  const students: { studentId: string; subject: TuitionSubject | null }[] = [];
+  for (const raw of enrolInput) {
+    const e = (raw ?? {}) as Record<string, unknown>;
+    const studentId = str(e.studentId);
+    if (!studentId) return bad("Each student needs a studentId");
+    if (e.subject !== undefined && e.subject !== null && !isOneOf(Object.values(TuitionSubject), e.subject)) {
+      return bad(`Unknown subject: ${String(e.subject)}`);
+    }
+    students.push({ studentId, subject: (e.subject as TuitionSubject | null | undefined) ?? null });
+  }
+  if (new Set(students.map((s) => s.studentId)).size !== students.length) return bad("A student is listed twice");
 
   try {
-    const body = await request.json();
-    preventCentreIdInjection(body);
-
-    const {
-      title,
-      description,
-      provider,
-      sessionMode,
-      meetingLink,
-      physicalLocation,
-      startTime,
-      endTime,
-      tutorId,
-      classId,
-      studentEnrollments,
-    } = body;
-
-    // Validate required fields
-    if (!title || !provider || !sessionMode || !startTime || !tutorId) {
-      return NextResponse.json(
-        { error: "Missing required fields: title, provider, sessionMode, startTime, tutorId" },
-        { status: 400 }
-      );
+    const tutor = await prisma.user.findUnique({ where: { id: tutorId }, select: { role: true, centerId: true } });
+    if (!tutor || tutor.role !== "TEACHER" || tutor.centerId !== centreId) return bad("tutorId must be a teacher in your centre");
+    for (const s of students) {
+      const student = await prisma.user.findUnique({ where: { id: s.studentId }, select: { role: true, centerId: true } });
+      if (!student || student.role !== "STUDENT" || student.centerId !== centreId) {
+        return bad(`Student ${s.studentId} is not a student in your centre`);
+      }
     }
-
-    // Validate provider
-    const validProviders = ["TEAMS", "ZOOM", "CHIME", "OTHER"];
-    if (!validProviders.includes(provider)) {
-      return NextResponse.json(
-        { error: "Invalid provider. Must be one of: TEAMS, ZOOM, CHIME, OTHER" },
-        { status: 400 }
-      );
-    }
-
-    // Validate session mode
-    const validModes = ["ONLINE", "PHYSICAL"];
-    if (!validModes.includes(sessionMode)) {
-      return NextResponse.json(
-        { error: "Invalid sessionMode. Must be ONLINE or PHYSICAL" },
-        { status: 400 }
-      );
-    }
-
-    // Validate mode-specific fields
-    if (sessionMode === "ONLINE" && !meetingLink) {
-      return NextResponse.json(
-        { error: "meetingLink is required for ONLINE sessions" },
-        { status: 400 }
-      );
-    }
-
-    if (sessionMode === "PHYSICAL" && !physicalLocation) {
-      return NextResponse.json(
-        { error: "physicalLocation is required for PHYSICAL sessions" },
-        { status: 400 }
-      );
-    }
-
-    // Verify tutor exists and belongs to same center
-    const tutor = await prisma.user.findUnique({
-      where: { id: tutorId },
-      select: { id: true, centerId: true, role: true },
-    });
-
-    if (!tutor) {
-      return NextResponse.json({ error: "Tutor not found" }, { status: 404 });
-    }
-
-    if (user.role !== "SUPER_ADMIN" && tutor.centerId !== user.centerId) {
-      return NextResponse.json(
-        { error: "Tutor must belong to your center" },
-        { status: 403 }
-      );
-    }
-
-    if (tutor.role !== "TEACHER") {
-      return NextResponse.json({ error: "Tutor must be a teacher" }, { status: 400 });
-    }
-
-    // Teachers can only schedule their own sessions
-    if (user.role === "TEACHER" && tutorId !== user.id) {
-      return NextResponse.json(
-        { error: "Teachers can only create sessions for themselves" },
-        { status: 403 }
-      );
-    }
-
-    const parsedStart = parseDate(startTime);
-    const parsedEnd = endTime ? parseDate(endTime) : null;
-    if (!parsedStart || (endTime && !parsedEnd)) {
-      return NextResponse.json({ error: "Invalid startTime or endTime" }, { status: 400 });
-    }
-
-    // If classId provided, verify it exists and belongs to same center
     if (classId) {
-      const classExists = await prisma.classCohort.findUnique({
-        where: { id: classId },
-        select: { centreId: true },
-      });
-
-      if (!classExists) {
-        return NextResponse.json({ error: "Class not found" }, { status: 404 });
-      }
-
-      if (user.role !== "SUPER_ADMIN" && classExists.centreId !== user.centerId) {
-        return NextResponse.json(
-          { error: "Class must belong to your center" },
-          { status: 403 }
-        );
-      }
+      const cls = await prisma.classCohort.findUnique({ where: { id: classId }, select: { centreId: true } });
+      if (!cls || cls.centreId !== centreId) return bad("Class not found", 404);
     }
 
-    // Validate student enrollments if provided
-    if (studentEnrollments && Array.isArray(studentEnrollments)) {
-      for (const enrollment of studentEnrollments) {
-        const student = await prisma.user.findUnique({
-          where: { id: enrollment.studentId },
-          select: { id: true, centerId: true, role: true },
-        });
-
-        if (!student) {
-          return NextResponse.json(
-            { error: `Student ${enrollment.studentId} not found` },
-            { status: 404 }
-          );
-        }
-
-        if (student.role !== "STUDENT") {
-          return NextResponse.json(
-            { error: `User ${enrollment.studentId} is not a student` },
-            { status: 400 }
-          );
-        }
-
-        if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
-          return NextResponse.json(
-            { error: "All students must belong to your center" },
-            { status: 403 }
-          );
-        }
-
-        // Validate course and lesson if provided
-        if (enrollment.courseId) {
-          const course = await prisma.course.findUnique({
-            where: { id: enrollment.courseId },
-            select: { centerId: true },
-          });
-
-          if (!course) {
-            return NextResponse.json(
-              { error: `Course ${enrollment.courseId} not found` },
-              { status: 404 }
-            );
-          }
-
-          if (user.role !== "SUPER_ADMIN" && course.centerId !== user.centerId) {
-            return NextResponse.json(
-              { error: "All courses must belong to your center" },
-              { status: 403 }
-            );
-          }
-        }
-
-        if (enrollment.lessonId) {
-          const lesson = await prisma.lesson.findFirst({
-            where: {
-              id: enrollment.lessonId,
-              ...(user.role === "SUPER_ADMIN" ? {} : { module: { course: { centerId: user.centerId } } }),
-            },
-            select: { id: true },
-          });
-
-          if (!lesson) {
-            return NextResponse.json(
-              { error: `Lesson ${enrollment.lessonId} not found` },
-              { status: 404 }
-            );
-          }
-        }
-      }
+    // Group size (lib/tutoring/capacity.ts): optional per-session override within the centre maximum
+    const settings = await loadTutoringSettings(prisma, centreId);
+    const maxStudents = body.maxStudents ?? null;
+    if (
+      maxStudents !== null &&
+      (typeof maxStudents !== "number" || !Number.isInteger(maxStudents) || maxStudents < 1 || maxStudents > settings.maxGroupSize)
+    ) {
+      return bad(`maxStudents must be a whole number from 1 to ${settings.maxGroupSize}`);
     }
+    const capacity = effectiveCapacity(settings, maxStudents);
+    const check = checkCapacity({ current: 0, adding: students.length, capacity });
+    if (!check.ok) return NextResponse.json({ error: capacityErrorMessage(check), capacity }, { status: 409 });
 
-    // Create session with student enrollments in a transaction
-    const newSession = await prisma.$transaction(async (tx) => {
-      const createdSession = await tx.session.create({
+    const lessonMinutes = end
+      ? Math.round((end.getTime() - start.getTime()) / 60_000)
+      : typeof minutesInput === "number"
+        ? minutesInput
+        : settings.lessonMinutes;
+    const endTime = end ?? new Date(start.getTime() + lessonMinutes * 60_000);
+
+    const { created, planWarnings } = await prisma.$transaction(async (tx) => {
+      const s = await tx.session.create({
         data: {
           title,
-          description,
+          description: str(body.description),
           provider,
           sessionMode,
-          meetingLink: sessionMode === "ONLINE" ? meetingLink : null,
-          physicalLocation: sessionMode === "PHYSICAL" ? physicalLocation : null,
-          startTime: parsedStart,
-          endTime: parsedEnd,
+          meetingLink: sessionMode === "PHYSICAL" ? null : meetingLink,
+          physicalLocation: sessionMode === "ONLINE" ? null : str(body.physicalLocation),
+          startTime: start,
+          endTime,
+          duration: lessonMinutes,
           tutorId,
-          classId: classId || null,
+          classId,
+          maxStudents,
           status: "SCHEDULED",
-          centreId: user.centerId!,
+          centreId,
         },
       });
-
-      // Create student enrollments if provided
-      if (studentEnrollments && Array.isArray(studentEnrollments) && studentEnrollments.length > 0) {
-        await tx.studentSessionEnrollment.createMany({
-          data: studentEnrollments.map((enrollment: any) => ({
-            sessionId: createdSession.id,
-            studentId: enrollment.studentId,
-            courseId: enrollment.courseId || null,
-            lessonId: enrollment.lessonId || null,
-            exerciseContent: enrollment.exerciseContent || null,
-            centreId: user.centerId!,
-          })),
-        });
-      }
-
-      // Fetch the complete session with enrollments
-      return await tx.session.findUnique({
-        where: { id: createdSession.id },
+      const enrolments = students.length
+        ? await tx.studentSessionEnrollment.createManyAndReturn({
+            data: students.map((st) => ({ sessionId: s.id, studentId: st.studentId, centreId })),
+            select: { id: true, studentId: true },
+          })
+        : [];
+      const plan = await generateSessionPlans(tx, {
+        centreId,
+        lessonMinutes,
+        students: students.map((st) => {
+          const enrolment = enrolments.find((e) => e.studentId === st.studentId);
+          // Created from the same list in this transaction; a miss is a bug, so roll back rather than write a bad FK.
+          if (!enrolment) throw new Error(`Enrolment missing for student ${st.studentId}`);
+          return { enrollmentId: enrolment.id, studentId: st.studentId, subject: st.subject };
+        }),
+      });
+      const full = await tx.session.findUnique({
+        where: { id: s.id },
         include: {
           studentEnrollments: {
-            include: {
-              student: {
-                select: { id: true, name: true, email: true, avatar: true },
-              },
-              course: {
-                select: { id: true, title: true, slug: true },
-              },
-              lesson: {
-                select: { id: true, title: true, order: true },
-              },
-            },
-          },
-          class: {
-            select: { id: true, name: true },
+            include: { student: { select: { id: true, name: true } }, planItems: { orderBy: { order: "asc" } } },
           },
         },
       });
+      return { created: full, planWarnings: plan.warnings };
     });
+    if (!created) return bad("Failed to create session", 500);
 
-    if (!newSession) {
-      return NextResponse.json(
-        { error: "Failed to create session" },
-        { status: 500 }
-      );
-    }
-
-    // Create audit log
     await auditCreate(
       user.id,
-      user.name || "Unknown",
+      user.name ?? "Unknown",
       user.role as Role,
       "Session",
-      newSession.id,
-      {
-        title: newSession.title,
-        tutorId: newSession.tutorId,
-        sessionMode: newSession.sessionMode,
-        startTime: newSession.startTime,
-        studentCount: newSession.studentEnrollments.length,
-      },
-      user.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      created.id,
+      { title, tutorId, sessionMode, startTime: start, studentCount: students.length, lessonMinutes },
+      centreId,
+      request.headers.get("x-forwarded-for") ?? undefined,
     );
 
-    return NextResponse.json(newSession, { status: 201 });
+    return NextResponse.json({ ...created, warnings: [...groupSizeWarnings(capacity), ...planWarnings] }, { status: 201 });
   } catch (error) {
     console.error("Error creating session:", error);
-    return NextResponse.json(
-      { error: "Failed to create session" },
-      { status: 500 }
-    );
+    return bad("Failed to create session", 500);
   }
 }

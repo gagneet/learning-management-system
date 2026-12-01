@@ -12,7 +12,6 @@ interface Session {
     id: string;
     role: string;
     centerId: string;  // Match NextAuth session spelling
-    [key: string]: any;
   };
 }
 
@@ -26,6 +25,9 @@ export const Permissions = {
   APPROVAL_VIEW: "governance:approval:view",
   APPROVAL_APPROVE: "governance:approval:approve",
   APPROVAL_REJECT: "governance:approval:reject",
+
+  // Centre configuration (group size, lesson length)
+  CENTRE_SETTINGS_MANAGE: "centre:settings:manage",
 
   // Academic - Classes
   CLASS_CREATE: "academic:class:create",
@@ -96,6 +98,7 @@ const RolePermissions: Record<Role, string[]> = {
   SUPER_ADMIN: Object.values(Permissions), // All permissions
 
   CENTER_ADMIN: [
+    Permissions.CENTRE_SETTINGS_MANAGE,
     // Governance
     Permissions.AUDIT_VIEW,
     Permissions.APPROVAL_VIEW,

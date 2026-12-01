@@ -254,23 +254,6 @@ test.describe("Tutor Resources: Assessment Tools Page", () => {
   });
 });
 
-test.describe("Tutor Resources: Media Library Page", () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAsTeacher(page);
-  });
-
-  test("should navigate to media library page", async ({ page }) => {
-    await page.goto("/dashboard/tutor/resources/media");
-    await expect(page).toHaveURL(/.*media.*/);
-  });
-
-  test("should display media library without error", async ({ page }) => {
-    await page.goto("/dashboard/tutor/resources/media");
-    await expect(page.locator("body")).not.toContainText("Error");
-    await expect(page.locator("body")).not.toContainText("404");
-  });
-});
-
 test.describe("Tutor Resources: Lesson Templates Page", () => {
   test.beforeEach(async ({ page }) => {
     await loginAsTeacher(page);

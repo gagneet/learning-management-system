@@ -20,4 +20,92 @@
 #     known_violations: []               # debt being paid down, never an escape hatch
 #     tests: []                          # tests that enforce the rule
 #     consumers: []                      # surfaces that PUBLISH the concept's answer
-concepts: []
+concepts:
+  - concept: tutoring-group-size
+    language: javascript
+    owner: lib/tutoring/capacity.ts
+    symbols: [GROUP_SIZE_CEILING, EFFECTIVE_GROUP_SIZE, readTutoringSettings, parseTutoringSettingsInput, parseGroupSizeInput, effectiveCapacity, checkCapacity, groupSizeWarnings]
+    rule: Group sizes, the 25 ceiling and the >6 warning are decided only in lib/tutoring/capacity.ts.
+    why: Six class/cohort routes each had their own default (20, 30) and no ceiling.
+    detect: 'maxCapacity:\s*(body\.\w+|\w+)\s*\|\|\s*\d+'
+    allow: [lib/tutoring/capacity.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-capacity.test.ts, tests/api/tutoring-capacity-routes.test.ts]
+    consumers:
+      - {path: app/api/academic/centre-settings/route.ts, surface: GET/PUT /api/academic/centre-settings}
+      - {path: components/tutoring/GroupSizeWarning.tsx, surface: group size warning}
+  - concept: session-seat-reservation
+    language: javascript
+    owner: lib/tutoring/session-capacity.ts
+    symbols: [reserveSessionSeats, SessionFullError, loadTutoringSettings]
+    rule: Adding students to an existing session goes through reserveSessionSeats inside a transaction.
+    why: A count-then-insert without a lock lets two concurrent adds overfill a session.
+    detect: null
+    detect_reason: An enrolment create cannot be told apart from a seeded or test create by pattern alone; use the lens (callers of studentSessionEnrollment.create).
+    allow: [lib/tutoring/session-capacity.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-capacity-routes.test.ts]
+    consumers: []
+  - concept: level-label
+    language: javascript
+    owner: lib/tutoring/levels.ts
+    symbols: [levelLabel, audienceForRole, yearLevelRange]
+    rule: Turn an assessment level into text only through levelLabel; families get Year levels only.
+    why: Parent pages rendered the assessment age (e.g. 8.3), which the product owner decided parents must not see.
+    detect: null
+    detect_reason: displayLabel is legitimately rendered on staff pages; the parent E2E (tests/tutoring-levels.spec.ts) enforces the family rule.
+    allow: [lib/tutoring/levels.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-levels.test.ts, tests/tutoring-levels.spec.ts]
+    consumers:
+      - {path: app/dashboard/parent/assessment/page.tsx, surface: /dashboard/parent/assessment}
+  - concept: presence-event-choice
+    language: javascript
+    owner: lib/tutoring/presence.ts
+    symbols: [presenceEvent, HEARTBEAT_INTERVAL_MS]
+    rule: The browser decides which presence event to send only through presenceEvent.
+    why: Active time is only correct if hidden tabs stop heartbeating and resume with RECONNECT.
+    detect: null
+    detect_reason: Event names also appear in the server route and tests legitimately.
+    allow: [lib/tutoring/presence.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-presence-client.test.ts, tests/tutoring-presence.spec.ts]
+    consumers:
+      - {path: components/tutoring/PresenceReporter.tsx, surface: student area (LIVE session)}
+  - concept: student-work-record
+    language: javascript
+    owner: lib/tutoring/work-record.ts
+    symbols: [recordWork, WORK_EVENTS]
+    rule: Write to ActivityLog only through recordWork; it derives student and centre from the enrolment.
+    why: The work record is the audit trail of what each student did in a session; it must be append-only and correctly attributed.
+    detect: 'activityLog\.(create|createMany|update|updateMany|upsert)\('
+    allow: [lib/tutoring/work-record.ts, tests/db/work-record-append-only.test.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-work-record.test.ts, tests/db/work-record-append-only.test.ts]
+    consumers: []
+  - concept: session-plan
+    language: javascript
+    owner: lib/tutoring/plan.ts
+    symbols: [buildStudentPlan, tutorSlotMinutes, planWarnings, canTransition]
+    rule: Plan blocks, tutor-led staggering and plan item transitions are decided only in lib/tutoring/plan.ts; plans are created only by generateSessionPlans (lib/tutoring/session-plan.ts).
+    why: A tutor can only teach one student at a time; every plan must stagger tutor-led blocks the same way.
+    detect: 'sessionPlanItem\.(create|createMany)\('
+    allow: [lib/tutoring/session-plan.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-plan.test.ts, tests/api/tutoring-session-plan.test.ts, tests/api/tutoring-plan-routes.test.ts, tests/tutoring-plan.spec.ts]
+    consumers:
+      - {path: app/api/academic/sessions/manage/route.ts, surface: POST /api/academic/sessions/manage}
+      - {path: "app/api/academic/plan-items/[id]/route.ts", surface: "PATCH /api/academic/plan-items/[id]"}
+  - concept: exercise-access
+    language: javascript
+    owner: lib/exercises.ts
+    symbols: [EXERCISE_OWNER_SELECT, exerciseOwnerCentre, canUseExercise, usableExerciseWhere, exerciseLinkError, setLessonExercises]
+    rule: Who may use an exercise (course centre, centre level lesson, platform) is decided only in lib/exercises.ts.
+    why: Three routes each derived the centre from lesson.module.course and let an exercise with no centre through.
+    detect: 'lesson\.(module|unit)\?\.course\?\.centerId'
+    allow: [lib/exercises.ts]
+    known_violations: []
+    tests: [tests/api/exercise-ownership.test.ts]
+    consumers:
+      - {path: "app/api/v1/exercises/[id]/route.ts", surface: "GET /api/v1/exercises/[id]"}
+      - {path: "app/dashboard/student/exercises/[id]/page.tsx", surface: student exercise player}

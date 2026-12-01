@@ -64,10 +64,6 @@ export default async function TutorSessionsPage() {
           },
         },
         attendanceRecords: true,
-        videoRecordings: {
-          select: { status: true, downloadUrl: true, streamUrl: true },
-          take: 1,
-        },
       },
       orderBy: { startTime: "desc" },
       take: 20,
@@ -263,26 +259,6 @@ export default async function TutorSessionsPage() {
                           >
                             📹 Video
                           </Link>
-                        )}
-                        {s.videoRecordings && s.videoRecordings[0]?.status === "READY" && s.videoRecordings[0]?.streamUrl && (
-                          <a
-                            href={s.videoRecordings[0].streamUrl!}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                          >
-                            📼 Recording
-                          </a>
-                        )}
-                        {s.recordingUrl && !s.videoRoomId && (
-                          <a
-                            href={s.recordingUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                          >
-                            Recording
-                          </a>
                         )}
                         <Link
                           href={`/dashboard/tutor/sessions/${s.id}`}
