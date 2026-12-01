@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { videoService } from "@/lib/video-service";
+import { recordingBlockers } from "@/lib/tutoring/consent";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -31,6 +32,7 @@ export async function GET(
         studentEnrollments: {
           select: {
             studentId: true,
+            student: { select: { id: true, name: true } },
           },
         },
       },
@@ -62,13 +64,16 @@ export async function GET(
       );
     }
 
+    // TC-9: the tutor may record only while every enrolled student has recording consent (re-checked per join).
+    const canRecord = isTutor && (await recordingBlockers(prisma, sessionData.studentEnrollments)).length === 0;
+
     // Generate token
     const token = await videoService.generateToken({
       sessionId: sessionData.id,
       userId: session.user.id,
       userName: session.user.name || "Unknown User",
       isTutor,
-      enableRecording: isTutor, // Only tutors can control recording
+      enableRecording: canRecord, // Only tutors, and only with every student's consent
       expiresIn: 7200, // 2 hours
     });
 

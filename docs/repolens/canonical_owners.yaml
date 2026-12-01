@@ -119,3 +119,13 @@ concepts:
     allow: [lib/tutoring/paper.ts]
     tests: [tests/api/tutoring-paper.test.ts]
     known_violations: []
+  - concept: guardian-consent
+    language: javascript
+    owner: lib/tutoring/consent.ts
+    symbols: [CONSENT_POLICY_VERSION, CONSENT_KINDS, CONSENT_TEXT, activeConsentWhere, studentsWithoutConsent, recordingBlockers]
+    rule: Whether a guardian's consent is in force (granted, not withdrawn, current policy) is decided only in lib/tutoring/consent.ts.
+    why: Recording and work photos of children must stop the moment consent is withdrawn or the policy changes; one definition keeps every gate in step.
+    detect: 'withdrawnAt:\s*null'
+    allow: [lib/tutoring/consent.ts, app/api/v1/consents/route.ts, app/dashboard/parent/permissions/page.tsx, tests/tutoring-paper.spec.ts]
+    tests: [tests/api/tutoring-consent.test.ts, tests/api/tutoring-paper.test.ts]
+    known_violations: []

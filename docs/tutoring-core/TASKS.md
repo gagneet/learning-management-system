@@ -20,7 +20,7 @@ before it is written. Status: `todo` → `tests` (failing tests committed) → `
 | TC-6 | Student workspace ("my session") | `tutoring-workspace` | done (paper upload arrives with TC-8) |
 | TC-7 | Tutor console: all students, need-sorted, focus on one | `tutoring-console` | done (paper uploads join focus with TC-8) |
 | TC-8 | Paper work: upload, QR, mark as the student's work | `tutoring-paper` | done (WORK_PHOTOS consent gate arrives with TC-9) |
-| TC-9 | Consent ledger + recording gate | `tutoring-consent` | todo |
+| TC-9 | Consent ledger + recording gate | `tutoring-consent` | done (WORK_PHOTOS also gates TC-8 uploads) |
 | TC-10 | Audit coverage for every TC action | (each tag) | todo |
 
 ---

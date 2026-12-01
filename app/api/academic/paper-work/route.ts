@@ -14,6 +14,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { recordWork } from "@/lib/tutoring/work-record";
+import { studentsWithoutConsent } from "@/lib/tutoring/consent";
 import {
   MAX_PAPER_BYTES,
   PAPER_ENROLMENT_SELECT,
@@ -54,6 +55,14 @@ export async function POST(request: NextRequest) {
   const actor = enrolment ? paperActor(user, enrolment) : null;
   if (!enrolment || (actor !== "staff" && actor !== "student")) return bad("Student not found in that session", 404);
   if (actor === "student" && enrolment.session.status !== "LIVE") return bad("You can add photos once the session has started", 409);
+  if ((await studentsWithoutConsent(prisma, [enrolment.studentId], "WORK_PHOTOS")).length) {
+    return bad(
+      actor === "student"
+        ? "Please give your paper to your tutor — photos need a parent's permission first."
+        : "No photo consent from this student's parent or guardian. Mark the paper by hand, or ask the parent to allow work photos.",
+      409,
+    );
+  }
 
   let planItemId = field("planItemId");
   let exerciseId = tag?.exerciseId ?? null;

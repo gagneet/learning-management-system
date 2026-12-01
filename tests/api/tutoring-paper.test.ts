@@ -104,7 +104,7 @@ describe("paperActor", () => {
 jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
 jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn() }));
 jest.mock("@/lib/prisma", () => {
-  const m = () => ({ findUnique: jest.fn(), findFirst: jest.fn(), create: jest.fn(), update: jest.fn(), createMany: jest.fn() });
+  const m = () => ({ findUnique: jest.fn(), findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn(), update: jest.fn(), createMany: jest.fn() });
   return { prisma: { studentSessionEnrollment: m(), sessionPlanItem: m(), paperWork: m(), activityLog: m(), guardianConsent: m() } };
 });
 import { auth } from "@/lib/auth";
@@ -114,8 +114,8 @@ import { POST as upload } from "@/app/api/academic/paper-work/route";
 import { PATCH as mark } from "@/app/api/academic/paper-work/[id]/route";
 import { GET as download } from "@/app/api/academic/paper-work/[id]/file/route";
 
-type M = Record<"findUnique" | "findFirst" | "create" | "update" | "createMany", jest.Mock>;
-const db = prisma as unknown as Record<"studentSessionEnrollment" | "sessionPlanItem" | "paperWork" | "activityLog", M>;
+type M = Record<"findUnique" | "findFirst" | "findMany" | "create" | "update" | "createMany", jest.Mock>;
+const db = prisma as unknown as Record<"studentSessionEnrollment" | "sessionPlanItem" | "paperWork" | "activityLog" | "guardianConsent", M>;
 const as = (role: string, id: string, centerId = "c1") => (auth as jest.Mock).mockResolvedValue({ user: { id, role, centerId, name: "U" } });
 
 const ENROLMENT = {
@@ -143,6 +143,7 @@ beforeEach(() => {
   db.sessionPlanItem.findUnique.mockResolvedValue({ id: "pi1", enrollmentId: "e1", exerciseId: null, kind: "WRITTEN" });
   db.paperWork.create.mockImplementation(({ data }) => Promise.resolve({ id: "pw1", ...data }));
   db.activityLog.createMany.mockResolvedValue({ count: 1 });
+  db.guardianConsent.findMany.mockResolvedValue([{ studentId: "s1" }]); // WORK_PHOTOS consent in force
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -192,6 +193,16 @@ describe("POST /api/academic/paper-work", () => {
     as("TEACHER", "t1");
     db.sessionPlanItem.findUnique.mockResolvedValue({ id: "pi9", enrollmentId: "e9", exerciseId: null, kind: "WRITTEN" });
     expect((await upload(form(JPEG, { enrollmentId: "e1", planItemId: "pi9" }))).status).toBe(400);
+    expect(db.paperWork.create).not.toHaveBeenCalled();
+  });
+
+  it("needs a parent's WORK_PHOTOS consent for that student (TC-9)", async () => {
+    as("TEACHER", "t1");
+    db.guardianConsent.findMany.mockResolvedValue([]);
+    const res = await upload(form(JPEG, { enrollmentId: "e1" }));
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toMatch(/consent/i);
+    expect(db.guardianConsent.findMany.mock.calls[0][0].where).toMatchObject({ studentId: { in: ["s1"] }, kind: "WORK_PHOTOS", granted: true, withdrawnAt: null });
     expect(db.paperWork.create).not.toHaveBeenCalled();
   });
 

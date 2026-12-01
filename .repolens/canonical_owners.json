@@ -267,10 +267,40 @@
       "consumers": null,
       "featuretrace_tags": null,
       "metric_id": null
+    },
+    {
+      "concept": "guardian-consent",
+      "language": "javascript",
+      "owner": "lib/tutoring/consent.ts",
+      "owner_exists": true,
+      "symbols": [
+        "CONSENT_POLICY_VERSION",
+        "CONSENT_KINDS",
+        "CONSENT_TEXT",
+        "activeConsentWhere",
+        "studentsWithoutConsent",
+        "recordingBlockers"
+      ],
+      "missing_symbols": [],
+      "rule": "Whether a guardian's consent is in force (granted, not withdrawn, current policy) is decided only in lib/tutoring/consent.ts.",
+      "why": "Recording and work photos of children must stop the moment consent is withdrawn or the policy changes; one definition keeps every gate in step.",
+      "tests": [
+        "tests/api/tutoring-consent.test.ts",
+        "tests/api/tutoring-paper.test.ts"
+      ],
+      "detectable": true,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": null,
+      "featuretrace_tags": null,
+      "metric_id": null
     }
   ],
   "known_violations_by_language": {
     "javascript": 0
   },
-  "content_sha256": "63477b069e4f16d7cb7f4bb73fd37889391dd88a15cc5a82816d1ea4c6c4b871"
+  "content_sha256": "a5df467d78795b8b5247ab650259c6d9f13324aedcc1d698bc751c8ae19ba4c6"
 }

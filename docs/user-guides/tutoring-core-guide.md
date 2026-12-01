@@ -57,6 +57,17 @@ and mark an item done. Students start and finish their own computer and written 
 4. Mark it straight away in focus, or later under **Marking Queue → Paper work to mark**: enter the score, what it's out of, and optional feedback.
 5. Photos are private. Only staff in that session, the student and their parent can open them.
 
+## Parents: permissions
+
+Open **Permissions** on your dashboard. For each child you can allow or stop:
+
+- **Session recordings**: online sessions your child is in may be recorded so they can rewatch the lesson.
+- **Photos of written work**: tutors may photograph worksheets so they can be marked and kept in your child's record.
+
+Nothing is recorded or photographed until you allow it, and you can change your mind at any time. If one child in an
+online session has no recording permission, that session is not recorded at all. Centres can also enter a signed paper
+form for you.
+
 ## Students: my session
 
 1. Open **My sessions** (or the session on your dashboard) and choose **Open my session**.

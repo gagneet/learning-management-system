@@ -8,6 +8,7 @@ import { rmSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { prisma } from "@/lib/prisma";
 import { paperFilePath, uploadDir } from "@/lib/tutoring/paper";
+import { CONSENT_POLICY_VERSION } from "@/lib/tutoring/consent";
 import { login } from "./helpers/login";
 
 // 1×1 transparent PNG.
@@ -19,22 +20,32 @@ test.describe("TC-8 paper work", () => {
   let sessionId: string | null = null;
   let enrollmentId = "";
   let paperId = "";
+  let consentId: string | null = null;
   const startedAt = new Date();
 
   test.beforeAll(async () => {
     const e = await prisma.studentSessionEnrollment.findFirst({
-      where: { session: { tutor: { email: "teacher@lms.com" }, status: "SCHEDULED" } },
-      select: { id: true, sessionId: true },
+      where: { session: { tutor: { email: "teacher@lms.com" }, status: "SCHEDULED" }, student: { parentId: { not: null } } },
+      select: { id: true, sessionId: true, centreId: true, student: { select: { id: true, parentId: true } } },
       orderBy: { session: { startTime: "asc" } },
     });
     sessionId = e?.sessionId ?? null;
     enrollmentId = e?.id ?? "";
+    // Photos need the parent's WORK_PHOTOS consent (TC-9); give it for this run if the seed hasn't.
+    if (e && !(await prisma.guardianConsent.findFirst({ where: { studentId: e.student.id, kind: "WORK_PHOTOS", granted: true, withdrawnAt: null, policyVersion: CONSENT_POLICY_VERSION } }))) {
+      consentId = (
+        await prisma.guardianConsent.create({
+          data: { centreId: e.centreId, studentId: e.student.id, guardianId: e.student.parentId!, kind: "WORK_PHOTOS", granted: true, policyVersion: CONSENT_POLICY_VERSION },
+        })
+      ).id;
+    }
   });
 
   test.afterAll(async () => {
     const rows = await prisma.paperWork.findMany({ where: { enrollmentId, createdAt: { gte: startedAt } }, select: { id: true, storageKey: true } });
     for (const r of rows) rmSync(paperFilePath(uploadDir(), r.storageKey), { force: true });
     await prisma.paperWork.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } });
+    if (consentId) await prisma.guardianConsent.delete({ where: { id: consentId } });
   });
 
   test("tutor uploads a photo in focus mode and marks it", async ({ page }) => {

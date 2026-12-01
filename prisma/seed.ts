@@ -7,6 +7,7 @@ import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { levelExercises } from './seed-level-exercises';
+import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
 
 /** A realistic submitted attempt: every answer from the key except the last, which is wrong. */
@@ -71,6 +72,8 @@ async function main() {
   // Clean up existing data in correct order (respecting foreign keys)
   console.log('🧹 Cleaning up existing data...');
 
+  await prisma.paperWork.deleteMany({});
+  await prisma.guardianConsent.deleteMany({});
   await prisma.ticketComment.deleteMany({});
   await prisma.ticket.deleteMany({});
   await prisma.catchUpPackage.deleteMany({});
@@ -325,6 +328,25 @@ async function main() {
       centerId: center1.id,
       parentId: parent1.id,
     },
+  });
+
+  // TC-9 consents: three families have agreed to recordings and work photos; Sophia (student4) has not,
+  // so the recording gate and the parent's Permissions page show both states.
+  await prisma.guardianConsent.createMany({
+    data: [
+      { s: student1, p: parent1 },
+      { s: student2, p: parent2 },
+      { s: student3, p: parent3 },
+    ].flatMap(({ s, p }) =>
+      (['RECORDING', 'WORK_PHOTOS'] as const).map((kind) => ({
+        centreId: center1.id,
+        studentId: s.id,
+        guardianId: p.id,
+        kind,
+        granted: true,
+        policyVersion: CONSENT_POLICY_VERSION,
+      })),
+    ),
   });
 
   // Student 5 - (DOB: 2013-04-15, ~12.9yr)

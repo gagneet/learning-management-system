@@ -1,0 +1,273 @@
+{
+  "tag": "tutoring-consent",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/api/v1/consents/route.ts",
+      "tag": "tutoring-consent",
+      "layer": "router",
+      "description": "Parents give or withdraw consent for their children; centre staff can enter a signed paper form.",
+      "data_flow": "ConsentSettings → GET/POST /api/v1/consents → GuardianConsent + audit (centre from the student, never the body)",
+      "related": [
+        "lib/tutoring/consent.ts",
+        "components/tutoring/ConsentSettings.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-consent.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/parent/permissions/page.tsx",
+      "tag": "tutoring-consent",
+      "layer": "frontend",
+      "description": "Parent's permissions page: current consent per child, changed with ConsentSettings.",
+      "data_flow": "auth() (PARENT) → children + active GuardianConsent rows → ConsentSettings",
+      "related": [
+        "components/tutoring/ConsentSettings.tsx",
+        "lib/tutoring/consent.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/ConsentSettings.tsx",
+      "tag": "tutoring-consent",
+      "layer": "frontend",
+      "description": "Parent switches for each child: session recordings and photos of written work.",
+      "data_flow": "switch → POST /api/v1/consents {studentId, kind, granted} → router.refresh",
+      "related": [
+        "app/api/v1/consents/route.ts",
+        "app/dashboard/parent/permissions/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/consent.ts",
+      "tag": "tutoring-consent",
+      "layer": "domain",
+      "description": "Whether a guardian's consent is in force, and who blocks a recording or a work photo.",
+      "data_flow": "video create/token, video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)",
+      "related": [
+        "app/api/v1/consents/route.ts",
+        "app/api/sessions/[id]/video/create/route.ts",
+        "app/api/academic/paper-work/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-consent.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutoring-consent.test.ts",
+      "tag": "tutoring-consent",
+      "layer": "test",
+      "description": "TC-9: parents' consent decides recording and paper-work photos; every change is audited.",
+      "data_flow": "tests → lib/tutoring/consent.ts, /api/v1/consents, video create/token gate, paper-work upload gate (centre-scoped)",
+      "related": [
+        "lib/tutoring/consent.ts",
+        "app/api/v1/consents/route.ts",
+        "app/api/sessions/[id]/video/create/route.ts",
+        "app/api/academic/paper-work/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/tutoring-consent.spec.ts",
+      "tag": "tutoring-consent",
+      "layer": "test",
+      "description": "E2E: a parent allows and withdraws a permission for their child; the ledger keeps both.",
+      "data_flow": "parent browser → /dashboard/parent/permissions → POST /api/v1/consents → GuardianConsent",
+      "related": [
+        "components/tutoring/ConsentSettings.tsx",
+        "app/dashboard/parent/permissions/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/consents/route.ts",
+      "to": "GET/POST /api/v1/consents",
+      "type": "data_flow",
+      "label": "ConsentSettings → GET/POST /api/v1/consents"
+    },
+    {
+      "from": "app/api/v1/consents/route.ts",
+      "to": "GuardianConsent + audit (centre from the student, never the body)",
+      "type": "data_flow",
+      "label": "GET/POST /api/v1/consents → GuardianConsent + audit (centre from the student, never the body)"
+    },
+    {
+      "from": "app/api/v1/consents/route.ts",
+      "to": "lib/tutoring/consent.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/consents/route.ts",
+      "to": "components/tutoring/ConsentSettings.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/permissions/page.tsx",
+      "to": "children + active GuardianConsent rows",
+      "type": "data_flow",
+      "label": "auth() (PARENT) → children + active GuardianConsent rows"
+    },
+    {
+      "from": "app/dashboard/parent/permissions/page.tsx",
+      "to": "ConsentSettings",
+      "type": "data_flow",
+      "label": "children + active GuardianConsent rows → ConsentSettings"
+    },
+    {
+      "from": "app/dashboard/parent/permissions/page.tsx",
+      "to": "components/tutoring/ConsentSettings.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/permissions/page.tsx",
+      "to": "lib/tutoring/consent.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ConsentSettings.tsx",
+      "to": "POST /api/v1/consents {studentId, kind, granted}",
+      "type": "data_flow",
+      "label": "switch → POST /api/v1/consents {studentId, kind, granted}"
+    },
+    {
+      "from": "components/tutoring/ConsentSettings.tsx",
+      "to": "router.refresh",
+      "type": "data_flow",
+      "label": "POST /api/v1/consents {studentId, kind, granted} → router.refresh"
+    },
+    {
+      "from": "components/tutoring/ConsentSettings.tsx",
+      "to": "app/api/v1/consents/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ConsentSettings.tsx",
+      "to": "app/dashboard/parent/permissions/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/consent.ts",
+      "to": "GuardianConsent (centre-scoped)",
+      "type": "data_flow",
+      "label": "video create/token, video page, paper-work upload, /api/v1/consents → GuardianConsent (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/consent.ts",
+      "to": "app/api/v1/consents/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/consent.ts",
+      "to": "app/api/sessions/[id]/video/create/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/consent.ts",
+      "to": "app/api/academic/paper-work/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-consent.test.ts",
+      "to": "lib/tutoring/consent.ts, /api/v1/consents, video create/token gate, paper-work upload gate (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/consent.ts, /api/v1/consents, video create/token gate, paper-work upload gate (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutoring-consent.test.ts",
+      "to": "lib/tutoring/consent.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-consent.test.ts",
+      "to": "app/api/v1/consents/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-consent.test.ts",
+      "to": "app/api/sessions/[id]/video/create/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-consent.test.ts",
+      "to": "app/api/academic/paper-work/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-consent.spec.ts",
+      "to": "/dashboard/parent/permissions",
+      "type": "data_flow",
+      "label": "parent browser → /dashboard/parent/permissions"
+    },
+    {
+      "from": "tests/tutoring-consent.spec.ts",
+      "to": "POST /api/v1/consents",
+      "type": "data_flow",
+      "label": "/dashboard/parent/permissions → POST /api/v1/consents"
+    },
+    {
+      "from": "tests/tutoring-consent.spec.ts",
+      "to": "GuardianConsent",
+      "type": "data_flow",
+      "label": "POST /api/v1/consents → GuardianConsent"
+    },
+    {
+      "from": "tests/tutoring-consent.spec.ts",
+      "to": "components/tutoring/ConsentSettings.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-consent.spec.ts",
+      "to": "app/dashboard/parent/permissions/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}
