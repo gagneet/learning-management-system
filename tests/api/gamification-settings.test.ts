@@ -62,6 +62,8 @@ describe("/api/academic/centre-settings/gamification", () => {
   it("GET: 401 signed out; returns the centre's settings", async () => {
     m(auth).mockResolvedValueOnce(null);
     expect((await GET()).status).toBe(401);
+    m(auth).mockResolvedValueOnce({ user: { id: "s1", name: "Ava", role: "STUDENT", centerId: "c1" } });
+    expect((await GET()).status).toBe(403); // settings are for centre managers
     const res = await GET();
     expect(await res.json()).toEqual({ gamification: { enabled: true, prizeShop: false } });
   });

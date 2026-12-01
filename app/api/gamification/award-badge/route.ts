@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     if (!definition?.isActive) return NextResponse.json({ error: "Badge not found" }, { status: 404 });
 
     const { count } = await prisma.badgeAward.createMany({ data: [{ userId, badgeId }], skipDuplicates: true });
-    const award = await prisma.badgeAward.findUnique({ where: { userId_badgeId: { userId, badgeId } } });
+    const award = await prisma.badgeAward.findUniqueOrThrow({ where: { userId_badgeId: { userId, badgeId } } });
     if (count === 0) return NextResponse.json(award, { status: 200 });
 
     await auditCreate(
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       user.name || user.email || "Unknown",
       user.role as Role,
       "BadgeAward",
-      award?.id ?? `${userId}:${badgeId}`,
+      award.id,
       { userId, badgeId, name: definition.name },
       target.centerId,
       request.headers.get("x-forwarded-for") || undefined
