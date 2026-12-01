@@ -237,10 +237,16 @@ describe("TC-10 audit entries for tutoring actions", () => {
       resolvedBy: null,
     });
     db.helpRequest.update.mockResolvedValue({ id: "h1", status: "RESOLVED" });
-    const res = await patchHelp(new NextRequest("http://x/api/academic/help-requests/h1", { method: "PATCH", body: JSON.stringify({ status: "RESOLVED" }) }), {
+    const res = await patchHelp(new NextRequest("http://x/api/academic/help-requests/h1", { method: "PATCH", body: JSON.stringify({ status: "RESOLVED", responseText: "Done" }) }), {
       params: Promise.resolve({ id: "h1" }),
     });
     expect(res.status).toBe(200);
-    expect(auditUpdate).toHaveBeenCalledWith("t1", expect.any(String), "TEACHER", "HelpRequest", "h1", { status: "PENDING" }, { status: "RESOLVED" }, "c1", undefined);
+    // Every changed field is in the snapshot, not just status (a reply-only update must show the reply).
+    expect(auditUpdate).toHaveBeenCalledWith(
+      "t1", expect.any(String), "TEACHER", "HelpRequest", "h1",
+      expect.objectContaining({ status: "PENDING", responseText: null, resolvedById: null }),
+      expect.objectContaining({ status: "RESOLVED", responseText: "Done", resolvedById: "t1" }),
+      "c1", undefined,
+    );
   });
 });
