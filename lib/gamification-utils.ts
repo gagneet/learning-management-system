@@ -92,6 +92,7 @@ export async function deductXP(
   sourceId?: string
 ) {
   const cost = Math.abs(amount);
+  assertPositiveInt(cost);
   const run = async (db: Db) => {
     const { count } = await db.gamificationProfile.updateMany({
       where: { userId, totalXP: { gte: cost } },

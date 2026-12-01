@@ -18,7 +18,7 @@ jest.mock("@/lib/prisma", () => ({
   prisma: {
     user: { findUnique: jest.fn() },
     badgeDefinition: { findUnique: jest.fn() },
-    badgeAward: { createMany: jest.fn(), findUnique: jest.fn() },
+    badgeAward: { createMany: jest.fn(), findUnique: jest.fn(), findUniqueOrThrow: jest.fn() },
     gamificationProfile: { findUnique: jest.fn() },
     center: { findUnique: jest.fn() },
   },
@@ -36,6 +36,7 @@ beforeEach(() => {
   m(prisma.badgeDefinition.findUnique).mockResolvedValue({ id: "b1", name: "First Steps", isActive: true });
   m(prisma.badgeAward.createMany).mockResolvedValue({ count: 1 });
   m(prisma.badgeAward.findUnique).mockResolvedValue({ id: "a1", userId: "s1", badgeId: "b1" });
+  m(prisma.badgeAward.findUniqueOrThrow).mockResolvedValue({ id: "a1", userId: "s1", badgeId: "b1" });
   m(prisma.center.findUnique).mockResolvedValue({ settings: null });
 });
 
@@ -94,6 +95,14 @@ describe("POST /api/gamification/award-badge", () => {
     const res = await badge({ userId: "s1", badgeId: "b1" });
     expect(res.status).toBe(200);
     expect(auditCreate).not.toHaveBeenCalled();
+  });
+});
+
+describe("award-badge never answers with an empty body", () => {
+  it("500 (not a null 201) if the award vanishes between write and read", async () => {
+    m(prisma.badgeAward.findUniqueOrThrow).mockRejectedValue(new Error("No BadgeAward found"));
+    const res = await badge({ userId: "s1", badgeId: "b1" });
+    expect(res.status).toBe(500);
   });
 });
 
