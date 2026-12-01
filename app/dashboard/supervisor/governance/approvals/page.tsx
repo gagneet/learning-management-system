@@ -79,6 +79,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             const expired = a.status === "PENDING" && a.expiresAt < now;
             const own = a.requestedById === user.id;
             const allowed = a.type !== "REFUND" || canApproveRefunds;
+            const invoiceId = invoiceFor(a);
             const metadata = a.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata) ? a.metadata : {};
             return (
               <li key={a.id} className={`${card} p-6 space-y-3`}>
@@ -90,8 +91,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Requested by <span className="font-semibold">{a.requestedByName}</span> on {a.createdAt.toLocaleString()}
                   {" · "}
-                  {invoiceFor(a) ? (
-                    <Link href={`/dashboard/supervisor/fees/invoices/${invoiceFor(a)}`} className="font-semibold text-blue-700 underline dark:text-blue-300">
+                  {invoiceId ? (
+                    <Link href={`/dashboard/supervisor/fees/invoices/${invoiceId}`} className="font-semibold text-blue-700 underline dark:text-blue-300">
                       View invoice{a.resourceType === "Refund" ? " for this refund" : ""}
                     </Link>
                   ) : (
