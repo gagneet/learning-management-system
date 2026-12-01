@@ -149,7 +149,7 @@ export default function StudentDetailSidebar({
                 flex-1 px-3 py-2 text-xs font-medium rounded-md transition-colors
                 ${
                   activeTab === tab.id
-                    ? "bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm"
+                    ? "bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-200 shadow-sm"
                     : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                 }
               `}

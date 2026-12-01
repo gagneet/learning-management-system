@@ -1,4 +1,9 @@
 'use client';
+// @featuretrace:theme-mode — ThemeProvider: loads the saved theme (session or localStorage) and applies it to <html> via applyThemeMode.
+// Layer: frontend
+// Data flow: ThemeToggle → setThemeMode → applyThemeMode(<html>) + PATCH /api/users/theme + localStorage
+// Related: components/ThemeToggle.tsx
+//          app/layout.tsx
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useSession } from 'next-auth/react';
@@ -20,6 +25,31 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
+export const THEME_MODES: readonly ThemeMode[] = ['LIGHT', 'GRAY', 'DARK'];
+export const THEME_STORAGE_KEY = 'themeMode';
+
+/**
+ * Put the theme on <html>. Tailwind's `dark:` utilities only apply under the `dark` class
+ * (darkMode: 'class'); theme-* classes drive the CSS variables and the Gray overrides in globals.css.
+ * app/layout.tsx runs the same logic inline before first paint (no flash).
+ */
+export function applyThemeMode(root: HTMLElement, mode: ThemeMode): void {
+  const name = mode.toLowerCase();
+  root.classList.remove('theme-light', 'theme-gray', 'theme-dark');
+  root.classList.add(`theme-${name}`);
+  root.classList.toggle('dark', mode === 'DARK');
+  root.style.colorScheme = mode === 'DARK' ? 'dark' : 'light';
+  root.setAttribute('data-theme', name);
+}
+
+function rememberTheme(mode: ThemeMode): void {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    // storage blocked (private mode): the theme still applies for this page
+  }
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const { data: session, status, update } = useSession();
   const [tier, setTier] = useState<AgeTierId>('tier3');
@@ -32,35 +62,38 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (typeof document !== 'undefined') {
       document.documentElement.setAttribute('data-tier', tier);
       document.documentElement.setAttribute('data-mode', accessibilityMode);
-      document.documentElement.setAttribute('data-theme', themeMode.toLowerCase());
-      
-      // Apply theme classes
-      document.documentElement.classList.remove('theme-light', 'theme-gray', 'theme-dark');
-      document.documentElement.classList.add(`theme-${themeMode.toLowerCase()}`);
+      applyThemeMode(document.documentElement, themeMode);
     }
   }, [tier, accessibilityMode, themeMode]);
 
-  // Load theme from user preferences or localStorage
+  // Load theme from user preferences or localStorage. Keyed on the stored preference, not the
+  // session object: next-auth hands out a new session on every refetch (window focus, polling),
+  // and re-applying then would revert a theme the user just picked before the PATCH lands.
+  const serverTheme = session?.user?.themePreference;
   useEffect(() => {
     if (status === "loading") {
       return;
     }
 
-    if (session?.user) {
-      // Use theme from session if available
-      const userTheme = (session.user as any).themePreference as ThemeMode;
-      if (userTheme && ["LIGHT", "GRAY", "DARK"].includes(userTheme)) {
+    if (status === "authenticated") {
+      if (serverTheme && (THEME_MODES as readonly string[]).includes(serverTheme)) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setThemeModeState(userTheme);
+        setThemeModeState(serverTheme as ThemeMode);
+        rememberTheme(serverTheme as ThemeMode); // so the next page load paints in this theme straight away
       }
     } else {
       // Load from localStorage for non-authenticated users
-      const savedTheme = localStorage.getItem("themeMode") as ThemeMode;
-      if (savedTheme && ["LIGHT", "GRAY", "DARK"].includes(savedTheme)) {
-        setThemeModeState(savedTheme);
+      let savedTheme: string | null = null;
+      try {
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      } catch {
+        savedTheme = null;
+      }
+      if (savedTheme && (THEME_MODES as readonly string[]).includes(savedTheme)) {
+        setThemeModeState(savedTheme as ThemeMode);
       }
     }
-  }, [session, status]);
+  }, [serverTheme, status]);
 
   // Load from localStorage
   useEffect(() => {
@@ -82,12 +115,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [tier, accessibilityMode]);
 
   const setThemeMode = async (newTheme: ThemeMode) => {
-    if (!["LIGHT", "GRAY", "DARK"].includes(newTheme)) {
+    if (!THEME_MODES.includes(newTheme)) {
       console.error("Invalid theme:", newTheme);
       return;
     }
 
     setThemeModeState(newTheme);
+    rememberTheme(newTheme);
 
     if (session?.user) {
       // Persist to database
@@ -115,9 +149,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         console.error("Error saving theme preference:", error);
       }
-    } else {
-      // Save to localStorage for non-authenticated users
-      localStorage.setItem("themeMode", newTheme);
     }
   };
 

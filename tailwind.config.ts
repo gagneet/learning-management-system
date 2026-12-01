@@ -1,4 +1,12 @@
 import type { Config } from "tailwindcss";
+import colors from "tailwindcss/colors";
+
+/**
+ * WCAG 2.2 AA (1.4.3): Tailwind's green/yellow/orange 600 fail 4.5:1 with white text and as text on white.
+ * Shift those shades one step darker app-wide (600 → stock 700, 700 → stock 800) so every
+ * `bg-*-600 text-white` button and `text-*-600` label passes without touching each page.
+ */
+const aa = (c: Record<string, string>) => ({ ...c, 600: c[700], 700: c[800] });
 
 const config: Config = {
   content: [
@@ -10,6 +18,9 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        green: aa(colors.green),
+        yellow: aa(colors.yellow),
+        orange: aa(colors.orange),
         // Keep existing
         background: "var(--background)",
         foreground: "var(--foreground)",

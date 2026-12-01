@@ -1,3 +1,8 @@
+// @featuretrace:theme-mode — Boot script paints the saved theme on <html> before hydration (no flash).
+// Layer: frontend
+// Data flow: localStorage.themeMode → <html class=theme-*|dark>
+// Related: contexts/ThemeContext.tsx
+//          app/globals.css
 import type { Metadata } from "next";
 import "./globals.css";
 import { lexend, inter, atkinson } from "./fonts";
@@ -13,6 +18,8 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_BOOT_SCRIPT = `try{var m=localStorage.getItem("themeMode");if(m==="LIGHT"||m==="GRAY"||m==="DARK"){var r=document.documentElement,n=m.toLowerCase();r.classList.add("theme-"+n);if(m==="DARK")r.classList.add("dark");r.style.colorScheme=m==="DARK"?"dark":"light";r.setAttribute("data-theme",n)}}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -20,9 +27,14 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-AU"
       className={`${lexend.variable} ${inter.variable} ${atkinson.variable}`}
+      suppressHydrationWarning // the theme script below adds classes before React hydrates
     >
+      <head>
+        {/* Paint in the saved theme before first render; mirrors applyThemeMode in contexts/ThemeContext.tsx. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body>
         <a
           href="#main-content"

@@ -223,7 +223,7 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
               {resolvedRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700 p-4 opacity-75"
+                  className="bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
                 >
                   <p className="text-gray-700 dark:text-gray-300 text-sm mb-1">{req.message ?? ""}</p>
                   {req.responseText && (

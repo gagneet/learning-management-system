@@ -387,16 +387,13 @@ export function StudentDashboardClient({
         {enrollments.length > 0 ? (
           <div className="space-y-4 mt-4">
             {enrollments.map((enrollment) => (
-              <Link
-                key={enrollment.id}
-                href={`/courses/${enrollment.course.slug}`}
-                className="block"
-              >
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition cursor-pointer">
+                <div key={enrollment.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition">
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
                       <h4 className="font-semibold text-lg text-gray-900 dark:text-white mb-1">
-                        {enrollment.course.title}
+                        <Link href={`/courses/${enrollment.course.slug}`} className="hover:underline">
+                          {enrollment.course.title}
+                        </Link>
                       </h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                         Instructor: {enrollment.course.teacher.name}
@@ -414,7 +411,6 @@ export function StudentDashboardClient({
                     </Link>
                   </div>
                 </div>
-              </Link>
             ))}
           </div>
         ) : (

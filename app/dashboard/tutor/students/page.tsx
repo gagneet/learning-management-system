@@ -146,7 +146,7 @@ export default async function TutorStudentsPage() {
                       <p className="text-sm text-gray-600 dark:text-gray-400">{student.email}</p>
                     </div>
                     <div className="text-right">
-                      <div className="text-2xl font-bold text-blue-600">
+                      <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                         {Math.round(student.averageProgress)}%
                       </div>
                       <div className="text-xs text-gray-600 dark:text-gray-400">
@@ -167,8 +167,7 @@ export default async function TutorStudentsPage() {
                         >
                           <Link
                             href={`/courses/${course.slug}`}
-                            className="text-blue-600 hover:underline flex-1"
-                            onClick={(e) => e.stopPropagation()}
+                            className="text-blue-600 dark:text-blue-300 hover:underline flex-1"
                           >
                             {course.title}
                           </Link>

@@ -159,13 +159,13 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-gray-700 mt-8 pt-8">
-          <div className="text-center text-gray-400">
+          <div className="text-center text-gray-300">
             <p className="mb-2">
               &copy; {currentYear} Aether Learn. All rights reserved.
             </p>
             <p className="text-sm">
               🔒 All actions are logged for security and compliance.{" "}
-              <Link href="/privacy" prefetch={false} className="text-blue-400 hover:underline">
+              <Link href="/privacy" prefetch={false} className="text-blue-300 underline hover:text-blue-200">
                 Learn more about our audit trail and data protection
               </Link>
             </p>
