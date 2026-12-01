@@ -96,48 +96,13 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
         </p>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <div className="flex items-center justify-between mb-2">
-            <div className="text-3xl">📅</div>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-              {stats.sessionsToday}
-            </div>
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">Sessions Today</div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <div className="flex items-center justify-between mb-2">
-            <div className="text-3xl">🆘</div>
-            <div className="text-2xl font-bold text-red-600 dark:text-red-400">
-              {stats.activeHelpRequests}
-            </div>
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">Help Requests</div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <div className="flex items-center justify-between mb-2">
-            <div className="text-3xl">📝</div>
-            <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-              {stats.pendingMarking}
-            </div>
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">Pending Marking</div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <div className="flex items-center justify-between mb-2">
-            <div className="text-3xl">⚠️</div>
-            <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-              {stats.studentsNeedingAttention}
-            </div>
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">Need Attention</div>
-        </div>
-      </div>
+      {/* Quick Stats — each tile leads to its list */}
+      <section aria-label="Today at a glance" className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Tile href="#todays-sessions" icon="📅" value={stats.sessionsToday} label="Sessions Today" tone="text-blue-600 dark:text-blue-400" />
+        <Tile href="#help-requests" icon="🆘" value={stats.activeHelpRequests} label="Help Requests" tone="text-red-600 dark:text-red-400" />
+        <Tile href="/dashboard/tutor/marking" icon="📝" value={stats.pendingMarking} label="Pending Marking" tone="text-orange-600 dark:text-orange-400" />
+        <Tile href="/dashboard/tutor/students" icon="⚠️" value={stats.studentsNeedingAttention} label="Need Attention" tone="text-yellow-600 dark:text-yellow-400" />
+      </section>
 
       {/* Lessons to Mark Widget */}
       {submittedLessons.length > 0 && (
@@ -213,7 +178,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Today's Sessions */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+        <div id="todays-sessions" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">📅 Today&apos;s Sessions</h2>
             <Link
@@ -266,7 +231,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
         </div>
 
         {/* Active Help Requests */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+        <div id="help-requests" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">🆘 Help Requests</h2>
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -283,11 +248,14 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
               No active help requests 🎉
             </div>
           ) : (
-            <div className="space-y-3 max-h-96 overflow-y-auto">
+            <ul className="space-y-3 max-h-96 overflow-y-auto">
               {helpRequests.map((request: any) => (
-                <div
-                  key={request.id}
-                  className={`border rounded-lg p-3 ${
+                <li key={request.id}>
+                <Link
+                  // Help happens in the live console: open the session with this student focused.
+                  href={`/dashboard/tutor/sessions/${request.sessionId}/live${request.enrollmentId ? `?focus=${request.enrollmentId}` : ""}`}
+                  aria-label={`Help ${request.student.name}${request.session?.title ? ` in ${request.session.title}` : ""}`}
+                  className={`block min-h-11 border rounded-lg p-3 transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
                     request.priority === "URGENT"
                       ? "border-red-500 bg-red-50 dark:bg-red-900/20"
                       : request.priority === "HIGH"
@@ -337,9 +305,10 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                       {request.message}
                     </div>
                   )}
-                </div>
+                </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
 
@@ -502,5 +471,20 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+function Tile({ href, icon, value, label, tone }: { href: string; icon: string; value: number; label: string; tone: string }) {
+  return (
+    <Link
+      href={href}
+      className="block min-h-11 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 transition-all hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+    >
+      <div className="flex items-center justify-between mb-2">
+        <div className="text-3xl" aria-hidden="true">{icon}</div>
+        <div className={`text-2xl font-bold ${tone}`}>{value}</div>
+      </div>
+      <div className="text-sm text-gray-600 dark:text-gray-400">{label}</div>
+    </Link>
   );
 }
