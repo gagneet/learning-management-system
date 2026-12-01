@@ -27,6 +27,13 @@ function routes(dir: string): string[] {
   });
 }
 
+/** A route that only re-exports handlers (`export { POST } from "@/app/..."`) is judged by the module it re-exports. */
+function handlerSource(file: string): string {
+  const src = readFileSync(file, "utf8");
+  const target = /export\s*\{[^}]*\}\s*from\s*["']@\/([^"']+)["']/.exec(src)?.[1];
+  return target ? handlerSource(`${target}.ts`) : src;
+}
+
 const writeRoutes = ROOTS.flatMap(routes).filter((f) => WRITE_HANDLER.test(readFileSync(f, "utf8")));
 
 describe("audit coverage (TC-10)", () => {
@@ -34,12 +41,9 @@ describe("audit coverage (TC-10)", () => {
     expect(writeRoutes.length).toBeGreaterThan(30);
   });
 
-  it.each(writeRoutes.filter((f) => !(f in EXEMPT) && !/export\s*\{[^}]*\}\s*from/.test(readFileSync(f, "utf8"))))(
-    "%s writes an audit entry",
-    (file) => {
-      expect(AUDIT_CALL.test(readFileSync(file, "utf8"))).toBe(true);
-    },
-  );
+  it.each(writeRoutes.filter((f) => !(f in EXEMPT)))("%s writes an audit entry", (file) => {
+    expect(AUDIT_CALL.test(handlerSource(file))).toBe(true);
+  });
 
   it("every exemption still exists and still has a reason", () => {
     for (const [file, why] of Object.entries(EXEMPT)) {

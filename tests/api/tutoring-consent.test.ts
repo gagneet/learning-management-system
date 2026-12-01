@@ -84,7 +84,9 @@ describe("POST /api/v1/consents", () => {
       policyVersion: CONSENT_POLICY_VERSION,
       recordedById: null,
     });
-    expect(createAuditLog).toHaveBeenCalledWith(expect.objectContaining({ action: "CREATE", resourceType: "GuardianConsent", centreId: "c1" }));
+    expect(createAuditLog).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "CREATE", resourceType: "GuardianConsent", centreId: "c1", afterState: expect.objectContaining({ guardianId: "p1" }) }),
+    );
   });
 
   it("withdrawing closes the active consent and keeps a record of the withdrawal", async () => {
