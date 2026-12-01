@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { publicQuestions } from "@/lib/exercises";
 
 // GET /api/v1/exercises/:id - Get exercise details
 export async function GET(
@@ -75,10 +76,11 @@ export async function GET(
 
     // Students and parents should not see expected answers
     if (["STUDENT", "PARENT"].includes(user.role)) {
-      const { expectedAnswers, ...exerciseWithoutAnswers } = exercise;
+      const { expectedAnswers: _key, ...exerciseWithoutAnswers } = exercise;
+      // Answer keys can also live inside questions (e.g. correctIndex): strip those too.
       return NextResponse.json({
         success: true,
-        data: exerciseWithoutAnswers,
+        data: { ...exerciseWithoutAnswers, questions: publicQuestions(exercise.questions) },
       });
     }
 

@@ -30,8 +30,13 @@ export default async function HomeworkTrackerPage() {
       },
       exercise: {
         select: {
+          id: true,
           title: true,
         },
+      },
+      exercises: {
+        orderBy: { order: "asc" },
+        select: { exerciseId: true, isCompleted: true, exercise: { select: { title: true } } },
       },
       assignedBy: {
         select: {

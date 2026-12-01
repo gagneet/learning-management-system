@@ -19,7 +19,6 @@ export function ScheduleRuleForm({ classId }: ScheduleRuleFormProps) {
     daysOfWeek: [] as number[],
     startTime: "16:30",
     durationMin: 60,
-    timezone: "Australia/Sydney",
   });
 
   const days = [

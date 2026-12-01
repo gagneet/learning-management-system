@@ -15,42 +15,45 @@ model Center {
   name        String
   slug        String   @unique
   description String?
-  region      String?  // Region for multi-region support
-  branding    Json?    // Branding settings (logo, colors, etc.)
+  region      String? // Region for multi-region support
+  branding    Json? // Branding settings (logo, colors, etc.)
   settings    Json?
+  timezone    String   @default("Australia/Sydney") // IANA zone for schedules, "today", reports
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
-  users       User[]
-  courses     Course[]
+
+  users                 User[]
+  assessmentLessons     AgeAssessmentLesson[]  @relation("CentreAssessmentLessons")
+  promotionTests        AgePromotionTest[]     @relation("CentrePromotionTests")
+  courses               Course[]
   financialTransactions FinancialTransaction[]
-  
+
   // Phase 1 relationships
-  auditEvents     AuditEvent[]       @relation("AuditEvents")
+  auditEvents      AuditEvent[]      @relation("AuditEvents")
   approvalRequests ApprovalRequest[] @relation("ApprovalRequests")
-  classes         ClassCohort[]      @relation("Classes")
-  tickets         Ticket[]           @relation("Tickets")
-  slaConfigs      SLAConfig[]        @relation("SLAConfigs")
-  feePlans        FeePlan[]          @relation("FeePlans")
-  studentAccounts StudentAccount[]   @relation("StudentAccounts")
-  invoices        Invoice[]          @relation("Invoices")
-  adminLoginLogs  AdminLoginLog[]    @relation("AdminLoginLogs")
+  classes          ClassCohort[]     @relation("Classes")
+  tickets          Ticket[]          @relation("Tickets")
+  slaConfigs       SLAConfig[]       @relation("SLAConfigs")
+  feePlans         FeePlan[]         @relation("FeePlans")
+  studentAccounts  StudentAccount[]  @relation("StudentAccounts")
+  invoices         Invoice[]         @relation("Invoices")
+  adminLoginLogs   AdminLoginLog[]   @relation("AdminLoginLogs")
 
   // Phase 1: Individualized Tutoring Platform
-  awards          Award[]            @relation("CentreAwards")
-  sessionTemplates SessionTemplate[]  @relation("CentreTemplates")
-  sessions        Session[]
-  presenceLogs    SessionPresenceLog[]
-  activityLogs    ActivityLog[]
-  whiteboards     WhiteboardState[]
+  awards                    Award[]                    @relation("CentreAwards")
+  sessionTemplates          SessionTemplate[]          @relation("CentreTemplates")
+  sessions                  Session[]
+  presenceLogs              SessionPresenceLog[]
+  activityLogs              ActivityLog[]
+  whiteboards               WhiteboardState[]
   studentSessionEnrollments StudentSessionEnrollment[]
-  helpRequests    HelpRequest[]      @relation("CentreHelpRequests")
-  
+  helpRequests              HelpRequest[]              @relation("CentreHelpRequests")
+
   // Phase 1: In-built video conferencing
-  videoRecordings VideoRecording[]   @relation("CentreVideoRecordings")
+  videoRecordings VideoRecording[] @relation("CentreVideoRecordings")
 
   // Phase 2: Australian Tuition Centre Assessment System
-  centreAgeAssessments   StudentAgeAssessment[] @relation("CentreAgeAssessments")
+  centreAgeAssessments    StudentAgeAssessment[] @relation("CentreAgeAssessments")
   centreLessonCompletions AgeLessonCompletion[]  @relation("CentreLessonCompletions")
   centrePromotionAttempts AgePromotionAttempt[]  @relation("CentrePromotionAttempts")
   centreAssessmentHistory AgeAssessmentHistory[] @relation("CentreAssessmentHistory")
@@ -58,97 +61,97 @@ model Center {
 
 // User model with role-based access
 enum Role {
-  SUPER_ADMIN      // Full system access across all centers
-  CENTER_ADMIN     // Admin for a specific center
+  SUPER_ADMIN // Full system access across all centers
+  CENTER_ADMIN // Admin for a specific center
   CENTER_SUPERVISOR // Supervisor for a specific center
-  FINANCE_ADMIN    // Financial administrator for a center
-  TEACHER          // Teacher/Tutor role
-  PARENT           // Parent/Guardian role
-  STUDENT          // Student role
+  FINANCE_ADMIN // Financial administrator for a center
+  TEACHER // Teacher/Tutor role
+  PARENT // Parent/Guardian role
+  STUDENT // Student role
 }
 
 enum AgeTier {
-  TIER1  // Ages 5-8 (playful, large touch targets)
-  TIER2  // Ages 9-13 (structured, medium density)
-  TIER3  // Ages 14+/Adult (professional, standard)
+  TIER1 // Ages 5-8 (playful, large touch targets)
+  TIER2 // Ages 9-13 (structured, medium density)
+  TIER3 // Ages 14+/Adult (professional, standard)
 }
 
 enum ThemePreference {
-  LIGHT  // Light mode (white surfaces)
-  GRAY   // Gray mode (soft gray surfaces)
-  DARK   // Dark mode (dark surfaces)
+  LIGHT // Light mode (white surfaces)
+  GRAY // Gray mode (soft gray surfaces)
+  DARK // Dark mode (dark surfaces)
 }
 
 enum SessionMode {
-  ONLINE    // Online/virtual session
-  PHYSICAL  // Physical/in-person session
-  HYBRID    // Mixed: some students online, some physical
+  ONLINE // Online/virtual session
+  PHYSICAL // Physical/in-person session
+  HYBRID // Mixed: some students online, some physical
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String
-  password      String    // Hashed password
-  role          Role      @default(STUDENT)
-  avatar        String?
-  bio           String?
-  languagePreference String @default("en") // Language preference
+  id                    String   @id @default(cuid())
+  email                 String   @unique
+  name                  String
+  password              String // Hashed password
+  role                  Role     @default(STUDENT)
+  avatar                String?
+  bio                   String?
+  languagePreference    String   @default("en") // Language preference
   accessibilitySettings Json? // Accessibility settings (font size, contrast, etc.)
-  specialNeeds  Json?     // Special needs indicators (Autism, ADHD, etc.)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  specialNeeds          Json? // Special needs indicators (Autism, ADHD, etc.)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   // NEW: Age-tier system (nullable with defaults)
-  dateOfBirth       DateTime?
-  ageTier           AgeTier   @default(TIER3)
-  
+  dateOfBirth DateTime?
+  ageTier     AgeTier   @default(TIER3)
+
   // NEW: Theme preference (nullable with default)
-  themePreference   ThemePreference @default(LIGHT)
+  themePreference ThemePreference @default(LIGHT)
 
   // Multi-tenant relationship
-  centerId      String
-  center        Center    @relation(fields: [centerId], references: [id], onDelete: Cascade)
-  
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id], onDelete: Cascade)
+
   // Teaching relationships
-  taughtCourses Course[]  @relation("TeacherCourses")
-  
+  taughtCourses Course[] @relation("TeacherCourses")
+
   // Student relationships
-  enrollments   Enrollment[]
-  progress      Progress[]
-  
+  enrollments Enrollment[]
+  progress    Progress[]
+
   // Academic profile
   academicProfile AcademicProfile?
-  
+
   // Gamification
   gamificationProfile GamificationProfile?
-  xpTransactions    XPTransaction[]
-  badgeAwards       BadgeAward[]
-  streaks           Streak[]
-  leaderboardOptIn  LeaderboardOptIn?
+  xpTransactions      XPTransaction[]
+  badgeAwards         BadgeAward[]
+  streaks             Streak[]
+  leaderboardOptIn    LeaderboardOptIn?
 
   // Financial transactions
   financialTransactions FinancialTransaction[]
-  
+
   // Session attendance
   sessionAttendance SessionAttendance[]
-  
+
   // NEW: Student session enrollments (for personalized session content)
   studentSessionEnrollments StudentSessionEnrollment[] @relation("StudentEnrollments")
 
   // NEW: Tutor sessions (sessions where this user is the tutor)
-  tutorSessions             Session[]                  @relation("TutorSessions")
+  tutorSessions Session[] @relation("TutorSessions")
 
   // Parent-Student relationships
-  parentId      String?
-  parent        User?    @relation("ParentStudents", fields: [parentId], references: [id], onDelete: SetNull)
-  children      User[]   @relation("ParentStudents")
-  
+  parentId String?
+  parent   User?   @relation("ParentStudents", fields: [parentId], references: [id], onDelete: SetNull)
+  children User[]  @relation("ParentStudents")
+
   // Phase 1 relationships
-  requestedApprovals ApprovalRequest[] @relation("RequestedApprovals")
-  approvedApprovals  ApprovalRequest[] @relation("ApprovedApprovals")
-  taughtClasses      ClassCohort[]     @relation("TaughtClasses")
-  classMemberships   ClassMembership[] @relation("ClassMemberships")
+  requestedApprovals ApprovalRequest[]  @relation("RequestedApprovals")
+  approvedApprovals  ApprovalRequest[]  @relation("ApprovedApprovals")
+  taughtClasses      ClassCohort[]      @relation("TaughtClasses")
+  classMemberships   ClassMembership[]  @relation("ClassMemberships")
   attendanceRecords  AttendanceRecord[] @relation("AttendanceRecords")
   markedAttendance   AttendanceRecord[] @relation("MarkedAttendance")
   catchUpPackages    CatchUpPackage[]   @relation("CatchUpPackages")
@@ -162,45 +165,45 @@ model User {
   approvedRefunds    Refund[]           @relation("ApprovedRefunds")
 
   // Phase 1: Individualized Tutoring Platform
-  studentAssessments      SubjectAssessment[]   @relation("StudentAssessments")
-  assessorAssessments     SubjectAssessment[]   @relation("AssessorAssessments")
-  studentProfileLogs      AcademicProfileLog[]  @relation("StudentProfileLogs")
-  updatedByLogs           AcademicProfileLog[]  @relation("UpdatedByLogs")
-  studentAttempts         ExerciseAttempt[]     @relation("StudentAttempts")
-  studentHomework         HomeworkAssignment[]  @relation("StudentHomework")
-  assignedHomework        HomeworkAssignment[]  @relation("AssignedHomework")
-  assessorReviews         AssessmentReview[]    @relation("AssessorReviews")
-  studentPhysicalWork     PhysicalWorkUpload[]  @relation("StudentPhysicalWork")
-  uploadedPhysicalWork    PhysicalWorkUpload[]  @relation("UploadedPhysicalWork")
-  studentHelpRequests     HelpRequest[]         @relation("StudentHelpRequests")
-  resolvedHelpRequests    HelpRequest[]         @relation("ResolvedHelpRequests")
-  studentNotes            TutorNote[]           @relation("StudentNotes")
-  tutorNotes              TutorNote[]           @relation("TutorNotes")
-  assignedByTutor         ContentAssignment[]   @relation("AssignedByTutor")
-  assignedToStudent       ContentAssignment[]   @relation("AssignedToStudent")
-  studentGoals            StudentGoal[]         @relation("StudentGoals")
-  studentTraits           StudentStrengthWeakness[] @relation("StudentTraits")
-  identifiedTraits        StudentStrengthWeakness[] @relation("IdentifiedTraits")
-  sentMessages            ChatMessage[]         @relation("SentMessages")
-  receivedMessages        ChatMessage[]         @relation("ReceivedMessages")
-  notifications           Notification[]        @relation("UserNotifications")
-  studentRedemptions      AwardRedemption[]     @relation("StudentRedemptions")
-  tutorTemplates          SessionTemplate[]     @relation("TutorTemplates")
-  studentWhiteboards      WhiteboardState[]     @relation("StudentWhiteboards")
-  sessionPresenceLogs     SessionPresenceLog[]
-  activityLogs            ActivityLog[]
-  adminLoginLogs          AdminLoginLog[]         @relation("AdminLoginLogs")
-  
+  studentAssessments   SubjectAssessment[]       @relation("StudentAssessments")
+  assessorAssessments  SubjectAssessment[]       @relation("AssessorAssessments")
+  studentProfileLogs   AcademicProfileLog[]      @relation("StudentProfileLogs")
+  updatedByLogs        AcademicProfileLog[]      @relation("UpdatedByLogs")
+  studentAttempts      ExerciseAttempt[]         @relation("StudentAttempts")
+  studentHomework      HomeworkAssignment[]      @relation("StudentHomework")
+  assignedHomework     HomeworkAssignment[]      @relation("AssignedHomework")
+  assessorReviews      AssessmentReview[]        @relation("AssessorReviews")
+  studentPhysicalWork  PhysicalWorkUpload[]      @relation("StudentPhysicalWork")
+  uploadedPhysicalWork PhysicalWorkUpload[]      @relation("UploadedPhysicalWork")
+  studentHelpRequests  HelpRequest[]             @relation("StudentHelpRequests")
+  resolvedHelpRequests HelpRequest[]             @relation("ResolvedHelpRequests")
+  studentNotes         TutorNote[]               @relation("StudentNotes")
+  tutorNotes           TutorNote[]               @relation("TutorNotes")
+  assignedByTutor      ContentAssignment[]       @relation("AssignedByTutor")
+  assignedToStudent    ContentAssignment[]       @relation("AssignedToStudent")
+  studentGoals         StudentGoal[]             @relation("StudentGoals")
+  studentTraits        StudentStrengthWeakness[] @relation("StudentTraits")
+  identifiedTraits     StudentStrengthWeakness[] @relation("IdentifiedTraits")
+  sentMessages         ChatMessage[]             @relation("SentMessages")
+  receivedMessages     ChatMessage[]             @relation("ReceivedMessages")
+  notifications        Notification[]            @relation("UserNotifications")
+  studentRedemptions   AwardRedemption[]         @relation("StudentRedemptions")
+  tutorTemplates       SessionTemplate[]         @relation("TutorTemplates")
+  studentWhiteboards   WhiteboardState[]         @relation("StudentWhiteboards")
+  sessionPresenceLogs  SessionPresenceLog[]
+  activityLogs         ActivityLog[]
+  adminLoginLogs       AdminLoginLog[]           @relation("AdminLoginLogs")
+
   // Phase 1: In-built video conferencing
-  videoParticipations     VideoParticipant[]    @relation("UserVideoParticipants")
+  videoParticipations VideoParticipant[] @relation("UserVideoParticipants")
 
   // Phase 2: Australian Tuition Centre Assessment System
-  studentAgeAssessments   StudentAgeAssessment[] @relation("StudentAgeAssessments")
-  placedAgeAssessments    StudentAgeAssessment[] @relation("PlacedByTeacher")
-  studentLessonCompletions AgeLessonCompletion[] @relation("StudentLessonCompletions")
-  gradedLessonCompletions  AgeLessonCompletion[] @relation("GradedLessonCompletions")
-  studentPromotionAttempts AgePromotionAttempt[] @relation("StudentPromotionAttempts")
-  gradedPromotionAttempts  AgePromotionAttempt[] @relation("GradedPromotionAttempts")
+  studentAgeAssessments    StudentAgeAssessment[] @relation("StudentAgeAssessments")
+  placedAgeAssessments     StudentAgeAssessment[] @relation("PlacedByTeacher")
+  studentLessonCompletions AgeLessonCompletion[]  @relation("StudentLessonCompletions")
+  gradedLessonCompletions  AgeLessonCompletion[]  @relation("GradedLessonCompletions")
+  studentPromotionAttempts AgePromotionAttempt[]  @relation("StudentPromotionAttempts")
+  gradedPromotionAttempts  AgePromotionAttempt[]  @relation("GradedPromotionAttempts")
   studentAssessmentHistory AgeAssessmentHistory[] @relation("StudentAssessmentHistory")
   changedAssessmentHistory AgeAssessmentHistory[] @relation("ChangedByUser")
 
@@ -211,23 +214,23 @@ model User {
 
 // Course model
 model Course {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
   title       String
   slug        String
   description String?
   thumbnail   String?
   status      CourseStatus @default(DRAFT)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
   // Multi-tenant relationship
-  centerId    String
-  center      Center   @relation(fields: [centerId], references: [id], onDelete: Cascade)
-  
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id], onDelete: Cascade)
+
   // Teacher relationship
-  teacherId   String
-  teacher     User     @relation("TeacherCourses", fields: [teacherId], references: [id])
-  
+  teacherId String
+  teacher   User   @relation("TeacherCourses", fields: [teacherId], references: [id])
+
   // Course hierarchy
   modules     Module[]
   enrollments Enrollment[]
@@ -236,14 +239,14 @@ model Course {
   sessionEnrollments StudentSessionEnrollment[] @relation("SessionEnrollments")
 
   // Phase 1: Individualized Tutoring Platform
-  courseAssessments      SubjectAssessment[]      @relation("CourseAssessments")
-  courseProfileLogs      AcademicProfileLog[]     @relation("CourseProfileLogs")
-  courseUnits            ContentUnit[]            @relation("CourseUnits")
-  courseHomework         HomeworkAssignment[]     @relation("CourseHomework")
-  courseRubrics          AssessmentRubric[]       @relation("CourseRubrics")
-  courseNotes            TutorNote[]              @relation("CourseNotes")
-  courseAssignments      ContentAssignment[]      @relation("CourseAssignments")
-  courseTraits           StudentStrengthWeakness[] @relation("CourseTraits")
+  courseAssessments SubjectAssessment[]       @relation("CourseAssessments")
+  courseProfileLogs AcademicProfileLog[]      @relation("CourseProfileLogs")
+  courseUnits       ContentUnit[]             @relation("CourseUnits")
+  courseHomework    HomeworkAssignment[]      @relation("CourseHomework")
+  courseRubrics     AssessmentRubric[]        @relation("CourseRubrics")
+  courseNotes       TutorNote[]               @relation("CourseNotes")
+  courseAssignments ContentAssignment[]       @relation("CourseAssignments")
+  courseTraits      StudentStrengthWeakness[] @relation("CourseTraits")
 
   @@unique([centerId, slug])
   @@index([centerId])
@@ -264,12 +267,12 @@ model Module {
   order       Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
-  courseId    String
-  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  
-  lessons     Lesson[]
-  
+
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  lessons Lesson[]
+
   @@index([courseId])
 }
 
@@ -281,23 +284,23 @@ model Lesson {
   order       Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
-  moduleId    String
-  module      Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+
+  moduleId String
+  module   Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 
   // Phase 1: Link to ContentUnit (optional, for new content hierarchy)
-  unitId      String?
-  unit        ContentUnit? @relation("UnitLessons", fields: [unitId], references: [id], onDelete: SetNull)
+  unitId String?
+  unit   ContentUnit? @relation("UnitLessons", fields: [unitId], references: [id], onDelete: SetNull)
 
-  contents    Content[]
-  progress    Progress[]
+  contents Content[]
+  progress Progress[]
 
   // NEW: Session enrollments (students working on this lesson in sessions)
   sessionEnrollments StudentSessionEnrollment[] @relation("SessionEnrollments")
 
   // Phase 1: Exercises
-  exercises   Exercise[]   @relation("LessonExercises")
-  plan        LessonPlan?
+  exercises Exercise[]  @relation("LessonExercises")
+  plan      LessonPlan?
 
   @@index([moduleId])
   @@index([unitId])
@@ -327,54 +330,54 @@ model LessonPlan {
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
-  lesson              Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@index([planType])
 }
 
 // Content model - supports multiple content types
 enum ContentType {
-  DOCUMENT  // PDF, Word, etc.
-  VIDEO     // MP4, WebM, etc.
-  SCORM     // SCORM packages
-  XAPI      // xAPI/TinCan content
-  EMBED     // Embedded content (YouTube, etc.)
-  QUIZ      // Quiz/Assessment
+  DOCUMENT // PDF, Word, etc.
+  VIDEO // MP4, WebM, etc.
+  SCORM // SCORM packages
+  XAPI // xAPI/TinCan content
+  EMBED // Embedded content (YouTube, etc.)
+  QUIZ // Quiz/Assessment
 }
 
 model Content {
-  id          String      @id @default(cuid())
-  title       String
-  type        ContentType
-  url         String      // File URL or embed URL
-  duration    Int?        // Duration in minutes for videos
-  fileSize    Int?        // File size in bytes
-  metadata    Json?       // Additional metadata for SCORM/xAPI
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  
-  lessonId    String
-  lesson      Lesson      @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  
+  id        String      @id @default(cuid())
+  title     String
+  type      ContentType
+  url       String // File URL or embed URL
+  duration  Int? // Duration in minutes for videos
+  fileSize  Int? // File size in bytes
+  metadata  Json? // Additional metadata for SCORM/xAPI
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
   @@index([lessonId])
 }
 
 // Enrollment model - student course enrollment
 model Enrollment {
-  id            String   @id @default(cuid())
-  enrolledAt    DateTime @default(now())
-  completedAt   DateTime?
-  progress      Float    @default(0) // Percentage 0-100
-  
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  courseId      String
-  course        Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  
+  id          String    @id @default(cuid())
+  enrolledAt  DateTime  @default(now())
+  completedAt DateTime?
+  progress    Float     @default(0) // Percentage 0-100
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
   // Tutor allocation
-  tutorId       String?  // Assigned tutor for this enrollment
-  
+  tutorId String? // Assigned tutor for this enrollment
+
   @@unique([userId, courseId])
   @@index([userId])
   @@index([courseId])
@@ -385,18 +388,18 @@ model Enrollment {
 
 // Progress tracking model
 model Progress {
-  id            String   @id @default(cuid())
-  completed     Boolean  @default(false)
-  startedAt     DateTime @default(now())
-  completedAt   DateTime?
-  timeSpent     Int      @default(0) // Time spent in minutes
-  
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  lessonId      String
-  lesson        Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  
+  id          String    @id @default(cuid())
+  completed   Boolean   @default(false)
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  timeSpent   Int       @default(0) // Time spent in minutes
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
   @@unique([userId, lessonId])
   @@index([userId])
   @@index([lessonId])
@@ -404,51 +407,51 @@ model Progress {
 
 // Academic Profile - tracks student academic age and performance
 model AcademicProfile {
-  id                  String   @id @default(cuid())
-  chronologicalAge    Float?   // Age in years
-  readingAge          Float?   // Reading age in years
-  numeracyAge         Float?   // Numeracy/Math age in years
-  comprehensionIndex  Float?   // Comprehension level (0-100)
-  writingProficiency  Float?   // Writing proficiency level (0-100)
-  
+  id                 String @id @default(cuid())
+  chronologicalAge   Float? // Age in years
+  readingAge         Float? // Reading age in years
+  numeracyAge        Float? // Numeracy/Math age in years
+  comprehensionIndex Float? // Comprehension level (0-100)
+  writingProficiency Float? // Writing proficiency level (0-100)
+
   // NEW: Subject-level tracking for multi-level learning
   // Format: { "English": { "targetLevel": "Grade 4", "currentLevel": "Grade 3" }, "Math": { ... } }
-  subjectLevels       Json?    // Subject-specific learning levels
-  
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-  
-  userId              String   @unique
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  subjectLevels Json? // Subject-specific learning levels
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
 // Financial Transaction - tracks payments and billing
 enum TransactionType {
-  STUDENT_FEE      // Fee charged to student
-  STUDENT_PAYMENT  // Payment received from student
-  TUTOR_PAYMENT    // Payment to tutor
+  STUDENT_FEE // Fee charged to student
+  STUDENT_PAYMENT // Payment received from student
+  TUTOR_PAYMENT // Payment to tutor
   OPERATIONAL_COST // Other operational costs
-  REFUND           // Refund to student
+  REFUND // Refund to student
 }
 
 model FinancialTransaction {
   id          String          @id @default(cuid())
-  amount      Float
+  amount      Decimal         @db.Decimal(10, 2)
   type        TransactionType
   description String?
   status      String          @default("pending") // pending, completed, failed
-  metadata    Json?           // Additional transaction details
+  metadata    Json? // Additional transaction details
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
-  
-  userId      String
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  centerId    String
-  center      Center          @relation(fields: [centerId], references: [id], onDelete: Cascade)
-  
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id], onDelete: Cascade)
+
   @@index([userId])
   @@index([centerId])
   @@index([type])
@@ -473,59 +476,59 @@ enum SessionStatus {
 }
 
 model Session {
-  id              String         @id @default(cuid())
-  title           String
-  description     String?
-  provider        SessionProvider
-  providerMeetingId String?      // Meeting ID from provider (deprecated for video)
-  joinUrl         String?        // Join URL for the session (deprecated for video)
-  startTime       DateTime
-  endTime         DateTime?
-  timezone        String         @default("Australia/Sydney")
-  duration        Int?           // Duration in minutes (calculated from endTime-startTime or set manually)
-  status          SessionStatus  @default(SCHEDULED)
-  recordingUrl    String?        // Recording URL after session (deprecated - use VideoRecording)
-  transcriptUrl   String?        // Transcript URL (deprecated - use VideoRecording)
-  metadata        Json?          // Provider-specific metadata
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  
+  id                String          @id @default(cuid())
+  title             String
+  description       String?
+  provider          SessionProvider
+  providerMeetingId String? // Meeting ID from provider (deprecated for video)
+  joinUrl           String? // Join URL for the session (deprecated for video)
+  startTime         DateTime
+  endTime           DateTime?
+  timezone          String          @default("Australia/Sydney")
+  duration          Int? // Duration in minutes (calculated from endTime-startTime or set manually)
+  status            SessionStatus   @default(SCHEDULED)
+  recordingUrl      String? // Recording URL after session (deprecated - use VideoRecording)
+  transcriptUrl     String? // Transcript URL (deprecated - use VideoRecording)
+  metadata          Json? // Provider-specific metadata
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
   // Session mode and location
-  sessionMode     SessionMode    @default(ONLINE)
-  meetingLink     String?        // Manual meeting link for ONLINE mode
-  physicalLocation String?       // Location description for PHYSICAL mode
-  
+  sessionMode      SessionMode @default(ONLINE)
+  meetingLink      String? // Manual meeting link for ONLINE mode
+  physicalLocation String? // Location description for PHYSICAL mode
+
   // NEW: In-built video conferencing fields (Phase 1)
-  videoProvider     VideoProvider  @default(DAILY)
-  videoRoomId       String?        @unique  // Daily.co room ID
-  videoRoomUrl      String?                 // Daily.co room URL
-  recordingStartedAt DateTime?              // When recording started
-  
+  videoProvider      VideoProvider @default(DAILY)
+  videoRoomId        String?       @unique // Daily.co room ID
+  videoRoomUrl       String? // Daily.co room URL
+  recordingStartedAt DateTime? // When recording started
+
   // REMOVED: lessonId - no longer tied to a single lesson
   // Sessions now support multiple students on different content
 
-  tutorId         String         // Required - every session has a tutor
-  tutor           User           @relation("TutorSessions", fields: [tutorId], references: [id])
-  centreId        String
-  centre          Center         @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  tutorId  String // Required - every session has a tutor
+  tutor    User   @relation("TutorSessions", fields: [tutorId], references: [id])
+  centreId String
+  centre   Center @relation(fields: [centreId], references: [id], onDelete: Cascade)
 
   // Phase 1: Link to ClassCohort (optional, for group management)
-  classId         String?
-  class           ClassCohort?   @relation("ClassSessions", fields: [classId], references: [id])
-  
+  classId String?
+  class   ClassCohort? @relation("ClassSessions", fields: [classId], references: [id])
+
   // NEW: Student enrollments with individual course/lesson assignments
   studentEnrollments StudentSessionEnrollment[]
-  presenceLogs    SessionPresenceLog[]
-  
-  attendance      SessionAttendance[]
-  attendanceRecords AttendanceRecord[] @relation("AttendanceRecords")
-  catchUpPackages CatchUpPackage[]   @relation("CatchUpPackages")
+  presenceLogs       SessionPresenceLog[]
+
+  attendance        SessionAttendance[]
+  attendanceRecords AttendanceRecord[]  @relation("AttendanceRecords")
+  catchUpPackages   CatchUpPackage[]    @relation("CatchUpPackages")
 
   // Phase 1: Real-time session interaction
-  helpRequests    HelpRequest[]
-  chatMessages    ChatMessage[]
-  whiteboards     WhiteboardState[]
-  
+  helpRequests HelpRequest[]
+  chatMessages ChatMessage[]
+  whiteboards  WhiteboardState[]
+
   // Phase 1: In-built video conferencing
   videoParticipants VideoParticipant[] @relation("VideoParticipants")
   videoRecordings   VideoRecording[]   @relation("VideoRecordings")
@@ -545,39 +548,39 @@ model Session {
 // NEW: Student Session Enrollment
 // Tracks individual student participation in a session with their specific course/lesson
 model StudentSessionEnrollment {
-  id              String   @id @default(cuid())
-  
-  sessionId       String
-  session         Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  
-  studentId       String
-  student         User     @relation("StudentEnrollments", fields: [studentId], references: [id], onDelete: Cascade)
-  
+  id String @id @default(cuid())
+
+  sessionId String
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  studentId String
+  student   User   @relation("StudentEnrollments", fields: [studentId], references: [id], onDelete: Cascade)
+
   // Each student can work on different content
-  courseId        String?  // Optional: track which course
-  course          Course?  @relation("SessionEnrollments", fields: [courseId], references: [id], onDelete: SetNull)
-  
-  lessonId        String?  // Optional: track which lesson
-  lesson          Lesson?  @relation("SessionEnrollments", fields: [lessonId], references: [id], onDelete: SetNull)
-  
+  courseId String? // Optional: track which course
+  course   Course? @relation("SessionEnrollments", fields: [courseId], references: [id], onDelete: SetNull)
+
+  lessonId String? // Optional: track which lesson
+  lesson   Lesson? @relation("SessionEnrollments", fields: [lessonId], references: [id], onDelete: SetNull)
+
   // Custom content for this student in this session
-  exerciseContent Json?    // Exercises/activities assigned to this student
-  assessmentData  Json?    // Assessment results/answers for this student
-  
+  exerciseContent Json? // Exercises/activities assigned to this student
+  assessmentData  Json? // Assessment results/answers for this student
+
   // Student's progress in this session
-  completed       Boolean  @default(false)
-  notes           String?  // Tutor notes specific to this student's session
-  centreId        String
-  centre          Center   @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  completed Boolean @default(false)
+  notes     String? // Tutor notes specific to this student's session
+  centreId  String
+  centre    Center  @relation(fields: [centreId], references: [id], onDelete: Cascade)
 
   // time tracking granularity
   joinedAt     DateTime?
   leftAt       DateTime?
-  activeMs     Int @default(0)   // accumulated active time
+  activeMs     Int       @default(0) // accumulated active time
   lastActiveAt DateTime?
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Phase 1: Real-time session tracking
   exerciseAttempts    ExerciseAttempt[]
@@ -599,17 +602,17 @@ model StudentSessionEnrollment {
 
 // Session Attendance - track student attendance in live sessions
 model SessionAttendance {
-  id          String   @id @default(cuid())
-  joinedAt    DateTime?
-  leftAt      DateTime?
-  attended    Boolean  @default(false)
-  
-  sessionId   String
-  session     Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id       String    @id @default(cuid())
+  joinedAt DateTime?
+  leftAt   DateTime?
+  attended Boolean   @default(false)
+
+  sessionId String
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([sessionId, userId])
   @@index([sessionId])
   @@index([userId])
@@ -617,23 +620,23 @@ model SessionAttendance {
 
 // Gamification Profile - XP, levels, and achievements
 model GamificationProfile {
-  id              String   @id @default(cuid())
-  xp              Int      @default(0)
-  level           Int      @default(1)
-  streak          Int      @default(0) // Consecutive days of activity
-  lastActivityAt  DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id             String    @id @default(cuid())
+  xp             Int       @default(0)
+  level          Int       @default(1)
+  streak         Int       @default(0) // Consecutive days of activity
+  lastActivityAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   // NEW: Additional tracking (nullable - won't break existing)
-  totalXP         Int?     @default(0)  // Lifetime XP
-  nextLevelXP     Int?     @default(100)
+  totalXP     Int? @default(0) // Lifetime XP
+  nextLevelXP Int? @default(100)
 
-  userId          String   @unique
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  badges          Badge[]
-  achievements    Achievement[]
+  badges       Badge[]
+  achievements Achievement[]
 
   @@index([userId])
   @@index([level])
@@ -642,24 +645,24 @@ model GamificationProfile {
 
 // Badge - Achievement badges
 enum BadgeType {
-  COMPLETION      // Course/lesson completion
-  STREAK          // Activity streak
-  MASTERY         // Subject mastery
-  PARTICIPATION   // Active participation
-  SPECIAL         // Special achievements
+  COMPLETION // Course/lesson completion
+  STREAK // Activity streak
+  MASTERY // Subject mastery
+  PARTICIPATION // Active participation
+  SPECIAL // Special achievements
 }
 
 model Badge {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   name        String
   description String?
   type        BadgeType
   iconUrl     String?
-  earnedAt    DateTime @default(now())
-  
-  profileId   String
-  profile     GamificationProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  
+  earnedAt    DateTime  @default(now())
+
+  profileId String
+  profile   GamificationProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
   @@index([profileId])
   @@index([type])
 }
@@ -669,12 +672,12 @@ model Achievement {
   id          String   @id @default(cuid())
   title       String
   description String?
-  category    String   // e.g., "reading", "math", "attendance"
-  value       Float?   // Achievement value (e.g., 100% completion)
+  category    String // e.g., "reading", "math", "attendance"
+  value       Float? // Achievement value (e.g., 100% completion)
   earnedAt    DateTime @default(now())
 
-  profileId   String
-  profile     GamificationProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   GamificationProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@index([profileId])
   @@index([category])
@@ -689,9 +692,9 @@ model XPTransaction {
   id          String   @id @default(cuid())
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  amount      Int      // XP earned
+  amount      Int // XP earned
   source      XPSource
-  sourceId    String?  // ID of the activity
+  sourceId    String? // ID of the activity
   description String?
   createdAt   DateTime @default(now())
 
@@ -718,20 +721,20 @@ enum XPSource {
 
 // Badge Definitions (reusable templates)
 model BadgeDefinition {
-  id          String     @id @default(cuid())
-  name        String     @unique
+  id          String        @id @default(cuid())
+  name        String        @unique
   description String
   category    BadgeCategory
   tier        BadgeTier
   iconUrl     String?
-  xpValue     Int        @default(0)
-  criteria    Json       // Unlock conditions
-  isActive    Boolean    @default(true)
+  xpValue     Int           @default(0)
+  criteria    Json // Unlock conditions
+  isActive    Boolean       @default(true)
 
-  awards      BadgeAward[]
+  awards BadgeAward[]
 
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([category])
   @@index([tier])
@@ -754,12 +757,12 @@ enum BadgeTier {
 
 // Badge Awards (to users)
 model BadgeAward {
-  id              String           @id @default(cuid())
-  userId          String
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  badgeId         String
-  badge           BadgeDefinition  @relation(fields: [badgeId], references: [id])
-  awardedAt       DateTime         @default(now())
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId   String
+  badge     BadgeDefinition @relation(fields: [badgeId], references: [id])
+  awardedAt DateTime        @default(now())
 
   @@unique([userId, badgeId])
   @@index([userId])
@@ -768,17 +771,17 @@ model BadgeAward {
 
 // Streak Tracking
 model Streak {
-  id              String     @id @default(cuid())
-  userId          String     @unique
-  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type            StreakType
-  currentStreak   Int        @default(0)
-  longestStreak   Int        @default(0)
-  lastActivityAt  DateTime   @default(now())
-  freezesAvailable Int       @default(1)
+  id               String     @id @default(cuid())
+  userId           String     @unique
+  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type             StreakType
+  currentStreak    Int        @default(0)
+  longestStreak    Int        @default(0)
+  lastActivityAt   DateTime   @default(now())
+  freezesAvailable Int        @default(1)
 
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([type])
@@ -793,11 +796,11 @@ enum StreakType {
 
 // Leaderboard Opt-In
 model LeaderboardOptIn {
-  id        String   @id @default(cuid())
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  enabled   Boolean  @default(false)
-  scope     String   @default("class") // "class", "centre", "global"
+  id      String  @id @default(cuid())
+  userId  String  @unique
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabled Boolean @default(false)
+  scope   String  @default("class") // "class", "centre", "global"
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -818,26 +821,26 @@ enum AuditAction {
 }
 
 model AuditEvent {
-  id            String      @id @default(cuid())
-  userId        String      // Actor who performed the action
-  userName      String      // Denormalized for reporting
-  userRole      Role        // Role at time of action
-  
-  action        AuditAction
-  resourceType  String      // e.g., "Refund", "Invoice", "Ticket"
-  resourceId    String      // ID of the affected resource
-  
-  beforeState   Json?       // State before the action (UPDATE/DELETE)
-  afterState    Json?       // State after the action (CREATE/UPDATE)
-  
-  centreId      String      // Multi-tenancy
-  centre        Center      @relation("AuditEvents", fields: [centreId], references: [id])
-  
-  ipAddress     String?     // Client IP address
-  metadata      Json?       // Additional context
-  
-  createdAt     DateTime    @default(now())
-  
+  id       String @id @default(cuid())
+  userId   String // Actor who performed the action
+  userName String // Denormalized for reporting
+  userRole Role // Role at time of action
+
+  action       AuditAction
+  resourceType String // e.g., "Refund", "Invoice", "Ticket"
+  resourceId   String // ID of the affected resource
+
+  beforeState Json? // State before the action (UPDATE/DELETE)
+  afterState  Json? // State after the action (CREATE/UPDATE)
+
+  centreId String // Multi-tenancy
+  centre   Center @relation("AuditEvents", fields: [centreId], references: [id])
+
+  ipAddress String? // Client IP address
+  metadata  Json? // Additional context
+
+  createdAt DateTime @default(now())
+
   @@index([centreId])
   @@index([userId])
   @@index([resourceType, resourceId])
@@ -846,26 +849,26 @@ model AuditEvent {
 }
 
 model AdminLoginLog {
-  id            String   @id @default(cuid())
-  userId        String?
-  userName      String?
-  email         String
-  role          Role
-  centreId      String
-  centre        Center   @relation("AdminLoginLogs", fields: [centreId], references: [id], onDelete: Cascade)
+  id       String  @id @default(cuid())
+  userId   String?
+  userName String?
+  email    String
+  role     Role
+  centreId String
+  centre   Center  @relation("AdminLoginLogs", fields: [centreId], references: [id], onDelete: Cascade)
 
-  ipAddress     String?
-  ipCountry     String?
-  forwardedFor  String?
-  userAgent     String?
-  cfRay         String?
+  ipAddress    String?
+  ipCountry    String?
+  forwardedFor String?
+  userAgent    String?
+  cfRay        String?
 
-  success       Boolean  @default(true)
+  success       Boolean @default(true)
   failureReason String?
 
-  createdAt     DateTime @default(now())
+  createdAt DateTime @default(now())
 
-  user          User?    @relation("AdminLoginLogs", fields: [userId], references: [id], onDelete: SetNull)
+  user User? @relation("AdminLoginLogs", fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([centreId])
   @@index([userId])
@@ -890,35 +893,35 @@ enum ApprovalStatus {
 }
 
 model ApprovalRequest {
-  id              String          @id @default(cuid())
-  type            ApprovalType
-  
+  id   String       @id @default(cuid())
+  type ApprovalType
+
   requestedById   String
-  requestedBy     User            @relation("RequestedApprovals", fields: [requestedById], references: [id])
-  requestedByName String          // Denormalized
-  
-  status          ApprovalStatus  @default(PENDING)
-  
-  approvedById    String?
-  approvedBy      User?           @relation("ApprovedApprovals", fields: [approvedById], references: [id])
-  approvedByName  String?         // Denormalized
-  approvedAt      DateTime?
-  
-  resourceType    String          // e.g., "Refund"
-  resourceId      String          // e.g., refund_123
-  
-  metadata        Json            // Type-specific data (amount, reason, etc.)
-  comment         String?         // Approver's comment
-  
-  centreId        String
-  centre          Center          @relation("ApprovalRequests", fields: [centreId], references: [id])
-  
-  expiresAt       DateTime        // Auto-reject if not actioned
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  
-  refunds         Refund[]
-  
+  requestedBy     User   @relation("RequestedApprovals", fields: [requestedById], references: [id])
+  requestedByName String // Denormalized
+
+  status ApprovalStatus @default(PENDING)
+
+  approvedById   String?
+  approvedBy     User?     @relation("ApprovedApprovals", fields: [approvedById], references: [id])
+  approvedByName String? // Denormalized
+  approvedAt     DateTime?
+
+  resourceType String // e.g., "Refund"
+  resourceId   String // e.g., refund_123
+
+  metadata Json // Type-specific data (amount, reason, etc.)
+  comment  String? // Approver's comment
+
+  centreId String
+  centre   Center @relation("ApprovalRequests", fields: [centreId], references: [id])
+
+  expiresAt DateTime // Auto-reject if not actioned
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  refunds Refund[]
+
   @@index([centreId, status])
   @@index([requestedById])
   @@index([approvedById])
@@ -942,37 +945,37 @@ enum Subject {
 }
 
 model ClassCohort {
-  id                String            @id @default(cuid())
-  name              String            // "Math Grade 5 - Spring 2026"
-  subject           String            // "Mathematics"
-  subjectEnum       Subject?          // New structured subject
-  description       String?
+  id          String   @id @default(cuid())
+  name        String // "Math Grade 5 - Spring 2026"
+  subject     String // "Mathematics"
+  subjectEnum Subject? // New structured subject
+  description String?
 
-  startDate         DateTime
-  endDate           DateTime?  // Optional - class might be ongoing
+  startDate DateTime
+  endDate   DateTime? // Optional - class might be ongoing
 
-  gradeMin          Int?
-  gradeMax          Int?
-  isActive          Boolean           @default(true)
+  gradeMin Int?
+  gradeMax Int?
+  isActive Boolean @default(true)
 
-  maxCapacity       Int               @default(20)
-  currentEnrollment Int               @default(0)
-  
-  status            ClassStatus       @default(ACTIVE)
-  
-  teacherId         String
-  teacher           User              @relation("TaughtClasses", fields: [teacherId], references: [id])
-  
-  centreId          String
-  centre            Center            @relation("Classes", fields: [centreId], references: [id])
-  
-  members           ClassMembership[]
-  sessions          Session[]         @relation("ClassSessions")
-  scheduleRules     ClassScheduleRule[]
-  
-  createdAt         DateTime          @default(now())
-  updatedAt         DateTime          @updatedAt
-  
+  maxCapacity       Int @default(20)
+  currentEnrollment Int @default(0)
+
+  status ClassStatus @default(ACTIVE)
+
+  teacherId String
+  teacher   User   @relation("TaughtClasses", fields: [teacherId], references: [id])
+
+  centreId String
+  centre   Center @relation("Classes", fields: [centreId], references: [id])
+
+  members       ClassMembership[]
+  sessions      Session[]           @relation("ClassSessions")
+  scheduleRules ClassScheduleRule[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([centreId])
   @@index([teacherId])
   @@index([status])
@@ -987,20 +990,20 @@ enum MembershipStatus {
 }
 
 model ClassMembership {
-  id          String           @id @default(cuid())
-  
-  classId     String
-  class       ClassCohort      @relation(fields: [classId], references: [id], onDelete: Cascade)
-  
-  studentId   String
-  student     User             @relation("ClassMemberships", fields: [studentId], references: [id], onDelete: Cascade)
-  
-  status      MembershipStatus @default(ACTIVE)
-  joinedAt    DateTime         @default(now())
-  leftAt      DateTime?
-  
-  centreId    String           // Denormalized for efficient queries
-  
+  id String @id @default(cuid())
+
+  classId String
+  class   ClassCohort @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  studentId String
+  student   User   @relation("ClassMemberships", fields: [studentId], references: [id], onDelete: Cascade)
+
+  status   MembershipStatus @default(ACTIVE)
+  joinedAt DateTime         @default(now())
+  leftAt   DateTime?
+
+  centreId String // Denormalized for efficient queries
+
   @@unique([classId, studentId])
   @@index([classId])
   @@index([studentId])
@@ -1018,29 +1021,29 @@ enum AttendanceStatus {
 }
 
 model AttendanceRecord {
-  id          String            @id @default(cuid())
-  
-  sessionId   String
-  session     Session           @relation("AttendanceRecords", fields: [sessionId], references: [id], onDelete: Cascade)
-  
-  studentId   String
-  student     User              @relation("AttendanceRecords", fields: [studentId], references: [id], onDelete: Cascade)
-  
-  status      AttendanceStatus  @default(PENDING)
-  
-  markedAt    DateTime?
-  markedById  String?
-  markedBy    User?             @relation("MarkedAttendance", fields: [markedById], references: [id])
-  
-  notes       String?
-  
-  centreId    String            // Denormalized
-  
+  id String @id @default(cuid())
+
+  sessionId String
+  session   Session @relation("AttendanceRecords", fields: [sessionId], references: [id], onDelete: Cascade)
+
+  studentId String
+  student   User   @relation("AttendanceRecords", fields: [studentId], references: [id], onDelete: Cascade)
+
+  status AttendanceStatus @default(PENDING)
+
+  markedAt   DateTime?
+  markedById String?
+  markedBy   User?     @relation("MarkedAttendance", fields: [markedById], references: [id])
+
+  notes String?
+
+  centreId String // Denormalized
+
   catchUpPackage CatchUpPackage?
-  
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
-  
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@unique([sessionId, studentId])
   @@index([sessionId])
   @@index([studentId])
@@ -1057,31 +1060,31 @@ enum CatchUpStatus {
 }
 
 model CatchUpPackage {
-  id          String        @id @default(cuid())
-  
-  studentId   String
-  student     User          @relation("CatchUpPackages", fields: [studentId], references: [id], onDelete: Cascade)
-  
-  sessionId   String
-  session     Session       @relation("CatchUpPackages", fields: [sessionId], references: [id])
-  
-  attendanceId String       @unique
-  attendance  AttendanceRecord @relation(fields: [attendanceId], references: [id])
-  
-  status      CatchUpStatus @default(PENDING)
-  
-  dueDate     DateTime      // Auto-calculated: missedDate + 7 days
-  slaDueAt    DateTime?     // Precomputed for escalation jobs
+  id String @id @default(cuid())
+
+  studentId String
+  student   User   @relation("CatchUpPackages", fields: [studentId], references: [id], onDelete: Cascade)
+
+  sessionId String
+  session   Session @relation("CatchUpPackages", fields: [sessionId], references: [id])
+
+  attendanceId String           @unique
+  attendance   AttendanceRecord @relation(fields: [attendanceId], references: [id])
+
+  status CatchUpStatus @default(PENDING)
+
+  dueDate     DateTime // Auto-calculated: missedDate + 7 days
+  slaDueAt    DateTime? // Precomputed for escalation jobs
   completedAt DateTime?
-  
-  resources   Json          // Array of { type, url, title, duration }
-  notes       String?
-  
-  centreId    String
-  
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  
+
+  resources Json // Array of { type, url, title, duration }
+  notes     String?
+
+  centreId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([studentId, status])
   @@index([centreId])
   @@index([dueDate])
@@ -1112,36 +1115,36 @@ enum TicketStatus {
 }
 
 model Ticket {
-  id            String          @id @default(cuid())
-  ticketNumber  String          @unique // TICK-2026-0001
-  
-  type          TicketType
-  priority      TicketPriority
-  status        TicketStatus    @default(OPEN)
-  
-  subject       String          // 5-200 chars
-  description   String          @db.Text // 10-2000 chars
-  
-  createdById   String
-  createdBy     User            @relation("CreatedTickets", fields: [createdById], references: [id])
-  
-  assignedToId  String?
-  assignedTo    User?           @relation("AssignedTickets", fields: [assignedToId], references: [id])
-  
-  resolution    String?         @db.Text // Filled when RESOLVED/CLOSED
-  
-  slaDueAt      DateTime        // Auto-calculated from SLAConfig
-  isOverdue     Boolean         @default(false)
-  
-  centreId      String
-  centre        Center          @relation("Tickets", fields: [centreId], references: [id])
-  
-  comments      TicketComment[]
-  attachments   TicketAttachment[]
-  
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-  
+  id           String @id @default(cuid())
+  ticketNumber String @unique // TICK-2026-0001
+
+  type     TicketType
+  priority TicketPriority
+  status   TicketStatus   @default(OPEN)
+
+  subject     String // 5-200 chars
+  description String @db.Text // 10-2000 chars
+
+  createdById String
+  createdBy   User   @relation("CreatedTickets", fields: [createdById], references: [id])
+
+  assignedToId String?
+  assignedTo   User?   @relation("AssignedTickets", fields: [assignedToId], references: [id])
+
+  resolution String? @db.Text // Filled when RESOLVED/CLOSED
+
+  slaDueAt  DateTime // Auto-calculated from SLAConfig
+  isOverdue Boolean  @default(false)
+
+  centreId String
+  centre   Center @relation("Tickets", fields: [centreId], references: [id])
+
+  comments    TicketComment[]
+  attachments TicketAttachment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([centreId, status])
   @@index([createdById])
   @@index([assignedToId])
@@ -1151,60 +1154,60 @@ model Ticket {
 }
 
 model TicketComment {
-  id          String    @id @default(cuid())
-  
-  ticketId    String
-  ticket      Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  
-  userId      String
-  user        User      @relation("TicketComments", fields: [userId], references: [id])
-  userName    String    // Denormalized
-  
-  text        String    @db.Text
-  isInternal  Boolean   @default(false) // Internal notes vs public comments
-  isSystem    Boolean   @default(false) // System-generated
-  
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  
+  id String @id @default(cuid())
+
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  userId   String
+  user     User   @relation("TicketComments", fields: [userId], references: [id])
+  userName String // Denormalized
+
+  text       String  @db.Text
+  isInternal Boolean @default(false) // Internal notes vs public comments
+  isSystem   Boolean @default(false) // System-generated
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([ticketId])
   @@index([userId])
 }
 
 model TicketAttachment {
-  id          String    @id @default(cuid())
-  
-  ticketId    String
-  ticket      Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  
-  filename    String
-  url         String    // Cloud storage URL
-  mimeType    String
-  size        Int       // Bytes
-  
+  id String @id @default(cuid())
+
+  ticketId String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  filename String
+  url      String // Cloud storage URL
+  mimeType String
+  size     Int // Bytes
+
   uploadedById String
-  uploadedBy  User      @relation("TicketAttachments", fields: [uploadedById], references: [id])
-  
-  createdAt   DateTime  @default(now())
-  
+  uploadedBy   User   @relation("TicketAttachments", fields: [uploadedById], references: [id])
+
+  createdAt DateTime @default(now())
+
   @@index([ticketId])
 }
 
 model SLAConfig {
-  id          String         @id @default(cuid())
-  
-  ticketType  TicketType
-  priority    TicketPriority
-  
-  responseTimeHours   Int    // Time to first response
-  resolutionTimeHours Int    // Time to resolution
-  
-  centreId    String
-  centre      Center         @relation("SLAConfigs", fields: [centreId], references: [id])
-  
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-  
+  id String @id @default(cuid())
+
+  ticketType TicketType
+  priority   TicketPriority
+
+  responseTimeHours   Int // Time to first response
+  resolutionTimeHours Int // Time to resolution
+
+  centreId String
+  centre   Center @relation("SLAConfigs", fields: [centreId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@unique([centreId, ticketType, priority])
   @@index([centreId])
 }
@@ -1224,52 +1227,52 @@ enum FeePlanStatus {
 }
 
 model FeePlan {
-  id          String          @id @default(cuid())
+  id          String  @id @default(cuid())
   name        String
   description String?
-  
-  amount      Decimal         @db.Decimal(10, 2)
-  currency    String          @default("USD")
-  
-  frequency   BillingFrequency
-  
+
+  amount   Decimal @db.Decimal(10, 2)
+  currency String  @default("USD")
+
+  frequency BillingFrequency
+
   // Optional filters
-  applicableCourses Json?     // Array of course IDs
-  applicableClasses Json?     // Array of class IDs
-  
-  status      FeePlanStatus   @default(ACTIVE)
-  
-  centreId    String
-  centre      Center          @relation("FeePlans", fields: [centreId], references: [id])
-  
-  invoices    Invoice[]
-  
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  
+  applicableCourses Json? // Array of course IDs
+  applicableClasses Json? // Array of class IDs
+
+  status FeePlanStatus @default(ACTIVE)
+
+  centreId String
+  centre   Center @relation("FeePlans", fields: [centreId], references: [id])
+
+  invoices Invoice[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([centreId, status])
 }
 
 // Finance Domain - Student Accounts
 model StudentAccount {
-  id          String    @id @default(cuid())
-  
-  studentId   String    @unique
-  student     User      @relation("StudentAccount", fields: [studentId], references: [id], onDelete: Cascade)
-  
-  totalBilled    Decimal @db.Decimal(10, 2) @default(0)
-  totalPaid      Decimal @db.Decimal(10, 2) @default(0)
-  totalRefunded  Decimal @db.Decimal(10, 2) @default(0)
-  balance        Decimal @db.Decimal(10, 2) @default(0) // Calculated
-  
-  centreId    String
-  centre      Center    @relation("StudentAccounts", fields: [centreId], references: [id])
-  
-  invoices    Invoice[]
-  
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  
+  id String @id @default(cuid())
+
+  studentId String @unique
+  student   User   @relation("StudentAccount", fields: [studentId], references: [id], onDelete: Cascade)
+
+  totalBilled   Decimal @default(0) @db.Decimal(10, 2)
+  totalPaid     Decimal @default(0) @db.Decimal(10, 2)
+  totalRefunded Decimal @default(0) @db.Decimal(10, 2)
+  balance       Decimal @default(0) @db.Decimal(10, 2) // Calculated
+
+  centreId String
+  centre   Center @relation("StudentAccounts", fields: [centreId], references: [id])
+
+  invoices Invoice[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([centreId])
   @@index([studentId])
 }
@@ -1285,41 +1288,41 @@ enum InvoiceStatus {
 }
 
 model Invoice {
-  id            String         @id @default(cuid())
-  invoiceNumber String         @unique // INV-2026-0001
-  
+  id            String @id @default(cuid())
+  invoiceNumber String @unique // INV-2026-0001
+
   studentAccountId String
-  studentAccount StudentAccount @relation(fields: [studentAccountId], references: [id])
-  
-  studentId     String         // Denormalized for queries
-  
-  feePlanId     String?
-  feePlan       FeePlan?       @relation(fields: [feePlanId], references: [id])
-  
-  issueDate     DateTime       @default(now())
-  dueDate       DateTime
-  sentAt        DateTime?
-  
-  status        InvoiceStatus  @default(DRAFT)
-  
-  subtotal      Decimal        @db.Decimal(10, 2)
-  tax           Decimal        @db.Decimal(10, 2) @default(0)
-  total         Decimal        @db.Decimal(10, 2)
-  
-  paidAmount    Decimal        @db.Decimal(10, 2) @default(0)
-  balance       Decimal        @db.Decimal(10, 2) // Calculated: total - paidAmount
-  
-  notes         String?        @db.Text
-  
-  centreId      String
-  centre        Center         @relation("Invoices", fields: [centreId], references: [id])
-  
-  lineItems     InvoiceLine[]
-  payments      Payment[]
-  
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  
+  studentAccount   StudentAccount @relation(fields: [studentAccountId], references: [id])
+
+  studentId String // Denormalized for queries
+
+  feePlanId String?
+  feePlan   FeePlan? @relation(fields: [feePlanId], references: [id])
+
+  issueDate DateTime  @default(now())
+  dueDate   DateTime
+  sentAt    DateTime?
+
+  status InvoiceStatus @default(DRAFT)
+
+  subtotal Decimal @db.Decimal(10, 2)
+  tax      Decimal @default(0) @db.Decimal(10, 2)
+  total    Decimal @db.Decimal(10, 2)
+
+  paidAmount Decimal @default(0) @db.Decimal(10, 2)
+  balance    Decimal @db.Decimal(10, 2) // Calculated: total - paidAmount
+
+  notes String? @db.Text
+
+  centreId String
+  centre   Center @relation("Invoices", fields: [centreId], references: [id])
+
+  lineItems InvoiceLine[]
+  payments  Payment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([centreId, status])
   @@index([studentId])
   @@index([invoiceNumber])
@@ -1328,20 +1331,20 @@ model Invoice {
 }
 
 model InvoiceLine {
-  id          String    @id @default(cuid())
-  
-  invoiceId   String
-  invoice     Invoice   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  
+  id String @id @default(cuid())
+
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
   description String
-  quantity    Int       @default(1)
-  unitPrice   Decimal   @db.Decimal(10, 2)
-  amount      Decimal   @db.Decimal(10, 2) // quantity * unitPrice
-  
-  order       Int       @default(0) // Display order
-  
-  createdAt   DateTime  @default(now())
-  
+  quantity    Int     @default(1)
+  unitPrice   Decimal @db.Decimal(10, 2)
+  amount      Decimal @db.Decimal(10, 2) // quantity * unitPrice
+
+  order Int @default(0) // Display order
+
+  createdAt DateTime @default(now())
+
   @@index([invoiceId])
 }
 
@@ -1355,29 +1358,29 @@ enum PaymentMethod {
 }
 
 model Payment {
-  id          String        @id @default(cuid())
-  
-  invoiceId   String
-  invoice     Invoice       @relation(fields: [invoiceId], references: [id])
-  
-  amount      Decimal       @db.Decimal(10, 2)
-  
+  id String @id @default(cuid())
+
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+
+  amount Decimal @db.Decimal(10, 2)
+
   method      PaymentMethod
   paymentDate DateTime
-  reference   String?       // Check number, transaction ID, etc.
-  
-  notes       String?       @db.Text
-  
+  reference   String? // Check number, transaction ID, etc.
+
+  notes String? @db.Text
+
   recordedById String
-  recordedBy  User          @relation("RecordedPayments", fields: [recordedById], references: [id])
-  
-  centreId    String
-  
-  refunds     Refund[]
-  
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  
+  recordedBy   User   @relation("RecordedPayments", fields: [recordedById], references: [id])
+
+  centreId String
+
+  refunds Refund[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([invoiceId])
   @@index([centreId])
   @@index([paymentDate])
@@ -1392,37 +1395,37 @@ enum RefundStatus {
 }
 
 model Refund {
-  id          String        @id @default(cuid())
-  refundNumber String       @unique // REF-2026-0001
-  
-  paymentId   String
-  payment     Payment       @relation(fields: [paymentId], references: [id])
-  
-  amount      Decimal       @db.Decimal(10, 2)
-  reason      String        @db.Text
-  
-  status      RefundStatus  @default(PENDING)
-  
-  refundMethod String?      // ORIGINAL_METHOD, BANK_TRANSFER, etc.
-  
-  processedDate DateTime?
+  id           String @id @default(cuid())
+  refundNumber String @unique // REF-2026-0001
+
+  paymentId String
+  payment   Payment @relation(fields: [paymentId], references: [id])
+
+  amount Decimal @db.Decimal(10, 2)
+  reason String  @db.Text
+
+  status RefundStatus @default(PENDING)
+
+  refundMethod String? // ORIGINAL_METHOD, BANK_TRANSFER, etc.
+
+  processedDate      DateTime?
   processedReference String?
-  
+
   requestedById String
-  requestedBy User          @relation("RequestedRefunds", fields: [requestedById], references: [id])
-  
+  requestedBy   User   @relation("RequestedRefunds", fields: [requestedById], references: [id])
+
   approvedById String?
-  approvedBy  User?         @relation("ApprovedRefunds", fields: [approvedById], references: [id])
-  approvedAt  DateTime?
-  
-  approvalRequestId String?  @unique
-  approvalRequest ApprovalRequest? @relation(fields: [approvalRequestId], references: [id])
-  
-  centreId    String
-  
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  
+  approvedBy   User?     @relation("ApprovedRefunds", fields: [approvedById], references: [id])
+  approvedAt   DateTime?
+
+  approvalRequestId String?          @unique
+  approvalRequest   ApprovalRequest? @relation(fields: [approvalRequestId], references: [id])
+
+  centreId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([centreId, status])
   @@index([paymentId])
   @@index([refundNumber])
@@ -1439,24 +1442,24 @@ model Refund {
 
 // Per-subject assessed levels (Grade 7 student learning at Grade 4 English)
 model SubjectAssessment {
-  id                  String    @id @default(cuid())
-  studentId           String
-  courseId            String
-  assessedGradeLevel  Int       // The grade level they're working at (e.g., 4)
-  readingAge          Float?    // In years, e.g., 8.5
-  numeracyAge         Float?
-  comprehensionLevel  Float?
-  writingLevel        Float?
-  lastAssessedAt      DateTime  @default(now())
-  assessedById        String    // Who made this assessment
-  notes               String?   @db.Text
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  id                 String   @id @default(cuid())
+  studentId          String
+  courseId           String
+  assessedGradeLevel Int // The grade level they're working at (e.g., 4)
+  readingAge         Float? // In years, e.g., 8.5
+  numeracyAge        Float?
+  comprehensionLevel Float?
+  writingLevel       Float?
+  lastAssessedAt     DateTime @default(now())
+  assessedById       String // Who made this assessment
+  notes              String?  @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
-  student             User      @relation("StudentAssessments", fields: [studentId], references: [id], onDelete: Cascade)
-  course              Course    @relation("CourseAssessments", fields: [courseId], references: [id], onDelete: Cascade)
-  assessedBy          User      @relation("AssessorAssessments", fields: [assessedById], references: [id])
-  profileLogs         AcademicProfileLog[]
+  student     User                 @relation("StudentAssessments", fields: [studentId], references: [id], onDelete: Cascade)
+  course      Course               @relation("CourseAssessments", fields: [courseId], references: [id], onDelete: Cascade)
+  assessedBy  User                 @relation("AssessorAssessments", fields: [assessedById], references: [id])
+  profileLogs AcademicProfileLog[]
 
   @@unique([studentId, courseId])
   @@index([studentId])
@@ -1486,11 +1489,11 @@ model AcademicProfileLog {
   assessmentReviewId  String?
   createdAt           DateTime          @default(now())
 
-  student             User              @relation("StudentProfileLogs", fields: [studentId], references: [id], onDelete: Cascade)
-  course              Course            @relation("CourseProfileLogs", fields: [courseId], references: [id], onDelete: Cascade)
-  subjectAssessment   SubjectAssessment @relation(fields: [subjectAssessmentId], references: [id], onDelete: Cascade)
-  updatedBy           User              @relation("UpdatedByLogs", fields: [updatedById], references: [id])
-  assessmentReview    AssessmentReview? @relation(fields: [assessmentReviewId], references: [id], onDelete: SetNull)
+  student           User              @relation("StudentProfileLogs", fields: [studentId], references: [id], onDelete: Cascade)
+  course            Course            @relation("CourseProfileLogs", fields: [courseId], references: [id], onDelete: Cascade)
+  subjectAssessment SubjectAssessment @relation(fields: [subjectAssessmentId], references: [id], onDelete: Cascade)
+  updatedBy         User              @relation("UpdatedByLogs", fields: [updatedById], references: [id])
+  assessmentReview  AssessmentReview? @relation(fields: [assessmentReviewId], references: [id], onDelete: SetNull)
 
   @@index([studentId, courseId])
   @@index([createdAt])
@@ -1502,11 +1505,11 @@ model AcademicProfileLog {
 
 // Grade levels (Class 1, Class 2, etc.)
 model GradeLevel {
-  id          String   @id @default(cuid())
-  level       Int      @unique  // 1, 2, 3... representing Class 1, Class 2...
-  label       String             // "Class 1", "Class 2", "Year 1", etc.
+  id    String @id @default(cuid())
+  level Int    @unique // 1, 2, 3... representing Class 1, Class 2...
+  label String // "Class 1", "Class 2", "Year 1", etc.
 
-  units       ContentUnit[]
+  units             ContentUnit[]
   assessmentRubrics AssessmentRubric[]
 
   @@index([level])
@@ -1514,19 +1517,19 @@ model GradeLevel {
 
 // Content units within a grade level
 model ContentUnit {
-  id            String    @id @default(cuid())
+  id            String   @id @default(cuid())
   courseId      String
   gradeLevelId  String
   sequenceOrder Int
   title         String
-  description   String?   @db.Text
-  isActive      Boolean   @default(true)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  description   String?  @db.Text
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  course        Course     @relation("CourseUnits", fields: [courseId], references: [id], onDelete: Cascade)
-  gradeLevel    GradeLevel @relation(fields: [gradeLevelId], references: [id], onDelete: Cascade)
-  lessons       Lesson[]   @relation("UnitLessons")
+  course     Course     @relation("CourseUnits", fields: [courseId], references: [id], onDelete: Cascade)
+  gradeLevel GradeLevel @relation(fields: [gradeLevelId], references: [id], onDelete: Cascade)
+  lessons    Lesson[]   @relation("UnitLessons")
 
   @@unique([courseId, gradeLevelId, sequenceOrder])
   @@index([courseId, gradeLevelId])
@@ -1543,36 +1546,36 @@ enum ExerciseType {
   LONG_ANSWER
   NUMERICAL
   MATCHING
-  WORKSHEET    // Physical work
+  WORKSHEET // Physical work
 }
 
 // Granular exercises within lessons
 model Exercise {
   id              String       @id @default(cuid())
   lessonId        String
-  unitId          String?      // Denormalized for easier queries
+  unitId          String? // Denormalized for easier queries
   sequenceOrder   Int
   exerciseType    ExerciseType
   title           String
   instructions    String?      @db.Text
-  questions       Json         // [{question, options?, type}]
-  expectedAnswers Json?        // [{answer, acceptableVariants?}]
+  questions       Json // [{question, options?, type}]
+  expectedAnswers Json? // [{answer, acceptableVariants?}]
   maxScore        Int
-  timeLimit       Int?         // in minutes
+  timeLimit       Int? // in minutes
   isAutoGradable  Boolean      @default(false)
-  difficulty      String?      // EASY, MEDIUM, HARD, CHALLENGE
+  difficulty      String? // EASY, MEDIUM, HARD, CHALLENGE
   isActive        Boolean      @default(true)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
-  lesson          Lesson       @relation("LessonExercises", fields: [lessonId], references: [id], onDelete: Cascade)
-  attempts        ExerciseAttempt[]
-  physicalUploads PhysicalWorkUpload[]
+  lesson              Lesson                   @relation("LessonExercises", fields: [lessonId], references: [id], onDelete: Cascade)
+  attempts            ExerciseAttempt[]
+  physicalUploads     PhysicalWorkUpload[]
   homeworkAssignments HomeworkAssignment[]
-  homeworkExercises   HomeworkExercise[] @relation("HomeworkExerciseJunction")
+  homeworkExercises   HomeworkExercise[]       @relation("HomeworkExerciseJunction")
   contentAssignments  ContentAssignment[]
-  activities      StudentSessionActivity[] @relation("ActivityExercises")
-  helpRequests    HelpRequest[] @relation("HelpRequestExercises")
+  activities          StudentSessionActivity[] @relation("ActivityExercises")
+  helpRequests        HelpRequest[]            @relation("HelpRequestExercises")
 
   @@unique([lessonId, sequenceOrder])
   @@index([lessonId])
@@ -1590,28 +1593,28 @@ enum AttemptStatus {
 
 // Student attempts at exercises
 model ExerciseAttempt {
-  id                  String       @id @default(cuid())
-  studentId           String
-  exerciseId          String
-  sessionEnrollmentId String?
+  id                   String        @id @default(cuid())
+  studentId            String
+  exerciseId           String
+  sessionEnrollmentId  String?
   homeworkAssignmentId String?
-  answers             Json         // [{questionIndex, answer, isCorrect?}]
-  score               Float?
-  maxScore            Int
-  status              AttemptStatus @default(IN_PROGRESS)
-  startedAt           DateTime     @default(now())
-  submittedAt         DateTime?
-  autoGraded          Boolean      @default(false)
-  timeSpent           Int?         // seconds
-  questionTimes       Json?        // [{questionIndex, timeSpentSeconds}]
-  createdAt           DateTime     @default(now())
-  updatedAt           DateTime     @updatedAt
+  answers              Json // [{questionIndex, answer, isCorrect?}]
+  score                Float?
+  maxScore             Int
+  status               AttemptStatus @default(IN_PROGRESS)
+  startedAt            DateTime      @default(now())
+  submittedAt          DateTime?
+  autoGraded           Boolean       @default(false)
+  timeSpent            Int? // seconds
+  questionTimes        Json? // [{questionIndex, timeSpentSeconds}]
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
 
-  student             User                      @relation("StudentAttempts", fields: [studentId], references: [id], onDelete: Cascade)
-  exercise            Exercise                  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
-  sessionEnrollment   StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
-  homeworkAssignment  HomeworkAssignment?       @relation(fields: [homeworkAssignmentId], references: [id], onDelete: SetNull)
-  reviews             AssessmentReview[]
+  student            User                      @relation("StudentAttempts", fields: [studentId], references: [id], onDelete: Cascade)
+  exercise           Exercise                  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  sessionEnrollment  StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
+  homeworkAssignment HomeworkAssignment?       @relation(fields: [homeworkAssignmentId], references: [id], onDelete: SetNull)
+  reviews            AssessmentReview[]
 
   @@index([studentId, exerciseId])
   @@index([sessionEnrollmentId])
@@ -1639,29 +1642,29 @@ model HomeworkAssignment {
   centreId            String
   studentId           String
   courseId            String
-  exerciseId          String         // Primary/main exercise (for backwards compatibility)
-  assignedById        String         // Tutor who assigned it
-  sessionEnrollmentId String?        // Session during which it was assigned
+  exerciseId          String // Primary/main exercise (for backwards compatibility)
+  assignedById        String // Tutor who assigned it
+  sessionEnrollmentId String? // Session during which it was assigned
   dueDate             DateTime
   status              HomeworkStatus @default(NOT_STARTED)
-  totalMaxScore       Int            @default(0)  // Sum of all exercises' maxScore
-  totalScore          Float?         // Actual score achieved
+  totalMaxScore       Int            @default(0) // Sum of all exercises' maxScore
+  totalScore          Float? // Actual score achieved
   startedAt           DateTime?
   submittedAt         DateTime?
   gradedAt            DateTime?
-  gradedById          String?        // Who graded this homework
+  gradedById          String? // Who graded this homework
   feedback            String?        @db.Text
   notes               String?        @db.Text
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
-  student             User           @relation("StudentHomework", fields: [studentId], references: [id], onDelete: Cascade)
-  course              Course         @relation("CourseHomework", fields: [courseId], references: [id], onDelete: Cascade)
-  exercise            Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
-  assignedBy          User           @relation("AssignedHomework", fields: [assignedById], references: [id])
-  sessionEnrollment   StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
-  attempts            ExerciseAttempt[]
-  exercises           HomeworkExercise[] // Many-to-many: multiple exercises per homework
+  student           User                      @relation("StudentHomework", fields: [studentId], references: [id], onDelete: Cascade)
+  course            Course                    @relation("CourseHomework", fields: [courseId], references: [id], onDelete: Cascade)
+  exercise          Exercise                  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  assignedBy        User                      @relation("AssignedHomework", fields: [assignedById], references: [id])
+  sessionEnrollment StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
+  attempts          ExerciseAttempt[]
+  exercises         HomeworkExercise[] // Many-to-many: multiple exercises per homework
 
   @@index([centreId, studentId, status])
   @@index([studentId, dueDate])
@@ -1671,16 +1674,16 @@ model HomeworkAssignment {
 
 // Junction table for homework assignments with multiple exercises
 model HomeworkExercise {
-  id           String             @id @default(cuid())
-  homeworkId   String
-  exerciseId   String
-  order        Int                @default(0) // Order in which exercises should be completed
-  isCompleted  Boolean            @default(false)
-  score        Float?
-  createdAt    DateTime           @default(now())
+  id          String   @id @default(cuid())
+  homeworkId  String
+  exerciseId  String
+  order       Int      @default(0) // Order in which exercises should be completed
+  isCompleted Boolean  @default(false)
+  score       Float?
+  createdAt   DateTime @default(now())
 
-  homework     HomeworkAssignment @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
-  exercise     Exercise           @relation("HomeworkExerciseJunction", fields: [exerciseId], references: [id], onDelete: Cascade)
+  homework HomeworkAssignment @relation(fields: [homeworkId], references: [id], onDelete: Cascade)
+  exercise Exercise           @relation("HomeworkExerciseJunction", fields: [exerciseId], references: [id], onDelete: Cascade)
 
   @@unique([homeworkId, exerciseId])
   @@index([homeworkId])
@@ -1704,7 +1707,7 @@ model AssessmentReview {
   exerciseAttemptId    String?
   physicalWorkUploadId String?
   rubricId             String?
-  criteriaScores       Json?            // [{criterionName, score, maxScore, comment}]
+  criteriaScores       Json? // [{criterionName, score, maxScore, comment}]
   overallScore         Float
   maxScore             Float
   feedback             String?          @db.Text
@@ -1713,11 +1716,11 @@ model AssessmentReview {
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
 
-  assessor             User                @relation("AssessorReviews", fields: [assessorId], references: [id])
-  exerciseAttempt      ExerciseAttempt?    @relation(fields: [exerciseAttemptId], references: [id], onDelete: SetNull)
-  physicalWorkUpload   PhysicalWorkUpload? @relation(fields: [physicalWorkUploadId], references: [id], onDelete: SetNull)
-  rubric               AssessmentRubric?   @relation(fields: [rubricId], references: [id], onDelete: SetNull)
-  profileLogs          AcademicProfileLog[]
+  assessor           User                 @relation("AssessorReviews", fields: [assessorId], references: [id])
+  exerciseAttempt    ExerciseAttempt?     @relation(fields: [exerciseAttemptId], references: [id], onDelete: SetNull)
+  physicalWorkUpload PhysicalWorkUpload?  @relation(fields: [physicalWorkUploadId], references: [id], onDelete: SetNull)
+  rubric             AssessmentRubric?    @relation(fields: [rubricId], references: [id], onDelete: SetNull)
+  profileLogs        AcademicProfileLog[]
 
   @@index([assessorId])
   @@index([exerciseAttemptId])
@@ -1726,21 +1729,21 @@ model AssessmentReview {
 }
 
 model AssessmentRubric {
-  id            String       @id @default(cuid())
-  courseId      String
-  gradeLevelId  String
-  exerciseType  ExerciseType
-  name          String
-  description   String?      @db.Text
-  criteria      Json         // [{name, description, maxPoints, levels:[]}]
-  maxScore      Int
-  isActive      Boolean      @default(true)
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
+  id           String       @id @default(cuid())
+  courseId     String
+  gradeLevelId String
+  exerciseType ExerciseType
+  name         String
+  description  String?      @db.Text
+  criteria     Json // [{name, description, maxPoints, levels:[]}]
+  maxScore     Int
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
 
-  course        Course       @relation("CourseRubrics", fields: [courseId], references: [id], onDelete: Cascade)
-  gradeLevel    GradeLevel   @relation(fields: [gradeLevelId], references: [id], onDelete: Cascade)
-  reviews       AssessmentReview[]
+  course     Course             @relation("CourseRubrics", fields: [courseId], references: [id], onDelete: Cascade)
+  gradeLevel GradeLevel         @relation(fields: [gradeLevelId], references: [id], onDelete: Cascade)
+  reviews    AssessmentReview[]
 
   @@unique([courseId, gradeLevelId, exerciseType, name])
   @@index([courseId, gradeLevelId])
@@ -1751,23 +1754,23 @@ model AssessmentRubric {
 // -----------------------------------------------------------------------------
 
 model PhysicalWorkUpload {
-  id                  String    @id @default(cuid())
+  id                  String   @id @default(cuid())
   studentId           String
   exerciseId          String?
   sessionEnrollmentId String?
-  imageUrls           String[]  // Array of image URLs in MinIO/S3
-  qrCodeIdentifier    String?   @unique  // Links to physical QR code (AE-{studentId}-{exerciseId}-{sessionId})
-  annotations         Json?     // Fabric.js canvas JSON for tutor markings
+  imageUrls           String[] // Array of image URLs in MinIO/S3
+  qrCodeIdentifier    String?  @unique // Links to physical QR code (AE-{studentId}-{exerciseId}-{sessionId})
+  annotations         Json? // Fabric.js canvas JSON for tutor markings
   uploadedById        String
-  notes               String?   @db.Text
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  notes               String?  @db.Text
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
-  student             User                      @relation("StudentPhysicalWork", fields: [studentId], references: [id], onDelete: Cascade)
-  exercise            Exercise?                 @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
-  sessionEnrollment   StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
-  uploadedBy          User                      @relation("UploadedPhysicalWork", fields: [uploadedById], references: [id])
-  reviews             AssessmentReview[]
+  student           User                      @relation("StudentPhysicalWork", fields: [studentId], references: [id], onDelete: Cascade)
+  exercise          Exercise?                 @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  sessionEnrollment StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
+  uploadedBy        User                      @relation("UploadedPhysicalWork", fields: [uploadedById], references: [id])
+  reviews           AssessmentReview[]
 
   @@index([studentId])
   @@index([qrCodeIdentifier])
@@ -1789,18 +1792,18 @@ enum ActivityStatus {
 
 // Track what each student is doing in real-time during a session
 model StudentSessionActivity {
-  id            String         @id @default(cuid())
-  enrollmentId  String
-  exerciseId    String?
-  status        ActivityStatus @default(NOT_STARTED)
-  startedAt     DateTime?
-  completedAt   DateTime?
-  progressPct   Int            @default(0)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id           String         @id @default(cuid())
+  enrollmentId String
+  exerciseId   String?
+  status       ActivityStatus @default(NOT_STARTED)
+  startedAt    DateTime?
+  completedAt  DateTime?
+  progressPct  Int            @default(0)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
-  enrollment    StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  exercise      Exercise?                @relation("ActivityExercises", fields: [exerciseId], references: [id], onDelete: SetNull)
+  enrollment StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  exercise   Exercise?                @relation("ActivityExercises", fields: [exerciseId], references: [id], onDelete: SetNull)
 
   @@index([enrollmentId])
   @@index([status])
@@ -1823,28 +1826,28 @@ enum HelpRequestPriority {
 }
 
 model HelpRequest {
-  id              String            @id @default(cuid())
-  studentId       String
-  sessionId       String
-  enrollmentId    String?
-  exerciseId      String?           // Optional - for context about which exercise student needs help with
-  message         String?           @db.Text
-  priority        HelpRequestPriority @default(MEDIUM)
-  status          HelpRequestStatus @default(PENDING)
-  createdAt       DateTime          @default(now())
-  acknowledgedAt  DateTime?
-  resolvedAt      DateTime?
-  resolvedById    String?
-  responseText    String?           @db.Text
-  slaDueAt        DateTime?         // SLA tracking
-  centreId        String
-  centre          Center            @relation("CentreHelpRequests", fields: [centreId], references: [id], onDelete: Cascade)
+  id             String              @id @default(cuid())
+  studentId      String
+  sessionId      String
+  enrollmentId   String?
+  exerciseId     String? // Optional - for context about which exercise student needs help with
+  message        String?             @db.Text
+  priority       HelpRequestPriority @default(MEDIUM)
+  status         HelpRequestStatus   @default(PENDING)
+  createdAt      DateTime            @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+  resolvedById   String?
+  responseText   String?             @db.Text
+  slaDueAt       DateTime? // SLA tracking
+  centreId       String
+  centre         Center              @relation("CentreHelpRequests", fields: [centreId], references: [id], onDelete: Cascade)
 
-  student         User              @relation("StudentHelpRequests", fields: [studentId], references: [id], onDelete: Cascade)
-  session         Session           @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  enrollment      StudentSessionEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
-  exercise        Exercise?         @relation("HelpRequestExercises", fields: [exerciseId], references: [id], onDelete: SetNull)
-  resolvedBy      User?             @relation("ResolvedHelpRequests", fields: [resolvedById], references: [id])
+  student    User                      @relation("StudentHelpRequests", fields: [studentId], references: [id], onDelete: Cascade)
+  session    Session                   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  enrollment StudentSessionEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
+  exercise   Exercise?                 @relation("HelpRequestExercises", fields: [exerciseId], references: [id], onDelete: SetNull)
+  resolvedBy User?                     @relation("ResolvedHelpRequests", fields: [resolvedById], references: [id])
 
   @@index([sessionId, status])
   @@index([studentId])
@@ -1859,25 +1862,25 @@ model HelpRequest {
 // -----------------------------------------------------------------------------
 
 enum NoteVisibility {
-  INTERNAL    // Only tutors/assessors/supervisors can see
-  EXTERNAL    // Parents can also see
+  INTERNAL // Only tutors/assessors/supervisors can see
+  EXTERNAL // Parents can also see
 }
 
 model TutorNote {
-  id            String         @id @default(cuid())
-  enrollmentId  String?
-  studentId     String
-  courseId      String?
-  tutorId       String
-  content       String         @db.Text
-  visibility    NoteVisibility @default(INTERNAL)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id           String         @id @default(cuid())
+  enrollmentId String?
+  studentId    String
+  courseId     String?
+  tutorId      String
+  content      String         @db.Text
+  visibility   NoteVisibility @default(INTERNAL)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
-  enrollment    StudentSessionEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  student       User           @relation("StudentNotes", fields: [studentId], references: [id], onDelete: Cascade)
-  course        Course?        @relation("CourseNotes", fields: [courseId], references: [id], onDelete: SetNull)
-  tutor         User           @relation("TutorNotes", fields: [tutorId], references: [id])
+  enrollment StudentSessionEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  student    User                      @relation("StudentNotes", fields: [studentId], references: [id], onDelete: Cascade)
+  course     Course?                   @relation("CourseNotes", fields: [courseId], references: [id], onDelete: SetNull)
+  tutor      User                      @relation("TutorNotes", fields: [tutorId], references: [id])
 
   @@index([enrollmentId])
   @@index([studentId])
@@ -1887,22 +1890,22 @@ model TutorNote {
 
 // Tutor overrides for content auto-sequencing
 model ContentAssignment {
-  id                    String    @id @default(cuid())
+  id                    String   @id @default(cuid())
   tutorId               String
   studentId             String
   courseId              String
   sessionEnrollmentId   String?
   exerciseId            String?
-  overridesAutoSequence Boolean   @default(true)
-  reason                String?   @db.Text
-  isActive              Boolean   @default(true)
-  assignedAt            DateTime  @default(now())
+  overridesAutoSequence Boolean  @default(true)
+  reason                String?  @db.Text
+  isActive              Boolean  @default(true)
+  assignedAt            DateTime @default(now())
 
-  tutor                 User                      @relation("AssignedByTutor", fields: [tutorId], references: [id])
-  student               User                      @relation("AssignedToStudent", fields: [studentId], references: [id], onDelete: Cascade)
-  course                Course                    @relation("CourseAssignments", fields: [courseId], references: [id], onDelete: Cascade)
-  sessionEnrollment     StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
-  exercise              Exercise?                 @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  tutor             User                      @relation("AssignedByTutor", fields: [tutorId], references: [id])
+  student           User                      @relation("AssignedToStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  course            Course                    @relation("CourseAssignments", fields: [courseId], references: [id], onDelete: Cascade)
+  sessionEnrollment StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
+  exercise          Exercise?                 @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
 
   @@index([studentId, courseId, isActive])
   @@index([sessionEnrollmentId])
@@ -1914,35 +1917,35 @@ model ContentAssignment {
 // -----------------------------------------------------------------------------
 
 model StudentGoal {
-  id          String    @id @default(cuid())
-  studentId   String
-  goalText    String    @db.Text
-  category    String?   // ACADEMIC, PERSONAL, SKILL, etc.
-  targetDate  DateTime?
-  isAchieved  Boolean   @default(false)
-  achievedAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id         String    @id @default(cuid())
+  studentId  String
+  goalText   String    @db.Text
+  category   String? // ACADEMIC, PERSONAL, SKILL, etc.
+  targetDate DateTime?
+  isAchieved Boolean   @default(false)
+  achievedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
-  student     User      @relation("StudentGoals", fields: [studentId], references: [id], onDelete: Cascade)
+  student User @relation("StudentGoals", fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId])
   @@index([isAchieved])
 }
 
 model StudentStrengthWeakness {
-  id          String    @id @default(cuid())
-  studentId   String
-  courseId    String?
-  type        String    // STRENGTH, WEAKNESS
-  description String    @db.Text
-  identifiedBy String   // User ID who identified this
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id           String   @id @default(cuid())
+  studentId    String
+  courseId     String?
+  type         String // STRENGTH, WEAKNESS
+  description  String   @db.Text
+  identifiedBy String // User ID who identified this
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  student     User      @relation("StudentTraits", fields: [studentId], references: [id], onDelete: Cascade)
-  course      Course?   @relation("CourseTraits", fields: [courseId], references: [id], onDelete: SetNull)
-  identifier  User      @relation("IdentifiedTraits", fields: [identifiedBy], references: [id])
+  student    User    @relation("StudentTraits", fields: [studentId], references: [id], onDelete: Cascade)
+  course     Course? @relation("CourseTraits", fields: [courseId], references: [id], onDelete: SetNull)
+  identifier User    @relation("IdentifiedTraits", fields: [identifiedBy], references: [id])
 
   @@index([studentId])
   @@index([courseId])
@@ -1961,19 +1964,19 @@ enum ChatMessageType {
 }
 
 model ChatMessage {
-  id              String          @id @default(cuid())
-  sessionId       String
-  senderId        String
-  recipientId     String?         // Null for broadcast
-  messageType     ChatMessageType
-  content         String          @db.Text
-  attachmentUrls  String[]
-  isRead          Boolean         @default(false)
-  createdAt       DateTime        @default(now())
+  id             String          @id @default(cuid())
+  sessionId      String
+  senderId       String
+  recipientId    String? // Null for broadcast
+  messageType    ChatMessageType
+  content        String          @db.Text
+  attachmentUrls String[]
+  isRead         Boolean         @default(false)
+  createdAt      DateTime        @default(now())
 
-  session         Session         @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  sender          User            @relation("SentMessages", fields: [senderId], references: [id])
-  recipient       User?           @relation("ReceivedMessages", fields: [recipientId], references: [id])
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender    User    @relation("SentMessages", fields: [senderId], references: [id])
+  recipient User?   @relation("ReceivedMessages", fields: [recipientId], references: [id])
 
   @@index([sessionId, createdAt])
   @@index([senderId])
@@ -1998,37 +2001,37 @@ enum RedemptionStatus {
 }
 
 model Award {
-  id            String     @id @default(cuid())
+  id            String    @id @default(cuid())
   centreId      String
   name          String
-  description   String?    @db.Text
+  description   String?   @db.Text
   awardType     AwardType
-  xpCost        Int        // How much XP to redeem
-  stockQuantity Int?       // Null = unlimited
+  xpCost        Int // How much XP to redeem
+  stockQuantity Int? // Null = unlimited
   imageUrl      String?
-  isActive      Boolean    @default(true)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  centre        Center     @relation("CentreAwards", fields: [centreId], references: [id], onDelete: Cascade)
-  redemptions   AwardRedemption[]
+  centre      Center            @relation("CentreAwards", fields: [centreId], references: [id], onDelete: Cascade)
+  redemptions AwardRedemption[]
 
   @@index([centreId, isActive])
   @@index([xpCost])
 }
 
 model AwardRedemption {
-  id          String            @id @default(cuid())
+  id          String           @id @default(cuid())
   studentId   String
   awardId     String
   xpSpent     Int
-  status      RedemptionStatus  @default(PENDING)
-  redeemedAt  DateTime          @default(now())
+  status      RedemptionStatus @default(PENDING)
+  redeemedAt  DateTime         @default(now())
   fulfilledAt DateTime?
-  notes       String?           @db.Text
+  notes       String?          @db.Text
 
-  student     User      @relation("StudentRedemptions", fields: [studentId], references: [id], onDelete: Cascade)
-  award       Award     @relation(fields: [awardId], references: [id])
+  student User  @relation("StudentRedemptions", fields: [studentId], references: [id], onDelete: Cascade)
+  award   Award @relation(fields: [awardId], references: [id])
 
   @@index([studentId])
   @@index([awardId])
@@ -2051,22 +2054,22 @@ enum DayOfWeek {
 }
 
 model SessionTemplate {
-  id            String      @id @default(cuid())
-  tutorId       String
-  centreId      String
-  dayOfWeek     DayOfWeek
-  startTime     String      // "16:00" stored as HH:mm
-  endTime       String      // "17:00"
-  sessionMode   SessionMode
-  maxCapacity   Int         @default(15)
-  title         String?
-  description   String?     @db.Text
-  isActive      Boolean     @default(true)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id          String      @id @default(cuid())
+  tutorId     String
+  centreId    String
+  dayOfWeek   DayOfWeek
+  startTime   String // "16:00" stored as HH:mm
+  endTime     String // "17:00"
+  sessionMode SessionMode
+  maxCapacity Int         @default(15)
+  title       String?
+  description String?     @db.Text
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
 
-  tutor         User        @relation("TutorTemplates", fields: [tutorId], references: [id])
-  centre        Center      @relation("CentreTemplates", fields: [centreId], references: [id], onDelete: Cascade)
+  tutor  User   @relation("TutorTemplates", fields: [tutorId], references: [id])
+  centre Center @relation("CentreTemplates", fields: [centreId], references: [id], onDelete: Cascade)
 
   @@index([tutorId])
   @@index([centreId])
@@ -2080,33 +2083,33 @@ enum RecurrenceType {
 }
 
 model ClassScheduleRule {
-  id          String         @id @default(cuid())
-  centreId    String
-  classId     String
+  id       String @id @default(cuid())
+  centreId String
+  classId  String
 
   recurrence  RecurrenceType @default(WEEKLY)
   startDate   DateTime
   endDate     DateTime?
   // 0=Sun..6=Sat
-  daysOfWeek  Int[]          // e.g. [1,3] for Mon/Wed
-  startTime   String         // "16:30" local time
+  daysOfWeek  Int[] // e.g. [1,3] for Mon/Wed
+  startTime   String // "16:30" local time
   durationMin Int            @default(60)
   timezone    String         @default("Australia/Sydney")
 
-  isActive    Boolean        @default(true)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  class  ClassCohort @relation(fields: [classId], references: [id], onDelete: Cascade)
+  class ClassCohort @relation(fields: [classId], references: [id], onDelete: Cascade)
 
   @@index([classId, isActive])
   @@index([centreId])
 }
 
 model WhiteboardState {
-  id         String   @id @default(cuid())
+  id         String @id @default(cuid())
   centreId   String
-  centre     Center   @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  centre     Center @relation(fields: [centreId], references: [id], onDelete: Cascade)
   sessionId  String
   studentId  String
   exerciseId String
@@ -2125,18 +2128,18 @@ model WhiteboardState {
 }
 
 model ActivityLog {
-  id              String   @id @default(cuid())
-  centreId        String
-  centre          Center   @relation(fields: [centreId], references: [id], onDelete: Cascade)
-  enrollmentId    String
-  studentId       String
-  activityType    String   // EXERCISE_START, EXERCISE_COMPLETE, QUESTION_ANSWER, WHITEBOARD_SAVE, PAGE_VIEW
-  activityId      String?  // ID of exercise, question etc
-  details         Json?
-  timestamp       DateTime @default(now())
+  id           String   @id @default(cuid())
+  centreId     String
+  centre       Center   @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  enrollmentId String
+  studentId    String
+  activityType String // EXERCISE_START, EXERCISE_COMPLETE, QUESTION_ANSWER, WHITEBOARD_SAVE, PAGE_VIEW
+  activityId   String? // ID of exercise, question etc
+  details      Json?
+  timestamp    DateTime @default(now())
 
-  enrollment      StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  student         User                     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  enrollment StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  student    User                     @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([enrollmentId])
   @@index([timestamp])
@@ -2151,20 +2154,20 @@ enum NotificationPriority {
 }
 
 model Notification {
-  id          String               @id @default(cuid())
-  type        String               // e.g., "SYSTEM", "ACADEMIC", "FINANCIAL", "TICKET"
-  title       String
-  message     String               @db.Text
-  link        String?              // Optional link to action
-  priority    NotificationPriority @default(MEDIUM)
-  read        Boolean              @default(false)
-  data        Json?                // Additional context
+  id       String               @id @default(cuid())
+  type     String // e.g., "SYSTEM", "ACADEMIC", "FINANCIAL", "TICKET"
+  title    String
+  message  String               @db.Text
+  link     String? // Optional link to action
+  priority NotificationPriority @default(MEDIUM)
+  read     Boolean              @default(false)
+  data     Json? // Additional context
 
-  userId      String
-  user        User                 @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
 
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([read])
@@ -2172,18 +2175,18 @@ model Notification {
 }
 
 model SessionPresenceLog {
-  id              String   @id @default(cuid())
-  centreId        String
-  centre          Center   @relation(fields: [centreId], references: [id], onDelete: Cascade)
-  sessionId       String
-  studentId       String
-  enrollmentId    String
-  event           String   // JOIN, LEAVE, HEARTBEAT, DISCONNECT, RECONNECT
-  timestamp       DateTime @default(now())
+  id           String   @id @default(cuid())
+  centreId     String
+  centre       Center   @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  sessionId    String
+  studentId    String
+  enrollmentId String
+  event        String // JOIN, LEAVE, HEARTBEAT, DISCONNECT, RECONNECT
+  timestamp    DateTime @default(now())
 
-  session         Session                  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  student         User                     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  enrollment      StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  session    Session                  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student    User                     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  enrollment StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
 
   @@index([sessionId, studentId])
   @@index([enrollmentId])
@@ -2194,36 +2197,36 @@ model SessionPresenceLog {
 // Video Conferencing Models - Phase 1 In-Built Video Implementation
 
 enum VideoProvider {
-  DAILY    // Daily.co (primary implementation)
-  JITSI    // Jitsi Meet (future option)
-  CUSTOM   // Custom WebRTC implementation
-  NONE     // No video (fallback to external links)
+  DAILY // Daily.co (primary implementation)
+  JITSI // Jitsi Meet (future option)
+  CUSTOM // Custom WebRTC implementation
+  NONE // No video (fallback to external links)
 }
 
 enum RecordingStatus {
-  PROCESSING  // Recording is being processed
-  READY       // Recording is ready for viewing
-  FAILED      // Recording failed
-  DELETED     // Recording has been deleted
+  PROCESSING // Recording is being processed
+  READY // Recording is ready for viewing
+  FAILED // Recording failed
+  DELETED // Recording has been deleted
 }
 
 // Video Participant - tracks individual participant in video session
 model VideoParticipant {
-  id                 String   @id @default(cuid())
+  id                 String    @id @default(cuid())
   sessionId          String
   userId             String
-  participantId      String   // Daily.co participant ID
-  joinedAt           DateTime @default(now())
+  participantId      String // Daily.co participant ID
+  joinedAt           DateTime  @default(now())
   leftAt             DateTime?
-  durationMs         Int      @default(0) // Duration in milliseconds
-  videoEnabled       Boolean  @default(true)
-  audioEnabled       Boolean  @default(true)
-  screenShareEnabled Boolean  @default(false)
-  
+  durationMs         Int       @default(0) // Duration in milliseconds
+  videoEnabled       Boolean   @default(true)
+  audioEnabled       Boolean   @default(true)
+  screenShareEnabled Boolean   @default(false)
+
   // Relations
-  session            Session  @relation("VideoParticipants", fields: [sessionId], references: [id], onDelete: Cascade)
-  user               User     @relation("UserVideoParticipants", fields: [userId], references: [id], onDelete: Cascade)
-  
+  session Session @relation("VideoParticipants", fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation("UserVideoParticipants", fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([sessionId])
   @@index([userId])
   @@index([participantId])
@@ -2237,17 +2240,17 @@ model VideoRecording {
   recordingId      String          @unique // Daily.co recording ID
   startedAt        DateTime        @default(now())
   endedAt          DateTime?
-  durationMs       Int?            // Duration in milliseconds
-  downloadUrl      String?         // URL to download recording
-  streamUrl        String?         // URL to stream recording
-  transcriptionUrl String?         // URL to transcription file
+  durationMs       Int? // Duration in milliseconds
+  downloadUrl      String? // URL to download recording
+  streamUrl        String? // URL to stream recording
+  transcriptionUrl String? // URL to transcription file
   status           RecordingStatus @default(PROCESSING)
   centreId         String
-  
+
   // Relations
-  session          Session         @relation("VideoRecordings", fields: [sessionId], references: [id], onDelete: Cascade)
-  centre           Center          @relation("CentreVideoRecordings", fields: [centreId], references: [id], onDelete: Cascade)
-  
+  session Session @relation("VideoRecordings", fields: [sessionId], references: [id], onDelete: Cascade)
+  centre  Center  @relation("CentreVideoRecordings", fields: [centreId], references: [id], onDelete: Cascade)
+
   @@index([sessionId])
   @@index([status])
   @@index([centreId])
@@ -2263,21 +2266,21 @@ model VideoRecording {
 
 // Subjects offered in the tuition centre assessment system
 enum TuitionSubject {
-  ENGLISH      // Reading, writing, comprehension
-  MATHEMATICS  // Number, algebra, measurement, statistics
-  SCIENCE      // Physical, biological, chemical sciences
-  STEM         // Integrated STEM project-based learning
-  READING      // Focused reading/literacy program
-  WRITING      // Focused writing/composition program
+  ENGLISH // Reading, writing, comprehension
+  MATHEMATICS // Number, algebra, measurement, statistics
+  SCIENCE // Physical, biological, chemical sciences
+  STEM // Integrated STEM project-based learning
+  READING // Focused reading/literacy program
+  WRITING // Focused writing/composition program
 }
 
 // Outcome of a promotion test attempt
 enum PromotionOutcome {
-  PENDING        // Not yet graded
-  PROMOTED       // Passed - moved to next assessment age month
-  LEVEL_SKIPPED  // Excellent score - skipped one or more levels
-  FAILED         // Did not pass - continues at current level
-  BORDERLINE     // Score at boundary - teacher discretion required
+  PENDING // Not yet graded
+  PROMOTED // Passed - moved to next assessment age month
+  LEVEL_SKIPPED // Excellent score - skipped one or more levels
+  FAILED // Did not pass - continues at current level
+  BORDERLINE // Score at boundary - teacher discretion required
 }
 
 // Australian Curriculum year level mapping
@@ -2285,21 +2288,21 @@ enum PromotionOutcome {
 // Ages 5–18 with monthly granularity (5.1, 5.2, ..., 5.12, 6.1, ..., 18.12)
 model AssessmentAge {
   id             String   @id @default(cuid())
-  ageYear        Int      // 5-18 (chronological age year)
-  ageMonth       Int      // 1-12 (month within that age year)
-  displayLabel   String   // "5.1", "5.2", ... "18.12"
-  australianYear String?  // "Foundation", "Year 1", "Year 2", ... "Year 12"
+  ageYear        Int // 5-18 (chronological age year)
+  ageMonth       Int // 1-12 (month within that age year)
+  displayLabel   String // "5.1", "5.2", ... "18.12"
+  australianYear String? // "Foundation", "Year 1", "Year 2", ... "Year 12"
   description    String?  @db.Text
   isActive       Boolean  @default(true)
   createdAt      DateTime @default(now())
 
-  lessons              AgeAssessmentLesson[]
-  promotionTests       AgePromotionTest[]
-  currentPlacements    StudentAgeAssessment[]   @relation("CurrentAge")
-  initialPlacements    StudentAgeAssessment[]   @relation("InitialAge")
-  promotionOutcomes    AgePromotionAttempt[]    @relation("PromotedToAge")
-  historyFromAge       AgeAssessmentHistory[]   @relation("HistoryFromAge")
-  historyToAge         AgeAssessmentHistory[]   @relation("HistoryToAge")
+  lessons           AgeAssessmentLesson[]
+  promotionTests    AgePromotionTest[]
+  currentPlacements StudentAgeAssessment[] @relation("CurrentAge")
+  initialPlacements StudentAgeAssessment[] @relation("InitialAge")
+  promotionOutcomes AgePromotionAttempt[]  @relation("PromotedToAge")
+  historyFromAge    AgeAssessmentHistory[] @relation("HistoryFromAge")
+  historyToAge      AgeAssessmentHistory[] @relation("HistoryToAge")
 
   @@unique([ageYear, ageMonth])
   @@index([ageYear, ageMonth])
@@ -2309,32 +2312,36 @@ model AssessmentAge {
 // 25 progressive lessons per assessment age level per subject
 // Lessons increase in difficulty from lesson 1 (easiest) to lesson 25 (hardest)
 model AgeAssessmentLesson {
-  id                String         @id @default(cuid())
-  assessmentAgeId   String
-  subject           TuitionSubject
-  lessonNumber      Int            // 1–25 (progressive difficulty)
-  title             String
-  description       String?        @db.Text
-  learningObjectives Json?         // [{objective: string, bloomsLevel: string}]
-  difficultyScore   Int            // 1–100 auto-computed: (lessonNumber/25)*100 + age factor
-  estimatedMinutes  Int            @default(45)
+  id                 String         @id @default(cuid())
+  assessmentAgeId    String
+  // null = platform curriculum (SUPER_ADMIN); set = centre-authored, supersedes the platform lesson with the same number for that centre
+  centreId           String?
+  centre             Center?        @relation("CentreAssessmentLessons", fields: [centreId], references: [id], onDelete: Cascade)
+  subject            TuitionSubject
+  lessonNumber       Int // 1–25 (progressive difficulty)
+  title              String
+  description        String?        @db.Text
+  learningObjectives Json? // [{objective: string, bloomsLevel: string}]
+  difficultyScore    Int // 1–100 auto-computed: (lessonNumber/25)*100 + age factor
+  estimatedMinutes   Int            @default(45)
 
   // Australian Curriculum alignment
-  curriculumCode    String?        // e.g., "ACELA1470", "ACMNA023"
-  strandArea        String?        // e.g., "Language", "Number and Algebra"
+  curriculumCode String? // e.g., "ACELA1470", "ACMNA023"
+  strandArea     String? // e.g., "Language", "Number and Algebra"
 
   // Content references (linked to existing Exercise/Content models)
-  exerciseIds       String[]       // IDs of Exercise records to use
-  contentData       Json?          // Additional content config: videos, worksheets, docs
+  exerciseIds String[] // IDs of Exercise records to use
+  contentData Json? // Additional content config: videos, worksheets, docs
 
-  isActive          Boolean        @default(true)
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  assessmentAge     AssessmentAge      @relation(fields: [assessmentAgeId], references: [id], onDelete: Cascade)
-  completions       AgeLessonCompletion[]
+  assessmentAge AssessmentAge         @relation(fields: [assessmentAgeId], references: [id], onDelete: Cascade)
+  completions   AgeLessonCompletion[]
 
-  @@unique([assessmentAgeId, subject, lessonNumber])
+  @@unique([assessmentAgeId, subject, lessonNumber, centreId]) // NULLS NOT DISTINCT (set in migration SQL)
+  @@index([centreId])
   @@index([assessmentAgeId, subject])
   @@index([subject])
 }
@@ -2342,42 +2349,42 @@ model AgeAssessmentLesson {
 // Student's current assessment age placement per subject
 // A student may be at 5.3 in English but 6.1 in Mathematics
 model StudentAgeAssessment {
-  id                  String         @id @default(cuid())
-  studentId           String
-  subject             TuitionSubject
+  id        String         @id @default(cuid())
+  studentId String
+  subject   TuitionSubject
 
   // Current level and progress
-  currentAgeId        String         // Which AssessmentAge they're at
-  currentLessonNumber Int            @default(1)  // 1–25
-  lessonsCompleted    Int            @default(0)
+  currentAgeId        String // Which AssessmentAge they're at
+  currentLessonNumber Int    @default(1) // 1–25
+  lessonsCompleted    Int    @default(0)
 
   // Placement details
-  placedAt            DateTime       @default(now())
-  placedById          String         // Teacher/admin who placed or last updated
-  placementMethod     String         @default("DIAGNOSTIC")
+  placedAt        DateTime @default(now())
+  placedById      String // Teacher/admin who placed or last updated
+  placementMethod String   @default("DIAGNOSTIC")
   // Values: DIAGNOSTIC_TEST, TEACHER_ASSESSMENT, CURRICULUM_AGE, TRANSFER, MANUAL_OVERRIDE
-  placementNotes      String?        @db.Text
+  placementNotes  String?  @db.Text
 
   // Status tracking
-  status              String         @default("ACTIVE")
+  status            String  @default("ACTIVE")
   // Values: ACTIVE, PROMOTION_PENDING, PROMOTED, PAUSED, COMPLETED
-  readyForPromotion   Boolean        @default(false)
+  readyForPromotion Boolean @default(false)
 
   // History tracking
-  initialAgeId        String?        // Original placement level (for reporting)
+  initialAgeId String? // Original placement level (for reporting)
 
-  centreId            String
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @updatedAt
+  centreId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  student            User                 @relation("StudentAgeAssessments", fields: [studentId], references: [id], onDelete: Cascade)
-  currentAge         AssessmentAge        @relation("CurrentAge", fields: [currentAgeId], references: [id])
-  initialAge         AssessmentAge?       @relation("InitialAge", fields: [initialAgeId], references: [id])
-  placedBy           User                 @relation("PlacedByTeacher", fields: [placedById], references: [id])
-  centre             Center               @relation("CentreAgeAssessments", fields: [centreId], references: [id])
-  lessonCompletions  AgeLessonCompletion[]
-  promotionAttempts  AgePromotionAttempt[]
-  historyLog         AgeAssessmentHistory[]
+  student           User                   @relation("StudentAgeAssessments", fields: [studentId], references: [id], onDelete: Cascade)
+  currentAge        AssessmentAge          @relation("CurrentAge", fields: [currentAgeId], references: [id])
+  initialAge        AssessmentAge?         @relation("InitialAge", fields: [initialAgeId], references: [id])
+  placedBy          User                   @relation("PlacedByTeacher", fields: [placedById], references: [id])
+  centre            Center                 @relation("CentreAgeAssessments", fields: [centreId], references: [id])
+  lessonCompletions AgeLessonCompletion[]
+  promotionAttempts AgePromotionAttempt[]
+  historyLog        AgeAssessmentHistory[]
 
   @@unique([studentId, subject])
   @@index([studentId])
@@ -2388,17 +2395,17 @@ model StudentAgeAssessment {
 
 // Tracks student completion of each individual lesson within their placement
 model AgeLessonCompletion {
-  id          String  @id @default(cuid())
+  id          String @id @default(cuid())
   studentId   String
-  placementId String  // StudentAgeAssessment.id
-  lessonId    String  // AgeAssessmentLesson.id
+  placementId String // StudentAgeAssessment.id
+  lessonId    String // AgeAssessmentLesson.id
 
   // Progress
-  status           String    @default("NOT_STARTED")
+  status          String @default("NOT_STARTED")
   // Values: NOT_STARTED, IN_PROGRESS, SUBMITTED, MARKED, NEEDS_REVISION
-  score            Float?
-  maxScore         Float?    @default(100)
-  percentageScore  Float?
+  score           Float?
+  maxScore        Float? @default(100)
+  percentageScore Float?
 
   // Timing
   startedAt        DateTime?
@@ -2406,23 +2413,23 @@ model AgeLessonCompletion {
   timeSpentMinutes Int?
 
   // Teacher grading
-  feedback         String?   @db.Text
-  gradedById       String?
-  gradedAt         DateTime?
+  feedback   String?   @db.Text
+  gradedById String?
+  gradedAt   DateTime?
 
   // Session context (optional - links lesson completion to a tutoring session)
-  sessionId        String?   // Session.id if completed during a live session
+  sessionId String? // Session.id if completed during a live session
 
   centreId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  student    User                 @relation("StudentLessonCompletions", fields: [studentId], references: [id], onDelete: Cascade)
-  placement  StudentAgeAssessment @relation(fields: [placementId], references: [id], onDelete: Cascade)
-  lesson     AgeAssessmentLesson  @relation(fields: [lessonId], references: [id])
-  gradedBy   User?                @relation("GradedLessonCompletions", fields: [gradedById], references: [id])
-  session    Session?             @relation("LessonCompletionSession", fields: [sessionId], references: [id])
-  centre     Center               @relation("CentreLessonCompletions", fields: [centreId], references: [id])
+  student   User                 @relation("StudentLessonCompletions", fields: [studentId], references: [id], onDelete: Cascade)
+  placement StudentAgeAssessment @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  lesson    AgeAssessmentLesson  @relation(fields: [lessonId], references: [id])
+  gradedBy  User?                @relation("GradedLessonCompletions", fields: [gradedById], references: [id])
+  session   Session?             @relation("LessonCompletionSession", fields: [sessionId], references: [id])
+  centre    Center               @relation("CentreLessonCompletions", fields: [centreId], references: [id])
 
   @@unique([studentId, placementId, lessonId])
   @@index([placementId])
@@ -2437,6 +2444,9 @@ model AgeLessonCompletion {
 model AgePromotionTest {
   id              String         @id @default(cuid())
   assessmentAgeId String
+  // null = platform test (SUPER_ADMIN); set = centre-authored, supersedes the platform test for that centre
+  centreId        String?
+  centre          Center?        @relation("CentrePromotionTests", fields: [centreId], references: [id], onDelete: Cascade)
   subject         TuitionSubject
   title           String
   description     String?        @db.Text
@@ -2444,59 +2454,60 @@ model AgePromotionTest {
   // Test configuration
   questions       Json
   // [{id, text, type, options?, correctAnswer?, marks, bloomsLevel, curriculumCode?}]
-  totalMarks      Int            @default(100)
-  passingScore    Int            @default(70)    // Minimum % to pass to next level
-  excellenceScore Int            @default(90)    // % to skip ahead a level
+  totalMarks      Int  @default(100)
+  passingScore    Int  @default(70) // Minimum % to pass to next level
+  excellenceScore Int  @default(90) // % to skip ahead a level
 
-  timeLimit       Int            @default(60)    // Minutes
-  isAutoGraded    Boolean        @default(false) // Can questions be auto-graded?
-  isActive        Boolean        @default(true)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  timeLimit    Int      @default(60) // Minutes
+  isAutoGraded Boolean  @default(false) // Can questions be auto-graded?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  assessmentAge   AssessmentAge      @relation(fields: [assessmentAgeId], references: [id], onDelete: Cascade)
-  attempts        AgePromotionAttempt[]
+  assessmentAge AssessmentAge         @relation(fields: [assessmentAgeId], references: [id], onDelete: Cascade)
+  attempts      AgePromotionAttempt[]
 
-  @@unique([assessmentAgeId, subject])
+  @@unique([assessmentAgeId, subject, centreId]) // NULLS NOT DISTINCT (set in migration SQL)
+  @@index([centreId])
   @@index([assessmentAgeId])
   @@index([subject])
 }
 
 // Student's attempt at a level promotion test
 model AgePromotionAttempt {
-  id              String           @id @default(cuid())
+  id              String @id @default(cuid())
   studentId       String
-  placementId     String           // StudentAgeAssessment.id
+  placementId     String // StudentAgeAssessment.id
   promotionTestId String
 
   // Answers and scores
-  answers         Json             // [{questionId, answer, isCorrect?, marksAwarded}]
+  answers         Json // [{questionId, answer, isCorrect?, marksAwarded}]
   score           Float?
   percentageScore Float?
 
   // Outcome
   outcome         PromotionOutcome @default(PENDING)
-  promotedToAgeId String?          // AssessmentAge.id of new level (if promoted)
+  promotedToAgeId String? // AssessmentAge.id of new level (if promoted)
 
   // Timing
-  startedAt       DateTime         @default(now())
-  submittedAt     DateTime?
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
 
   // Grading
-  gradedAt        DateTime?
-  gradedById      String?
-  feedback        String?          @db.Text
+  gradedAt   DateTime?
+  gradedById String?
+  feedback   String?   @db.Text
 
   centreId  String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  student         User                 @relation("StudentPromotionAttempts", fields: [studentId], references: [id], onDelete: Cascade)
-  placement       StudentAgeAssessment @relation(fields: [placementId], references: [id], onDelete: Cascade)
-  promotionTest   AgePromotionTest     @relation(fields: [promotionTestId], references: [id])
-  promotedToAge   AssessmentAge?       @relation("PromotedToAge", fields: [promotedToAgeId], references: [id])
-  gradedBy        User?                @relation("GradedPromotionAttempts", fields: [gradedById], references: [id])
-  centre          Center               @relation("CentrePromotionAttempts", fields: [centreId], references: [id])
+  student       User                 @relation("StudentPromotionAttempts", fields: [studentId], references: [id], onDelete: Cascade)
+  placement     StudentAgeAssessment @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  promotionTest AgePromotionTest     @relation(fields: [promotionTestId], references: [id])
+  promotedToAge AssessmentAge?       @relation("PromotedToAge", fields: [promotedToAgeId], references: [id])
+  gradedBy      User?                @relation("GradedPromotionAttempts", fields: [gradedById], references: [id])
+  centre        Center               @relation("CentrePromotionAttempts", fields: [centreId], references: [id])
 
   @@index([studentId])
   @@index([placementId])
@@ -2509,28 +2520,28 @@ model AgePromotionAttempt {
 model AgeAssessmentHistory {
   id          String         @id @default(cuid())
   studentId   String
-  placementId String         // StudentAgeAssessment.id
+  placementId String // StudentAgeAssessment.id
   subject     TuitionSubject
 
   // Level change
-  fromAgeId   String?        // Previous AssessmentAge (null for initial placement)
-  toAgeId     String         // New AssessmentAge
+  fromAgeId String? // Previous AssessmentAge (null for initial placement)
+  toAgeId   String // New AssessmentAge
 
   // Change details
-  changeType  String         // INITIAL_PLACEMENT, PROMOTED, LEVEL_SKIPPED, REGRESSED, MANUAL_OVERRIDE
-  reason      String?        @db.Text
-  testScore   Float?         // Score if change was due to promotion test
+  changeType String // INITIAL_PLACEMENT, PROMOTED, LEVEL_SKIPPED, REGRESSED, MANUAL_OVERRIDE
+  reason     String? @db.Text
+  testScore  Float? // Score if change was due to promotion test
 
   changedById String
   centreId    String
-  createdAt   DateTime       @default(now())
+  createdAt   DateTime @default(now())
 
-  student     User                 @relation("StudentAssessmentHistory", fields: [studentId], references: [id], onDelete: Cascade)
-  placement   StudentAgeAssessment @relation(fields: [placementId], references: [id], onDelete: Cascade)
-  fromAge     AssessmentAge?       @relation("HistoryFromAge", fields: [fromAgeId], references: [id])
-  toAge       AssessmentAge        @relation("HistoryToAge", fields: [toAgeId], references: [id])
-  changedBy   User                 @relation("ChangedByUser", fields: [changedById], references: [id])
-  centre      Center               @relation("CentreAssessmentHistory", fields: [centreId], references: [id])
+  student   User                 @relation("StudentAssessmentHistory", fields: [studentId], references: [id], onDelete: Cascade)
+  placement StudentAgeAssessment @relation(fields: [placementId], references: [id], onDelete: Cascade)
+  fromAge   AssessmentAge?       @relation("HistoryFromAge", fields: [fromAgeId], references: [id])
+  toAge     AssessmentAge        @relation("HistoryToAge", fields: [toAgeId], references: [id])
+  changedBy User                 @relation("ChangedByUser", fields: [changedById], references: [id])
+  centre    Center               @relation("CentreAssessmentHistory", fields: [centreId], references: [id])
 
   @@index([studentId, subject])
   @@index([placementId])

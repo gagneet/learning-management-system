@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { Prisma } from "@prisma/client";
+
+const ZERO = new Prisma.Decimal(0);
 
 // GET /api/financial/reports - Get financial summary and reports
 export async function GET(request: NextRequest) {
@@ -37,59 +40,52 @@ export async function GET(request: NextRequest) {
 
     // Calculate summary statistics
     const summary = {
-      totalRevenue: 0,
-      totalTutorPayments: 0,
-      totalOperationalCosts: 0,
-      totalRefunds: 0,
-      pendingPayments: 0,
-      completedPayments: 0,
-      transactionCount: transactions.length,
+      totalRevenue: ZERO,
+      totalTutorPayments: ZERO,
+      totalOperationalCosts: ZERO,
+      totalRefunds: ZERO,
+      pendingPayments: ZERO,
+      completedPayments: ZERO,
     };
 
-    transactions.forEach((transaction) => {
-      if (transaction.status === "completed") {
-        switch (transaction.type) {
+    // Amounts are Decimal(10,2): sum exactly, convert to numbers only for the response.
+    for (const t of transactions) {
+      if (t.status === "completed") {
+        switch (t.type) {
           case "STUDENT_PAYMENT":
-            summary.totalRevenue += transaction.amount;
-            summary.completedPayments += transaction.amount;
+            summary.totalRevenue = summary.totalRevenue.plus(t.amount);
+            summary.completedPayments = summary.completedPayments.plus(t.amount);
             break;
           case "TUTOR_PAYMENT":
-            summary.totalTutorPayments += transaction.amount;
+            summary.totalTutorPayments = summary.totalTutorPayments.plus(t.amount);
             break;
           case "OPERATIONAL_COST":
-            summary.totalOperationalCosts += transaction.amount;
+            summary.totalOperationalCosts = summary.totalOperationalCosts.plus(t.amount);
             break;
           case "REFUND":
-            summary.totalRefunds += transaction.amount;
+            summary.totalRefunds = summary.totalRefunds.plus(t.amount);
             break;
         }
-      } else if (transaction.status === "pending") {
-        if (transaction.type === "STUDENT_FEE" || transaction.type === "STUDENT_PAYMENT") {
-          summary.pendingPayments += transaction.amount;
-        }
+      } else if (t.status === "pending" && (t.type === "STUDENT_FEE" || t.type === "STUDENT_PAYMENT")) {
+        summary.pendingPayments = summary.pendingPayments.plus(t.amount);
       }
-    });
+    }
 
-    // Amounts are Float in the schema: round every figure to cents.
-    const cents = (n: number) => Math.round(n * 100) / 100;
-    const totalCosts = cents(summary.totalTutorPayments + summary.totalOperationalCosts);
-    const netRevenue = cents(summary.totalRevenue - summary.totalRefunds);
-    const profitMargin = cents(netRevenue - totalCosts);
-    const profitMarginPercentage = netRevenue > 0 ? (profitMargin / netRevenue) * 100 : 0;
+    const totalCosts = summary.totalTutorPayments.plus(summary.totalOperationalCosts);
+    const netRevenue = summary.totalRevenue.minus(summary.totalRefunds);
+    const profitMargin = netRevenue.minus(totalCosts);
+    const profitMarginPercentage = netRevenue.gt(0)
+      ? profitMargin.div(netRevenue).times(100).toDecimalPlaces(2).toNumber()
+      : 0;
 
     return NextResponse.json({
       summary: {
-        ...summary,
-        totalRevenue: cents(summary.totalRevenue),
-        totalTutorPayments: cents(summary.totalTutorPayments),
-        totalOperationalCosts: cents(summary.totalOperationalCosts),
-        totalRefunds: cents(summary.totalRefunds),
-        pendingPayments: cents(summary.pendingPayments),
-        completedPayments: cents(summary.completedPayments),
-        netRevenue,
-        totalCosts,
-        profitMargin,
-        profitMarginPercentage: Math.round(profitMarginPercentage * 100) / 100,
+        ...Object.fromEntries(Object.entries(summary).map(([k, v]) => [k, v.toNumber()])),
+        transactionCount: transactions.length,
+        netRevenue: netRevenue.toNumber(),
+        totalCosts: totalCosts.toNumber(),
+        profitMargin: profitMargin.toNumber(),
+        profitMarginPercentage,
       },
       currency: "USD", // Could be configurable per center
     });

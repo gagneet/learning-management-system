@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { HelpRequestPriority, HelpRequestStatus } from "@prisma/client";
 
 // GET /api/v1/help-requests - List help requests
@@ -224,43 +225,54 @@ export async function POST(request: NextRequest) {
           error:
             "You already have an active help request. Please wait for it to be resolved.",
         },
-        { status: 400 }
+        { status: 409 }
       );
     }
 
-    // Create help request
-    const helpRequest = await prisma.helpRequest.create({
-      data: {
-        studentId: user.role === "STUDENT" ? user.id : enrollment.studentId,
-        sessionId: enrollment.session.id,
-        enrollmentId: sessionEnrollmentId,
-        message: helpText,
-        priority,
-        status: "PENDING",
-        centreId: enrollment.centreId,
-      },
-      include: {
-        student: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
+    let helpRequest;
+    try {
+      helpRequest = await prisma.helpRequest.create({
+        data: {
+          studentId: user.role === "STUDENT" ? user.id : enrollment.studentId,
+          sessionId: enrollment.session.id,
+          enrollmentId: sessionEnrollmentId,
+          message: helpText,
+          priority,
+          status: "PENDING",
+          centreId: enrollment.centreId,
         },
-        enrollment: {
-          select: {
-            id: true,
-            session: {
-              select: {
-                id: true,
-                title: true,
-                startTime: true,
+        include: {
+          student: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+          enrollment: {
+            select: {
+              id: true,
+              session: {
+                select: {
+                  id: true,
+                  title: true,
+                  startTime: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      });
+    } catch (error) {
+      // DB partial unique index: one active request per student per session (race-safe)
+      if (isUniqueViolation(error)) {
+        return NextResponse.json(
+          { success: false, error: "You already have an active help request. Please wait for it to be resolved." },
+          { status: 409 }
+        );
+      }
+      throw error;
+    }
 
     // TODO: Trigger real-time notification to tutor via WebSocket
 

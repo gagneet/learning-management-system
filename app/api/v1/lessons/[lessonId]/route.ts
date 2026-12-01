@@ -2,14 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { canEditCurriculumRow } from "@/lib/academic/curriculum";
 
 // ---------------------------------------------------------------------------
 // PATCH /api/v1/lessons/:lessonId
 // Updates editable fields on an AgeAssessmentLesson:
 //   exerciseIds, curriculumCode, strandArea, description
 //
-// Required roles: TEACHER, CENTER_ADMIN, CENTER_SUPERVISOR, SUPER_ADMIN
-// (enforced via ASSESSMENT_LEVEL_MANAGE permission)
+// Platform lessons: SUPER_ADMIN only. Centre-authored lessons: staff of that
+// centre holding ASSESSMENT_LEVEL_MANAGE (see lib/academic/curriculum.ts).
 // ---------------------------------------------------------------------------
 
 export async function PATCH(
@@ -22,8 +23,8 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Curriculum is global (no centreId), so only SUPER_ADMIN may change it.
-  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE) || session.user.role !== "SUPER_ADMIN") {
+  // Row-level ownership is checked below once the lesson is loaded.
+  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE)) {
     return NextResponse.json(
       { error: "Forbidden: insufficient permissions to update lessons" },
       { status: 403 }
@@ -86,13 +87,21 @@ export async function PATCH(
     // Verify the lesson exists
     const existing = await prisma.ageAssessmentLesson.findUnique({
       where: { id: lessonId },
-      select: { id: true, assessmentAgeId: true },
+      select: { id: true, assessmentAgeId: true, centreId: true },
     });
 
     if (!existing) {
       return NextResponse.json(
         { error: "Lesson not found" },
         { status: 404 }
+      );
+    }
+
+    // Platform lessons: SUPER_ADMIN only. Centre lessons: that centre's staff.
+    if (!canEditCurriculumRow(session, existing.centreId, "lesson")) {
+      return NextResponse.json(
+        { error: "Forbidden: insufficient permissions to update this lesson" },
+        { status: 403 }
       );
     }
 
@@ -133,8 +142,7 @@ export async function PATCH(
 }
 
 // ---------------------------------------------------------------------------
-// GET /api/v1/lessons/:lessonId — fetch a single lesson (no auth required for
-// read-only lesson detail; access to this page is already protected by the UI)
+// GET /api/v1/lessons/:lessonId — fetch a single lesson visible to the caller's centre
 // ---------------------------------------------------------------------------
 
 export async function GET(
@@ -154,7 +162,10 @@ export async function GET(
       where: { id: lessonId },
     });
 
-    if (!lesson) {
+    // Another centre's own lessons are invisible (404, not 403, to avoid confirming existence).
+    const visible =
+      session.user.role === "SUPER_ADMIN" || lesson?.centreId == null || lesson.centreId === session.user.centerId;
+    if (!lesson || !visible) {
       return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
     }
 

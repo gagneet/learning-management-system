@@ -119,10 +119,10 @@ export async function batchFetchCourses(
  * Gets pagination parameters from URL search params
  */
 export function getPaginationParams(searchParams: URLSearchParams) {
-  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
   const perPage = Math.min(
     100,
-    Math.max(1, parseInt(searchParams.get("perPage") || "10", 10))
+    Math.max(1, parseInt(searchParams.get("perPage") || "10", 10) || 10)
   );
   const skip = (page - 1) * perPage;
 

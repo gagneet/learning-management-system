@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 import Header from "@/components/Header";
 import { PromoteStudentClient } from "./PromoteStudentClient";
 
@@ -66,10 +67,12 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
 
   // Load available promotion tests for the relevant age levels
   const ageIds = [...new Set(placements.map((p) => p.currentAgeId))];
-  const promotionTests = await prisma.agePromotionTest.findMany({
+  // The student's centre curriculum: platform tests unless the centre authored its own.
+  const promotionTests = resolvePromotionTests(await prisma.agePromotionTest.findMany({
     where: {
       assessmentAgeId: { in: ageIds },
       isActive: true,
+      ...visibleCurriculum(student.centerId),
       ...(subject ? { subject: subject as any } : {}),
     },
     include: {
@@ -78,7 +81,7 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
       },
     },
     orderBy: [{ assessmentAge: { ageYear: "asc" } }, { subject: "asc" }],
-  });
+  }));
 
   // Chronological age for display
   const today = new Date();

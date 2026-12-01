@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { DEFAULT_TIMEZONE, zonedTimeToUtc } from '@/lib/academic/route-helpers';
+import { centreTimezone, zonedTimeToUtc } from '@/lib/academic/route-helpers';
 
 const MAX_RANGE_DAYS = 93;
 
@@ -35,8 +35,9 @@ export async function GET(request: NextRequest) {
     // Interpret the dates as calendar days in the centre's timezone
     const [sy, sm, sd] = startDate.split('-').map(Number);
     const [ey, em, ed] = endDate.split('-').map(Number);
-    const start = zonedTimeToUtc(sy, sm - 1, sd, 0, 0, DEFAULT_TIMEZONE);
-    const end = new Date(zonedTimeToUtc(ey, em - 1, ed + 1, 0, 0, DEFAULT_TIMEZONE).getTime() - 1);
+    const tz = await centreTimezone(session.user.centerId);
+    const start = zonedTimeToUtc(sy, sm - 1, sd, 0, 0, tz);
+    const end = new Date(zonedTimeToUtc(ey, em - 1, ed + 1, 0, 0, tz).getTime() - 1);
 
     if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) {
       return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });

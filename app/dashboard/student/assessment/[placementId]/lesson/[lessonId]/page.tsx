@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { isEffectiveForCentre, resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
 import Header from "@/components/Header";
 import { LessonDetailClient } from "./LessonDetailClient";
 
@@ -32,7 +33,13 @@ export default async function LessonDetailPage({
     where: { id: lessonId },
   });
 
-  if (!lesson || lesson.assessmentAgeId !== placement.currentAgeId) redirect(`/dashboard/student/assessment`);
+  if (
+    !lesson ||
+    lesson.assessmentAgeId !== placement.currentAgeId ||
+    !(await isEffectiveForCentre("lesson", lesson, placement.centreId))
+  ) {
+    redirect(`/dashboard/student/assessment`);
+  }
 
   // Fetch completion record if exists
   const completion = await prisma.ageLessonCompletion.findFirst({
@@ -43,11 +50,18 @@ export default async function LessonDetailPage({
   });
 
   // Navigation: prev/next lessons
-  const allLessons = await prisma.ageAssessmentLesson.findMany({
-    where: { assessmentAgeId: placement.currentAgeId, subject: placement.subject, isActive: true },
-    select: { id: true, lessonNumber: true, title: true },
-    orderBy: { lessonNumber: "asc" },
-  });
+  const allLessons = resolveLessons(
+    await prisma.ageAssessmentLesson.findMany({
+      where: {
+        assessmentAgeId: placement.currentAgeId,
+        subject: placement.subject,
+        isActive: true,
+        ...visibleCurriculum(placement.centreId),
+      },
+      select: { id: true, assessmentAgeId: true, subject: true, lessonNumber: true, centreId: true, title: true },
+      orderBy: { lessonNumber: "asc" },
+    })
+  );
   const currentIdx = allLessons.findIndex((l) => l.id === lessonId);
   const prevLesson = currentIdx > 0 ? allLessons[currentIdx - 1] : null;
   const nextLesson = currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null;

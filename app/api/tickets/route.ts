@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
         },
       },
       orderBy: [
-        { priority: 'asc' }, // HIGH priority first
+        { priority: 'desc' }, // enum order LOW<MEDIUM<HIGH<URGENT, so desc = most urgent first
         { slaDueAt: 'asc' }, // Soonest due first
         { createdAt: 'desc' },
       ],

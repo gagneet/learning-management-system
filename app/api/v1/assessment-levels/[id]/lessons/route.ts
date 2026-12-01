@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { isUniqueViolation } from "@/lib/academic/route-helpers";
+import {
+  canEditCurriculumRow,
+  curriculumOwnerFor,
+  resolveLessons,
+  visibleCurriculum,
+} from "@/lib/academic/curriculum";
 
 const VALID_SUBJECTS = [
   "ENGLISH",
@@ -36,7 +43,7 @@ export async function GET(
       );
     }
 
-    const where: Record<string, unknown> = { assessmentAgeId: id };
+    const where: Record<string, unknown> = { assessmentAgeId: id, ...visibleCurriculum(session.user.centerId) };
 
     if (subject) {
       if (!VALID_SUBJECTS.includes(subject)) {
@@ -51,10 +58,13 @@ export async function GET(
       where.subject = subject;
     }
 
-    const lessons = await prisma.ageAssessmentLesson.findMany({
-      where,
-      orderBy: [{ subject: "asc" }, { lessonNumber: "asc" }],
-    });
+    // Centre-authored lessons supersede the platform lesson with the same number.
+    const lessons = resolveLessons(
+      await prisma.ageAssessmentLesson.findMany({
+        where,
+        orderBy: [{ subject: "asc" }, { lessonNumber: "asc" }],
+      })
+    );
 
     return NextResponse.json({
       success: true,
@@ -81,8 +91,10 @@ export async function POST(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Curriculum is global (no centreId), so only SUPER_ADMIN may change it.
-  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE) || session.user.role !== "SUPER_ADMIN") {
+  // Platform lessons (centreId null) are SUPER_ADMIN-only; centre staff author their own centre's lessons.
+  // SUPER_ADMIN may target a centre with ?centreId=; nobody sets ownership from the body.
+  const owner = curriculumOwnerFor(session, new URL(request.url).searchParams.get("centreId"));
+  if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE) || !canEditCurriculumRow(session, owner, "lesson")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -145,42 +157,50 @@ export async function POST(
         ? difficultyScore
         : Math.round((parsedLessonNumber / 25) * 70 + 30);
 
-    // Upsert the lesson based on [assessmentAgeId, subject, lessonNumber]
-    const lesson = await prisma.ageAssessmentLesson.upsert({
-      where: {
-        assessmentAgeId_subject_lessonNumber: {
-          assessmentAgeId: id,
-          subject,
-          lessonNumber: parsedLessonNumber,
-        },
-      },
-      update: {
-        title,
-        description: description ?? null,
-        learningObjectives: learningObjectives ?? undefined,
-        difficultyScore: calculatedDifficultyScore,
-        estimatedMinutes: estimatedMinutes ?? undefined,
-        curriculumCode: curriculumCode ?? null,
-        strandArea: strandArea ?? null,
-        exerciseIds: exerciseIds ?? [],
-        contentData: contentData ?? undefined,
-      },
-      create: {
-        assessmentAgeId: id,
-        subject,
-        lessonNumber: parsedLessonNumber,
-        title,
-        description: description ?? null,
-        learningObjectives: learningObjectives ?? undefined,
-        difficultyScore: calculatedDifficultyScore,
-        estimatedMinutes: estimatedMinutes ?? undefined,
-        curriculumCode: curriculumCode ?? null,
-        strandArea: strandArea ?? null,
-        exerciseIds: exerciseIds ?? [],
-        contentData: contentData ?? undefined,
-        isActive: true,
-      },
+    const fields = {
+      title,
+      description: description ?? null,
+      learningObjectives: learningObjectives ?? undefined,
+      difficultyScore: calculatedDifficultyScore,
+      estimatedMinutes: estimatedMinutes ?? undefined,
+      curriculumCode: curriculumCode ?? null,
+      strandArea: strandArea ?? null,
+      exerciseIds: exerciseIds ?? [],
+      contentData: contentData ?? undefined,
+    };
+
+    // One lesson per (level, subject, number, owner); NULLS NOT DISTINCT index backs this up.
+    const existing = await prisma.ageAssessmentLesson.findFirst({
+      where: { assessmentAgeId: id, subject, lessonNumber: parsedLessonNumber, centreId: owner },
+      select: { id: true },
     });
+
+    let lesson;
+    try {
+      lesson = existing
+        ? await prisma.ageAssessmentLesson.update({ where: { id: existing.id }, data: fields })
+        : await prisma.ageAssessmentLesson.create({
+            data: {
+              ...fields,
+              assessmentAgeId: id,
+              subject,
+              lessonNumber: parsedLessonNumber,
+              centreId: owner,
+              isActive: true,
+            },
+          });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        return NextResponse.json(
+          { success: false, error: "A lesson with this number already exists for this level and subject" },
+          { status: 409 }
+        );
+      }
+      if ((error as { code?: string }).code === "P2003") {
+        return NextResponse.json({ success: false, error: "Unknown centreId" }, { status: 400 });
+      }
+      throw error;
+    }
 
     return NextResponse.json(
       { success: true, data: lesson },

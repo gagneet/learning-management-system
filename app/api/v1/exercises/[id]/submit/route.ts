@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { awardXP } from "@/lib/gamification-utils";
+import { AUTO_GRADABLE_TYPES, gradeAnswers } from "@/lib/exercises";
 
 // POST /api/v1/exercises/:id/submit - Submit an exercise attempt
 export async function POST(
@@ -88,55 +89,15 @@ export async function POST(
     }
 
     // Auto-gradable only when the exercise actually carries an answer key
-    const autoGradableTypes = ["MULTIPLE_CHOICE", "FILL_IN_BLANK", "NUMERICAL"];
     const isAutoGradable =
-      autoGradableTypes.includes(attempt.exercise.exerciseType) &&
+      AUTO_GRADABLE_TYPES.includes(attempt.exercise.exerciseType) &&
       Array.isArray(attempt.exercise.expectedAnswers) &&
       attempt.exercise.expectedAnswers.length > 0;
 
-    let score = 0;
-    let status: "AUTO_GRADED" | "SUBMITTED" = "SUBMITTED";
-
-    // Auto-grading logic
-    if (isAutoGradable) {
-      const expectedAnswers = attempt.exercise.expectedAnswers as any[];
-
-      // Calculate score by comparing answers
-      answers.forEach((answer: any, index: number) => {
-        const expected = expectedAnswers[index];
-        if (!expected) return;
-
-        let isCorrect = false;
-
-        if (attempt.exercise.exerciseType === "MULTIPLE_CHOICE") {
-          // Compare selected option
-          isCorrect = answer.selectedOption === expected.correctOption;
-        } else if (attempt.exercise.exerciseType === "FILL_IN_BLANK") {
-          // Compare text answer (case-insensitive, trimmed)
-          const studentAnswer = (answer.answer || "").trim().toLowerCase();
-          const correctAnswer = (expected.correctAnswer || "")
-            .trim()
-            .toLowerCase();
-          isCorrect = studentAnswer === correctAnswer;
-        } else if (attempt.exercise.exerciseType === "NUMERICAL") {
-          // Compare numerical answer with tolerance
-          const studentAnswer = parseFloat(answer.answer);
-          const correctAnswer = parseFloat(expected.correctAnswer);
-          const tolerance = expected.tolerance || 0.01;
-
-          if (!isNaN(studentAnswer) && !isNaN(correctAnswer)) {
-            isCorrect =
-              Math.abs(studentAnswer - correctAnswer) <= tolerance;
-          }
-        }
-
-        if (isCorrect) {
-          score += expected.points || 1;
-        }
-      });
-
-      status = "AUTO_GRADED";
-    }
+    const score = isAutoGradable
+      ? gradeAnswers(attempt.exercise.exerciseType, attempt.exercise.expectedAnswers, answers, attempt.exercise.maxScore)
+      : 0;
+    const status: "AUTO_GRADED" | "SUBMITTED" = isAutoGradable ? "AUTO_GRADED" : "SUBMITTED";
 
     const percentageScore =
       isAutoGradable && attempt.exercise.maxScore > 0 ? (score / attempt.exercise.maxScore) * 100 : null;

@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { isUniqueViolation } from "@/lib/academic/route-helpers";
+import {
+  canEditCurriculumRow,
+  curriculumOwnerFor,
+  resolvePromotionTests,
+  visibleCurriculum,
+} from "@/lib/academic/curriculum";
 
 const VALID_SUBJECTS = [
   "ENGLISH",
@@ -50,7 +57,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const where: any = {};
+    const where: any = { ...visibleCurriculum(user.centerId) };
 
     if (assessmentAgeId) {
       where.assessmentAgeId = assessmentAgeId;
@@ -64,7 +71,7 @@ export async function GET(request: NextRequest) {
       where.isActive = isActiveParam === "true";
     }
 
-    const tests = await prisma.agePromotionTest.findMany({
+    const tests = resolvePromotionTests(await prisma.agePromotionTest.findMany({
       where,
       include: {
         assessmentAge: {
@@ -85,7 +92,7 @@ export async function GET(request: NextRequest) {
         { assessmentAge: { ageMonth: "asc" } },
         { subject: "asc" },
       ],
-    });
+    }));
 
     return NextResponse.json({
       success: true,
@@ -119,7 +126,7 @@ export async function GET(request: NextRequest) {
  *   timeLimit?       - minutes
  *   isAutoGraded?    - boolean, defaults to false
  *
- * Returns 409 if a test already exists for [assessmentAgeId, subject].
+ * Returns 409 if the owner (platform or centre) already has a test for [assessmentAgeId, subject].
  */
 export async function POST(request: NextRequest) {
   const session = await auth();
@@ -127,12 +134,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Promotion tests are global curriculum (no centreId), so only SUPER_ADMIN may change them.
-  if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE) || session.user.role !== "SUPER_ADMIN") {
+  // Platform tests (centreId null) are SUPER_ADMIN-only; centre staff author their own centre's tests.
+  // SUPER_ADMIN may target a centre with ?centreId=; nobody sets ownership from the body.
+  const owner = curriculumOwnerFor(session, new URL(request.url).searchParams.get("centreId"));
+  if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE) || !canEditCurriculumRow(session, owner, "test")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
-
-  const { user } = session;
 
   try {
     const body = await request.json();
@@ -213,9 +220,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check for duplicate: one test per [assessmentAgeId, subject]
+    // Check for duplicate: one test per [assessmentAgeId, subject, owner]
     const existing = await prisma.agePromotionTest.findFirst({
-      where: { assessmentAgeId, subject },
+      where: { assessmentAgeId, subject, centreId: owner },
     });
 
     if (existing) {
@@ -239,6 +246,7 @@ export async function POST(request: NextRequest) {
 
     const test = await prisma.agePromotionTest.create({
       data: {
+        centreId: owner,
         assessmentAgeId,
         subject,
         title,
@@ -269,6 +277,15 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
+    if (isUniqueViolation(error)) {
+      return NextResponse.json(
+        { success: false, error: "A promotion test already exists for this assessment age and subject" },
+        { status: 409 }
+      );
+    }
+    if ((error as { code?: string }).code === "P2003") {
+      return NextResponse.json({ success: false, error: "Unknown centreId" }, { status: 400 });
+    }
     console.error("Error creating promotion test:", error);
     return NextResponse.json(
       { success: false, error: "Internal Server Error" },

@@ -140,7 +140,7 @@ export default async function SupervisorDashboardPage() {
   let pendingPayments = 0;
 
   financialSummary.forEach((item) => {
-    const amount = item._sum.amount || 0;
+    const amount = item._sum.amount?.toNumber() ?? 0; // display totals
     if (item.status === "completed") {
       switch (item.type) {
         case "STUDENT_PAYMENT":
@@ -224,7 +224,8 @@ export default async function SupervisorDashboardPage() {
             attendanceTrends,
             overallAttendanceRate,
             tutorStats,
-            recentTransactions,
+            // Decimal isn't serialisable across the server/client boundary
+            recentTransactions: recentTransactions.map((t) => ({ ...t, amount: t.amount.toNumber() })),
           }}
         />
       </main>

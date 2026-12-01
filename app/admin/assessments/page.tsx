@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Header from "@/components/Header";
 import { AssessmentAdminClient } from "./AssessmentAdminClient";
+import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 
 export default async function AdminAssessmentsPage() {
   const session = await auth();
@@ -21,26 +22,27 @@ export default async function AdminAssessmentsPage() {
     include: {
       _count: {
         select: {
-          lessons: true,
-          promotionTests: true,
           currentPlacements: user.role === "SUPER_ADMIN" ? true : { where: { centreId: user.centerId } },
         },
       },
+      // Platform curriculum plus this centre's own rows (which supersede platform rows).
       lessons: {
-        where: { isActive: true },
-        select: { subject: true },
+        where: { isActive: true, ...visibleCurriculum(user.centerId) },
+        select: { assessmentAgeId: true, subject: true, lessonNumber: true, centreId: true },
       },
       promotionTests: {
-        where: { isActive: true },
-        select: { id: true, subject: true, title: true, passingScore: true },
+        where: { isActive: true, ...visibleCurriculum(user.centerId) },
+        select: { id: true, assessmentAgeId: true, subject: true, title: true, passingScore: true, centreId: true },
       },
     },
     orderBy: [{ ageYear: "asc" }, { ageMonth: "asc" }],
   });
 
   const levelsWithStats = levels.map((level) => {
+    const lessons = resolveLessons(level.lessons);
+    const promotionTests = resolvePromotionTests(level.promotionTests);
     const subjectCounts: Record<string, number> = {};
-    for (const lesson of level.lessons) {
+    for (const lesson of lessons) {
       subjectCounts[lesson.subject] = (subjectCounts[lesson.subject] || 0) + 1;
     }
     return {
@@ -52,11 +54,11 @@ export default async function AdminAssessmentsPage() {
       description: level.description,
       isActive: level.isActive,
       createdAt: level.createdAt.toISOString(),
-      totalLessons: level._count.lessons,
-      totalPromotionTests: level._count.promotionTests,
+      totalLessons: lessons.length,
+      totalPromotionTests: promotionTests.length,
       totalPlacements: level._count.currentPlacements,
       subjectLessonCounts: subjectCounts,
-      promotionTests: level.promotionTests,
+      promotionTests: promotionTests.map(({ id, subject, title, passingScore }) => ({ id, subject, title, passingScore })),
     };
   });
 

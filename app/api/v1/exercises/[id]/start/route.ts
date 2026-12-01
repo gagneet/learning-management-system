@@ -126,6 +126,13 @@ export async function POST(
       },
     });
 
+    if (homeworkAssignmentId) {
+      await prisma.homeworkAssignment.updateMany({
+        where: { id: homeworkAssignmentId, status: "NOT_STARTED" },
+        data: { status: "IN_PROGRESS" },
+      });
+    }
+
     // Update session activity if in a session
     if (sessionEnrollmentId) {
       await prisma.studentSessionActivity.create({

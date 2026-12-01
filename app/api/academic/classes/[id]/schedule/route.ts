@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { RecurrenceType } from "@prisma/client";
 import {
-  DEFAULT_TIMEZONE,
+  centreTimezone,
   isOneOf,
   isValidTimeZone,
   parseDate,
@@ -99,7 +99,7 @@ export async function POST(
       daysOfWeek = [],
       startTime,
       durationMin = 60,
-      timezone = DEFAULT_TIMEZONE,
+      timezone = await centreTimezone(classCohort.centreId),
     } = body;
 
     // Validate required fields
