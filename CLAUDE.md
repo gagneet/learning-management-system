@@ -8,6 +8,14 @@ This is a **Learning Management System (LMS)** built with Next.js 16, React 19, 
 
 **Production URL**: https://lms.gagneet.com
 
+## Engineering Workflow (required)
+
+- **TDD**: write the failing test first. Jest unit/API tests in `tests/api/` or `tests/db/` (`npx jest`), Playwright E2E in `tests/*.spec.ts`. All tests live under `tests/`.
+- **Strict TypeScript**: `strict: true`; no `any` (`@typescript-eslint/no-explicit-any` is an error in tutoring-core paths, a warning elsewhere — fix warnings in files you touch). Type every exported value; derive types from Prisma (`Prisma.XGetPayload`, `Prisma.XWhereInput`).
+- **Function lens** before writing a helper or editing a function you didn't write: `.venv-repolens/bin/repolens lens --lookup <name>` (skill: `function-lens`).
+- **FeatureTrace** markers on every file of a 3+ file feature chain; read `repolens featuretrace map <tag> --format tour` before editing (skill: `featuretrace`).
+- Research and requirements: `docs/research/` (Australian tutoring platform report + source notes).
+
 ## Core Commands
 
 ### Development
@@ -110,7 +118,12 @@ Course (status: DRAFT/PUBLISHED/ARCHIVED)
 
 ### Database Schema Patterns
 - **Prisma Client**: Singleton pattern in `lib/prisma.ts` (pg driver adapter)
-- **Catch-up packages**: Always create via `ensureCatchUpForAbsence()` in `lib/catchups.ts` (due = session start + 7 days, SLA = start + 48h, tenant from the attendance record)
+- **Catch-up packages**: Always create via `ensureCatchUpForAbsence()` in `lib/catchups.ts` (due = session start + 7 days, SLA = start + 48h, tenant from the attendance record); status transitions live in `components/catchups/transitions.ts`
+- **Curriculum ownership**: `AgeAssessmentLesson`/`AgePromotionTest.centreId` NULL = platform curriculum (SUPER_ADMIN only); set = centre-authored, supersedes the platform row with the same key for that centre. Always read/resolve/authorise via `lib/academic/curriculum.ts`. `AssessmentAge` levels stay global
+- **Centre timezone**: `Center.timezone` (IANA). Use `centreTimezone()` from `lib/academic/route-helpers.ts` for "today", schedules and date ranges — never hard-code a zone
+- **Money**: `Invoice`/`Payment`/`Refund`/`FinancialTransaction` amounts are `Decimal`; sum with `.plus()`, and convert with `.toNumber()` before passing to client components (Decimal isn't serialisable)
+- **SQL-only constraints** (Prisma can't express them; `migrate diff` ignores them): `NULLS NOT DISTINCT` on curriculum unique keys, and the partial unique index `HelpRequest_one_active_per_student_session`
+- **Exercises**: grading and answer-key stripping live in `lib/exercises.ts` (`gradeAnswers`, `publicQuestions`) — never send `questions` to students without `publicQuestions()`
 - **Multi-tenancy**: `centerId` foreign key on most models
 - **Parent-Student Relationships**: Self-referential relationship on User model (parentId/children)
 - **Soft Deletes**: Use `ARCHIVED` status instead of deletion
@@ -534,8 +547,9 @@ Use demo credentials from database seed (3-month history):
 - Prisma client must be imported from `@/lib/prisma` (singleton pattern)
 - **Tailwind CSS v3 only** - v4 causes incomplete CSS generation (known issue)
 - After deployment, purge CloudFlare cache if CSS doesn't load
-- **Navigation redirects**: Some action card links redirect to main dashboards (supervisor sub-pages → `/dashboard/supervisor`, parent sub-pages → `/dashboard/parent`, `/admin/centers` → `/admin/users`). Configured in `next.config.ts` redirects array.
-- **Student help page**: `/dashboard/student/help` is a fully implemented help request form using `/api/v1/help-requests`
+- **Navigation redirects**: Remaining unbuilt action-card targets redirect to main dashboards (supervisor attendance/tutors/reports/tutor-payments/budget → `/dashboard/supervisor`, parent progress/sessions/homework/achievements/messages → `/dashboard/parent`, `/admin/centers` → `/admin/users`). Configured in `next.config.ts`; a redirect shadows a page at the same path, so remove it when building the page.
+- **Built screens**: finance (`/dashboard/supervisor/fees`, `fees/invoices/[id]`, `transactions`, `/dashboard/parent/payments`), tickets (`/dashboard/{supervisor,tutor,parent}/tickets[/id]`), governance (`/dashboard/supervisor/governance/{approvals,audit}`), exercise player (`/dashboard/student/exercises/[id]`), catch-up detail (`/dashboard/{student,tutor}/catchups/[id]`)
+- **Student help page**: `/dashboard/student/help` submits help requests for the student's enrollment in a LIVE session via `/api/v1/help-requests`
 - **Unimplemented admin pages**: `/admin/centers`, `/admin/settings`, `/admin/awards` are in navigation but redirect elsewhere until implemented
 
 ## Testing

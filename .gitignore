@@ -59,3 +59,10 @@ ecosystem.config.js.backup
 *.sql
 *.sql.gz
 !prisma/migrations/**/*.sql
+
+# repolens build output. Baselines and the digests in .repolens/ ARE committed.
+.repolens/report/
+.repolens/docs/
+.repolens/function_lens.json
+.impact-tracer/
+.venv-repolens/

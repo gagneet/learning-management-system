@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   const centerId = searchParams.get("centerId");
 
   try {
-    const where: any = {};
+    const where: Prisma.FinancialTransactionWhereInput = {};
 
     // Non-super-admins can only see reports for their center
     if (user.role !== "SUPER_ADMIN") {
