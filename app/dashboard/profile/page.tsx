@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getXpForNextLevel } from "@/lib/config/gamification";
+import { gamificationFor } from "@/lib/gamification-settings";
 import Link from "next/link";
 
 export default async function ProfilePage() {
@@ -12,6 +13,8 @@ export default async function ProfilePage() {
   }
 
   const { user: sessionUser } = session;
+
+  const { enabled: rewards } = await gamificationFor(sessionUser.centerId);
 
   // Fetch full user details with relations
   const user = await prisma.user.findUnique({
@@ -252,7 +255,7 @@ export default async function ProfilePage() {
         </div>
 
         {/* Gamification Stats (students only) */}
-        {user.role === "STUDENT" && user.gamificationProfile && (
+        {user.role === "STUDENT" && rewards && user.gamificationProfile && (
           <div className="bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg shadow-lg p-8 mb-8 text-white">
             <h2 className="text-2xl font-bold mb-6">🎮 Gamification Stats</h2>
             <div className="grid md:grid-cols-3 gap-6">

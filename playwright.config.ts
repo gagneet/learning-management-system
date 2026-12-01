@@ -16,6 +16,14 @@ export default defineConfig({
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+      testIgnore: /\.centre\.spec\.ts$/,
+    },
+    // *.centre.spec.ts change centre-wide settings (e.g. rewards on/off), so they run after everything else.
+    {
+      name: "centre-settings",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /\.centre\.spec\.ts$/,
+      dependencies: ["chromium"],
     },
   ],
   webServer: {

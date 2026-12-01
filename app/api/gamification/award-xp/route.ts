@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { awardXP } from "@/lib/gamification-utils";
 import { auditCreate } from "@/lib/audit";
+import { gamificationFor } from "@/lib/gamification-settings";
 
 const MAX_MANUAL_XP = 1000;
 
@@ -55,6 +56,9 @@ export async function POST(request: NextRequest) {
     }
     if (target.role !== "STUDENT") {
       return NextResponse.json({ error: "XP can only be awarded to students" }, { status: 400 });
+    }
+    if (!(await gamificationFor(target.centerId)).enabled) {
+      return NextResponse.json({ error: "Rewards are switched off for this centre" }, { status: 403 });
     }
 
     const description = typeof reason === "string" && reason.trim() ? reason.trim().slice(0, 500) : "Awarded by staff";

@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
+import { gamificationFor } from "@/lib/gamification-settings";
 import { ParentDashboardClient } from "./ParentDashboardClient";
 
 export default async function ParentDashboardPage() {
@@ -20,6 +21,8 @@ export default async function ParentDashboardPage() {
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+
+  const { enabled: rewards } = await gamificationFor(user.centerId);
 
   // Fetch parent's children with all related data in a single optimized query
   const children = await prisma.user.findMany({
@@ -174,7 +177,8 @@ export default async function ParentDashboardPage() {
       email: child.email,
       avatar: child.avatar,
       academicProfile: child.academicProfile,
-      gamificationProfile: child.gamificationProfile && { ...child.gamificationProfile, badges: child.badgeAwards.map(toBadgeView) },
+      // Centre rewards switch off → no rewards shown to parents (lib/gamification-settings.ts).
+      gamificationProfile: rewards && child.gamificationProfile ? { ...child.gamificationProfile, badges: child.badgeAwards.map(toBadgeView) } : null,
       enrollments: child.enrollments,
       upcomingSessions,
       todaySessions,

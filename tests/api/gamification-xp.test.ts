@@ -2,7 +2,7 @@
 // Layer: test
 // Related: lib/gamification-utils.ts, lib/config/gamification.ts
 import type { Prisma } from "@prisma/client";
-import { awardXP, refundXP } from "@/lib/gamification-utils";
+import { awardXP, deductXP, refundXP } from "@/lib/gamification-utils";
 import { calculateLevel, XP_AWARDS, homeworkXp, promotionXp } from "@/lib/config/gamification";
 
 jest.mock("@/lib/prisma", () => ({ prisma: { $transaction: jest.fn() } }));
@@ -92,6 +92,12 @@ describe("awardXP", () => {
     const result = await awardXP("s1", 1, "x", "GOAL_COMPLETE", asTx(db), "g2");
     expect(result?.level).toBe(2);
     expect(db.profile?.level).toBe(2);
+  });
+});
+
+describe("deductXP", () => {
+  it("rejects a zero cost (would write an empty ledger row)", async () => {
+    await expect(deductXP("s1", 0, "x", "AWARD_REDEMPTION", asTx(fakeDb({ xp: 10, totalXP: 10, level: 1 })), "r1")).rejects.toThrow(RangeError);
   });
 });
 

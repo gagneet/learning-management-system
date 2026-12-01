@@ -268,15 +268,17 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <div className="text-4xl mb-2">🏆</div>
-          <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-1">
-            {selectedChild.gamificationProfile?.badges.length || 0}
+        {selectedChild.gamificationProfile && (
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+            <div className="text-4xl mb-2">🏆</div>
+            <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-1">
+              {selectedChild.gamificationProfile.badges.length}
+            </div>
+            <div className="text-sm text-gray-600 dark:text-gray-400">
+              Badges Earned
+            </div>
           </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            Badges Earned
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Academic Progress */}

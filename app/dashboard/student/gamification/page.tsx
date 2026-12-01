@@ -2,7 +2,8 @@
 // Layer: frontend
 // Related: lib/gamification-utils.ts, lib/config/gamification.ts
 import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { gamificationFor } from "@/lib/gamification-settings";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { calculateLevel, getXpForNextLevel, GAMIFICATION_CONFIG } from "@/lib/config/gamification";
@@ -19,6 +20,7 @@ export default async function StudentGamificationPage() {
   if (user.role !== "STUDENT") {
     redirect("/dashboard");
   }
+  if (!(await gamificationFor(user.centerId)).enabled) notFound();
 
   // Fetch gamification profile first to get ID for achievements
   const gamificationProfile = await prisma.gamificationProfile.findUnique({
