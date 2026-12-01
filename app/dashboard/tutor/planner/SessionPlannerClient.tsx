@@ -8,7 +8,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import CalendarView from "@/components/dashboard/tutor/planner/CalendarView";
 import PlanSessionForm, { type PlannerStudent } from "@/components/tutoring/PlanSessionForm";
-import Header from "@/components/Header";
 import type { SessionStatus } from "@prisma/client";
 import type { TutoringSettings } from "@/lib/tutoring/capacity";
 
@@ -35,7 +34,6 @@ export default function SessionPlannerClient({ user, initialDate, sessions, stud
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header user={user} breadcrumbs={[{ label: "Sessions", href: "/dashboard/tutor/sessions" }, { label: "Planner" }]} />
       <main id="main-content" className="container mx-auto space-y-6 px-4 py-8">
         {planning ? (
           <>

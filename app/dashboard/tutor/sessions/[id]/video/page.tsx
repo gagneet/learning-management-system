@@ -4,6 +4,7 @@ import { videoService } from "@/lib/video-service";
 import { prisma } from "@/lib/prisma";
 import { recordingBlockers } from "@/lib/tutoring/consent";
 import MultiStudentSessionPage from "@/components/session/MultiStudentSessionPage";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 // One open VideoParticipant row per user; Daily.co webhooks/clients close it on leave.
 async function trackParticipantJoin(sessionId: string, userId: string) {
@@ -170,6 +171,7 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
 
   return (
     <>
+      <PageCrumb href={`/dashboard/tutor/sessions/${sessionData.id}`} label={sessionData.title} />
     {missingConsent.length > 0 && (
       <p role="status" className="bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950">
         Recording is off for this session: no recording consent from the parent of {missingConsent.map((s) => s.name).join(", ")}.

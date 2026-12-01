@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { AssessmentReportClient } from "./AssessmentReportClient";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 interface Props {
   params: Promise<{ studentId: string }>;
@@ -96,73 +97,76 @@ export default async function AssessmentReportPage({ params }: Props) {
   });
 
   return (
-    <AssessmentReportClient
-      student={{
-        id: student.id,
-        name: student.name ?? "Unknown Student",
-        email: student.email,
-        academicProfile: student.academicProfile
-          ? {
-              chronologicalAge: student.academicProfile.chronologicalAge,
-              readingAge: student.academicProfile.readingAge,
-              numeracyAge: student.academicProfile.numeracyAge,
-              spellingAge: student.academicProfile.spellingAge,
-            }
-          : null,
-        center: { name: student.center.name },
-      }}
-      placements={placements.map((p) => ({
-        id: p.id,
-        subject: p.subject,
-        lessonsCompleted: p.lessonsCompleted,
-        status: p.status,
-        readyForPromotion: p.readyForPromotion,
-        placedAt: p.placedAt.toISOString(),
-        placementMethod: p.placementMethod,
-        placementNotes: p.placementNotes,
-        currentAge: {
-          displayLabel: p.currentAge.displayLabel,
-          australianYear: p.currentAge.australianYear,
-        },
-        initialAge: p.initialAge
-          ? { displayLabel: p.initialAge.displayLabel }
-          : null,
-        placedBy: { name: p.placedBy.name, role: p.placedBy.role },
-        lessonCompletions: p.lessonCompletions.map((lc) => ({
-          status: lc.status,
-          lesson: {
-            lessonNumber: lc.lesson.lessonNumber,
-            title: lc.lesson.title,
-            difficultyScore: lc.lesson.difficultyScore,
-          },
-        })),
-        historyLog: p.historyLog.map((h) => ({
-          changeType: h.changeType,
-          reason: h.reason,
-          testScore: h.testScore,
-          createdAt: h.createdAt.toISOString(),
-          fromAge: h.fromAge ? { displayLabel: h.fromAge.displayLabel } : null,
-          toAge: { displayLabel: h.toAge.displayLabel },
-          changedBy: { name: h.changedBy.name, role: h.changedBy.role },
-        })),
-        promotionAttempts: p.promotionAttempts.map((pa) => ({
-          outcome: pa.outcome,
-          percentageScore: pa.percentageScore,
-          startedAt: pa.startedAt.toISOString(),
-          promotionTest: pa.promotionTest
+    <>
+      <PageCrumb href={`/dashboard/tutor/students/${studentId}`} label={student.name} />
+      <AssessmentReportClient
+        student={{
+          id: student.id,
+          name: student.name ?? "Unknown Student",
+          email: student.email,
+          academicProfile: student.academicProfile
             ? {
-                title: pa.promotionTest.title,
-                totalMarks: pa.promotionTest.totalMarks,
-                passingScore: pa.promotionTest.passingScore,
+                chronologicalAge: student.academicProfile.chronologicalAge,
+                readingAge: student.academicProfile.readingAge,
+                numeracyAge: student.academicProfile.numeracyAge,
+                spellingAge: student.academicProfile.spellingAge,
               }
             : null,
-          promotedToAge: pa.promotedToAge
-            ? { displayLabel: pa.promotedToAge.displayLabel }
+          center: { name: student.center.name },
+        }}
+        placements={placements.map((p) => ({
+          id: p.id,
+          subject: p.subject,
+          lessonsCompleted: p.lessonsCompleted,
+          status: p.status,
+          readyForPromotion: p.readyForPromotion,
+          placedAt: p.placedAt.toISOString(),
+          placementMethod: p.placementMethod,
+          placementNotes: p.placementNotes,
+          currentAge: {
+            displayLabel: p.currentAge.displayLabel,
+            australianYear: p.currentAge.australianYear,
+          },
+          initialAge: p.initialAge
+            ? { displayLabel: p.initialAge.displayLabel }
             : null,
-        })),
-      }))}
-      reportGeneratedBy={{ name: user.name ?? null, role: user.role }}
-      reportDate={reportDate}
-    />
+          placedBy: { name: p.placedBy.name, role: p.placedBy.role },
+          lessonCompletions: p.lessonCompletions.map((lc) => ({
+            status: lc.status,
+            lesson: {
+              lessonNumber: lc.lesson.lessonNumber,
+              title: lc.lesson.title,
+              difficultyScore: lc.lesson.difficultyScore,
+            },
+          })),
+          historyLog: p.historyLog.map((h) => ({
+            changeType: h.changeType,
+            reason: h.reason,
+            testScore: h.testScore,
+            createdAt: h.createdAt.toISOString(),
+            fromAge: h.fromAge ? { displayLabel: h.fromAge.displayLabel } : null,
+            toAge: { displayLabel: h.toAge.displayLabel },
+            changedBy: { name: h.changedBy.name, role: h.changedBy.role },
+          })),
+          promotionAttempts: p.promotionAttempts.map((pa) => ({
+            outcome: pa.outcome,
+            percentageScore: pa.percentageScore,
+            startedAt: pa.startedAt.toISOString(),
+            promotionTest: pa.promotionTest
+              ? {
+                  title: pa.promotionTest.title,
+                  totalMarks: pa.promotionTest.totalMarks,
+                  passingScore: pa.promotionTest.passingScore,
+                }
+              : null,
+            promotedToAge: pa.promotedToAge
+              ? { displayLabel: pa.promotedToAge.displayLabel }
+              : null,
+          })),
+        }))}
+        reportGeneratedBy={{ name: user.name ?? null, role: user.role }}
+        reportDate={reportDate}
+      />
+    </>
   );
 }

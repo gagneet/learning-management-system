@@ -1,9 +1,10 @@
+import type { ComponentProps } from "react";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import Link from "next/link";
 import { StudentAssessmentClient } from "./StudentAssessmentClient";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 interface Props {
   params: Promise<{ studentId: string }>;
@@ -126,18 +127,12 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
       ) / 10
     : null;
 
+  // The client takes plain JSON (dates as ISO strings); this makes the rows exactly that.
+  const clientPlacements: ComponentProps<typeof StudentAssessmentClient>["placements"] = JSON.parse(JSON.stringify(placements));
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title={`${student.name} — Assessment`}
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Assessment Grid", href: "/dashboard/tutor/assessment" },
-          { label: student.name ?? "Student", href: `/dashboard/tutor/students/${studentId}` },
-          { label: "Assessment" },
-        ]}
-      />
+      <PageCrumb href={`/dashboard/tutor/students/${studentId}`} label={student.name} />
       <main className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -156,18 +151,12 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
             >
               Print Report
             </Link>
-            <Link
-              href={`/dashboard/tutor/students/${studentId}`}
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              ← Back to profile
-            </Link>
           </div>
         </div>
 
         <StudentAssessmentClient
           student={{ id: student.id, name: student.name ?? "Student", chronoAge }}
-          placements={placements as any}
+          placements={clientPlacements}
           assessmentAges={assessmentAges}
           canEdit
         />

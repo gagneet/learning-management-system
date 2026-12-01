@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { card, money, shortDate, statusClass, td, th } from "@/components/finance/format";
 
 export default async function ParentPaymentsPage() {
@@ -34,11 +33,6 @@ export default async function ParentPaymentsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Billing & Payments"
-        breadcrumbs={[{ label: "Dashboard", href: "/dashboard/parent" }, { label: "Billing & Payments" }]}
-      />
 
       <main className="container mx-auto px-4 py-8 flex-1 space-y-8">
         <div>

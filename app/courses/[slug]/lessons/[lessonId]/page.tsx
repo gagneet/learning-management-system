@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageCrumb from "@/components/navigation/PageCrumb";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
@@ -82,19 +83,15 @@ export default async function LessonDetailPage({ params }: LessonDetailPageProps
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <nav className="border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
+      <PageCrumb href={`/courses/${lesson.module.course.slug}`} label={lesson.module.course.title} />
+      <PageCrumb label={lesson.title} />
+      <div className="border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div>
             <p className="text-sm text-gray-500 dark:text-gray-400">{lesson.module.course.title}</p>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{lesson.title}</h1>
           </div>
           <div className="flex items-center gap-3">
-            <Link
-              href={`/courses/${lesson.module.course.slug}`}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
-            >
-              Back to course
-            </Link>
             {INTERNAL_PLAN_ROLES.includes(user.role) ? (
               <Link
                 href="/dashboard/tutor/lessons"
@@ -105,7 +102,7 @@ export default async function LessonDetailPage({ params }: LessonDetailPageProps
             ) : null}
           </div>
         </div>
-      </nav>
+      </div>
 
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8 grid gap-4 lg:grid-cols-3">

@@ -4,7 +4,6 @@ import type { AuditAction, Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
-import Header from "@/components/Header";
 import { badge, button, card, input, label } from "@/components/tickets/ticketUi";
 
 const ACTIONS = ["CREATE", "UPDATE", "DELETE", "APPROVE", "REJECT", "ESCALATE"] as const satisfies readonly AuditAction[];
@@ -60,7 +59,6 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="Audit Log" />
       <main className="container mx-auto px-4 py-8 flex-1 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

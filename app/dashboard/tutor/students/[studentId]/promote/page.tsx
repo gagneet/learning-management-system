@@ -1,9 +1,11 @@
+import type { ComponentProps } from "react";
+import { TuitionSubject } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
-import Header from "@/components/Header";
 import { PromoteStudentClient } from "./PromoteStudentClient";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 interface Props {
   params: Promise<{ studentId: string }>;
@@ -26,6 +28,7 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
 
   const { studentId } = await params;
   const { subject, placementId } = await searchParams;
+  const subjectFilter = Object.values(TuitionSubject).find((s) => s === subject);
 
   // Verify student exists and belongs to the same centre
   const student = await prisma.user.findUnique({
@@ -73,7 +76,7 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
       assessmentAgeId: { in: ageIds },
       isActive: true,
       ...visibleCurriculum(student.centerId),
-      ...(subject ? { subject: subject as any } : {}),
+      ...(subjectFilter ? { subject: subjectFilter } : {}),
     },
     include: {
       assessmentAge: {
@@ -93,19 +96,16 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
       ) / 10
     : null;
 
+  // questions is a JSON column holding the test's question list.
+  type ClientTest = ComponentProps<typeof PromoteStudentClient>["promotionTests"][number];
+  const clientTests: ClientTest[] = promotionTests.map((t) => ({
+    ...t,
+    questions: Array.isArray(t.questions) ? (t.questions as ClientTest["questions"]) : [],
+  }));
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Promotion Assessment"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Students", href: "/dashboard/tutor/students" },
-          { label: student.name ?? "Student", href: `/dashboard/tutor/students/${studentId}` },
-          { label: "Assessment", href: `/dashboard/tutor/students/${studentId}/assessment` },
-          { label: "Promotion Assessment" },
-        ]}
-      />
+      <PageCrumb href={`/dashboard/tutor/students/${studentId}`} label={student.name} />
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
@@ -143,8 +143,8 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
         ) : (
           <PromoteStudentClient
             student={{ id: student.id, name: student.name ?? "Student", chronoAge }}
-            placements={placements as any}
-            promotionTests={promotionTests as any}
+            placements={placements}
+            promotionTests={clientTests}
             selectedPlacementId={placementId}
             tutorId={user.id}
           />

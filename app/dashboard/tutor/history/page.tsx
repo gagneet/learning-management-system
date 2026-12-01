@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import Link from "next/link";
 import { Calendar, Clock, Users, ArrowRight } from "lucide-react";
 
@@ -44,7 +43,6 @@ export default async function SessionHistoryPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="Session History" />
 
       <main className="container mx-auto px-4 py-8 flex-1">
         <div className="mb-8 flex justify-between items-center">

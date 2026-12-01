@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import Link from "next/link";
 
 export default async function TutorCatchupsPage() {
@@ -50,10 +49,6 @@ export default async function TutorCatchupsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Catch-Up Management"
-      />
 
       <main className="container mx-auto px-4 py-8 flex-1">
         <div className="max-w-6xl mx-auto">
@@ -105,6 +100,7 @@ export default async function TutorCatchupsPage() {
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
                             {cp.student.avatar ? (
+                              // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL; next/image needs a fixed remote host
                               <img src={cp.student.avatar} alt={cp.student.name} className="w-full h-full rounded-full" />
                             ) : (
                               <span className="text-xs font-bold">{cp.student.name[0]}</span>

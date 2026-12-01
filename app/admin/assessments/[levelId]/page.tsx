@@ -1,9 +1,9 @@
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { AssessmentLevelDetailClient } from "./AssessmentLevelDetailClient";
 import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 export default async function AssessmentLevelDetailPage({
   params,
@@ -186,15 +186,7 @@ export default async function AssessmentLevelDetailPage({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title={`Level ${level.displayLabel}`}
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Assessment Levels", href: "/admin/assessments" },
-          { label: level.displayLabel },
-        ]}
-      />
+      <PageCrumb label={level.australianYear ? `${level.displayLabel} (${level.australianYear})` : level.displayLabel} />
       <main className="container mx-auto px-4 py-8">
         <AssessmentLevelDetailClient level={levelData} />
       </main>

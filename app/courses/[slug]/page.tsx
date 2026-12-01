@@ -3,6 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProgressBar } from "@/components/ProgressBar";
 import Link from "next/link";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 interface CoursePageProps {
   params: Promise<{
@@ -94,33 +95,17 @@ export default async function CoursePage({ params }: CoursePageProps) {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <nav className="bg-white dark:bg-gray-800 shadow-sm">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Course Details
-            </h1>
-              <div className="flex items-center gap-4">
-              <Link
-                href="/courses"
-                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-blue-600"
-              >
-                ← Back to Courses
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
 
+      <PageCrumb label={course.title} />
       <main className="container mx-auto px-4 py-8">
         {/* Course Header */}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-4">
-                <h2 className="text-3xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
                   {course.title}
-                </h2>
+                </h1>
                 <span
                   className={`px-3 py-1 text-sm rounded-full ${
                     course.status === "PUBLISHED"

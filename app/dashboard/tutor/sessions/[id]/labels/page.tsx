@@ -7,10 +7,10 @@ import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import PaperUpload from "@/components/tutoring/PaperUpload";
 import { canRunConsole } from "@/lib/tutoring/console";
 import { paperTag } from "@/lib/tutoring/paper";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 export default async function PaperLabelsPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -49,16 +49,8 @@ export default async function PaperLabelsPage({ params }: { params: Promise<{ id
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900 print:bg-white">
+      <PageCrumb href={`/dashboard/tutor/sessions/${s.id}`} label={s.title} />
       <div className="print:hidden">
-        <Header
-          user={{ name: user.name ?? "", email: user.email ?? "", role: user.role }}
-          title="Paper labels"
-          breadcrumbs={[
-            { label: "Sessions", href: "/dashboard/tutor/sessions" },
-            { label: s.title, href: `/dashboard/tutor/sessions/${s.id}` },
-            { label: "Paper labels" },
-          ]}
-        />
       </div>
       <main id="main-content" className="container mx-auto flex-1 space-y-6 px-4 py-6">
         <section className="rounded-2xl bg-white p-4 shadow print:hidden dark:bg-gray-800">

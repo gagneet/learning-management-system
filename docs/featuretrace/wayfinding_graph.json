@@ -1,0 +1,600 @@
+{
+  "tag": "wayfinding",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 14,
+  "nodes": [
+    {
+      "file": "app/admin/layout.tsx",
+      "tag": "wayfinding",
+      "layer": "router",
+      "description": "Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.",
+      "data_flow": "route → AppShell (auth session) → Header + Wayfinding + Footer (global)",
+      "related": [
+        "components/navigation/AppShell.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/courses/layout.tsx",
+      "tag": "wayfinding",
+      "layer": "router",
+      "description": "Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.",
+      "data_flow": "route → AppShell (auth session) → Header + Wayfinding + Footer (global)",
+      "related": [
+        "components/navigation/AppShell.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/layout.tsx",
+      "tag": "wayfinding",
+      "layer": "router",
+      "description": "Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.",
+      "data_flow": "route → AppShell (auth session) → Header + Wayfinding + Footer (global)",
+      "related": [
+        "components/navigation/AppShell.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/Footer.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "Footer: a slim strip inside the signed-in app, the full site map on public pages.",
+      "data_flow": "AppShell → <Footer variant=\"app\">; public pages → <Footer> (site map) (global)",
+      "related": [
+        "components/navigation/AppShell.tsx",
+        "components/Header.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/Header.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "The one app header: brand + centre, role shortcuts, account; role bar; wayfinding row (back + trail).",
+      "data_flow": "layout (session user) → Header → shortcuts (dashboardActions) + Wayfinding (lib/navigation.ts crumbsFor/backFor) (global)",
+      "related": [
+        "components/navigation/Wayfinding.tsx",
+        "components/navigation/roleTint.ts",
+        "components/dashboard/config/dashboardActions.ts",
+        "components/navigation/AppShell.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/dashboard/config/dashboardActions.ts",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "Role action cards; getShortcutsForRole picks the header shortcuts from them (same titles).",
+      "data_flow": "role → getActionCardsForRole (dashboards) / getShortcutsForRole (Header) (global)",
+      "related": [
+        "components/Header.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/navigation.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/navigation/AppShell.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "Signed-in page frame: the one header (with wayfinding), the page, the footer.",
+      "data_flow": "auth() session → Header user → Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)",
+      "related": [
+        "components/Header.tsx",
+        "app/dashboard/layout.tsx",
+        "app/admin/layout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/navigation/NavigationProvider.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "Holds record names pages supply (<PageCrumb>) so the header trail can show them.",
+      "data_flow": "<PageCrumb label> → setName(href, label) → names → Wayfinding → crumbsFor (global)",
+      "related": [
+        "components/navigation/PageCrumb.tsx",
+        "components/navigation/Wayfinding.tsx",
+        "app/dashboard/layout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/navigation/PageCrumb.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "A page names its record in the header trail (\"Ava Smith\" instead of \"Student\").",
+      "data_flow": "page (server data) → <PageCrumb label href?> → NavigationProvider.setName → Wayfinding (global)",
+      "related": [
+        "components/navigation/NavigationProvider.tsx",
+        "lib/navigation.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/navigation/Wayfinding.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "The header's second row: a named back pill and the breadcrumb trail, same on every page.",
+      "data_flow": "usePathname + role + NavigationProvider names → crumbsFor/backFor (lib/navigation.ts) → back pill + trail (global)",
+      "related": [
+        "lib/navigation.ts",
+        "components/Header.tsx",
+        "components/navigation/NavigationProvider.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/navigation.test.ts, tests/navigation-wayfinding.spec.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/navigation/roleTint.ts",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "One colour per role (matches the role badge), used for the header bar and back pill.",
+      "data_flow": "session role → roleTint → header bar, back pill, role badge (global)",
+      "related": [
+        "components/navigation/Wayfinding.tsx",
+        "components/Header.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/navigation.ts",
+      "tag": "wayfinding",
+      "layer": "domain",
+      "description": "Breadcrumb trail and back target for every page, derived from one route map.",
+      "data_flow": "usePathname + session role + page-supplied record names → crumbsFor → Wayfinding (header strip) (global)",
+      "related": [
+        "components/navigation/Wayfinding.tsx",
+        "components/navigation/PageCrumb.tsx",
+        "components/Header.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/navigation.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/navigation.test.ts",
+      "tag": "wayfinding",
+      "layer": "test",
+      "description": "Breadcrumb trail and back target for every page, derived from one route map.",
+      "data_flow": "tests → lib/navigation.ts (roleHome, crumbsFor, backFor) (global)",
+      "related": [
+        "lib/navigation.ts",
+        "components/navigation/Wayfinding.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/navigation-wayfinding.spec.ts",
+      "tag": "wayfinding",
+      "layer": "test",
+      "description": "Every signed-in page, every role: one header, a Home-first trail, a named back pill.",
+      "data_flow": "Playwright → pages → Header/Wayfinding (lib/navigation.ts) (global)",
+      "related": [
+        "lib/navigation.ts",
+        "components/navigation/Wayfinding.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/layout.tsx",
+      "to": "AppShell (auth session)",
+      "type": "data_flow",
+      "label": "route → AppShell (auth session)"
+    },
+    {
+      "from": "app/admin/layout.tsx",
+      "to": "Header + Wayfinding + Footer (global)",
+      "type": "data_flow",
+      "label": "AppShell (auth session) → Header + Wayfinding + Footer (global)"
+    },
+    {
+      "from": "app/admin/layout.tsx",
+      "to": "components/navigation/AppShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/courses/layout.tsx",
+      "to": "AppShell (auth session)",
+      "type": "data_flow",
+      "label": "route → AppShell (auth session)"
+    },
+    {
+      "from": "app/courses/layout.tsx",
+      "to": "Header + Wayfinding + Footer (global)",
+      "type": "data_flow",
+      "label": "AppShell (auth session) → Header + Wayfinding + Footer (global)"
+    },
+    {
+      "from": "app/courses/layout.tsx",
+      "to": "components/navigation/AppShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/layout.tsx",
+      "to": "AppShell (auth session)",
+      "type": "data_flow",
+      "label": "route → AppShell (auth session)"
+    },
+    {
+      "from": "app/dashboard/layout.tsx",
+      "to": "Header + Wayfinding + Footer (global)",
+      "type": "data_flow",
+      "label": "AppShell (auth session) → Header + Wayfinding + Footer (global)"
+    },
+    {
+      "from": "app/dashboard/layout.tsx",
+      "to": "components/navigation/AppShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/Footer.tsx",
+      "to": "<Footer variant=\"app\">; public pages",
+      "type": "data_flow",
+      "label": "AppShell → <Footer variant=\"app\">; public pages"
+    },
+    {
+      "from": "components/Footer.tsx",
+      "to": "<Footer> (site map) (global)",
+      "type": "data_flow",
+      "label": "<Footer variant=\"app\">; public pages → <Footer> (site map) (global)"
+    },
+    {
+      "from": "components/Footer.tsx",
+      "to": "components/navigation/AppShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/Footer.tsx",
+      "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/Header.tsx",
+      "to": "Header",
+      "type": "data_flow",
+      "label": "layout (session user) → Header"
+    },
+    {
+      "from": "components/Header.tsx",
+      "to": "shortcuts (dashboardActions) + Wayfinding (lib/navigation.ts crumbsFor/backFor) (global)",
+      "type": "data_flow",
+      "label": "Header → shortcuts (dashboardActions) + Wayfinding (lib/navigation.ts crumbsFor/backFor) (global)"
+    },
+    {
+      "from": "components/Header.tsx",
+      "to": "components/navigation/Wayfinding.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/Header.tsx",
+      "to": "components/navigation/roleTint.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/Header.tsx",
+      "to": "components/dashboard/config/dashboardActions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/Header.tsx",
+      "to": "components/navigation/AppShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/dashboard/config/dashboardActions.ts",
+      "to": "getActionCardsForRole (dashboards) / getShortcutsForRole (Header) (global)",
+      "type": "data_flow",
+      "label": "role → getActionCardsForRole (dashboards) / getShortcutsForRole (Header) (global)"
+    },
+    {
+      "from": "components/dashboard/config/dashboardActions.ts",
+      "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "Header user",
+      "type": "data_flow",
+      "label": "auth() session → Header user"
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)",
+      "type": "data_flow",
+      "label": "Header user → Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)"
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "app/dashboard/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "app/admin/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/NavigationProvider.tsx",
+      "to": "setName(href, label)",
+      "type": "data_flow",
+      "label": "<PageCrumb label> → setName(href, label)"
+    },
+    {
+      "from": "components/navigation/NavigationProvider.tsx",
+      "to": "names",
+      "type": "data_flow",
+      "label": "setName(href, label) → names"
+    },
+    {
+      "from": "components/navigation/NavigationProvider.tsx",
+      "to": "Wayfinding",
+      "type": "data_flow",
+      "label": "names → Wayfinding"
+    },
+    {
+      "from": "components/navigation/NavigationProvider.tsx",
+      "to": "crumbsFor (global)",
+      "type": "data_flow",
+      "label": "Wayfinding → crumbsFor (global)"
+    },
+    {
+      "from": "components/navigation/NavigationProvider.tsx",
+      "to": "components/navigation/PageCrumb.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/NavigationProvider.tsx",
+      "to": "components/navigation/Wayfinding.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/NavigationProvider.tsx",
+      "to": "app/dashboard/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/PageCrumb.tsx",
+      "to": "<PageCrumb label href?>",
+      "type": "data_flow",
+      "label": "page (server data) → <PageCrumb label href?>"
+    },
+    {
+      "from": "components/navigation/PageCrumb.tsx",
+      "to": "NavigationProvider.setName",
+      "type": "data_flow",
+      "label": "<PageCrumb label href?> → NavigationProvider.setName"
+    },
+    {
+      "from": "components/navigation/PageCrumb.tsx",
+      "to": "Wayfinding (global)",
+      "type": "data_flow",
+      "label": "NavigationProvider.setName → Wayfinding (global)"
+    },
+    {
+      "from": "components/navigation/PageCrumb.tsx",
+      "to": "components/navigation/NavigationProvider.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/PageCrumb.tsx",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/Wayfinding.tsx",
+      "to": "crumbsFor/backFor (lib/navigation.ts)",
+      "type": "data_flow",
+      "label": "usePathname + role + NavigationProvider names → crumbsFor/backFor (lib/navigation.ts)"
+    },
+    {
+      "from": "components/navigation/Wayfinding.tsx",
+      "to": "back pill + trail (global)",
+      "type": "data_flow",
+      "label": "crumbsFor/backFor (lib/navigation.ts) → back pill + trail (global)"
+    },
+    {
+      "from": "components/navigation/Wayfinding.tsx",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/Wayfinding.tsx",
+      "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/Wayfinding.tsx",
+      "to": "components/navigation/NavigationProvider.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/roleTint.ts",
+      "to": "roleTint",
+      "type": "data_flow",
+      "label": "session role → roleTint"
+    },
+    {
+      "from": "components/navigation/roleTint.ts",
+      "to": "header bar, back pill, role badge (global)",
+      "type": "data_flow",
+      "label": "roleTint → header bar, back pill, role badge (global)"
+    },
+    {
+      "from": "components/navigation/roleTint.ts",
+      "to": "components/navigation/Wayfinding.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/roleTint.ts",
+      "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/navigation.ts",
+      "to": "crumbsFor",
+      "type": "data_flow",
+      "label": "usePathname + session role + page-supplied record names → crumbsFor"
+    },
+    {
+      "from": "lib/navigation.ts",
+      "to": "Wayfinding (header strip) (global)",
+      "type": "data_flow",
+      "label": "crumbsFor → Wayfinding (header strip) (global)"
+    },
+    {
+      "from": "lib/navigation.ts",
+      "to": "components/navigation/Wayfinding.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/navigation.ts",
+      "to": "components/navigation/PageCrumb.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/navigation.ts",
+      "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/navigation.test.ts",
+      "to": "lib/navigation.ts (roleHome, crumbsFor, backFor) (global)",
+      "type": "data_flow",
+      "label": "tests → lib/navigation.ts (roleHome, crumbsFor, backFor) (global)"
+    },
+    {
+      "from": "tests/api/navigation.test.ts",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/navigation.test.ts",
+      "to": "components/navigation/Wayfinding.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/navigation-wayfinding.spec.ts",
+      "to": "pages",
+      "type": "data_flow",
+      "label": "Playwright → pages"
+    },
+    {
+      "from": "tests/navigation-wayfinding.spec.ts",
+      "to": "Header/Wayfinding (lib/navigation.ts) (global)",
+      "type": "data_flow",
+      "label": "pages → Header/Wayfinding (lib/navigation.ts) (global)"
+    },
+    {
+      "from": "tests/navigation-wayfinding.spec.ts",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/navigation-wayfinding.spec.ts",
+      "to": "components/navigation/Wayfinding.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

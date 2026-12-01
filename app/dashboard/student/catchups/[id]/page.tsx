@@ -1,9 +1,9 @@
 import { auth } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import CatchUpDetail from "@/components/catchups/CatchUpDetail";
 import CatchUpControls from "@/components/catchups/CatchUpControls";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 export default async function StudentCatchUpPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -20,15 +20,7 @@ export default async function StudentCatchUpPage({ params }: { params: Promise<{
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Catch-Up"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard/student" },
-          { label: "Catch-Ups", href: "/dashboard/student/catchups" },
-          { label: pkg.session.title },
-        ]}
-      />
+      <PageCrumb label={pkg.session.title} />
       <main className="container mx-auto px-4 py-8 flex-1 max-w-3xl space-y-6">
         <CatchUpDetail
           sessionTitle={pkg.session.title}

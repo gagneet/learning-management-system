@@ -89,9 +89,9 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
     <>
       {/* Welcome - Always visible */}
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
           Today&apos;s Sessions
-        </h2>
+        </h1>
       </div>
 
       {/* Quick Actions - NEW */}

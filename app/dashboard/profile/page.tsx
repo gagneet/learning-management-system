@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import Link from "next/link";
 
 export default async function ProfilePage() {
@@ -64,15 +63,6 @@ export default async function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          avatar: user.avatar,
-        }}
-        breadcrumbs={[{ label: "My Profile" }]}
-      />
 
       <main className="container mx-auto px-4 py-8">
         {/* Profile Header Card */}
@@ -82,7 +72,7 @@ export default async function ProfilePage() {
             <div className="relative">
               <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg">
                 {user.avatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
+                  // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL; next/image needs a fixed remote host
                   <img
                     src={user.avatar}
                     alt={user.name}

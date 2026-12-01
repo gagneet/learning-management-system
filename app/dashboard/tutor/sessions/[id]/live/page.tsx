@@ -6,10 +6,10 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import TutorConsole, { type ConsoleFocus, type ConsoleTile } from "@/components/tutoring/TutorConsole";
 import { canRunConsole, minutesSince, sortByNeed, studentState } from "@/lib/tutoring/console";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 const OPEN_HELP = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] as const;
 
@@ -154,15 +154,7 @@ export default async function TutorConsolePage({
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name ?? "", email: user.email ?? "", role: user.role }}
-        title="Tutor console"
-        breadcrumbs={[
-          { label: "Sessions", href: "/dashboard/tutor/sessions" },
-          { label: s.title, href: `/dashboard/tutor/sessions/${s.id}` },
-          { label: "Console" },
-        ]}
-      />
+      <PageCrumb href={`/dashboard/tutor/sessions/${s.id}`} label={s.title} />
       <main id="main-content" className="container mx-auto flex-1 px-4 py-6">
         <TutorConsole
           session={{ id: s.id, title: s.title, status: s.status }}

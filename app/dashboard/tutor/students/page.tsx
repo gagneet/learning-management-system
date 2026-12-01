@@ -2,7 +2,6 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import Header from "@/components/Header";
 
 export default async function TutorStudentsPage() {
   const session = await auth();
@@ -72,10 +71,6 @@ export default async function TutorStudentsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name || "", email: user.email || "", role: user.role || "" }}
-        breadcrumbs={[{ label: "My Students" }]}
-      />
 
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">

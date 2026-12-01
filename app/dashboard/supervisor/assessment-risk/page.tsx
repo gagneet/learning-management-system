@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { AssessmentRiskClient } from "./AssessmentRiskClient";
 
 export default async function AssessmentRiskPage() {
@@ -110,14 +109,6 @@ export default async function AssessmentRiskPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Assessment Risk Monitor"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Assessment Risk Monitor" },
-        ]}
-      />
       <main className="container mx-auto px-4 py-8">
         <AssessmentRiskClient
           noProgressPlacements={serialisedNoProgress}

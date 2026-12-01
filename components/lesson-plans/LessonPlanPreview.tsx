@@ -83,7 +83,7 @@ export default function LessonPlanPreview({
           <div className="flex items-center justify-between gap-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Formula bank</h3>
             <span className="text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-              MathJax enabled
+              Formulas on
             </span>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2">

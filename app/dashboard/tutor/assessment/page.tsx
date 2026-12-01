@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { AssessmentGridClient } from "./AssessmentGridClient";
 
 export default async function TutorAssessmentGridPage() {
@@ -129,14 +128,6 @@ export default async function TutorAssessmentGridPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Assessment Grid"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Assessment Grid" },
-        ]}
-      />
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">

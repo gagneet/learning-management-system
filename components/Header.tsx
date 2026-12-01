@@ -1,11 +1,26 @@
 "use client";
+// @featuretrace:wayfinding — The one app header: brand + centre, role shortcuts, account; role bar; wayfinding row (back + trail).
+// Layer: frontend
+// Data flow: layout (session user) → Header → shortcuts (dashboardActions) + Wayfinding (lib/navigation.ts crumbsFor/backFor) (global)
+// Related: components/navigation/Wayfinding.tsx
+//          components/navigation/roleTint.ts
+//          components/dashboard/config/dashboardActions.ts
+//          components/navigation/AppShell.tsx
 
 import Link from "next/link";
-import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { signOut } from "next-auth/react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import type { Role } from "@prisma/client";
+import { Building2, ChevronDown, Home, Loader2, LogOut, Settings, User } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
+import Wayfinding from "./navigation/Wayfinding";
+import { roleTint } from "./navigation/roleTint";
+import { useNavigationNames } from "./navigation/NavigationProvider";
+import { getShortcutsForRole } from "./dashboard/config/dashboardActions";
+import { crumbsFor, roleHome, roleLabel } from "@/lib/navigation";
 
 interface HeaderProps {
   user?: {
@@ -13,307 +28,209 @@ interface HeaderProps {
     email: string;
     role: string;
     avatar?: string | null;
+    /** The user's centre; not shown for SUPER_ADMIN, who works across centres. */
+    centreName?: string | null;
   };
-  title?: string;
-  breadcrumbs?: Array<{ label: string; href?: string }>;
 }
 
-// Helper to get dashboard URL based on role
-const getDashboardUrl = (role?: string) => {
-  if (!role) return "/";
-  switch (role) {
-    case "STUDENT":
-      return "/dashboard/student";
-    case "TEACHER":
-      return "/dashboard/tutor";
-    case "CENTER_SUPERVISOR":
-    case "FINANCE_ADMIN":
-      return "/dashboard/supervisor";
-    default:
-      return "/dashboard";
-  }
-};
+const initials = (name: string): string =>
+  name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 
-export default function Header({ user, title = "LMS Dashboard", breadcrumbs }: HeaderProps) {
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+const menuItem =
+  "flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none dark:text-gray-200 dark:hover:bg-gray-700 dark:focus:bg-gray-700";
 
-  // Close dropdown when clicking outside
+/**
+ * Inside the app (AppShell) the user comes from the server and the breadcrumb row shows.
+ * Public pages render <Header /> bare: a signed-in visitor still sees their account and shortcuts,
+ * but no breadcrumbs (public pages are one level deep).
+ */
+export default function Header({ user: appUser }: HeaderProps) {
+  const { data: session } = useSession();
+  const s = session?.user;
+  const user: HeaderProps["user"] = appUser ?? (s ? { name: s.name ?? "", email: s.email ?? "", role: s.role, centreName: s.centerName } : undefined);
+  const showTrail = Boolean(appUser);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const { names } = useNavigationNames();
+
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  // Close dropdown when pressing Escape
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsDropdownOpen(false);
-      }
+    if (!menuOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
     };
-
-    if (isDropdownOpen) {
-      document.addEventListener("keydown", handleEscape);
-      return () => document.removeEventListener("keydown", handleEscape);
-    }
-  }, [isDropdownOpen]);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   const handleSignOut = async () => {
     try {
-      setIsSigningOut(true);
+      setSigningOut(true);
       await signOut({ callbackUrl: "/login" });
     } catch (error) {
       console.error("Sign out failed:", error);
-      setIsSigningOut(false);
+      setSigningOut(false);
     }
   };
 
-  // Get role badge color
-  const getRoleBadgeColor = (role: string) => {
-    switch (role) {
-      case "SUPER_ADMIN":
-        return "bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200";
-      case "CENTER_ADMIN":
-        return "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200";
-      case "CENTER_SUPERVISOR":
-        return "bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200";
-      case "FINANCE_ADMIN":
-        return "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200";
-      case "TEACHER":
-        return "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200";
-      case "PARENT":
-        return "bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200";
-      case "STUDENT":
-        return "bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200";
-      default:
-        return "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200";
-    }
-  };
-
-  // Get user initials for avatar
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
+  const tint = roleTint(user?.role);
+  const shortcuts = user ? getShortcutsForRole(user.role as Role) : [];
+  // A shortcut is "current" when the page sits anywhere under it in the trail (e.g. a homework page under Marking Queue).
+  const trailHrefs = new Set(user ? crumbsFor(pathname, user.role, names).map((c) => c.href) : []);
+  const showCentre = user?.centreName && user.role !== "SUPER_ADMIN";
+  const close = () => setMenuOpen(false);
 
   return (
-    <nav className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-50">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex justify-between items-center">
-          {/* Left side - Logo and breadcrumbs */}
-          <div className="flex items-center gap-4">
-            <Link
-              href={getDashboardUrl(user?.role)}
-              className="flex items-center hover:opacity-80 transition-opacity"
-              aria-label="AetherLearn - Back to Dashboard"
-            >
-              <Image
-                src="/aetherlearn-header-logo.svg"
-                alt="AetherLearn"
-                width={240}
-                height={60}
-                className="h-10 w-auto"
-                priority
-              />
-            </Link>
-            {breadcrumbs && breadcrumbs.length > 0 && (
-              <>
-                <span className="text-gray-400">›</span>
-                {breadcrumbs.map((crumb, idx) => (
-                  <div key={idx} className="flex items-center gap-4">
-                    {crumb.href ? (
-                      <Link
-                        href={crumb.href}
-                        className="text-gray-600 dark:text-gray-300 hover:text-blue-600"
-                      >
-                        {crumb.label}
-                      </Link>
-                    ) : (
-                      <span className="text-gray-600 dark:text-gray-300">{crumb.label}</span>
-                    )}
-                    {idx < breadcrumbs.length - 1 && <span className="text-gray-400">›</span>}
-                  </div>
-                ))}
-              </>
-            )}
-            {!breadcrumbs && title !== "LMS Dashboard" && (
-              <span className="text-gray-600 dark:text-gray-300 font-medium">{title}</span>
-            )}
-          </div>
+    <header className="sticky top-0 z-50 bg-white shadow-sm print:hidden dark:bg-gray-800">
+      <div className="container mx-auto px-4">
+        <div className="flex h-14 items-center gap-3">
+          <Link
+            href={roleHome(user?.role)}
+            className="flex shrink-0 items-center rounded-md transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            aria-label="AetherLearn home"
+          >
+            <Image src="/aetherlearn-header-logo.svg" alt="AetherLearn" width={240} height={60} className="h-8 w-auto sm:h-9" priority />
+          </Link>
+          {showCentre && (
+            // The organisation's name, not a control: its own typeface and weight, no hover, no pointer.
+            <p className="hidden min-w-0 cursor-default select-none items-center gap-2 border-l-2 border-gray-300 pl-3 md:flex dark:border-gray-600" title={user.centreName ?? undefined}>
+              <Building2 className="h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+              <span className="sr-only">Centre: </span>
+              <span className="max-w-[14rem] truncate font-inter text-lg font-bold tracking-tight text-gray-900 dark:text-white">{user.centreName}</span>
+            </p>
+          )}
 
-          {/* Right side - Theme toggle, notifications, and user menu */}
-          <div className="flex items-center gap-4">
-            <ThemeToggle />
+          {shortcuts.length > 0 && (
+            <nav aria-label="Shortcuts" className="ml-4 hidden h-full xl:flex">
+              <ul className="flex h-full items-stretch gap-1">
+                {shortcuts.map((s) => {
+                  const active = trailHrefs.has(s.href);
+                  return (
+                    <li key={s.href} className="relative flex">
+                      <Link
+                        href={s.href}
+                        aria-current={pathname === s.href ? "page" : active ? "true" : undefined}
+                        className={`flex items-center whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${
+                          active ? "text-gray-900 dark:text-white" : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
+                        }`}
+                      >
+                        {s.title}
+                      </Link>
+                      {/* The active shortcut sits on the role bar below, like a tab. */}
+                      {active && <span className={`absolute inset-x-2 -bottom-px h-[3px] rounded-t ${tint.bar}`} aria-hidden="true" />}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            {/* On phones the theme switch lives in the account menu, so the logo keeps its room. */}
+            <div className={user ? "hidden sm:block" : undefined}>
+              <ThemeToggle />
+            </div>
             {user && <NotificationBell />}
 
-            {/* User dropdown or Sign In */}
             {user ? (
-              <div className="relative" ref={dropdownRef}>
+              <div className="relative" ref={menuRef}>
                 <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
-                  aria-expanded={isDropdownOpen}
+                  type="button"
+                  onClick={() => setMenuOpen((o) => !o)}
+                  className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:hover:bg-gray-700 dark:focus-visible:ring-offset-gray-900"
+                  aria-expanded={menuOpen}
                   aria-haspopup="true"
                 >
                   <span className="sr-only md:hidden">{user.name}</span>
-                  {/* Avatar */}
-                  <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold">
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-blue-600 text-sm font-semibold text-white">
                     {user.avatar ? (
-                      <img
-                        src={user.avatar}
-                        alt={user.name}
-                        className="w-full h-full rounded-full object-cover"
-                      />
+                      // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL; next/image needs a fixed remote host
+                      <img src={/^(https?:\/\/|\/[^/])/i.test(user.avatar) ? user.avatar : undefined} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      getInitials(user.name)
+                      initials(user.name)
                     )}
-                  </div>
-
-                  {/* User info */}
-                  <div className="hidden md:flex flex-col items-start">
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">
-                      {user.name}
-                    </span>
-                    <span className={`px-2 py-0.5 text-xs rounded-full ${getRoleBadgeColor(user.role)}`}>
-                      {user.role.replace(/_/g, " ")}
-                    </span>
-                  </div>
-
+                  </span>
+                  <span className="hidden flex-col items-start leading-tight md:flex">
+                    <span className="whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">{user.name}</span>
+                    <span className={`mt-0.5 rounded-full px-2 py-px text-xs ${tint.badge}`}>{roleLabel(user.role)}</span>
+                  </span>
                   <span className="sr-only">, account menu</span>
-                  {/* Dropdown arrow */}
-                  <svg
-                    className={`w-4 h-4 text-gray-500 transition-transform ${
-                      isDropdownOpen ? "rotate-180" : ""
-                    }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
+                  <ChevronDown className={`h-4 w-4 text-gray-500 transition-transform ${menuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                 </button>
 
-                {/* Dropdown menu */}
-                {isDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-2 z-50">
-                    {/* User info in dropdown (mobile) */}
-                    <div className="md:hidden px-4 py-3 border-b border-gray-200 dark:border-gray-700">
+                {menuOpen && (
+                  <div className="absolute right-0 z-50 mt-2 w-72 rounded-lg border border-gray-200 bg-white py-2 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                    <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700 md:hidden">
                       <div className="font-medium text-gray-900 dark:text-white">{user.name}</div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">{user.email}</div>
-                      <span className={`inline-block mt-2 px-2 py-1 text-xs rounded-full ${getRoleBadgeColor(user.role)}`}>
-                        {user.role.replace(/_/g, " ")}
-                      </span>
+                      <div className="text-sm text-gray-600 dark:text-gray-300">{user.email}</div>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full px-2 py-0.5 text-xs ${tint.badge}`}>{roleLabel(user.role)}</span>
+                        {showCentre && <span className="text-xs text-gray-600 dark:text-gray-300">{user.centreName}</span>}
+                      </div>
+                    </div>
+                    <div className="border-b border-gray-200 px-4 py-3 dark:border-gray-700 sm:hidden">
+                      <ThemeToggle />
                     </div>
 
-                  {/* Menu items */}
-                  <Link
-                    href="/dashboard/profile"
-                    className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    onClick={() => setIsDropdownOpen(false)}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                      />
-                    </svg>
-                    My Profile
-                  </Link>
+                    {shortcuts.length > 0 && (
+                      <ul className="border-b border-gray-200 py-1 dark:border-gray-700 xl:hidden" aria-label="Shortcuts">
+                        {shortcuts.map((s) => (
+                          <li key={s.href}>
+                            <Link href={s.href} className={menuItem} onClick={close} aria-current={pathname === s.href ? "page" : undefined}>
+                              {s.title}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
-                  <Link
-                    href="/dashboard/settings"
-                    className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    onClick={() => setIsDropdownOpen(false)}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                    </svg>
-                    Settings
-                  </Link>
+                    <div className="py-1">
+                      <Link href={roleHome(user.role)} className={menuItem} onClick={close}>
+                        <Home className="h-4 w-4" aria-hidden="true" /> Home
+                      </Link>
+                      <Link href="/dashboard/profile" className={menuItem} onClick={close}>
+                        <User className="h-4 w-4" aria-hidden="true" /> My Profile
+                      </Link>
+                      <Link href="/dashboard/settings" className={menuItem} onClick={close}>
+                        <Settings className="h-4 w-4" aria-hidden="true" /> Settings
+                      </Link>
+                    </div>
 
-                  <Link
-                    href="/dashboard"
-                    className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    onClick={() => setIsDropdownOpen(false)}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                      />
-                    </svg>
-                    Dashboard
-                  </Link>
-
-                  <div className="border-t border-gray-200 dark:border-gray-700 my-2"></div>
-
-                    <button
-                      onClick={handleSignOut}
-                      disabled={isSigningOut}
-                      className="flex items-center gap-3 w-full px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {isSigningOut ? (
-                        <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                      ) : (
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                          />
-                        </svg>
-                      )}
-                      {isSigningOut ? "Signing Out..." : "Sign Out"}
-                    </button>
+                    <div className="border-t border-gray-200 pt-1 dark:border-gray-700">
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        disabled={signingOut}
+                        className={`${menuItem} w-full text-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-red-400`}
+                      >
+                        {signingOut ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LogOut className="h-4 w-4" aria-hidden="true" />}
+                        {signingOut ? "Signing Out..." : "Sign Out"}
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
             ) : (
-              <Link
-                href="/login"
-                className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition duration-200"
-              >
+              <Link href="/login" className="rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition hover:bg-blue-700">
                 Sign In
               </Link>
             )}
           </div>
         </div>
       </div>
-    </nav>
+      {user && <div className={`h-[3px] ${tint.bar}`} aria-hidden="true" />}
+      {user && showTrail && <Wayfinding role={user.role} />}
+    </header>
   );
 }

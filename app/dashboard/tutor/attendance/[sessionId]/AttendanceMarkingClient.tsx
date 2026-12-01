@@ -3,19 +3,35 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import type { Prisma } from "@prisma/client";
+
+/** Matches the query in ./page.tsx. */
+type AttendanceSession = Prisma.SessionGetPayload<{
+  include: {
+    tutor: { select: { name: true } };
+    studentEnrollments: {
+      include: {
+        student: { select: { id: true; name: true; email: true; avatar: true } };
+        course: { select: { title: true } };
+      };
+    };
+    attendanceRecords: { include: { student: { select: { name: true } }; markedBy: { select: { name: true } } } };
+  };
+}>;
 
 interface AttendanceMarkingClientProps {
-  sessionData: any;
+  sessionData: AttendanceSession;
 }
 
-type AttendanceStatus = "PRESENT" | "LATE" | "ABSENT" | "EXCUSED";
+const MARKABLE = ["PRESENT", "LATE", "ABSENT", "EXCUSED"] as const;
+type AttendanceStatus = (typeof MARKABLE)[number];
 
 export function AttendanceMarkingClient({ sessionData }: AttendanceMarkingClientProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [catchUpsGenerated, setCatchUpsGenerated] = useState<any[]>([]);
+  const [catchUpsGenerated, setCatchUpsGenerated] = useState<{ studentId: string; studentName: string }[]>([]);
 
   // Initialize attendance state from existing records or default to empty
   const [attendanceData, setAttendanceData] = useState<
@@ -28,12 +44,12 @@ export function AttendanceMarkingClient({ sessionData }: AttendanceMarkingClient
     >
   >(() => {
     const initial: Record<string, { status: AttendanceStatus | ""; notes: string }> = {};
-    sessionData.studentEnrollments.forEach((enrollment: any) => {
+    sessionData.studentEnrollments.forEach((enrollment) => {
       const existingRecord = sessionData.attendanceRecords.find(
-        (r: any) => r.studentId === enrollment.studentId
+        (r) => r.studentId === enrollment.studentId
       );
       initial[enrollment.studentId] = {
-        status: existingRecord?.status || "",
+        status: MARKABLE.find((m) => m === existingRecord?.status) ?? "", // PENDING/CANCELLED = not marked here
         notes: existingRecord?.notes || "",
       };
     });
@@ -62,7 +78,7 @@ export function AttendanceMarkingClient({ sessionData }: AttendanceMarkingClient
 
   const handleMarkAll = (status: AttendanceStatus) => {
     const updated: typeof attendanceData = {};
-    sessionData.studentEnrollments.forEach((enrollment: any) => {
+    sessionData.studentEnrollments.forEach((enrollment) => {
       updated[enrollment.studentId] = {
         status,
         notes: attendanceData[enrollment.studentId]?.notes || "",
@@ -119,8 +135,8 @@ export function AttendanceMarkingClient({ sessionData }: AttendanceMarkingClient
       setTimeout(() => {
         router.refresh();
       }, 2000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save attendance");
     } finally {
       setLoading(false);
     }
@@ -172,12 +188,6 @@ export function AttendanceMarkingClient({ sessionData }: AttendanceMarkingClient
               <div>👥 {totalStudents} students enrolled</div>
             </div>
           </div>
-          <Link
-            href={`/dashboard/tutor/sessions/${sessionData.id}`}
-            className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-blue-600"
-          >
-            ← Back to Session
-          </Link>
         </div>
 
         {/* Stats */}
@@ -287,7 +297,7 @@ export function AttendanceMarkingClient({ sessionData }: AttendanceMarkingClient
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {sessionData.studentEnrollments.map((enrollment: any) => {
+              {sessionData.studentEnrollments.map((enrollment) => {
                 const studentData = attendanceData[enrollment.studentId];
                 return (
                   <tr key={enrollment.id}>
@@ -295,6 +305,7 @@ export function AttendanceMarkingClient({ sessionData }: AttendanceMarkingClient
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
                           {enrollment.student.avatar ? (
+                            // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL; next/image needs a fixed remote host
                             <img
                               src={enrollment.student.avatar}
                               alt={enrollment.student.name}

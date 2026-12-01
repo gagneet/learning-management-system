@@ -62,21 +62,6 @@ export default async function EditClassPage({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <nav className="bg-white dark:bg-gray-800 shadow-sm">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/admin/classes"
-              className="text-gray-600 dark:text-gray-400 hover:text-blue-600"
-            >
-              ← Back to Classes
-            </Link>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Edit Class: {classData.name}
-            </h1>
-          </div>
-        </div>
-      </nav>
 
       <main className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

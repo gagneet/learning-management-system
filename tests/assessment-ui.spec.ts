@@ -155,6 +155,7 @@ test.describe("Tutor Student Assessment Detail", () => {
     // Get list of students and navigate to the first one
     await page.goto("/dashboard/tutor/students");
     const studentLink = page
+      .getByRole("main")
       .getByRole("link")
       .filter({ hasText: /student|Student/i })
       .first();
@@ -198,7 +199,7 @@ test.describe("Tutor Student Assessment Detail", () => {
     }
   });
 
-  test("breadcrumb back link is present on assessment detail", async ({ page }) => {
+  test("header back pill on assessment detail returns to the profile", async ({ page }) => {
     await page.goto("/dashboard/tutor/assessment");
     const profileLink = page.getByRole("link", { name: /Profile/i }).first();
     if (await profileLink.isVisible()) {
@@ -206,13 +207,8 @@ test.describe("Tutor Student Assessment Detail", () => {
       const studentId = href?.split("/students/")[1];
       if (studentId) {
         await page.goto(`/dashboard/tutor/students/${studentId}/assessment`);
-        const backLink = page.getByRole("link", { name: /Back to profile/i });
-        if (await backLink.isVisible()) {
-          await expect(backLink).toHaveAttribute(
-            "href",
-            `/dashboard/tutor/students/${studentId}`
-          );
-        }
+        // The header's back pill returns to the student's profile.
+        await expect(page.getByTestId("wayfinding-back")).toHaveAttribute("href", `/dashboard/tutor/students/${studentId}`);
       }
     }
   });

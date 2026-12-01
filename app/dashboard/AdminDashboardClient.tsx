@@ -40,9 +40,9 @@ export function AdminDashboardClient({ data }: { data: AdminDashboardData }) {
     <>
       {/* Welcome - Always visible */}
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
           Welcome, {userName}!
-        </h2>
+        </h1>
         <p className="text-gray-600 dark:text-gray-400">
           {userRole === "SUPER_ADMIN" ? "Global Admin Overview" : `Center: ${centerName}`}
         </p>

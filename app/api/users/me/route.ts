@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
+const SAFE_AVATAR = /^(https?:\/\/[^\s]+|\/[^/\s][^\s]*)$/i;
+
 export async function GET() {
   try {
     const session = await auth();
@@ -60,7 +62,13 @@ export async function PATCH(request: Request) {
 
     if (name !== undefined) updateData.name = name;
     if (bio !== undefined) updateData.bio = bio || null;
-    if (avatar !== undefined) updateData.avatar = avatar || null;
+    if (avatar !== undefined) {
+      // Free-text URL rendered as <img src>: only web URLs or a path on this site.
+      if (avatar && (typeof avatar !== "string" || !SAFE_AVATAR.test(avatar))) {
+        return NextResponse.json({ error: "Avatar must be an http(s) URL or a site path" }, { status: 400 });
+      }
+      updateData.avatar = avatar || null;
+    }
     if (dateOfBirth !== undefined) {
       updateData.dateOfBirth = dateOfBirth ? new Date(dateOfBirth) : null;
     }
