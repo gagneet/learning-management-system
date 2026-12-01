@@ -4,7 +4,8 @@
 //          components/tickets/TicketListPage.tsx
 // Tests: tests/api/list-params.test.ts, tests/api/list-rollout.test.ts
 import type { Prisma } from "@prisma/client";
-import { Role } from "@prisma/client";
+import { ApprovalStatus, ApprovalType, InvoiceStatus, PaymentMethod, RefundStatus, Role } from "@prisma/client";
+import { DAY, dayStart } from "@/lib/help-inbox";
 import { escapeLike, type ListParams, type ListSpec } from "@/lib/list-params";
 import { TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES } from "@/components/tickets/ticketUi";
 
@@ -65,5 +66,75 @@ export function tutorCatchupsWhere(tutorId: string, p: ListParams<"due" | "stude
     ...((status === "open" || status === "overdue") && { status: { not: "COMPLETED" } }),
     ...(status === "overdue" && { OR: [{ status: "OVERDUE" }, { dueDate: { lt: now } }] }),
     ...(p.q && { AND: [{ OR: [{ student: { name: like(p.q) } }, { session: { title: like(p.q) } }] }] }),
+  };
+}
+
+type TxSort = "date" | "amount";
+type TxFilter = "view" | "method" | "status" | "from" | "to";
+export const TRANSACTIONS_SPEC: ListSpec<TxSort, TxFilter> = {
+  sorts: ["date", "amount"], defaultSort: "date", defaultDir: "desc",
+  filters: {
+    view: { allowed: ["refunds", "payments"] },
+    method: { allowed: Object.values(PaymentMethod) },
+    status: { allowed: Object.values(RefundStatus) },
+    from: { allowed: DAY },
+    to: { allowed: DAY },
+  },
+};
+type TxParams = ListParams<TxSort, TxFilter>;
+
+/** Centre-local [from, to] day range, inclusive of both days. */
+const dayRange = (p: TxParams, tz: string) => {
+  const { from, to } = p.filters;
+  return from || to ? { ...(from && { gte: dayStart(from, tz) }), ...(to && { lt: dayStart(to, tz, 1) }) } : undefined;
+};
+const studentOf = (q: string) => ({ studentAccount: { student: { name: like(q) } } });
+
+export function paymentsWhere(centreId: string, p: TxParams, tz: string): Prisma.PaymentWhereInput {
+  const range = dayRange(p, tz);
+  return {
+    centreId,
+    ...(p.filters.method && { method: p.filters.method as PaymentMethod }),
+    ...(range && { paymentDate: range }),
+    ...(p.q && { OR: [{ invoice: { invoiceNumber: like(p.q) } }, { invoice: studentOf(p.q) }, { reference: like(p.q) }] }),
+  };
+}
+
+export function refundsWhere(centreId: string, p: TxParams, tz: string): Prisma.RefundWhereInput {
+  const range = dayRange(p, tz);
+  return {
+    centreId,
+    ...(p.filters.status && { status: p.filters.status as RefundStatus }),
+    ...(range && { createdAt: range }),
+    ...(p.q && {
+      OR: [{ refundNumber: like(p.q) }, { reason: like(p.q) }, { payment: { invoice: { invoiceNumber: like(p.q) } } }, { payment: { invoice: studentOf(p.q) } }],
+    }),
+  };
+}
+
+export const APPROVALS_SPEC: ListSpec<"created", "status" | "type"> = {
+  sorts: ["created"], defaultSort: "created", defaultDir: "desc",
+  filters: { status: { allowed: Object.values(ApprovalStatus), default: "PENDING" }, type: { allowed: Object.values(ApprovalType) } },
+};
+
+export function approvalsWhere(centreId: string, p: ListParams<"created", "status" | "type">): Prisma.ApprovalRequestWhereInput {
+  return {
+    centreId,
+    status: (p.filters.status ?? "PENDING") as ApprovalStatus,
+    ...(p.filters.type && { type: p.filters.type as ApprovalType }),
+    ...(p.q && { OR: [{ requestedByName: like(p.q) }, { resourceId: like(p.q) }, { approvedByName: like(p.q) }] }),
+  };
+}
+
+export const INVOICES_SPEC: ListSpec<"created" | "due" | "balance", "status"> = {
+  sorts: ["created", "due", "balance"], defaultSort: "created", defaultDir: "desc",
+  filters: { status: { allowed: Object.values(InvoiceStatus) } },
+};
+
+export function invoicesWhere(centreId: string, p: ListParams<"created" | "due" | "balance", "status">): Prisma.InvoiceWhereInput {
+  return {
+    centreId,
+    ...(p.filters.status && { status: p.filters.status as InvoiceStatus }),
+    ...(p.q && { OR: [{ invoiceNumber: like(p.q) }, studentOf(p.q)] }),
   };
 }

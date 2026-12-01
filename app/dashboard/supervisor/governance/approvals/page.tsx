@@ -1,6 +1,15 @@
+// @featuretrace:list-toolkit — Approvals: status tabs, type filter, search and pages in the URL (UX-7b; replaces take 100).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(APPROVALS_SPEC) → approvalsWhere (centre) → cards
+// Related: lib/list-specs.ts, components/list/*
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import type { ApprovalStatus } from "@prisma/client";
+import { ApprovalType, type ApprovalStatus } from "@prisma/client";
+import { listHref, listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { APPROVALS_SPEC, approvalsWhere } from "@/lib/list-specs";
+import ListToolbar from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
@@ -15,19 +24,24 @@ const STATUS_BADGE: Record<ApprovalStatus, string> = {
   EXPIRED: "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-200",
 };
 
-export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+const BASE = "/dashboard/supervisor/governance/approvals";
+
+export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session) redirect("/login");
   const { user } = session;
   if (!hasPermission(session, Permissions.APPROVAL_VIEW)) redirect("/dashboard");
 
-  const requested = (await searchParams).status;
-  const status = TABS.find((t) => t === requested) ?? "PENDING";
-  const approvals = await prisma.approvalRequest.findMany({
-    where: { centreId: user.centerId, status },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+  const p = parseListParams(await searchParams, APPROVALS_SPEC);
+  const { current, filtered, stateKey } = listState(p, APPROVALS_SPEC);
+  const where = approvalsWhere(user.centerId, p);
+  const status = where.status as ApprovalStatus;
+  // Switching tabs isn't narrowing; a type or search is.
+  const narrowed = p.q !== "" || Boolean(p.filters.type);
+  const [total, approvals] = await Promise.all([
+    prisma.approvalRequest.count({ where }),
+    prisma.approvalRequest.findMany({ where, orderBy: { createdAt: p.dir }, skip: p.skip, take: p.take }),
+  ]);
 
   // Link each approval to its invoice (refunds via their payment) — only for viewers who can open invoices.
   const canViewInvoices = hasPermission(session, Permissions.FINANCE_INVOICE_VIEW_ALL);
@@ -52,7 +66,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Approval Requests</h1>
             <p className="text-gray-600 dark:text-gray-400">Refunds, fee waivers, tutor overrides and payroll exceptions</p>
           </div>
-          <Link href="/dashboard/supervisor/governance/audit" className="text-sm text-blue-600 dark:text-blue-400 underline">
+          <Link href="/dashboard/supervisor/governance/audit" className="inline-flex min-h-11 items-center text-sm text-blue-700 dark:text-blue-300 underline">
             View audit log →
           </Link>
         </div>
@@ -61,9 +75,9 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
           {TABS.map((t) => (
             <Link
               key={t}
-              href={`?status=${t}`}
+              href={listHref(BASE, { ...current, status: undefined }, t === "PENDING" ? {} : { status: t })}
               aria-current={t === status ? "page" : undefined}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold ${
+              className={`inline-flex min-h-11 items-center px-4 rounded-lg text-sm font-semibold ${
                 t === status ? "bg-blue-600 text-white" : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700"
               }`}
             >
@@ -72,7 +86,23 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
           ))}
         </nav>
 
-        {approvals.length === 0 && <p className={`${card} p-6 text-gray-600 dark:text-gray-400`}>No {label(status).toLowerCase()} requests.</p>}
+        <ListToolbar
+          id="approvals"
+          label="Approval requests"
+          searchLabel="Search requester, approver or resource"
+          stateKey={stateKey}
+          clearHref={listHref(BASE, {}, status === "PENDING" ? {} : { status })}
+          filtered={narrowed}
+          total={total}
+          noun={["request", "requests"]}
+          selects={[{ name: "type", label: "Type", value: p.filters.type, any: "All types", options: Object.values(ApprovalType).map((t) => [t, label(t)] as const) }]}
+        >
+          {status !== "PENDING" && <input type="hidden" name="status" value={status} />}
+        </ListToolbar>
+
+        {approvals.length === 0 && (
+          <EmptyState filtered={narrowed} clearHref={listHref(BASE, {}, status === "PENDING" ? {} : { status })} none={`No ${label(status).toLowerCase()} requests.`} />
+        )}
 
         <ul className="space-y-4">
           {approvals.map((a) => {
@@ -127,6 +157,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             );
           })}
         </ul>
+        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
       </main>
     </div>
   );

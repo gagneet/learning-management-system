@@ -41,8 +41,12 @@ UX-7a covers one list per role:
 
 Where-builders live in `lib/list-specs.ts` (tests in `tests/api/list-rollout.test.ts`).
 
-**UX-7b, still to do:**
-- supervisor transactions (`take: 200`), approvals and fees invoices;
+## UX-7b done: finance and governance
+- **Transactions:** Refunds / Payments views (`?view=`). Each has search (refund number, invoice, student, reference or reason), a method or status filter, a centre-local From/To day range, sortable Amount and Date headers, and pages. Replaces two `take: 200` lists. The pending-refund count is a real count. Viewers who can only see one kind get that view whatever the URL says.
+- **Approvals:** the status tabs keep the search and type filter. Adds a type filter, search on requester, approver or resource, and pages. Replaces `take: 100`.
+- **Fees invoices:** the status chips keep the search. Adds search on invoice number or student, sortable Due and Balance headers, and pages. Replaces `take: 200`.
+
+**UX-7c, still to do:**
 - `admin/courses`, `admin/classes`, login logs;
 - assessment-risk tabs → URL;
 - student awards and catch-ups;
