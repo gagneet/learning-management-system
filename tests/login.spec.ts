@@ -2,16 +2,14 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Login Page", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/login", { waitUntil: "networkidle" });
   });
 
   test("should display the login form", async ({ page }) => {
     await expect(
       page.getByRole("heading", { name: "Welcome Back" })
     ).toBeVisible();
-    await expect(
-      page.getByText("Sign in to your Learning Management System")
-    ).toBeVisible();
+    await expect(page.getByText("Ready to embark on your learning adventure?")).toBeVisible();
   });
 
   test("should have email input field", async ({ page }) => {
@@ -34,10 +32,12 @@ test.describe("Login Page", () => {
   });
 
   test("should display demo credentials", async ({ page }) => {
-    await expect(page.getByText("Demo Credentials:")).toBeVisible();
-    await expect(page.getByText("admin@lms.com")).toBeVisible();
-    await expect(page.getByText("teacher@lms.com")).toBeVisible();
-    await expect(page.getByText("student@lms.com")).toBeVisible();
+    await expect(page.getByText("Try Demo Accounts:")).toBeVisible();
+    const email = page.getByRole("textbox", { name: /Email Address/i });
+    for (const [button, address] of [[/Admin/, "admin@lms.com"], [/Teacher/, "teacher@lms.com"], [/^Student$/, "student@lms.com"]] as const) {
+      await page.getByRole("button", { name: button }).click();
+      await expect(email).toHaveValue(address);
+    }
   });
 
   test("should show error for invalid credentials", async ({ page }) => {

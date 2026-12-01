@@ -19,9 +19,9 @@ import { test, expect, Page } from "@playwright/test";
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 async function loginAs(page: Page, email: string, password: string) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByLabel("Email Address").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByRole("textbox", { name: "Password", exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
   await page.waitForURL("**/dashboard**", { timeout: 15_000 });
 }
@@ -214,10 +214,11 @@ test.describe("Assessment KPIs API — /api/v1/assessment-kpis", () => {
       return await res.json();
     });
     expect(result).not.toBeNull();
-    expect(typeof result.totalPlacements).toBe("number");
-    expect(typeof result.avgLessonsCompleted).toBe("number");
-    expect(typeof result.readyForPromotion).toBe("number");
-    expect(Array.isArray(result.levelDistribution)).toBe(true);
+    const kpis = result.data;
+    expect(typeof kpis.totalPlacements).toBe("number");
+    expect(typeof kpis.avgLessonsCompleted).toBe("number");
+    expect(typeof kpis.readyForPromotion).toBe("number");
+    expect(Array.isArray(kpis.levelDistribution)).toBe(true);
   });
 
   test("admin gets KPI data", async ({ page }) => {

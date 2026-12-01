@@ -17,7 +17,7 @@ import { test, expect, Page } from "@playwright/test";
  */
 
 async function loginAsTeacher(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("teacher@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("teacher123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -25,7 +25,7 @@ async function loginAsTeacher(page: Page) {
 }
 
 async function loginAsStudent(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("student@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("student123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -139,9 +139,10 @@ test.describe("Tutor Session Details Page - Start Session Button", () => {
     const detailsLink = page.getByRole("link", { name: /Details/i }).first();
     if (await detailsLink.isVisible({ timeout: 5000 }).catch(() => false)) {
       await detailsLink.click();
-      // Attendance section should be present
-      await expect(page.getByText(/Attendance/i)).toBeVisible();
-      await expect(page.getByText(/Total Registered/i)).toBeVisible();
+      await page.waitForURL(/\/dashboard\/tutor\/sessions\/[^/]+$/);
+      await expect(page.getByText("Total Registered")).toBeVisible();
+      await expect(page.getByText("Attendance Rate")).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^Attendance \(\d+\)/ })).toBeVisible();
     }
   });
 });

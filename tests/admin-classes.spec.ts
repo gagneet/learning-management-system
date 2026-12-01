@@ -11,7 +11,7 @@ import { test, expect, Page } from "@playwright/test";
  */
 
 async function loginAsAdmin(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("centeradmin@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("admin123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -19,7 +19,7 @@ async function loginAsAdmin(page: Page) {
 }
 
 async function loginAsSuperAdmin(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("admin@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("admin123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -113,7 +113,7 @@ test.describe("Admin Create Class Page", () => {
 test.describe("Classes RBAC - Non-Admin Cannot Access", () => {
   test("student should be redirected from classes page", async ({ page }) => {
     // Login as student
-    await page.goto("/login");
+    await page.goto("/login", { waitUntil: "networkidle" });
     await page.getByRole("textbox", { name: /Email Address/i }).fill("student@lms.com");
     await page.getByRole("textbox", { name: /Password/i }).fill("student123");
     await page.getByRole("button", { name: "Sign In" }).click();
@@ -128,7 +128,7 @@ test.describe("Classes RBAC - Non-Admin Cannot Access", () => {
   });
 
   test("teacher should be redirected from classes page", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/login", { waitUntil: "networkidle" });
     await page.getByRole("textbox", { name: /Email Address/i }).fill("teacher@lms.com");
     await page.getByRole("textbox", { name: /Password/i }).fill("teacher123");
     await page.getByRole("button", { name: "Sign In" }).click();

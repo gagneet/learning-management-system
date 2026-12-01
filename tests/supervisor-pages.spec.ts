@@ -12,7 +12,7 @@ import { test, expect, Page } from "@playwright/test";
  */
 
 async function loginAsSupervisor(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("supervisor@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("admin123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -20,7 +20,7 @@ async function loginAsSupervisor(page: Page) {
 }
 
 async function loginAsCenterAdmin(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("centeradmin@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("admin123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -28,7 +28,7 @@ async function loginAsCenterAdmin(page: Page) {
 }
 
 async function loginAsFinanceAdmin(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("finance@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("admin123");
   await page.getByRole("button", { name: "Sign In" }).click();

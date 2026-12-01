@@ -25,7 +25,7 @@ async function loginAs(
   email: string,
   password: string
 ): Promise<void> {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -92,10 +92,10 @@ test.describe("Tutor Assessment Grid", () => {
   test("subject filter dropdown is present and usable", async ({ page }) => {
     await page.goto("/dashboard/tutor/assessment");
     const subjectSelect = page.locator("select").first();
-    if (await subjectSelect.isVisible()) {
-      await subjectSelect.selectOption({ label: /English/i });
-      await subjectSelect.selectOption({ value: "" }); // reset
-    }
+    await expect(subjectSelect).toBeVisible();
+    await subjectSelect.selectOption("ENGLISH");
+    await expect(subjectSelect).toHaveValue("ENGLISH");
+    await subjectSelect.selectOption({ index: 0 }); // back to all subjects
   });
 
   test("age-band legend labels are rendered", async ({ page }) => {

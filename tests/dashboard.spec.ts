@@ -12,17 +12,17 @@ import { test, expect, Page } from "@playwright/test";
  * - centeradmin@lms.com / admin123 (CENTER_ADMIN)
  */
 
-async function login(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
-  await page.getByRole("textbox", { name: /Password/i }).fill(password);
-  await page.getByRole("button", { name: "Sign In" }).click();
-  await page.waitForURL("**/dashboard**", { timeout: 15000 });
+import { login } from "./helpers/login";
+
+/** Sign Out lives in the account menu in the header. */
+async function expectSignOut(page: Page) {
+  await page.getByRole("button", { name: /User menu|account menu/ }).click();
+  await expect(page.getByRole("button", { name: "Sign Out" })).toBeVisible();
 }
 
 test.describe("Admin Dashboard", () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, "admin@lms.com", "admin123");
+    await login(page, "superAdmin");
   });
 
   test("should display welcome message", async ({ page }) => {
@@ -30,21 +30,20 @@ test.describe("Admin Dashboard", () => {
   });
 
   test("should display SUPER_ADMIN role badge", async ({ page }) => {
-    await expect(page.getByText("SUPER_ADMIN")).toBeVisible();
+    await expect(page.getByRole("button", { name: /User menu|account menu/ })).toContainText("SUPER ADMIN");
   });
 
   test("should show real statistics", async ({ page }) => {
     await expect(page.getByText("Total Courses")).toBeVisible();
     await expect(page.getByText("Avg Progress")).toBeVisible();
     await expect(page.getByText("Active Users")).toBeVisible();
-    await expect(page.getByText("Students")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Students", exact: true })).toBeVisible();
   });
 
   test("should display quick action buttons", async ({ page }) => {
-    await expect(page.getByText("Manage Users")).toBeVisible();
-    await expect(page.getByText("Manage Courses")).toBeVisible();
-    await expect(page.getByText("Browse Courses")).toBeVisible();
-    await expect(page.getByText("Analytics")).toBeVisible();
+    for (const name of ["All Users", "All Courses", "System Analytics", "Audit Log"]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    }
   });
 
   test("should show recent enrollments section", async ({ page }) => {
@@ -52,23 +51,19 @@ test.describe("Admin Dashboard", () => {
   });
 
   test("should have sign out button", async ({ page }) => {
-    await expect(
-      page.getByRole("button", { name: "Sign Out" })
-    ).toBeVisible();
+    await expectSignOut(page);
   });
 
   test("quick action links should navigate correctly", async ({ page }) => {
-    const manageUsersLink = page.getByRole("link", { name: "Manage Users" });
-    await expect(manageUsersLink).toHaveAttribute("href", "/admin/users");
-
-    const manageCoursesLink = page.getByRole("link", { name: "Manage Courses" });
-    await expect(manageCoursesLink).toHaveAttribute("href", "/admin/courses");
+    const actions = page.getByRole("region", { name: "Quick Actions" }).last();
+    await expect(actions.getByRole("link", { name: /All Users/ })).toHaveAttribute("href", "/admin/users");
+    await expect(actions.getByRole("link", { name: /All Courses/ })).toHaveAttribute("href", "/admin/courses");
   });
 });
 
 test.describe("Student Dashboard", () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, "student@lms.com", "student123");
+    await login(page, "student");
   });
 
   test("should display My Learning Dashboard heading", async ({ page }) => {
@@ -88,11 +83,11 @@ test.describe("Student Dashboard", () => {
   });
 
   test("should display Reading Age stat", async ({ page }) => {
-    await expect(page.getByText("Reading Age")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Reading Age", level: 3 })).toBeVisible();
   });
 
   test("should display Level stat", async ({ page }) => {
-    await expect(page.getByText("Level")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Level", exact: true })).toBeVisible();
   });
 
   test("should display Activity Streak section", async ({ page }) => {
@@ -116,21 +111,17 @@ test.describe("Student Dashboard", () => {
   });
 
   test("should display My Courses section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "My Courses" })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "My Courses", level: 2 })).toBeVisible();
   });
 
   test("should have sign out button", async ({ page }) => {
-    await expect(
-      page.getByRole("button", { name: "Sign Out" })
-    ).toBeVisible();
+    await expectSignOut(page);
   });
 });
 
 test.describe("Tutor Dashboard", () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, "teacher@lms.com", "teacher123");
+    await login(page, "teacher");
   });
 
   test("should display Tutor Dashboard heading", async ({ page }) => {
@@ -138,13 +129,11 @@ test.describe("Tutor Dashboard", () => {
   });
 
   test("should display My Day section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "My Day" })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Today's Sessions", level: 2 })).toBeVisible();
   });
 
   test("should show My Courses stat", async ({ page }) => {
-    await expect(page.getByText("My Courses")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("heading", { name: "My Courses" })).toBeVisible();
   });
 
   test("should show Total Students stat", async ({ page }) => {
@@ -156,7 +145,7 @@ test.describe("Tutor Dashboard", () => {
   });
 
   test("should show Upcoming Sessions stat", async ({ page }) => {
-    await expect(page.getByText("Upcoming Sessions")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("heading", { name: "Upcoming Sessions" })).toBeVisible();
   });
 
   test("should display Classes Today section", async ({ page }) => {
@@ -167,26 +156,22 @@ test.describe("Tutor Dashboard", () => {
 
   test("should display Marking Queue section", async ({ page }) => {
     await expect(
-      page.getByRole("heading", { name: "Marking Queue" })
+      page.getByRole("heading", { name: "Marking Queue", level: 2 })
     ).toBeVisible();
   });
 
   test("should display My Courses add-on section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "My Courses" })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "My Courses", level: 2 })).toBeVisible();
   });
 
   test("should have sign out button", async ({ page }) => {
-    await expect(
-      page.getByRole("button", { name: "Sign Out" })
-    ).toBeVisible();
+    await expectSignOut(page);
   });
 });
 
 test.describe("Supervisor Dashboard", () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, "centeradmin@lms.com", "admin123");
+    await login(page, "centreAdmin");
   });
 
   test("should display Centre Overview heading", async ({ page }) => {
@@ -209,15 +194,13 @@ test.describe("Supervisor Dashboard", () => {
 
 
   test("should have sign out button", async ({ page }) => {
-    await expect(
-      page.getByRole("button", { name: "Sign Out" })
-    ).toBeVisible();
+    await expectSignOut(page);
   });
 });
 
 test.describe("Dashboard with Seed Data", () => {
   test("student dashboard should show today's sessions", async ({ page }) => {
-    await login(page, "student@lms.com", "student123");
+    await login(page, "student");
     
     // Check Today's Lessons stat
     await expect(page.getByText("Today's Lessons")).toBeVisible();
@@ -229,7 +212,7 @@ test.describe("Dashboard with Seed Data", () => {
   });
 
   test("student dashboard should show assignments due", async ({ page }) => {
-    await login(page, "student@lms.com", "student123");
+    await login(page, "student");
     
     // Check Assignments Due section exists
     await expect(
@@ -238,16 +221,16 @@ test.describe("Dashboard with Seed Data", () => {
   });
 
   test("tutor dashboard should show marking queue", async ({ page }) => {
-    await login(page, "teacher@lms.com", "teacher123");
+    await login(page, "teacher");
     
     // Check Marking Queue section exists
     await expect(
-      page.getByRole("heading", { name: "Marking Queue" })
+      page.getByRole("heading", { name: "Marking Queue", level: 2 })
     ).toBeVisible();
   });
 
   test("tutor dashboard should show classes today", async ({ page }) => {
-    await login(page, "teacher@lms.com", "teacher123");
+    await login(page, "teacher");
     
     // Check Classes Today section exists
     await expect(
