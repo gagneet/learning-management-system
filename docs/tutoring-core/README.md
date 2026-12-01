@@ -132,6 +132,20 @@ placement, or no lesson exists for their level/subject/lesson number.
 - Focus mode shows the plan editor, "Mark helped", a staff-only note (tutor-notes POST) and the last 20 work events.
 - The page refreshes every 15 s while the session is LIVE. Start and End use the session PUT, which enforces transitions and writes an audit entry.
 
+## TC-8 Paper work
+
+- `PaperWork` holds one photo or scan per upload, linked to the enrolment (and so to the student, session and centre), and optionally to a plan item and exercise.
+- Files are stored on local disk under `UPLOAD_DIR/paper/{centreId}/{uuid}.{ext}` (default `./uploads`, git-ignored, untouched by the deploy and rollback scripts). They are never public: `GET /api/academic/paper-work/[id]/file` serves them with `Cache-Control: private, no-store` to the session's staff, the student and their parent only (`paperActor`). Anyone else gets a 404.
+- `POST /api/academic/paper-work` takes multipart `file` plus `enrollmentId` or `tag`, and optionally `planItemId`.
+  - Size limit 10 MB: the check is `MAX_PAPER_BYTES`, and `next.config.ts` raises `proxyClientMaxBodySize` to 11 MB.
+  - JPEG, PNG, WebP or PDF, decided from the file's first bytes and never the name.
+  - Staff can upload at any time; a student only for their own enrolment while the session is LIVE.
+  - Writes a `PAPER_UPLOAD` work event and an audit entry.
+- Tags: `AE-{studentId}-{exerciseId|none}-{sessionId}`, printed as text and a QR code on `/dashboard/tutor/sessions/[id]/labels`. Scanners act as keyboards, so the "upload by code" form on that page needs no camera library.
+- Marking: `PATCH /api/academic/paper-work/[id]` takes `{score, maxScore, feedback?}` (staff only) and writes a `PAPER_MARKED` work event plus an audit entry with before and after values.
+- Where it appears: the student workspace (WRITTEN item, "Send my photo"), console focus (list, mark, upload) and the marking queue ("Paper work to mark").
+- Debugging: a 413 means over 10 MB; a 415 means the bytes aren't an accepted type (often a HEIC photo from an iPhone, so set the camera to "Most Compatible"); a 404 on upload means the user isn't staff for that session, or the tag's student isn't in that session.
+
 ## TC-L Legacy removal and exercises on the level curriculum
 
 - **Exercises** belong to a level lesson (`Exercise.ageLessonId`) or to a course lesson (`lessonId`, the optional

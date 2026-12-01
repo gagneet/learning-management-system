@@ -1,0 +1,77 @@
+// @featuretrace:tutoring-paper — E2E: the tutor photographs a student's paper work in focus mode, marks it, and the file stays private.
+// Layer: test
+// Data flow: tutor browser → console focus → POST /api/academic/paper-work → PATCH mark; labels page → QR tags (centre-scoped)
+// Related: components/tutoring/PaperUpload.tsx
+//          components/tutoring/PaperMarkForm.tsx
+//          app/dashboard/tutor/sessions/[id]/labels/page.tsx
+import { rmSync } from "node:fs";
+import { test, expect } from "@playwright/test";
+import { prisma } from "@/lib/prisma";
+import { paperFilePath, uploadDir } from "@/lib/tutoring/paper";
+import { login } from "./helpers/login";
+
+// 1×1 transparent PNG.
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
+
+test.describe.configure({ mode: "serial" });
+
+test.describe("TC-8 paper work", () => {
+  let sessionId: string | null = null;
+  let enrollmentId = "";
+  let paperId = "";
+  const startedAt = new Date();
+
+  test.beforeAll(async () => {
+    const e = await prisma.studentSessionEnrollment.findFirst({
+      where: { session: { tutor: { email: "teacher@lms.com" }, status: "SCHEDULED" } },
+      select: { id: true, sessionId: true },
+      orderBy: { session: { startTime: "asc" } },
+    });
+    sessionId = e?.sessionId ?? null;
+    enrollmentId = e?.id ?? "";
+  });
+
+  test.afterAll(async () => {
+    const rows = await prisma.paperWork.findMany({ where: { enrollmentId, createdAt: { gte: startedAt } }, select: { id: true, storageKey: true } });
+    for (const r of rows) rmSync(paperFilePath(uploadDir(), r.storageKey), { force: true });
+    await prisma.paperWork.deleteMany({ where: { id: { in: rows.map((r) => r.id) } } });
+  });
+
+  test("tutor uploads a photo in focus mode and marks it", async ({ page }) => {
+    test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
+    await login(page, "teacher");
+    await page.goto(`/dashboard/tutor/sessions/${sessionId}/live?focus=${enrollmentId}`);
+    const focus = page.getByRole("region", { name: /^Focus on / });
+    await focus.getByLabel(/^Photo of .*paper work$/).setInputFiles({ name: "sheet.png", mimeType: "image/png", buffer: PNG });
+    await focus.getByRole("button", { name: "Upload" }).click();
+
+    const card = focus.getByTestId("paper-work").first();
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    paperId = (await prisma.paperWork.findFirst({ where: { enrollmentId, createdAt: { gte: startedAt } }, select: { id: true } }))!.id;
+
+    await card.getByLabel("Score").fill("7");
+    await card.getByLabel("out of").fill("10");
+    await card.getByLabel(/Feedback/).fill("Neat working");
+    await card.getByRole("button", { name: "Save mark" }).click();
+    await expect(card).toContainText("Marked 7/10", { timeout: 15_000 });
+
+    const res = await page.request.get(`/api/academic/paper-work/${paperId}/file`);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["cache-control"]).toBe("private, no-store");
+  });
+
+  test("another tutor cannot open the file", async ({ page }) => {
+    test.skip(!paperId, "needs the upload from the previous test");
+    await login(page, "teacher2");
+    expect((await page.request.get(`/api/academic/paper-work/${paperId}/file`)).status()).toBe(404);
+  });
+
+  test("labels page prints a QR tag for each student", async ({ page }) => {
+    test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
+    await login(page, "teacher");
+    await page.goto(`/dashboard/tutor/sessions/${sessionId}/labels`);
+    const first = page.getByTestId("paper-label").first();
+    await expect(first).toContainText(/AE-[a-z0-9]+-[a-z0-9]+-[a-z0-9]+/);
+    await expect(first.locator("svg")).toBeVisible();
+  });
+});

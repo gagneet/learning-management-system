@@ -22,10 +22,10 @@ model Center {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  users                 User[]
-  assessmentLessons     AgeAssessmentLesson[]  @relation("CentreAssessmentLessons")
-  promotionTests        AgePromotionTest[]     @relation("CentrePromotionTests")
-  courses               Course[]
+  users             User[]
+  assessmentLessons AgeAssessmentLesson[] @relation("CentreAssessmentLessons")
+  promotionTests    AgePromotionTest[]    @relation("CentrePromotionTests")
+  courses           Course[]
 
   // Phase 1 relationships
   auditEvents      AuditEvent[]      @relation("AuditEvents")
@@ -55,6 +55,7 @@ model Center {
   centrePromotionAttempts AgePromotionAttempt[]  @relation("CentrePromotionAttempts")
   centreAssessmentHistory AgeAssessmentHistory[] @relation("CentreAssessmentHistory")
   planItems               SessionPlanItem[]
+  paperWork               PaperWork[]
 }
 
 // User model with role-based access
@@ -193,6 +194,10 @@ model User {
   gradedPromotionAttempts  AgePromotionAttempt[]  @relation("GradedPromotionAttempts")
   studentAssessmentHistory AgeAssessmentHistory[] @relation("StudentAssessmentHistory")
   changedAssessmentHistory AgeAssessmentHistory[] @relation("ChangedByUser")
+
+  paperWork     PaperWork[] @relation("PaperWorkStudent")
+  paperUploaded PaperWork[] @relation("PaperWorkUploader")
+  paperMarked   PaperWork[] @relation("PaperWorkMarker")
 
   @@index([centerId])
   @@index([email])
@@ -431,20 +436,20 @@ enum SessionStatus {
 }
 
 model Session {
-  id                String          @id @default(cuid())
-  title             String
-  description       String?
-  provider          SessionProvider
-  startTime         DateTime
-  endTime           DateTime?
-  timezone          String          @default("Australia/Sydney")
-  duration          Int? // Duration in minutes (calculated from endTime-startTime or set manually)
-  maxStudents       Int? // Group size override (1–25, CHECK in SQL); null = centre default (lib/tutoring/capacity.ts)
-  status            SessionStatus   @default(SCHEDULED)
-  recordingUrl      String? // Link to a recording made with consent (TC-9 gates this)
-  metadata          Json? // Provider-specific metadata
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  id           String          @id @default(cuid())
+  title        String
+  description  String?
+  provider     SessionProvider
+  startTime    DateTime
+  endTime      DateTime?
+  timezone     String          @default("Australia/Sydney")
+  duration     Int? // Duration in minutes (calculated from endTime-startTime or set manually)
+  maxStudents  Int? // Group size override (1–25, CHECK in SQL); null = centre default (lib/tutoring/capacity.ts)
+  status       SessionStatus   @default(SCHEDULED)
+  recordingUrl String? // Link to a recording made with consent (TC-9 gates this)
+  metadata     Json? // Provider-specific metadata
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
 
   // Session mode and location
   sessionMode      SessionMode @default(ONLINE)
@@ -452,9 +457,9 @@ model Session {
   physicalLocation String? // Location description for PHYSICAL mode
 
   // NEW: In-built video conferencing fields (Phase 1)
-  videoProvider      VideoProvider @default(DAILY)
-  videoRoomId        String?       @unique // Daily.co room ID
-  videoRoomUrl       String? // Daily.co room URL
+  videoProvider VideoProvider @default(DAILY)
+  videoRoomId   String?       @unique // Daily.co room ID
+  videoRoomUrl  String? // Daily.co room URL
 
   // REMOVED: lessonId - no longer tied to a single lesson
   // Sessions now support multiple students on different content
@@ -472,8 +477,8 @@ model Session {
   studentEnrollments StudentSessionEnrollment[]
   presenceLogs       SessionPresenceLog[]
 
-  attendanceRecords AttendanceRecord[]  @relation("AttendanceRecords")
-  catchUpPackages   CatchUpPackage[]    @relation("CatchUpPackages")
+  attendanceRecords AttendanceRecord[] @relation("AttendanceRecords")
+  catchUpPackages   CatchUpPackage[]   @relation("CatchUpPackages")
 
   // Phase 1: Real-time session interaction
   helpRequests HelpRequest[]
@@ -538,6 +543,8 @@ model StudentSessionEnrollment {
   presenceLogs        SessionPresenceLog[]
   activityLogs        ActivityLog[]
   planItems           SessionPlanItem[]
+
+  paperWork PaperWork[]
 
   @@unique([sessionId, studentId])
   @@index([sessionId])
@@ -1067,7 +1074,7 @@ model Ticket {
   centreId String
   centre   Center @relation("Tickets", fields: [centreId], references: [id])
 
-  comments    TicketComment[]
+  comments TicketComment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1484,6 +1491,8 @@ model Exercise {
   planItems           SessionPlanItem[]
   helpRequests        HelpRequest[]        @relation("HelpRequestExercises")
 
+  paperWork PaperWork[]
+
   @@unique([lessonId, sequenceOrder])
   @@index([ageLessonId, sequenceOrder])
   @@index([lessonId])
@@ -1566,7 +1575,7 @@ model HomeworkAssignment {
   updatedAt           DateTime       @updatedAt
 
   student           User                      @relation("StudentHomework", fields: [studentId], references: [id], onDelete: Cascade)
-  course            Course?                    @relation("CourseHomework", fields: [courseId], references: [id], onDelete: Cascade)
+  course            Course?                   @relation("CourseHomework", fields: [courseId], references: [id], onDelete: Cascade)
   exercise          Exercise                  @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
   assignedBy        User                      @relation("AssignedHomework", fields: [assignedById], references: [id])
   sessionEnrollment StudentSessionEnrollment? @relation(fields: [sessionEnrollmentId], references: [id], onDelete: SetNull)
@@ -1614,8 +1623,8 @@ model AssessmentRubric {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
-  course     Course             @relation("CourseRubrics", fields: [courseId], references: [id], onDelete: Cascade)
-  gradeLevel GradeLevel         @relation(fields: [gradeLevelId], references: [id], onDelete: Cascade)
+  course     Course     @relation("CourseRubrics", fields: [courseId], references: [id], onDelete: Cascade)
+  gradeLevel GradeLevel @relation(fields: [gradeLevelId], references: [id], onDelete: Cascade)
 
   @@unique([courseId, gradeLevelId, exerciseType, name])
   @@index([courseId, gradeLevelId])
@@ -2306,7 +2315,40 @@ model SessionPlanItem {
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
 
+  paperWork PaperWork[]
+
   @@index([enrollmentId, order])
   @@index([centreId])
   @@index([exerciseId])
+}
+
+/// TC-8: a photo or scan of a student's paper work. Files live under UPLOAD_DIR/paper/{storageKey}, never public.
+model PaperWork {
+  id           String                   @id @default(cuid())
+  centreId     String
+  centre       Center                   @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  enrollmentId String
+  enrollment   StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  studentId    String
+  student      User                     @relation("PaperWorkStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  planItemId   String?
+  planItem     SessionPlanItem?         @relation(fields: [planItemId], references: [id], onDelete: SetNull)
+  exerciseId   String?
+  exercise     Exercise?                @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  storageKey   String                   @unique // {centreId}/{id}.{ext}
+  mimeType     String
+  sizeBytes    Int
+  uploadedById String?
+  uploadedBy   User?                    @relation("PaperWorkUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  score        Float?
+  maxScore     Float?
+  feedback     String?
+  markedById   String?
+  markedBy     User?                    @relation("PaperWorkMarker", fields: [markedById], references: [id], onDelete: SetNull)
+  markedAt     DateTime?
+  createdAt    DateTime                 @default(now())
+
+  @@index([centreId, markedAt])
+  @@index([enrollmentId])
+  @@index([studentId])
 }

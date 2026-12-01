@@ -235,10 +235,42 @@
       ],
       "featuretrace_tags": null,
       "metric_id": null
+    },
+    {
+      "concept": "paper-work-access",
+      "language": "javascript",
+      "owner": "lib/tutoring/paper.ts",
+      "owner_exists": true,
+      "symbols": [
+        "MAX_PAPER_BYTES",
+        "sniffPaperType",
+        "paperTag",
+        "parsePaperTag",
+        "paperFilePath",
+        "uploadDir",
+        "validateMark",
+        "paperActor",
+        "PAPER_ENROLMENT_SELECT"
+      ],
+      "missing_symbols": [],
+      "rule": "Accepted file types, storage paths under UPLOAD_DIR, tags, marks and who may see a student's paper work are decided only in lib/tutoring/paper.ts.",
+      "why": "Photos of children's work are personal information; one place decides access and keeps files out of public paths.",
+      "tests": [
+        "tests/api/tutoring-paper.test.ts"
+      ],
+      "detectable": true,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": null,
+      "featuretrace_tags": null,
+      "metric_id": null
     }
   ],
   "known_violations_by_language": {
     "javascript": 0
   },
-  "content_sha256": "eb12aaabb0846002a028d026742966707722dda9869b64aef79b6ba90f1eba71"
+  "content_sha256": "63477b069e4f16d7cb7f4bb73fd37889391dd88a15cc5a82816d1ea4c6c4b871"
 }

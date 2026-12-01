@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import Header from "@/components/Header";
 import Link from "next/link";
 import LessonMarkingQueue from "./LessonMarkingQueue";
+import PaperMarkForm from "@/components/tutoring/PaperMarkForm";
 
 export default async function TutorMarkingPage() {
   const session = await auth();
@@ -116,6 +117,23 @@ export default async function TutorMarkingPage() {
     completedAt: item.completedAt ? item.completedAt.toISOString() : null,
   }));
 
+  // Paper work photographed in this tutor's sessions, not yet marked (TC-8).
+  const paperToMark = await prisma.paperWork.findMany({
+    where: { centreId: user.centerId ?? undefined, markedAt: null, enrollment: { session: { tutorId: user.id } } },
+    select: {
+      id: true,
+      mimeType: true,
+      createdAt: true,
+      score: true,
+      maxScore: true,
+      feedback: true,
+      student: { select: { name: true } },
+      planItem: { select: { title: true } },
+    },
+    orderBy: { createdAt: "asc" },
+    take: 50,
+  });
+
   // Fetch homework assignments that need grading (Phase 1 feature)
   const homeworkToGrade = await prisma.homeworkAssignment.findMany({
     where: {
@@ -215,6 +233,31 @@ export default async function TutorMarkingPage() {
 
         {/* Assessment Lessons — rendered above homework (highest priority) */}
         <LessonMarkingQueue submittedLessons={submittedLessons} />
+
+        <section aria-labelledby="paper-title" className="mb-8 rounded-lg bg-white p-6 shadow-lg dark:bg-gray-800">
+          <h2 id="paper-title" className="mb-4 text-2xl font-bold text-gray-900 dark:text-white">Paper work to mark ({paperToMark.length})</h2>
+          {paperToMark.length === 0 ? (
+            <p className="text-gray-600 dark:text-gray-300">No paper work waiting. Photos taken in your sessions appear here.</p>
+          ) : (
+            <div className="space-y-3">
+              {paperToMark.map((p) => (
+                <PaperMarkForm
+                  key={p.id}
+                  paper={{
+                    id: p.id,
+                    mimeType: p.mimeType,
+                    createdAt: p.createdAt.toISOString(),
+                    studentName: p.student.name ?? "Student",
+                    itemTitle: p.planItem?.title ?? null,
+                    score: p.score,
+                    maxScore: p.maxScore,
+                    feedback: p.feedback,
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* Homework to Grade */}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">

@@ -69,7 +69,7 @@ export default async function TutorConsolePage({
 
   const enrollmentIds = s.studentEnrollments.map((e) => e.id);
   const focusId = focusParam && enrollmentIds.includes(focusParam) ? focusParam : null;
-  const [visits, workRecord] = await Promise.all([
+  const [visits, workRecord, paper] = await Promise.all([
     prisma.activityLog.findMany({
       where: { enrollmentId: { in: enrollmentIds }, activityType: "TUTOR_VISIT" },
       select: { enrollmentId: true, timestamp: true },
@@ -82,6 +82,13 @@ export default async function TutorConsolePage({
           select: { id: true, activityType: true, timestamp: true },
           orderBy: { timestamp: "desc" },
           take: 20,
+        })
+      : Promise.resolve([]),
+    focusId
+      ? prisma.paperWork.findMany({
+          where: { enrollmentId: focusId },
+          select: { id: true, mimeType: true, createdAt: true, score: true, maxScore: true, feedback: true, planItem: { select: { title: true } } },
+          orderBy: { createdAt: "desc" },
         })
       : Promise.resolve([]),
   ]);
@@ -133,6 +140,15 @@ export default async function TutorConsolePage({
           })),
         },
         workRecord: workRecord.map((w) => ({ id: w.id, type: w.activityType, at: w.timestamp.toISOString() })),
+        paper: paper.map((p) => ({
+          id: p.id,
+          mimeType: p.mimeType,
+          createdAt: p.createdAt.toISOString(),
+          itemTitle: p.planItem?.title ?? null,
+          score: p.score,
+          maxScore: p.maxScore,
+          feedback: p.feedback,
+        })),
       }
     : null;
 

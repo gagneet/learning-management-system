@@ -1,0 +1,454 @@
+{
+  "tag": "tutoring-paper",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 9,
+  "nodes": [
+    {
+      "file": "app/api/academic/paper-work/[id]/file/route.ts",
+      "tag": "tutoring-paper",
+      "layer": "router",
+      "description": "Serves a stored paper-work file only to staff of the session, the student and their parent.",
+      "data_flow": "<img>/<a> → GET /api/academic/paper-work/[id]/file → paperActor → UPLOAD_DIR/paper/{storageKey} (centre-scoped)",
+      "related": [
+        "lib/tutoring/paper.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-paper.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/paper-work/[id]/route.ts",
+      "tag": "tutoring-paper",
+      "layer": "router",
+      "description": "Staff mark a piece of paper work: score out of a maximum, optional feedback.",
+      "data_flow": "console focus / marking queue → PATCH /api/academic/paper-work/[id] → PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)",
+      "related": [
+        "lib/tutoring/paper.ts",
+        "components/tutoring/PaperMarkForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-paper.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/paper-work/route.ts",
+      "tag": "tutoring-paper",
+      "layer": "router",
+      "description": "Upload a photo/scan of paper work for a student, by enrolment or scanned tag.",
+      "data_flow": "console focus / student workspace / tag upload → POST /api/academic/paper-work → UPLOAD_DIR/paper + PaperWork + recordWork(PAPER_UPLOAD) + audit (centre-scoped)",
+      "related": [
+        "lib/tutoring/paper.ts",
+        "lib/tutoring/work-record.ts",
+        "components/tutoring/PaperUpload.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-paper.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "tag": "tutoring-paper",
+      "layer": "frontend",
+      "description": "Printable worksheet labels (QR + text tag) per student written item, and upload-by-tag.",
+      "data_flow": "auth() → canRunConsole → enrolments + WRITTEN plan items → paperTag → QR SVG; PaperUpload(tag) → POST paper-work (centre-scoped)",
+      "related": [
+        "lib/tutoring/paper.ts",
+        "components/tutoring/PaperUpload.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/PaperMarkForm.tsx",
+      "tag": "tutoring-paper",
+      "layer": "frontend",
+      "description": "Staff mark one piece of paper work (score / out of / feedback) next to the photo.",
+      "data_flow": "form → PATCH /api/academic/paper-work/[id] → router.refresh (centre-scoped)",
+      "related": [
+        "app/api/academic/paper-work/[id]/route.ts",
+        "components/tutoring/TutorConsole.tsx",
+        "app/dashboard/tutor/marking/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/tutoring/PaperUpload.tsx",
+      "tag": "tutoring-paper",
+      "layer": "frontend",
+      "description": "Take or choose a photo of paper work and send it (by enrolment, or by the printed tag).",
+      "data_flow": "camera/file input → POST /api/academic/paper-work (multipart) → router.refresh (centre-scoped)",
+      "related": [
+        "app/api/academic/paper-work/route.ts",
+        "components/tutoring/StudentWorkspace.tsx",
+        "components/tutoring/TutorConsole.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/paper.ts",
+      "tag": "tutoring-paper",
+      "layer": "domain",
+      "description": "Paper work rules: accepted file types, size, private storage path, QR tag, marks, who may see it.",
+      "data_flow": "paper-work routes → sniffPaperType/parsePaperTag/paperFilePath/validateMark/paperActor → PaperWork + UPLOAD_DIR (centre-scoped)",
+      "related": [
+        "app/api/academic/paper-work/route.ts",
+        "app/api/academic/paper-work/[id]/route.ts",
+        "app/api/academic/paper-work/[id]/file/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-paper.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutoring-paper.test.ts",
+      "tag": "tutoring-paper",
+      "layer": "test",
+      "description": "TC-8: paper work is photographed, tagged to the student, stored privately and marked.",
+      "data_flow": "tests → lib/tutoring/paper.ts, POST /api/academic/paper-work, GET …/[id]/file, PATCH …/[id] (centre-scoped)",
+      "related": [
+        "lib/tutoring/paper.ts",
+        "app/api/academic/paper-work/route.ts",
+        "app/api/academic/paper-work/[id]/route.ts",
+        "app/api/academic/paper-work/[id]/file/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/tutoring-paper.spec.ts",
+      "tag": "tutoring-paper",
+      "layer": "test",
+      "description": "E2E: the tutor photographs a student's paper work in focus mode, marks it, and the file stays private.",
+      "data_flow": "tutor browser → console focus → POST /api/academic/paper-work → PATCH mark; labels page → QR tags (centre-scoped)",
+      "related": [
+        "components/tutoring/PaperUpload.tsx",
+        "components/tutoring/PaperMarkForm.tsx",
+        "app/dashboard/tutor/sessions/[id]/labels/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/paper-work/[id]/file/route.ts",
+      "to": "GET /api/academic/paper-work/[id]/file",
+      "type": "data_flow",
+      "label": "<img>/<a> → GET /api/academic/paper-work/[id]/file"
+    },
+    {
+      "from": "app/api/academic/paper-work/[id]/file/route.ts",
+      "to": "paperActor",
+      "type": "data_flow",
+      "label": "GET /api/academic/paper-work/[id]/file → paperActor"
+    },
+    {
+      "from": "app/api/academic/paper-work/[id]/file/route.ts",
+      "to": "UPLOAD_DIR/paper/{storageKey} (centre-scoped)",
+      "type": "data_flow",
+      "label": "paperActor → UPLOAD_DIR/paper/{storageKey} (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/paper-work/[id]/file/route.ts",
+      "to": "lib/tutoring/paper.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/paper-work/[id]/route.ts",
+      "to": "PATCH /api/academic/paper-work/[id]",
+      "type": "data_flow",
+      "label": "console focus / marking queue → PATCH /api/academic/paper-work/[id]"
+    },
+    {
+      "from": "app/api/academic/paper-work/[id]/route.ts",
+      "to": "PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/paper-work/[id] → PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/paper-work/[id]/route.ts",
+      "to": "lib/tutoring/paper.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/paper-work/[id]/route.ts",
+      "to": "components/tutoring/PaperMarkForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/paper-work/route.ts",
+      "to": "POST /api/academic/paper-work",
+      "type": "data_flow",
+      "label": "console focus / student workspace / tag upload → POST /api/academic/paper-work"
+    },
+    {
+      "from": "app/api/academic/paper-work/route.ts",
+      "to": "UPLOAD_DIR/paper + PaperWork + recordWork(PAPER_UPLOAD) + audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/paper-work → UPLOAD_DIR/paper + PaperWork + recordWork(PAPER_UPLOAD) + audit (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/paper-work/route.ts",
+      "to": "lib/tutoring/paper.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/paper-work/route.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/paper-work/route.ts",
+      "to": "components/tutoring/PaperUpload.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "to": "canRunConsole",
+      "type": "data_flow",
+      "label": "auth() → canRunConsole"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "to": "enrolments + WRITTEN plan items",
+      "type": "data_flow",
+      "label": "canRunConsole → enrolments + WRITTEN plan items"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "to": "paperTag",
+      "type": "data_flow",
+      "label": "enrolments + WRITTEN plan items → paperTag"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "to": "QR SVG; PaperUpload(tag)",
+      "type": "data_flow",
+      "label": "paperTag → QR SVG; PaperUpload(tag)"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "to": "POST paper-work (centre-scoped)",
+      "type": "data_flow",
+      "label": "QR SVG; PaperUpload(tag) → POST paper-work (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "to": "lib/tutoring/paper.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "to": "components/tutoring/PaperUpload.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PaperMarkForm.tsx",
+      "to": "PATCH /api/academic/paper-work/[id]",
+      "type": "data_flow",
+      "label": "form → PATCH /api/academic/paper-work/[id]"
+    },
+    {
+      "from": "components/tutoring/PaperMarkForm.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/paper-work/[id] → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/PaperMarkForm.tsx",
+      "to": "app/api/academic/paper-work/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PaperMarkForm.tsx",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PaperMarkForm.tsx",
+      "to": "app/dashboard/tutor/marking/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PaperUpload.tsx",
+      "to": "POST /api/academic/paper-work (multipart)",
+      "type": "data_flow",
+      "label": "camera/file input → POST /api/academic/paper-work (multipart)"
+    },
+    {
+      "from": "components/tutoring/PaperUpload.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/paper-work (multipart) → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/PaperUpload.tsx",
+      "to": "app/api/academic/paper-work/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PaperUpload.tsx",
+      "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PaperUpload.tsx",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/paper.ts",
+      "to": "sniffPaperType/parsePaperTag/paperFilePath/validateMark/paperActor",
+      "type": "data_flow",
+      "label": "paper-work routes → sniffPaperType/parsePaperTag/paperFilePath/validateMark/paperActor"
+    },
+    {
+      "from": "lib/tutoring/paper.ts",
+      "to": "PaperWork + UPLOAD_DIR (centre-scoped)",
+      "type": "data_flow",
+      "label": "sniffPaperType/parsePaperTag/paperFilePath/validateMark/paperActor → PaperWork + UPLOAD_DIR (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/paper.ts",
+      "to": "app/api/academic/paper-work/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/paper.ts",
+      "to": "app/api/academic/paper-work/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/paper.ts",
+      "to": "app/api/academic/paper-work/[id]/file/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-paper.test.ts",
+      "to": "lib/tutoring/paper.ts, POST /api/academic/paper-work, GET …/[id]/file, PATCH …/[id] (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/paper.ts, POST /api/academic/paper-work, GET …/[id]/file, PATCH …/[id] (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutoring-paper.test.ts",
+      "to": "lib/tutoring/paper.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-paper.test.ts",
+      "to": "app/api/academic/paper-work/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-paper.test.ts",
+      "to": "app/api/academic/paper-work/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-paper.test.ts",
+      "to": "app/api/academic/paper-work/[id]/file/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-paper.spec.ts",
+      "to": "console focus",
+      "type": "data_flow",
+      "label": "tutor browser → console focus"
+    },
+    {
+      "from": "tests/tutoring-paper.spec.ts",
+      "to": "POST /api/academic/paper-work",
+      "type": "data_flow",
+      "label": "console focus → POST /api/academic/paper-work"
+    },
+    {
+      "from": "tests/tutoring-paper.spec.ts",
+      "to": "PATCH mark; labels page",
+      "type": "data_flow",
+      "label": "POST /api/academic/paper-work → PATCH mark; labels page"
+    },
+    {
+      "from": "tests/tutoring-paper.spec.ts",
+      "to": "QR tags (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH mark; labels page → QR tags (centre-scoped)"
+    },
+    {
+      "from": "tests/tutoring-paper.spec.ts",
+      "to": "components/tutoring/PaperUpload.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-paper.spec.ts",
+      "to": "components/tutoring/PaperMarkForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-paper.spec.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

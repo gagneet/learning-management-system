@@ -49,6 +49,14 @@ and mark an item done. Students start and finish their own computer and written 
    their help request as helped, add a quick staff-only note, and see what they've done this session.
 4. Use **Start session** and **End session** at the top. While the session is live the console updates itself every 15 seconds.
 
+## Tutors: paper work
+
+1. Before the session, open the console and choose **Paper labels**. Print the page and stick a label on each worksheet.
+2. During the session, open a student in focus and use **Photo of … paper work** to photograph their sheet (on a tablet or phone this opens the camera).
+3. Away from the console, open **Paper labels**, scan the sheet's QR code into the code box, choose the photo and upload it. The code tells the app whose work it is.
+4. Mark it straight away in focus, or later under **Marking Queue → Paper work to mark**: enter the score, what it's out of, and optional feedback.
+5. Photos are private. Only staff in that session, the student and their parent can open them.
+
 ## Students: my session
 
 1. Open **My sessions** (or the session on your dashboard) and choose **Open my session**.
@@ -57,6 +65,7 @@ and mark an item done. Students start and finish their own computer and written 
    one appears. Your tutor comes to you for the "With your tutor" part.
 4. Stuck? Type what you need (or leave it blank) and press **I need help**. The page tells you when your tutor has seen it.
 5. Before the session starts you can see your plan; the buttons work once your tutor starts the session.
+6. For written work, take a photo of your page and press **Send my photo**, or hand the paper to your tutor.
 
 ## Tutors and management: the work record
 

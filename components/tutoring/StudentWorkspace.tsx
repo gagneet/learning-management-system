@@ -8,6 +8,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import PaperUpload from "@/components/tutoring/PaperUpload";
 import type { PlanItemKind, PlanItemStatus } from "@prisma/client";
 import type { StudentWorkspaceView, WorkspaceItem } from "@/lib/tutoring/workspace";
 
@@ -113,7 +114,12 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
               </div>
             )}
             {current.kind === "WRITTEN" && (
-              <p className="mt-4 text-gray-700 dark:text-gray-200">Write your answers on paper. When you finish, give your paper to your tutor.</p>
+              <div className="mt-4 space-y-3">
+                <p className="text-gray-700 dark:text-gray-200">
+                  Write your answers on paper. When you finish, take a photo of your page and send it — or give your paper to your tutor.
+                </p>
+                {live && <PaperUpload enrollmentId={ws.enrollmentId} planItemId={current.id} label="Photo of my written work" forStudent />}
+              </div>
             )}
           </div>
         ) : (

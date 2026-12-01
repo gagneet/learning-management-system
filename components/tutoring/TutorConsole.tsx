@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import type { PlanItemKind, SessionStatus } from "@prisma/client";
 import PlanEditor, { type StudentPlanView } from "@/components/tutoring/PlanEditor";
 import { NEED_LABEL, type NeedState } from "@/lib/tutoring/console";
+import PaperMarkForm, { type PaperView } from "@/components/tutoring/PaperMarkForm";
+import PaperUpload from "@/components/tutoring/PaperUpload";
 
 export interface ConsoleTile {
   enrollmentId: string;
@@ -28,6 +30,7 @@ export interface ConsoleTile {
 export interface ConsoleFocus {
   plan: StudentPlanView;
   workRecord: { id: string; type: string; at: string }[];
+  paper: PaperView[];
 }
 
 interface Props {
@@ -120,6 +123,9 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
             .map((s) => `${counts[s]} ${NEED_LABEL[s].toLowerCase()}`)
             .join(" · ") || "No students"}
         </p>
+        <a href={`/dashboard/tutor/sessions/${session.id}/labels`} className={`${btn} text-blue-700 underline hover:text-blue-900 dark:text-blue-300`}>
+          Paper labels
+        </a>
         {session.status === "SCHEDULED" && (
           <button type="button" disabled={busy} onClick={() => setStatus("LIVE")} className={`${btn} bg-green-600 text-white hover:bg-green-700`}>
             Start session
@@ -207,6 +213,14 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                 Add note
               </button>
             </form>
+
+            <div className="space-y-2">
+              <h3 className="font-semibold text-gray-900 dark:text-white">Paper work</h3>
+              {focus.paper.map((p) => (
+                <PaperMarkForm key={p.id} paper={p} />
+              ))}
+              <PaperUpload enrollmentId={focused.enrollmentId} label={`Photo of ${focused.studentName}'s paper work`} />
+            </div>
 
             <div>
               <h3 className="font-semibold text-gray-900 dark:text-white">Work record</h3>
