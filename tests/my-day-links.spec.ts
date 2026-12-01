@@ -63,7 +63,7 @@ test("Help Requests tile jumps to the help list", async ({ page }) => {
 test("every help request opens its detail page", async ({ page }) => {
   const list = page.locator("#help-requests");
   const items = list.getByRole("listitem");
-  const links = list.getByRole("link", { name: /Help / });
+  const links = list.locator('a[href^="/dashboard/tutor/help/"]');
   expect(ownRequestId, "no enrolment for the demo teacher to attach a help request to").not.toBeNull();
   await expect(items).not.toHaveCount(0);
   await expect(links).toHaveCount(await items.count());

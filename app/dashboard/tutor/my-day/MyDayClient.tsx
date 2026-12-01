@@ -268,7 +268,6 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                 <li key={request.id}>
                 <LinkCard
                   href={`/dashboard/tutor/help/${request.id}`}
-                  aria-label={`Help ${request.student.name}${request.session?.title ? ` in ${request.session.title}` : ""}`}
                   className={`p-3 ${
                     request.priority === "URGENT"
                       ? "border-red-500 bg-red-50 dark:bg-red-900/20"
