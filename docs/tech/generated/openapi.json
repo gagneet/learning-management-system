@@ -1096,6 +1096,66 @@
         ]
       }
     },
+    "/api/academic/plan-items/{id}": {
+      "patch": {
+        "operationId": "patch_api_academic_plan_items_id",
+        "summary": "Handled by PATCH (app/api/academic/plan-items/[id]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/academic/plan-items/[id]/route.ts",
+          "line": 24
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/PlanEditor.tsx:44"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/academic/sessions/by-date": {
       "get": {
         "operationId": "get_api_academic_sessions_by_date",
@@ -1136,51 +1196,6 @@
         ]
       }
     },
-    "/api/academic/sessions/create": {
-      "post": {
-        "operationId": "post_api_academic_sessions_create",
-        "summary": "Handled by POST (app/api/academic/sessions/create/route.ts)",
-        "tags": [
-          "academic"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "POST",
-          "file": "app/api/academic/sessions/create/route.ts",
-          "line": 7
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "Lesson",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Session",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "academic",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "request body",
-          "response schema"
-        ]
-      }
-    },
     "/api/academic/sessions/manage": {
       "post": {
         "operationId": "post_api_academic_sessions_manage",
@@ -1197,13 +1212,19 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/manage/route.ts",
-          "line": 27
+          "line": 33
         },
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [],
+        "x-repolens-callers": [
+          "components/tutoring/PlanSessionForm.tsx:66"
+        ],
         "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
           {
             "name": "AuditEvent",
             "kind": "postgres_table"
@@ -1217,15 +1238,15 @@
             "kind": "postgres_table"
           },
           {
-            "name": "Course",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Lesson",
-            "kind": "postgres_table"
-          },
-          {
             "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
             "kind": "postgres_table"
           },
           {
@@ -6454,7 +6475,7 @@
             "kind": "postgres_table"
           },
           {
-            "name": "StudentSessionActivity",
+            "name": "SessionPlanItem",
             "kind": "postgres_table"
           },
           {
@@ -6526,7 +6547,7 @@
             "kind": "postgres_table"
           },
           {
-            "name": "StudentSessionActivity",
+            "name": "SessionPlanItem",
             "kind": "postgres_table"
           },
           {
@@ -8266,16 +8287,6 @@
     },
     {
       "method": "POST",
-      "path": "/api/sessions/create",
-      "callers": [
-        "app/dashboard/tutor/planner/SessionPlannerClient.tsx:62"
-      ],
-      "issues": [
-        "POST /api/sessions/create has no handler, but the route is handled for GET, PUT, so the call gets 405 Method Not Allowed. Called from app/dashboard/tutor/planner/SessionPlannerClient.tsx:62."
-      ]
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/help-requests",
       "callers": [
         "app/dashboard/student/help/StudentHelpClient.tsx:56"
@@ -8293,16 +8304,6 @@
       ],
       "issues": [
         "No matching backend handler was found for POST /api/v1/homework."
-      ]
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/homework/batch",
-      "callers": [
-        "app/dashboard/tutor/planner/SessionPlannerClient.tsx:103"
-      ],
-      "issues": [
-        "No matching backend handler was found for POST /api/v1/homework/batch."
       ]
     }
   ]

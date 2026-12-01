@@ -112,23 +112,7 @@
        }
       }
      },
-     "rules": [
-      {
-       "id": "stack/api-method-mismatch",
-       "shortDescription": {
-        "text": "stack/api-method-mismatch"
-       },
-       "help": {
-        "text": "Use a method the route serves, or add a handler for this method."
-       },
-       "properties": {
-        "tags": [
-         "correctness"
-        ],
-        "precision": "medium"
-       }
-      }
-     ]
+     "rules": []
     }
    },
    "invocations": [
@@ -136,37 +120,7 @@
      "executionSuccessful": true
     }
    ],
-   "results": [
-    {
-     "ruleId": "stack/api-method-mismatch",
-     "level": "warning",
-     "message": {
-      "text": "POST /api/sessions/create has no handler, but the route is handled for GET, PUT, so the call gets 405 Method Not Allowed. Called from app/dashboard/tutor/planner/SessionPlannerClient.tsx:62.\nRemedy: Use a method the route serves, or add a handler for this method."
-     },
-     "partialFingerprints": {
-      "repolens/v1": "3f188b781cd5de07d990:0"
-     },
-     "properties": {
-      "severity": "medium",
-      "confidence": "medium",
-      "priority": "P2",
-      "category": "correctness",
-      "exposure": ""
-     },
-     "locations": [
-      {
-       "physicalLocation": {
-        "artifactLocation": {
-         "uri": "app/dashboard/tutor/planner/SessionPlannerClient.tsx"
-        },
-        "region": {
-         "startLine": 62
-        }
-       }
-      }
-     ]
-    }
-   ]
+   "results": []
   }
  ]
 }

@@ -140,17 +140,12 @@ export async function POST(
       });
     }
 
-    // Update session activity if in a session
+    // In a session: record the work and move the matching computer item of the student's plan along
     if (sessionEnrollmentId) {
       await recordWork(prisma, { enrollmentId: sessionEnrollmentId, type: "EXERCISE_START", activityId: exerciseId, details: { attemptId: attempt.id } });
-      await prisma.studentSessionActivity.create({
-        data: {
-          enrollmentId: sessionEnrollmentId,
-          exerciseId,
-          status: "WORKING",
-          startedAt: new Date(),
-          progressPct: 0,
-        },
+      await prisma.sessionPlanItem.updateMany({
+        where: { enrollmentId: sessionEnrollmentId, exerciseId, kind: "COMPUTER", status: "TODO" },
+        data: { status: "IN_PROGRESS", startedAt: new Date() },
       });
     }
 

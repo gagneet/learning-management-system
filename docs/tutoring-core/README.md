@@ -84,6 +84,27 @@ inside the grading transaction, so a failed record rolls the submit back.
 ORDER BY timestamp;` is the full story of one student's session. "ActivityLog is append-only" in a log means code
 tried to UPDATE a row; write a new event instead.
 
+## TC-5 Per-student session plan
+
+| Piece | Where |
+|---|---|
+| Rules | `lib/tutoring/plan.ts`: `buildStudentPlan`, `tutorSlotMinutes` (≤ 20 min, lesson ÷ group), `planWarnings` (< 5 min), `canTransition` |
+| Generation | `lib/tutoring/session-plan.ts` → `generateSessionPlans(tx, …)`: placement (chosen subject, else most recent) → centre-resolved `AgeAssessmentLesson` |
+| Create | `POST /api/academic/sessions/manage`: `startLocal` (centre time) or `startTime`, `lessonMinutes`, `studentEnrollments[{studentId, subject?}]`; session, enrolments and plans in one transaction |
+| Change | `PATCH /api/academic/plan-items/[id]`: `status`, `title`, `kind`, `plannedMinutes`, `move: up/down` |
+| UI | `/dashboard/tutor/planner` (`PlanSessionForm`), `/dashboard/tutor/sessions/[id]` (`PlanEditor`) |
+| Table | `SessionPlanItem` (migration `20261201050000_session_plan`, replaces `StudentSessionActivity`) |
+
+Student *i* of *n* is with the tutor from minute *i × slot*, so tutor-led blocks never overlap; computer practice
+comes before and written work after. Students may only start/finish their own COMPUTER and WRITTEN items while the
+session is LIVE; the tutor (or centre staff) can do everything, and their changes are audited. Starting or finishing
+an item writes PLAN_ACTIVITY_STARTED/COMPLETED to the work record; starting/submitting the item's exercise moves it
+to IN_PROGRESS/DONE. Status changes are conditional on the status read (409 on a race).
+
+**Debugging**: `SELECT e."studentId", i.* FROM "SessionPlanItem" i JOIN "StudentSessionEnrollment" e ON e.id = i."enrollmentId"
+WHERE e."sessionId" = '…' ORDER BY e.id, i."order";`. Items with `ageLessonId` NULL mean the student has no active
+placement, or no lesson exists for their level/subject/lesson number.
+
 ## Known limits
 
 - repolens lens computes guards for Python only, so TypeScript routes show "0 guarded".

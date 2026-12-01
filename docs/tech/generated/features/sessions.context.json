@@ -295,17 +295,6 @@
         "exact"
       ],
       "served": true
-    },
-    {
-      "method": "POST",
-      "path": "/api/sessions/create",
-      "handlers": [],
-      "callers": [
-        "app/dashboard/tutor/planner/SessionPlannerClient.tsx:62"
-      ],
-      "stores": [],
-      "resolution": [],
-      "served": false
     }
   ],
   "files": [
@@ -356,10 +345,6 @@
     {
       "path": "app/api/sessions/[id]/video/token/route.ts",
       "layer": "router"
-    },
-    {
-      "path": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
-      "layer": "frontend"
     },
     {
       "path": "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx",
@@ -442,12 +427,6 @@
   ],
   "calls_to_other_groups": [],
   "gaps": [
-    {
-      "code": "API_METHOD_MISMATCH",
-      "severity": "warning",
-      "message": "POST /api/sessions/create has no handler, but the route is handled for GET, PUT, so the call gets 405 Method Not Allowed. Called from app/dashboard/tutor/planner/SessionPlannerClient.tsx:62.",
-      "evidence": "POST /api/sessions/create"
-    },
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
@@ -922,28 +901,10 @@
           "exact"
         ],
         "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "POST /api/sessions/create",
-        "direction": "feature endpoint",
-        "served": false,
-        "static_chain": [
-          "app/dashboard/tutor/planner/SessionPlannerClient.tsx:62",
-          "POST /api/sessions/create",
-          "no handler found"
-        ],
-        "caller_locations": [
-          "app/dashboard/tutor/planner/SessionPlannerClient.tsx:62"
-        ],
-        "handler_locations": [],
-        "stores": [],
-        "resolution": [],
-        "first_check": "route registration and HTTP method"
       }
     ],
     "diagnostics": [
-      "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "API_METHOD_MISMATCH"
+      "API_HANDLER_WITHOUT_STATIC_CALLER"
     ],
     "safe_runtime_fields_if_instrumented": [
       "trace or request id",

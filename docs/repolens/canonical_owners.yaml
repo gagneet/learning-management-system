@@ -83,3 +83,16 @@ concepts:
     known_violations: []
     tests: [tests/api/tutoring-work-record.test.ts, tests/db/work-record-append-only.test.ts]
     consumers: []
+  - concept: session-plan
+    language: javascript
+    owner: lib/tutoring/plan.ts
+    symbols: [buildStudentPlan, tutorSlotMinutes, planWarnings, canTransition]
+    rule: Plan blocks, tutor-led staggering and plan item transitions are decided only in lib/tutoring/plan.ts; plans are created only by generateSessionPlans (lib/tutoring/session-plan.ts).
+    why: A tutor can only teach one student at a time; every plan must stagger tutor-led blocks the same way.
+    detect: 'sessionPlanItem\.(create|createMany)\('
+    allow: [lib/tutoring/session-plan.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-plan.test.ts, tests/api/tutoring-session-plan.test.ts, tests/api/tutoring-plan-routes.test.ts, tests/tutoring-plan.spec.ts]
+    consumers:
+      - {path: app/api/academic/sessions/manage/route.ts, surface: POST /api/academic/sessions/manage}
+      - {path: "app/api/academic/plan-items/[id]/route.ts", surface: "PATCH /api/academic/plan-items/[id]"}

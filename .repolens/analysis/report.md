@@ -6,7 +6,7 @@ Repository: tutoring-core. Supported analysis complete: False.
 
 Produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter; configuration 26a738faa98a.
 
-4126 nodes, 10439 relationships, 141 analysis diagnostics, 1 findings.
+4234 nodes, 10766 relationships, 139 analysis diagnostics, 0 findings.
 
 ## Linkage map
 
@@ -110,13 +110,13 @@ flowchart TD
     n_postgres_table_f2130cd75c389a -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
 ```
 
-Diagram omits 4096 nodes. Use --query to inspect one feature or module.
+Diagram omits 4204 nodes. Use --query to inspect one feature or module.
 
 ## Findings
 
 | Priority | Rule | Location | Finding |
 |---|---|---|---|
-| P2 | stack/api-method-mismatch | app/dashboard/tutor/planner/SessionPlannerClient.tsx:62 | POST /api/sessions/create has no handler, but the route is handled for GET, PUT, so the call gets 405 Method Not Allowed. Called from app/dashboard/tutor/planner/SessionPlannerClient.tsx:62. |
+| — | — | — | No findings from the checks that ran. |
 
 ## Analysis diagnostics
 
@@ -128,6 +128,8 @@ Diagram omits 4096 nodes. Use --query to inspect one feature or module.
 | warning | SQL_PARSE_ERROR | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29 | Check the SQL dialect, interpolation and parser support. |
 | info | AMBIGUOUS_CALL | lib/gamification-utils.ts:46 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | lib/gamification-utils.ts:70 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:253 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:169 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | DYNAMIC_HTTP_REQUEST | lib/video-service.ts:333 | Spell more of the path at the call site, or declare the API mapping. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/catchups/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/catchups/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -152,8 +154,6 @@ Diagram omits 4096 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/by-date/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/create/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/manage/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic-profile/[userId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic-profile/[userId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/admin/login-logs/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -258,8 +258,6 @@ Diagram omits 4096 nodes. Use --query to inspect one feature or module.
 | warning | API_CALL_WITHOUT_HANDLER | POST /api/v1/help-requests | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 | warning | API_CALL_WITHOUT_HANDLER | POST /api/v1/homework | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 | warning | API_CALL_WITHOUT_HANDLER | PATCH /api/v1/homework/{dynamic} | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
-| warning | API_METHOD_MISMATCH | POST /api/sessions/create | Use a method the route serves, or add a handler for this method. |
-| warning | API_CALL_WITHOUT_HANDLER | POST /api/v1/homework/batch | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 | warning | API_CALL_WITHOUT_HANDLER | PATCH /api/v1/help-requests/{dynamic} | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 | warning | API_CALL_WITHOUT_HANDLER | DELETE /rooms/{dynamic} | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 | warning | API_CALL_WITHOUT_HANDLER | DELETE /recordings/{dynamic} | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |

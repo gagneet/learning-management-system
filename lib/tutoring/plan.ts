@@ -1,0 +1,108 @@
+// @featuretrace:tutoring-plan — Rules for a student's session plan: blocks, tutor-led staggering, status transitions.
+// Layer: domain
+// Data flow: sessions/manage + plan-items routes → plan rules → SessionPlanItem (global)
+// Related: lib/tutoring/session-plan.ts
+//          app/api/academic/plan-items/[id]/route.ts
+// Tests: tests/api/tutoring-plan.test.ts
+import type { PlanItemKind, PlanItemStatus } from "@prisma/client";
+
+/** Longest one-to-one teaching block per student per lesson. */
+export const MAX_TUTOR_MINUTES = 20;
+/** Below this the tutor cannot meaningfully teach each student individually. */
+export const MIN_TUTOR_MINUTES = 5;
+
+export type PlanWarning = "TUTOR_TIME_SHORT";
+export const PLAN_WARNING_TEXT: Record<PlanWarning, string> = {
+  TUTOR_TIME_SHORT: `Each student gets under ${MIN_TUTOR_MINUTES} minutes with the tutor at this group size.`,
+};
+
+export interface PlanLesson {
+  id: string;
+  title: string;
+  exerciseIds: string[];
+}
+
+export interface PlanItemDraft {
+  order: number;
+  kind: PlanItemKind;
+  title: string;
+  startMinute: number;
+  plannedMinutes: number;
+  exerciseId: string | null;
+  ageLessonId: string | null;
+}
+
+export function tutorSlotMinutes(lessonMinutes: number, groupSize: number): number {
+  return Math.min(MAX_TUTOR_MINUTES, Math.floor(lessonMinutes / Math.max(1, groupSize)));
+}
+
+export function planWarnings(lessonMinutes: number, groupSize: number): PlanWarning[] {
+  return tutorSlotMinutes(lessonMinutes, groupSize) < MIN_TUTOR_MINUTES ? ["TUTOR_TIME_SHORT"] : [];
+}
+
+/**
+ * Student `index` gets the tutor at minute index × slot, so tutor-led blocks never overlap. Independent
+ * work fills the rest: computer practice before, written work after (split in two when one side is empty).
+ */
+export function buildStudentPlan(args: {
+  index: number;
+  groupSize: number;
+  lessonMinutes: number;
+  lesson: PlanLesson | null;
+}): PlanItemDraft[] {
+  const { index, groupSize, lessonMinutes, lesson } = args;
+  const slot = tutorSlotMinutes(lessonMinutes, groupSize);
+  const before = index * slot;
+  const after = lessonMinutes - before - slot;
+  const name = lesson?.title;
+  const content = { ageLessonId: lesson?.id ?? null };
+  const computer = (minutes: number): Omit<PlanItemDraft, "order" | "startMinute"> => ({
+    kind: "COMPUTER",
+    title: name ? `${name}: computer practice` : "Computer practice",
+    plannedMinutes: minutes,
+    exerciseId: lesson?.exerciseIds[0] ?? null,
+    ...content,
+  });
+  const written = (minutes: number): Omit<PlanItemDraft, "order" | "startMinute"> => ({
+    kind: "WRITTEN",
+    title: name ? `${name}: written work` : "Written work",
+    plannedMinutes: minutes,
+    exerciseId: null,
+    ...content,
+  });
+  const tutor = {
+    kind: "TUTOR_LED" as const,
+    title: name ? `${name}: with the tutor` : "Tutor-led teaching",
+    plannedMinutes: slot,
+    exerciseId: null,
+    ...content,
+  };
+  const half = (m: number): number => Math.ceil(m / 2);
+
+  const blocks =
+    before === 0
+      ? [tutor, computer(half(after)), written(after - half(after))]
+      : after === 0
+        ? [computer(half(before)), written(before - half(before)), tutor]
+        : [computer(before), tutor, written(after)];
+
+  let start = 0;
+  return blocks
+    .filter((b) => b.plannedMinutes > 0)
+    .map((b, n) => {
+      const item = { ...b, order: n + 1, startMinute: start };
+      start += b.plannedMinutes;
+      return item;
+    });
+}
+
+const TRANSITIONS: Record<PlanItemStatus, readonly PlanItemStatus[]> = {
+  TODO: ["IN_PROGRESS", "DONE", "SKIPPED"],
+  IN_PROGRESS: ["DONE", "SKIPPED", "TODO"],
+  DONE: ["IN_PROGRESS"],
+  SKIPPED: ["TODO"],
+};
+
+export function canTransition(from: PlanItemStatus, to: PlanItemStatus): boolean {
+  return TRANSITIONS[from].includes(to);
+}

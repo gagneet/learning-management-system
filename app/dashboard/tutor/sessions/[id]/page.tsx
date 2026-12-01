@@ -1,8 +1,15 @@
+// @featuretrace:tutoring-plan — Tutor's session page: details, every student's plan (PlanEditor) and attendance.
+// Layer: frontend
+// Data flow: auth() → prisma.session (own, with enrolments + planItems) → PlanEditor (centre-scoped)
+// Related: components/tutoring/PlanEditor.tsx
+//          lib/tutoring/levels.ts
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import Header from "@/components/Header";
+import PlanEditor from "@/components/tutoring/PlanEditor";
+import { levelLabel } from "@/lib/tutoring/levels";
 
 interface SessionDetailsPageProps {
   params: Promise<{
@@ -39,8 +46,7 @@ export default async function SessionDetailsPage({ params }: SessionDetailsPageP
               email: true,
             },
           },
-          course: { select: { id: true, title: true } },
-          lesson: { select: { id: true, title: true } },
+          planItems: { orderBy: { order: "asc" } },
         },
       },
       tutor: {
@@ -74,6 +80,16 @@ export default async function SessionDetailsPage({ params }: SessionDetailsPageP
   if (sessionData.tutorId !== user.id) {
     redirect("/dashboard");
   }
+
+  // Level label (staff view) of the lesson each plan was built from
+  const lessonIds = sessionData.studentEnrollments.flatMap((e) => e.planItems.map((i) => i.ageLessonId)).filter((id): id is string => !!id);
+  const planLessons = lessonIds.length
+    ? await prisma.ageAssessmentLesson.findMany({
+        where: { id: { in: [...new Set(lessonIds)] } },
+        select: { id: true, subject: true, assessmentAge: { select: { displayLabel: true, australianYear: true } } },
+      })
+    : [];
+  const placementByLesson = new Map(planLessons.map((l) => [l.id, `${l.subject.toLowerCase()} ${levelLabel(l.assessmentAge, "STAFF")}`]));
 
   // Calculate duration from startTime and endTime
   const durationMinutes = sessionData.endTime
@@ -246,6 +262,31 @@ export default async function SessionDetailsPage({ params }: SessionDetailsPageP
               </a>
             </div>
           )}
+        </div>
+
+        {/* Student plans (TC-5) */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Student plans</h2>
+          <PlanEditor
+            plans={sessionData.studentEnrollments.map((e) => {
+              const lessonId = e.planItems.find((i) => i.ageLessonId)?.ageLessonId ?? null;
+              const placement = lessonId ? placementByLesson.get(lessonId) : undefined;
+              return {
+                enrollmentId: e.id,
+                studentName: e.student.name ?? "Student",
+                level: placement ?? null,
+                items: e.planItems.map((i) => ({
+                  id: i.id,
+                  order: i.order,
+                  kind: i.kind,
+                  title: i.title,
+                  startMinute: i.startMinute,
+                  plannedMinutes: i.plannedMinutes,
+                  status: i.status,
+                })),
+              };
+            })}
+          />
         </div>
 
         {/* Attendance Stats */}

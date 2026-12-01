@@ -44,7 +44,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | health | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/health.md#debugging-plan) | `repolens analyze --query health` |
 | help-requests | 2 | API_CALL_WITHOUT_HANDLER | [open](features/help-requests.md#debugging-plan) | `repolens analyze --query help-requests` |
 | home | 0 | none found | [open](features/home.md#debugging-plan) | `repolens analyze --query home` |
-| homework | 3 | API_CALL_WITHOUT_HANDLER | [open](features/homework.md#debugging-plan) | `repolens analyze --query homework` |
+| homework | 2 | API_CALL_WITHOUT_HANDLER | [open](features/homework.md#debugging-plan) | `repolens analyze --query homework` |
 | lesson-builder | 1 | none found | [open](features/lesson-builder.md#debugging-plan) | `repolens analyze --query lesson-builder` |
 | lesson-marking-queue | 1 | none found | [open](features/lesson-marking-queue.md#debugging-plan) | `repolens analyze --query lesson-marking-queue` |
 | lessons | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/lessons.md#debugging-plan) | `repolens analyze --query lessons` |
@@ -54,7 +54,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | promotion-tests | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/promotion-tests.md#debugging-plan) | `repolens analyze --query promotion-tests` |
 | recordings | 1 | API_CALL_WITHOUT_HANDLER, DYNAMIC_HTTP_REQUEST | [open](features/recordings.md#debugging-plan) | `repolens analyze --query recordings` |
 | rooms | 1 | API_CALL_WITHOUT_HANDLER, DYNAMIC_HTTP_REQUEST | [open](features/rooms.md#debugging-plan) | `repolens analyze --query rooms` |
-| sessions | 15 | API_HANDLER_WITHOUT_STATIC_CALLER, API_METHOD_MISMATCH | [open](features/sessions.md#debugging-plan) | `repolens analyze --query sessions` |
+| sessions | 14 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/sessions.md#debugging-plan) | `repolens analyze --query sessions` |
 | student-goals | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-goals.md#debugging-plan) | `repolens analyze --query student-goals` |
 | student-placements | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-placements.md#debugging-plan) | `repolens analyze --query student-placements` |
 | student-traits | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-traits.md#debugging-plan) | `repolens analyze --query student-traits` |

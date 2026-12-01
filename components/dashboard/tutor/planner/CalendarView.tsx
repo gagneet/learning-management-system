@@ -122,14 +122,8 @@ export default function CalendarView({
             onClick={onCreateSession}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
           >
-            + New Session
+            + Plan a session
           </button>
-          <Link
-            href="/dashboard/tutor/planner/templates"
-            className="px-4 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors"
-          >
-            📋 Templates
-          </Link>
         </div>
 
         <div className="flex items-center gap-3">

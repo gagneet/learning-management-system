@@ -31,7 +31,7 @@ jest.mock("@/lib/prisma", () => {
     activityLog: m(),
     exercise: m(),
     exerciseAttempt: m(),
-    studentSessionActivity: m(),
+    sessionPlanItem: m(),
     homeworkAssignment: m(),
     homeworkExercise: m(),
     helpRequest: m(),
@@ -52,7 +52,8 @@ const db = prisma as unknown as Record<
   | "exerciseAttempt"
   | "helpRequest"
   | "tutorNote"
-  | "user",
+  | "user"
+  | "sessionPlanItem",
   Model
 >;
 const mockAuth = auth as unknown as jest.Mock;
@@ -127,6 +128,11 @@ describe("routes write to the work record", () => {
     const res = await startExercise(req("/api/v1/exercises/x1/start", { sessionEnrollmentId: "e1" }), params("x1"));
     expect(res.status).toBeLessThan(300);
     expect(lastRow()).toMatchObject({ activityType: "EXERCISE_START", activityId: "x1", enrollmentId: "e1" });
+    // the matching computer item in the student's plan moves to IN_PROGRESS
+    expect(db.sessionPlanItem.updateMany.mock.calls[0][0]).toMatchObject({
+      where: { enrollmentId: "e1", exerciseId: "x1", kind: "COMPUTER", status: "TODO" },
+      data: { status: "IN_PROGRESS" },
+    });
   });
 
   it("exercise start outside a session records nothing", async () => {
@@ -159,6 +165,10 @@ describe("routes write to the work record", () => {
       activityType: "EXERCISE_SUBMIT",
       activityId: "x1",
       details: { attemptId: "a1", score: 10, maxScore: 10 },
+    });
+    expect(db.sessionPlanItem.updateMany.mock.calls[0][0]).toMatchObject({
+      where: { enrollmentId: "e1", exerciseId: "x1", kind: "COMPUTER", status: { in: ["TODO", "IN_PROGRESS"] } },
+      data: { status: "DONE" },
     });
   });
 

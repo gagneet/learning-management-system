@@ -741,7 +741,24 @@ erDiagram
     text sessionId FK
     text userId FK
   }
-  e55["SessionPresenceLog"] {
+  e55["SessionPlanItem"] {
+    text id PK
+    text enrollmentId FK
+    text centreId FK
+    int order
+    planitemkind kind
+    text title
+    int startMinute
+    int plannedMinutes
+    planitemstatus status
+    text exerciseId FK
+    text ageLessonId FK
+    timestamp_3 startedAt
+    timestamp_3 completedAt
+    timestamp_3 createdAt
+    timestamp_3 updatedAt
+  }
+  e56["SessionPresenceLog"] {
     text id PK
     text centreId FK
     text sessionId FK
@@ -750,7 +767,7 @@ erDiagram
     text event
     timestamp_3 timestamp
   }
-  e56["SessionTemplate"] {
+  e57["SessionTemplate"] {
     text id PK
     text tutorId FK
     text centreId FK
@@ -765,7 +782,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e57["Streak"] {
+  e58["Streak"] {
     text id PK
     text userId FK
     streaktype type
@@ -776,7 +793,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e58["StudentAccount"] {
+  e59["StudentAccount"] {
     text id PK
     text studentId FK
     decimal_10_2 totalBilled
@@ -787,7 +804,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e59["StudentAgeAssessment"] {
+  e60["StudentAgeAssessment"] {
     text id PK
     text studentId
     tuitionsubject subject
@@ -805,7 +822,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e60["StudentGoal"] {
+  e61["StudentGoal"] {
     text id PK
     text studentId FK
     text goalText
@@ -813,17 +830,6 @@ erDiagram
     timestamp_3 targetDate
     boolean isAchieved
     timestamp_3 achievedAt
-    timestamp_3 createdAt
-    timestamp_3 updatedAt
-  }
-  e61["StudentSessionActivity"] {
-    text id PK
-    text enrollmentId FK
-    text exerciseId FK
-    activitystatus status
-    timestamp_3 startedAt
-    timestamp_3 completedAt
-    int progressPct
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
@@ -982,7 +988,13 @@ erDiagram
     text description
     timestamp_3 createdAt
   }
-  e74["pg_constraint"] {
+  e74["StudentSessionActivity_enrollmentId_fkey"] {
+    %% columns not resolved
+  }
+  e75["StudentSessionActivity_exerciseId_fkey"] {
+    %% columns not resolved
+  }
+  e76["pg_constraint"] {
     %% columns not resolved
   }
   e65 }o--o| e69 : "foreign key"
@@ -1016,7 +1028,7 @@ erDiagram
   e8 }o--|| e9 : "foreign key"
   e8 }o--o| e69 : "foreign key"
   e8 }o--|| e22 : "foreign key"
-  e8 }o--|| e59 : "foreign key"
+  e8 }o--|| e60 : "foreign key"
   e13 }o--|| e37 : "foreign key"
   e13 }o--|| e30 : "foreign key"
   e44 }o--o| e29 : "foreign key"
@@ -1026,18 +1038,16 @@ erDiagram
   e51 }o--|| e48 : "foreign key"
   e51 }o--o| e10 : "foreign key"
   e51 }o--o| e69 : "foreign key"
-  e61 }o--o| e32 : "foreign key"
-  e61 }o--|| e62 : "foreign key"
   e42 }o--|| e41 : "foreign key"
   e67 }o--|| e65 : "foreign key"
   e67 }o--|| e69 : "foreign key"
   e14 }o--|| e53 : "foreign key"
   e14 }o--o| e69 : "foreign key"
   e32 }o--|| e44 : "foreign key"
-  e55 }o--|| e53 : "foreign key"
-  e55 }o--|| e69 : "foreign key"
-  e55 }o--|| e22 : "foreign key"
-  e55 }o--|| e62 : "foreign key"
+  e56 }o--|| e53 : "foreign key"
+  e56 }o--|| e69 : "foreign key"
+  e56 }o--|| e22 : "foreign key"
+  e56 }o--|| e62 : "foreign key"
   e3 }o--|| e69 : "foreign key"
   e3 }o--|| e22 : "foreign key"
   e3 }o--|| e62 : "foreign key"
@@ -1046,15 +1056,19 @@ erDiagram
   e38 }o--o| e69 : "foreign key"
   e38 }o--|| e22 : "foreign key"
   e38 }o--o| e62 : "foreign key"
-  e60 }o--|| e69 : "foreign key"
+  e61 }o--|| e69 : "foreign key"
   e23 }o--|| e53 : "foreign key"
   e23 }o--o| e69 : "foreign key"
-  e57 }o--|| e69 : "foreign key"
+  e58 }o--|| e69 : "foreign key"
   e39 }o--|| e32 : "foreign key"
   e39 }o--|| e69 : "foreign key"
   e39 }o--o| e62 : "foreign key"
   e39 }o--|| e30 : "foreign key"
   e52 }o--|| e22 : "foreign key"
+  e55 }o--o| e32 : "foreign key"
+  e55 }o--o| e6 : "foreign key"
+  e55 }o--|| e22 : "foreign key"
+  e55 }o--|| e62 : "foreign key"
   e9 }o--|| e11 : "foreign key"
   e9 }o--o| e22 : "foreign key"
   e15 }o--|| e22 : "foreign key"
@@ -1113,7 +1127,7 @@ erDiagram
   e5 }o--o| e11 : "foreign key"
   e5 }o--|| e69 : "foreign key"
   e5 }o--|| e22 : "foreign key"
-  e5 }o--|| e59 : "foreign key"
+  e5 }o--|| e60 : "foreign key"
   e72 }o--|| e53 : "foreign key"
   e72 }o--|| e69 : "foreign key"
   e72 }o--|| e22 : "foreign key"
@@ -1125,19 +1139,19 @@ erDiagram
   e7 }o--o| e53 : "foreign key"
   e7 }o--o| e69 : "foreign key"
   e7 }o--|| e22 : "foreign key"
-  e7 }o--|| e59 : "foreign key"
-  e59 }o--o| e11 : "foreign key"
-  e59 }o--|| e69 : "foreign key"
-  e59 }o--|| e22 : "foreign key"
+  e7 }o--|| e60 : "foreign key"
+  e60 }o--o| e11 : "foreign key"
+  e60 }o--|| e69 : "foreign key"
+  e60 }o--|| e22 : "foreign key"
   e31 }o--|| e69 : "foreign key"
   e31 }o--|| e30 : "foreign key"
   e41 }o--|| e22 : "foreign key"
-  e41 }o--|| e58 : "foreign key"
+  e41 }o--|| e59 : "foreign key"
   e41 }o--o| e34 : "foreign key"
-  e56 }o--|| e69 : "foreign key"
-  e56 }o--|| e22 : "foreign key"
-  e58 }o--|| e69 : "foreign key"
-  e58 }o--|| e22 : "foreign key"
+  e57 }o--|| e69 : "foreign key"
+  e57 }o--|| e22 : "foreign key"
+  e59 }o--|| e69 : "foreign key"
+  e59 }o--|| e22 : "foreign key"
   e34 }o--|| e22 : "foreign key"
   e70 }o--|| e53 : "foreign key"
   e70 }o--|| e69 : "foreign key"
@@ -1201,13 +1215,13 @@ erDiagram
 | `SLAConfig` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Session` | PostgreSQL table | 27 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql | yes |
 | `SessionAttendance` | PostgreSQL table | 6 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `SessionPlanItem` | PostgreSQL table | 15 | prisma/migrations/20261201050000_session_plan/migration.sql | yes |
 | `SessionPresenceLog` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `SessionTemplate` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql | yes |
 | `Streak` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `StudentAccount` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `StudentAgeAssessment` | PostgreSQL table | 16 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
 | `StudentGoal` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `StudentSessionActivity` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `StudentSessionEnrollment` | PostgreSQL table | 16 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `StudentStrengthWeakness` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `SubjectAssessment` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
@@ -1220,4 +1234,14 @@ erDiagram
 | `VideoRecording` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `WhiteboardState` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `XPTransaction` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `StudentSessionActivity_enrollmentId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `StudentSessionActivity_exerciseId_fkey` | PostgreSQL table | not resolved |  | yes |
 | `pg_constraint` | PostgreSQL table | not resolved |  | yes |
+
+## Tables the scanned DDL removes
+
+Named elsewhere in the source, but a later statement drops or renames them, so they are not drawn.
+
+| Table | What happened |
+|---|---|
+| `StudentSessionActivity` | dropped in prisma/migrations/20261201050000_session_plan/migration.sql |

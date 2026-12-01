@@ -18,17 +18,6 @@
     },
     {
       "method": "POST",
-      "path": "/api/v1/homework/batch",
-      "handlers": [],
-      "callers": [
-        "app/dashboard/tutor/planner/SessionPlannerClient.tsx:103"
-      ],
-      "stores": [],
-      "resolution": [],
-      "served": false
-    },
-    {
-      "method": "POST",
       "path": "/api/v1/homework",
       "handlers": [],
       "callers": [
@@ -50,10 +39,6 @@
       "layer": "frontend"
     },
     {
-      "path": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
-      "layer": "frontend"
-    },
-    {
       "path": "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx",
       "layer": "frontend"
     }
@@ -72,12 +57,6 @@
       "severity": "warning",
       "message": "No matching backend handler was found for POST /api/v1/homework.",
       "evidence": "POST /api/v1/homework"
-    },
-    {
-      "code": "API_CALL_WITHOUT_HANDLER",
-      "severity": "warning",
-      "message": "No matching backend handler was found for POST /api/v1/homework/batch.",
-      "evidence": "POST /api/v1/homework/batch"
     }
   ],
   "debugging": {
@@ -95,23 +74,6 @@
         ],
         "caller_locations": [
           "app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx:31"
-        ],
-        "handler_locations": [],
-        "stores": [],
-        "resolution": [],
-        "first_check": "route registration and HTTP method"
-      },
-      {
-        "request": "POST /api/v1/homework/batch",
-        "direction": "feature endpoint",
-        "served": false,
-        "static_chain": [
-          "app/dashboard/tutor/planner/SessionPlannerClient.tsx:103",
-          "POST /api/v1/homework/batch",
-          "no handler found"
-        ],
-        "caller_locations": [
-          "app/dashboard/tutor/planner/SessionPlannerClient.tsx:103"
         ],
         "handler_locations": [],
         "stores": [],

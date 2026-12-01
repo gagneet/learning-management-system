@@ -15,7 +15,7 @@ before it is written. Status: `todo` → `tests` (failing tests committed) → `
 | TC-2 | Level labels: Year level for parents, assessment age + Year level for staff | `tutoring-levels` | done (parents); students: open question |
 | TC-3 | Presence heartbeat client + active time | `tutoring-presence` | done |
 | TC-4 | Unified work record (append-only `ActivityLog`) | `tutoring-work-record` | done (paper/plan events wired in TC-5/TC-8) |
-| TC-5 | Per-student session plan (TUTOR_LED / COMPUTER / WRITTEN) | `tutoring-plan` | todo |
+| TC-5 | Per-student session plan (TUTOR_LED / COMPUTER / WRITTEN) | `tutoring-plan` | done (exercises attach once Exercise moves to the level curriculum) |
 | TC-6 | Student workspace ("my session") | `tutoring-workspace` | todo |
 | TC-7 | Tutor console: all students, need-sorted, focus on one | `tutoring-console` | todo |
 | TC-8 | Paper work: upload, QR, mark as the student's work | `tutoring-paper` | todo |
@@ -80,9 +80,9 @@ PLAN_ACTIVITY_STARTED/COMPLETED. Never updated or deleted by app code.
 
 ## TC-5 Per-student session plan
 
-**Known defect (found by `repolens analyze`)**: the tutor planner (`SessionPlannerClient.tsx`) posts to
-`/api/sessions/create` without `provider` (always 400) and sends `studentIds`, which that route ignores.
-The rebuilt planner must create sessions through `POST /api/academic/sessions/manage` (capacity-checked).
+**Fixed defect (found by `repolens analyze`)**: the old planner posted to `/api/sessions/create` without
+`provider` (always 400) and its whole-class activity blocks were discarded. Replaced by `PlanSessionForm`
+→ `POST /api/academic/sessions/manage`; the old form and both `sessions/create` routes are deleted.
 
 **Rules**: `SessionPlanItem` (enrollmentId, order, kind TUTOR_LED|COMPUTER|WRITTEN, title,
 exerciseId?, ageLessonId?, status TODO|IN_PROGRESS|DONE|SKIPPED, startedAt, completedAt).

@@ -13,7 +13,7 @@ CREATE INDEX "ActivityLog_enrollmentId_timestamp_idx" ON "ActivityLog"("enrollme
 CREATE UNIQUE INDEX "ActivityLog_enrollmentId_clientEventId_key" ON "ActivityLog"("enrollmentId", "clientEventId");
 
 -- SQL-only: rows are append-only. UPDATE is refused; DELETE stays possible so enrolment cascades still work.
-CREATE FUNCTION "ActivityLog_append_only"() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION "ActivityLog_append_only"() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   RAISE EXCEPTION 'ActivityLog is append-only (work record); insert a new row instead';
 END;

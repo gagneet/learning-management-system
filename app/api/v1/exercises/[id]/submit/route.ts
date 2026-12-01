@@ -134,9 +134,14 @@ export async function POST(
           activityId: attempt.exerciseId,
           details: { attemptId, score: isAutoGradable ? score : null, maxScore: attempt.exercise.maxScore },
         });
-        await tx.studentSessionActivity.updateMany({
-          where: { enrollmentId: attempt.sessionEnrollmentId, exerciseId: attempt.exerciseId, status: "WORKING" },
-          data: { status: "COMPLETED", completedAt: new Date(), progressPct: 100 },
+        await tx.sessionPlanItem.updateMany({
+          where: {
+            enrollmentId: attempt.sessionEnrollmentId,
+            exerciseId: attempt.exerciseId,
+            kind: "COMPUTER",
+            status: { in: ["TODO", "IN_PROGRESS"] },
+          },
+          data: { status: "DONE", completedAt: new Date() },
         });
       }
 

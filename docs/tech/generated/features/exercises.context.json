@@ -23,7 +23,7 @@
         "Exercise",
         "ExerciseAttempt",
         "HomeworkAssignment",
-        "StudentSessionActivity",
+        "SessionPlanItem",
         "StudentSessionEnrollment"
       ],
       "resolution": [
@@ -69,7 +69,7 @@
         "GamificationProfile",
         "HomeworkAssignment",
         "HomeworkExercise",
-        "StudentSessionActivity",
+        "SessionPlanItem",
         "StudentSessionEnrollment",
         "XPTransaction"
       ],
@@ -113,6 +113,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201050000_session_plan/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -139,7 +143,7 @@
       "kind": "postgres_table"
     },
     {
-      "name": "StudentSessionActivity",
+      "name": "SessionPlanItem",
       "kind": "postgres_table"
     },
     {
@@ -180,7 +184,7 @@
           "Exercise",
           "ExerciseAttempt",
           "HomeworkAssignment",
-          "StudentSessionActivity",
+          "SessionPlanItem",
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
@@ -194,7 +198,7 @@
           "Exercise",
           "ExerciseAttempt",
           "HomeworkAssignment",
-          "StudentSessionActivity",
+          "SessionPlanItem",
           "StudentSessionEnrollment"
         ],
         "resolution": [
@@ -237,7 +241,7 @@
           "GamificationProfile",
           "HomeworkAssignment",
           "HomeworkExercise",
-          "StudentSessionActivity",
+          "SessionPlanItem",
           "StudentSessionEnrollment",
           "XPTransaction"
         ],
@@ -253,7 +257,7 @@
           "GamificationProfile",
           "HomeworkAssignment",
           "HomeworkExercise",
-          "StudentSessionActivity",
+          "SessionPlanItem",
           "StudentSessionEnrollment",
           "XPTransaction"
         ],

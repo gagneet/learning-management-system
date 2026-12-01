@@ -5,6 +5,7 @@ import { resolveLessons, visibleCurriculum } from '../lib/academic/curriculum';
 import { approveRefund } from '../app/api/finance/_lib/shared';
 import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
+import { generateSessionPlans } from '../lib/tutoring/session-plan';
 
 // Constants for time calculations
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -53,7 +54,7 @@ async function main() {
   await prisma.helpRequest.deleteMany({});
   await prisma.sessionPresenceLog.deleteMany({});
   await prisma.activityLog.deleteMany({});
-  await prisma.studentSessionActivity.deleteMany({});
+  await prisma.sessionPlanItem.deleteMany({});
   await prisma.tutorNote.deleteMany({});
   await prisma.contentAssignment.deleteMany({});
   await prisma.studentSessionEnrollment.deleteMany({});
@@ -3649,30 +3650,8 @@ async function main() {
     console.log('✅ Physical work upload created (1 scanned worksheet with annotations)');
   }
 
-  // 10. Student Session Activities (real-time tracking)
+  // 10. Session plans: generated at the end of the seed, once level placements exist
   const sessionEnrollments = await prisma.studentSessionEnrollment.findMany({ take: 3 });
-  if (sessionEnrollments.length > 0 && exercises.length > 0) {
-    await prisma.studentSessionActivity.createMany({
-      data: [
-        {
-          enrollmentId: sessionEnrollments[0].id,
-          exerciseId: exercises[0].id,
-          status: 'COMPLETED',
-          startedAt: new Date(Date.now() - 3600000),
-          completedAt: new Date(Date.now() - 1800000),
-          progressPct: 100,
-        },
-        {
-          enrollmentId: sessionEnrollments[1]?.id || sessionEnrollments[0].id,
-          exerciseId: exercises[1].id,
-          status: 'WORKING',
-          startedAt: new Date(Date.now() - 1200000),
-          progressPct: 65,
-        },
-      ],
-    });
-    console.log('✅ Student session activities created (2 real-time activity trackers)');
-  }
 
   // 11. Help Requests
   const sessions = await prisma.session.findMany({ where: { status: 'LIVE' }, take: 1 });
@@ -4510,6 +4489,21 @@ async function main() {
     data: { status: 'COMPLETED', completedAt: new Date(completedSession2.startTime.getTime() + 5 * ONE_DAY_MS) },
   });
   await updateOverdueCatchups();
+
+  // 10. Session plans (TC-5): every seeded session gets per-student plans from the students' placements
+  const seededSessions = await prisma.session.findMany({
+    select: { id: true, centreId: true, duration: true, studentEnrollments: { select: { id: true, studentId: true }, orderBy: { createdAt: 'asc' } } },
+  });
+  for (const s of seededSessions) {
+    await prisma.$transaction((tx) =>
+      generateSessionPlans(tx, {
+        centreId: s.centreId,
+        lessonMinutes: s.duration ?? 60,
+        students: s.studentEnrollments.map((e) => ({ enrollmentId: e.id, studentId: e.studentId, subject: null })),
+      }),
+    );
+  }
+  console.log(`✅ Session plans generated for ${seededSessions.length} sessions`);
 }
 
 main()
