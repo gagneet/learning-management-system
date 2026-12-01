@@ -55,6 +55,11 @@ describe("loadStudentWorkspace", () => {
     expect(findFirst.mock.calls[0][0].where).toEqual({ sessionId: "sess1", studentId: "s1", centreId: "c1" });
   });
 
+  it("returns null without querying when the student has no centre", async () => {
+    expect(await loadStudentWorkspace(db, { id: "s1", centerId: null }, "sess1")).toBeNull();
+    expect(findFirst).not.toHaveBeenCalled();
+  });
+
   it("returns null when the student is not enrolled (the page then 404s)", async () => {
     findFirst.mockResolvedValue(null);
     expect(await loadStudentWorkspace(db, student, "someone-elses")).toBeNull();

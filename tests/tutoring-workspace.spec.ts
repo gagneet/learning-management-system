@@ -80,7 +80,10 @@ test.describe("TC-6 student workspace", () => {
     await page.goto(`/dashboard/student/session/${sessionId}`);
     const before = await page.locator('[aria-current="step"]').textContent();
     await page.getByRole("button", { name: "I've finished" }).click();
-    await expect(page.locator('[aria-current="step"]')).not.toHaveText(before ?? "", { timeout: 15_000 });
+    // Either a different item is now current, or that was the last one and the plan is complete.
+    await expect
+      .poll(async () => ((await page.locator('[aria-current="step"]').count()) === 0 ? "all done" : await page.locator('[aria-current="step"]').textContent()), { timeout: 15_000 })
+      .not.toBe(before);
     const done = await prisma.sessionPlanItem.count({ where: { enrollmentId, status: "DONE" } });
     expect(done).toBeGreaterThan(0);
   });

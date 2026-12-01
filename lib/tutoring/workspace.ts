@@ -89,8 +89,9 @@ export async function loadStudentWorkspace(
   student: { id: string; centerId: string | null | undefined },
   sessionId: string,
 ): Promise<StudentWorkspaceView | null> {
+  if (!student.centerId) return null; // every student belongs to a centre; without one there is nothing to show
   const row = await db.studentSessionEnrollment.findFirst({
-    where: { sessionId, studentId: student.id, centreId: student.centerId ?? "none" },
+    where: { sessionId, studentId: student.id, centreId: student.centerId },
     select: SELECT,
   });
   if (!row) return null;
