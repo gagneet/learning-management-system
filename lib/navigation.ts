@@ -76,6 +76,7 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/student/homework": { label: "Homework" },
   "/dashboard/student/exercises/[id]": { label: "Exercise", parent: "/dashboard/student/homework" },
   "/dashboard/student/help": { label: "Request Help" },
+  "/dashboard/student/help/[id]": { label: "Help Request" },
   "/dashboard/student/goals": { label: "My Goals" },
   "/dashboard/student/catchups": { label: "Catch-ups" },
   "/dashboard/student/catchups/[id]": { label: "Catch-up" },
@@ -86,6 +87,7 @@ const ROUTES: Record<string, Route> = {
 
   // Tutor
   "/dashboard/tutor/my-day": { label: "Today's Sessions" },
+  "/dashboard/tutor/help/[id]": { label: "Help Request", parent: "/dashboard/tutor/my-day" },
   "/dashboard/tutor/planner": { label: "Plan Session" },
   "/dashboard/tutor/lessons": { label: "Lesson Builder" },
   "/dashboard/tutor/students": { label: "My Students" },
@@ -123,6 +125,7 @@ const ROUTES: Record<string, Route> = {
 
   // Centre (supervisor, centre admin, finance)
   "/dashboard/supervisor/fees": { label: "Fees & Invoices" },
+  "/dashboard/supervisor/help/[id]": { label: "Help Request", parent: "/dashboard/supervisor" },
   "/dashboard/supervisor/fees/invoices/[id]": { label: "Invoice", parent: "/dashboard/supervisor/fees" },
   "/dashboard/supervisor/transactions": { label: "Transactions" },
   "/dashboard/supervisor/governance/approvals": { label: "Approvals" },

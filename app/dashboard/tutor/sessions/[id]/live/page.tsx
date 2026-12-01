@@ -7,11 +7,11 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import TutorConsole, { type ConsoleFocus, type ConsoleTile } from "@/components/tutoring/TutorConsole";
+import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { canRunConsole, minutesSince, sortByNeed, studentState } from "@/lib/tutoring/console";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import PageCrumb from "@/components/navigation/PageCrumb";
 
-const OPEN_HELP = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] as const;
 
 export default async function TutorConsolePage({
   params,
@@ -56,8 +56,8 @@ export default async function TutorConsolePage({
             orderBy: { order: "asc" },
           },
           helpRequests: {
-            where: { status: { in: [...OPEN_HELP] } },
-            select: { id: true, priority: true, message: true },
+            where: { status: { in: [...OPEN_HELP_STATUSES] } },
+            select: { id: true, status: true, priority: true, message: true },
             orderBy: { createdAt: "asc" },
             take: 1,
           },

@@ -229,6 +229,7 @@ describe("TC-10 audit entries for tutoring actions", () => {
     db.helpRequest.findUnique.mockResolvedValue({
       id: "h1",
       status: "PENDING",
+      centreId: "c1",
       acknowledgedAt: null,
       resolvedById: null,
       responseText: null,

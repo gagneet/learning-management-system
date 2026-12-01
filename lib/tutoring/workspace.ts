@@ -5,9 +5,9 @@
 //          components/tutoring/StudentWorkspace.tsx
 //          lib/tutoring/plan.ts
 // Tests: tests/api/tutoring-workspace.test.ts
+import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import type { PlanItemKind, PlanItemStatus, Prisma, PrismaClient, SessionMode, SessionStatus } from "@prisma/client";
 
-const OPEN_HELP = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] as const;
 
 /** The item in progress, else the first still to do (by order); null when nothing is left. */
 export function currentPlanItem<T extends { order: number; status: PlanItemStatus }>(items: T[]): T | null {
@@ -43,7 +43,7 @@ export interface StudentWorkspaceView {
   lessonTitle: string | null;
   items: WorkspaceItem[];
   currentItemId: string | null;
-  openHelpRequest: { id: string; status: string } | null;
+  openHelpRequest: { id: string; status: string; responseText: string | null } | null;
 }
 
 const SELECT = {
@@ -76,8 +76,8 @@ const SELECT = {
     orderBy: { order: "asc" },
   },
   helpRequests: {
-    where: { status: { in: [...OPEN_HELP] } },
-    select: { id: true, status: true },
+    where: { status: { in: [...OPEN_HELP_STATUSES] } },
+    select: { id: true, status: true, responseText: true },
     orderBy: { createdAt: "desc" },
     take: 1,
   },

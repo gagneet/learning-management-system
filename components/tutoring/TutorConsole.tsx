@@ -1,17 +1,21 @@
 "use client";
 // @featuretrace:tutoring-console — Tutor console: every student as a tile sorted by need; focus mode for one student.
+// @featuretrace:help-request — Focus panel: one-tap help steps + quick reply + link to the request's detail page.
 // Layer: frontend
 // Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)
 // Related: lib/tutoring/console.ts
 //          app/dashboard/tutor/sessions/[id]/live/page.tsx
 //          components/tutoring/PlanEditor.tsx
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { PlanItemKind, SessionStatus } from "@prisma/client";
+import type { HelpRequestStatus, PlanItemKind, SessionStatus } from "@prisma/client";
 import PlanEditor, { type StudentPlanView } from "@/components/tutoring/PlanEditor";
 import { NEED_LABEL, type NeedState } from "@/lib/tutoring/console";
 import PaperMarkForm, { type PaperView } from "@/components/tutoring/PaperMarkForm";
 import PaperUpload from "@/components/tutoring/PaperUpload";
+import HelpRequestActions from "@/components/help/HelpRequestActions";
+import { helpActions } from "@/lib/help-requests";
 
 export interface ConsoleTile {
   enrollmentId: string;
@@ -24,7 +28,7 @@ export interface ConsoleTile {
   minutesOnItem: number | null;
   activeMinutes: number;
   minutesSinceVisit: number | null;
-  help: { id: string; priority: string; message: string | null } | null;
+  help: { id: string; status: HelpRequestStatus; priority: string; message: string | null } | null;
 }
 
 export interface ConsoleFocus {
@@ -95,9 +99,6 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   async function openFocus(t: ConsoleTile): Promise<void> {
     await call(`/api/academic/sessions/${session.id}/visits`, "POST", { enrollmentId: t.enrollmentId });
     router.push(`?focus=${t.enrollmentId}`, { scroll: false });
-  }
-  async function resolveHelp(id: string): Promise<void> {
-    if (await call(`/api/academic/help-requests/${id}`, "PATCH", { status: "RESOLVED" })) router.refresh();
   }
   async function addNote(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
@@ -187,13 +188,15 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
             </div>
 
             {focused.help && (
-              <div className="flex items-center gap-3 rounded-lg bg-red-50 p-3 dark:bg-red-950/40">
-                <p className="flex-1 text-sm text-red-900 dark:text-red-100">
-                  Help requested{focused.help.message ? `: “${focused.help.message}”` : ""}
+              <div className="space-y-3 rounded-lg bg-red-50 p-3 dark:bg-red-950/40">
+                <p className="text-sm text-red-900 dark:text-red-100">
+                  Help requested{focused.help.message ? `: “${focused.help.message}”` : ""}{" "}
+                  <Link href={`/dashboard/tutor/help/${focused.help.id}`} className="font-semibold underline">
+                    Details
+                  </Link>
                 </p>
-                <button type="button" disabled={busy} onClick={() => resolveHelp(focused.help!.id)} className={`${btn} bg-red-600 text-white hover:bg-red-700`}>
-                  Mark helped
-                </button>
+                {/* Only staff reach the console, and staff all share the same steps. */}
+                <HelpRequestActions key={focused.help.id} id={focused.help.id} actions={helpActions(focused.help.status, "TEACHER")} canReply idPrefix="console-help" />
               </div>
             )}
 

@@ -1,18 +1,15 @@
+// @featuretrace:help-request — Read one help request; staff move it along / reply, the student can cancel.
+// Layer: router
+// Data flow: detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → HelpRequest + AuditEvent (centre-scoped)
+// Related: lib/help-requests.ts, components/help/HelpRequestActions.tsx
+// Tests: tests/api/help-requests.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate } from "@/lib/audit";
-import type { HelpRequest, HelpRequestStatus, Role } from "@prisma/client";
+import { HelpRequestStatus, type HelpRequest, type Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { privacyFor } from "@/lib/centre-privacy";
-
-// Terminal states (RESOLVED, CANCELLED) cannot be reopened.
-const ALLOWED_TRANSITIONS: Record<string, string[]> = {
-  PENDING: ["ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED", "CANCELLED"],
-  ACKNOWLEDGED: ["IN_PROGRESS", "RESOLVED", "CANCELLED"],
-  IN_PROGRESS: ["RESOLVED", "CANCELLED"],
-  RESOLVED: [],
-  CANCELLED: [],
-};
+import { ALLOWED_TRANSITIONS, HELP_STAFF_ROLES, MAX_HELP_REPLY } from "@/lib/help-requests";
 
 // GET /api/v1/help-requests/:id - Get specific help request
 export async function GET(
@@ -91,7 +88,7 @@ export async function GET(
       user.role !== "SUPER_ADMIN" &&
       !["STUDENT", "PARENT"].includes(user.role)
     ) {
-      if (helpRequest.student.centerId !== user.centerId) {
+      if (helpRequest.centreId !== user.centerId) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
     }
@@ -109,13 +106,12 @@ export async function GET(
   }
 }
 
-// PATCH /api/v1/help-requests/:id - Update help request status
+// PATCH /api/v1/help-requests/:id - Move a request along and/or reply
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
-
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -124,175 +120,90 @@ export async function PATCH(
   const { id: helpRequestId } = await params;
 
   try {
-    const body = await request.json();
-    const { status, responseText } = body;
+    const body: unknown = await request.json().catch(() => null);
+    const { status, responseText } = (body && typeof body === "object" ? body : {}) as { status?: unknown; responseText?: unknown };
 
-    // Get existing help request
-    const existing = await prisma.helpRequest.findUnique({
-      where: { id: helpRequestId },
-      include: {
-        student: {
-          select: {
-            id: true,
-            centerId: true,
-          },
-        },
-        enrollment: {
-          select: {
-            session: {
-              select: {
-                tutorId: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!existing) {
+    if (status === undefined && responseText === undefined) {
+      return NextResponse.json({ success: false, error: "Nothing to change" }, { status: 400 });
+    }
+    if (status !== undefined && !Object.values(HelpRequestStatus).includes(status as HelpRequestStatus)) {
       return NextResponse.json(
-        { success: false, error: "Help request not found" },
-        { status: 404 }
+        { success: false, error: `Invalid status. Must be one of: ${Object.values(HelpRequestStatus).join(", ")}` },
+        { status: 400 }
       );
     }
+    if (responseText !== undefined && (typeof responseText !== "string" || responseText.length > MAX_HELP_REPLY)) {
+      return NextResponse.json({ success: false, error: `Reply must be text of at most ${MAX_HELP_REPLY} characters` }, { status: 400 });
+    }
 
-    // Authorization
-    // Students can only cancel their own requests
+    const existing = await prisma.helpRequest.findUnique({ where: { id: helpRequestId } });
+    if (!existing) {
+      return NextResponse.json({ success: false, error: "Help request not found" }, { status: 404 });
+    }
+
+    // Students can only cancel their own requests; staff act within their centre.
     if (user.role === "STUDENT") {
       if (existing.studentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      // Students can only change status to CANCELLED, and cannot write responses
-      if ((status && status !== "CANCELLED") || responseText !== undefined) {
-        return NextResponse.json(
-          { error: "Students can only cancel help requests" },
-          { status: 403 }
-        );
+      if ((status !== undefined && status !== "CANCELLED") || responseText !== undefined) {
+        return NextResponse.json({ error: "Students can only cancel help requests" }, { status: 403 });
       }
-    }
-
-    // Teachers/tutors/admins can update any help request in their center
-    if (
-      !["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR", "TEACHER"].includes(
-        user.role
-      ) &&
-      user.role !== "STUDENT"
-    ) {
+    } else if (!HELP_STAFF_ROLES.includes(user.role)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    } else if (user.role !== "SUPER_ADMIN" && existing.centreId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    if (
-      user.role !== "SUPER_ADMIN" &&
-      user.role !== "STUDENT" &&
-      existing.student.centerId !== user.centerId
-    ) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    // Build update data
     const updateData: Partial<Pick<HelpRequest, "status" | "acknowledgedAt" | "resolvedById" | "resolvedAt" | "responseText">> = {};
 
-    if (status !== undefined) {
-      const validStatuses = [
-        "PENDING",
-        "ACKNOWLEDGED",
-        "IN_PROGRESS",
-        "RESOLVED",
-        "CANCELLED",
-      ];
-      if (!validStatuses.includes(status)) {
+    // Same status again (a double tap) changes nothing.
+    if (status !== undefined && status !== existing.status) {
+      const next = status as HelpRequestStatus;
+      if (!ALLOWED_TRANSITIONS[existing.status].includes(next)) {
         return NextResponse.json(
-          {
-            success: false,
-            error: `Invalid status. Must be one of: ${validStatuses.join(", ")}`,
-          },
+          { success: false, error: `Cannot change status from ${existing.status} to ${next}` },
           { status: 400 }
         );
       }
-      const allowedNext = ALLOWED_TRANSITIONS[existing.status] ?? [];
-      if (status !== existing.status && !allowedNext.includes(status)) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Cannot change status from ${existing.status} to ${status}`,
-          },
-          { status: 400 }
-        );
-      }
-      updateData.status = status as HelpRequestStatus;
-
-      // Set timestamps based on status transitions
-      if (status === "ACKNOWLEDGED" && !existing.acknowledgedAt) {
+      updateData.status = next;
+      if (next === "ACKNOWLEDGED" && !existing.acknowledgedAt) {
         updateData.acknowledgedAt = new Date();
         updateData.resolvedById = user.id;
       }
-
-      if (
-        status === "IN_PROGRESS" &&
-        existing.status === "ACKNOWLEDGED"
-      ) {
+      if (next === "IN_PROGRESS" && existing.status === "ACKNOWLEDGED") {
         updateData.resolvedById = user.id;
       }
-
-      if (status === "RESOLVED") {
+      if (next === "RESOLVED") {
         updateData.resolvedAt = new Date();
-        if (!updateData.resolvedById && !existing.resolvedById) {
-          updateData.resolvedById = user.id;
-        }
+        if (!existing.resolvedById) updateData.resolvedById = user.id;
       }
     }
 
-    if (responseText !== undefined) {
-      updateData.responseText = responseText;
-      if (!existing.resolvedById && !updateData.resolvedById) {
-        updateData.resolvedById = user.id;
-      }
+    if (typeof responseText === "string") {
+      updateData.responseText = responseText.trim() || null;
+      if (!existing.resolvedById && !updateData.resolvedById) updateData.resolvedById = user.id;
     }
 
-    // Update help request
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ success: true, data: existing });
+    }
+
     const helpRequest = await prisma.helpRequest.update({
       where: { id: helpRequestId },
       data: updateData,
       include: {
-        student: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        },
-        enrollment: {
-          select: {
-            id: true,
-            session: {
-              select: {
-                id: true,
-                title: true,
-                startTime: true,
-              },
-            },
-          },
-        },
-        resolvedBy: {
-          select: {
-            id: true,
-            name: true,
-            role: true,
-          },
-        },
+        student: { select: { id: true, name: true, email: true } },
+        enrollment: { select: { id: true, session: { select: { id: true, title: true, startTime: true } } } },
+        resolvedBy: { select: { id: true, name: true, role: true } },
       },
     });
 
     await auditUpdate(user.id, user.name ?? "", user.role as Role, "HelpRequest", helpRequestId,
       Object.fromEntries(Object.keys(updateData).map((k) => [k, existing[k as keyof typeof updateData]])), updateData,
-      existing.student.centerId ?? "PLATFORM", request.headers.get("x-forwarded-for") ?? undefined);
+      existing.centreId, request.headers.get("x-forwarded-for") ?? undefined);
 
-    // TODO: Trigger real-time notification to student via WebSocket
-
-    return NextResponse.json({
-      success: true,
-      data: helpRequest,
-    });
+    return NextResponse.json({ success: true, data: helpRequest });
   } catch (error) {
     console.error("Error updating help request:", error);
     return NextResponse.json(

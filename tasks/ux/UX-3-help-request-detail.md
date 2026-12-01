@@ -32,3 +32,10 @@ Edge: double-tap "Helped" (second PATCH same status) is a no-op 200; reply on a 
 
 ## Dependencies
 UX-1 (`LinkCard`). Featuretrace tag `help-request` on every file in the chain.
+
+## Status (2026-12-01)
+Done in the UX-3 PR. Notes:
+- Timeline "who/when" comes from the `AuditEvent` rows each PATCH already writes, so no schema change.
+- Pulled in only `components/ui/LinkCard.tsx` from UX-1.
+- My Day's help list is oldest-first (D1). The live console still breaks ties by priority (`lib/tutoring/console.ts` `HELP_RANK`); that goes when UX-6 removes the student priority picker.
+- Fixed on the way: the notification bell's accessible name didn't include its visible unread count (WCAG 2.5.3).

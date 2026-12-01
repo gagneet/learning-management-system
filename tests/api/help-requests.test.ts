@@ -1,0 +1,240 @@
+// @featuretrace:help-request — Help-request lifecycle: create (tutor notified), staff transitions + reply, student cancel, timeline.
+// Layer: test
+// Related: lib/help-requests.ts, app/api/academic/help-requests/route.ts, app/api/academic/help-requests/[id]/route.ts,
+//          lib/academic/tutor-actions.ts
+import { NextRequest } from "next/server";
+import type { HelpRequestStatus } from "@prisma/client";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { auditUpdate } from "@/lib/audit";
+import { GET, PATCH } from "@/app/api/academic/help-requests/[id]/route";
+import { POST } from "@/app/api/academic/help-requests/route";
+import { ALLOWED_TRANSITIONS, helpActions, helpTimeline } from "@/lib/help-requests";
+import { getTutorMyDayData } from "@/lib/academic/tutor-actions";
+
+jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
+jest.mock("@/lib/audit", () => ({ auditUpdate: jest.fn(), auditCreate: jest.fn() }));
+jest.mock("@/lib/tutoring/work-record", () => ({ recordWork: jest.fn() }));
+jest.mock("@/lib/academic/route-helpers", () => ({
+  ...jest.requireActual("@/lib/academic/route-helpers"),
+  centreTimezone: jest.fn().mockResolvedValue("Australia/Sydney"),
+}));
+jest.mock("@/lib/prisma", () => ({
+  prisma: {
+    helpRequest: { findUnique: jest.fn(), update: jest.fn(), findFirst: jest.fn(), create: jest.fn(), findMany: jest.fn() },
+    studentSessionEnrollment: { findUnique: jest.fn() },
+    notification: { create: jest.fn() },
+    session: { findMany: jest.fn() },
+    homeworkAssignment: { findMany: jest.fn() },
+    enrollment: { findMany: jest.fn() },
+    exerciseAttempt: { findMany: jest.fn() },
+  },
+}));
+
+const m = <T>(fn: T) => fn as unknown as jest.Mock;
+const as = (role: string, centerId = "c1", id = `${role}-1`) => m(auth).mockResolvedValue({ user: { id, name: role, role, centerId } });
+const patch = (body: object) =>
+  PATCH(new NextRequest("http://localhost/api/v1/help-requests/h1", { method: "PATCH", body: JSON.stringify(body) }), {
+    params: Promise.resolve({ id: "h1" }),
+  });
+const post = (body: object) =>
+  POST(new NextRequest("http://localhost/api/v1/help-requests", { method: "POST", body: JSON.stringify(body) }));
+const existing = (status: HelpRequestStatus, extra: object = {}) =>
+  m(prisma.helpRequest.findUnique).mockResolvedValue({
+    id: "h1", studentId: "s1", centreId: "c1", status, acknowledgedAt: null, resolvedAt: null, resolvedById: null, responseText: null,
+    student: { id: "s1", centerId: "c1" }, ...extra,
+  });
+const updateData = () => m(prisma.helpRequest.update).mock.calls[0][0].data;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  existing("PENDING");
+  m(prisma.helpRequest.update).mockImplementation(({ data }: { data: object }) => Promise.resolve({ id: "h1", ...data }));
+});
+
+describe("PATCH — negative", () => {
+  it("a student cannot resolve, even their own request", async () => {
+    as("STUDENT", "c1", "s1");
+    expect((await patch({ status: "RESOLVED" })).status).toBe(403);
+  });
+  it("a student cannot reply", async () => {
+    as("STUDENT", "c1", "s1");
+    expect((await patch({ responseText: "hi" })).status).toBe(403);
+  });
+  it("a terminal request cannot be reopened (RESOLVED → IN_PROGRESS is 400)", async () => {
+    as("TEACHER");
+    existing("RESOLVED");
+    expect((await patch({ status: "IN_PROGRESS" })).status).toBe(400);
+  });
+  it("a teacher from another centre gets 403", async () => {
+    as("TEACHER", "c2");
+    expect((await patch({ status: "ACKNOWLEDGED" })).status).toBe(403);
+  });
+  it.each(["FINANCE_ADMIN", "PARENT"])("%s cannot change a request", async (role) => {
+    as(role);
+    expect((await patch({ status: "ACKNOWLEDGED" })).status).toBe(403);
+  });
+  it("a reply must be text of reasonable length", async () => {
+    as("TEACHER");
+    expect((await patch({ responseText: 42 })).status).toBe(400);
+    expect((await patch({ responseText: "x".repeat(2001) })).status).toBe(400);
+    expect(prisma.helpRequest.update).not.toHaveBeenCalled();
+  });
+  it("nothing to change is 400", async () => {
+    as("TEACHER");
+    expect((await patch({})).status).toBe(400);
+  });
+});
+
+describe("GET — centre comes from the request, not the student's current centre", () => {
+  const get = () => GET(new NextRequest("http://localhost/api/v1/help-requests/h1"), { params: Promise.resolve({ id: "h1" }) });
+  it("staff of the request's centre can read it after the student moved centre", async () => {
+    as("TEACHER");
+    existing("PENDING", { student: { id: "s1", centerId: "c2", parentId: null } });
+    expect((await get()).status).toBe(200);
+  });
+  it("staff of the student's new centre cannot read the old centre's request", async () => {
+    as("TEACHER", "c2");
+    existing("PENDING", { student: { id: "s1", centerId: "c2", parentId: null } });
+    expect((await get()).status).toBe(403);
+  });
+});
+
+describe("PATCH — positive", () => {
+  it("'On my way' acknowledges, stamps the time and the helper, and audits", async () => {
+    as("TEACHER");
+    expect((await patch({ status: "ACKNOWLEDGED" })).status).toBe(200);
+    expect(updateData()).toMatchObject({ status: "ACKNOWLEDGED", resolvedById: "TEACHER-1" });
+    expect(updateData().acknowledgedAt).toBeInstanceOf(Date);
+    expect(auditUpdate).toHaveBeenCalledTimes(1);
+  });
+  it("a reply is saved trimmed", async () => {
+    as("TEACHER");
+    expect((await patch({ responseText: "  Try drawing it  " })).status).toBe(200);
+    expect(updateData().responseText).toBe("Try drawing it");
+  });
+  it("a student can cancel their own pending request", async () => {
+    as("STUDENT", "c1", "s1");
+    expect((await patch({ status: "CANCELLED" })).status).toBe(200);
+    expect(updateData().status).toBe("CANCELLED");
+  });
+});
+
+describe("PATCH — edge", () => {
+  it("double-tap 'Helped' is a 200 no-op: nothing written, resolvedAt kept", async () => {
+    as("TEACHER");
+    existing("RESOLVED", { resolvedAt: new Date("2026-12-01T01:00:00Z") });
+    expect((await patch({ status: "RESOLVED" })).status).toBe(200);
+    expect(prisma.helpRequest.update).not.toHaveBeenCalled();
+    expect(auditUpdate).not.toHaveBeenCalled();
+  });
+  it("a late reply on a resolved request is allowed", async () => {
+    as("TEACHER");
+    existing("RESOLVED");
+    expect((await patch({ responseText: "Answer for next time" })).status).toBe(200);
+    expect(updateData()).toEqual({ responseText: "Answer for next time", resolvedById: "TEACHER-1" });
+  });
+  it("a missing request (e.g. its session was deleted) is 404, not 500", async () => {
+    as("TEACHER");
+    m(prisma.helpRequest.findUnique).mockResolvedValue(null);
+    expect((await patch({ status: "RESOLVED" })).status).toBe(404);
+  });
+});
+
+describe("POST — tutor is notified", () => {
+  beforeEach(() => {
+    as("STUDENT", "c1", "s1");
+    m(prisma.studentSessionEnrollment.findUnique).mockResolvedValue({
+      studentId: "s1", centreId: "c1", session: { id: "sess1", title: "Maths", status: "LIVE", tutorId: "t1" },
+    });
+    m(prisma.helpRequest.findFirst).mockResolvedValue(null);
+    m(prisma.helpRequest.create).mockResolvedValue({ id: "h9", sessionId: "sess1", student: { id: "s1", name: "Sam" } });
+  });
+
+  it("creates exactly one notification for the session tutor, linking to the detail page", async () => {
+    expect((await post({ sessionEnrollmentId: "e1", helpText: "stuck" })).status).toBe(201);
+    expect(prisma.notification.create).toHaveBeenCalledTimes(1);
+    expect(m(prisma.notification.create).mock.calls[0][0].data).toMatchObject({
+      userId: "t1", type: "HELP_REQUEST", link: "/dashboard/tutor/help/h9",
+    });
+    expect(m(prisma.notification.create).mock.calls[0][0].data.message).toContain("Sam");
+  });
+
+  it("a failed notification does not fail the request", async () => {
+    m(prisma.notification.create).mockRejectedValue(new Error("down"));
+    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    expect((await post({ sessionEnrollmentId: "e1" })).status).toBe(201);
+  });
+
+  it("no notification when the request is refused (already one open)", async () => {
+    m(prisma.helpRequest.findFirst).mockResolvedValue({ id: "h1" });
+    expect((await post({ sessionEnrollmentId: "e1" })).status).toBe(409);
+    expect(prisma.notification.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("helpActions — buttons come from the transition table", () => {
+  it("staff get the forward steps, never Cancel", () => {
+    expect(helpActions("PENDING", "TEACHER")).toEqual(["ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED"]);
+    expect(helpActions("IN_PROGRESS", "CENTER_SUPERVISOR")).toEqual(["RESOLVED"]);
+  });
+  it("students only get Cancel, and only while open", () => {
+    expect(helpActions("ACKNOWLEDGED", "STUDENT")).toEqual(["CANCELLED"]);
+    expect(helpActions("RESOLVED", "STUDENT")).toEqual([]);
+  });
+  it("other roles and terminal states get nothing", () => {
+    expect(helpActions("PENDING", "PARENT")).toEqual([]);
+    expect(helpActions("PENDING", "FINANCE_ADMIN")).toEqual([]);
+    expect(helpActions("CANCELLED", "TEACHER")).toEqual([]);
+  });
+  it("terminal states have no transitions", () => {
+    expect(ALLOWED_TRANSITIONS.RESOLVED).toEqual([]);
+    expect(ALLOWED_TRANSITIONS.CANCELLED).toEqual([]);
+  });
+});
+
+describe("helpTimeline", () => {
+  const base = { createdAt: new Date("2026-12-01T00:00:00Z"), acknowledgedAt: null, resolvedAt: null, student: { name: "Sam" } };
+  const ev = (status: string, at: string, by: string) => ({ userName: by, createdAt: new Date(at), afterState: { status } });
+
+  it("each step says when and by whom, from the audit trail", () => {
+    const t = helpTimeline({ ...base, status: "RESOLVED" }, [
+      ev("ACKNOWLEDGED", "2026-12-01T00:01:00Z", "Tess"),
+      ev("IN_PROGRESS", "2026-12-01T00:02:00Z", "Tess"),
+      ev("RESOLVED", "2026-12-01T00:05:00Z", "Tess"),
+    ]);
+    expect(t.map((s) => [s.status, s.by, s.at?.toISOString() ?? null])).toEqual([
+      ["PENDING", "Sam", "2026-12-01T00:00:00.000Z"],
+      ["ACKNOWLEDGED", "Tess", "2026-12-01T00:01:00.000Z"],
+      ["IN_PROGRESS", "Tess", "2026-12-01T00:02:00.000Z"],
+      ["RESOLVED", "Tess", "2026-12-01T00:05:00.000Z"],
+    ]);
+  });
+  it("steps not reached have no time; reply-only audit rows are ignored", () => {
+    const t = helpTimeline({ ...base, status: "ACKNOWLEDGED" }, [
+      { userName: "Tess", createdAt: new Date(), afterState: { responseText: "hi" } },
+    ]);
+    expect(t.map((s) => s.at === null)).toEqual([false, true, true, true]);
+  });
+  it("falls back to the row's own timestamps when there is no audit row", () => {
+    const at = new Date("2026-12-01T00:03:00Z");
+    const t = helpTimeline({ ...base, status: "RESOLVED", acknowledgedAt: at, resolvedAt: at }, []);
+    expect(t[1].at).toEqual(at);
+    expect(t[3].at).toEqual(at);
+    expect(t[2].at).toBeNull(); // went straight from acknowledged to helped
+  });
+  it("a cancelled request ends in Cancelled, not Helped", () => {
+    const t = helpTimeline({ ...base, status: "CANCELLED" }, [ev("CANCELLED", "2026-12-01T00:01:00Z", "Sam")]);
+    expect(t.at(-1)).toMatchObject({ status: "CANCELLED", by: "Sam" });
+  });
+});
+
+describe("My Day help list (D1: students don't set priority)", () => {
+  it("orders by wait time, oldest first — not by priority", async () => {
+    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.homeworkAssignment.findMany, prisma.enrollment.findMany, prisma.exerciseAttempt.findMany]) {
+      m(fn).mockResolvedValue([]);
+    }
+    await getTutorMyDayData("t1", "c1");
+    expect(m(prisma.helpRequest.findMany).mock.calls[0][0].orderBy).toEqual({ createdAt: "asc" });
+  });
+});

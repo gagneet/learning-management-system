@@ -54,8 +54,8 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
   HELP_REQUEST: {
     type: 'HELP_REQUEST',
     title: '🆘 Help Request',
-    getMessage: (data) => `${data.studentName} needs help with ${data.exerciseTitle}`,
-    getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}/live`,
+    getMessage: (data) => `${data.studentName} needs help${data.sessionTitle ? ` in ${data.sessionTitle}` : ""}`,
+    getLink: (data) => `/dashboard/tutor/help/${data.helpRequestId}`,
     priority: 'URGENT',
   },
   HOMEWORK_SUBMITTED: {

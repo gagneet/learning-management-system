@@ -90,10 +90,8 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
           },
         },
       },
-      orderBy: [
-        { priority: 'desc' },
-        { createdAt: 'asc' },
-      ],
+      // Longest wait first. Students don't choose a priority (UX decision D1).
+      orderBy: { createdAt: 'asc' },
       take: 20,
     }),
 
@@ -182,7 +180,13 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
   });
 
   // Calculate students needing attention
-  const studentMap = new Map();
+  type AttentionRow = (typeof activeEnrollments)[number]["user"] & {
+    courses: { title: string; progress: number }[];
+    totalProgress: number;
+    attemptsCount: number;
+    attemptsTotal: number;
+  };
+  const studentMap = new Map<string, AttentionRow>();
   activeEnrollments.forEach((enrollment) => {
     const studentId = enrollment.user.id;
     if (!studentMap.has(studentId)) {
@@ -214,13 +218,13 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
   });
 
   const studentsNeedingAttention = Array.from(studentMap.values())
-    .map((student: any) => ({
+    .map((student) => ({
       ...student,
       averageProgress: student.courses.length > 0 ? student.totalProgress / student.courses.length : 0,
       averageScore: student.attemptsCount > 0 ? student.attemptsTotal / student.attemptsCount : 0,
     }))
-    .filter((student: any) => student.averageProgress < 50 || student.averageScore < 60)
-    .sort((a: any, b: any) => a.averageProgress - b.averageProgress)
+    .filter((student) => student.averageProgress < 50 || student.averageScore < 60)
+    .sort((a, b) => a.averageProgress - b.averageProgress)
     .slice(0, 10);
 
   // Calculate stats
