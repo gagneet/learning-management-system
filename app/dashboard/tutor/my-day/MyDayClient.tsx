@@ -1,11 +1,26 @@
 "use client";
+// @featuretrace:help-request — My Day lists open help requests, longest wait first; each card opens its detail page.
+// Layer: frontend
+// Related: lib/academic/tutor-actions.ts, components/help/HelpRequestDetailPage.tsx
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { getTutorMyDayData } from "@/lib/academic/tutor-actions";
+import LinkCard from "@/components/ui/LinkCard";
+
+/** Dates arrive as Date from the server render and as ISO strings from the 60 s refresh; read them via `new Date()`. */
+type MyDayData = Awaited<ReturnType<typeof getTutorMyDayData>>;
+
+/** A row of /api/v1/lesson-marking-queue (only the fields shown here). */
+interface SubmittedLesson {
+  id: string;
+  lesson?: { lessonNumber?: number; subject?: string; title?: string } | null;
+  student?: { name?: string | null } | null;
+}
 
 interface MyDayClientProps {
-  initialData: any;
+  initialData: MyDayData | null;
   tutorName: string;
 }
 
@@ -13,7 +28,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
   const router = useRouter();
   const [data, setData] = useState(initialData);
   const [loading, setLoading] = useState(false);
-  const [submittedLessons, setSubmittedLessons] = useState<any[]>([]);
+  const [submittedLessons, setSubmittedLessons] = useState<SubmittedLesson[]>([]);
 
   // Fetch submitted lessons awaiting marking on mount
   useEffect(() => {
@@ -125,7 +140,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
           </div>
 
           <div className="divide-y divide-gray-100 dark:divide-gray-700">
-            {submittedLessons.map((item: any) => {
+            {submittedLessons.map((item) => {
               const subjectColors: Record<string, string> = {
                 ENGLISH: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
                 MATHEMATICS: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
@@ -135,7 +150,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                 STEM: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200",
               };
               const subjectClass =
-                subjectColors[item.lesson?.subject] ??
+                subjectColors[item.lesson?.subject ?? ""] ??
                 "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200";
 
               return (
@@ -195,7 +210,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
             </div>
           ) : (
             <div className="space-y-3">
-              {todaySessions.map((session: any) => (
+              {todaySessions.map((session) => (
                 <Link
                   key={session.id}
                   href={`/dashboard/tutor/sessions/${session.id}`}
@@ -207,7 +222,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                         {session.title}
                       </h3>
                       <div className="text-sm text-gray-600 dark:text-gray-400">
-                        {formatTime(session.startTime)} - {formatTime(session.endTime)}
+                        {formatTime(session.startTime)}{session.endTime && ` - ${formatTime(session.endTime)}`}
                       </div>
                     </div>
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${getSessionStatusColor(session.startTime)}`}>
@@ -249,13 +264,12 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
             </div>
           ) : (
             <ul className="space-y-3 max-h-96 overflow-y-auto">
-              {helpRequests.map((request: any) => (
+              {helpRequests.map((request) => (
                 <li key={request.id}>
-                <Link
-                  // Help happens in the live console: open the session with this student focused.
-                  href={`/dashboard/tutor/sessions/${request.sessionId}/live${request.enrollmentId ? `?focus=${request.enrollmentId}` : ""}`}
+                <LinkCard
+                  href={`/dashboard/tutor/help/${request.id}`}
                   aria-label={`Help ${request.student.name}${request.session?.title ? ` in ${request.session.title}` : ""}`}
-                  className={`block min-h-11 border rounded-lg p-3 transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                  className={`p-3 ${
                     request.priority === "URGENT"
                       ? "border-red-500 bg-red-50 dark:bg-red-900/20"
                       : request.priority === "HIGH"
@@ -267,6 +281,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-sm">
                         {request.student.avatar ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
                           <img
                             src={request.student.avatar}
                             alt={request.student.name}
@@ -305,7 +320,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                       {request.message}
                     </div>
                   )}
-                </Link>
+                </LinkCard>
                 </li>
               ))}
             </ul>
@@ -330,7 +345,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
             </div>
           ) : (
             <div className="space-y-2 max-h-96 overflow-y-auto">
-              {pendingMarking.slice(0, 10).map((homework: any) => (
+              {pendingMarking.slice(0, 10).map((homework) => (
                 <Link
                   key={homework.id}
                   href="/dashboard/tutor/marking"
@@ -340,6 +355,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-sm">
                         {homework.student.avatar ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
                           <img
                             src={homework.student.avatar}
                             alt={homework.student.name}
@@ -387,7 +403,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
             </div>
           ) : (
             <div className="space-y-2 max-h-96 overflow-y-auto">
-              {studentsNeedingAttention.map((student: any) => (
+              {studentsNeedingAttention.map((student) => (
                 <Link
                   key={student.id}
                   href={`/dashboard/tutor/students/${student.id}`}
@@ -397,6 +413,7 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                     <div className="flex items-center gap-2">
                       <div className="w-8 h-8 rounded-full bg-yellow-100 dark:bg-yellow-900 flex items-center justify-center text-sm">
                         {student.avatar ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
                           <img
                             src={student.avatar}
                             alt={student.name}

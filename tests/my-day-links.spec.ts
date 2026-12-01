@@ -1,18 +1,20 @@
 // @featuretrace:tutoring-console — My Day leads the tutor to where the work is: tiles link to their lists,
-// each help request opens the live console focused on that student.
+// each help request opens its detail page (which links on to the live console).
 // Layer: test
-// Related: app/dashboard/tutor/my-day/MyDayClient.tsx, app/dashboard/tutor/sessions/[id]/live/page.tsx
+// Related: app/dashboard/tutor/my-day/MyDayClient.tsx, components/help/HelpRequestDetailPage.tsx
 import { test, expect } from "@playwright/test";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";
 
-test.describe.configure({ mode: "serial" });
+test.describe.configure({ mode: "serial", timeout: 90_000 }); // first login compiles pages
 
 // Other specs resolve seeded requests, so make sure this one has a request to check.
 let ownRequestId: string | null = null;
 test.beforeAll(async () => {
   const enrolment = await prisma.studentSessionEnrollment.findFirst({
     where: {
+      // student3: help-requests.spec.ts uses student and student2, and the files run in parallel.
+      student: { email: USERS.student3[0] },
       session: { tutor: { email: USERS.teacher[0] } },
       helpRequests: { none: { status: { in: ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] } } },
     },
@@ -58,7 +60,7 @@ test("Help Requests tile jumps to the help list", async ({ page }) => {
   await expect(page.locator("#help-requests")).toBeInViewport();
 });
 
-test("every help request opens the live console for its session, focused on the student", async ({ page }) => {
+test("every help request opens its detail page", async ({ page }) => {
   const list = page.locator("#help-requests");
   const items = list.getByRole("listitem");
   const links = list.getByRole("link", { name: /Help / });
@@ -66,6 +68,6 @@ test("every help request opens the live console for its session, focused on the 
   await expect(items).not.toHaveCount(0);
   await expect(links).toHaveCount(await items.count());
   for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""))) {
-    expect(href).toMatch(/^\/dashboard\/tutor\/sessions\/[^/]+\/live(\?focus=[^&]+)?$/);
+    expect(href).toMatch(/^\/dashboard\/tutor\/help\/[^/?#]+$/);
   }
 });

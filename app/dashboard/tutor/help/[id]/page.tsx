@@ -1,0 +1,9 @@
+// @featuretrace:help-request — Tutor route for the shared help-request detail page.
+// Layer: frontend
+// Related: components/help/HelpRequestDetailPage.tsx
+import HelpRequestDetailPage from "@/components/help/HelpRequestDetailPage";
+
+export default async function TutorHelpRequestPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <HelpRequestDetailPage id={id} allowedRoles={["TEACHER"]} />;
+}

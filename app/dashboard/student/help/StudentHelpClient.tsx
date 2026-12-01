@@ -1,13 +1,17 @@
 "use client";
+// @featuretrace:help-request — Student's help page: ask during a live session; each request card opens its detail page.
+// Layer: frontend
+// Related: app/dashboard/student/help/page.tsx, components/help/HelpRequestDetailPage.tsx
 
 import { useState } from "react";
-import Link from "next/link";
-import { useSession } from "next-auth/react";
+import type { HelpRequestStatus } from "@prisma/client";
+import LinkCard from "@/components/ui/LinkCard";
+import { HELP_STATUS_LABEL, OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
 type HelpRequest = {
   id: string;
   message: string | null;
-  status: string;
+  status: HelpRequestStatus;
   priority: string;
   responseText: string | null;
   createdAt: Date;
@@ -20,13 +24,6 @@ interface StudentHelpClientProps {
   liveEnrollment: { id: string; sessionTitle: string } | null;
 }
 
-const PRIORITY_COLORS: Record<string, string> = {
-  URGENT: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
-  HIGH: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-  MEDIUM: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-  LOW: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300",
-};
-
 const STATUS_COLORS: Record<string, string> = {
   PENDING: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
   ACKNOWLEDGED: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
@@ -35,7 +32,6 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function StudentHelpClient({ helpRequests, liveEnrollment }: StudentHelpClientProps) {
-  const { data: session } = useSession();
   const [message, setMessage] = useState("");
   const [priority, setPriority] = useState("MEDIUM");
   const [submitting, setSubmitting] = useState(false);
@@ -75,8 +71,9 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
     }
   };
 
-  const openRequests = requests.filter((r) => r.status !== "RESOLVED");
-  const resolvedRequests = requests.filter((r) => r.status === "RESOLVED");
+  const isOpen = (r: HelpRequest) => (OPEN_HELP_STATUSES as readonly HelpRequestStatus[]).includes(r.status);
+  const openRequests = requests.filter(isOpen);
+  const closedRequests = requests.filter((r) => !isOpen(r));
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -162,69 +159,66 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
 
         {/* Open Requests */}
         {openRequests.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <section aria-labelledby="open-requests" className="mb-8">
+            <h2 id="open-requests" className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
               Open Requests ({openRequests.length})
             </h2>
-            <div className="space-y-4">
+            <ul className="space-y-4">
               {openRequests.map((req) => (
-                <div
-                  key={req.id}
-                  className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-5"
-                >
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <p className="text-gray-900 dark:text-white flex-1">{req.message ?? ""}</p>
-                    <div className="flex gap-2 flex-shrink-0">
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${PRIORITY_COLORS[req.priority] ?? ""}`}>
-                        {req.priority}
-                      </span>
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${STATUS_COLORS[req.status] ?? ""}`}>
-                        {req.status.replace(/_/g, " ")}
+                <li key={req.id}>
+                  <LinkCard
+                    href={`/dashboard/student/help/${req.id}`}
+                    className="bg-white dark:bg-gray-800 shadow-sm border-gray-200 dark:border-gray-700 p-5"
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <p className="text-gray-900 dark:text-white flex-1">{req.message || "Asked for help"}</p>
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium flex-shrink-0 ${STATUS_COLORS[req.status] ?? ""}`}>
+                        {HELP_STATUS_LABEL[req.status]}
                       </span>
                     </div>
-                  </div>
-                  {req.responseText && (
-                    <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-lg">
-                      <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">Tutor Response:</p>
-                      <p className="text-sm text-blue-900 dark:text-blue-200">{req.responseText}</p>
-                    </div>
-                  )}
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                    {new Date(req.createdAt).toLocaleString()}
-                    {req.session && ` · Session: ${req.session.title}`}
-                    {req.exercise && ` · Exercise: ${req.exercise.title}`}
-                  </p>
-                </div>
+                    {req.responseText && (
+                      <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-lg">
+                        <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">Your tutor replied:</p>
+                        <p className="text-sm text-blue-900 dark:text-blue-200">{req.responseText}</p>
+                      </div>
+                    )}
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
+                      {new Date(req.createdAt).toLocaleString()}
+                      {req.session && ` · Session: ${req.session.title}`}
+                      {req.exercise && ` · Exercise: ${req.exercise.title}`}
+                    </p>
+                  </LinkCard>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </section>
         )}
 
-        {/* Resolved Requests */}
-        {resolvedRequests.length > 0 && (
-          <div>
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Resolved ({resolvedRequests.length})
+        {/* Closed: helped or cancelled */}
+        {closedRequests.length > 0 && (
+          <section aria-labelledby="closed-requests">
+            <h2 id="closed-requests" className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              Closed ({closedRequests.length})
             </h2>
-            <div className="space-y-3">
-              {resolvedRequests.map((req) => (
-                <div
-                  key={req.id}
-                  className="bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700 p-4"
-                >
-                  <p className="text-gray-700 dark:text-gray-300 text-sm mb-1">{req.message ?? ""}</p>
-                  {req.responseText && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 italic">
-                      Response: {req.responseText}
+            <ul className="space-y-3">
+              {closedRequests.map((req) => (
+                <li key={req.id}>
+                  <LinkCard
+                    href={`/dashboard/student/help/${req.id}`}
+                    className="bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700"
+                  >
+                    <p className="text-gray-700 dark:text-gray-300 text-sm mb-1">
+                      <span className="font-semibold">{HELP_STATUS_LABEL[req.status]}:</span> {req.message || "Asked for help"}
                     </p>
-                  )}
-                  <p className="text-xs text-gray-400 mt-1">
-                    {new Date(req.createdAt).toLocaleString()}
-                  </p>
-                </div>
+                    {req.responseText && (
+                      <p className="text-xs text-gray-600 dark:text-gray-400 italic">Reply: {req.responseText}</p>
+                    )}
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{new Date(req.createdAt).toLocaleString()}</p>
+                  </LinkCard>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </section>
         )}
 
         {requests.length === 0 && (

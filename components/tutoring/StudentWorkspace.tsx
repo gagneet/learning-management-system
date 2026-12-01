@@ -130,7 +130,17 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
       <section aria-labelledby="help-title" className="rounded-2xl bg-white p-6 shadow dark:bg-gray-800">
         <h2 id="help-title" className="text-lg font-semibold text-gray-900 dark:text-white">Stuck?</h2>
         {ws.openHelpRequest ? (
-          <p role="status" className="mt-2 text-lg text-gray-800 dark:text-gray-100">{HELP_STATUS[ws.openHelpRequest.status] ?? "Help is on the way."}</p>
+          <div className="mt-2 space-y-2">
+            <p role="status" className="text-lg text-gray-800 dark:text-gray-100">{HELP_STATUS[ws.openHelpRequest.status] ?? "Help is on the way."}</p>
+            {ws.openHelpRequest.responseText && (
+              <p className="rounded-lg bg-blue-50 p-3 text-lg text-blue-950 dark:bg-blue-900/30 dark:text-blue-100">
+                <span className="font-semibold">Your tutor says:</span> {ws.openHelpRequest.responseText}
+              </p>
+            )}
+            <Link href={`/dashboard/student/help/${ws.openHelpRequest.id}`} className="inline-block min-h-11 py-2 font-semibold text-blue-700 underline dark:text-blue-300">
+              See your request
+            </Link>
+          </div>
         ) : (
           <div className="mt-3 space-y-3">
             <label htmlFor="help-text" className="block text-gray-700 dark:text-gray-200">What do you need help with? (optional)</label>

@@ -1,4 +1,5 @@
 // @featuretrace:tutoring-work-record — Students raise help requests in a live session; each one is added to the work record.
+// @featuretrace:help-request — Creating a request notifies the session tutor with a link to its detail page.
 // Layer: router
 // Data flow: student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)
 // Related: lib/tutoring/work-record.ts
@@ -13,6 +14,7 @@ import type { Role } from "@prisma/client";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { HelpRequestPriority, HelpRequestStatus, type Prisma } from "@prisma/client";
 import { privacyFor } from "@/lib/centre-privacy";
+import { createNotification } from "@/lib/notifications";
 
 // GET /api/v1/help-requests - List help requests
 export async function GET(request: NextRequest) {
@@ -185,6 +187,7 @@ export async function POST(request: NextRequest) {
             id: true,
             title: true,
             status: true,
+            tutorId: true,
           },
         },
       },
@@ -295,7 +298,22 @@ export async function POST(request: NextRequest) {
     await auditCreate(user.id, user.name ?? "", user.role as Role, "HelpRequest", helpRequest.id,
       { enrollmentId: sessionEnrollmentId, priority }, enrollment.centreId, request.headers.get("x-forwarded-for") ?? undefined);
 
-    // TODO: Trigger real-time notification to tutor via WebSocket
+    // Tell the session tutor. The request already exists, so a failed notification must not fail it.
+    const n = createNotification("HELP_REQUEST", enrollment.session.tutorId, {
+      studentName: helpRequest.student.name,
+      sessionTitle: enrollment.session.title,
+      helpRequestId: helpRequest.id,
+    });
+    try {
+      await prisma.notification.create({
+        data: {
+          type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority,
+          data: { helpRequestId: helpRequest.id, sessionId: enrollment.session.id },
+        },
+      });
+    } catch (e) {
+      console.error("Help request notification failed:", e);
+    }
 
     return NextResponse.json(
       {

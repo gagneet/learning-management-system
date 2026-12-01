@@ -129,7 +129,7 @@ placement, or no lesson exists for their level/subject/lesson number.
   - **on track** and **done** otherwise.
 - `sortByNeed` puts help first (URGENT before HIGH), then idle, stuck, on track and done; within a state, the student the tutor visited longest ago (or never) comes first.
 - Opening a tile POSTs `/api/academic/sessions/[id]/visits`, which writes a `TUTOR_VISIT` work event. That event drives "visited N min ago".
-- Focus mode shows the plan editor, "Mark helped", a staff-only note (tutor-notes POST) and the last 20 work events.
+- Focus mode shows the plan editor, the help steps (On my way / Helping now / Helped + reply, with a link to the request's detail page), a staff-only note (tutor-notes POST) and the last 20 work events.
 - The page refreshes every 15 s while the session is LIVE. Start and End use the session PUT, which enforces transitions and writes an audit entry.
 
 ## TC-8 Paper work

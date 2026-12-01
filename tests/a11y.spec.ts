@@ -52,5 +52,25 @@ for (const theme of THEMES) {
         }
       });
     }
+
+    // Help-request detail (UX-3): any of student@lms.com's requests in a teacher@lms.com session.
+    for (const [who, base] of [["teacher", "/dashboard/tutor/help"], ["student", "/dashboard/student/help"]] as const) {
+      test(`${who} help request detail`, async ({ page }) => {
+        const r = await prisma.helpRequest.findFirst({
+          where: { student: { email: USERS.student[0] }, session: { tutor: { email: USERS.teacher[0] } } },
+          select: { id: true },
+        });
+        test.skip(!r, "no seeded help request");
+        const email = USERS[who][0];
+        await prisma.user.update({ where: { email }, data: { themePreference: theme } });
+        try {
+          await login(page, who);
+          const found = await audit(page, `${base}/${r!.id}`);
+          expect(found, found.join("\n")).toEqual([]);
+        } finally {
+          await prisma.user.update({ where: { email }, data: { themePreference: "LIGHT" } });
+        }
+      });
+    }
   });
 }
