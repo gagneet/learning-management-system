@@ -167,11 +167,14 @@ function match(path: string): { pattern: string; params: Record<string, string> 
   return null;
 }
 
-/** Fill a pattern's [params] by name; a pattern whose names differ from ours (e.g. [id] vs [sessionId]) fills by position. */
+/**
+ * Fill a pattern's [params] by name. A name the child doesn't have (e.g. [id] vs [sessionId]) takes the
+ * next value no other slot claimed by name, so a value is never used twice or swapped into a named slot.
+ */
 function fill(pattern: string, params: Record<string, string>): string {
-  const values = Object.values(params);
-  let i = 0;
-  return pattern.replace(/\[(\w+)\]/g, (_, name: string) => params[name] ?? values[i++] ?? name);
+  const names = [...pattern.matchAll(/\[(\w+)\]/g)].map((m) => m[1]);
+  const unclaimed = Object.keys(params).filter((k) => !names.includes(k)).map((k) => params[k]);
+  return pattern.replace(/\[(\w+)\]/g, (_, name: string) => params[name] ?? unclaimed.shift() ?? name);
 }
 
 const humanise = (seg: string): string => {

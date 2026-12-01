@@ -116,3 +116,22 @@ describe("header shortcuts", () => {
     }
   });
 });
+
+describe("explicit parents keep each id in its own slot", () => {
+  it("a parent with renamed params never swaps values", () => {
+    // /dashboard/tutor/attendance/[sessionId] → /dashboard/tutor/sessions/[id]: one unnamed id, filled by position.
+    const c = crumbsFor("/dashboard/tutor/attendance/s-42", "TEACHER", {});
+    expect(c.map((x) => x.href)).toContain("/dashboard/tutor/sessions/s-42");
+  });
+
+  it("every crumb in every explicit-parent trail is a concrete path", () => {
+    for (const path of [
+      "/dashboard/tutor/attendance/s-1",
+      "/dashboard/tutor/students/st-1/assessment/report",
+      "/dashboard/supervisor/fees/invoices/inv-1",
+      "/admin/classes/c-1/schedule",
+    ]) {
+      for (const crumb of crumbsFor(path, "SUPER_ADMIN", {})) expect(crumb.href).not.toMatch(/\[/);
+    }
+  });
+});

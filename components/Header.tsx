@@ -156,7 +156,7 @@ export default function Header({ user: appUser }: HeaderProps) {
                   <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-blue-600 text-sm font-semibold text-white">
                     {user.avatar ? (
                       // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL; next/image needs a fixed remote host
-                      <img src={user.avatar} alt="" className="h-full w-full object-cover" />
+                      <img src={/^(https?:\/\/|\/[^/])/i.test(user.avatar) ? user.avatar : undefined} alt="" className="h-full w-full object-cover" />
                     ) : (
                       initials(user.name)
                     )}
