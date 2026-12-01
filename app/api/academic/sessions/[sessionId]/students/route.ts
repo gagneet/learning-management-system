@@ -1,3 +1,10 @@
+// @featuretrace:tutoring-capacity — List/add/remove students in a session; adds reserve a seat first.
+// Layer: router
+// Data flow: tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)
+// Related: lib/tutoring/session-capacity.ts
+//          lib/tutoring/capacity.ts
+// Table: StudentSessionEnrollment
+// Tests: tests/api/tutoring-capacity-routes.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -5,6 +12,7 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { reserveSessionSeats, SessionFullError } from "@/lib/tutoring/session-capacity";
 
 // GET /api/sessions/[sessionId]/students - Get all students enrolled in a session
 export async function GET(
@@ -132,7 +140,7 @@ export async function POST(
     // Verify session exists
     const liveSession = await prisma.session.findUnique({
       where: { id: sessionId },
-      select: { id: true, tutorId: true, centreId: true },
+      select: { id: true, tutorId: true, centreId: true, maxStudents: true },
     });
 
     if (!liveSession) {
@@ -229,27 +237,35 @@ export async function POST(
       );
     }
 
-    // Create enrollment
-    const enrollment = await prisma.studentSessionEnrollment.create({
-      data: {
+    // Create enrollment while holding the session's seat lock, so concurrent adds cannot overfill it
+    const enrollment = await prisma.$transaction(async (tx) => {
+      await reserveSessionSeats(tx, {
         sessionId,
-        studentId,
-        courseId: courseId || null,
-        lessonId: lessonId || null,
-        exerciseContent: exerciseContent || null,
         centreId: liveSession.centreId,
-      },
-      include: {
-        student: {
-          select: { id: true, name: true, email: true, avatar: true },
+        sessionOverride: liveSession.maxStudents,
+        adding: 1,
+      });
+      return tx.studentSessionEnrollment.create({
+        data: {
+          sessionId,
+          studentId,
+          courseId: courseId || null,
+          lessonId: lessonId || null,
+          exerciseContent: exerciseContent || null,
+          centreId: liveSession.centreId,
         },
-        course: {
-          select: { id: true, title: true, slug: true },
+        include: {
+          student: {
+            select: { id: true, name: true, email: true, avatar: true },
+          },
+          course: {
+            select: { id: true, title: true, slug: true },
+          },
+          lesson: {
+            select: { id: true, title: true, order: true },
+          },
         },
-        lesson: {
-          select: { id: true, title: true, order: true },
-        },
-      },
+      });
     });
 
     // Create audit log
@@ -272,6 +288,9 @@ export async function POST(
 
     return NextResponse.json(enrollment, { status: 201 });
   } catch (error) {
+    if (error instanceof SessionFullError) {
+      return NextResponse.json({ error: error.message, capacity: error.capacity }, { status: 409 });
+    }
     console.error("Error adding student to session:", error);
     return NextResponse.json(
       { error: "Failed to add student to session" },

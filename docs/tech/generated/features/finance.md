@@ -1,0 +1,141 @@
+<!-- produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter -->
+# Feature group: finance
+
+A feature group is a route area named by its first path segment, not a business feature. Rename it and write its purpose; the facts below are what the source shows.
+
+> The analysis was incomplete, so this page may miss evidence. See index.md.
+
+```mermaid
+mindmap
+  root(("finance"))
+    m1["API"]
+      m2["POST /api/finance/invoices"]
+      m3["PUT /api/finance/fee-plans/#123;id#125;"]
+      m4["POST /api/finance/refunds"]
+      m5["POST /api/finance/refunds/#123;id#125;/approve"]
+      m6["POST /api/finance/fee-plans"]
+      m7["DELETE /api/finance/fee-plans/#123;id#125;"]
+      m8["GET /api/finance/fee-plans/#123;id#125;"]
+      m9["GET /api/finance/invoices"]
+      m10["POST /api/finance/payments"]
+      m11["GET /api/finance/refunds"]
+      m12["GET /api/finance/fee-plans"]
+      m13["PATCH /api/finance/invoices/#123;id#125;"]
+    m14["Code: router"]
+      m15["app/api/finance/fee-plans/#91;id#93;/route.ts"]
+      m16["app/api/finance/fee-plans/route.ts"]
+      m17["app/api/finance/invoices/#91;id#93;/route.ts"]
+      m18["app/api/finance/invoices/route.ts"]
+      m19["app/api/finance/payments/route.ts"]
+      m20["app/api/finance/refunds/#91;id#93;/approve/route.ts"]
+      m21["app/api/finance/refunds/route.ts"]
+    m22["Code: service"]
+      m23["app/api/finance/_lib/shared.ts"]
+      m24["lib/audit.ts"]
+    m25["Code: model"]
+      m26["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m27["prisma/schema.prisma"]
+    m28["Stores"]
+      m29["User (PostgreSQL table)"]
+      m30["FeePlan (PostgreSQL table)"]
+      m31["StudentAccount (PostgreSQL table)"]
+      m32["AuditEvent (PostgreSQL table)"]
+      m33["Invoice (PostgreSQL table)"]
+      m34["Payment (PostgreSQL table)"]
+      m35["Refund (PostgreSQL table)"]
+    m36["Gaps"]
+      m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/#91;id#93;/route.ts"]
+      m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/#91;id#93;/route.ts"]
+      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/#91;id#93;/route.ts"]
+      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/route.ts"]
+      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/route.ts"]
+      m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/invoices/#91;id#93;/route.ts"]
+      m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/invoices/route.ts"]
+      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/invoices/route.ts"]
+      m45["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/payments/route.ts"]
+      m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/#91;id#93;/approve/route.ts"]
+      m47["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/route.ts"]
+      m48["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/route.ts"]
+```
+
+## Endpoints
+
+| Method | Path | Handler | Callers | Stores | Resolution |
+|---|---|---|---|---|---|
+| POST | `/api/finance/invoices` | app/api/finance/invoices/route.ts:114 | none found | AuditEvent, FeePlan, Invoice, StudentAccount, User | exact |
+| PUT | `/api/finance/fee-plans/{id}` | app/api/finance/fee-plans/[id]/route.ts:65 | none found | AuditEvent, FeePlan | exact |
+| POST | `/api/finance/refunds` | app/api/finance/refunds/route.ts:96 | none found | AuditEvent, Payment, Refund | exact |
+| POST | `/api/finance/refunds/{id}/approve` | app/api/finance/refunds/[id]/approve/route.ts:18 | none found | AuditEvent, Invoice, Refund, StudentAccount | exact |
+| POST | `/api/finance/fee-plans` | app/api/finance/fee-plans/route.ts:66 | none found | AuditEvent, FeePlan | exact |
+| DELETE | `/api/finance/fee-plans/{id}` | app/api/finance/fee-plans/[id]/route.ts:144 | none found | AuditEvent, FeePlan, Invoice | exact |
+| GET | `/api/finance/fee-plans/{id}` | app/api/finance/fee-plans/[id]/route.ts:22 | none found | FeePlan | exact |
+| GET | `/api/finance/invoices` | app/api/finance/invoices/route.ts:23 | none found | Invoice, User | exact |
+| POST | `/api/finance/payments` | app/api/finance/payments/route.ts:22 | none found | AuditEvent, Invoice, Payment, StudentAccount | exact |
+| GET | `/api/finance/refunds` | app/api/finance/refunds/route.ts:23 | none found | Refund | exact |
+| GET | `/api/finance/fee-plans` | app/api/finance/fee-plans/route.ts:21 | none found | FeePlan | exact |
+| PATCH | `/api/finance/invoices/{id}` | app/api/finance/invoices/[id]/route.ts:14 | none found | AuditEvent, Invoice | exact |
+
+## Pages
+
+None found.
+
+## Files by layer
+
+| File | Layer |
+|---|---|
+| app/api/finance/_lib/shared.ts | service |
+| app/api/finance/fee-plans/[id]/route.ts | router |
+| app/api/finance/fee-plans/route.ts | router |
+| app/api/finance/invoices/[id]/route.ts | router |
+| app/api/finance/invoices/route.ts | router |
+| app/api/finance/payments/route.ts | router |
+| app/api/finance/refunds/[id]/approve/route.ts | router |
+| app/api/finance/refunds/route.ts | router |
+| lib/audit.ts | service |
+| prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/schema.prisma | model |
+
+## Gaps
+
+| Code | Severity | Evidence | Message |
+|---|---|---|---|
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/fee-plans/[id]/route.ts | No static frontend caller was found for DELETE /api/finance/fee-plans/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/fee-plans/[id]/route.ts | No static frontend caller was found for GET /api/finance/fee-plans/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/fee-plans/[id]/route.ts | No static frontend caller was found for PUT /api/finance/fee-plans/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/fee-plans/route.ts | No static frontend caller was found for GET /api/finance/fee-plans. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/fee-plans/route.ts | No static frontend caller was found for POST /api/finance/fee-plans. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/invoices/[id]/route.ts | No static frontend caller was found for PATCH /api/finance/invoices/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/invoices/route.ts | No static frontend caller was found for GET /api/finance/invoices. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/invoices/route.ts | No static frontend caller was found for POST /api/finance/invoices. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/payments/route.ts | No static frontend caller was found for POST /api/finance/payments. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/refunds/[id]/approve/route.ts | No static frontend caller was found for POST /api/finance/refunds/{dynamic}/approve. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/refunds/route.ts | No static frontend caller was found for GET /api/finance/refunds. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/finance/refunds/route.ts | No static frontend caller was found for POST /api/finance/refunds. |
+
+## Debugging plan
+
+These are static trace candidates. Repository Lens adds no logger, span, dependency or build hook to the application.
+
+Start with `repolens analyze --query finance`. If you add runtime telemetry, carry one trace or request id across the client, handler and store boundaries; record route templates, status, duration and error class, and exclude bodies, authorization headers, cookies and secrets.
+
+| Request | Direction | Static chain | First check | Resolution |
+|---|---|---|---|---|
+| `POST /api/finance/invoices` | feature endpoint | no static caller found → POST /api/finance/invoices → app/api/finance/invoices/route.ts:114 → AuditEvent → FeePlan → Invoice → StudentAccount → User | the client and handler locations, then each store boundary | exact |
+| `PUT /api/finance/fee-plans/{id}` | feature endpoint | no static caller found → PUT /api/finance/fee-plans/{id} → app/api/finance/fee-plans/[id]/route.ts:65 → AuditEvent → FeePlan | the client and handler locations, then each store boundary | exact |
+| `POST /api/finance/refunds` | feature endpoint | no static caller found → POST /api/finance/refunds → app/api/finance/refunds/route.ts:96 → AuditEvent → Payment → Refund | the client and handler locations, then each store boundary | exact |
+| `POST /api/finance/refunds/{id}/approve` | feature endpoint | no static caller found → POST /api/finance/refunds/{id}/approve → app/api/finance/refunds/[id]/approve/route.ts:18 → AuditEvent → Invoice → Refund → StudentAccount | the client and handler locations, then each store boundary | exact |
+| `POST /api/finance/fee-plans` | feature endpoint | no static caller found → POST /api/finance/fee-plans → app/api/finance/fee-plans/route.ts:66 → AuditEvent → FeePlan | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/finance/fee-plans/{id}` | feature endpoint | no static caller found → DELETE /api/finance/fee-plans/{id} → app/api/finance/fee-plans/[id]/route.ts:144 → AuditEvent → FeePlan → Invoice | the client and handler locations, then each store boundary | exact |
+| `GET /api/finance/fee-plans/{id}` | feature endpoint | no static caller found → GET /api/finance/fee-plans/{id} → app/api/finance/fee-plans/[id]/route.ts:22 → FeePlan | the client and handler locations, then each store boundary | exact |
+| `GET /api/finance/invoices` | feature endpoint | no static caller found → GET /api/finance/invoices → app/api/finance/invoices/route.ts:23 → Invoice → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/finance/payments` | feature endpoint | no static caller found → POST /api/finance/payments → app/api/finance/payments/route.ts:22 → AuditEvent → Invoice → Payment → StudentAccount | the client and handler locations, then each store boundary | exact |
+| `GET /api/finance/refunds` | feature endpoint | no static caller found → GET /api/finance/refunds → app/api/finance/refunds/route.ts:23 → Refund | the client and handler locations, then each store boundary | exact |
+| `GET /api/finance/fee-plans` | feature endpoint | no static caller found → GET /api/finance/fee-plans → app/api/finance/fee-plans/route.ts:21 → FeePlan | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/finance/invoices/{id}` | feature endpoint | no static caller found → PATCH /api/finance/invoices/{id} → app/api/finance/invoices/[id]/route.ts:14 → AuditEvent → Invoice | the client and handler locations, then each store boundary | exact |
+
+## Not known from the source
+
+- Business purpose and rules: the source shows what the code touches, not why.
+- Authorization: middleware, guards and server-action checks are not modelled.
+- Request and response shapes the source does not declare as models.
+- Runtime behaviour: which branches run, feature flags, environment configuration.

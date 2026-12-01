@@ -8,10 +8,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
+import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { ClassStatus, Role } from "@prisma/client";
+import { ClassStatus, Prisma, Role } from "@prisma/client";
 import { isOneOf, parseDate } from "@/lib/academic/route-helpers";
 
 /**
@@ -45,7 +47,7 @@ export async function GET(request: NextRequest) {
     const teacherId = searchParams.get("teacherId");
 
     // Build where clause
-    const where: any = { centreId };
+    const where: Prisma.ClassCohortWhereInput = { centreId };
 
     if (status) {
       if (!isOneOf(ClassStatus, status)) {
@@ -95,10 +97,11 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json({ classes });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error fetching classes:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN") {
+      return NextResponse.json({ error: message }, { status: message === "UNAUTHORIZED" ? 401 : 403 });
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
@@ -173,6 +176,11 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const groupSize = parseGroupSizeInput(body.capacity, await loadTutoringSettings(prisma, centreId));
+    if (!groupSize.ok) {
+      return NextResponse.json({ error: groupSize.error }, { status: 400 });
+    }
+
     // Create the class
     const classCohort = await prisma.classCohort.create({
       data: {
@@ -181,7 +189,7 @@ export async function POST(request: NextRequest) {
         description: body.description,
         startDate,
         endDate,
-        maxCapacity: body.capacity || 20,  // Correct field name with default
+        maxCapacity: groupSize.value,
         status: "ACTIVE",
         centreId,
         teacherId,
@@ -214,10 +222,11 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({ class: classCohort }, { status: 201 });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error creating class:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN" || message.includes("SECURITY_VIOLATION")) {
+      return NextResponse.json({ error: message }, { status: message === "UNAUTHORIZED" ? 401 : 403 });
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

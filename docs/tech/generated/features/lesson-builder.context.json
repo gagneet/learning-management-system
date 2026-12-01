@@ -1,0 +1,133 @@
+{
+  "group": "lesson-builder",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/lesson-builder",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/lesson-builder/route.ts",
+          "line": 24
+        }
+      ],
+      "callers": [
+        "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:238"
+      ],
+      "stores": [
+        "Course",
+        "Lesson",
+        "LessonPlan",
+        "Module"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/lesson-builder/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260412233000_add_lesson_plans/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "Course",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Module",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Lesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "LessonPlan",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query lesson-builder",
+    "traces": [
+      {
+        "request": "POST /api/lesson-builder",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:238",
+          "POST /api/lesson-builder",
+          "app/api/lesson-builder/route.ts:24",
+          "Course",
+          "Lesson",
+          "LessonPlan",
+          "Module"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:238"
+        ],
+        "handler_locations": [
+          "app/api/lesson-builder/route.ts:24"
+        ],
+        "stores": [
+          "Course",
+          "Lesson",
+          "LessonPlan",
+          "Module"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

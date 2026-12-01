@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 
 jest.mock("@/lib/prisma", () => ({
   prisma: {
+    center: { findUnique: jest.fn().mockResolvedValue(null) },
     classCohort: {
       findMany: jest.fn(),
       create: jest.fn(),
@@ -97,5 +98,7 @@ describe("/api/academic/classes", () => {
     expect(response.status).toBe(201);
     expect(data.success).toBe(true);
     expect(prisma.classCohort.create).toHaveBeenCalled();
+    // No maxCapacity given → the centre's default group size (lib/tutoring/capacity.ts)
+    expect((prisma.classCohort.create as jest.Mock).mock.calls[0][0].data.maxCapacity).toBe(5);
   });
 });

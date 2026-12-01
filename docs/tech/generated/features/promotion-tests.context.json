@@ -1,0 +1,441 @@
+{
+  "group": "promotion-tests",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/promotion-tests/{id}/attempts",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+          "line": 108
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AgePromotionAttempt",
+        "AgePromotionTest",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/promotion-tests/{id}/attempts",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+          "line": 238
+        }
+      ],
+      "callers": [
+        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161"
+      ],
+      "stores": [
+        "AgeAssessmentHistory",
+        "AgeAssessmentLesson",
+        "AgePromotionAttempt",
+        "AgePromotionTest",
+        "AssessmentAge",
+        "GamificationProfile",
+        "Notification",
+        "StudentAgeAssessment",
+        "XPTransaction"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/promotion-tests",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/v1/promotion-tests/route.ts",
+          "line": 131
+        }
+      ],
+      "callers": [
+        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727"
+      ],
+      "stores": [
+        "AgePromotionTest",
+        "AssessmentAge"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/promotion-tests/{id}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/v1/promotion-tests/[id]/route.ts",
+          "line": 117
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AgePromotionTest"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/promotion-tests",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/v1/promotion-tests/route.ts",
+          "line": 35
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AgePromotionTest"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/promotion-tests/{id}",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/v1/promotion-tests/[id]/route.ts",
+          "line": 27
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AgePromotionTest"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/v1/promotion-tests/[id]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/v1/promotion-tests/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "lib/academic/curriculum.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "AgePromotionTest",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgePromotionAttempt",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentAgeAssessment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Notification",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AssessmentAge",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentHistory",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "XPTransaction",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "GamificationProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentLesson",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/v1/promotion-tests/{dynamic}/attempts.",
+      "evidence": "app/api/v1/promotion-tests/[id]/attempts/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/v1/promotion-tests/{dynamic}.",
+      "evidence": "app/api/v1/promotion-tests/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/v1/promotion-tests/{dynamic}.",
+      "evidence": "app/api/v1/promotion-tests/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/v1/promotion-tests.",
+      "evidence": "app/api/v1/promotion-tests/route.ts"
+    }
+  ],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query promotion-tests",
+    "traces": [
+      {
+        "request": "GET /api/v1/promotion-tests/{id}/attempts",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/v1/promotion-tests/{id}/attempts",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:108",
+          "AgePromotionAttempt",
+          "AgePromotionTest",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:108"
+        ],
+        "stores": [
+          "AgePromotionAttempt",
+          "AgePromotionTest",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/promotion-tests/{id}/attempts",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161",
+          "POST /api/v1/promotion-tests/{id}/attempts",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:238",
+          "AgeAssessmentHistory",
+          "AgeAssessmentLesson",
+          "AgePromotionAttempt",
+          "AgePromotionTest",
+          "AssessmentAge",
+          "GamificationProfile",
+          "Notification",
+          "StudentAgeAssessment",
+          "XPTransaction"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161"
+        ],
+        "handler_locations": [
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:238"
+        ],
+        "stores": [
+          "AgeAssessmentHistory",
+          "AgeAssessmentLesson",
+          "AgePromotionAttempt",
+          "AgePromotionTest",
+          "AssessmentAge",
+          "GamificationProfile",
+          "Notification",
+          "StudentAgeAssessment",
+          "XPTransaction"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/promotion-tests",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727",
+          "POST /api/v1/promotion-tests",
+          "app/api/v1/promotion-tests/route.ts:131",
+          "AgePromotionTest",
+          "AssessmentAge"
+        ],
+        "caller_locations": [
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727"
+        ],
+        "handler_locations": [
+          "app/api/v1/promotion-tests/route.ts:131"
+        ],
+        "stores": [
+          "AgePromotionTest",
+          "AssessmentAge"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/v1/promotion-tests/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/v1/promotion-tests/{id}",
+          "app/api/v1/promotion-tests/[id]/route.ts:117",
+          "AgePromotionTest"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/promotion-tests/[id]/route.ts:117"
+        ],
+        "stores": [
+          "AgePromotionTest"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/v1/promotion-tests",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/v1/promotion-tests",
+          "app/api/v1/promotion-tests/route.ts:35",
+          "AgePromotionTest"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/promotion-tests/route.ts:35"
+        ],
+        "stores": [
+          "AgePromotionTest"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/v1/promotion-tests/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/v1/promotion-tests/{id}",
+          "app/api/v1/promotion-tests/[id]/route.ts:27",
+          "AgePromotionTest"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/promotion-tests/[id]/route.ts:27"
+        ],
+        "stores": [
+          "AgePromotionTest"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [
+      "API_HANDLER_WITHOUT_STATIC_CALLER"
+    ],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

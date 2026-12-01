@@ -1,11 +1,27 @@
+// @featuretrace:tutoring-capacity — Create a session with its students; enforces group size and maxStudents.
+// Layer: router
+// Data flow: session planner → POST /api/academic/sessions/manage → effectiveCapacity → Session + StudentSessionEnrollment (centre-scoped)
+// Related: lib/tutoring/capacity.ts
+//          lib/tutoring/session-capacity.ts
+// Table: Session, StudentSessionEnrollment
+// Tests: tests/api/tutoring-capacity-routes.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 import { parseDate } from "@/lib/academic/route-helpers";
+import { checkCapacity, capacityErrorMessage, effectiveCapacity, groupSizeWarnings } from "@/lib/tutoring/capacity";
+import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
+
+interface EnrollmentInput {
+  studentId: string;
+  courseId?: string | null;
+  lessonId?: string | null;
+  exerciseContent?: Prisma.InputJsonValue | null;
+}
 
 // POST /api/sessions/manage - Create a new session with multiple student enrollments
 export async function POST(request: NextRequest) {
@@ -37,6 +53,7 @@ export async function POST(request: NextRequest) {
       tutorId,
       classId,
       studentEnrollments,
+      maxStudents,
     } = body;
 
     // Validate required fields
@@ -134,6 +151,26 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Group size: optional per-session override within the centre maximum (lib/tutoring/capacity.ts)
+    const tutoringSettings = await loadTutoringSettings(prisma, user.centerId!);
+    if (
+      maxStudents !== undefined &&
+      maxStudents !== null &&
+      (!Number.isInteger(maxStudents) || maxStudents < 1 || maxStudents > tutoringSettings.maxGroupSize)
+    ) {
+      return NextResponse.json(
+        { error: `maxStudents must be a whole number from 1 to ${tutoringSettings.maxGroupSize}` },
+        { status: 400 }
+      );
+    }
+    const sessionMaxStudents: number | null = maxStudents ?? null;
+    const capacity = effectiveCapacity(tutoringSettings, sessionMaxStudents);
+    const requested = Array.isArray(studentEnrollments) ? studentEnrollments.length : 0;
+    const capacityCheck = checkCapacity({ current: 0, adding: requested, capacity });
+    if (!capacityCheck.ok) {
+      return NextResponse.json({ error: capacityErrorMessage(capacityCheck), capacity }, { status: 409 });
+    }
+
     // Validate student enrollments if provided
     if (studentEnrollments && Array.isArray(studentEnrollments)) {
       for (const enrollment of studentEnrollments) {
@@ -218,6 +255,7 @@ export async function POST(request: NextRequest) {
           endTime: parsedEnd,
           tutorId,
           classId: classId || null,
+          maxStudents: sessionMaxStudents,
           status: "SCHEDULED",
           centreId: user.centerId!,
         },
@@ -226,12 +264,12 @@ export async function POST(request: NextRequest) {
       // Create student enrollments if provided
       if (studentEnrollments && Array.isArray(studentEnrollments) && studentEnrollments.length > 0) {
         await tx.studentSessionEnrollment.createMany({
-          data: studentEnrollments.map((enrollment: any) => ({
+          data: studentEnrollments.map((enrollment: EnrollmentInput) => ({
             sessionId: createdSession.id,
             studentId: enrollment.studentId,
             courseId: enrollment.courseId || null,
             lessonId: enrollment.lessonId || null,
-            exerciseContent: enrollment.exerciseContent || null,
+            exerciseContent: enrollment.exerciseContent ?? undefined,
             centreId: user.centerId!,
           })),
         });
@@ -286,7 +324,7 @@ export async function POST(request: NextRequest) {
       request.headers.get("x-forwarded-for") || undefined
     );
 
-    return NextResponse.json(newSession, { status: 201 });
+    return NextResponse.json({ ...newSession, warnings: groupSizeWarnings(capacity) }, { status: 201 });
   } catch (error) {
     console.error("Error creating session:", error);
     return NextResponse.json(

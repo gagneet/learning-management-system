@@ -1,0 +1,151 @@
+{
+  "group": "auth",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/auth/{nextauth}",
+      "handlers": [
+        {
+          "symbol": "app/api/auth/[...nextauth]/route.ts",
+          "file": "app/api/auth/[...nextauth]/route.ts",
+          "line": null
+        }
+      ],
+      "callers": [
+        "lib/video-service.ts:139",
+        "lib/video-service.ts:229",
+        "lib/video-service.ts:258",
+        "lib/video-service.ts:285"
+      ],
+      "stores": [],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/{nextauth}",
+      "handlers": [
+        {
+          "symbol": "app/api/auth/[...nextauth]/route.ts",
+          "file": "app/api/auth/[...nextauth]/route.ts",
+          "line": null
+        }
+      ],
+      "callers": [
+        "lib/video-service.ts:164",
+        "lib/video-service.ts:309"
+      ],
+      "stores": [],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/auth/[...nextauth]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "lib/video-service.ts",
+      "layer": "frontend"
+    }
+  ],
+  "stores": [],
+  "calls_to_other_groups": [],
+  "gaps": [
+    {
+      "code": "DYNAMIC_HTTP_REQUEST",
+      "severity": "info",
+      "message": "GET /recordings could be served by 20 handlers, more than max_ambiguous_targets (12); the URL is too open to link.",
+      "evidence": "lib/video-service.ts:333"
+    }
+  ],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query auth",
+    "traces": [
+      {
+        "request": "POST /api/auth/{nextauth}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "lib/video-service.ts:139",
+          "lib/video-service.ts:229",
+          "lib/video-service.ts:258",
+          "lib/video-service.ts:285",
+          "POST /api/auth/{nextauth}",
+          "app/api/auth/[...nextauth]/route.ts:None"
+        ],
+        "caller_locations": [
+          "lib/video-service.ts:139",
+          "lib/video-service.ts:229",
+          "lib/video-service.ts:258",
+          "lib/video-service.ts:285"
+        ],
+        "handler_locations": [
+          "app/api/auth/[...nextauth]/route.ts:None"
+        ],
+        "stores": [],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/auth/{nextauth}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "lib/video-service.ts:164",
+          "lib/video-service.ts:309",
+          "GET /api/auth/{nextauth}",
+          "app/api/auth/[...nextauth]/route.ts:None"
+        ],
+        "caller_locations": [
+          "lib/video-service.ts:164",
+          "lib/video-service.ts:309"
+        ],
+        "handler_locations": [
+          "app/api/auth/[...nextauth]/route.ts:None"
+        ],
+        "stores": [],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [
+      "DYNAMIC_HTTP_REQUEST"
+    ],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

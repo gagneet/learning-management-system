@@ -8,6 +8,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
+import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
@@ -55,12 +57,13 @@ export async function GET(request: NextRequest) {
     });
 
     return NextResponse.json({ cohorts });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error fetching cohorts:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN") {
       return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
+        { error: message },
+        { status: message === "UNAUTHORIZED" ? 401 : 403 }
       );
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
@@ -124,6 +127,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
     }
 
+    const groupSize = parseGroupSizeInput(body.maxCapacity, await loadTutoringSettings(prisma, session.user.centerId));
+    if (!groupSize.ok) {
+      return NextResponse.json({ error: groupSize.error }, { status: 400 });
+    }
+
     // Create cohort
     const cohort = await prisma.classCohort.create({
       data: {
@@ -131,7 +139,7 @@ export async function POST(request: NextRequest) {
         description: body.description,
         subject: body.subject,
         teacherId: body.teacherId,
-        maxCapacity: body.maxCapacity || 30,
+        maxCapacity: groupSize.value,
         startDate,
         endDate,
         centreId: session.user.centerId,
@@ -165,12 +173,13 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({ cohort }, { status: 201 });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error creating cohort:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN" || message.includes("SECURITY_VIOLATION")) {
       return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
+        { error: message },
+        { status: message === "UNAUTHORIZED" ? 401 : 403 }
       );
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

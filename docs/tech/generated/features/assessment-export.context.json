@@ -1,0 +1,112 @@
+{
+  "group": "assessment-export",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/assessment-export",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/v1/assessment-export/route.ts",
+          "line": 8
+        }
+      ],
+      "callers": [
+        "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371"
+      ],
+      "stores": [
+        "StudentAgeAssessment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/v1/assessment-export/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "StudentAgeAssessment",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query assessment-export",
+    "traces": [
+      {
+        "request": "GET /api/v1/assessment-export",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371",
+          "GET /api/v1/assessment-export",
+          "app/api/v1/assessment-export/route.ts:8",
+          "StudentAgeAssessment"
+        ],
+        "caller_locations": [
+          "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371"
+        ],
+        "handler_locations": [
+          "app/api/v1/assessment-export/route.ts:8"
+        ],
+        "stores": [
+          "StudentAgeAssessment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

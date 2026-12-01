@@ -1,0 +1,1543 @@
+{
+  "group": "dashboard",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [
+    {
+      "route": "/dashboard/student/awards",
+      "file": "app/dashboard/student/awards/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/attendance/{sessionId}",
+      "file": "app/dashboard/tutor/attendance/[sessionId]/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/assessment-risk",
+      "file": "app/dashboard/supervisor/assessment-risk/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/class-assessment",
+      "file": "app/dashboard/supervisor/class-assessment/page.tsx"
+    },
+    {
+      "route": "/dashboard/student",
+      "file": "app/dashboard/student/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/sessions",
+      "file": "app/dashboard/student/sessions/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/financial",
+      "file": "app/dashboard/supervisor/financial/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/students/{studentId}/assessment/report",
+      "file": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/sessions",
+      "file": "app/dashboard/tutor/sessions/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/marking",
+      "file": "app/dashboard/tutor/marking/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/catchups",
+      "file": "app/dashboard/student/catchups/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/sessions/{id}/live",
+      "file": "app/dashboard/tutor/sessions/[id]/live/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/students/{studentId}/promote",
+      "file": "app/dashboard/tutor/students/[studentId]/promote/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/achievements",
+      "file": "app/dashboard/student/achievements/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor",
+      "file": "app/dashboard/tutor/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/resources/media",
+      "file": "app/dashboard/tutor/resources/media/page.tsx"
+    },
+    {
+      "route": "/dashboard/parent",
+      "file": "app/dashboard/parent/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/history",
+      "file": "app/dashboard/tutor/history/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/governance/audit",
+      "file": "app/dashboard/supervisor/governance/audit/page.tsx"
+    },
+    {
+      "route": "/dashboard/settings",
+      "file": "app/dashboard/settings/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/lessons",
+      "file": "app/dashboard/tutor/lessons/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/assessment/{placementId}/lesson/{lessonId}",
+      "file": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx"
+    },
+    {
+      "route": "/dashboard/profile",
+      "file": "app/dashboard/profile/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/assessment",
+      "file": "app/dashboard/tutor/assessment/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/assessment",
+      "file": "app/dashboard/student/assessment/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/gamification",
+      "file": "app/dashboard/student/gamification/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/assessments/create",
+      "file": "app/dashboard/tutor/assessments/create/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/my-day",
+      "file": "app/dashboard/tutor/my-day/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/resources/templates",
+      "file": "app/dashboard/tutor/resources/templates/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/resources/assessments",
+      "file": "app/dashboard/tutor/resources/assessments/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/tickets/{id}",
+      "file": "app/dashboard/tutor/tickets/[id]/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/transactions",
+      "file": "app/dashboard/supervisor/transactions/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/assessment-kpis",
+      "file": "app/dashboard/supervisor/assessment-kpis/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/students",
+      "file": "app/dashboard/tutor/students/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/help",
+      "file": "app/dashboard/student/help/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/catchups/{id}",
+      "file": "app/dashboard/tutor/catchups/[id]/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/content-library",
+      "file": "app/dashboard/tutor/content-library/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/fees",
+      "file": "app/dashboard/supervisor/fees/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/students/{studentId}",
+      "file": "app/dashboard/tutor/students/[studentId]/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/chat",
+      "file": "app/dashboard/student/chat/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/courses",
+      "file": "app/dashboard/tutor/courses/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/governance/approvals",
+      "file": "app/dashboard/supervisor/governance/approvals/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/tickets",
+      "file": "app/dashboard/supervisor/tickets/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/resources",
+      "file": "app/dashboard/tutor/resources/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/planner",
+      "file": "app/dashboard/tutor/planner/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor",
+      "file": "app/dashboard/supervisor/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/catchups",
+      "file": "app/dashboard/tutor/catchups/page.tsx"
+    },
+    {
+      "route": "/dashboard/parent/assessment",
+      "file": "app/dashboard/parent/assessment/page.tsx"
+    },
+    {
+      "route": "/dashboard",
+      "file": "app/dashboard/page.tsx"
+    },
+    {
+      "route": "/dashboard/parent/payments",
+      "file": "app/dashboard/parent/payments/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/goals",
+      "file": "app/dashboard/student/goals/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/class-assessment/{classId}",
+      "file": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/students/{studentId}/assessment",
+      "file": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx"
+    },
+    {
+      "route": "/dashboard/parent/tickets",
+      "file": "app/dashboard/parent/tickets/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/homework/{id}",
+      "file": "app/dashboard/tutor/homework/[id]/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/tickets/{id}",
+      "file": "app/dashboard/supervisor/tickets/[id]/page.tsx"
+    },
+    {
+      "route": "/dashboard/parent/tickets/{id}",
+      "file": "app/dashboard/parent/tickets/[id]/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/catchups/{id}",
+      "file": "app/dashboard/student/catchups/[id]/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/exercises/{id}",
+      "file": "app/dashboard/student/exercises/[id]/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/tickets",
+      "file": "app/dashboard/tutor/tickets/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/fees/invoices/{id}",
+      "file": "app/dashboard/supervisor/fees/invoices/[id]/page.tsx"
+    },
+    {
+      "route": "/dashboard/supervisor/assessment-analytics",
+      "file": "app/dashboard/supervisor/assessment-analytics/page.tsx"
+    },
+    {
+      "route": "/dashboard/student/homework",
+      "file": "app/dashboard/student/homework/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/sessions/{id}/video",
+      "file": "app/dashboard/tutor/sessions/[id]/video/page.tsx"
+    },
+    {
+      "route": "/dashboard/tutor/sessions/{id}",
+      "file": "app/dashboard/tutor/sessions/[id]/page.tsx"
+    }
+  ],
+  "endpoints": [],
+  "files": [
+    {
+      "path": "app/dashboard/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/parent/assessment/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/parent/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/parent/payments/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/parent/tickets/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/parent/tickets/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/profile/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/settings/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/achievements/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/assessment/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/awards/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/catchups/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/catchups/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/chat/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/exercises/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/gamification/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/goals/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/help/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/homework/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/student/sessions/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/assessment-kpis/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/class-assessment/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/fees/invoices/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/fees/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/financial/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/governance/audit/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/tickets/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/tickets/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/supervisor/transactions/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/assessment/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/assessments/create/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/catchups/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/catchups/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/content-library/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/courses/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/history/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/lessons/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/marking/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/my-day/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/planner/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/resources/assessments/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/resources/media/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/resources/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/resources/templates/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/sessions/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/students/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/tickets/[id]/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/tickets/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "components/tickets/TicketDetailPage.tsx",
+      "layer": "service"
+    },
+    {
+      "path": "components/tickets/TicketListPage.tsx",
+      "layer": "service"
+    },
+    {
+      "path": "lib/academic/curriculum.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/academic/route-helpers.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/academic/tutor-actions.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201030000_tutoring_group_size/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "GamificationProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Award",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AwardRedemption",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Session",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentAgeAssessment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeLessonCompletion",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ClassCohort",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AcademicProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Enrollment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Lesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Invoice",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Payment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "FinancialTransaction",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "HomeworkAssignment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "CatchUpPackage",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "HelpRequest",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentGoal",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SubjectAssessment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ExerciseAttempt",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "TutorNote",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgePromotionTest",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "BadgeAward",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "LeaderboardOptIn",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Course",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentLesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "XPTransaction",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Streak",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SessionTemplate",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AssessmentRubric",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Ticket",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Refund",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgePromotionAttempt",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AssessmentAge",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentSessionEnrollment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "GradeLevel",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Exercise",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "FeePlan",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentStrengthWeakness",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ChatMessage",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ApprovalRequest",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentHistory",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "VideoParticipant",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [
+    "POST /api/v1/awards/{dynamic}/redeem",
+    "POST /api/academic/attendance/bulk",
+    "POST /api/v1/student-placements/{dynamic}/lesson-completions",
+    "GET /api/v1/students/{dynamic}/next-content",
+    "PATCH /api/v1/help-requests/{dynamic}",
+    "POST /api/v1/tutor-notes",
+    "POST /api/v1/homework",
+    "PUT /api/sessions/{dynamic}",
+    "POST /api/v1/promotion-tests/{dynamic}/attempts",
+    "GET /api/users/me",
+    "PATCH /api/users/me",
+    "POST /api/lesson-builder",
+    "POST /api/v1/student-placements/bulk",
+    "POST /api/v1/assessments",
+    "GET /api/academic/tutor/my-day",
+    "GET /api/v1/lesson-marking-queue",
+    "GET /api/v1/assessment-export",
+    "POST /api/v1/help-requests",
+    "PATCH /api/catchups/{dynamic}",
+    "POST /api/v1/student-traits",
+    "POST /api/governance/approvals/{dynamic}/approve",
+    "POST /api/governance/approvals/{dynamic}/reject",
+    "POST /api/tickets",
+    "POST /api/sessions/create",
+    "POST /api/v1/homework/batch",
+    "POST /api/v1/student-goals",
+    "PATCH /api/v1/homework/{dynamic}",
+    "POST /api/v1/exercises/{dynamic}/submit",
+    "POST /api/v1/exercises/{dynamic}/start"
+  ],
+  "gaps": [],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query dashboard",
+    "traces": [
+      {
+        "request": "POST /api/v1/awards/{id}/redeem",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/awards/{id}/redeem",
+          "app/api/v1/awards/[id]/redeem/route.ts:16",
+          "Award",
+          "AwardRedemption",
+          "GamificationProfile",
+          "User",
+          "XPTransaction"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/awards/[id]/redeem/route.ts:16"
+        ],
+        "stores": [
+          "Award",
+          "AwardRedemption",
+          "GamificationProfile",
+          "User",
+          "XPTransaction"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/attendance/bulk",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/attendance/bulk",
+          "app/api/academic/attendance/bulk/route.ts:25",
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/attendance/bulk/route.ts:25"
+        ],
+        "stores": [
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/student-placements/{id}/lesson-completions",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/student-placements/{id}/lesson-completions",
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:117",
+          "AgeAssessmentLesson",
+          "AgeLessonCompletion",
+          "AgePromotionTest",
+          "Notification",
+          "StudentAgeAssessment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:117"
+        ],
+        "stores": [
+          "AgeAssessmentLesson",
+          "AgeLessonCompletion",
+          "AgePromotionTest",
+          "Notification",
+          "StudentAgeAssessment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/v1/students/{id}/next-content",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/v1/students/{id}/next-content",
+          "app/api/v1/students/[id]/next-content/route.ts:6",
+          "ContentUnit",
+          "ExerciseAttempt",
+          "SubjectAssessment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/students/[id]/next-content/route.ts:6"
+        ],
+        "stores": [
+          "ContentUnit",
+          "ExerciseAttempt",
+          "SubjectAssessment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/v1/help-requests/{param1}",
+        "direction": "outbound request",
+        "served": false,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/v1/help-requests/{param1}",
+          "no handler found"
+        ],
+        "caller_locations": [],
+        "handler_locations": [],
+        "stores": [],
+        "resolution": [],
+        "first_check": "route registration and HTTP method"
+      },
+      {
+        "request": "POST /api/v1/tutor-notes",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/tutor-notes",
+          "app/api/v1/tutor-notes/route.ts:132",
+          "StudentSessionEnrollment",
+          "TutorNote",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/tutor-notes/route.ts:132"
+        ],
+        "stores": [
+          "StudentSessionEnrollment",
+          "TutorNote",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/homework",
+        "direction": "outbound request",
+        "served": false,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/homework",
+          "no handler found"
+        ],
+        "caller_locations": [],
+        "handler_locations": [],
+        "stores": [],
+        "resolution": [],
+        "first_check": "route registration and HTTP method"
+      },
+      {
+        "request": "PUT /api/sessions/{id}",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/sessions/{id}",
+          "app/api/sessions/[id]/route.ts:17",
+          "AuditEvent",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/route.ts:17"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/promotion-tests/{id}/attempts",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/promotion-tests/{id}/attempts",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:238",
+          "AgeAssessmentHistory",
+          "AgeAssessmentLesson",
+          "AgePromotionAttempt",
+          "AgePromotionTest",
+          "AssessmentAge",
+          "GamificationProfile",
+          "Notification",
+          "StudentAgeAssessment",
+          "XPTransaction"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:238"
+        ],
+        "stores": [
+          "AgeAssessmentHistory",
+          "AgeAssessmentLesson",
+          "AgePromotionAttempt",
+          "AgePromotionTest",
+          "AssessmentAge",
+          "GamificationProfile",
+          "Notification",
+          "StudentAgeAssessment",
+          "XPTransaction"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/users/me",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/settings/page.tsx:26",
+          "GET /api/users/me",
+          "app/api/users/me/route.ts:5",
+          "User"
+        ],
+        "caller_locations": [
+          "app/dashboard/settings/page.tsx:26"
+        ],
+        "handler_locations": [
+          "app/api/users/me/route.ts:5"
+        ],
+        "stores": [
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/users/me",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/settings/page.tsx:52",
+          "PATCH /api/users/me",
+          "app/api/users/me/route.ts:40",
+          "User"
+        ],
+        "caller_locations": [
+          "app/dashboard/settings/page.tsx:52"
+        ],
+        "handler_locations": [
+          "app/api/users/me/route.ts:40"
+        ],
+        "stores": [
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/lesson-builder",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/lesson-builder",
+          "app/api/lesson-builder/route.ts:24",
+          "Course",
+          "Lesson",
+          "LessonPlan",
+          "Module"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/lesson-builder/route.ts:24"
+        ],
+        "stores": [
+          "Course",
+          "Lesson",
+          "LessonPlan",
+          "Module"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/student-placements/bulk",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/student-placements/bulk",
+          "app/api/v1/student-placements/bulk/route.ts:23",
+          "AgeAssessmentHistory",
+          "AssessmentAge",
+          "StudentAgeAssessment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/student-placements/bulk/route.ts:23"
+        ],
+        "stores": [
+          "AgeAssessmentHistory",
+          "AssessmentAge",
+          "StudentAgeAssessment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/assessments",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/assessments",
+          "app/api/v1/assessments/route.ts:6",
+          "AcademicProfileLog",
+          "Course",
+          "SubjectAssessment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/assessments/route.ts:6"
+        ],
+        "stores": [
+          "AcademicProfileLog",
+          "Course",
+          "SubjectAssessment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/tutor/my-day",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/tutor/my-day",
+          "app/api/academic/tutor/my-day/route.ts:11",
+          "Center",
+          "Enrollment",
+          "ExerciseAttempt",
+          "HelpRequest",
+          "HomeworkAssignment",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/tutor/my-day/route.ts:11"
+        ],
+        "stores": [
+          "Center",
+          "Enrollment",
+          "ExerciseAttempt",
+          "HelpRequest",
+          "HomeworkAssignment",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/v1/lesson-marking-queue",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/v1/lesson-marking-queue",
+          "app/api/v1/lesson-marking-queue/route.ts:5",
+          "AgeLessonCompletion"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/lesson-marking-queue/route.ts:5"
+        ],
+        "stores": [
+          "AgeLessonCompletion"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/v1/assessment-export",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/v1/assessment-export",
+          "app/api/v1/assessment-export/route.ts:8",
+          "StudentAgeAssessment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/assessment-export/route.ts:8"
+        ],
+        "stores": [
+          "StudentAgeAssessment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/help-requests",
+        "direction": "outbound request",
+        "served": false,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/help-requests",
+          "no handler found"
+        ],
+        "caller_locations": [],
+        "handler_locations": [],
+        "stores": [],
+        "resolution": [],
+        "first_check": "route registration and HTTP method"
+      },
+      {
+        "request": "PATCH /api/catchups/{id}",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/catchups/{id}",
+          "app/api/catchups/[id]/route.ts:16",
+          "AuditEvent",
+          "CatchUpPackage"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/catchups/[id]/route.ts:16"
+        ],
+        "stores": [
+          "AuditEvent",
+          "CatchUpPackage"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/student-traits",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/student-traits",
+          "app/api/v1/student-traits/route.ts:6",
+          "Course",
+          "StudentStrengthWeakness",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/student-traits/route.ts:6"
+        ],
+        "stores": [
+          "Course",
+          "StudentStrengthWeakness",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/governance/approvals/{id}/approve",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/governance/approvals/{id}/approve",
+          "app/api/governance/approvals/[id]/approve/route.ts:24",
+          "ApprovalRequest",
+          "AuditEvent",
+          "Invoice",
+          "Refund",
+          "StudentAccount"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/governance/approvals/[id]/approve/route.ts:24"
+        ],
+        "stores": [
+          "ApprovalRequest",
+          "AuditEvent",
+          "Invoice",
+          "Refund",
+          "StudentAccount"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/governance/approvals/{id}/reject",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/governance/approvals/{id}/reject",
+          "app/api/governance/approvals/[id]/reject/route.ts:24",
+          "ApprovalRequest",
+          "AuditEvent",
+          "Refund"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/governance/approvals/[id]/reject/route.ts:24"
+        ],
+        "stores": [
+          "ApprovalRequest",
+          "AuditEvent",
+          "Refund"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/tickets",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/tickets",
+          "app/api/tickets/route.ts:117",
+          "AuditEvent",
+          "SLAConfig",
+          "Ticket"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/tickets/route.ts:117"
+        ],
+        "stores": [
+          "AuditEvent",
+          "SLAConfig",
+          "Ticket"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/sessions/create",
+        "direction": "outbound request",
+        "served": false,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/sessions/create",
+          "no handler found"
+        ],
+        "caller_locations": [],
+        "handler_locations": [],
+        "stores": [],
+        "resolution": [],
+        "first_check": "route registration and HTTP method"
+      },
+      {
+        "request": "POST /api/v1/homework/batch",
+        "direction": "outbound request",
+        "served": false,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/homework/batch",
+          "no handler found"
+        ],
+        "caller_locations": [],
+        "handler_locations": [],
+        "stores": [],
+        "resolution": [],
+        "first_check": "route registration and HTTP method"
+      },
+      {
+        "request": "POST /api/v1/student-goals",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/student-goals",
+          "app/api/v1/student-goals/route.ts:91",
+          "StudentGoal",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/student-goals/route.ts:91"
+        ],
+        "stores": [
+          "StudentGoal",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/v1/homework/{param1}",
+        "direction": "outbound request",
+        "served": false,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/v1/homework/{param1}",
+          "no handler found"
+        ],
+        "caller_locations": [],
+        "handler_locations": [],
+        "stores": [],
+        "resolution": [],
+        "first_check": "route registration and HTTP method"
+      },
+      {
+        "request": "POST /api/v1/exercises/{id}/submit",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/exercises/{id}/submit",
+          "app/api/v1/exercises/[id]/submit/route.ts:8",
+          "ExerciseAttempt",
+          "GamificationProfile",
+          "HomeworkAssignment",
+          "HomeworkExercise",
+          "StudentSessionActivity",
+          "XPTransaction"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/exercises/[id]/submit/route.ts:8"
+        ],
+        "stores": [
+          "ExerciseAttempt",
+          "GamificationProfile",
+          "HomeworkAssignment",
+          "HomeworkExercise",
+          "StudentSessionActivity",
+          "XPTransaction"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/exercises/{id}/start",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/exercises/{id}/start",
+          "app/api/v1/exercises/[id]/start/route.ts:6",
+          "Exercise",
+          "ExerciseAttempt",
+          "HomeworkAssignment",
+          "StudentSessionActivity",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/exercises/[id]/start/route.ts:6"
+        ],
+        "stores": [
+          "Exercise",
+          "ExerciseAttempt",
+          "HomeworkAssignment",
+          "StudentSessionActivity",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

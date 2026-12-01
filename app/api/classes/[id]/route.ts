@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 /**
  * Class Detail API - GET, UPDATE, DELETE a specific class
  * 
@@ -9,6 +10,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
+import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditUpdate, auditDelete } from "@/lib/audit";
@@ -125,10 +128,11 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     }
 
     return NextResponse.json({ class: classCohort });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error fetching class:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN") {
+      return NextResponse.json({ error: message }, { status: message === "UNAUTHORIZED" ? 401 : 403 });
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
@@ -174,7 +178,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     }
 
     // Prepare update data
-    const updateData: any = {};
+    const updateData: Prisma.ClassCohortUncheckedUpdateInput = {};
     if (body.name !== undefined) updateData.name = body.name;
     if (body.subject !== undefined) updateData.subject = body.subject;
     if (body.description !== undefined) updateData.description = body.description;
@@ -193,10 +197,11 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       updateData.endDate = endDate;
     }
     if (body.capacity !== undefined) {
-      if (!Number.isInteger(body.capacity) || body.capacity < 1) {
-        return NextResponse.json({ error: "capacity must be a positive integer" }, { status: 400 });
+      const groupSize = parseGroupSizeInput(body.capacity, await loadTutoringSettings(prisma, existingClass.centreId));
+      if (!groupSize.ok) {
+        return NextResponse.json({ error: groupSize.error }, { status: 400 });
       }
-      updateData.maxCapacity = body.capacity;
+      updateData.maxCapacity = groupSize.value;
     }
     if (body.status !== undefined) {
       if (!isOneOf(ClassStatus, body.status)) {
@@ -234,10 +239,11 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     );
 
     return NextResponse.json({ class: updatedClass });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error updating class:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN" || message.includes("SECURITY_VIOLATION")) {
+      return NextResponse.json({ error: message }, { status: message === "UNAUTHORIZED" ? 401 : 403 });
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
@@ -294,10 +300,11 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     );
 
     return NextResponse.json({ message: "Class archived successfully" }, { status: 200 });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error deleting class:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
-      return NextResponse.json({ error: error.message }, { status: error.message === "UNAUTHORIZED" ? 401 : 403 });
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN") {
+      return NextResponse.json({ error: message }, { status: message === "UNAUTHORIZED" ? 401 : 403 });
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

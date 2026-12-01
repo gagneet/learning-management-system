@@ -315,6 +315,12 @@ export function getActionCardsForRole(
         ...(role === "CENTER_ADMIN"
           ? [
             {
+              title: "Centre Settings",
+              description: "Group size and lesson length",
+              icon: createElement(Settings, { className: "w-6 h-6" }),
+              href: "/admin/settings",
+            },
+            {
               title: "Fees & Invoices",
               description: "Fee plans, invoices and payments",
               icon: createElement(DollarSign, { className: "w-6 h-6" }),
@@ -412,8 +418,8 @@ export function getActionCardsForRole(
           href: "/admin/courses",
         },
         {
-          title: "System Settings",
-          description: "Configure platform settings",
+          title: "Centre Settings",
+          description: "Group size and lesson length for your centre",
           icon: createElement(Settings, { className: "w-6 h-6" }),
           href: "/admin/settings",
         },

@@ -1,0 +1,970 @@
+{
+  "group": "sessions",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/sessions/{id}",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/sessions/[id]/route.ts",
+          "line": 7
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{id}/students",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/sessions/[id]/students/route.ts",
+          "line": 7
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/sessions/{id}/students/{studentId}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/sessions/[id]/students/[studentId]/route.ts",
+          "line": 10
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Course",
+        "Lesson",
+        "Session",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{id}/video/create",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/sessions/[id]/video/create/route.ts",
+          "line": 12
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/sessions/{id}",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/sessions/[id]/route.ts",
+          "line": 17
+        }
+      ],
+      "callers": [
+        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{id}/attendance",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/sessions/[id]/attendance/route.ts",
+          "line": 4
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AttendanceRecord",
+        "AuditEvent",
+        "CatchUpPackage",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{id}/students",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/sessions/[id]/students/route.ts",
+          "line": 17
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Center",
+        "Course",
+        "Lesson",
+        "Session",
+        "StudentSessionEnrollment",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/sessions/{id}/mode",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/sessions/[id]/mode/route.ts",
+          "line": 4
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{id}/video/recording",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/sessions/[id]/video/recording/route.ts",
+          "line": 185
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session",
+        "VideoRecording"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sessions/{id}/video/create",
+      "handlers": [
+        {
+          "symbol": "DELETE",
+          "file": "app/api/sessions/[id]/video/create/route.ts",
+          "line": 128
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/sessions/{id}/video/token",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/sessions/[id]/video/token/route.ts",
+          "line": 12
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session",
+        "VideoParticipant"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sessions/{id}/video/recording",
+      "handlers": [
+        {
+          "symbol": "DELETE",
+          "file": "app/api/sessions/[id]/video/recording/route.ts",
+          "line": 100
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session",
+        "VideoRecording"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/sessions/{id}/students/{studentId}",
+      "handlers": [
+        {
+          "symbol": "DELETE",
+          "file": "app/api/sessions/[id]/students/[studentId]/route.ts",
+          "line": 124
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Session",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/{id}/video/recording",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/sessions/[id]/video/recording/route.ts",
+          "line": 12
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Session",
+        "VideoRecording"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/sessions/create",
+      "handlers": [],
+      "callers": [
+        "app/dashboard/tutor/planner/SessionPlannerClient.tsx:62"
+      ],
+      "stores": [],
+      "resolution": [],
+      "served": false
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
+      "layer": "service"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/mode/route.ts",
+      "layer": "service"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/route.ts",
+      "layer": "service"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "layer": "service"
+    },
+    {
+      "path": "app/api/sessions/[id]/attendance/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/sessions/[id]/mode/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/sessions/[id]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/sessions/[id]/students/[studentId]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/sessions/[id]/students/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/sessions/[id]/video/create/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/sessions/[id]/video/recording/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/sessions/[id]/video/token/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/catchups.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/session-capacity.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201030000_tutoring_group_size/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "Session",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentSessionEnrollment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Course",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Lesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "CatchUpPackage",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "VideoRecording",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "VideoParticipant",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [
+    {
+      "code": "API_METHOD_MISMATCH",
+      "severity": "warning",
+      "message": "POST /api/sessions/create has no handler, but the route is handled for GET, PUT, so the call gets 405 Method Not Allowed. Called from app/dashboard/tutor/planner/SessionPlannerClient.tsx:62.",
+      "evidence": "POST /api/sessions/create"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/academic/sessions/{dynamic}/attendance.",
+      "evidence": "app/api/academic/sessions/[sessionId]/attendance/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/academic/sessions/{dynamic}/mode.",
+      "evidence": "app/api/academic/sessions/[sessionId]/mode/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/sessions/{dynamic}.",
+      "evidence": "app/api/academic/sessions/[sessionId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PUT /api/academic/sessions/{dynamic}.",
+      "evidence": "app/api/academic/sessions/[sessionId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/sessions/{dynamic}/students.",
+      "evidence": "app/api/academic/sessions/[sessionId]/students/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/academic/sessions/{dynamic}/students.",
+      "evidence": "app/api/academic/sessions/[sessionId]/students/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/sessions/{dynamic}/attendance.",
+      "evidence": "app/api/sessions/[id]/attendance/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/sessions/{dynamic}/mode.",
+      "evidence": "app/api/sessions/[id]/mode/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/sessions/{dynamic}.",
+      "evidence": "app/api/sessions/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for DELETE /api/sessions/{dynamic}/students/{dynamic}.",
+      "evidence": "app/api/sessions/[id]/students/[studentId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PATCH /api/sessions/{dynamic}/students/{dynamic}.",
+      "evidence": "app/api/sessions/[id]/students/[studentId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/sessions/{dynamic}/students.",
+      "evidence": "app/api/sessions/[id]/students/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/sessions/{dynamic}/students.",
+      "evidence": "app/api/sessions/[id]/students/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for DELETE /api/sessions/{dynamic}/video/create.",
+      "evidence": "app/api/sessions/[id]/video/create/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/sessions/{dynamic}/video/create.",
+      "evidence": "app/api/sessions/[id]/video/create/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for DELETE /api/sessions/{dynamic}/video/recording.",
+      "evidence": "app/api/sessions/[id]/video/recording/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/sessions/{dynamic}/video/recording.",
+      "evidence": "app/api/sessions/[id]/video/recording/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/sessions/{dynamic}/video/recording.",
+      "evidence": "app/api/sessions/[id]/video/recording/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/sessions/{dynamic}/video/token.",
+      "evidence": "app/api/sessions/[id]/video/token/route.ts"
+    }
+  ],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query sessions",
+    "traces": [
+      {
+        "request": "GET /api/sessions/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/sessions/{id}",
+          "app/api/sessions/[id]/route.ts:7",
+          "Session",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/route.ts:7"
+        ],
+        "stores": [
+          "Session",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/sessions/{id}/students",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/sessions/{id}/students",
+          "app/api/sessions/[id]/students/route.ts:7",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/students/route.ts:7"
+        ],
+        "stores": [
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/sessions/{id}/students/{studentId}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/sessions/{id}/students/{studentId}",
+          "app/api/sessions/[id]/students/[studentId]/route.ts:10",
+          "AuditEvent",
+          "Course",
+          "Lesson",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/students/[studentId]/route.ts:10"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Course",
+          "Lesson",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/sessions/{id}/video/create",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/sessions/{id}/video/create",
+          "app/api/sessions/[id]/video/create/route.ts:12",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/video/create/route.ts:12"
+        ],
+        "stores": [
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/sessions/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100",
+          "PUT /api/sessions/{id}",
+          "app/api/sessions/[id]/route.ts:17",
+          "AuditEvent",
+          "Session"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100"
+        ],
+        "handler_locations": [
+          "app/api/sessions/[id]/route.ts:17"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/sessions/{id}/attendance",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/sessions/{id}/attendance",
+          "app/api/sessions/[id]/attendance/route.ts:4",
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/attendance/route.ts:4"
+        ],
+        "stores": [
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/sessions/{id}/students",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/sessions/{id}/students",
+          "app/api/sessions/[id]/students/route.ts:17",
+          "AuditEvent",
+          "Center",
+          "Course",
+          "Lesson",
+          "Session",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/students/route.ts:17"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center",
+          "Course",
+          "Lesson",
+          "Session",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/sessions/{id}/mode",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/sessions/{id}/mode",
+          "app/api/sessions/[id]/mode/route.ts:4",
+          "AuditEvent",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/mode/route.ts:4"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/sessions/{id}/video/recording",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/sessions/{id}/video/recording",
+          "app/api/sessions/[id]/video/recording/route.ts:185",
+          "Session",
+          "VideoRecording"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/video/recording/route.ts:185"
+        ],
+        "stores": [
+          "Session",
+          "VideoRecording"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "DELETE /api/sessions/{id}/video/create",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "DELETE /api/sessions/{id}/video/create",
+          "app/api/sessions/[id]/video/create/route.ts:128",
+          "Session"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/video/create/route.ts:128"
+        ],
+        "stores": [
+          "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/sessions/{id}/video/token",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/sessions/{id}/video/token",
+          "app/api/sessions/[id]/video/token/route.ts:12",
+          "Session",
+          "VideoParticipant"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/video/token/route.ts:12"
+        ],
+        "stores": [
+          "Session",
+          "VideoParticipant"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "DELETE /api/sessions/{id}/video/recording",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "DELETE /api/sessions/{id}/video/recording",
+          "app/api/sessions/[id]/video/recording/route.ts:100",
+          "Session",
+          "VideoRecording"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/video/recording/route.ts:100"
+        ],
+        "stores": [
+          "Session",
+          "VideoRecording"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "DELETE /api/sessions/{id}/students/{studentId}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "DELETE /api/sessions/{id}/students/{studentId}",
+          "app/api/sessions/[id]/students/[studentId]/route.ts:124",
+          "AuditEvent",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/students/[studentId]/route.ts:124"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Session",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/sessions/{id}/video/recording",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/sessions/{id}/video/recording",
+          "app/api/sessions/[id]/video/recording/route.ts:12",
+          "Session",
+          "VideoRecording"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/sessions/[id]/video/recording/route.ts:12"
+        ],
+        "stores": [
+          "Session",
+          "VideoRecording"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/sessions/create",
+        "direction": "feature endpoint",
+        "served": false,
+        "static_chain": [
+          "app/dashboard/tutor/planner/SessionPlannerClient.tsx:62",
+          "POST /api/sessions/create",
+          "no handler found"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/planner/SessionPlannerClient.tsx:62"
+        ],
+        "handler_locations": [],
+        "stores": [],
+        "resolution": [],
+        "first_check": "route registration and HTTP method"
+      }
+    ],
+    "diagnostics": [
+      "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "API_METHOD_MISMATCH"
+    ],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

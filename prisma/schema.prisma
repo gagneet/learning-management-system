@@ -486,6 +486,7 @@ model Session {
   endTime           DateTime?
   timezone          String          @default("Australia/Sydney")
   duration          Int? // Duration in minutes (calculated from endTime-startTime or set manually)
+  maxStudents       Int? // Group size override (1–25, CHECK in SQL); null = centre default (lib/tutoring/capacity.ts)
   status            SessionStatus   @default(SCHEDULED)
   recordingUrl      String? // Recording URL after session (deprecated - use VideoRecording)
   transcriptUrl     String? // Transcript URL (deprecated - use VideoRecording)

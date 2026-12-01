@@ -9,6 +9,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
+import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditUpdate, auditDelete } from "@/lib/audit";
@@ -93,12 +95,13 @@ export async function GET(
     validateCentreAccess(session, cohort.centreId);
 
     return NextResponse.json({ cohort });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error fetching cohort:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN") {
       return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
+        { error: message },
+        { status: message === "UNAUTHORIZED" ? 401 : 403 }
       );
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
@@ -186,6 +189,12 @@ export async function PUT(
       }
     }
 
+    const groupSize =
+      body.maxCapacity === undefined ? null : parseGroupSizeInput(body.maxCapacity, await loadTutoringSettings(prisma, existingCohort.centreId));
+    if (groupSize && !groupSize.ok) {
+      return NextResponse.json({ error: groupSize.error }, { status: 400 });
+    }
+
     // Capture before state
     const beforeState = {
       name: existingCohort.name,
@@ -204,7 +213,7 @@ export async function PUT(
         subject: body.subject,
         description: body.description,
         teacherId: body.teacherId,
-        maxCapacity: body.maxCapacity,
+        maxCapacity: groupSize?.ok ? groupSize.value : undefined,
         status: body.status,
         startDate,
         endDate,
@@ -246,12 +255,13 @@ export async function PUT(
     );
 
     return NextResponse.json({ cohort });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error updating cohort:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN" || error.message.includes("SECURITY_VIOLATION")) {
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN" || message.includes("SECURITY_VIOLATION")) {
       return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
+        { error: message },
+        { status: message === "UNAUTHORIZED" ? 401 : 403 }
       );
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
@@ -328,12 +338,13 @@ export async function DELETE(
     );
 
     return NextResponse.json({ success: true, message: "Cohort deleted successfully" });
-  } catch (error: any) {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     console.error("Error deleting cohort:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN") {
       return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
+        { error: message },
+        { status: message === "UNAUTHORIZED" ? 401 : 403 }
       );
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

@@ -1,0 +1,172 @@
+{
+ "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+ "version": "2.1.0",
+ "runs": [
+  {
+   "tool": {
+    "driver": {
+     "name": "repolens/security",
+     "version": "0.3.0",
+     "informationUri": "https://github.com/",
+     "properties": {
+      "repolensBuild": {
+       "version": "0.3.0",
+       "commit": "caa2bc821d2056ea5a96b108fa87528a36b0db81",
+       "dirty": false,
+       "source_sha256": "8cf541b77cd06bbe7d0bbc0180d95ce50b49aa152a53da67fab15a20709e460d",
+       "extras": {
+        "tree-sitter": "0.25.2",
+        "sqlglot": "28.10.1",
+        "fastapi": null,
+        "pdoc": null
+       }
+      }
+     },
+     "rules": []
+    }
+   },
+   "invocations": [
+    {
+     "executionSuccessful": true
+    }
+   ],
+   "results": []
+  },
+  {
+   "tool": {
+    "driver": {
+     "name": "repolens/performance",
+     "version": "0.3.0",
+     "informationUri": "https://github.com/",
+     "properties": {
+      "repolensBuild": {
+       "version": "0.3.0",
+       "commit": "caa2bc821d2056ea5a96b108fa87528a36b0db81",
+       "dirty": false,
+       "source_sha256": "8cf541b77cd06bbe7d0bbc0180d95ce50b49aa152a53da67fab15a20709e460d",
+       "extras": {
+        "tree-sitter": "0.25.2",
+        "sqlglot": "28.10.1",
+        "fastapi": null,
+        "pdoc": null
+       }
+      }
+     },
+     "rules": []
+    }
+   },
+   "invocations": [
+    {
+     "executionSuccessful": true
+    }
+   ],
+   "results": []
+  },
+  {
+   "tool": {
+    "driver": {
+     "name": "repolens/migrations",
+     "version": "0.3.0",
+     "informationUri": "https://github.com/",
+     "properties": {
+      "repolensBuild": {
+       "version": "0.3.0",
+       "commit": "caa2bc821d2056ea5a96b108fa87528a36b0db81",
+       "dirty": false,
+       "source_sha256": "8cf541b77cd06bbe7d0bbc0180d95ce50b49aa152a53da67fab15a20709e460d",
+       "extras": {
+        "tree-sitter": "0.25.2",
+        "sqlglot": "28.10.1",
+        "fastapi": null,
+        "pdoc": null
+       }
+      }
+     },
+     "rules": []
+    }
+   },
+   "invocations": [
+    {
+     "executionSuccessful": true
+    }
+   ],
+   "results": []
+  },
+  {
+   "tool": {
+    "driver": {
+     "name": "repolens/stack",
+     "version": "0.3.0",
+     "informationUri": "https://github.com/",
+     "properties": {
+      "repolensBuild": {
+       "version": "0.3.0",
+       "commit": "caa2bc821d2056ea5a96b108fa87528a36b0db81",
+       "dirty": false,
+       "source_sha256": "8cf541b77cd06bbe7d0bbc0180d95ce50b49aa152a53da67fab15a20709e460d",
+       "extras": {
+        "tree-sitter": "0.25.2",
+        "sqlglot": "28.10.1",
+        "fastapi": null,
+        "pdoc": null
+       }
+      }
+     },
+     "rules": [
+      {
+       "id": "stack/api-method-mismatch",
+       "shortDescription": {
+        "text": "stack/api-method-mismatch"
+       },
+       "help": {
+        "text": "Use a method the route serves, or add a handler for this method."
+       },
+       "properties": {
+        "tags": [
+         "correctness"
+        ],
+        "precision": "medium"
+       }
+      }
+     ]
+    }
+   },
+   "invocations": [
+    {
+     "executionSuccessful": true
+    }
+   ],
+   "results": [
+    {
+     "ruleId": "stack/api-method-mismatch",
+     "level": "warning",
+     "message": {
+      "text": "POST /api/sessions/create has no handler, but the route is handled for GET, PUT, so the call gets 405 Method Not Allowed. Called from app/dashboard/tutor/planner/SessionPlannerClient.tsx:62.\nRemedy: Use a method the route serves, or add a handler for this method."
+     },
+     "partialFingerprints": {
+      "repolens/v1": "3f188b781cd5de07d990:0"
+     },
+     "properties": {
+      "severity": "medium",
+      "confidence": "medium",
+      "priority": "P2",
+      "category": "correctness",
+      "exposure": ""
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "app/dashboard/tutor/planner/SessionPlannerClient.tsx"
+        },
+        "region": {
+         "startLine": 62
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

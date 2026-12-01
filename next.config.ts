@@ -75,11 +75,6 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        source: "/admin/settings",
-        destination: "/dashboard/settings",
-        permanent: false,
-      },
-      {
         source: "/admin/awards",
         destination: "/admin/analytics",
         permanent: false,

@@ -1,0 +1,105 @@
+{
+  "group": "features",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [
+    {
+      "route": "/features/course-management",
+      "file": "app/features/course-management/page.tsx"
+    },
+    {
+      "route": "/features",
+      "file": "app/features/page.tsx"
+    },
+    {
+      "route": "/features/gamification",
+      "file": "app/features/gamification/page.tsx"
+    },
+    {
+      "route": "/features/academic-intelligence",
+      "file": "app/features/academic-intelligence/page.tsx"
+    },
+    {
+      "route": "/features/multi-centre",
+      "file": "app/features/multi-centre/page.tsx"
+    },
+    {
+      "route": "/features/role-based-access",
+      "file": "app/features/role-based-access/page.tsx"
+    },
+    {
+      "route": "/features/financial-tracking",
+      "file": "app/features/financial-tracking/page.tsx"
+    },
+    {
+      "route": "/features/live-sessions",
+      "file": "app/features/live-sessions/page.tsx"
+    }
+  ],
+  "endpoints": [],
+  "files": [
+    {
+      "path": "app/features/academic-intelligence/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/features/course-management/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/features/financial-tracking/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/features/gamification/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/features/live-sessions/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/features/multi-centre/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/features/page.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/features/role-based-access/page.tsx",
+      "layer": "frontend"
+    }
+  ],
+  "stores": [],
+  "calls_to_other_groups": [],
+  "gaps": [],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query features",
+    "traces": [],
+    "diagnostics": [],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

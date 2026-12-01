@@ -1,0 +1,256 @@
+{
+  "group": "gamification",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/gamification/award-badge",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/gamification/award-badge/route.ts",
+          "line": 8
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Badge",
+        "GamificationProfile",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/gamification/{userId}",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/gamification/[userId]/route.ts",
+          "line": 6
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "GamificationProfile",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/gamification/award-xp",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/gamification/award-xp/route.ts",
+          "line": 12
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "GamificationProfile",
+        "User",
+        "XPTransaction"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/api/gamification/[userId]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/gamification/award-badge/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/gamification/award-xp/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/gamification-utils.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "GamificationProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Badge",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "XPTransaction",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/gamification/{dynamic}.",
+      "evidence": "app/api/gamification/[userId]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/gamification/award-badge.",
+      "evidence": "app/api/gamification/award-badge/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for POST /api/gamification/award-xp.",
+      "evidence": "app/api/gamification/award-xp/route.ts"
+    }
+  ],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query gamification",
+    "traces": [
+      {
+        "request": "POST /api/gamification/award-badge",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/gamification/award-badge",
+          "app/api/gamification/award-badge/route.ts:8",
+          "AuditEvent",
+          "Badge",
+          "GamificationProfile",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/gamification/award-badge/route.ts:8"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Badge",
+          "GamificationProfile",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/gamification/{userId}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/gamification/{userId}",
+          "app/api/gamification/[userId]/route.ts:6",
+          "GamificationProfile",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/gamification/[userId]/route.ts:6"
+        ],
+        "stores": [
+          "GamificationProfile",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/gamification/award-xp",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/gamification/award-xp",
+          "app/api/gamification/award-xp/route.ts:12",
+          "AuditEvent",
+          "GamificationProfile",
+          "User",
+          "XPTransaction"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/gamification/award-xp/route.ts:12"
+        ],
+        "stores": [
+          "AuditEvent",
+          "GamificationProfile",
+          "User",
+          "XPTransaction"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [
+      "API_HANDLER_WITHOUT_STATIC_CALLER"
+    ],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

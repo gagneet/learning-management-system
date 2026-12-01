@@ -1,0 +1,58 @@
+# Tutoring core — technical guide
+
+The in-centre and online tutoring core, built task by task from [TASKS.md](TASKS.md).
+Research and the product decisions behind it: [docs/research](../research/README.md).
+
+## How to work on it
+
+1. Read the feature tour first: `docs/featuretrace/<tag>_tour.md`
+   (regenerate: `.venv-repolens/bin/repolens featuretrace map <tag> --format all --out docs/featuretrace/`).
+2. Before writing a helper, check for an owner: `repolens lens similar --like "<what it does>"` and
+   [canonical_owners.yaml](../repolens/canonical_owners.yaml).
+3. Write the failing test, then the code. Jest: `npx jest tests/api/tutoring-*`. E2E:
+   `npx playwright test tests/tutoring-*.spec.ts` (log in with `tests/helpers/login.ts`).
+4. Before committing: `repolens featuretrace audit <tag> --strict`, `repolens owners --check`, `repolens lens`
+   (commits `.repolens/function_lens_digest.json`), and `repolens docs generate --out docs/tech/generated`.
+
+Generated references: [OpenAPI](../tech/generated/openapi.json), [schema ER](../tech/generated/schema.md),
+[architecture](../tech/generated/architecture.md), [debugging map](../tech/generated/debugging.md),
+[feature pages](../tech/generated/features/).
+
+## TC-1 Group size
+
+| Piece | Where |
+|---|---|
+| Rules (ceiling 25, warn > 6, defaults, validation) | `lib/tutoring/capacity.ts` |
+| Seat reservation for existing sessions | `lib/tutoring/session-capacity.ts` → `reserveSessionSeats(tx, …)` |
+| Centre settings API | `GET/PUT /api/academic/centre-settings` (`Center.settings.tutoring`) |
+| Settings page | `/admin/settings` (permission `centre:settings:manage`: CENTER_ADMIN, SUPER_ADMIN) |
+| Database guard | `Session.maxStudents`, CHECK 1–25 on `Session.maxStudents`, `ClassCohort.maxCapacity`, `SessionTemplate.maxCapacity` (migration `20261201030000_tutoring_group_size`) |
+
+Effective capacity of a session = `Session.maxStudents ?? centre defaultGroupSize`, clamped to the centre's
+`maxGroupSize` (never above 25). Adding a student takes `pg_advisory_xact_lock(hashtext('session-seats:<id>'))`
+inside the enrolment transaction, counts enrolments, and refuses with **409** when full. Creating a session with
+students (`POST /api/academic/sessions/manage`) checks the list against capacity and returns
+`warnings: ["GROUP_ABOVE_EFFECTIVE_SIZE"]` above 6. Every class/cohort route validates capacity with
+`parseGroupSizeInput` (missing → centre default).
+
+**Debugging**: a 409 "Session is full: capacity N" names the effective capacity; check
+`Center.settings->'tutoring'` and `Session."maxStudents"`. A Postgres error naming `*_range` means a write
+bypassed the rules (the CHECK constraint caught it).
+
+## TC-2 Level labels
+
+| Piece | Where |
+|---|---|
+| Label rules | `lib/tutoring/levels.ts` → `levelLabel(age, "FAMILY" \| "STAFF")`, `yearLevelRange` |
+| Parent page | `app/dashboard/parent/assessment/page.tsx` converts every level on the server |
+
+Families get Year levels only (`AssessmentAge.australianYear`; missing → "Year level pending"); staff get
+`8.3 · Year 3`. The parent page never serialises `displayLabel`, `ageYear` or `ageMonth` to the browser;
+`tests/tutoring-levels.spec.ts` fails if any assessment age appears in the page or its props.
+Lessons and promotion tests remain authored per assessment-age level (`AgeAssessmentLesson`, `AgePromotionTest`).
+
+## Known limits
+
+- repolens lens computes guards for Python only, so TypeScript routes show "0 guarded".
+- repolens does not follow `export { POST } from …` re-exports and reports `/api/sessions/create` as unserved.
+- SQLGlot cannot parse `NULLS NOT DISTINCT`, so `docs generate` reports the analysis as incomplete.

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
+import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { auth } from "@/lib/auth";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { parseDate, tenancyErrorResponse } from "@/lib/academic/route-helpers";
@@ -53,6 +55,12 @@ export async function PATCH(
       return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
     }
 
+    const groupSize =
+      maxCapacity === undefined ? null : parseGroupSizeInput(maxCapacity, await loadTutoringSettings(prisma, classCohort.centreId));
+    if (groupSize && !groupSize.ok) {
+      return NextResponse.json({ error: groupSize.error }, { status: 400 });
+    }
+
     const updatedClass = await prisma.classCohort.update({
       where: { id },
       data: {
@@ -61,7 +69,7 @@ export async function PATCH(
         teacherId,
         startDate: parsedStart,
         endDate: parsedEnd,
-        maxCapacity,
+        maxCapacity: groupSize?.ok ? groupSize.value : undefined,
         gradeMin,
         gradeMax,
       },

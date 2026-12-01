@@ -20,4 +20,42 @@
 #     known_violations: []               # debt being paid down, never an escape hatch
 #     tests: []                          # tests that enforce the rule
 #     consumers: []                      # surfaces that PUBLISH the concept's answer
-concepts: []
+concepts:
+  - concept: tutoring-group-size
+    language: javascript
+    owner: lib/tutoring/capacity.ts
+    symbols: [GROUP_SIZE_CEILING, EFFECTIVE_GROUP_SIZE, readTutoringSettings, parseTutoringSettingsInput, parseGroupSizeInput, effectiveCapacity, checkCapacity, groupSizeWarnings]
+    rule: Group sizes, the 25 ceiling and the >6 warning are decided only in lib/tutoring/capacity.ts.
+    why: Six class/cohort routes each had their own default (20, 30) and no ceiling.
+    detect: 'maxCapacity:\s*(body\.\w+|\w+)\s*\|\|\s*\d+'
+    allow: [lib/tutoring/capacity.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-capacity.test.ts, tests/api/tutoring-capacity-routes.test.ts]
+    consumers:
+      - {path: app/api/academic/centre-settings/route.ts, surface: GET/PUT /api/academic/centre-settings}
+      - {path: components/tutoring/GroupSizeWarning.tsx, surface: group size warning}
+  - concept: session-seat-reservation
+    language: javascript
+    owner: lib/tutoring/session-capacity.ts
+    symbols: [reserveSessionSeats, SessionFullError, loadTutoringSettings]
+    rule: Adding students to an existing session goes through reserveSessionSeats inside a transaction.
+    why: A count-then-insert without a lock lets two concurrent adds overfill a session.
+    detect: null
+    detect_reason: An enrolment create cannot be told apart from a seeded or test create by pattern alone; use the lens (callers of studentSessionEnrollment.create).
+    allow: [lib/tutoring/session-capacity.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-capacity-routes.test.ts]
+    consumers: []
+  - concept: level-label
+    language: javascript
+    owner: lib/tutoring/levels.ts
+    symbols: [levelLabel, audienceForRole, yearLevelRange]
+    rule: Turn an assessment level into text only through levelLabel; families get Year levels only.
+    why: Parent pages rendered the assessment age (e.g. 8.3), which the product owner decided parents must not see.
+    detect: null
+    detect_reason: displayLabel is legitimately rendered on staff pages; the parent E2E (tests/tutoring-levels.spec.ts) enforces the family rule.
+    allow: [lib/tutoring/levels.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-levels.test.ts, tests/tutoring-levels.spec.ts]
+    consumers:
+      - {path: app/dashboard/parent/assessment/page.tsx, surface: /dashboard/parent/assessment}

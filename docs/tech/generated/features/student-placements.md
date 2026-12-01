@@ -1,0 +1,116 @@
+<!-- produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter -->
+# Feature group: student-placements
+
+A feature group is a route area named by its first path segment, not a business feature. Rename it and write its purpose; the facts below are what the source shows.
+
+> The analysis was incomplete, so this page may miss evidence. See index.md.
+
+```mermaid
+mindmap
+  root(("student-placements"))
+    m1["API"]
+      m2["GET /api/v1/student-placements"]
+      m3["POST /api/v1/student-placements/bulk"]
+      m4["GET /api/v1/student-placements/#123;id#125;/lesson-completions"]
+      m5["POST /api/v1/student-placements"]
+      m6["GET /api/v1/student-placements/#123;id#125;"]
+      m7["POST /api/v1/student-placements/#123;id#125;/lesson-completions"]
+      m8["PATCH /api/v1/student-placements/#123;id#125;"]
+    m9["Code: router"]
+      m10["app/api/v1/student-placements/#91;id#93;/lesson-completions/route.ts"]
+      m11["app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m12["app/api/v1/student-placements/bulk/route.ts"]
+      m13["app/api/v1/student-placements/route.ts"]
+    m14["Code: service"]
+      m15["lib/academic/curriculum.ts"]
+    m16["Code: model"]
+      m17["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m18["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m19["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m20["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m21["prisma/schema.prisma"]
+    m22["Code: frontend"]
+      m23["app/dashboard/student/assessment/#91;placementId#93;/lesson/#91;lessonId#93;/LessonDetailCli"]
+      m24["app/dashboard/tutor/assessment/AssessmentGridClient.tsx"]
+      m25["app/dashboard/tutor/marking/LessonMarkingQueue.tsx"]
+    m26["Stores"]
+      m27["User (PostgreSQL table)"]
+      m28["StudentAgeAssessment (PostgreSQL table)"]
+      m29["AgeAssessmentHistory (PostgreSQL table)"]
+      m30["AssessmentAge (PostgreSQL table)"]
+      m31["AgeLessonCompletion (PostgreSQL table)"]
+      m32["AgeAssessmentLesson (PostgreSQL table)"]
+      m33["Notification (PostgreSQL table)"]
+      m34["AgePromotionTest (PostgreSQL table)"]
+    m35["Gaps"]
+      m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/lesson-comp"]
+      m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/route.ts"]
+```
+
+## Endpoints
+
+| Method | Path | Handler | Callers | Stores | Resolution |
+|---|---|---|---|---|---|
+| GET | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:11 | none found | StudentAgeAssessment, User | exact |
+| POST | `/api/v1/student-placements/bulk` | app/api/v1/student-placements/bulk/route.ts:23 | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:162 | AgeAssessmentHistory, AssessmentAge, StudentAgeAssessment, User | exact |
+| GET | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:9 | none found | AgeLessonCompletion, StudentAgeAssessment | exact |
+| POST | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:126 | none found | AgeAssessmentHistory, AssessmentAge, StudentAgeAssessment, User | exact |
+| GET | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:7 | none found | StudentAgeAssessment | exact |
+| POST | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:117 | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:180, app/dashboard/tutor/marking/LessonMarkingQueue.tsx:125 | AgeAssessmentLesson, AgeLessonCompletion, AgePromotionTest, Notification, StudentAgeAssessment, User | exact |
+| PATCH | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:190 | none found | AgeAssessmentHistory, AssessmentAge, StudentAgeAssessment | exact |
+
+## Pages
+
+None found.
+
+## Files by layer
+
+| File | Layer |
+|---|---|
+| app/api/v1/student-placements/[id]/lesson-completions/route.ts | router |
+| app/api/v1/student-placements/[id]/route.ts | router |
+| app/api/v1/student-placements/bulk/route.ts | router |
+| app/api/v1/student-placements/route.ts | router |
+| app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx | frontend |
+| app/dashboard/tutor/assessment/AssessmentGridClient.tsx | frontend |
+| app/dashboard/tutor/marking/LessonMarkingQueue.tsx | frontend |
+| lib/academic/curriculum.ts | service |
+| prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
+| prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
+| prisma/schema.prisma | model |
+
+## Gaps
+
+| Code | Severity | Evidence | Message |
+|---|---|---|---|
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-placements/[id]/lesson-completions/route.ts | No static frontend caller was found for GET /api/v1/student-placements/{dynamic}/lesson-completions. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-placements/[id]/route.ts | No static frontend caller was found for GET /api/v1/student-placements/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-placements/[id]/route.ts | No static frontend caller was found for PATCH /api/v1/student-placements/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-placements/route.ts | No static frontend caller was found for POST /api/v1/student-placements. |
+
+## Debugging plan
+
+These are static trace candidates. Repository Lens adds no logger, span, dependency or build hook to the application.
+
+Start with `repolens analyze --query student-placements`. If you add runtime telemetry, carry one trace or request id across the client, handler and store boundaries; record route templates, status, duration and error class, and exclude bodies, authorization headers, cookies and secrets.
+
+| Request | Direction | Static chain | First check | Resolution |
+|---|---|---|---|---|
+| `GET /api/v1/student-placements` | feature endpoint | no static caller found → GET /api/v1/student-placements → app/api/v1/student-placements/route.ts:11 → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-placements/bulk` | feature endpoint | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:162 → POST /api/v1/student-placements/bulk → app/api/v1/student-placements/bulk/route.ts:23 → AgeAssessmentHistory → AssessmentAge → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:9 → AgeLessonCompletion → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-placements` | feature endpoint | no static caller found → POST /api/v1/student-placements → app/api/v1/student-placements/route.ts:126 → AgeAssessmentHistory → AssessmentAge → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/student-placements/{id}` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:7 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:180 → app/dashboard/tutor/marking/LessonMarkingQueue.tsx:125 → POST /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:117 → AgeAssessmentLesson → AgeLessonCompletion → AgePromotionTest → Notification → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/student-placements/{id}` | feature endpoint | no static caller found → PATCH /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:190 → AgeAssessmentHistory → AssessmentAge → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+
+## Not known from the source
+
+- Business purpose and rules: the source shows what the code touches, not why.
+- Authorization: middleware, guards and server-action checks are not modelled.
+- Request and response shapes the source does not declare as models.
+- Runtime behaviour: which branches run, feature flags, environment configuration.
