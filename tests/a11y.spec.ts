@@ -1,0 +1,52 @@
+// @featuretrace:wcag-audit — E2E: axe-core WCAG 2.2 AA checks on each role's main pages, in Light and Dark.
+// Layer: test
+// Data flow: role login → page → AxeBuilder (wcag2a/2aa/21a/21aa/22aa) → violations
+// Related: contexts/ThemeContext.tsx
+//          app/globals.css
+//          components/Header.tsx
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { prisma } from "@/lib/prisma";
+import { login, USERS } from "./helpers/login";
+
+const PAGES: Record<string, string[]> = {
+  student: ["/dashboard", "/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/help", "/dashboard/student/goals"],
+  teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/planner", "/dashboard/tutor/students"],
+  supervisor: ["/dashboard", "/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/audit"],
+  parent1: ["/dashboard", "/dashboard/parent/payments"],
+  centreAdmin: ["/admin/settings", "/admin/users"],
+};
+const THEMES = ["LIGHT", "GRAY", "DARK"] as const;
+const WCAG_22_AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function audit(page: Page, url: string): Promise<string[]> {
+  await page.goto(url);
+  await page.waitForLoadState("networkidle");
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_22_AA).analyze();
+  return violations.flatMap((v) => v.nodes.map((n) => `${v.id} (${v.impact}) ${url} :: ${n.target.join(" ")} — ${n.failureSummary?.split("\n")[1]?.trim() ?? ""} :: ${n.html.slice(0, 160)}`));
+}
+
+for (const theme of THEMES) {
+  test.describe(`WCAG 2.2 AA — ${theme}`, () => {
+    test("public pages", async ({ page }) => {
+      await page.addInitScript((t) => localStorage.setItem("themeMode", t), theme);
+      const found = [...(await audit(page, "/")), ...(await audit(page, "/login"))];
+      expect(found, found.join("\n")).toEqual([]);
+    });
+
+    for (const [who, urls] of Object.entries(PAGES)) {
+      test(`${who} pages`, async ({ page }) => {
+        const email = USERS[who as keyof typeof USERS][0];
+        await prisma.user.update({ where: { email }, data: { themePreference: theme } });
+        try {
+          await login(page, who as keyof typeof USERS);
+          const found: string[] = [];
+          for (const url of urls) found.push(...(await audit(page, url)));
+          expect(found, found.join("\n")).toEqual([]);
+        } finally {
+          await prisma.user.update({ where: { email }, data: { themePreference: "LIGHT" } });
+        }
+      });
+    }
+  });
+}

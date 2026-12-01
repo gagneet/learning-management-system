@@ -132,7 +132,7 @@ export default function CalendarView({
               onClick={() => setViewMode("week")}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 viewMode === "week"
-                  ? "bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm"
+                  ? "bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-200 shadow-sm"
                   : "text-gray-600 dark:text-gray-400"
               }`}
             >
@@ -142,7 +142,7 @@ export default function CalendarView({
               onClick={() => setViewMode("month")}
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 viewMode === "month"
-                  ? "bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-400 shadow-sm"
+                  ? "bg-white dark:bg-gray-600 text-blue-600 dark:text-blue-200 shadow-sm"
                   : "text-gray-600 dark:text-gray-400"
               }`}
             >

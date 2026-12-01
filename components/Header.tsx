@@ -165,9 +165,8 @@ export default function Header({ user, title = "LMS Dashboard", breadcrumbs }: H
                   className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
                   aria-expanded={isDropdownOpen}
                   aria-haspopup="true"
-                  aria-label="User menu"
-                  title="User menu"
                 >
+                  <span className="sr-only md:hidden">{user.name}</span>
                   {/* Avatar */}
                   <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold">
                     {user.avatar ? (
@@ -191,6 +190,7 @@ export default function Header({ user, title = "LMS Dashboard", breadcrumbs }: H
                     </span>
                   </div>
 
+                  <span className="sr-only">, account menu</span>
                   {/* Dropdown arrow */}
                   <svg
                     className={`w-4 h-4 text-gray-500 transition-transform ${

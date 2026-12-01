@@ -146,3 +146,41 @@ body {
 [data-mode="high-contrast"] button {
   border: 3px solid #FFF;
 }
+
+/* ============================================================================ */
+/* Gray theme: a lower-glare light theme. Pages use Tailwind's white/gray-50 surfaces directly, so */
+/* soften those, and darken secondary text so it keeps WCAG AA contrast (≥ 4.5:1) on the grayer surfaces. */
+/* ============================================================================ */
+.theme-gray body { background-color: #d9dce1; }
+.theme-gray .bg-white { background-color: #eceef1; }
+.theme-gray .bg-gray-50 { background-color: #d9dce1; }
+.theme-gray .bg-gray-100 { background-color: #d1d5db; }
+.theme-gray .text-gray-400,
+.theme-gray .text-gray-500,
+.theme-gray .text-gray-600 { color: #374151; }
+
+/* ============================================================================ */
+/* WCAG 2.2 AA text contrast (1.4.3, ≥ 4.5:1). The same gray text utilities are used on many surfaces; */
+/* Tailwind's gray-400/500 fall below 4.5:1 on white/blue-50 in light mode and on gray-700/800 in dark. */
+/* Checked by tests/a11y.spec.ts (axe-core, Light and Dark). */
+/* ============================================================================ */
+html:not(.dark) .text-gray-400,
+html:not(.dark) .text-gray-500 { color: #5f6673; }               /* ≥ 5.3:1 on white, gray-50/100, blue-50 */
+/* `html.` prefix: Tailwind emits its dark: variants after this file's rules with equal specificity. */
+html.dark .text-gray-400,
+html.dark .text-gray-500,
+html.dark .dark\:text-gray-400,
+html.dark .dark\:text-gray-500,
+html.dark .dark\:text-gray-600 { color: #b4bac4; }               /* ≥ 5.3:1 on gray-700, 7.4:1 on gray-800 */
+html.dark .dark\:text-blue-400 { color: #93c5fd; }               /* blue-300: ≥ 4.5:1 on gray-600 and darker */
+html.theme-gray:not(.dark) .text-gray-400,
+html.theme-gray:not(.dark) .text-gray-500,
+html.theme-gray:not(.dark) .text-gray-600 { color: #374151; }   /* ≥ 7:1 on the Gray theme's surfaces */
+/* Coloured 600 text on the Gray theme's darker surfaces: one step darker keeps ≥ 4.5:1. */
+html.theme-gray:not(.dark) .text-blue-600 { color: #1d4ed8; }
+html.theme-gray:not(.dark) .text-green-600 { color: #166534; }
+html.theme-gray:not(.dark) .text-orange-600 { color: #9a3412; }
+html.theme-gray:not(.dark) .text-red-600 { color: #b91c1c; }
+html.theme-gray:not(.dark) .text-yellow-600 { color: #854d0e; }
+html.theme-gray:not(.dark) .text-purple-600 { color: #6b21a8; }
+html.theme-gray:not(.dark) .text-indigo-600 { color: #4338ca; }

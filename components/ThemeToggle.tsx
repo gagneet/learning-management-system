@@ -1,4 +1,9 @@
 "use client";
+// @featuretrace:theme-mode — Light / Gray / Dark buttons (aria-pressed) that call setThemeMode.
+// Layer: frontend
+// Data flow: click → ThemeContext.setThemeMode
+// Related: contexts/ThemeContext.tsx
+//          tests/theme.spec.ts
 
 /**
  * Theme Toggle Component
@@ -29,26 +34,29 @@ export default function ThemeToggle() {
   return (
     <div className="relative inline-flex items-center">
       {/* Slider Container */}
-      <div className="relative bg-gray-200 dark:bg-gray-700 rounded-full p-1 flex items-center gap-1">
+      <div role="group" aria-label="Colour theme" className="relative bg-gray-200 dark:bg-gray-700 rounded-full p-1 flex items-center gap-1">
         {themes.map((theme, index) => (
           <button
             key={theme.value}
+            type="button"
+            aria-pressed={themeMode === theme.value}
             onClick={() => handleThemeChange(index)}
             className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 ${
               themeMode === theme.value
                 ? "text-white"
-                : "text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+                : "text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
             }`}
-            aria-label={`Switch to ${theme.label} theme`}
-            title={`${theme.label} Theme`}
+            aria-label={`${theme.label} theme`}
+            title={`${theme.label} theme`}
           >
-            <span className="text-lg">{theme.icon}</span>
+            <span className="text-lg" aria-hidden="true">{theme.icon}</span>
             <span className="text-sm font-medium hidden sm:inline">{theme.label}</span>
           </button>
         ))}
         
         {/* Sliding Background */}
         <div
+          aria-hidden="true"
           className="absolute top-1 left-1 h-[calc(100%-8px)] rounded-full transition-all duration-300 ease-in-out bg-gradient-to-r shadow-lg"
           style={{
             width: `calc(33.333% - 4px)`,
