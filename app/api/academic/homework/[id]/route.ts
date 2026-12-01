@@ -3,7 +3,7 @@ import { auditUpdate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { HomeworkStatus } from "@prisma/client";
+import { HomeworkStatus, Prisma } from "@prisma/client";
 
 // GET /api/v1/homework/:id - Get homework assignment details
 export async function GET(
@@ -112,7 +112,7 @@ export async function GET(
     if (
       user.role !== "SUPER_ADMIN" &&
       !["STUDENT", "PARENT"].includes(user.role) &&
-      homework.student.centerId !== user.centerId
+      (!user.centerId || homework.student.centerId !== user.centerId) // no centre: fail closed
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
@@ -212,13 +212,13 @@ export async function PATCH(
     // Verify center access
     if (
       user.role !== "SUPER_ADMIN" &&
-      existing.student.centerId !== user.centerId
+      (!user.centerId || existing.student.centerId !== user.centerId) // no centre: fail closed
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Build update data
-    const updateData: any = {};
+    const updateData: Prisma.HomeworkAssignmentUncheckedUpdateInput = {};
 
     if (parsedDueDate) updateData.dueDate = parsedDueDate;
     if (feedback !== undefined) updateData.feedback = feedback;

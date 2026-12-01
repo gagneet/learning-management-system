@@ -146,6 +146,27 @@ export function parseNumber(v: unknown): number {
   return s === "" ? NaN : Number(s);
 }
 
+const answerKey = (e: ExpectedAnswer): unknown => e.answer ?? e.correctOption ?? e.correctAnswer;
+
+/** One answer against its key; false when blank, unanswered or the type isn't auto-gradable. */
+function isCorrect(exerciseType: string, e: ExpectedAnswer, a: StudentAnswer | undefined): boolean {
+  const key = answerKey(e);
+  if (!a || isBlank(key)) return false;
+  if (exerciseType === "MULTIPLE_CHOICE") {
+    const chosen = a.selectedOption ?? a.answer;
+    return !isBlank(chosen) && Number(chosen) === Number(key);
+  }
+  if (exerciseType === "FILL_IN_BLANK") {
+    return !isBlank(a.answer) && [key, ...(e.acceptableVariants ?? [])].map(norm).includes(norm(a.answer));
+  }
+  if (exerciseType === "NUMERICAL") {
+    const got = parseNumber(a.answer);
+    const want = parseNumber(key);
+    return Number.isFinite(got) && Number.isFinite(want) && Math.abs(got - want) <= (e.tolerance ?? 0.01);
+  }
+  return false;
+}
+
 /**
  * Score answers against the key. Each question is worth `points` if set,
  * otherwise an equal share of maxScore. Answers are matched by questionIndex
@@ -164,27 +185,48 @@ export function gradeAnswers(
 
   let score = 0;
   expected.forEach((e, i) => {
-    const a = byIndex.get(e.questionIndex ?? i);
-    if (!a) return;
-    const key = e.answer ?? e.correctOption ?? e.correctAnswer;
-    if (isBlank(key)) return;
-
-    let correct = false;
-    if (exerciseType === "MULTIPLE_CHOICE") {
-      const chosen = a.selectedOption ?? a.answer;
-      correct = !isBlank(chosen) && Number(chosen) === Number(key);
-    } else if (exerciseType === "FILL_IN_BLANK") {
-      correct =
-        !isBlank(a.answer) &&
-        [key, ...(e.acceptableVariants ?? [])].map(norm).includes(norm(a.answer));
-    } else if (exerciseType === "NUMERICAL") {
-      const got = parseNumber(a.answer);
-      const want = parseNumber(key);
-      correct = Number.isFinite(got) && Number.isFinite(want) && Math.abs(got - want) <= (e.tolerance ?? 0.01);
-    }
-    if (correct) score += e.points ?? share;
+    if (isCorrect(exerciseType, e, byIndex.get(e.questionIndex ?? i))) score += e.points ?? share;
   });
 
   // Explicit per-question points can add up to more than maxScore; never exceed it.
   return Math.round(Math.min(score, maxScore) * 100) / 100;
+}
+
+export interface AnswerReview {
+  question: string;
+  /** What the student answered (option text for multiple choice); "" when unanswered. */
+  given: string;
+  /** The key's answer; "" when there is no key (the tutor judges). */
+  expected: string;
+  /** null = not auto-gradable, the tutor decides. */
+  correct: boolean | null;
+}
+
+/** Staff-only: each question with the student's answer, the key and the verdict (never send to students). */
+export function reviewAnswers(
+  exercise: { exerciseType: string; questions: unknown; expectedAnswers: unknown },
+  answers: unknown,
+): AnswerReview[] {
+  const questions = Array.isArray(exercise.questions) ? (exercise.questions as { question?: unknown; options?: unknown }[]) : [];
+  const expected = Array.isArray(exercise.expectedAnswers) ? (exercise.expectedAnswers as ExpectedAnswer[]) : [];
+  const given = Array.isArray(answers) ? (answers as StudentAnswer[]) : [];
+  const byIndex = new Map(given.map((a, i) => [a?.questionIndex ?? i, a]));
+  const keyFor = new Map(expected.map((e, i) => [e.questionIndex ?? i, e]));
+  const gradable = AUTO_GRADABLE_TYPES.includes(exercise.exerciseType);
+
+  return questions.map((q, i) => {
+    const options = Array.isArray(q.options) ? q.options.map(String) : null;
+    const show = (v: unknown): string => {
+      if (isBlank(v)) return "";
+      return exercise.exerciseType === "MULTIPLE_CHOICE" && options ? (options[Number(v)] ?? String(v)) : String(v);
+    };
+    const a = byIndex.get(i);
+    const e = keyFor.get(i);
+    return {
+      question: String(q.question ?? ""),
+      given: show(a?.selectedOption ?? a?.answer),
+      expected: e ? show(answerKey(e)) : "",
+      correct: gradable && e ? isCorrect(exercise.exerciseType, e, a) : null,
+    };
+  });
 }
