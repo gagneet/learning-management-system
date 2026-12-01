@@ -144,12 +144,6 @@ export default async function TutorCoursesPage() {
                       >
                         View Course
                       </Link>
-                      <Link
-                        href={`/admin/courses?id=${course.id}`}
-                        className="flex-1 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors text-center text-sm"
-                      >
-                        Edit Course
-                      </Link>
                     </div>
                   </div>
 
