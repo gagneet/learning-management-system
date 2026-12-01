@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import type { HomeworkAssignment, Course, Exercise, User } from "@prisma/client";
+import { HOMEWORK_FILTERS, type StatusFilter } from "./filters";
 
 type HomeworkWithRelations = HomeworkAssignment & {
   course: Pick<Course, "title"> | null;
@@ -11,14 +12,17 @@ type HomeworkWithRelations = HomeworkAssignment & {
   assignedBy: Pick<User, "name">;
 };
 
+const FILTER_LABEL: Record<StatusFilter, string> = {
+  ALL: "All", NOT_STARTED: "Not Started", IN_PROGRESS: "In Progress", SUBMITTED: "Submitted", GRADED: "Graded",
+};
+
 interface HomeworkTrackerClientProps {
   homework: HomeworkWithRelations[];
+  /** From ?status= (validated by the page), so Back and reload keep the filter. */
+  statusFilter: StatusFilter;
 }
 
-type StatusFilter = "ALL" | "NOT_STARTED" | "IN_PROGRESS" | "SUBMITTED" | "GRADED";
-
-export function HomeworkTrackerClient({ homework }: HomeworkTrackerClientProps) {
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+export function HomeworkTrackerClient({ homework, statusFilter }: HomeworkTrackerClientProps) {
 
   // Calculate homework streak (consecutive days with completed homework)
   const homeworkStreak = useMemo(() => {
@@ -120,58 +124,23 @@ export function HomeworkTrackerClient({ homework }: HomeworkTrackerClientProps) 
       {/* Filters and Stats */}
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => setStatusFilter("ALL")}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                statusFilter === "ALL"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-              }`}
-            >
-              All ({homework.length})
-            </button>
-            <button
-              onClick={() => setStatusFilter("NOT_STARTED")}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                statusFilter === "NOT_STARTED"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-              }`}
-            >
-              Not Started ({homework.filter((h) => h.status === "NOT_STARTED").length})
-            </button>
-            <button
-              onClick={() => setStatusFilter("IN_PROGRESS")}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                statusFilter === "IN_PROGRESS"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-              }`}
-            >
-              In Progress ({homework.filter((h) => h.status === "IN_PROGRESS").length})
-            </button>
-            <button
-              onClick={() => setStatusFilter("SUBMITTED")}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                statusFilter === "SUBMITTED"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-              }`}
-            >
-              Submitted ({homework.filter((h) => h.status === "SUBMITTED").length})
-            </button>
-            <button
-              onClick={() => setStatusFilter("GRADED")}
-              className={`px-4 py-2 rounded-lg font-medium transition ${
-                statusFilter === "GRADED"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-              }`}
-            >
-              Graded ({homework.filter((h) => h.status === "GRADED").length})
-            </button>
-          </div>
+          <nav aria-label="Filter homework by status" className="flex flex-wrap gap-2">
+            {HOMEWORK_FILTERS.map((f) => (
+              <Link
+                key={f}
+                href={f === "ALL" ? "/dashboard/student/homework" : `/dashboard/student/homework?status=${f}`}
+                aria-current={statusFilter === f ? "page" : undefined}
+                scroll={false}
+                className={`inline-flex min-h-11 items-center px-4 py-2 rounded-lg font-medium transition ${
+                  statusFilter === f
+                    ? "bg-blue-600 text-white"
+                    : "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
+                }`}
+              >
+                {FILTER_LABEL[f]} ({f === "ALL" ? homework.length : homework.filter((h) => h.status === f).length})
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
 

@@ -1,15 +1,29 @@
-import type { Prisma } from "@prisma/client";
+// @featuretrace:list-toolkit — Admin users: search name/email, role filter, sortable columns, pages (UX-7a; was uncapped).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(ADMIN_USERS_SPEC) → adminUsersWhere (centre-scoped) → table
+// Related: lib/list-specs.ts, components/list/*
+import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { ADMIN_USERS_SPEC, adminUsersWhere } from "@/lib/list-specs";
+import ListToolbar from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
+import SortHeader from "@/components/list/SortHeader";
 
-export default async function AdminUsersPage() {
+const BASE = "/admin/users";
+const ORDER = {
+  name: (d: "asc" | "desc") => [{ name: d }],
+  joined: (d: "asc" | "desc") => [{ createdAt: d }],
+  role: (d: "asc" | "desc") => [{ role: d }, { name: "asc" as const }],
+};
+const th = "px-6 py-1 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300";
+
+export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
 
   // Only admins can access this page
@@ -17,32 +31,19 @@ export default async function AdminUsersPage() {
     redirect("/dashboard");
   }
 
-  // Fetch users
-  const where: Prisma.UserWhereInput = {};
-  if (user.role !== "SUPER_ADMIN") {
-    where.centerId = user.centerId;
-  }
-
-  const users = await prisma.user.findMany({
-    where,
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      role: true,
-      avatar: true,
-      createdAt: true,
-      center: {
-        select: {
-          id: true,
-          name: true,
-        },
-      },
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+  const p = parseListParams(await searchParams, ADMIN_USERS_SPEC);
+  const { current, filtered, stateKey } = listState(p, ADMIN_USERS_SPEC);
+  const where = adminUsersWhere(user, p);
+  const [total, users] = await Promise.all([
+    prisma.user.count({ where }),
+    prisma.user.findMany({
+      where,
+      select: { id: true, email: true, name: true, role: true, createdAt: true, center: { select: { id: true, name: true } } },
+      orderBy: ORDER[p.sort](p.dir),
+      skip: p.skip,
+      take: p.take,
+    }),
+  ]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -58,25 +59,33 @@ export default async function AdminUsersPage() {
             </p>
           </div>
 
+          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
+            <ListToolbar
+              id="users"
+              label="Users"
+              searchLabel="Search name or email"
+              stateKey={stateKey}
+              clearHref={BASE}
+              filtered={filtered}
+              total={total}
+              noun={["user", "users"]}
+              selects={[{ name: "role", label: "Role", value: p.filters.role, any: "All roles", options: Object.values(Role).map((r) => [r, r.replace(/_/g, " ").toLowerCase()] as const) }]}
+            >
+              {current.sort && <input type="hidden" name="sort" value={current.sort} />}
+              {current.dir && <input type="hidden" name="dir" value={current.dir} />}
+            </ListToolbar>
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full">
+              <caption className="sr-only">Users. Column headers with links sort the table.</caption>
               <thead className="bg-gray-50 dark:bg-gray-700">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    User
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Email
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Role
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Center
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Joined
-                  </th>
+                  <SortHeader label="User" sortKey="name" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="asc" className={th} />
+                  <th scope="col" className={`${th} py-3`}>Email</th>
+                  <SortHeader label="Role" sortKey="role" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="asc" className={th} />
+                  <th scope="col" className={`${th} py-3`}>Center</th>
+                  <SortHeader label="Joined" sortKey="joined" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="desc" className={th} />
                 </tr>
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
@@ -108,7 +117,7 @@ export default async function AdminUsersPage() {
                       {u.center.name}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(u.createdAt).toLocaleDateString()}
+                      {u.createdAt.toLocaleDateString("en-AU")}
                     </td>
                   </tr>
                 ))}
@@ -117,11 +126,12 @@ export default async function AdminUsersPage() {
           </div>
 
           {users.length === 0 && (
-            <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-              No users found
+            <div className="p-6">
+              <EmptyState filtered={filtered} clearHref={BASE} none="No users yet." />
             </div>
           )}
         </div>
+        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
       </main>
     </div>
   );

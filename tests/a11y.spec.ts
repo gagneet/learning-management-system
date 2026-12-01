@@ -10,11 +10,11 @@ import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";
 
 const PAGES: Record<string, string[]> = {
-  student: ["/dashboard", "/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/help", "/dashboard/student/goals"],
-  teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/help", "/dashboard/tutor/help?status=RESOLVED", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/planner", "/dashboard/tutor/students", "/dashboard/tutor/students?q=zz-none", "/dashboard/tutor/history?sort=title&dir=asc", "/dashboard/tutor/tickets"],
+  student: ["/dashboard", "/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/homework?status=GRADED", "/dashboard/student/help", "/dashboard/student/goals"],
+  teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/help", "/dashboard/tutor/help?status=RESOLVED", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/planner", "/dashboard/tutor/students", "/dashboard/tutor/students?q=zz-none", "/dashboard/tutor/history?sort=title&dir=asc", "/dashboard/tutor/tickets", "/dashboard/tutor/catchups?status=overdue"],
   supervisor: ["/dashboard", "/dashboard/supervisor/help", "/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/audit", "/dashboard/supervisor/tickets?sort=subject&dir=asc"],
-  parent1: ["/dashboard", "/dashboard/parent/payments"],
-  centreAdmin: ["/admin/settings", "/admin/users"],
+  parent1: ["/dashboard", "/dashboard/parent/payments", "/dashboard/parent/payments?show=paid"],
+  centreAdmin: ["/admin/settings", "/admin/users", "/admin/users?role=TEACHER&sort=name&dir=asc"],
 };
 const THEMES = ["LIGHT", "GRAY", "DARK"] as const;
 

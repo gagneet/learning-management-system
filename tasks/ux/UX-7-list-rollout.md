@@ -27,3 +27,23 @@ Pages listed in scope, `tests/ux-lists.spec.ts`, `tests/a11y.spec.ts`.
 
 ## Dependencies
 UX-2. Can be split into UX-7a (tutor/student), UX-7b (parent/supervisor/admin).
+
+## Status (2026-12-01): UX-7a done
+UX-7a covers one list per role:
+- **`/admin/users`:** was uncapped. Now has search name/email, a role filter, sortable User/Role/Joined columns and pages. `adminUsersWhere` keeps the centre scope; `?centerId=` is ignored.
+- **`/dashboard/tutor/catchups`:**
+  - was uncapped; now has search student/session, status (pending / overdue / completed), sortable Student/Due columns and pages;
+  - the three tiles are now links to the filtered lists, with counts from the same where-builder;
+  - Overdue means not completed *and* (marked OVERDUE by the nightly job, or already past due);
+  - dates use the centre timezone.
+- **`/dashboard/student/homework`:** status chips are links (`?status=`, `aria-current`), so Back and reload work. The list stays client-side because it's one student's homework; a `ponytail:` note marks that limit.
+- **`/dashboard/parent/payments`:** All / To pay / Paid in the URL (`?show=`). The outstanding total ignores the filter.
+
+Where-builders live in `lib/list-specs.ts` (tests in `tests/api/list-rollout.test.ts`).
+
+**UX-7b, still to do:**
+- supervisor transactions (`take: 200`), approvals and fees invoices;
+- `admin/courses`, `admin/classes`, login logs;
+- assessment-risk tabs → URL;
+- student awards and catch-ups;
+- tutor marking queues and content library.
