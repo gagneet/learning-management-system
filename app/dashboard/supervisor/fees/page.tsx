@@ -1,15 +1,31 @@
+// @featuretrace:list-toolkit — Fees: invoice list with status chips, search, sortable Due/Balance and pages (UX-7b; replaces take 200).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(INVOICES_SPEC) → invoicesWhere (centre) → table
+// Related: lib/list-specs.ts, components/list/*
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { InvoiceStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { listHref, listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { INVOICES_SPEC, invoicesWhere } from "@/lib/list-specs";
+import ListToolbar from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
+import SortHeader from "@/components/list/SortHeader";
 import { card, money, shortDate, statusClass, td, th } from "@/components/finance/format";
 import { ActionButton, EditFeePlan, FeePlanForm, InvoiceForm } from "@/components/finance/FinanceForms";
 
 const STATUSES = Object.values(InvoiceStatus);
+const BASE = "/dashboard/supervisor/fees";
+const ORDER = {
+  created: (d: "asc" | "desc") => [{ createdAt: d }],
+  due: (d: "asc" | "desc") => [{ dueDate: d }],
+  balance: (d: "asc" | "desc") => [{ balance: d }, { dueDate: "asc" as const }],
+};
 
-export default async function FeesPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function FeesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session) redirect("/login");
   if (!hasPermission(session, Permissions.FINANCE_INVOICE_VIEW_ALL)) redirect("/dashboard");
@@ -19,20 +35,23 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const canManagePlans = hasPermission(session, Permissions.FINANCE_FEE_PLAN_CREATE);
   const canInvoice = hasPermission(session, Permissions.FINANCE_INVOICE_CREATE);
 
-  const { status } = await searchParams;
-  const statusFilter = STATUSES.includes(status as InvoiceStatus) ? (status as InvoiceStatus) : undefined;
+  const p = parseListParams(await searchParams, INVOICES_SPEC);
+  const { current, filtered, stateKey } = listState(p, INVOICES_SPEC);
+  const statusFilter = p.filters.status as InvoiceStatus | undefined;
+  const where = invoicesWhere(centreId, p);
 
-  const [feePlans, invoices, students] = await Promise.all([
+  const [feePlans, invoices, students, total] = await Promise.all([
     prisma.feePlan.findMany({
       where: { centreId },
       include: { _count: { select: { invoices: true } } },
       orderBy: [{ status: "asc" }, { name: "asc" }],
     }),
     prisma.invoice.findMany({
-      where: { centreId, ...(statusFilter ? { status: statusFilter } : {}) },
+      where,
       include: { studentAccount: { include: { student: { select: { name: true } } } } },
-      orderBy: { createdAt: "desc" },
-      take: 200,
+      orderBy: ORDER[p.sort](p.dir),
+      skip: p.skip,
+      take: p.take,
     }),
     canInvoice
       ? prisma.user.findMany({
@@ -41,6 +60,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           orderBy: { name: "asc" },
         })
       : Promise.resolve([]),
+    prisma.invoice.count({ where }),
   ]);
 
   const planRows = feePlans.map((p) => ({
@@ -63,7 +83,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
             <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Fees &amp; Invoices</h1>
             <p className="text-gray-600 dark:text-gray-400">Fee plans, invoicing and balances for your centre</p>
           </div>
-          <Link href="/dashboard/supervisor/transactions" className="text-blue-600 dark:text-blue-400 font-medium hover:underline">
+          <Link href="/dashboard/supervisor/transactions" className="inline-flex min-h-11 items-center text-blue-700 dark:text-blue-300 font-medium underline">
             Payments &amp; refunds →
           </Link>
         </div>
@@ -125,9 +145,9 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
               {[undefined, ...STATUSES].map((s) => (
                 <Link
                   key={s ?? "all"}
-                  href={s ? `/dashboard/supervisor/fees?status=${s}` : "/dashboard/supervisor/fees"}
+                  href={listHref(BASE, { ...current, status: undefined }, s ? { status: s } : {})}
                   aria-current={statusFilter === s ? "page" : undefined}
-                  className={`px-3 py-1 rounded-full border ${
+                  className={`inline-flex min-h-11 items-center px-3 rounded-full border ${
                     statusFilter === s
                       ? "bg-blue-600 text-white border-blue-600"
                       : "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300"
@@ -138,22 +158,40 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
               ))}
             </nav>
           </div>
+          <div className="p-6 pb-0">
+            <ListToolbar
+              id="invoices"
+              label="Invoices"
+              searchLabel="Search invoice number or student"
+              stateKey={stateKey}
+              clearHref={BASE}
+              filtered={filtered}
+              total={total}
+              noun={["invoice", "invoices"]}
+              selects={[]}
+            >
+              {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
+              {current.sort && <input type="hidden" name="sort" value={current.sort} />}
+              {current.dir && <input type="hidden" name="dir" value={current.dir} />}
+            </ListToolbar>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
+              <caption className="sr-only">Invoices. Column headers with links sort the table.</caption>
               <thead className="bg-gray-50 dark:bg-gray-900">
                 <tr>
                   <th className={th}>Invoice</th>
                   <th className={th}>Student</th>
-                  <th className={th}>Due</th>
+                  <SortHeader label="Due" sortKey="due" sort={p.sort} dir={p.dir} base={BASE} current={current} className={th} />
                   <th className={th}>Total</th>
-                  <th className={th}>Balance</th>
+                  <SortHeader label="Balance" sortKey="balance" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="desc" className={th} />
                   <th className={th}>Status</th>
                   <th className={th}><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 {invoices.length === 0 && (
-                  <tr><td className={td} colSpan={7}>No invoices{statusFilter ? ` with status ${statusFilter}` : ""}.</td></tr>
+                  <tr><td className={td} colSpan={7}><EmptyState filtered={filtered} clearHref={BASE} none="No invoices yet." /></td></tr>
                 )}
                 {invoices.map((inv) => (
                   <tr key={inv.id}>
@@ -178,6 +216,9 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="px-6 pb-6">
+            <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
           </div>
         </section>
       </main>

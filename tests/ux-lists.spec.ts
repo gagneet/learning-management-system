@@ -119,3 +119,47 @@ test("parent payments: 'Paid' shows only paid invoices and keeps the outstanding
   expect(statuses.every((s) => s.trim() === "PAID")).toBe(true);
   expect(await page.getByText(/^Outstanding:/).allTextContents()).toEqual(outstanding);
 });
+
+// UX-7b — finance and governance lists.
+test("transactions: Refunds/Payments views, method filter and amount sort stay in the URL", async ({ page }) => {
+  await login(page, "finance");
+  await page.goto("/dashboard/supervisor/transactions");
+  await expect(page.getByRole("link", { name: "Refunds", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Payments", exact: true }).click();
+  await expect(page).toHaveURL(/view=payments/);
+  await expect(page.getByRole("status").filter({ hasText: /payments?$/ })).toHaveText(/^\d+ payments?$/);
+  await page.getByRole("columnheader", { name: /Amount/ }).getByRole("link").click();
+  await expect(page).toHaveURL(/view=payments.*sort=amount|sort=amount.*view=payments/);
+  await expect(page.getByRole("columnheader", { name: /Amount/ })).toHaveAttribute("aria-sort", "descending");
+  const amounts = (await page.locator("tbody tr td:nth-child(4)").allTextContents()).map((t) => Number(t.replace(/[^\d.]/g, "")));
+  expect(amounts).toEqual([...amounts].sort((a, b) => b - a));
+});
+
+test("negative: transactions with junk params still render", async ({ page }) => {
+  await login(page, "finance");
+  const res = await page.goto("/dashboard/supervisor/transactions?view=ledger&method=GOLD&from=2026-99-01&sort=hack");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("link", { name: "Refunds", exact: true })).toHaveAttribute("aria-current", "page");
+});
+
+test("approvals: a search survives switching status tabs", async ({ page }) => {
+  await login(page, "centreAdmin");
+  await page.goto("/dashboard/supervisor/governance/approvals?q=zz-nobody");
+  await expect(page.getByText("No matches.")).toBeVisible();
+  await page.getByRole("link", { name: "Approved", exact: true }).click();
+  await expect(page).toHaveURL(/status=APPROVED/);
+  await expect(page).toHaveURL(/q=zz-nobody/);
+  await expect(page.getByLabel("Search requester, approver or resource")).toHaveValue("zz-nobody");
+});
+
+test("fees: status chips keep the search; Clear resets everything", async ({ page }) => {
+  await login(page, "finance");
+  await page.goto("/dashboard/supervisor/fees?q=INV");
+  await page.getByRole("navigation", { name: "Filter invoices by status" }).getByRole("link", { name: "PAID", exact: true }).click();
+  await expect(page).toHaveURL(/q=INV/);
+  await expect(page).toHaveURL(/status=PAID/);
+  const statuses = await page.locator("tbody tr td:nth-child(6)").allTextContents();
+  expect(statuses.every((s) => s.trim() === "PAID")).toBe(true);
+  await page.getByRole("link", { name: "Clear", exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard\/supervisor\/fees$/);
+});

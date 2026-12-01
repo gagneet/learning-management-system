@@ -10,7 +10,7 @@ import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
 const STATUSES = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED", "CANCELLED"] as const satisfies readonly HelpRequestStatus[];
 export const HELP_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const satisfies readonly HelpRequestPriority[];
-const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+export const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 type HelpSort = "created" | "priority";
 type HelpFilter = "status" | "priority" | "from" | "to";
@@ -29,7 +29,7 @@ export const HELP_LIST_SPEC: ListSpec<HelpSort, HelpFilter> = {
   },
 };
 
-const dayStart = (day: string, timeZone: string, plusDays = 0) => {
+export const dayStart = (day: string, timeZone: string, plusDays = 0) => {
   const [y, m, d] = day.split("-").map(Number);
   return zonedTimeToUtc(y, m - 1, d + plusDays, 0, 0, timeZone);
 };
