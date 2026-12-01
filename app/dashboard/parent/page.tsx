@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
 import { ParentDashboardClient } from "./ParentDashboardClient";
 
 export default async function ParentDashboardPage() {
@@ -32,12 +33,9 @@ export default async function ParentDashboardPage() {
       email: true,
       avatar: true,
       academicProfile: true,
+      badgeAwards: { ...badgeAwardArgs, take: 5 },
       gamificationProfile: {
         include: {
-          badges: {
-            orderBy: { earnedAt: "desc" },
-            take: 5,
-          },
           achievements: {
             orderBy: { earnedAt: "desc" },
             take: 5,
@@ -176,7 +174,7 @@ export default async function ParentDashboardPage() {
       email: child.email,
       avatar: child.avatar,
       academicProfile: child.academicProfile,
-      gamificationProfile: child.gamificationProfile,
+      gamificationProfile: child.gamificationProfile && { ...child.gamificationProfile, badges: child.badgeAwards.map(toBadgeView) },
       enrollments: child.enrollments,
       upcomingSessions,
       todaySessions,

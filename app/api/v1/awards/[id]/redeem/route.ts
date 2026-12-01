@@ -1,3 +1,6 @@
+// @featuretrace:gamification — Redeeming spends XP via deductXP, keyed by the redemption.
+// Layer: router
+// Related: lib/gamification-utils.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
@@ -78,10 +81,14 @@ export async function POST(
         if (count !== 1) throw new OutOfStockError();
       }
 
-      await deductXP(actualStudentId, award.xpCost, `Redeemed award: ${award.name}`, "AWARD_REDEMPTION", tx, awardId);
-
-      return tx.awardRedemption.create({
+      const { id } = await tx.awardRedemption.create({
         data: { studentId: actualStudentId, awardId, xpSpent: award.xpCost },
+        select: { id: true },
+      });
+      // Keyed by the redemption, so the same prize can be redeemed again later.
+      await deductXP(actualStudentId, award.xpCost, `Redeemed award: ${award.name}`, "AWARD_REDEMPTION", tx, id);
+      return tx.awardRedemption.findUniqueOrThrow({
+        where: { id },
         include: {
           award: { select: { id: true, name: true, description: true, awardType: true, xpCost: true } },
           student: {

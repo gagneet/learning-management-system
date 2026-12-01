@@ -8,6 +8,7 @@ import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { levelExercises } from './seed-level-exercises';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
+import { calculateLevel } from '../lib/config/gamification';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
 
 /** A realistic submitted attempt: every answer from the key except the last, which is wrong. */
@@ -470,8 +471,7 @@ async function main() {
       userId: student1.id,
       xp: 2450,
       totalXP: 2400, // spendable balance = earned - redeemed
-      level: 8,
-      streak: 12,
+      level: calculateLevel(2450),
       lastActivityAt: new Date(),
     },
   });
@@ -483,75 +483,36 @@ async function main() {
       userId: student2.id,
       xp: 1200,
       totalXP: 1200, // spendable balance = earned - redeemed
-      level: 5,
-      streak: 5,
+      level: calculateLevel(1200),
       lastActivityAt: new Date(),
     },
   });
 
-  const gamProfile3 = await prisma.gamificationProfile.upsert({
+  await prisma.gamificationProfile.upsert({
     where: { userId: student3.id },
     update: { xp: 450, totalXP: 450 },
     create: {
       userId: student3.id,
       xp: 450,
       totalXP: 450, // spendable balance = earned - redeemed
-      level: 2,
-      streak: 1,
+      level: calculateLevel(450),
       lastActivityAt: new Date(Date.now() - TWO_DAYS_MS), // 2 days ago
     },
   });
 
-  const gamProfile4 = await prisma.gamificationProfile.upsert({
+  await prisma.gamificationProfile.upsert({
     where: { userId: student4.id },
     update: { xp: 150, totalXP: 150 },
     create: {
       userId: student4.id,
       xp: 150,
       totalXP: 150, // spendable balance = earned - redeemed
-      level: 1,
-      streak: 3,
+      level: calculateLevel(150),
       lastActivityAt: new Date(),
     },
   });
 
   console.log('✅ Gamification profiles created');
-
-  // Create Badges
-  await prisma.badge.createMany({
-    data: [
-      {
-        name: 'First Lesson',
-        description: 'Completed your first lesson',
-        type: 'COMPLETION',
-        profileId: gamProfile1.id,
-      },
-      {
-        name: '7-Day Streak',
-        description: 'Maintained a 7-day learning streak',
-        type: 'STREAK',
-        profileId: gamProfile1.id,
-      },
-      {
-        name: 'Quick Learner',
-        description: 'Completed 5 lessons in one day',
-        type: 'MASTERY',
-        profileId: gamProfile1.id,
-      },
-      {
-        name: 'First Lesson',
-        description: 'Completed your first lesson',
-        type: 'COMPLETION',
-        profileId: gamProfile2.id,
-      },
-      {
-        name: 'First Lesson',
-        description: 'Completed your first lesson',
-        type: 'COMPLETION',
-        profileId: gamProfile4.id,
-      },
-    ],
-  });
 
   // Create Achievements
   await prisma.achievement.createMany({
@@ -3696,6 +3657,20 @@ async function main() {
   }
 
   console.log(`✅ Seeded ${BADGE_DEFINITIONS.length} badge definitions`);
+
+  // Badge awards (catalogue badges only; one per student per badge)
+  const badgeId = async (name: string) => (await prisma.badgeDefinition.findUniqueOrThrow({ where: { name } })).id;
+  const firstSteps = await badgeId('First Steps');
+  const perfectScore = await badgeId('Perfect Score');
+  await prisma.badgeAward.createMany({
+    data: [
+      { userId: student1.id, badgeId: firstSteps },
+      { userId: student1.id, badgeId: perfectScore },
+      { userId: student2.id, badgeId: firstSteps },
+      { userId: student4.id, badgeId: firstSteps },
+    ],
+    skipDuplicates: true,
+  });
 
   // =============================================================================
   // COMPLEX EDGE CASES (Phase 3)

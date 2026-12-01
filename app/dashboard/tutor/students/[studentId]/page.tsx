@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
 import { StudentProfileClient } from "./StudentProfileClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
 
@@ -38,6 +39,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
   const [
     student,
     academicProfile,
+    badgeAwards,
     gamificationProfile,
     enrollments,
     assessments,
@@ -68,13 +70,12 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
       where: { userId: studentId },
     }),
 
+    prisma.badgeAward.findMany({ ...badgeAwardArgs, where: { userId: studentId } }),
+
     // Gamification Profile with awards
     prisma.gamificationProfile.findUnique({
       where: { userId: studentId },
       include: {
-        badges: {
-          orderBy: { earnedAt: "desc" },
-        },
         achievements: {
           orderBy: { earnedAt: "desc" },
         },
@@ -301,7 +302,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
         <StudentProfileClient
           student={student}
           academicProfile={academicProfile}
-          gamificationProfile={gamificationProfile}
+          gamificationProfile={gamificationProfile && { ...gamificationProfile, badges: badgeAwards.map(toBadgeView) }}
           enrollments={enrollments}
           assessments={assessments}
           goals={goals}

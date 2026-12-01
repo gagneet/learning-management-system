@@ -1,7 +1,12 @@
+// @featuretrace:gamification — Homework grading pays XP via awardXP (idempotent per homework).
+// Layer: router
+// Related: lib/gamification-utils.ts
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { awardXP } from "@/lib/gamification-utils";
+import { homeworkXp } from "@/lib/config/gamification";
 import { auth } from "@/lib/auth";
 import { HomeworkStatus, Prisma } from "@prisma/client";
 
@@ -283,40 +288,9 @@ export async function PATCH(
       });
 
       if (shouldAwardXp) {
-        const percentageScore = (totalScore / maxScore) * 100;
-
-        let xpToAward = 0;
-        if (percentageScore >= 90) {
-          xpToAward = 100; // Excellent homework
-        } else if (percentageScore >= 70) {
-          xpToAward = 60; // Good homework
-        } else if (percentageScore >= 50) {
-          xpToAward = 30; // Pass
-        }
-
+        const xpToAward = homeworkXp((totalScore / maxScore) * 100);
         if (xpToAward > 0) {
-          await tx.xPTransaction.create({
-            data: {
-              userId: existing.studentId,
-              amount: xpToAward,
-              description: `Homework graded: ${updated.exercise.title}`,
-              sourceId: updated.id,
-              source: "HOMEWORK_SUBMISSION",
-            },
-          });
-
-          await tx.gamificationProfile.upsert({
-            where: { userId: existing.studentId },
-            update: {
-              xp: { increment: xpToAward },
-              totalXP: { increment: xpToAward },
-            },
-            create: {
-              userId: existing.studentId,
-              xp: xpToAward,
-              totalXP: xpToAward,
-            },
-          });
+          await awardXP(existing.studentId, xpToAward, `Homework graded: ${updated.exercise.title}`, "HOMEWORK_SUBMISSION", tx, updated.id);
         }
       }
 

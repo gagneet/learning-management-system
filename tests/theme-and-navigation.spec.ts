@@ -79,10 +79,6 @@ test.describe("Dashboard Card Navigation - Student", () => {
     await expectCardLink(page, "Total XP", "/dashboard/student/gamification");
   });
 
-  test("Activity Streak card links to gamification", async ({ page }) => {
-    await expectCardLink(page, "Activity Streak", "/dashboard/student/gamification");
-  });
-
   test("Badges Earned card links to gamification", async ({ page }) => {
     await expectCardLink(page, "Badges Earned", "/dashboard/student/gamification");
   });

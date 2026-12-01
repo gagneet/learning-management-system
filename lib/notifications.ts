@@ -36,14 +36,17 @@ export interface Notification {
   read: boolean;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
   createdAt: Date;
-  data?: Record<string, any>;
+  data?: NotificationData;
 }
+
+/** Values interpolated into notification text and links. */
+export type NotificationData = Record<string, string | number | boolean | null | undefined>;
 
 export interface NotificationTemplate {
   type: NotificationType;
   title: string;
-  getMessage: (data: any) => string;
-  getLink?: (data: any) => string;
+  getMessage: (data: NotificationData) => string;
+  getLink?: (data: NotificationData) => string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 }
 
@@ -73,7 +76,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     type: 'ACHIEVEMENT_EARNED',
     title: '🏆 Achievement Unlocked!',
     getMessage: (data) => `Congratulations! You earned "${data.badgeName}"`,
-    getLink: () => `/dashboard/student/achievements`,
+    getLink: () => `/dashboard/student/gamification`,
     priority: 'LOW',
   },
   SESSION_STARTING: {
@@ -158,7 +161,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
 export function createNotification(
   type: NotificationType,
   userId: string,
-  data: any
+  data: NotificationData
 ): Omit<Notification, 'id' | 'createdAt'> {
   const template = NOTIFICATION_TEMPLATES[type];
 

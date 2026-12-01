@@ -12,9 +12,9 @@ import type {
   HomeworkAssignment,
   Exercise,
   ExerciseAttempt,
-  Badge,
   Achievement,
 } from "@prisma/client";
+import type { BadgeView } from "@/lib/gamification-utils";
 
 interface ChildData {
   id: string;
@@ -23,7 +23,7 @@ interface ChildData {
   avatar: string | null;
   academicProfile: AcademicProfile | null;
   gamificationProfile: (GamificationProfile & {
-    badges: Badge[];
+    badges: BadgeView[];
     achievements: Achievement[];
   }) | null;
   enrollments: (Enrollment & {
@@ -545,7 +545,7 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
             🏆 Achievements & Badges
           </h3>
 
-          <div className="grid md:grid-cols-3 gap-6 mb-6">
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
             <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
               <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">
                 Total XP
@@ -561,15 +561,6 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
               </div>
               <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                 {selectedChild.gamificationProfile.level}
-              </div>
-            </div>
-
-            <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-              <div className="text-sm text-gray-600 dark:text-gray-400 mb-1">
-                Day Streak
-              </div>
-              <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-                {selectedChild.gamificationProfile.streak} 🔥
               </div>
             </div>
           </div>

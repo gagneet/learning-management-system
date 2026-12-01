@@ -1,96 +1,62 @@
+// @featuretrace:gamification — Staff award a catalogue badge (BadgeDefinition) to a student; idempotent, audited.
+// Layer: router
+// Related: lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx
 import { NextRequest, NextResponse } from "next/server";
+import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { auditCreate } from "@/lib/audit";
-import { BadgeType, Role } from "@prisma/client";
 
-// POST /api/gamification/award-badge - Award a badge to a user
+const STAFF = ["TEACHER", "CENTER_SUPERVISOR", "CENTER_ADMIN", "SUPER_ADMIN"];
+
+// POST /api/gamification/award-badge  { userId, badgeId }
 export async function POST(request: NextRequest) {
   const session = await auth();
-
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { user } = session;
+  if (!STAFF.includes(user.role)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  // Only teachers, supervisors, and admins can award badges
-  if (!["TEACHER", "CENTER_SUPERVISOR", "CENTER_ADMIN", "SUPER_ADMIN"].includes(user.role)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  let body: { userId?: unknown; badgeId?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  const { userId, badgeId } = body;
+  if (typeof userId !== "string" || !userId || typeof badgeId !== "string" || !badgeId) {
+    return NextResponse.json({ error: "userId and badgeId are required" }, { status: 400 });
   }
 
   try {
-    const body = await request.json();
-    const { userId, name, description, type, iconUrl } = body;
-
-    if (!userId || !name || !type) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
-    }
-
-    // Check if target user exists and is in the same center
-    const targetUser = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, centerId: true },
-    });
-
-    if (!targetUser) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    if (user.role !== "SUPER_ADMIN" && targetUser.centerId !== user.centerId) {
+    const target = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, centerId: true, role: true } });
+    if (!target) return NextResponse.json({ error: "User not found" }, { status: 404 });
+    if (user.role !== "SUPER_ADMIN" && target.centerId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
-
-    if (userId === user.id) {
-      return NextResponse.json({ error: "You cannot award a badge to yourself" }, { status: 403 });
+    if (target.role !== "STUDENT") {
+      return NextResponse.json({ error: "Badges can only be awarded to students" }, { status: 400 });
     }
 
-    if (!Object.values(BadgeType).includes(type)) {
-      return NextResponse.json({ error: "Invalid badge type" }, { status: 400 });
-    }
+    const definition = await prisma.badgeDefinition.findUnique({ where: { id: badgeId } });
+    if (!definition?.isActive) return NextResponse.json({ error: "Badge not found" }, { status: 404 });
 
-    // Get or create gamification profile
-    let profile = await prisma.gamificationProfile.findUnique({
-      where: { userId },
-    });
-
-    if (!profile) {
-      profile = await prisma.gamificationProfile.create({
-        data: { userId },
-      });
-    }
-
-    // Create badge
-    const badge = await prisma.badge.create({
-      data: {
-        profileId: profile.id,
-        name,
-        description,
-        type,
-        iconUrl,
-      },
-    });
+    const { count } = await prisma.badgeAward.createMany({ data: [{ userId, badgeId }], skipDuplicates: true });
+    const award = await prisma.badgeAward.findUnique({ where: { userId_badgeId: { userId, badgeId } } });
+    if (count === 0) return NextResponse.json(award, { status: 200 });
 
     await auditCreate(
       user.id,
       user.name || user.email || "Unknown",
       user.role as Role,
-      "Badge",
-      badge.id,
-      { userId, name: badge.name, type: badge.type },
-      targetUser.centerId,
+      "BadgeAward",
+      award?.id ?? `${userId}:${badgeId}`,
+      { userId, badgeId, name: definition.name },
+      target.centerId,
       request.headers.get("x-forwarded-for") || undefined
     );
-
-    return NextResponse.json(badge);
+    return NextResponse.json(award, { status: 201 });
   } catch (error) {
     console.error("Error awarding badge:", error);
-    return NextResponse.json(
-      { error: "Failed to award badge" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to award badge" }, { status: 500 });
   }
 }
