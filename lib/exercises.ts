@@ -97,5 +97,6 @@ export function gradeAnswers(
     if (correct) score += e.points ?? share;
   });
 
-  return Math.round(score * 100) / 100;
+  // Explicit per-question points can add up to more than maxScore; never exceed it.
+  return Math.round(Math.min(score, maxScore) * 100) / 100;
 }

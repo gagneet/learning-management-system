@@ -26,4 +26,16 @@ describe("lib/exercises", () => {
     const q = publicQuestions([{ question: "Q", options: ["a", "b"], correctIndex: 1, explanation: "x" }]);
     expect(q).toEqual([{ question: "Q", options: ["a", "b"] }]);
   });
+
+  it("never scores above maxScore, even when explicit points add up to more", () => {
+    const expected = [
+      { questionIndex: 0, answer: "4", points: 15 },
+      { questionIndex: 1, answer: "9", points: 15 },
+    ];
+    const answers = [
+      { questionIndex: 0, answer: "4" },
+      { questionIndex: 1, answer: "9" },
+    ];
+    expect(gradeAnswers("NUMERICAL", expected, answers, 20)).toBe(20);
+  });
 });
