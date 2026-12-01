@@ -7,6 +7,40 @@ import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { levelExercises } from './seed-level-exercises';
+import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
+
+/** A realistic submitted attempt: every answer from the key except the last, which is wrong. */
+async function seedSubmittedAttempt(
+  exercise: { id: string; exerciseType: string; questions: unknown; expectedAnswers: unknown; maxScore: number },
+  studentId: string,
+  submittedAt: Date,
+  homeworkAssignmentId?: string,
+) {
+  const key = (Array.isArray(exercise.expectedAnswers) ? exercise.expectedAnswers : []) as { questionIndex?: number; answer?: unknown }[];
+  const answers: StudentAnswer[] = key.map((k, i) => {
+    const right = k.answer;
+    const wrong = exercise.exerciseType === 'MULTIPLE_CHOICE' ? (Number(right) + 1) % 2 : 'not sure';
+    const given = i === key.length - 1 && key.length > 1 ? wrong : right;
+    return exercise.exerciseType === 'MULTIPLE_CHOICE'
+      ? { questionIndex: k.questionIndex ?? i, selectedOption: given as number }
+      : { questionIndex: k.questionIndex ?? i, answer: given };
+  });
+  await prisma.exerciseAttempt.create({
+    data: {
+      studentId,
+      exerciseId: exercise.id,
+      homeworkAssignmentId,
+      answers,
+      score: gradeAnswers(exercise.exerciseType, exercise.expectedAnswers, answers, exercise.maxScore),
+      maxScore: exercise.maxScore,
+      status: 'AUTO_GRADED',
+      autoGraded: true,
+      startedAt: new Date(submittedAt.getTime() - 15 * 60_000),
+      submittedAt,
+      timeSpent: 900,
+    },
+  });
+}
 
 // Constants for time calculations
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -3283,7 +3317,10 @@ async function main() {
         },
       ],
     });
-    console.log('✅ Homework assignments created (2 assignments: 1 pending, 1 submitted)');
+    // The submitted homework has Alex's answers, so there is something to grade.
+    const submittedHw = await prisma.homeworkAssignment.findFirst({ where: { studentId: student2!.id, status: 'SUBMITTED' } });
+    if (submittedHw) await seedSubmittedAttempt(exercises[1], student2!.id, submittedHw.submittedAt ?? new Date(), submittedHw.id);
+    console.log('✅ Homework assignments created (2 assignments: 1 pending, 1 submitted with answers)');
   }
 
   // 8. Assessment Rubrics
@@ -3991,7 +4028,7 @@ async function main() {
     maxScore:        100,
     percentageScore: idx < 3 ? 82 + idx : undefined,
     startedAt:       new Date(Date.now() - (20 - idx * 5) * 24 * 60 * 60 * 1000),
-    completedAt:     idx < 3 ? new Date(Date.now() - (18 - idx * 5) * 24 * 60 * 60 * 1000) : undefined,
+    completedAt:     new Date(Date.now() - (18 - idx * 5) * 24 * 60 * 60 * 1000), // submitted lessons have a submission time too
     timeSpentMinutes: 50,
     gradedById:      idx < 3 ? teacher1.id : undefined,
     gradedAt:        idx < 3 ? new Date(Date.now() - (17 - idx * 5) * 24 * 60 * 60 * 1000) : undefined,
@@ -3999,7 +4036,14 @@ async function main() {
   }));
   await prisma.ageLessonCompletion.createMany({ data: alexCompletions as any, skipDuplicates: true });
 
-  console.log('  ✅ Lesson completions created (6 for Jane, 4 for Alex)');
+  // The submitted lesson must have work behind it for the tutor to mark: Alex's answers on its exercises.
+  const alexSubmittedLesson = alexEngLessons[3];
+  if (alexSubmittedLesson) {
+    const lessonExercises = await prisma.exercise.findMany({ where: { ageLessonId: alexSubmittedLesson.id } });
+    for (const ex of lessonExercises) await seedSubmittedAttempt(ex, student2.id, new Date(Date.now() - 3 * 24 * 60 * 60 * 1000));
+  }
+
+  console.log('  ✅ Lesson completions created (6 for Jane, 4 for Alex, with answers behind Alex\'s submitted lesson)');
 
   // ── 5. Promotion Test (ENGLISH @ 8y level) ────────────────────────────────
   const eng8AgeId = ageLevelMap['8-1'];

@@ -3,6 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import Header from "@/components/Header";
+import AttemptReview from "@/components/exercises/AttemptReview";
+import { reviewAnswers } from "@/lib/exercises";
 import HomeworkGradeForm from "./HomeworkGradeForm";
 
 export default async function HomeworkGradePage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,12 +23,21 @@ export default async function HomeworkGradePage({ params }: { params: Promise<{ 
       course: { select: { title: true } },
       exercise: { select: { title: true, maxScore: true } },
       attempts: {
-        select: { id: true, status: true, score: true, submittedAt: true },
+        select: {
+          id: true,
+          status: true,
+          score: true,
+          maxScore: true,
+          submittedAt: true,
+          answers: true,
+          exercise: { select: { title: true, exerciseType: true, questions: true, expectedAnswers: true } },
+        },
         orderBy: { startedAt: "desc" },
       },
     },
   });
-  if (!homework || (user.role !== "SUPER_ADMIN" && homework.student.centerId !== user.centerId)) {
+  // Same rule as the grading API (PATCH /api/v1/homework/[id]): centre staff; no centre fails closed.
+  if (!homework || (user.role !== "SUPER_ADMIN" && (!user.centerId || homework.student.centerId !== user.centerId))) {
     notFound();
   }
 
@@ -46,20 +57,20 @@ export default async function HomeworkGradePage({ params }: { params: Promise<{ 
         </p>
 
         <section className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-6">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Attempts</h2>
-          {homework.attempts.length === 0 ? (
-            <p className="text-sm text-gray-500 dark:text-gray-400">No attempts yet.</p>
-          ) : (
-            <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
-              {homework.attempts.map((a) => (
-                <li key={a.id}>
-                  {a.status.replace(/_/g, " ")}
-                  {a.score !== null && ` · ${a.score}/${maxScore}`}
-                  {a.submittedAt && ` · ${a.submittedAt.toLocaleString()}`}
-                </li>
-              ))}
-            </ul>
-          )}
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">What the student answered</h2>
+          <AttemptReview
+            emptyText="The student hasn't submitted any answers for this homework."
+            attempts={homework.attempts
+              .filter((a) => a.status !== "IN_PROGRESS")
+              .map((a) => ({
+                id: a.id,
+                exerciseTitle: a.exercise.title,
+                score: a.score,
+                maxScore: a.maxScore,
+                submittedAt: a.submittedAt?.toISOString() ?? null,
+                review: reviewAnswers(a.exercise, a.answers),
+              }))}
+          />
         </section>
 
         <HomeworkGradeForm
