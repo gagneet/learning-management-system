@@ -160,6 +160,6 @@
 
 **Related files:**
 - `lib/tutoring/capacity.ts`
-- `docs/tutoring-core/TASKS.md`
+- `tasks/tutoring-core/TASKS.md`
 
 ---
