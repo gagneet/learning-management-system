@@ -53,9 +53,19 @@ test.describe("Supervisor Main Dashboard", () => {
     await expect(page.getByText("Quick Actions")).toBeVisible();
   });
 
-  test("should show centre overview from invoices and payments", async ({ page }) => {
+  test("centre overview shows an unpaid-invoice count, no dollar figures (D5)", async ({ page }) => {
     await page.goto("/dashboard/supervisor");
     await expect(page.getByText("Centre at a glance")).toBeVisible();
+    await expect(page.getByText("Unpaid invoices")).toBeVisible();
+    await expect(page.getByText(/Outstanding \(\d+ invoices\)/)).toHaveCount(0);
+    await expect(page.getByText("Paid this month")).toHaveCount(0);
+  });
+});
+
+test.describe("Centre admin overview", () => {
+  test("shows outstanding and paid totals from invoices and payments", async ({ page }) => {
+    await loginAsCenterAdmin(page);
+    await page.goto("/dashboard/supervisor");
     await expect(page.getByText(/Outstanding \(\d+ invoices\)/)).toBeVisible();
     await expect(page.getByText("Paid this month")).toBeVisible();
   });

@@ -112,6 +112,17 @@ test.describe("Dashboard Card Navigation - Supervisor", () => {
     await expectCardLink(page, "Tutors", "/admin/users");
   });
 
+  test("no money cards (D5)", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: /^Outstanding/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Paid this month", exact: true })).toHaveCount(0);
+  });
+});
+
+test.describe("Dashboard Card Navigation - Centre Admin", () => {
+  test.beforeEach(async ({ page }) => {
+    await login(page, "centreAdmin");
+  });
+
   test("Outstanding card links to fees", async ({ page }) => {
     const card = page.getByRole("link").filter({ has: page.getByRole("heading", { name: /^Outstanding/ }) });
     await expect(card).toHaveAttribute("href", "/dashboard/supervisor/fees");
