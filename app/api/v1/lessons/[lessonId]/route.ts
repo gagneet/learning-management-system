@@ -9,6 +9,8 @@ import { prisma } from "@/lib/prisma";
 import { setLessonExercises } from "@/lib/exercises";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { canEditCurriculumRow } from "@/lib/academic/curriculum";
+import type { Role } from "@prisma/client";
+import { auditUpdate } from "@/lib/audit";
 
 // ---------------------------------------------------------------------------
 // PATCH /api/v1/lessons/:lessonId
@@ -144,6 +146,15 @@ export async function PATCH(
       return NextResponse.json({ error: result.linkError }, { status: 400 });
     }
     const { exercises, ...lesson } = result.updated;
+    const u = session.user;
+    const { description: newDescription, ...codes } = updateData;
+    await auditUpdate(
+      u.id, u.name ?? "", u.role as Role, "AgeAssessmentLesson", lessonId,
+      null,
+      { ...codes, exerciseIds, descriptionChanged: newDescription !== undefined },
+      existing.centreId ?? u.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
     return NextResponse.json({ success: true, data: { ...lesson, exerciseIds: exercises.map((e) => e.id) } });
   } catch (error) {
     console.error("Error updating lesson:", error);

@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
-import { TuitionSubject } from "@prisma/client";
+import { TuitionSubject, type Role } from "@prisma/client";
+import { auditCreate, auditUpdate } from "@/lib/audit";
 
 interface BulkPlacementItem {
   studentId: string;
@@ -88,6 +89,7 @@ export async function POST(request: NextRequest) {
   let created = 0;
   let updated = 0;
   const errors: PlacementError[] = [];
+  const ip = request.headers.get("x-forwarded-for") ?? undefined;
 
   for (const item of placements) {
     const { studentId, subject, placementMethod, placementNotes } = item;
@@ -185,11 +187,17 @@ export async function POST(request: NextRequest) {
             },
           });
         });
+        await auditUpdate(
+          user.id, user.name ?? "", user.role as Role, "StudentAgeAssessment", existingPlacement.id,
+          { currentAgeId: existingPlacement.currentAgeId, status: existingPlacement.status },
+          { currentAgeId: assessmentAge.id, status: "ACTIVE", bulk: true },
+          centreId, ip,
+        );
 
         updated++;
       } else {
         // Create new placement (INITIAL_PLACEMENT)
-        await prisma.$transaction(async (tx) => {
+        const placementId = await prisma.$transaction(async (tx) => {
           const placement = await tx.studentAgeAssessment.create({
             data: {
               studentId,
@@ -222,7 +230,13 @@ export async function POST(request: NextRequest) {
               centreId,
             },
           });
+          return placement.id;
         });
+        await auditCreate(
+          user.id, user.name ?? "", user.role as Role, "StudentAgeAssessment", placementId,
+          { studentId, subject: subjectEnum, currentAgeId: assessmentAge.id, bulk: true },
+          centreId, ip,
+        );
 
         created++;
       }

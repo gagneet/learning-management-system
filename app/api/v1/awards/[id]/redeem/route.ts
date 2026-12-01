@@ -11,6 +11,8 @@ import {
   badRequestResponse,
 } from "@/lib/api-utils";
 import { deductXP, InsufficientXPError } from "@/lib/gamification-utils";
+import type { Role } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
 
 // POST /api/v1/awards/:id/redeem - Redeem an award
 export async function POST(
@@ -88,6 +90,13 @@ export async function POST(
         },
       });
     });
+
+    await auditCreate(
+      user.id, user.name ?? "", user.role as Role, "AwardRedemption", redemption.id,
+      { studentId: actualStudentId, awardId, xpSpent: award.xpCost },
+      award.centreId,
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json(
       { success: true, data: redemption, message: `Successfully redeemed ${award.name}!` },

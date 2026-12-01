@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import type { Role } from "@prisma/client";
+import { auditUpdate } from "@/lib/audit";
 import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 
 // GET /api/v1/assessment-levels/:id - Get a single assessment level with lesson plans and promotion tests
@@ -150,6 +152,15 @@ export async function PATCH(
       where: { id },
       data: updateData,
     });
+
+    const u = session.user;
+    await auditUpdate(
+      u.id, u.name ?? "", u.role as Role, "AssessmentAge", id,
+      { australianYear: level.australianYear, isActive: level.isActive },
+      updateData,
+      u.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {

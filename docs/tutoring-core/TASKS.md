@@ -21,7 +21,7 @@ before it is written. Status: `todo` → `tests` (failing tests committed) → `
 | TC-7 | Tutor console: all students, need-sorted, focus on one | `tutoring-console` | done (paper uploads join focus with TC-8) |
 | TC-8 | Paper work: upload, QR, mark as the student's work | `tutoring-paper` | done (WORK_PHOTOS consent gate arrives with TC-9) |
 | TC-9 | Consent ledger + recording gate | `tutoring-consent` | done (WORK_PHOTOS also gates TC-8 uploads) |
-| TC-10 | Audit coverage for every TC action | (each tag) | todo |
+| TC-10 | Audit coverage for every TC action | `tutoring-audit` | done (enforced by tests/api/audit-coverage.test.ts) |
 
 ---
 

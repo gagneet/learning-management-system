@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auditCreate } from "@/lib/audit";
+import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { RecurrenceType } from "@prisma/client";
@@ -161,6 +163,8 @@ export async function POST(
     // For now, let's do it inline to show it works
     await generateSessionsFromRule(newRule.id);
 
+    await auditCreate(user.id, user.name ?? "", user.role as Role, "ClassScheduleRule", newRule.id,
+      { classId: id, recurrence: newRule.recurrence }, classCohort.centreId, request.headers.get("x-forwarded-for") ?? undefined);
     return NextResponse.json({ success: true, data: newRule }, { status: 201 });
   } catch (error) {
     console.error("Error creating schedule rule:", error);

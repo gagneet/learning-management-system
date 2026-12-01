@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import type { Role } from "@prisma/client";
+import { auditApprove, auditReject, auditUpdate } from "@/lib/audit";
 
 // GET /api/v1/award-redemptions/:id - Get specific redemption
 export async function GET(
@@ -178,6 +180,17 @@ export async function PATCH(
         },
       });
     });
+
+    const auditArgs = [
+      user.id, user.name ?? "", user.role as Role, "AwardRedemption", redemptionId,
+      { status: existing.status },
+      { status: redemption.status, awardId: existing.awardId, xpSpent: existing.xpSpent, notesChanged: notes !== undefined },
+      existing.student.centerId ?? user.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    ] as const;
+    if (status === "FULFILLED") await auditApprove(...auditArgs);
+    else if (status === "REJECTED") await auditReject(...auditArgs);
+    else await auditUpdate(...auditArgs);
 
     return NextResponse.json({ success: true, data: redemption });
   } catch (error) {

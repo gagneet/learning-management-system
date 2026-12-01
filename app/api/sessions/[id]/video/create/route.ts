@@ -2,6 +2,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { videoService } from "@/lib/video-service";
 import { recordingBlockers } from "@/lib/tutoring/consent";
+import { createAuditLog } from "@/lib/audit";
+import type { Role } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -111,6 +113,18 @@ export async function POST(
       },
     });
 
+    await createAuditLog({
+      userId: session.user.id,
+      userName: session.user.name ?? "",
+      userRole: session.user.role as Role,
+      action: "CREATE",
+      resourceType: "VideoRoom",
+      resourceId: sessionId,
+      afterState: { roomId: room.name, recording: enableRecording, missingConsent: missingConsent.map((s) => s.id) },
+      centreId: sessionData.centreId,
+      ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+    });
+
     return NextResponse.json({
       success: true,
       roomId: room.name,
@@ -183,6 +197,18 @@ export async function DELETE(
         videoRoomId: null,
         videoRoomUrl: null,
       },
+    });
+
+    await createAuditLog({
+      userId: session.user.id,
+      userName: session.user.name ?? "",
+      userRole: session.user.role as Role,
+      action: "DELETE",
+      resourceType: "VideoRoom",
+      resourceId: sessionId,
+      beforeState: { roomId: sessionData.videoRoomId },
+      centreId: sessionData.centreId,
+      ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
     });
 
     return NextResponse.json({

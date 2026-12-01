@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import type { Role } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
 import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
 
 // GET /api/v1/assessment-levels - List all assessment age levels
@@ -176,6 +178,14 @@ export async function POST(request: NextRequest) {
         isActive: true,
       },
     });
+
+    const u = session.user;
+    await auditCreate(
+      u.id, u.name ?? "", u.role as Role, "AssessmentAge", level.id,
+      { displayLabel, australianYear: level.australianYear },
+      u.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json(
       { success: true, data: level },

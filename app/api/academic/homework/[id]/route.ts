@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auditUpdate } from "@/lib/audit";
+import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { HomeworkStatus, Prisma } from "@prisma/client";
@@ -320,6 +322,10 @@ export async function PATCH(
 
       return updated;
     });
+    await auditUpdate(user.id, user.name ?? "", user.role as Role, "HomeworkAssignment", homeworkId,
+      { status: existing.status, totalScore: existing.totalScore },
+      { status: homework.status, totalScore: homework.totalScore },
+      existing.student.centerId ?? "PLATFORM", request.headers.get("x-forwarded-for") ?? undefined);
 
     return NextResponse.json({
       success: true,

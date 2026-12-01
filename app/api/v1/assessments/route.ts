@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import type { Role } from "@prisma/client";
+import { auditCreate, auditUpdate } from "@/lib/audit";
 
 // POST /api/v1/assessments - Record a new subject assessment
 export async function POST(request: NextRequest) {
@@ -110,6 +112,14 @@ export async function POST(request: NextRequest) {
         updatedById: user.id,
       }
     });
+
+    const after = { studentId, courseId, assessedGradeLevel: assessment.assessedGradeLevel };
+    const ip = request.headers.get("x-forwarded-for") ?? undefined;
+    if (existingAssessment) {
+      await auditUpdate(user.id, user.name ?? "", user.role as Role, "SubjectAssessment", assessment.id, { assessedGradeLevel: previousLevel }, after, course.centerId, ip);
+    } else {
+      await auditCreate(user.id, user.name ?? "", user.role as Role, "SubjectAssessment", assessment.id, after, course.centerId, ip);
+    }
 
     return NextResponse.json(assessment);
   } catch (error) {

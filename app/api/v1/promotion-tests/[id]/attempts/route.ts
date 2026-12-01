@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { isEffectiveForCentre } from "@/lib/academic/curriculum";
 import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
+import type { Role } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -545,6 +547,13 @@ export async function POST(
 
       attempt = updated;
     }
+
+    await auditCreate(
+      user.id, user.name ?? "", user.role as Role, "AgePromotionAttempt", attempt.id,
+      { studentId, placementId, promotionTestId, outcome: attempt.outcome, percentageScore: attempt.percentageScore, promotedToAgeId: attempt.promotedToAgeId },
+      centreId,
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     // ── Notify student of promotion outcome ─────────────────────────────────
     if (attempt.outcome === "PROMOTED" || attempt.outcome === "LEVEL_SKIPPED") {

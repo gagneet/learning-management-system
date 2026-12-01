@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import type { Role } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
 
 // POST /api/v1/student-traits - Create a new strength or weakness
 export async function POST(request: NextRequest) {
@@ -64,6 +66,13 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    await auditCreate(
+      user.id, user.name ?? "", user.role as Role, "StudentStrengthWeakness", trait.id,
+      { studentId, courseId: trait.courseId, type },
+      student.centerId ?? user.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json(trait);
   } catch (error) {

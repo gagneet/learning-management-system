@@ -8,7 +8,7 @@
 import { NextRequest } from "next/server";
 
 jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn() }));
+jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn(), auditCreate: jest.fn(), auditUpdate: jest.fn(), auditDelete: jest.fn() }));
 jest.mock("@/lib/video-service", () => ({
   videoService: { createRoom: jest.fn(), generateToken: jest.fn() },
 }));

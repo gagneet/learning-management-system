@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import type { Prisma, Role } from "@prisma/client";
+import { auditCreate, auditUpdate } from "@/lib/audit";
 
 // GET /api/v1/students/:id/assessments - Get all subject assessments for a student
 export async function GET(
@@ -187,6 +189,7 @@ export async function POST(
             id: true,
             title: true,
             slug: true,
+            centerId: true,
           },
         },
         assessedBy: {
@@ -212,6 +215,13 @@ export async function POST(
         updatedById: user.id,
       },
     });
+
+    await auditCreate(
+      user.id, user.name ?? "", user.role as Role, "SubjectAssessment", assessment.id,
+      { studentId, courseId, assessedGradeLevel },
+      assessment.course.centerId,
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json(
       {
@@ -295,7 +305,7 @@ export async function PATCH(
     }
 
     // Update the assessment
-    const updateData: any = {
+    const updateData: Prisma.SubjectAssessmentUncheckedUpdateInput = {
       lastAssessedAt: new Date(),
       assessedById: user.id,
     };
@@ -321,6 +331,7 @@ export async function PATCH(
             id: true,
             title: true,
             slug: true,
+            centerId: true,
           },
         },
         assessedBy: {
@@ -348,6 +359,14 @@ export async function PATCH(
         },
       });
     }
+
+    await auditUpdate(
+      user.id, user.name ?? "", user.role as Role, "SubjectAssessment", existing.id,
+      { assessedGradeLevel: existing.assessedGradeLevel },
+      { assessedGradeLevel: assessment.assessedGradeLevel, updateType: updateType || "ASSESSMENT_RESULT" },
+      assessment.course.centerId,
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json({
       success: true,

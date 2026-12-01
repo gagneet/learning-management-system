@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
+import type { Role } from "@prisma/client";
+import { auditCreate } from "@/lib/audit";
 import {
   canEditCurriculumRow,
   curriculumOwnerFor,
@@ -271,6 +273,14 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    const u = session.user;
+    await auditCreate(
+      u.id, u.name ?? "", u.role as Role, "AgePromotionTest", test.id,
+      { assessmentAgeId, subject, title: test.title, totalMarks: test.totalMarks, passingScore: test.passingScore, centreId: owner },
+      owner ?? u.centerId ?? "PLATFORM",
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
 
     return NextResponse.json(
       { success: true, data: test },

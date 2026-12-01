@@ -10,6 +10,8 @@ import {
   notFoundResponse,
   withErrorHandling,
 } from "@/lib/api-utils";
+import type { Role } from "@prisma/client";
+import { auditDelete, auditUpdate } from "@/lib/audit";
 
 // GET /api/v1/awards/:id - Get specific award
 export async function GET(
@@ -173,6 +175,15 @@ export async function PATCH(
       "updating award"
     );
 
+    const before = Object.fromEntries(
+      Object.keys(awardUpdatePayload).map((k) => [k, existingAward[k as keyof typeof existingAward]]),
+    );
+    await auditUpdate(
+      user.id, user.name ?? "", user.role as Role, "Award", awardId,
+      before, awardUpdatePayload, existingAward.centreId,
+      request.headers.get("x-forwarded-for") ?? undefined,
+    );
+
     return successResponse(updatedAward);
   } catch (error) {
     console.error("Error updating award:", error);
@@ -217,12 +228,15 @@ export async function DELETE(
 
     // Redemptions reference the award (no cascade): keep their history and retire the award instead.
     const redemptionCount = await prisma.awardRedemption.count({ where: { awardId } });
+    const ip = request.headers.get("x-forwarded-for") ?? undefined;
     if (redemptionCount > 0) {
       await prisma.award.update({ where: { id: awardId }, data: { isActive: false } });
+      await auditUpdate(user.id, user.name ?? "", user.role as Role, "Award", awardId, { isActive: existingAward.isActive }, { isActive: false }, existingAward.centreId, ip);
       return successResponse(null, "Award has redemptions; it was deactivated instead of deleted");
     }
 
     await prisma.award.delete({ where: { id: awardId } });
+    await auditDelete(user.id, user.name ?? "", user.role as Role, "Award", awardId, { name: existingAward.name, xpCost: existingAward.xpCost }, existingAward.centreId, ip);
     return successResponse(null, "Award deleted successfully");
   } catch (error) {
     console.error("Error deleting award:", error);

@@ -14,15 +14,19 @@ import { POST as startExercise } from "@/app/api/v1/exercises/[id]/start/route";
 import { POST as submitExercise } from "@/app/api/v1/exercises/[id]/submit/route";
 import { POST as requestHelp } from "@/app/api/academic/help-requests/route";
 import { POST as createNote } from "@/app/api/v1/tutor-notes/route";
+import { PATCH as patchHelp } from "@/app/api/academic/help-requests/[id]/route";
+import { auditCreate, auditUpdate } from "@/lib/audit";
 
 jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
 jest.mock("@/lib/gamification-utils", () => ({ awardXP: jest.fn() }));
+jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn(), auditCreate: jest.fn(), auditUpdate: jest.fn(), auditDelete: jest.fn() }));
 jest.mock("@/lib/prisma", () => {
   const m = () => ({
     findUnique: jest.fn(),
     findFirst: jest.fn(),
     create: jest.fn(),
     createMany: jest.fn(),
+    update: jest.fn(),
     updateMany: jest.fn(),
     count: jest.fn(),
   });
@@ -198,5 +202,51 @@ describe("routes write to the work record", () => {
     const row = lastRow();
     expect(row).toMatchObject({ activityType: "TUTOR_NOTE", activityId: "n1", details: { visibility: "INTERNAL" } });
     expect(JSON.stringify(row)).not.toContain("private words");
+  });
+});
+
+describe("TC-10 audit entries for tutoring actions", () => {
+  it("a tutor note is audited as TutorNote without its text", async () => {
+    asUser("TEACHER", "t1");
+    db.user.findUnique.mockResolvedValue({ centerId: "c1", role: "STUDENT" });
+    db.tutorNote.create.mockResolvedValue({ id: "n1" });
+    await createNote(req("/api/v1/tutor-notes", { studentId: "st1", enrollmentId: "e1", content: "private words" }));
+    expect(auditCreate).toHaveBeenCalledWith("t1", expect.any(String), "TEACHER", "TutorNote", "n1", expect.any(Object), "c1", undefined);
+    expect(JSON.stringify((auditCreate as jest.Mock).mock.calls[0])).not.toContain("private words");
+  });
+
+  it("a help request is audited as HelpRequest in the student's centre", async () => {
+    asUser("STUDENT", "st1");
+    db.studentSessionEnrollment.findUnique.mockResolvedValue({ id: "e1", studentId: "st1", centreId: "c1", session: { id: "s1", title: "S", status: "LIVE", tutorId: "t1" } });
+    db.helpRequest.findFirst.mockResolvedValue(null);
+    db.helpRequest.create.mockResolvedValue({ id: "h1", student: { id: "st1", name: "S" }, enrollment: { session: { id: "s1", title: "S" } } });
+    await requestHelp(req("/api/academic/help-requests", { sessionEnrollmentId: "e1", helpText: "stuck" }));
+    expect(auditCreate).toHaveBeenCalledWith("st1", expect.any(String), "STUDENT", "HelpRequest", "h1", expect.objectContaining({ enrollmentId: "e1" }), "c1", undefined);
+  });
+
+  it("a help request status change is audited with before and after", async () => {
+    asUser("TEACHER", "t1");
+    db.helpRequest.findUnique.mockResolvedValue({
+      id: "h1",
+      status: "PENDING",
+      acknowledgedAt: null,
+      resolvedById: null,
+      responseText: null,
+      student: { id: "st1", name: "S", email: "s@x", centerId: "c1", parentId: null },
+      enrollment: { id: "e1", session: { id: "s1", title: "S", startTime: new Date(), sessionMode: "PHYSICAL", tutorId: "t1" } },
+      resolvedBy: null,
+    });
+    db.helpRequest.update.mockResolvedValue({ id: "h1", status: "RESOLVED" });
+    const res = await patchHelp(new NextRequest("http://x/api/academic/help-requests/h1", { method: "PATCH", body: JSON.stringify({ status: "RESOLVED", responseText: "Done" }) }), {
+      params: Promise.resolve({ id: "h1" }),
+    });
+    expect(res.status).toBe(200);
+    // Every changed field is in the snapshot, not just status (a reply-only update must show the reply).
+    expect(auditUpdate).toHaveBeenCalledWith(
+      "t1", expect.any(String), "TEACHER", "HelpRequest", "h1",
+      expect.objectContaining({ status: "PENDING", responseText: null, resolvedById: null }),
+      expect.objectContaining({ status: "RESOLVED", responseText: "Done", resolvedById: "t1" }),
+      "c1", undefined,
+    );
   });
 });
