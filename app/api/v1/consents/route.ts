@@ -87,7 +87,8 @@ export async function POST(request: NextRequest) {
     resourceType: "GuardianConsent",
     resourceId: row.id,
     beforeState: { granted: previous },
-    afterState: { studentId, kind, granted, policyVersion: CONSENT_POLICY_VERSION, onBehalfOfGuardian: user.role !== "PARENT" },
+    // guardianId here keeps who consented in the audit trail even if the guardian account (and, by cascade, the row) is later deleted.
+    afterState: { studentId, guardianId, kind, granted, policyVersion: CONSENT_POLICY_VERSION, onBehalfOfGuardian: user.role !== "PARENT" },
     centreId,
     ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
   });

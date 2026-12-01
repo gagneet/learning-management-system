@@ -5,8 +5,9 @@
  * Every privileged mutation should create an audit event.
  */
 
+import { isIP } from "node:net";
 import { prisma } from "@/lib/prisma";
-import { AuditAction, Role } from "@prisma/client";
+import { AuditAction, Prisma, Role } from "@prisma/client";
 
 interface CreateAuditLogParams {
   userId: string;
@@ -15,11 +16,11 @@ interface CreateAuditLogParams {
   action: AuditAction;
   resourceType: string;
   resourceId: string;
-  beforeState?: any;
-  afterState?: any;
+  beforeState?: unknown;
+  afterState?: unknown;
   centreId: string;
   ipAddress?: string;
-  metadata?: any;
+  metadata?: unknown;
 }
 
 /**
@@ -39,11 +40,21 @@ interface CreateAuditLogParams {
  *   ipAddress: request.headers.get("x-forwarded-for") || undefined
  * });
  */
+/**
+ * The client IP to store, from a raw X-Forwarded-For value. Cloudflare appends the real client
+ * address as the last entry (nginx passes the header through unchanged), so earlier entries are
+ * client-supplied and untrusted. Anything that isn't an IP is dropped (no log injection).
+ */
+export function auditIp(forwardedFor: string | null | undefined): string | undefined {
+  const last = forwardedFor?.split(",").pop()?.trim();
+  return last && isIP(last) ? last : undefined;
+}
+
 export async function createAuditLog(params: CreateAuditLogParams) {
   try {
     // Remove sensitive data from states
-    const sanitizedBefore = params.beforeState ? sanitizeState(params.beforeState) : null;
-    const sanitizedAfter = params.afterState ? sanitizeState(params.afterState) : null;
+    const sanitizedBefore = params.beforeState ? sanitizeState(params.beforeState) : undefined;
+    const sanitizedAfter = params.afterState ? sanitizeState(params.afterState) : undefined;
 
     const auditEvent = await prisma.auditEvent.create({
       data: {
@@ -56,8 +67,8 @@ export async function createAuditLog(params: CreateAuditLogParams) {
         beforeState: sanitizedBefore,
         afterState: sanitizedAfter,
         centreId: params.centreId,
-        ipAddress: params.ipAddress,
-        metadata: params.metadata,
+        ipAddress: auditIp(params.ipAddress),
+        metadata: params.metadata as Prisma.InputJsonValue | undefined,
       },
     });
 
@@ -73,9 +84,9 @@ export async function createAuditLog(params: CreateAuditLogParams) {
 /**
  * Sanitize state to remove sensitive information
  */
-function sanitizeState(state: any): any {
+function sanitizeState(state: unknown): Prisma.InputJsonValue {
   if (!state || typeof state !== "object") {
-    return state;
+    return state as Prisma.InputJsonValue;
   }
 
   const sensitiveFields = [
@@ -87,7 +98,7 @@ function sanitizeState(state: any): any {
     "privateKey",
   ];
 
-  const sanitized = { ...state };
+  const sanitized: Record<string, unknown> = { ...state };
 
   for (const field of sensitiveFields) {
     if (field in sanitized) {
@@ -102,7 +113,7 @@ function sanitizeState(state: any): any {
     }
   }
 
-  return sanitized;
+  return sanitized as Prisma.InputJsonValue;
 }
 
 /**
@@ -114,7 +125,7 @@ export async function auditCreate(
   userRole: Role,
   resourceType: string,
   resourceId: string,
-  afterState: any,
+  afterState: unknown,
   centreId: string,
   ipAddress?: string
 ) {
@@ -140,8 +151,8 @@ export async function auditUpdate(
   userRole: Role,
   resourceType: string,
   resourceId: string,
-  beforeState: any,
-  afterState: any,
+  beforeState: unknown,
+  afterState: unknown,
   centreId: string,
   ipAddress?: string
 ) {
@@ -168,7 +179,7 @@ export async function auditDelete(
   userRole: Role,
   resourceType: string,
   resourceId: string,
-  beforeState: any,
+  beforeState: unknown,
   centreId: string,
   ipAddress?: string
 ) {
@@ -194,8 +205,8 @@ export async function auditApprove(
   userRole: Role,
   resourceType: string,
   resourceId: string,
-  beforeState: any,
-  afterState: any,
+  beforeState: unknown,
+  afterState: unknown,
   centreId: string,
   ipAddress?: string
 ) {
@@ -222,8 +233,8 @@ export async function auditReject(
   userRole: Role,
   resourceType: string,
   resourceId: string,
-  beforeState: any,
-  afterState: any,
+  beforeState: unknown,
+  afterState: unknown,
   centreId: string,
   ipAddress?: string
 ) {
@@ -250,8 +261,8 @@ export async function auditEscalate(
   userRole: Role,
   resourceType: string,
   resourceId: string,
-  beforeState: any,
-  afterState: any,
+  beforeState: unknown,
+  afterState: unknown,
   centreId: string,
   ipAddress?: string
 ) {
