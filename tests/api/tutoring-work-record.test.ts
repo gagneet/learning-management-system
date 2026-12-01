@@ -122,7 +122,7 @@ describe("recordWork", () => {
 describe("routes write to the work record", () => {
   it("exercise start in a session records EXERCISE_START", async () => {
     asUser("STUDENT", "st1");
-    db.exercise.findUnique.mockResolvedValue({ id: "x1", maxScore: 10, isActive: true, lesson: { module: null, unit: null } });
+    db.exercise.findUnique.mockResolvedValue({ id: "x1", maxScore: 10, isActive: true, lesson: null, ageLesson: { title: "Fractions", centreId: null } });
     db.exerciseAttempt.findFirst.mockResolvedValue(null);
     db.exerciseAttempt.create.mockResolvedValue({ id: "a1" });
     const res = await startExercise(req("/api/v1/exercises/x1/start", { sessionEnrollmentId: "e1" }), params("x1"));
@@ -137,7 +137,7 @@ describe("routes write to the work record", () => {
 
   it("exercise start outside a session records nothing", async () => {
     asUser("STUDENT", "st1");
-    db.exercise.findUnique.mockResolvedValue({ id: "x1", maxScore: 10, isActive: true, lesson: { module: null, unit: null } });
+    db.exercise.findUnique.mockResolvedValue({ id: "x1", maxScore: 10, isActive: true, lesson: null, ageLesson: { title: "Fractions", centreId: null } });
     db.exerciseAttempt.findFirst.mockResolvedValue(null);
     db.exerciseAttempt.create.mockResolvedValue({ id: "a1" });
     await startExercise(req("/api/v1/exercises/x1/start", {}), params("x1"));

@@ -121,9 +121,9 @@ Course (status: DRAFT/PUBLISHED/ARCHIVED)
 - **Catch-up packages**: Always create via `ensureCatchUpForAbsence()` in `lib/catchups.ts` (due = session start + 7 days, SLA = start + 48h, tenant from the attendance record); status transitions live in `components/catchups/transitions.ts`
 - **Curriculum ownership**: `AgeAssessmentLesson`/`AgePromotionTest.centreId` NULL = platform curriculum (SUPER_ADMIN only); set = centre-authored, supersedes the platform row with the same key for that centre. Always read/resolve/authorise via `lib/academic/curriculum.ts`. `AssessmentAge` levels stay global
 - **Centre timezone**: `Center.timezone` (IANA). Use `centreTimezone()` from `lib/academic/route-helpers.ts` for "today", schedules and date ranges — never hard-code a zone
-- **Money**: `Invoice`/`Payment`/`Refund`/`FinancialTransaction` amounts are `Decimal`; sum with `.plus()`, and convert with `.toNumber()` before passing to client components (Decimal isn't serialisable)
+- **Money**: `Invoice`/`Payment`/`Refund` amounts are `Decimal`; sum with `.plus()`, and convert with `.toNumber()` before passing to client components (Decimal isn't serialisable)
 - **SQL-only constraints** (Prisma can't express them; `migrate diff` ignores them): `NULLS NOT DISTINCT` on curriculum unique keys, and the partial unique index `HelpRequest_one_active_per_student_session`
-- **Exercises**: grading and answer-key stripping live in `lib/exercises.ts` (`gradeAnswers`, `publicQuestions`) — never send `questions` to students without `publicQuestions()`
+- **Exercises**: belong to a level lesson (`Exercise.ageLessonId`, core curriculum) or a course lesson (`lessonId`, optional add-on). Access via `canUseExercise`/`usableExerciseWhere`, lesson linking via `setLessonExercises`, grading and answer-key stripping via `gradeAnswers`/`publicQuestions` — all in `lib/exercises.ts`; never send `questions` to students without `publicQuestions()`
 - **Multi-tenancy**: `centerId` foreign key on most models
 - **Parent-Student Relationships**: Self-referential relationship on User model (parentId/children)
 - **Soft Deletes**: Use `ARCHIVED` status instead of deletion
@@ -158,7 +158,6 @@ app/
 │   ├── courses/                  # Course management
 │   ├── academic-profile/         # Academic profiles
 │   ├── gamification/             # XP, badges, achievements
-│   ├── financial/                # Financial transactions & reports
 │   ├── sessions/                 # Live session management
 │   ├── notifications/            # WebSocket/polling notifications
 │   ├── academic/tutor/my-day/    # Tutor My Day data
@@ -187,7 +186,6 @@ app/
 │   ├── student/                  # Student dashboard
 │   │   ├── achievements/         # Student achievements
 │   │   ├── awards/               # Award redemptions
-│   │   ├── chat/                 # Chat history
 │   │   ├── gamification/         # XP, badges, levels
 │   │   ├── goals/                # Student goals
 │   │   ├── homework/             # Homework tracker
@@ -474,10 +472,9 @@ If deployment fails or issues occur:
 - Activity streaks
 - Config: `lib/config/gamification.ts`
 
-### Financial Tracking
-- Transaction types: STUDENT_FEE, STUDENT_PAYMENT, TUTOR_PAYMENT, OPERATIONAL_COST, REFUND
-- Financial reports with profit margins
-- Multi-currency support (USD default)
+### Finance
+- Invoices, payments and refunds (with approval) under `/dashboard/supervisor/fees` and `/dashboard/supervisor/transactions`
+- The centre overview (`/dashboard/supervisor`) totals outstanding invoices and payments this month; the old `FinancialTransaction` ledger was removed
 
 ### Academic Profiles
 - Tracks chronological age, reading age, numeracy age
@@ -547,10 +544,9 @@ Use demo credentials from database seed (3-month history):
 - Prisma client must be imported from `@/lib/prisma` (singleton pattern)
 - **Tailwind CSS v3 only** - v4 causes incomplete CSS generation (known issue)
 - After deployment, purge CloudFlare cache if CSS doesn't load
-- **Navigation redirects**: Remaining unbuilt action-card targets redirect to main dashboards (supervisor attendance/tutors/reports/tutor-payments/budget → `/dashboard/supervisor`, parent progress/sessions/homework/achievements/messages → `/dashboard/parent`, `/admin/centers` → `/admin/users`). Configured in `next.config.ts`; a redirect shadows a page at the same path, so remove it when building the page.
+- **No placeholder navigation**: action cards only point at built pages; `next.config.ts` has no redirects. Add a card when its page exists.
 - **Built screens**: finance (`/dashboard/supervisor/fees`, `fees/invoices/[id]`, `transactions`, `/dashboard/parent/payments`), tickets (`/dashboard/{supervisor,tutor,parent}/tickets[/id]`), governance (`/dashboard/supervisor/governance/{approvals,audit}`), exercise player (`/dashboard/student/exercises/[id]`), catch-up detail (`/dashboard/{student,tutor}/catchups/[id]`)
 - **Student help page**: `/dashboard/student/help` submits help requests for the student's enrollment in a LIVE session via `/api/v1/help-requests`
-- **Unimplemented admin pages**: `/admin/centers`, `/admin/settings`, `/admin/awards` are in navigation but redirect elsewhere until implemented
 
 ## Testing
 

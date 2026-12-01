@@ -10,31 +10,28 @@ mindmap
   root(("governance"))
     m1["API"]
       m2["POST /api/governance/approvals/#123;id#125;/reject"]
-      m3["GET /api/governance/audit"]
-      m4["GET /api/governance/approvals"]
-      m5["POST /api/governance/approvals/#123;id#125;/approve"]
-    m6["Code: router"]
-      m7["app/api/governance/approvals/#91;id#93;/approve/route.ts"]
-      m8["app/api/governance/approvals/#91;id#93;/reject/route.ts"]
-      m9["app/api/governance/approvals/route.ts"]
-      m10["app/api/governance/audit/route.ts"]
-    m11["Code: service"]
-      m12["app/api/finance/_lib/shared.ts"]
-      m13["lib/audit.ts"]
-    m14["Code: model"]
-      m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m16["prisma/schema.prisma"]
-    m17["Code: frontend"]
-      m18["components/governance/ApprovalActions.tsx"]
-    m19["Stores"]
-      m20["AuditEvent (PostgreSQL table)"]
-      m21["ApprovalRequest (PostgreSQL table)"]
-      m22["Refund (PostgreSQL table)"]
-      m23["StudentAccount (PostgreSQL table)"]
-      m24["Invoice (PostgreSQL table)"]
-    m25["Gaps"]
-      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/approvals/route.ts"]
-      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/audit/route.ts"]
+      m3["GET /api/governance/approvals"]
+      m4["POST /api/governance/approvals/#123;id#125;/approve"]
+    m5["Code: router"]
+      m6["app/api/governance/approvals/#91;id#93;/approve/route.ts"]
+      m7["app/api/governance/approvals/#91;id#93;/reject/route.ts"]
+      m8["app/api/governance/approvals/route.ts"]
+    m9["Code: service"]
+      m10["app/api/finance/_lib/shared.ts"]
+      m11["lib/audit.ts"]
+    m12["Code: model"]
+      m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m14["prisma/schema.prisma"]
+    m15["Code: frontend"]
+      m16["components/governance/ApprovalActions.tsx"]
+    m17["Stores"]
+      m18["AuditEvent (PostgreSQL table)"]
+      m19["ApprovalRequest (PostgreSQL table)"]
+      m20["Refund (PostgreSQL table)"]
+      m21["StudentAccount (PostgreSQL table)"]
+      m22["Invoice (PostgreSQL table)"]
+    m23["Gaps"]
+      m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/approvals/route.ts"]
 ```
 
 ## Endpoints
@@ -42,7 +39,6 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | POST | `/api/governance/approvals/{id}/reject` | app/api/governance/approvals/[id]/reject/route.ts:24 | components/governance/ApprovalActions.tsx:21 | ApprovalRequest, AuditEvent, Refund | exact |
-| GET | `/api/governance/audit` | app/api/governance/audit/route.ts:28 | none found | AuditEvent | exact |
 | GET | `/api/governance/approvals` | app/api/governance/approvals/route.ts:22 | none found | ApprovalRequest | exact |
 | POST | `/api/governance/approvals/{id}/approve` | app/api/governance/approvals/[id]/approve/route.ts:24 | components/governance/ApprovalActions.tsx:21 | ApprovalRequest, AuditEvent, Invoice, Refund, StudentAccount | exact |
 
@@ -58,7 +54,6 @@ None found.
 | app/api/governance/approvals/[id]/approve/route.ts | router |
 | app/api/governance/approvals/[id]/reject/route.ts | router |
 | app/api/governance/approvals/route.ts | router |
-| app/api/governance/audit/route.ts | router |
 | components/governance/ApprovalActions.tsx | frontend |
 | lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
@@ -69,7 +64,6 @@ None found.
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/governance/approvals/route.ts | No static frontend caller was found for GET /api/governance/approvals. |
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/governance/audit/route.ts | No static frontend caller was found for GET /api/governance/audit. |
 
 ## Debugging plan
 
@@ -80,7 +74,6 @@ Start with `repolens analyze --query governance`. If you add runtime telemetry, 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `POST /api/governance/approvals/{id}/reject` | feature endpoint | components/governance/ApprovalActions.tsx:21 → POST /api/governance/approvals/{id}/reject → app/api/governance/approvals/[id]/reject/route.ts:24 → ApprovalRequest → AuditEvent → Refund | the client and handler locations, then each store boundary | exact |
-| `GET /api/governance/audit` | feature endpoint | no static caller found → GET /api/governance/audit → app/api/governance/audit/route.ts:28 → AuditEvent | the client and handler locations, then each store boundary | exact |
 | `GET /api/governance/approvals` | feature endpoint | no static caller found → GET /api/governance/approvals → app/api/governance/approvals/route.ts:22 → ApprovalRequest | the client and handler locations, then each store boundary | exact |
 | `POST /api/governance/approvals/{id}/approve` | feature endpoint | components/governance/ApprovalActions.tsx:21 → POST /api/governance/approvals/{id}/approve → app/api/governance/approvals/[id]/approve/route.ts:24 → ApprovalRequest → AuditEvent → Invoice → Refund → StudentAccount | the client and handler locations, then each store boundary | exact |
 

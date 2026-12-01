@@ -1,8 +1,13 @@
+// @featuretrace:exercise-ownership — Student exercise player page; 404 unless the student's centre may use the exercise.
+// Layer: frontend
+// Data flow: student → /dashboard/student/exercises/[id] → canUseExercise → ExercisePlayer (centre-scoped)
+// Related: lib/exercises.ts
+// Tests: tests/api/exercise-ownership.test.ts
 import { auth } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Header from "@/components/Header";
-import { publicQuestions } from "@/lib/exercises";
+import { canUseExercise, EXERCISE_OWNER_SELECT, exerciseLessonTitle, publicQuestions } from "@/lib/exercises";
 import ExercisePlayer from "@/components/exercises/ExercisePlayer";
 
 export default async function ExercisePage({
@@ -31,17 +36,10 @@ export default async function ExercisePage({
       maxScore: true,
       timeLimit: true,
       isActive: true,
-      lesson: {
-        select: {
-          title: true,
-          module: { select: { course: { select: { centerId: true } } } },
-          unit: { select: { course: { select: { centerId: true } } } },
-        },
-      },
+      ...EXERCISE_OWNER_SELECT,
     },
   });
-  const courseCentre = exercise?.lesson.module?.course?.centerId ?? exercise?.lesson.unit?.course?.centerId;
-  if (!exercise || !exercise.isActive || (courseCentre && courseCentre !== user.centerId)) notFound();
+  if (!exercise || !exercise.isActive || !canUseExercise(user, exercise)) notFound();
 
   // Only link a homework that is the student's own and contains this exercise (start re-validates).
   const homeworkRow = homework
@@ -81,7 +79,7 @@ export default async function ExercisePage({
             exerciseType: exercise.exerciseType,
             maxScore: exercise.maxScore,
             timeLimit: exercise.timeLimit,
-            lessonTitle: exercise.lesson.title,
+            lessonTitle: exerciseLessonTitle(exercise),
             questions: publicQuestions(exercise.questions),
           }}
           homeworkAssignmentId={homeworkRow?.id}

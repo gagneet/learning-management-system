@@ -33,8 +33,7 @@ export default async function StudentSessionsPage() {
         studentEnrollments: {
           where: { studentId: user.id },
           include: {
-            course: { select: { title: true } },
-            lesson: { select: { title: true } },
+            planItems: { where: { ageLessonId: { not: null } }, take: 1, select: { ageLesson: { select: { title: true } } } },
           },
         },
         tutor: {
@@ -43,8 +42,9 @@ export default async function StudentSessionsPage() {
             email: true,
           },
         },
-        attendance: {
-          where: { userId: user.id },
+        attendanceRecords: {
+          where: { studentId: user.id },
+          select: { status: true },
         },
       },
       orderBy: { startTime: "asc" },
@@ -60,8 +60,7 @@ export default async function StudentSessionsPage() {
         studentEnrollments: {
           where: { studentId: user.id },
           include: {
-            course: { select: { title: true } },
-            lesson: { select: { title: true } },
+            planItems: { where: { ageLessonId: { not: null } }, take: 1, select: { ageLesson: { select: { title: true } } } },
           },
         },
         tutor: {
@@ -70,12 +69,9 @@ export default async function StudentSessionsPage() {
             email: true,
           },
         },
-        attendance: {
-          where: { userId: user.id },
-        },
-        videoRecordings: {
-          select: { status: true, streamUrl: true },
-          take: 1,
+        attendanceRecords: {
+          where: { studentId: user.id },
+          select: { status: true },
         },
       },
       orderBy: { startTime: "desc" },
@@ -146,7 +142,7 @@ export default async function StudentSessionsPage() {
                         {s.title}
                       </h3>
                       <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
-                        {s.studentEnrollments[0]?.course?.title || 'Course'} - {s.studentEnrollments[0]?.lesson?.title || 'Lesson'}
+                        {s.studentEnrollments[0]?.planItems[0]?.ageLesson?.title ?? s.description ?? "Tutoring session"}
                       </p>
                       <div className="flex flex-wrap gap-4 text-sm text-gray-500 dark:text-gray-400">
                         <span>👨‍🏫 {s.tutor.name}</span>
@@ -213,7 +209,8 @@ export default async function StudentSessionsPage() {
           ) : (
             <div className="space-y-4">
               {pastSessions.map((s) => {
-                const attendance = s.attendance[0];
+                const attendance = s.attendanceRecords[0];
+                const present = !attendance || attendance.status === "PENDING" ? null : attendance.status === "PRESENT" || attendance.status === "LATE";
                 return (
                   <div
                     key={s.id}
@@ -224,21 +221,21 @@ export default async function StudentSessionsPage() {
                         <div className="flex items-center gap-3 mb-2">
                           <span
                             className={`px-3 py-1 text-xs rounded-full ${
-                              attendance?.attended === true
+                              present === true
                                 ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                                : attendance?.attended === false
+                                : present === false
                                 ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
                                 : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
                             }`}
                           >
-                            {attendance ? (attendance.attended ? "Present" : "Absent") : "Not Marked"}
+                            {present === null ? "Not marked" : present ? "Present" : "Absent"}
                           </span>
                         </div>
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
                           {s.title}
                         </h3>
                         <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
-                          {s.studentEnrollments[0]?.course?.title || 'Course'} - {s.studentEnrollments[0]?.lesson?.title || 'Lesson'}
+                          {s.studentEnrollments[0]?.planItems[0]?.ageLesson?.title ?? s.description ?? "Tutoring session"}
                         </p>
                         <div className="flex flex-wrap gap-4 text-sm text-gray-500 dark:text-gray-400">
                           <span>👨‍🏫 {s.tutor.name}</span>
@@ -249,26 +246,6 @@ export default async function StudentSessionsPage() {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        {s.videoRecordings && s.videoRecordings[0]?.status === "READY" && s.videoRecordings[0]?.streamUrl && (
-                          <a
-                            href={s.videoRecordings[0].streamUrl!}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-                          >
-                            📼 Watch Recording
-                          </a>
-                        )}
-                        {s.recordingUrl && (
-                          <a
-                            href={s.recordingUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                          >
-                            View Recording
-                          </a>
-                        )}
                       </div>
                     </div>
                   </div>

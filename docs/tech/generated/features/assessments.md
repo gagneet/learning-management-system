@@ -15,16 +15,17 @@ mindmap
       m5["app/api/v1/assessments/route.ts"]
     m6["Code: model"]
       m7["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m8["prisma/schema.prisma"]
-    m9["Code: frontend"]
-      m10["components/dashboard/tutor/AssessmentWizard.tsx"]
-    m11["Stores"]
-      m12["User (PostgreSQL table)"]
-      m13["Course (PostgreSQL table)"]
-      m14["SubjectAssessment (PostgreSQL table)"]
-      m15["AcademicProfileLog (PostgreSQL table)"]
-    m16["Gaps"]
-      m17["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/assessments/route.ts"]
+      m8["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m9["prisma/schema.prisma"]
+    m10["Code: frontend"]
+      m11["components/dashboard/tutor/AssessmentWizard.tsx"]
+    m12["Stores"]
+      m13["User (PostgreSQL table)"]
+      m14["Course (PostgreSQL table)"]
+      m15["SubjectAssessment (PostgreSQL table)"]
+      m16["AcademicProfileLog (PostgreSQL table)"]
+    m17["Gaps"]
+      m18["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/assessments/route.ts"]
 ```
 
 ## Endpoints
@@ -45,6 +46,7 @@ None found.
 | app/api/v1/assessments/route.ts | router |
 | components/dashboard/tutor/AssessmentWizard.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

@@ -50,13 +50,14 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/assessment-levels/[id]/lessons/route.ts",
-          "line": 84
+          "line": 87
         }
       ],
       "callers": [],
       "stores": [
         "AgeAssessmentLesson",
-        "AssessmentAge"
+        "AssessmentAge",
+        "Exercise"
       ],
       "resolution": [
         "exact"
@@ -110,7 +111,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/assessment-levels/[id]/lessons/route.ts",
-          "line": 23
+          "line": 26
         }
       ],
       "callers": [],
@@ -142,6 +143,14 @@
       "layer": "router"
     },
     {
+      "path": "lib/exercises.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
       "layer": "model"
     },
@@ -151,6 +160,10 @@
     },
     {
       "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
       "layer": "model"
     },
     {
@@ -165,6 +178,10 @@
     },
     {
       "name": "AgeAssessmentLesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Exercise",
       "kind": "postgres_table"
     }
   ],
@@ -244,17 +261,19 @@
         "static_chain": [
           "no static caller found",
           "POST /api/v1/assessment-levels/{id}/lessons",
-          "app/api/v1/assessment-levels/[id]/lessons/route.ts:84",
+          "app/api/v1/assessment-levels/[id]/lessons/route.ts:87",
           "AgeAssessmentLesson",
-          "AssessmentAge"
+          "AssessmentAge",
+          "Exercise"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/assessment-levels/[id]/lessons/route.ts:84"
+          "app/api/v1/assessment-levels/[id]/lessons/route.ts:87"
         ],
         "stores": [
           "AgeAssessmentLesson",
-          "AssessmentAge"
+          "AssessmentAge",
+          "Exercise"
         ],
         "resolution": [
           "exact"
@@ -314,13 +333,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/assessment-levels/{id}/lessons",
-          "app/api/v1/assessment-levels/[id]/lessons/route.ts:23",
+          "app/api/v1/assessment-levels/[id]/lessons/route.ts:26",
           "AgeAssessmentLesson",
           "AssessmentAge"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/assessment-levels/[id]/lessons/route.ts:23"
+          "app/api/v1/assessment-levels/[id]/lessons/route.ts:26"
         ],
         "stores": [
           "AgeAssessmentLesson",

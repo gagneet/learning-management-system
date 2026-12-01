@@ -29,10 +29,6 @@
       "file": "app/dashboard/student/sessions/page.tsx"
     },
     {
-      "route": "/dashboard/supervisor/financial",
-      "file": "app/dashboard/supervisor/financial/page.tsx"
-    },
-    {
       "route": "/dashboard/tutor/students/{studentId}/assessment/report",
       "file": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx"
     },
@@ -63,10 +59,6 @@
     {
       "route": "/dashboard/tutor",
       "file": "app/dashboard/tutor/page.tsx"
-    },
-    {
-      "route": "/dashboard/tutor/resources/media",
-      "file": "app/dashboard/tutor/resources/media/page.tsx"
     },
     {
       "route": "/dashboard/parent",
@@ -159,10 +151,6 @@
     {
       "route": "/dashboard/tutor/students/{studentId}",
       "file": "app/dashboard/tutor/students/[studentId]/page.tsx"
-    },
-    {
-      "route": "/dashboard/student/chat",
-      "file": "app/dashboard/student/chat/page.tsx"
     },
     {
       "route": "/dashboard/tutor/courses",
@@ -324,10 +312,6 @@
       "layer": "frontend"
     },
     {
-      "path": "app/dashboard/student/chat/page.tsx",
-      "layer": "frontend"
-    },
-    {
       "path": "app/dashboard/student/exercises/[id]/page.tsx",
       "layer": "frontend"
     },
@@ -381,10 +365,6 @@
     },
     {
       "path": "app/dashboard/supervisor/fees/page.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/dashboard/supervisor/financial/page.tsx",
       "layer": "frontend"
     },
     {
@@ -469,10 +449,6 @@
     },
     {
       "path": "app/dashboard/tutor/resources/assessments/page.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/dashboard/tutor/resources/media/page.tsx",
       "layer": "frontend"
     },
     {
@@ -568,6 +544,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -611,18 +591,6 @@
     },
     {
       "name": "Lesson",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Invoice",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Payment",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "FinancialTransaction",
       "kind": "postgres_table"
     },
     {
@@ -706,6 +674,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Payment",
+      "kind": "postgres_table"
+    },
+    {
       "name": "Refund",
       "kind": "postgres_table"
     },
@@ -734,15 +706,15 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Invoice",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AttendanceRecord",
       "kind": "postgres_table"
     },
     {
       "name": "StudentStrengthWeakness",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "ChatMessage",
       "kind": "postgres_table"
     },
     {
@@ -762,11 +734,11 @@
     "POST /api/v1/awards/{dynamic}/redeem",
     "POST /api/academic/attendance/bulk",
     "POST /api/v1/student-placements/{dynamic}/lesson-completions",
-    "PATCH /api/v1/help-requests/{dynamic}",
     "PUT /api/sessions/{dynamic}",
-    "POST /api/v1/tutor-notes",
+    "PATCH /api/v1/help-requests/{dynamic}",
     "GET /api/v1/students/{dynamic}/next-content",
     "POST /api/v1/homework",
+    "POST /api/v1/tutor-notes",
     "POST /api/v1/promotion-tests/{dynamic}/attempts",
     "GET /api/users/me",
     "PATCH /api/users/me",
@@ -785,8 +757,8 @@
     "POST /api/academic/sessions/manage",
     "POST /api/v1/student-goals",
     "PATCH /api/v1/homework/{dynamic}",
-    "POST /api/v1/exercises/{dynamic}/submit",
     "POST /api/v1/exercises/{dynamic}/start",
+    "POST /api/v1/exercises/{dynamic}/submit",
     "PATCH /api/academic/plan-items/{dynamic}"
   ],
   "gaps": [],
@@ -885,21 +857,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "PATCH /api/v1/help-requests/{param1}",
-        "direction": "outbound request",
-        "served": false,
-        "static_chain": [
-          "no static caller found",
-          "PATCH /api/v1/help-requests/{param1}",
-          "no handler found"
-        ],
-        "caller_locations": [],
-        "handler_locations": [],
-        "stores": [],
-        "resolution": [],
-        "first_check": "route registration and HTTP method"
-      },
-      {
         "request": "PUT /api/sessions/{id}",
         "direction": "outbound request",
         "served": true,
@@ -924,32 +881,19 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "POST /api/v1/tutor-notes",
+        "request": "PATCH /api/v1/help-requests/{param1}",
         "direction": "outbound request",
-        "served": true,
+        "served": false,
         "static_chain": [
           "no static caller found",
-          "POST /api/v1/tutor-notes",
-          "app/api/v1/tutor-notes/route.ts:139",
-          "ActivityLog",
-          "StudentSessionEnrollment",
-          "TutorNote",
-          "User"
+          "PATCH /api/v1/help-requests/{param1}",
+          "no handler found"
         ],
         "caller_locations": [],
-        "handler_locations": [
-          "app/api/v1/tutor-notes/route.ts:139"
-        ],
-        "stores": [
-          "ActivityLog",
-          "StudentSessionEnrollment",
-          "TutorNote",
-          "User"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
+        "handler_locations": [],
+        "stores": [],
+        "resolution": [],
+        "first_check": "route registration and HTTP method"
       },
       {
         "request": "GET /api/v1/students/{id}/next-content",
@@ -993,6 +937,34 @@
         "stores": [],
         "resolution": [],
         "first_check": "route registration and HTTP method"
+      },
+      {
+        "request": "POST /api/v1/tutor-notes",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/tutor-notes",
+          "app/api/v1/tutor-notes/route.ts:139",
+          "ActivityLog",
+          "StudentSessionEnrollment",
+          "TutorNote",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/tutor-notes/route.ts:139"
+        ],
+        "stores": [
+          "ActivityLog",
+          "StudentSessionEnrollment",
+          "TutorNote",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
       },
       {
         "request": "POST /api/v1/promotion-tests/{id}/attempts",
@@ -1368,14 +1340,14 @@
         "static_chain": [
           "no static caller found",
           "POST /api/tickets",
-          "app/api/tickets/route.ts:117",
+          "app/api/tickets/route.ts:127",
           "AuditEvent",
           "SLAConfig",
           "Ticket"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/route.ts:117"
+          "app/api/tickets/route.ts:127"
         ],
         "stores": [
           "AuditEvent",
@@ -1465,6 +1437,38 @@
         "first_check": "route registration and HTTP method"
       },
       {
+        "request": "POST /api/v1/exercises/{id}/start",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/exercises/{id}/start",
+          "app/api/v1/exercises/[id]/start/route.ts:14",
+          "ActivityLog",
+          "Exercise",
+          "ExerciseAttempt",
+          "HomeworkAssignment",
+          "SessionPlanItem",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/exercises/[id]/start/route.ts:14"
+        ],
+        "stores": [
+          "ActivityLog",
+          "Exercise",
+          "ExerciseAttempt",
+          "HomeworkAssignment",
+          "SessionPlanItem",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/v1/exercises/{id}/submit",
         "direction": "outbound request",
         "served": true,
@@ -1494,38 +1498,6 @@
           "SessionPlanItem",
           "StudentSessionEnrollment",
           "XPTransaction"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "POST /api/v1/exercises/{id}/start",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/v1/exercises/{id}/start",
-          "app/api/v1/exercises/[id]/start/route.ts:13",
-          "ActivityLog",
-          "Exercise",
-          "ExerciseAttempt",
-          "HomeworkAssignment",
-          "SessionPlanItem",
-          "StudentSessionEnrollment"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/v1/exercises/[id]/start/route.ts:13"
-        ],
-        "stores": [
-          "ActivityLog",
-          "Exercise",
-          "ExerciseAttempt",
-          "HomeworkAssignment",
-          "SessionPlanItem",
-          "StudentSessionEnrollment"
         ],
         "resolution": [
           "exact"

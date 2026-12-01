@@ -22,9 +22,9 @@ beforeEach(() => {
     { studentId: "s2", subject: "ENGLISH", currentAgeId: "age9", currentLessonNumber: 2, updatedAt: new Date(1) },
   ]);
   tx.ageAssessmentLesson.findMany.mockResolvedValue([
-    { id: "plat7", assessmentAgeId: "age8", subject: "MATHEMATICS", lessonNumber: 7, centreId: null, title: "Platform maths 7", exerciseIds: ["xp"] },
-    { id: "mine7", assessmentAgeId: "age8", subject: "MATHEMATICS", lessonNumber: 7, centreId: "c1", title: "Centre maths 7", exerciseIds: ["xc"] },
-    { id: "eng2", assessmentAgeId: "age9", subject: "ENGLISH", lessonNumber: 2, centreId: null, title: "English 2", exerciseIds: [] },
+    { id: "plat7", assessmentAgeId: "age8", subject: "MATHEMATICS", lessonNumber: 7, centreId: null, title: "Platform maths 7", exercises: [{ id: "xp" }] },
+    { id: "mine7", assessmentAgeId: "age8", subject: "MATHEMATICS", lessonNumber: 7, centreId: "c1", title: "Centre maths 7", exercises: [{ id: "xc" }] },
+    { id: "eng2", assessmentAgeId: "age9", subject: "ENGLISH", lessonNumber: 2, centreId: null, title: "English 2", exercises: [] },
   ]);
 });
 

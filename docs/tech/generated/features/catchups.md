@@ -9,30 +9,25 @@ A feature group is a route area named by its first path segment, not a business 
 mindmap
   root(("catchups"))
     m1["API"]
-      m2["GET /api/catchups"]
-      m3["PATCH /api/catchups/#123;id#125;"]
-    m4["Code: router"]
-      m5["app/api/catchups/#91;id#93;/route.ts"]
-      m6["app/api/catchups/route.ts"]
-    m7["Code: service"]
-      m8["lib/audit.ts"]
-    m9["Code: model"]
-      m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m11["prisma/schema.prisma"]
-    m12["Code: frontend"]
-      m13["components/catchups/CatchUpControls.tsx"]
-    m14["Stores"]
-      m15["CatchUpPackage (PostgreSQL table)"]
-      m16["AuditEvent (PostgreSQL table)"]
-    m17["Gaps"]
-      m18["API_HANDLER_WITHOUT_STATIC_CALLER app/api/catchups/route.ts"]
+      m2["PATCH /api/catchups/#123;id#125;"]
+    m3["Code: router"]
+      m4["app/api/catchups/#91;id#93;/route.ts"]
+    m5["Code: service"]
+      m6["lib/audit.ts"]
+    m7["Code: model"]
+      m8["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m9["prisma/schema.prisma"]
+    m10["Code: frontend"]
+      m11["components/catchups/CatchUpControls.tsx"]
+    m12["Stores"]
+      m13["AuditEvent (PostgreSQL table)"]
+      m14["CatchUpPackage (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/catchups` | app/api/catchups/route.ts:22 | none found | CatchUpPackage | exact |
 | PATCH | `/api/catchups/{id}` | app/api/catchups/[id]/route.ts:16 | components/catchups/CatchUpControls.tsx:37 | AuditEvent, CatchUpPackage | exact |
 
 ## Pages
@@ -44,7 +39,6 @@ None found.
 | File | Layer |
 |---|---|
 | app/api/catchups/[id]/route.ts | router |
-| app/api/catchups/route.ts | router |
 | components/catchups/CatchUpControls.tsx | frontend |
 | lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
@@ -52,9 +46,7 @@ None found.
 
 ## Gaps
 
-| Code | Severity | Evidence | Message |
-|---|---|---|---|
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/catchups/route.ts | No static frontend caller was found for GET /api/catchups. |
+No diagnostics in this group's files or endpoints.
 
 ## Debugging plan
 
@@ -64,7 +56,6 @@ Start with `repolens analyze --query catchups`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/catchups` | feature endpoint | no static caller found → GET /api/catchups → app/api/catchups/route.ts:22 → CatchUpPackage | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/catchups/{id}` | feature endpoint | components/catchups/CatchUpControls.tsx:37 → PATCH /api/catchups/{id} → app/api/catchups/[id]/route.ts:16 → AuditEvent → CatchUpPackage | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

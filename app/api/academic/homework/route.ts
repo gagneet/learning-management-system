@@ -1,9 +1,17 @@
+// @featuretrace:exercise-ownership — Homework list/assign; assigned exercises must be usable by the student's centre (course optional).
+// Layer: router
+// Data flow: tutor → POST /api/academic/homework → usableExerciseWhere → HomeworkAssignment (centre-scoped)
+// Related: lib/exercises.ts
+// Tests: tests/api/exercise-ownership.test.ts
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { usableExerciseWhere } from "@/lib/exercises";
 import { auth } from "@/lib/auth";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { HomeworkStatus, Role } from "@prisma/client";
+import { isOneOf } from "@/lib/academic/route-helpers";
 
 // GET /api/v1/homework - List homework assignments
 export async function GET(request: NextRequest) {
@@ -23,8 +31,9 @@ export async function GET(request: NextRequest) {
 
   try {
     // Build where clause based on role and filters
-    const where: any = {};
+    const where: Prisma.HomeworkAssignmentWhereInput = {};
 
+    let childIds: string[] = [];
     // Authorization
     if (user.role === "STUDENT") {
       where.studentId = user.id;
@@ -35,9 +44,8 @@ export async function GET(request: NextRequest) {
         select: { id: true },
       });
 
-      where.studentId = {
-        in: children.map((child) => child.id),
-      };
+      childIds = children.map((child) => child.id);
+      where.studentId = { in: childIds };
     } else if (user.role !== "SUPER_ADMIN") {
       // ⚡ Bolt Optimization: Use direct centreId filter for multi-tenancy.
       // This ensures data isolation and avoids unnecessary joins or extra DB calls.
@@ -58,7 +66,6 @@ export async function GET(request: NextRequest) {
 
     // Apply filters. Parents may only narrow within their own children.
     if (studentId && user.role === "PARENT") {
-      const childIds: string[] = where.studentId.in;
       where.studentId = { in: childIds.includes(studentId) ? [studentId] : [] };
     } else if (studentId && user.role !== "STUDENT") {
       where.studentId = studentId;
@@ -69,7 +76,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (status) {
-      if (!Object.values(HomeworkStatus).includes(status as HomeworkStatus)) {
+      if (!isOneOf(HomeworkStatus, status)) {
         return NextResponse.json({ error: "Invalid status" }, { status: 400 });
       }
       where.status = status;
@@ -184,11 +191,11 @@ export async function POST(request: NextRequest) {
     } = body;
 
     // Validation
-    if (!studentId || !courseId || !exerciseId || !dueDate) {
+    if (!studentId || !exerciseId || !dueDate) {
       return NextResponse.json(
         {
           success: false,
-          error: "studentId, courseId, exerciseId, and dueDate are required",
+          error: "studentId, exerciseId, and dueDate are required",
         },
         { status: 400 }
       );
@@ -226,12 +233,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Course, exercise and enrollment must all belong to the student's centre
+    // Course (optional add-on), exercise and enrollment must all be usable by the student's centre
     const [course, enrollment] = await Promise.all([
-      prisma.course.findFirst({
-        where: { id: courseId, centerId: student.centerId },
-        select: { id: true },
-      }),
+      courseId
+        ? prisma.course.findFirst({ where: { id: courseId, centerId: student.centerId }, select: { id: true } })
+        : Promise.resolve(null),
       sessionEnrollmentId
         ? prisma.studentSessionEnrollment.findFirst({
             where: { id: sessionEnrollmentId, studentId, centreId: student.centerId },
@@ -240,7 +246,7 @@ export async function POST(request: NextRequest) {
         : Promise.resolve(null),
     ]);
 
-    if (!course) {
+    if (courseId && !course) {
       return NextResponse.json(
         { success: false, error: "Course not found" },
         { status: 404 }
@@ -256,10 +262,7 @@ export async function POST(request: NextRequest) {
 
     // Verify exercise exists
     const exercise = await prisma.exercise.findFirst({
-      where: {
-        id: exerciseId,
-        lesson: { module: { course: { centerId: student.centerId } } },
-      },
+      where: { id: exerciseId, AND: [usableExerciseWhere(student.centerId)] },
       select: {
         id: true,
         title: true,
@@ -278,7 +281,7 @@ export async function POST(request: NextRequest) {
     const homework = await prisma.homeworkAssignment.create({
       data: {
         studentId,
-        courseId,
+        courseId: courseId || null,
         centreId: student.centerId, // Derived from student
         exerciseId,
         sessionEnrollmentId,

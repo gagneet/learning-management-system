@@ -12,7 +12,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/start/route.ts",
-          "line": 13
+          "line": 14
         }
       ],
       "callers": [
@@ -38,7 +38,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/exercises/[id]/route.ts",
-          "line": 7
+          "line": 12
         }
       ],
       "callers": [],
@@ -117,6 +117,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -179,7 +183,7 @@
         "static_chain": [
           "components/exercises/ExercisePlayer.tsx:66",
           "POST /api/v1/exercises/{id}/start",
-          "app/api/v1/exercises/[id]/start/route.ts:13",
+          "app/api/v1/exercises/[id]/start/route.ts:14",
           "ActivityLog",
           "Exercise",
           "ExerciseAttempt",
@@ -191,7 +195,7 @@
           "components/exercises/ExercisePlayer.tsx:66"
         ],
         "handler_locations": [
-          "app/api/v1/exercises/[id]/start/route.ts:13"
+          "app/api/v1/exercises/[id]/start/route.ts:14"
         ],
         "stores": [
           "ActivityLog",
@@ -213,12 +217,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/exercises/{id}",
-          "app/api/v1/exercises/[id]/route.ts:7",
+          "app/api/v1/exercises/[id]/route.ts:12",
           "Exercise"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/exercises/[id]/route.ts:7"
+          "app/api/v1/exercises/[id]/route.ts:12"
         ],
         "stores": [
           "Exercise"

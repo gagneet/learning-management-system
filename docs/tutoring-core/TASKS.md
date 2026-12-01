@@ -15,7 +15,8 @@ before it is written. Status: `todo` → `tests` (failing tests committed) → `
 | TC-2 | Level labels: Year level for parents, assessment age + Year level for staff | `tutoring-levels` | done (parents); students: open question |
 | TC-3 | Presence heartbeat client + active time | `tutoring-presence` | done |
 | TC-4 | Unified work record (append-only `ActivityLog`) | `tutoring-work-record` | done (paper/plan events wired in TC-5/TC-8) |
-| TC-5 | Per-student session plan (TUTOR_LED / COMPUTER / WRITTEN) | `tutoring-plan` | done (exercises attach once Exercise moves to the level curriculum) |
+| TC-5 | Per-student session plan (TUTOR_LED / COMPUTER / WRITTEN) | `tutoring-plan` | done (computer blocks link the level lesson's first exercise) |
+| TC-L | Remove legacy schema/routes; exercises on level lessons, courses an add-on | `exercise-ownership` | done |
 | TC-6 | Student workspace ("my session") | `tutoring-workspace` | todo |
 | TC-7 | Tutor console: all students, need-sorted, focus on one | `tutoring-console` | todo |
 | TC-8 | Paper work: upload, QR, mark as the student's work | `tutoring-paper` | todo |

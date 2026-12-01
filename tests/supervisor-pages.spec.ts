@@ -53,93 +53,29 @@ test.describe("Supervisor Main Dashboard", () => {
     await expect(page.getByText("Quick Actions")).toBeVisible();
   });
 
-  test("should show Financial Reports action card", async ({ page }) => {
+  test("should show centre overview from invoices and payments", async ({ page }) => {
     await page.goto("/dashboard/supervisor");
-    const card = page.getByRole("link", { name: /Financial Reports/i }).first();
-    await expect(card).toBeVisible();
+    await expect(page.getByText("Centre at a glance")).toBeVisible();
+    await expect(page.getByText(/Outstanding \(\d+ invoices\)/)).toBeVisible();
+    await expect(page.getByText("Paid this month")).toBeVisible();
   });
 
-  test("Financial Reports card links to financial page", async ({ page }) => {
-    await page.goto("/dashboard/supervisor");
-    const card = page.getByRole("link", { name: /Financial Reports/i }).first();
-    await expect(card).toHaveAttribute("href", "/dashboard/supervisor/financial");
-  });
-});
-
-// ─── Supervisor Financial Dashboard ──────────────────────────────────────────
-
-test.describe("Supervisor Financial Dashboard Page", () => {
-  test.beforeEach(async ({ page }) => {
-    await loginAsSupervisor(page);
-  });
-
-  test("should navigate to financial dashboard", async ({ page }) => {
-    await page.goto("/dashboard/supervisor/financial");
-    await expect(page).toHaveURL(/.*financial.*/);
-  });
-
-  test("should display financial dashboard without error", async ({ page }) => {
-    await page.goto("/dashboard/supervisor/financial");
-    await expect(page.locator("body")).not.toContainText("Error");
-    await expect(page.locator("body")).not.toContainText("404");
-  });
-
-  test("should show Financial Dashboard heading", async ({ page }) => {
-    await page.goto("/dashboard/supervisor/financial");
-    await expect(page.getByRole("heading", { name: /Financial/i }).first()).toBeVisible();
-  });
-
-  test("should display financial metrics", async ({ page }) => {
-    await page.goto("/dashboard/supervisor/financial");
-    // At least one monetary display or stat visible
-    const body = page.locator("body");
-    await expect(body).not.toContainText("500");
-  });
-
-  test("CENTER_ADMIN should also access financial dashboard", async ({ page }) => {
-    await loginAsCenterAdmin(page);
-    await page.goto("/dashboard/supervisor/financial");
-    await expect(page.locator("body")).not.toContainText("404");
-    await expect(page.locator("body")).not.toContainText("Error");
-  });
-
-  test("FINANCE_ADMIN should also access financial dashboard", async ({ page }) => {
-    await loginAsFinanceAdmin(page);
-    await page.goto("/dashboard/supervisor/financial");
-    await expect(page.locator("body")).not.toContainText("404");
-    await expect(page.locator("body")).not.toContainText("Error");
-  });
-
-  test("unauthenticated user is redirected to login", async ({ page }) => {
-    await page.goto("/dashboard/supervisor/financial");
-    await expect(page).toHaveURL(/.*login.*/);
-  });
 });
 
 // ─── Supervisor Redirect Behaviours ──────────────────────────────────────────
 
-test.describe("Supervisor Sub-page Redirects", () => {
+test.describe("Supervisor sub-pages", () => {
   test.beforeEach(async ({ page }) => {
     await loginAsSupervisor(page);
   });
 
-  test("/dashboard/supervisor/analytics redirects to analytics", async ({ page }) => {
-    await page.goto("/dashboard/supervisor/analytics");
-    await expect(page).not.toHaveURL(/.*404.*/);
-    await expect(page.locator("body")).not.toContainText("404");
-  });
-
-  test("/dashboard/supervisor/transactions redirects without 404", async ({ page }) => {
+  test("/dashboard/supervisor/transactions loads without 404", async ({ page }) => {
     await page.goto("/dashboard/supervisor/transactions");
     await expect(page.locator("body")).not.toContainText("404");
   });
 
-  test("/dashboard/supervisor/attendance redirects without 404", async ({ page }) => {
-    await page.goto("/dashboard/supervisor/attendance");
-    await expect(page.locator("body")).not.toContainText("404");
-  });
 
-  test("/dashboard/supervisor/tickets redirects without 404", async ({ page }) => {
+  test("/dashboard/supervisor/tickets loads without 404", async ({ page }) => {
     await page.goto("/dashboard/supervisor/tickets");
     await expect(page.locator("body")).not.toContainText("404");
   });
@@ -151,11 +87,6 @@ test.describe("Supervisor Action Cards", () => {
   test.beforeEach(async ({ page }) => {
     await loginAsSupervisor(page);
     await page.goto("/dashboard/supervisor");
-  });
-
-  test("should show Student Analytics action card", async ({ page }) => {
-    const card = page.getByRole("link", { name: /Student Analytics/i }).first();
-    await expect(card).toBeVisible();
   });
 
   test("should show Manage Users action card", async ({ page }) => {
@@ -186,10 +117,4 @@ test.describe("Finance Admin Dashboard", () => {
     await expect(page.locator("body")).not.toContainText("404");
   });
 
-  test("should show Financial Dashboard action card", async ({ page }) => {
-    const card = page.getByRole("link", { name: /Financial Dashboard/i }).first();
-    if (await card.isVisible()) {
-      await expect(card).toHaveAttribute("href", "/dashboard/supervisor/financial");
-    }
-  });
 });

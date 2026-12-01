@@ -18,20 +18,21 @@ mindmap
       m8["app/api/v1/students/#91;id#93;/next-content/route.ts"]
     m9["Code: model"]
       m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m11["prisma/schema.prisma"]
-    m12["Code: frontend"]
-      m13["app/dashboard/tutor/sessions/#91;id#93;/live/LiveSessionDashboard.tsx"]
-    m14["Stores"]
-      m15["SubjectAssessment (PostgreSQL table)"]
-      m16["AcademicProfileLog (PostgreSQL table)"]
-      m17["User (PostgreSQL table)"]
-      m18["Course (PostgreSQL table)"]
-      m19["ExerciseAttempt (PostgreSQL table)"]
-      m20["ContentUnit (PostgreSQL table)"]
-    m21["Gaps"]
-      m22["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/assessments/route.ts"]
+      m11["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m12["prisma/schema.prisma"]
+    m13["Code: frontend"]
+      m14["app/dashboard/tutor/sessions/#91;id#93;/live/LiveSessionDashboard.tsx"]
+    m15["Stores"]
+      m16["SubjectAssessment (PostgreSQL table)"]
+      m17["AcademicProfileLog (PostgreSQL table)"]
+      m18["User (PostgreSQL table)"]
+      m19["Course (PostgreSQL table)"]
+      m20["ExerciseAttempt (PostgreSQL table)"]
+      m21["ContentUnit (PostgreSQL table)"]
+    m22["Gaps"]
       m23["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/assessments/route.ts"]
       m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/assessments/route.ts"]
+      m25["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/assessments/route.ts"]
 ```
 
 ## Endpoints
@@ -55,6 +56,7 @@ None found.
 | app/api/v1/students/[id]/next-content/route.ts | router |
 | app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

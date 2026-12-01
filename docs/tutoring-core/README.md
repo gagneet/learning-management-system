@@ -105,8 +105,26 @@ to IN_PROGRESS/DONE. Status changes are conditional on the status read (409 on a
 WHERE e."sessionId" = '…' ORDER BY e.id, i."order";`. Items with `ageLessonId` NULL mean the student has no active
 placement, or no lesson exists for their level/subject/lesson number.
 
+## TC-L Legacy removal and exercises on the level curriculum
+
+- **Exercises** belong to a level lesson (`Exercise.ageLessonId`) or to a course lesson (`lessonId`, the optional
+  course add-on). `AgeAssessmentLesson.exerciseIds` was replaced by that relation. Who may use an exercise is
+  decided only in `lib/exercises.ts`: `canUseExercise` (code) and `usableExerciseWhere` (queries). Platform
+  exercises are open to every centre, centre ones to that centre, and an exercise with no owner to SUPER_ADMIN only.
+- **Linking** exercises to a level lesson goes through `setLessonExercises`, which moves an exercise only within its
+  owner scope (a platform exercise is never pulled into one centre's lesson).
+- **Homework** `courseId` is optional; assigned exercises must pass `usableExerciseWhere(student's centre)`.
+- **Removed**: chat, whiteboard state, old physical uploads and reviews, content assignments, `SessionAttendance`
+  (reads now use `AttendanceRecord`), ticket attachments, `VideoRecording` and the recording route, the
+  `FinancialTransaction` ledger and its pages/routes, the deprecated `Session` provider fields, caller-less API
+  routes, placeholder pages, action cards that only redirected, and every `next.config.ts` redirect.
+- **Kept**: courses (add-on), the Daily.co room (`videoRoomId`/`videoRoomUrl`), `Session.recordingUrl` (TC-9 gates
+  it behind consent), `Progress` (course lesson completion), gamification (pending the research decision).
+- **Debugging**: an exercise 403/404 for a student usually means its level lesson belongs to another centre; check
+  `exerciseOwnerCentre(...)`. Seed exercises come from `prisma/seed-level-exercises.ts`.
+- Prisma does not flag unknown keys in **nested** selects/includes, so grep for removed fields after a schema change.
+
 ## Known limits
 
 - repolens lens computes guards for Python only, so TypeScript routes show "0 guarded".
-- repolens does not follow `export { POST } from …` re-exports and reports `/api/sessions/create` as unserved.
 - SQLGlot cannot parse `NULLS NOT DISTINCT`, so `docs generate` reports the analysis as incomplete.

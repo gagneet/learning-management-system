@@ -96,3 +96,16 @@ concepts:
     consumers:
       - {path: app/api/academic/sessions/manage/route.ts, surface: POST /api/academic/sessions/manage}
       - {path: "app/api/academic/plan-items/[id]/route.ts", surface: "PATCH /api/academic/plan-items/[id]"}
+  - concept: exercise-access
+    language: javascript
+    owner: lib/exercises.ts
+    symbols: [EXERCISE_OWNER_SELECT, exerciseOwnerCentre, canUseExercise, usableExerciseWhere, exerciseLinkError, setLessonExercises]
+    rule: Who may use an exercise (course centre, centre level lesson, platform) is decided only in lib/exercises.ts.
+    why: Three routes each derived the centre from lesson.module.course and let an exercise with no centre through.
+    detect: 'lesson\.(module|unit)\?\.course\?\.centerId'
+    allow: [lib/exercises.ts]
+    known_violations: []
+    tests: [tests/api/exercise-ownership.test.ts]
+    consumers:
+      - {path: "app/api/v1/exercises/[id]/route.ts", surface: "GET /api/v1/exercises/[id]"}
+      - {path: "app/dashboard/student/exercises/[id]/page.tsx", surface: student exercise player}

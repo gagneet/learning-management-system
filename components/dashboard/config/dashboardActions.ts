@@ -145,12 +145,6 @@ export function getActionCardsForRole(
             : undefined,
         },
         {
-          title: "Create Course",
-          description: "Build a new course",
-          icon: createElement(PlusCircle, { className: "w-6 h-6" }),
-          href: "/admin/courses/new",
-        },
-        {
           title: "Marking Queue",
           description: "Grade pending submissions",
           icon: createElement(ClipboardList, { className: "w-6 h-6" }),
@@ -164,12 +158,6 @@ export function getActionCardsForRole(
           description: "View all scheduled sessions",
           icon: createElement(Calendar, { className: "w-6 h-6" }),
           href: "/dashboard/tutor/sessions",
-        },
-        {
-          title: "Resources",
-          description: "Access teaching materials",
-          icon: createElement(BookMarked, { className: "w-6 h-6" }),
-          href: "/dashboard/tutor/resources",
         },
         {
           title: "Session History",
@@ -219,18 +207,6 @@ export function getActionCardsForRole(
     case "CENTER_ADMIN":
       return [
         {
-          title: "Financial Reports",
-          description: "View revenue and expenses",
-          icon: createElement(DollarSign, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/financial",
-        },
-        {
-          title: "Student Analytics",
-          description: "Track student performance",
-          icon: createElement(BarChart3, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/analytics",
-        },
-        {
           title: "Manage Users",
           description: "Add and edit staff/students",
           icon: createElement(Users, { className: "w-6 h-6" }),
@@ -241,18 +217,6 @@ export function getActionCardsForRole(
           description: "Review admin sign-in history",
           icon: createElement(ClipboardList, { className: "w-6 h-6" }),
           href: "/admin/login-logs",
-        },
-        {
-          title: "Attendance",
-          description: "Monitor attendance trends",
-          icon: createElement(Calendar, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/attendance",
-        },
-        {
-          title: "Tutor Performance",
-          description: "Review tutor metrics",
-          icon: createElement(GraduationCap, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/tutors",
         },
         {
           title: "Assessment Analytics",
@@ -333,12 +297,6 @@ export function getActionCardsForRole(
     case "FINANCE_ADMIN":
       return [
         {
-          title: "Financial Dashboard",
-          description: "View all financial metrics",
-          icon: createElement(DollarSign, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/financial",
-        },
-        {
           title: "Transactions",
           description: "Manage payments and refunds",
           icon: createElement(FileText, { className: "w-6 h-6" }),
@@ -348,28 +306,10 @@ export function getActionCardsForRole(
             : undefined,
         },
         {
-          title: "Reports",
-          description: "Generate financial reports",
-          icon: createElement(BarChart3, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/reports",
-        },
-        {
           title: "Fees & Invoices",
           description: "Fee plans, invoices and payments",
           icon: createElement(Users, { className: "w-6 h-6" }),
           href: "/dashboard/supervisor/fees",
-        },
-        {
-          title: "Tutor Payments",
-          description: "Process tutor compensation",
-          icon: createElement(GraduationCap, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/tutor-payments",
-        },
-        {
-          title: "Budget",
-          description: "Monitor operational costs",
-          icon: createElement(ClipboardList, { className: "w-6 h-6" }),
-          href: "/dashboard/supervisor/budget",
         },
         {
           title: "Approvals",
@@ -387,12 +327,6 @@ export function getActionCardsForRole(
 
     case "SUPER_ADMIN":
       return [
-        {
-          title: "Manage Centers",
-          description: "View and configure centers",
-          icon: createElement(Building2, { className: "w-6 h-6" }),
-          href: "/admin/centers",
-        },
         {
           title: "All Users",
           description: "Manage users across centers",
@@ -422,12 +356,6 @@ export function getActionCardsForRole(
           description: "Group size and lesson length for your centre",
           icon: createElement(Settings, { className: "w-6 h-6" }),
           href: "/admin/settings",
-        },
-        {
-          title: "Awards System",
-          description: "Manage gamification rewards",
-          icon: createElement(Award, { className: "w-6 h-6" }),
-          href: "/admin/awards",
         },
         {
           title: "Classes",
@@ -470,43 +398,10 @@ export function getActionCardsForRole(
     case "PARENT":
       return [
         {
-          title: "Children's Progress",
-          description: "View academic performance",
-          icon: createElement(BarChart3, { className: "w-6 h-6" }),
-          href: "/dashboard/parent/progress",
-        },
-        {
-          title: "Upcoming Sessions",
-          description: "View children's schedules",
-          icon: createElement(Calendar, { className: "w-6 h-6" }),
-          href: "/dashboard/parent/sessions",
-          badge: context.todaySessionsCount
-            ? `Today: ${context.todaySessionsCount}`
-            : undefined,
-        },
-        {
-          title: "Assignments",
-          description: "Check homework status",
-          icon: createElement(FileText, { className: "w-6 h-6" }),
-          href: "/dashboard/parent/homework",
-        },
-        {
-          title: "Achievements",
-          description: "View badges and rewards",
-          icon: createElement(Trophy, { className: "w-6 h-6" }),
-          href: "/dashboard/parent/achievements",
-        },
-        {
           title: "Payments",
           description: "View payment history",
           icon: createElement(DollarSign, { className: "w-6 h-6" }),
           href: "/dashboard/parent/payments",
-        },
-        {
-          title: "Messages",
-          description: "Contact teachers",
-          icon: createElement(MessageCircle, { className: "w-6 h-6" }),
-          href: "/dashboard/parent/messages",
         },
         {
           title: "Support Tickets",
@@ -515,7 +410,7 @@ export function getActionCardsForRole(
           href: "/dashboard/parent/tickets",
         },
         {
-          title: "Assessment Progress",
+          title: "Year Levels & Progress",
           description: "View children's assessment age levels",
           icon: createElement(TrendingUp, { className: "w-6 h-6" }),
           href: "/dashboard/parent/assessment",

@@ -190,13 +190,6 @@ test.describe("Student Chat Page", () => {
   test.beforeEach(async ({ page }) => {
     await loginAsStudent(page);
   });
-
-  test("should navigate to chat page", async ({ page }) => {
-    await page.goto("/dashboard/student/chat");
-    await expect(page).toHaveURL(/.*chat.*/);
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
-  });
 });
 
 test.describe("User Profile and Settings", () => {

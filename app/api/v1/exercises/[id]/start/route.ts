@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { recordWork } from "@/lib/tutoring/work-record";
+import { canUseExercise, EXERCISE_OWNER_SELECT } from "@/lib/exercises";
 
 // POST /api/v1/exercises/:id/start - Start an exercise attempt
 export async function POST(
@@ -39,12 +40,7 @@ export async function POST(
         id: true,
         maxScore: true,
         isActive: true,
-        lesson: {
-          select: {
-            module: { select: { course: { select: { centerId: true } } } },
-            unit: { select: { course: { select: { centerId: true } } } },
-          },
-        },
+        ...EXERCISE_OWNER_SELECT,
       },
     });
 
@@ -62,9 +58,7 @@ export async function POST(
       );
     }
 
-    const courseCenter =
-      exercise.lesson.module?.course?.centerId || exercise.lesson.unit?.course?.centerId;
-    if (user.role !== "SUPER_ADMIN" && courseCenter && courseCenter !== user.centerId) {
+    if (!canUseExercise(user, exercise)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

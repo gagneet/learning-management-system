@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { HomeworkAssignment, Course, Exercise, User } from "@prisma/client";
 
 type HomeworkWithRelations = HomeworkAssignment & {
-  course: Pick<Course, "title">;
+  course: Pick<Course, "title"> | null;
   exercise: Pick<Exercise, "id" | "title">;
   exercises: { exerciseId: string; isCompleted: boolean; exercise: Pick<Exercise, "title"> }[];
   assignedBy: Pick<User, "name">;
@@ -213,7 +213,7 @@ export function HomeworkTrackerClient({ homework }: HomeworkTrackerClientProps) 
 
                     <div className="space-y-2 mb-4">
                       <p className="text-gray-600 dark:text-gray-400">
-                        <span className="font-medium">Course:</span> {hw.course.title}
+                        <span className="font-medium">Course:</span> {hw.course?.title ?? "Tutoring"}
                       </p>
                       <p className="text-gray-600 dark:text-gray-400">
                         <span className="font-medium">Assigned by:</span> {hw.assignedBy.name}

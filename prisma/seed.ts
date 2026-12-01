@@ -6,6 +6,7 @@ import { approveRefund } from '../app/api/finance/_lib/shared';
 import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
+import { levelExercises } from './seed-level-exercises';
 
 // Constants for time calculations
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -49,16 +50,13 @@ async function main() {
   await prisma.assessmentAge.deleteMany({});
   // Video conferencing cleanup (must come before session cleanup)
   await prisma.videoParticipant.deleteMany({});
-  await prisma.videoRecording.deleteMany({});
   // Phase 1 session-related cleanup (must come before session cleanup)
   await prisma.helpRequest.deleteMany({});
   await prisma.sessionPresenceLog.deleteMany({});
   await prisma.activityLog.deleteMany({});
   await prisma.sessionPlanItem.deleteMany({});
   await prisma.tutorNote.deleteMany({});
-  await prisma.contentAssignment.deleteMany({});
   await prisma.studentSessionEnrollment.deleteMany({});
-  await prisma.sessionAttendance.deleteMany({});
   await prisma.attendanceRecord.deleteMany({});
   // Sessions cleanup (after all dependent models)
   await prisma.session.deleteMany({});
@@ -1093,7 +1091,6 @@ async function main() {
       title: 'Introduction to Programming - Live Q&A',
       description: 'Interactive Q&A session for programming concepts',
       provider: 'TEAMS',
-      joinUrl: 'https://teams.microsoft.com/join/abc123',
       startTime: todaySession1StartTime,
       endTime: todaySession1EndTime,
       status: 'SCHEDULED',
@@ -1112,7 +1109,6 @@ async function main() {
       title: 'HTML Basics Workshop',
       description: 'Hands-on HTML coding workshop',
       provider: 'ZOOM',
-      joinUrl: 'https://zoom.us/j/123456789',
       startTime: todaySession2StartTime,
       endTime: todaySession2EndTime,
       status: 'SCHEDULED',
@@ -1131,7 +1127,6 @@ async function main() {
       title: 'Algebra Study Group',
       description: 'Collaborative problem-solving session',
       provider: 'TEAMS',
-      joinUrl: 'https://teams.microsoft.com/join/def456',
       startTime: todaySession3StartTime,
       endTime: todaySession3EndTime,
       status: 'SCHEDULED',
@@ -1151,7 +1146,6 @@ async function main() {
       title: 'Variables Deep Dive',
       description: 'Advanced discussion on variables and data types',
       provider: 'TEAMS',
-      joinUrl: 'https://teams.microsoft.com/join/ghi789',
       startTime: tomorrowSession1StartTime,
       endTime: tomorrowSession1EndTime,
       status: 'SCHEDULED',
@@ -1170,7 +1164,6 @@ async function main() {
       title: 'CSS Styling Techniques',
       description: 'Learn modern CSS styling methods',
       provider: 'ZOOM',
-      joinUrl: 'https://zoom.us/j/987654321',
       startTime: tomorrowSession2StartTime,
       endTime: tomorrowSession2EndTime,
       status: 'SCHEDULED',
@@ -1190,11 +1183,9 @@ async function main() {
       title: 'Getting Started with Programming',
       description: 'Introductory session',
       provider: 'TEAMS',
-      joinUrl: 'https://teams.microsoft.com/join/old123',
       startTime: completedSession1StartTime,
       endTime: completedSession1EndTime,
       status: 'COMPLETED',
-      recordingUrl: 'https://example.com/recordings/session1.mp4',
       tutorId: teacher1.id,
       centreId: center1.id,
     },
@@ -1210,11 +1201,9 @@ async function main() {
       title: 'HTML Fundamentals',
       description: 'Basic HTML structure and elements',
       provider: 'ZOOM',
-      joinUrl: 'https://zoom.us/j/111222333',
       startTime: completedSession2StartTime,
       endTime: completedSession2EndTime,
       status: 'COMPLETED',
-      recordingUrl: 'https://example.com/recordings/session2.mp4',
       tutorId: teacher1.id,
       centreId: center1.id,
     },
@@ -1230,11 +1219,9 @@ async function main() {
       title: 'Algebraic Expressions Workshop',
       description: 'Practice with algebraic expressions',
       provider: 'TEAMS',
-      joinUrl: 'https://teams.microsoft.com/join/old789',
       startTime: completedSession3StartTime,
       endTime: completedSession3EndTime,
       status: 'COMPLETED',
-      recordingUrl: 'https://example.com/recordings/session3.mp4',
       tutorId: teacher2.id,
       centreId: center1.id,
     },
@@ -1539,293 +1526,8 @@ async function main() {
 
   console.log('✅ Student session enrollments created (multi-student model)');
 
-  // Create Session Attendance
-  await prisma.sessionAttendance.createMany({
-    data: [
-      // Completed session 1 - high attendance
-      {
-        sessionId: completedSession1.id,
-        userId: student1.id,
-        attended: true,
-        joinedAt: new Date(completedSession1.startTime.getTime() + 2 * 60 * 1000),
-        leftAt: new Date(completedSession1.endTime!.getTime() - 5 * 60 * 1000),
-      },
-      {
-        sessionId: completedSession1.id,
-        userId: student2.id,
-        attended: true,
-        joinedAt: new Date(completedSession1.startTime.getTime() + 5 * 60 * 1000),
-        leftAt: completedSession1.endTime!,
-      },
-      {
-        sessionId: completedSession1.id,
-        userId: student3.id,
-        attended: false,
-      },
-      // Completed session 2 - medium attendance
-      {
-        sessionId: completedSession2.id,
-        userId: student1.id,
-        attended: true,
-        joinedAt: completedSession2.startTime,
-        leftAt: completedSession2.endTime!,
-      },
-      {
-        sessionId: completedSession2.id,
-        userId: student2.id,
-        attended: true,
-        joinedAt: new Date(completedSession2.startTime.getTime() + 10 * 60 * 1000),
-        leftAt: new Date(completedSession2.endTime!.getTime() - 15 * 60 * 1000),
-      },
-      {
-        sessionId: completedSession2.id,
-        userId: student4.id,
-        attended: false,
-      },
-      // Completed session 3 - low attendance
-      {
-        sessionId: completedSession3.id,
-        userId: student1.id,
-        attended: true,
-        joinedAt: completedSession3.startTime,
-        leftAt: completedSession3.endTime!,
-      },
-      {
-        sessionId: completedSession3.id,
-        userId: student3.id,
-        attended: false,
-      },
-      // Today's sessions - pre-registered
-      {
-        sessionId: todaySession1.id,
-        userId: student1.id,
-        attended: false,
-      },
-      {
-        sessionId: todaySession1.id,
-        userId: student2.id,
-        attended: false,
-      },
-      {
-        sessionId: todaySession1.id,
-        userId: student3.id,
-        attended: false,
-      },
-      {
-        sessionId: todaySession2.id,
-        userId: student1.id,
-        attended: false,
-      },
-      {
-        sessionId: todaySession2.id,
-        userId: student2.id,
-        attended: false,
-      },
-      {
-        sessionId: todaySession2.id,
-        userId: student4.id,
-        attended: false,
-      },
-      {
-        sessionId: todaySession3.id,
-        userId: student1.id,
-        attended: false,
-      },
-      {
-        sessionId: todaySession3.id,
-        userId: student3.id,
-        attended: false,
-      },
-      // Tomorrow's sessions - pre-registered
-      {
-        sessionId: tomorrowSession1.id,
-        userId: student1.id,
-        attended: false,
-      },
-      {
-        sessionId: tomorrowSession1.id,
-        userId: student2.id,
-        attended: false,
-      },
-      {
-        sessionId: tomorrowSession2.id,
-        userId: student1.id,
-        attended: false,
-      },
-      {
-        sessionId: tomorrowSession2.id,
-        userId: student4.id,
-        attended: false,
-      },
-    ],
-  });
-
-  console.log('✅ Session attendance created');
 
   // Create Financial Transactions
-  await prisma.financialTransaction.createMany({
-    data: [
-      // Student fees
-      {
-        type: 'STUDENT_FEE',
-        amount: 500.00,
-        status: 'completed',
-        description: 'Course enrollment fee - Introduction to Programming',
-        userId: student1.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - NINETY_DAYS_MS),
-      },
-      {
-        type: 'STUDENT_FEE',
-        amount: 450.00,
-        status: 'completed',
-        description: 'Course enrollment fee - Web Development Basics',
-        userId: student1.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - SIXTY_DAYS_MS),
-      },
-      {
-        type: 'STUDENT_FEE',
-        amount: 500.00,
-        status: 'completed',
-        description: 'Course enrollment fee - Introduction to Programming',
-        userId: student2.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - SEVENTY_DAYS_MS),
-      },
-      {
-        type: 'STUDENT_FEE',
-        amount: 450.00,
-        status: 'pending',
-        description: 'Course enrollment fee - Web Development Basics',
-        userId: student2.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - TWENTY_DAYS_MS),
-      },
-      {
-        type: 'STUDENT_FEE',
-        amount: 500.00,
-        status: 'pending',
-        description: 'Course enrollment fee - Introduction to Programming',
-        userId: student3.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - EIGHTY_DAYS_MS),
-      },
-      {
-        type: 'STUDENT_FEE',
-        amount: 450.00,
-        status: 'completed',
-        description: 'Course enrollment fee - Web Development Basics',
-        userId: student4.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - TWO_DAYS_MS),
-      },
-      // Student payments
-      {
-        type: 'STUDENT_PAYMENT',
-        amount: 500.00,
-        status: 'completed',
-        description: 'Payment received for Introduction to Programming',
-        userId: student1.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - 58 * 24 * 60 * 60 * 1000),
-      },
-      {
-        type: 'STUDENT_PAYMENT',
-        amount: 450.00,
-        status: 'completed',
-        description: 'Payment received for Web Development Basics',
-        userId: student1.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - TWENTYEIGHT_DAYS_MS),
-      },
-      {
-        type: 'STUDENT_PAYMENT',
-        amount: 500.00,
-        status: 'completed',
-        description: 'Payment received for Introduction to Programming',
-        userId: student2.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - 43 * 24 * 60 * 60 * 1000),
-      },
-      {
-        type: 'STUDENT_PAYMENT',
-        amount: 450.00,
-        status: 'completed',
-        description: 'Payment received for Web Development Basics',
-        userId: student4.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - ONE_DAY_MS),
-      },
-      // Tutor payments
-      {
-        type: 'TUTOR_PAYMENT',
-        amount: 1200.00,
-        status: 'completed',
-        description: 'Monthly payment - January',
-        userId: teacher1.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - THIRTY_DAYS_MS),
-      },
-      {
-        type: 'TUTOR_PAYMENT',
-        amount: 1200.00,
-        status: 'completed',
-        description: 'Monthly payment - February',
-        userId: teacher1.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - ONE_DAY_MS),
-      },
-      {
-        type: 'TUTOR_PAYMENT',
-        amount: 1100.00,
-        status: 'completed',
-        description: 'Monthly payment - January',
-        userId: teacher2.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - THIRTY_DAYS_MS),
-      },
-      {
-        type: 'TUTOR_PAYMENT',
-        amount: 1100.00,
-        status: 'completed',
-        description: 'Monthly payment - February',
-        userId: teacher2.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - ONE_DAY_MS),
-      },
-      // Operational costs
-      {
-        type: 'OPERATIONAL_COST',
-        amount: 250.00,
-        status: 'completed',
-        description: 'Office supplies and materials',
-        userId: centerAdmin.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - FIFTEEN_DAYS_MS),
-      },
-      {
-        type: 'OPERATIONAL_COST',
-        amount: 150.00,
-        status: 'completed',
-        description: 'Software licenses',
-        userId: centerAdmin.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - TEN_DAYS_MS),
-      },
-      {
-        type: 'OPERATIONAL_COST',
-        amount: 300.00,
-        status: 'completed',
-        description: 'Facility maintenance',
-        userId: centerAdmin.id,
-        centerId: center1.id,
-        createdAt: new Date(Date.now() - FIVE_DAYS_MS),
-      },
-    ],
-  });
-
-  console.log('✅ Financial transactions created');
 
   // ============================================================================
   // PHASE 1 MODELS - Governance, Academic, Operations, Finance
@@ -3151,14 +2853,11 @@ async function main() {
   console.log('\n📚 Seeding Phase 1: Individualized Tutoring Platform data...');
 
   // Clean up Phase 1 data first (models not covered by main cleanup)
-  await prisma.chatMessage.deleteMany({});
   await prisma.awardRedemption.deleteMany({});
   await prisma.award.deleteMany({});
   await prisma.sessionTemplate.deleteMany({});
   await prisma.studentStrengthWeakness.deleteMany({});
   await prisma.studentGoal.deleteMany({});
-  await prisma.physicalWorkUpload.deleteMany({});
-  await prisma.assessmentReview.deleteMany({});
   await prisma.assessmentRubric.deleteMany({});
   await prisma.homeworkAssignment.deleteMany({});
   await prisma.exerciseAttempt.deleteMany({});
@@ -3626,30 +3325,6 @@ async function main() {
     console.log('✅ Assessment rubrics created (1 comprehensive rubric)');
   }
 
-  // 9. Physical Work Uploads (with QR codes)
-  if (exercises.length > 4 && student1 && teacher1) {
-    await prisma.physicalWorkUpload.create({
-      data: {
-        studentId: student1.id,
-        exerciseId: exercises[4].id,
-        imageUrls: [
-          'https://storage.example.com/uploads/student1_handwriting_page1.jpg',
-          'https://storage.example.com/uploads/student1_handwriting_page2.jpg',
-        ],
-        qrCodeIdentifier: `AE-${student1.id.substring(0, 8)}-${exercises[4].id.substring(0, 8)}-${Date.now()}`,
-        annotations: {
-          objects: [
-            { type: 'circle', left: 100, top: 150, radius: 20, stroke: 'red', fill: 'transparent' },
-            { type: 'text', left: 130, top: 145, text: 'Good!', fill: 'green', fontSize: 16 },
-          ],
-        },
-        uploadedById: teacher1.id,
-        notes: 'Excellent progress on cursive writing',
-      },
-    });
-    console.log('✅ Physical work upload created (1 scanned worksheet with annotations)');
-  }
-
   // 10. Session plans: generated at the end of the seed, once level placements exist
   const sessionEnrollments = await prisma.studentSessionEnrollment.findMany({ take: 3 });
 
@@ -3692,22 +3367,6 @@ async function main() {
       ],
     });
     console.log('✅ Tutor notes created (2 notes: 1 internal, 1 external)');
-  }
-
-  // 13. Content Assignments (tutor overrides)
-  if (student2 && englishCourse && exercises.length > 0 && teacher1) {
-    await prisma.contentAssignment.create({
-      data: {
-        tutorId: teacher1.id,
-        studentId: student2.id,
-        courseId: englishCourse.id,
-        exerciseId: exercises[0].id,
-        overridesAutoSequence: true,
-        reason: 'Student needs extra practice on this concept before moving forward',
-        isActive: true,
-      },
-    });
-    console.log('✅ Content assignment created (1 tutor override)');
   }
 
   // 14. Student Goals
@@ -3761,31 +3420,6 @@ async function main() {
       ],
     });
     console.log('✅ Student strengths/weaknesses created (3 traits identified)');
-  }
-
-  // 16. Chat Messages
-  if (sessions.length > 0 && student1 && teacher1) {
-    await prisma.chatMessage.createMany({
-      data: [
-        {
-          sessionId: sessions[0].id,
-          senderId: student1.id,
-          recipientId: teacher1.id,
-          messageType: 'STUDENT_TO_TUTOR',
-          content: 'Can you help me with question 5?',
-          isRead: true,
-        },
-        {
-          sessionId: sessions[0].id,
-          senderId: teacher1.id,
-          recipientId: student1.id,
-          messageType: 'TUTOR_TO_STUDENT',
-          content: 'Sure! Let me share a hint: think about what happened in the previous paragraph.',
-          isRead: false,
-        },
-      ],
-    });
-    console.log('✅ Chat messages created (2 messages: student-tutor conversation)');
   }
 
   // 17. Awards
@@ -4149,21 +3783,6 @@ async function main() {
     ],
   });
 
-  // Video Recording for completed video session
-  await prisma.videoRecording.create({
-    data: {
-      sessionId: completedVideoSession.id,
-      recordingId: 'daily-recording-demo-001',
-      startedAt: new Date(completedVideoSession.startTime.getTime()),
-      endedAt: new Date(completedVideoSession.endTime!.getTime()),
-      durationMs: 60 * 60 * 1000, // 60 minutes
-      downloadUrl: 'https://storage.daily.co/recordings/demo-recording-001.mp4',
-      streamUrl: 'https://stream.daily.co/recordings/demo-recording-001',
-      transcriptionUrl: null,
-      status: 'READY',
-      centreId: center1.id,
-    },
-  });
 
   console.log('✅ Video conferencing seed data created (participants + recording)');
 
@@ -4268,6 +3887,17 @@ async function main() {
     },
   });
   console.log('  ✅ 1 centre-authored lesson override created (center1, ENGLISH age 8, lesson 1)');
+
+  // Exercises live on the level lessons (computer practice in session plans, homework).
+  const levelLessons = await prisma.ageAssessmentLesson.findMany({
+    where: { subject: { in: ['ENGLISH', 'MATHEMATICS'] } },
+    select: { id: true, subject: true, lessonNumber: true, assessmentAge: { select: { ageYear: true } } },
+  });
+  const levelExerciseRows = levelLessons.flatMap((l) =>
+    levelExercises(l.subject as 'ENGLISH' | 'MATHEMATICS', l.assessmentAge.ageYear, l.lessonNumber - 1).map((e) => ({ ...e, ageLessonId: l.id })),
+  );
+  await prisma.exercise.createMany({ data: levelExerciseRows });
+  console.log(`  ✅ ${levelExerciseRows.length} level-lesson exercises created`);
 
   // Helper: get lesson records for a level+subject
   async function getLessons(ageYear: number, subject: string) {

@@ -1,6 +1,12 @@
+// @featuretrace:exercise-ownership — Edit a level lesson, including which exercises belong to it (validated by exerciseLinkError).
+// Layer: router
+// Data flow: admin → PATCH /api/v1/lessons/[id] → setLessonExercises → Exercise.ageLessonId (centre-scoped)
+// Related: lib/exercises.ts
+// Tests: tests/api/exercise-ownership.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { setLessonExercises } from "@/lib/exercises";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { canEditCurriculumRow } from "@/lib/academic/curriculum";
 
@@ -107,15 +113,11 @@ export async function PATCH(
 
     // Build update payload — only include fields that were explicitly provided
     const updateData: {
-      exerciseIds?: string[];
       curriculumCode?: string | null;
       strandArea?: string | null;
       description?: string | null;
     } = {};
 
-    if (exerciseIds !== undefined) {
-      updateData.exerciseIds = exerciseIds.map((id) => id.trim()).filter(Boolean);
-    }
     if (curriculumCode !== undefined) {
       updateData.curriculumCode = curriculumCode?.trim() || null;
     }
@@ -126,12 +128,23 @@ export async function PATCH(
       updateData.description = description?.trim() || null;
     }
 
-    const updated = await prisma.ageAssessmentLesson.update({
-      where: { id: lessonId },
-      data: updateData,
+    const result = await prisma.$transaction(async (tx) => {
+      if (exerciseIds !== undefined) {
+        const linkError = await setLessonExercises(tx, existing, exerciseIds);
+        if (linkError) return { linkError };
+      }
+      const updated = await tx.ageAssessmentLesson.update({
+        where: { id: lessonId },
+        data: updateData,
+        include: { exercises: { select: { id: true }, orderBy: { sequenceOrder: "asc" } } },
+      });
+      return { updated };
     });
-
-    return NextResponse.json({ success: true, data: updated });
+    if ("linkError" in result) {
+      return NextResponse.json({ error: result.linkError }, { status: 400 });
+    }
+    const { exercises, ...lesson } = result.updated;
+    return NextResponse.json({ success: true, data: { ...lesson, exerciseIds: exercises.map((e) => e.id) } });
   } catch (error) {
     console.error("Error updating lesson:", error);
     return NextResponse.json(

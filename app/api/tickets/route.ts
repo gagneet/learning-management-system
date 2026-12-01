@@ -6,12 +6,14 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { Role, TicketPriority, TicketStatus, TicketType } from "@prisma/client";
+import { isOneOf } from "@/lib/academic/route-helpers";
 import { createWithUniqueNumber, errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
@@ -49,11 +51,20 @@ export async function GET(request: NextRequest) {
     const createdById = searchParams.get("createdById");
 
     // Build where clause
-    const where: any = { centreId };
+    const where: Prisma.TicketWhereInput = { centreId };
 
-    if (status) where.status = status;
-    if (type) where.type = type;
-    if (priority) where.priority = priority;
+    if (status) {
+      if (!isOneOf(TicketStatus, status)) return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+      where.status = status;
+    }
+    if (type) {
+      if (!isOneOf(TicketType, type)) return NextResponse.json({ error: "Invalid type" }, { status: 400 });
+      where.type = type;
+    }
+    if (priority) {
+      if (!isOneOf(TicketPriority, priority)) return NextResponse.json({ error: "Invalid priority" }, { status: 400 });
+      where.priority = priority;
+    }
     if (assignedToId) where.assignedToId = assignedToId;
     if (createdById) where.createdById = createdById;
 
@@ -85,7 +96,6 @@ export async function GET(request: NextRequest) {
         _count: {
           select: {
             comments: true,
-            attachments: true,
           },
         },
       },

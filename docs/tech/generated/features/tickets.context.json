@@ -74,26 +74,7 @@
         {
           "symbol": "GET",
           "file": "app/api/tickets/[id]/route.ts",
-          "line": 22
-        }
-      ],
-      "callers": [],
-      "stores": [
-        "Ticket"
-      ],
-      "resolution": [
-        "exact"
-      ],
-      "served": true
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/tickets",
-      "handlers": [
-        {
-          "symbol": "GET",
-          "file": "app/api/v1/tickets/route.ts",
-          "line": 8
+          "line": 23
         }
       ],
       "callers": [],
@@ -112,7 +93,7 @@
         {
           "symbol": "GET",
           "file": "app/api/tickets/route.ts",
-          "line": 28
+          "line": 30
         }
       ],
       "callers": [],
@@ -131,7 +112,7 @@
         {
           "symbol": "PUT",
           "file": "app/api/tickets/[id]/route.ts",
-          "line": 112
+          "line": 99
         }
       ],
       "callers": [],
@@ -152,7 +133,7 @@
         {
           "symbol": "POST",
           "file": "app/api/tickets/route.ts",
-          "line": 117
+          "line": 127
         }
       ],
       "callers": [
@@ -175,7 +156,7 @@
         {
           "symbol": "DELETE",
           "file": "app/api/tickets/[id]/route.ts",
-          "line": 233
+          "line": 220
         }
       ],
       "callers": [],
@@ -204,10 +185,6 @@
     },
     {
       "path": "app/api/tickets/route.ts",
-      "layer": "router"
-    },
-    {
-      "path": "app/api/v1/tickets/route.ts",
       "layer": "router"
     },
     {
@@ -292,12 +269,6 @@
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/tickets.",
       "evidence": "app/api/tickets/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
-      "message": "No static frontend caller was found for GET /api/v1/tickets.",
-      "evidence": "app/api/v1/tickets/route.ts"
     }
   ],
   "debugging": {
@@ -387,34 +358,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/tickets/{id}",
-          "app/api/tickets/[id]/route.ts:22",
+          "app/api/tickets/[id]/route.ts:23",
           "Ticket"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/[id]/route.ts:22"
-        ],
-        "stores": [
-          "Ticket"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "GET /api/v1/tickets",
-        "direction": "feature endpoint",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "GET /api/v1/tickets",
-          "app/api/v1/tickets/route.ts:8",
-          "Ticket"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/v1/tickets/route.ts:8"
+          "app/api/tickets/[id]/route.ts:23"
         ],
         "stores": [
           "Ticket"
@@ -431,12 +380,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/tickets",
-          "app/api/tickets/route.ts:28",
+          "app/api/tickets/route.ts:30",
           "Ticket"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/route.ts:28"
+          "app/api/tickets/route.ts:30"
         ],
         "stores": [
           "Ticket"
@@ -453,14 +402,14 @@
         "static_chain": [
           "no static caller found",
           "PUT /api/tickets/{id}",
-          "app/api/tickets/[id]/route.ts:112",
+          "app/api/tickets/[id]/route.ts:99",
           "AuditEvent",
           "Ticket",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/[id]/route.ts:112"
+          "app/api/tickets/[id]/route.ts:99"
         ],
         "stores": [
           "AuditEvent",
@@ -479,7 +428,7 @@
         "static_chain": [
           "components/tickets/TicketCreateForm.tsx:20",
           "POST /api/tickets",
-          "app/api/tickets/route.ts:117",
+          "app/api/tickets/route.ts:127",
           "AuditEvent",
           "SLAConfig",
           "Ticket"
@@ -488,7 +437,7 @@
           "components/tickets/TicketCreateForm.tsx:20"
         ],
         "handler_locations": [
-          "app/api/tickets/route.ts:117"
+          "app/api/tickets/route.ts:127"
         ],
         "stores": [
           "AuditEvent",
@@ -507,13 +456,13 @@
         "static_chain": [
           "no static caller found",
           "DELETE /api/tickets/{id}",
-          "app/api/tickets/[id]/route.ts:233",
+          "app/api/tickets/[id]/route.ts:220",
           "AuditEvent",
           "Ticket"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/[id]/route.ts:233"
+          "app/api/tickets/[id]/route.ts:220"
         ],
         "stores": [
           "AuditEvent",

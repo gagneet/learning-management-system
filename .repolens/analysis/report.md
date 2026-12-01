@@ -6,19 +6,19 @@ Repository: tutoring-core. Supported analysis complete: False.
 
 Produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter; configuration 26a738faa98a.
 
-4234 nodes, 10766 relationships, 139 analysis diagnostics, 0 findings.
+4070 nodes, 10291 relationships, 101 analysis diagnostics, 0 findings.
 
 ## Linkage map
 
 ```mermaid
 flowchart TD
+    n_postgres_table_075822ad551207[("postgres_table: AcademicProfileLog")]
     n_postgres_table_77508c97b4c33b[("postgres_table: AgeAssessmentLesson")]
     n_postgres_table_64f716164b7071[("postgres_table: AgePromotionTest")]
     n_postgres_table_6b8a62af43d581[("postgres_table: ApprovalRequest")]
     n_postgres_table_50e3aceebd8db4[("postgres_table: AssessmentAge")]
     n_postgres_table_4d093ec9256b81[("postgres_table: AttendanceRecord")]
     n_postgres_table_767553fb515452[("postgres_table: Award")]
-    n_postgres_table_a0c72fa219f786[("postgres_table: AwardRedemption")]
     n_postgres_table_0618d8a1fcfd60[("postgres_table: CatchUpPackage")]
     n_postgres_table_a96ed217628ab2[("postgres_table: Center")]
     n_postgres_table_6961c78223ce21[("postgres_table: ClassCohort")]
@@ -48,6 +48,10 @@ flowchart TD
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_4d093ec9256b81
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_b5de8682223a2d
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
     n_postgres_table_0b90a0650ad599 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_0b90a0650ad599 -->|REFERENCES · exact| n_postgres_table_e34b9976bac913
     n_postgres_table_447c0e37ef54b6 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
@@ -59,6 +63,7 @@ flowchart TD
     n_postgres_table_4d093ec9256b81 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_4d093ec9256b81 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_4d6cf3b4419b2a -->|REFERENCES · exact| n_postgres_table_42f13cec6e26a8
+    n_postgres_table_4d6cf3b4419b2a -->|REFERENCES · exact| n_postgres_table_77508c97b4c33b
     n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
     n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
     n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
@@ -81,8 +86,6 @@ flowchart TD
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_6961c78223ce21
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
-    n_postgres_table_a0c72fa219f786 -->|REFERENCES · exact| n_postgres_table_767553fb515452
-    n_postgres_table_a0c72fa219f786 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_a422a2cfaae6ef -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_a422a2cfaae6ef -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
@@ -110,7 +113,7 @@ flowchart TD
     n_postgres_table_f2130cd75c389a -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
 ```
 
-Diagram omits 4204 nodes. Use --query to inspect one feature or module.
+Diagram omits 4040 nodes. Use --query to inspect one feature or module.
 
 ## Findings
 
@@ -131,8 +134,6 @@ Diagram omits 4204 nodes. Use --query to inspect one feature or module.
 | info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:253 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:169 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | DYNAMIC_HTTP_REQUEST | lib/video-service.ts:333 | Spell more of the path at the call site, or declare the API mapping. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/catchups/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/catchups/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/centre-settings/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/classes/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/classes/[id]/schedule/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -154,26 +155,6 @@ Diagram omits 4204 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/by-date/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic-profile/[userId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic-profile/[userId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/admin/login-logs/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/admin/transfer-user/export/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/admin/transfer-user/import/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/attendance/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/attendance/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/catchups/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/classes/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/classes/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/classes/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/classes/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/classes/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/cohorts/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/cohorts/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/cohorts/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/cohorts/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/cohorts/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/courses/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/courses/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/fee-plans/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/fee-plans/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/fee-plans/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -186,29 +167,16 @@ Diagram omits 4204 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/refunds/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/refunds/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/refunds/[id]/approve/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/financial/reports/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/financial/transactions/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/financial/transactions/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/gamification/[userId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/gamification/award-badge/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/gamification/award-xp/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/governance/approvals/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/governance/audit/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/health/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/notifications/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/notifications/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/attendance/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/mode/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/students/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/students/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/students/[studentId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/students/[studentId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/video/create/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/video/create/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/video/recording/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/video/recording/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/video/recording/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/video/token/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/tickets/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/tickets/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -217,8 +185,6 @@ Diagram omits 4204 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/tickets/[id]/comments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/tickets/[id]/comments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/tickets/[id]/escalate/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/users/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/users/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/assessment-grid/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/assessment-levels/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/assessment-levels/[id]/lessons/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -250,7 +216,6 @@ Diagram omits 4204 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/students/[id]/assessments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/students/[id]/assessments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/students/[id]/assessments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tickets/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tutor-notes/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tutor-notes/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tutor-notes/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |

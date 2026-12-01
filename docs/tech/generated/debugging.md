@@ -15,32 +15,27 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | Feature | Requests | Diagnostics | Evidence page | Query |
 |---|---:|---|---|---|
 | about | 0 | none found | [open](features/about.md#debugging-plan) | `repolens analyze --query about` |
-| academic | 34 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/academic.md#debugging-plan) | `repolens analyze --query academic` |
-| academic-profile | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/academic-profile.md#debugging-plan) | `repolens analyze --query academic-profile` |
-| admin | 11 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
+| academic | 32 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/academic.md#debugging-plan) | `repolens analyze --query academic` |
+| admin | 8 | none found | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
 | assessment-export | 1 | none found | [open](features/assessment-export.md#debugging-plan) | `repolens analyze --query assessment-export` |
 | assessment-grid | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/assessment-grid.md#debugging-plan) | `repolens analyze --query assessment-grid` |
 | assessment-kpis | 1 | none found | [open](features/assessment-kpis.md#debugging-plan) | `repolens analyze --query assessment-kpis` |
 | assessment-levels | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/assessment-levels.md#debugging-plan) | `repolens analyze --query assessment-levels` |
 | assessments | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/assessments.md#debugging-plan) | `repolens analyze --query assessments` |
-| attendance | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/attendance.md#debugging-plan) | `repolens analyze --query attendance` |
 | auth | 2 | DYNAMIC_HTTP_REQUEST | [open](features/auth.md#debugging-plan) | `repolens analyze --query auth` |
 | award-redemptions | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/award-redemptions.md#debugging-plan) | `repolens analyze --query award-redemptions` |
 | awards | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/awards.md#debugging-plan) | `repolens analyze --query awards` |
-| catchups | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/catchups.md#debugging-plan) | `repolens analyze --query catchups` |
-| classes | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/classes.md#debugging-plan) | `repolens analyze --query classes` |
-| cohorts | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/cohorts.md#debugging-plan) | `repolens analyze --query cohorts` |
+| catchups | 1 | none found | [open](features/catchups.md#debugging-plan) | `repolens analyze --query catchups` |
 | contact | 0 | none found | [open](features/contact.md#debugging-plan) | `repolens analyze --query contact` |
-| courses | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/courses.md#debugging-plan) | `repolens analyze --query courses` |
+| courses | 0 | none found | [open](features/courses.md#debugging-plan) | `repolens analyze --query courses` |
 | dashboard | 29 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
 | docs | 0 | none found | [open](features/docs.md#debugging-plan) | `repolens analyze --query docs` |
 | exercises | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/exercises.md#debugging-plan) | `repolens analyze --query exercises` |
 | features | 0 | none found | [open](features/features.md#debugging-plan) | `repolens analyze --query features` |
 | finance | 12 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/finance.md#debugging-plan) | `repolens analyze --query finance` |
-| financial | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/financial.md#debugging-plan) | `repolens analyze --query financial` |
 | gamification | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/gamification.md#debugging-plan) | `repolens analyze --query gamification` |
 | gdpr | 0 | none found | [open](features/gdpr.md#debugging-plan) | `repolens analyze --query gdpr` |
-| governance | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/governance.md#debugging-plan) | `repolens analyze --query governance` |
+| governance | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/governance.md#debugging-plan) | `repolens analyze --query governance` |
 | health | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/health.md#debugging-plan) | `repolens analyze --query health` |
 | help-requests | 2 | API_CALL_WITHOUT_HANDLER | [open](features/help-requests.md#debugging-plan) | `repolens analyze --query help-requests` |
 | home | 0 | none found | [open](features/home.md#debugging-plan) | `repolens analyze --query home` |
@@ -54,16 +49,16 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | promotion-tests | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/promotion-tests.md#debugging-plan) | `repolens analyze --query promotion-tests` |
 | recordings | 1 | API_CALL_WITHOUT_HANDLER, DYNAMIC_HTTP_REQUEST | [open](features/recordings.md#debugging-plan) | `repolens analyze --query recordings` |
 | rooms | 1 | API_CALL_WITHOUT_HANDLER, DYNAMIC_HTTP_REQUEST | [open](features/rooms.md#debugging-plan) | `repolens analyze --query rooms` |
-| sessions | 14 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/sessions.md#debugging-plan) | `repolens analyze --query sessions` |
+| sessions | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/sessions.md#debugging-plan) | `repolens analyze --query sessions` |
 | student-goals | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-goals.md#debugging-plan) | `repolens analyze --query student-goals` |
 | student-placements | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-placements.md#debugging-plan) | `repolens analyze --query student-placements` |
 | student-traits | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-traits.md#debugging-plan) | `repolens analyze --query student-traits` |
 | students | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/students.md#debugging-plan) | `repolens analyze --query students` |
 | support | 0 | none found | [open](features/support.md#debugging-plan) | `repolens analyze --query support` |
 | terms | 0 | none found | [open](features/terms.md#debugging-plan) | `repolens analyze --query terms` |
-| tickets | 9 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/tickets.md#debugging-plan) | `repolens analyze --query tickets` |
+| tickets | 8 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/tickets.md#debugging-plan) | `repolens analyze --query tickets` |
 | tutor-notes | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/tutor-notes.md#debugging-plan) | `repolens analyze --query tutor-notes` |
-| users | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/users.md#debugging-plan) | `repolens analyze --query users` |
+| users | 3 | none found | [open](features/users.md#debugging-plan) | `repolens analyze --query users` |
 
 ## If runtime telemetry is still needed
 

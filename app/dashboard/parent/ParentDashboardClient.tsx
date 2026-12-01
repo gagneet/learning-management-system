@@ -72,7 +72,7 @@ interface ChildData {
     course: { title: string } | null;
   })[];
   homeworkAssignments: (HomeworkAssignment & {
-    course: { title: string };
+    course: { title: string } | null;
     exercise: { title: string };
   })[];
   recentActivity: (ExerciseAttempt & {
@@ -449,7 +449,7 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
                     </span>
                   </div>
                   <div className="text-sm text-gray-600 dark:text-gray-400">
-                    {hw.course.title}
+                    {hw.course?.title ?? "Tutoring"}
                   </div>
                   {hw.dueDate && (
                     <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">

@@ -1,11 +1,11 @@
 flowchart TD
+    n_postgres_table_075822ad551207[("postgres_table: AcademicProfileLog")]
     n_postgres_table_77508c97b4c33b[("postgres_table: AgeAssessmentLesson")]
     n_postgres_table_64f716164b7071[("postgres_table: AgePromotionTest")]
     n_postgres_table_6b8a62af43d581[("postgres_table: ApprovalRequest")]
     n_postgres_table_50e3aceebd8db4[("postgres_table: AssessmentAge")]
     n_postgres_table_4d093ec9256b81[("postgres_table: AttendanceRecord")]
     n_postgres_table_767553fb515452[("postgres_table: Award")]
-    n_postgres_table_a0c72fa219f786[("postgres_table: AwardRedemption")]
     n_postgres_table_0618d8a1fcfd60[("postgres_table: CatchUpPackage")]
     n_postgres_table_a96ed217628ab2[("postgres_table: Center")]
     n_postgres_table_6961c78223ce21[("postgres_table: ClassCohort")]
@@ -35,6 +35,10 @@ flowchart TD
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_4d093ec9256b81
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_b5de8682223a2d
+    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
     n_postgres_table_0b90a0650ad599 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_0b90a0650ad599 -->|REFERENCES · exact| n_postgres_table_e34b9976bac913
     n_postgres_table_447c0e37ef54b6 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
@@ -46,6 +50,7 @@ flowchart TD
     n_postgres_table_4d093ec9256b81 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_4d093ec9256b81 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_4d6cf3b4419b2a -->|REFERENCES · exact| n_postgres_table_42f13cec6e26a8
+    n_postgres_table_4d6cf3b4419b2a -->|REFERENCES · exact| n_postgres_table_77508c97b4c33b
     n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
     n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
     n_postgres_table_527207acbc46ab -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
@@ -68,8 +73,6 @@ flowchart TD
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_6961c78223ce21
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
-    n_postgres_table_a0c72fa219f786 -->|REFERENCES · exact| n_postgres_table_767553fb515452
-    n_postgres_table_a0c72fa219f786 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_a422a2cfaae6ef -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_a422a2cfaae6ef -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a

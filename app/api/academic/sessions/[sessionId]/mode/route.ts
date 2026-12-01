@@ -8,6 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
@@ -91,7 +92,7 @@ export async function PATCH(
     }
 
     // Prepare update data based on mode
-    const updateData: any = {
+    const updateData: Prisma.SessionUpdateInput = {
       sessionMode: body.sessionMode,
     };
 
@@ -143,9 +144,9 @@ export async function PATCH(
             lesson: true,
           },
         },
-        attendance: {
+        attendanceRecords: {
           include: {
-            user: {
+            student: {
               select: {
                 id: true,
                 name: true,
@@ -175,9 +176,9 @@ export async function PATCH(
     );
 
     return NextResponse.json({ session: updatedSession });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error updating session mode:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
+    if (error instanceof Error && (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN")) {
       return NextResponse.json(
         { error: error.message },
         { status: error.message === "UNAUTHORIZED" ? 401 : 403 }

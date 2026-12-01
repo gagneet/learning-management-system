@@ -27,7 +27,6 @@ erDiagram
     profileupdatetype updateType
     text reason
     text updatedById FK
-    text assessmentReviewId FK
     timestamp_3 createdAt
   }
   e2["Achievement"] {
@@ -92,7 +91,6 @@ erDiagram
     int estimatedMinutes
     text curriculumCode
     text strandArea
-    text exerciseIds
     jsonb contentData
     boolean isActive
     timestamp_3 createdAt
@@ -183,22 +181,7 @@ erDiagram
     boolean isActive
     timestamp_3 createdAt
   }
-  e12["AssessmentReview"] {
-    text id PK
-    text assessorId FK
-    text exerciseAttemptId FK
-    text physicalWorkUploadId FK
-    text rubricId FK
-    jsonb criteriaScores
-    double_precision overallScore
-    double_precision maxScore
-    text feedback
-    assessmentstatus status
-    timestamp_3 reviewedAt
-    timestamp_3 createdAt
-    timestamp_3 updatedAt
-  }
-  e13["AssessmentRubric"] {
+  e12["AssessmentRubric"] {
     text id PK
     text courseId FK
     text gradeLevelId FK
@@ -211,7 +194,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e14["AttendanceRecord"] {
+  e13["AttendanceRecord"] {
     text id PK
     text sessionId FK
     text studentId FK
@@ -223,7 +206,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e15["AuditEvent"] {
+  e14["AuditEvent"] {
     text id PK
     text userId
     text userName
@@ -238,7 +221,7 @@ erDiagram
     jsonb metadata
     timestamp_3 createdAt
   }
-  e16["Award"] {
+  e15["Award"] {
     text id PK
     text centreId FK
     text name
@@ -251,7 +234,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e17["AwardRedemption"] {
+  e16["AwardRedemption"] {
     text id PK
     text studentId FK
     text awardId FK
@@ -261,7 +244,7 @@ erDiagram
     timestamp_3 fulfilledAt
     text notes
   }
-  e18["Badge"] {
+  e17["Badge"] {
     text id PK
     text name
     text description
@@ -270,13 +253,13 @@ erDiagram
     timestamp_3 earnedAt
     text profileId FK
   }
-  e19["BadgeAward"] {
+  e18["BadgeAward"] {
     text id PK
     text userId FK
     text badgeId FK
     timestamp_3 awardedAt
   }
-  e20["BadgeDefinition"] {
+  e19["BadgeDefinition"] {
     text id PK
     text name
     text description
@@ -289,7 +272,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e21["CatchUpPackage"] {
+  e20["CatchUpPackage"] {
     text id PK
     text studentId FK
     text sessionId FK
@@ -304,7 +287,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e22["Center"] {
+  e21["Center"] {
     text id PK
     text name
     text slug
@@ -316,18 +299,7 @@ erDiagram
     timestamp_3 updatedAt
     text timezone
   }
-  e23["ChatMessage"] {
-    text id PK
-    text sessionId FK
-    text senderId FK
-    text recipientId FK
-    chatmessagetype messageType
-    text content
-    text attachmentUrls
-    boolean isRead
-    timestamp_3 createdAt
-  }
-  e24["ClassCohort"] {
+  e22["ClassCohort"] {
     text id PK
     text name
     text subject
@@ -346,7 +318,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e25["ClassMembership"] {
+  e23["ClassMembership"] {
     text id PK
     text classId FK
     text studentId FK
@@ -355,7 +327,7 @@ erDiagram
     timestamp_3 leftAt
     text centreId
   }
-  e26["ClassScheduleRule"] {
+  e24["ClassScheduleRule"] {
     text id PK
     text centreId
     text classId FK
@@ -370,7 +342,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e27["Content"] {
+  e25["Content"] {
     text id PK
     text title
     contenttype type
@@ -382,19 +354,7 @@ erDiagram
     timestamp_3 updatedAt
     text lessonId FK
   }
-  e28["ContentAssignment"] {
-    text id PK
-    text tutorId FK
-    text studentId FK
-    text courseId FK
-    text sessionEnrollmentId FK
-    text exerciseId FK
-    boolean overridesAutoSequence
-    text reason
-    boolean isActive
-    timestamp_3 assignedAt
-  }
-  e29["ContentUnit"] {
+  e26["ContentUnit"] {
     text id PK
     text courseId FK
     text gradeLevelId FK
@@ -405,7 +365,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e30["Course"] {
+  e27["Course"] {
     text id PK
     text title
     text slug
@@ -417,7 +377,7 @@ erDiagram
     text centerId FK
     text teacherId FK
   }
-  e31["Enrollment"] {
+  e28["Enrollment"] {
     text id PK
     timestamp_3 enrolledAt
     timestamp_3 completedAt
@@ -426,7 +386,7 @@ erDiagram
     text courseId FK
     text tutorId
   }
-  e32["Exercise"] {
+  e29["Exercise"] {
     text id PK
     text lessonId FK
     text unitId
@@ -443,8 +403,9 @@ erDiagram
     boolean isActive
     timestamp_3 createdAt
     timestamp_3 updatedAt
+    unknown ageLessonId FK
   }
-  e33["ExerciseAttempt"] {
+  e30["ExerciseAttempt"] {
     text id PK
     text studentId FK
     text exerciseId FK
@@ -462,7 +423,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e34["FeePlan"] {
+  e31["FeePlan"] {
     text id PK
     text name
     text description
@@ -476,19 +437,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e35["FinancialTransaction"] {
-    text id PK
-    double_precision amount
-    transactiontype type
-    text description
-    text status
-    jsonb metadata
-    timestamp_3 createdAt
-    timestamp_3 updatedAt
-    text userId FK
-    text centerId FK
-  }
-  e36["GamificationProfile"] {
+  e32["GamificationProfile"] {
     text id PK
     int xp
     int level
@@ -500,12 +449,12 @@ erDiagram
     int nextLevelXP
     text userId FK
   }
-  e37["GradeLevel"] {
+  e33["GradeLevel"] {
     text id PK
     int level
     text label
   }
-  e38["HelpRequest"] {
+  e34["HelpRequest"] {
     text id PK
     text studentId FK
     text sessionId FK
@@ -522,7 +471,7 @@ erDiagram
     timestamp_3 slaDueAt
     text centreId FK
   }
-  e39["HomeworkAssignment"] {
+  e35["HomeworkAssignment"] {
     text id PK
     text centreId
     text studentId FK
@@ -543,7 +492,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e40["HomeworkExercise"] {
+  e36["HomeworkExercise"] {
     text id PK
     text homeworkId FK
     text exerciseId FK
@@ -552,7 +501,7 @@ erDiagram
     double_precision score
     timestamp_3 createdAt
   }
-  e41["Invoice"] {
+  e37["Invoice"] {
     text id PK
     text invoiceNumber
     text studentAccountId FK
@@ -572,7 +521,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e42["InvoiceLine"] {
+  e38["InvoiceLine"] {
     text id PK
     text invoiceId FK
     text description
@@ -582,7 +531,7 @@ erDiagram
     int order
     timestamp_3 createdAt
   }
-  e43["LeaderboardOptIn"] {
+  e39["LeaderboardOptIn"] {
     text id PK
     text userId FK
     boolean enabled
@@ -590,7 +539,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e44["Lesson"] {
+  e40["Lesson"] {
     text id PK
     text title
     text description
@@ -600,7 +549,7 @@ erDiagram
     text moduleId FK
     text unitId FK
   }
-  e45["LessonPlan"] {
+  e41["LessonPlan"] {
     text id PK
     text lessonId FK
     lessonplantype planType
@@ -619,7 +568,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e46["Module"] {
+  e42["Module"] {
     text id PK
     text title
     text description
@@ -628,7 +577,7 @@ erDiagram
     timestamp_3 updatedAt
     text courseId FK
   }
-  e47["Notification"] {
+  e43["Notification"] {
     text id PK
     text type
     text title
@@ -641,7 +590,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e48["Payment"] {
+  e44["Payment"] {
     text id PK
     text invoiceId FK
     decimal_10_2 amount
@@ -654,20 +603,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e49["PhysicalWorkUpload"] {
-    text id PK
-    text studentId FK
-    text exerciseId FK
-    text sessionEnrollmentId FK
-    text imageUrls
-    text qrCodeIdentifier
-    jsonb annotations
-    text uploadedById FK
-    text notes
-    timestamp_3 createdAt
-    timestamp_3 updatedAt
-  }
-  e50["Progress"] {
+  e45["Progress"] {
     text id PK
     boolean completed
     timestamp_3 startedAt
@@ -676,7 +612,7 @@ erDiagram
     text userId FK
     text lessonId FK
   }
-  e51["Refund"] {
+  e46["Refund"] {
     text id PK
     text refundNumber
     text paymentId FK
@@ -694,7 +630,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e52["SLAConfig"] {
+  e47["SLAConfig"] {
     text id PK
     tickettype ticketType
     ticketpriority priority
@@ -704,20 +640,17 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e53["Session"] {
+  e48["Session"] {
     text id PK
     text title
     text description
     sessionprovider provider
-    text providerMeetingId
-    text joinUrl
     timestamp_3 startTime
     timestamp_3 endTime
     text timezone
     int duration
     sessionstatus status
     text recordingUrl
-    text transcriptUrl
     jsonb metadata
     timestamp_3 createdAt
     timestamp_3 updatedAt
@@ -727,21 +660,12 @@ erDiagram
     videoprovider videoProvider
     text videoRoomId
     text videoRoomUrl
-    timestamp_3 recordingStartedAt
     text tutorId FK
     text centreId FK
     text classId FK
     int maxStudents
   }
-  e54["SessionAttendance"] {
-    text id PK
-    timestamp_3 joinedAt
-    timestamp_3 leftAt
-    boolean attended
-    text sessionId FK
-    text userId FK
-  }
-  e55["SessionPlanItem"] {
+  e49["SessionPlanItem"] {
     text id PK
     text enrollmentId FK
     text centreId FK
@@ -758,7 +682,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e56["SessionPresenceLog"] {
+  e50["SessionPresenceLog"] {
     text id PK
     text centreId FK
     text sessionId FK
@@ -767,7 +691,7 @@ erDiagram
     text event
     timestamp_3 timestamp
   }
-  e57["SessionTemplate"] {
+  e51["SessionTemplate"] {
     text id PK
     text tutorId FK
     text centreId FK
@@ -782,7 +706,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e58["Streak"] {
+  e52["Streak"] {
     text id PK
     text userId FK
     streaktype type
@@ -793,7 +717,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e59["StudentAccount"] {
+  e53["StudentAccount"] {
     text id PK
     text studentId FK
     decimal_10_2 totalBilled
@@ -804,7 +728,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e60["StudentAgeAssessment"] {
+  e54["StudentAgeAssessment"] {
     text id PK
     text studentId
     tuitionsubject subject
@@ -822,7 +746,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e61["StudentGoal"] {
+  e55["StudentGoal"] {
     text id PK
     text studentId FK
     text goalText
@@ -833,7 +757,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e62["StudentSessionEnrollment"] {
+  e56["StudentSessionEnrollment"] {
     text id PK
     text sessionId FK
     text studentId FK
@@ -851,7 +775,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e63["StudentStrengthWeakness"] {
+  e57["StudentStrengthWeakness"] {
     text id PK
     text studentId FK
     text courseId FK
@@ -861,7 +785,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e64["SubjectAssessment"] {
+  e58["SubjectAssessment"] {
     text id PK
     text studentId FK
     text courseId FK
@@ -876,7 +800,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e65["Ticket"] {
+  e59["Ticket"] {
     text id PK
     text ticketNumber
     tickettype type
@@ -893,17 +817,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e66["TicketAttachment"] {
-    text id PK
-    text ticketId FK
-    text filename
-    text url
-    text mimeType
-    int size
-    text uploadedById FK
-    timestamp_3 createdAt
-  }
-  e67["TicketComment"] {
+  e60["TicketComment"] {
     text id PK
     text ticketId FK
     text userId FK
@@ -914,7 +828,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e68["TutorNote"] {
+  e61["TutorNote"] {
     text id PK
     text enrollmentId FK
     text studentId FK
@@ -925,7 +839,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e69["User"] {
+  e62["User"] {
     text id PK
     text email
     text name
@@ -944,7 +858,7 @@ erDiagram
     text centerId FK
     text parentId FK
   }
-  e70["VideoParticipant"] {
+  e63["VideoParticipant"] {
     text id PK
     text sessionId FK
     text userId FK
@@ -956,30 +870,7 @@ erDiagram
     boolean audioEnabled
     boolean screenShareEnabled
   }
-  e71["VideoRecording"] {
-    text id PK
-    text sessionId FK
-    text recordingId
-    timestamp_3 startedAt
-    timestamp_3 endedAt
-    int durationMs
-    text downloadUrl
-    text streamUrl
-    text transcriptionUrl
-    recordingstatus status
-    text centreId FK
-  }
-  e72["WhiteboardState"] {
-    text id PK
-    text centreId FK
-    text sessionId FK
-    text studentId FK
-    text exerciseId
-    jsonb stateJson
-    timestamp_3 createdAt
-    timestamp_3 updatedAt
-  }
-  e73["XPTransaction"] {
+  e64["XPTransaction"] {
     text id PK
     text userId FK
     int amount
@@ -988,191 +879,250 @@ erDiagram
     text description
     timestamp_3 createdAt
   }
-  e74["StudentSessionActivity_enrollmentId_fkey"] {
+  e65["AcademicProfileLog_assessmentReviewId_fkey"] {
     %% columns not resolved
   }
-  e75["StudentSessionActivity_exerciseId_fkey"] {
+  e66["AssessmentReview_assessorId_fkey"] {
     %% columns not resolved
   }
-  e76["pg_constraint"] {
+  e67["AssessmentReview_exerciseAttemptId_fkey"] {
     %% columns not resolved
   }
-  e65 }o--o| e69 : "foreign key"
-  e65 }o--|| e22 : "foreign key"
-  e19 }o--|| e69 : "foreign key"
-  e19 }o--|| e20 : "foreign key"
-  e21 }o--|| e14 : "foreign key"
-  e21 }o--|| e53 : "foreign key"
-  e21 }o--|| e69 : "foreign key"
-  e1 }o--o| e12 : "foreign key"
-  e1 }o--|| e69 : "foreign key"
-  e1 }o--|| e64 : "foreign key"
-  e1 }o--|| e30 : "foreign key"
-  e48 }o--|| e69 : "foreign key"
-  e48 }o--|| e41 : "foreign key"
-  e43 }o--|| e69 : "foreign key"
-  e26 }o--|| e24 : "foreign key"
-  e4 }o--o| e69 : "foreign key"
-  e4 }o--|| e22 : "foreign key"
-  e71 }o--|| e53 : "foreign key"
-  e71 }o--|| e22 : "foreign key"
-  e49 }o--o| e32 : "foreign key"
-  e49 }o--|| e69 : "foreign key"
-  e49 }o--o| e62 : "foreign key"
-  e63 }o--|| e69 : "foreign key"
-  e63 }o--o| e30 : "foreign key"
-  e29 }o--|| e37 : "foreign key"
-  e29 }o--|| e30 : "foreign key"
-  e46 }o--|| e30 : "foreign key"
+  e68["AssessmentReview_physicalWorkUploadId_fkey"] {
+    %% columns not resolved
+  }
+  e69["AssessmentReview_rubricId_fkey"] {
+    %% columns not resolved
+  }
+  e70["ChatMessage_recipientId_fkey"] {
+    %% columns not resolved
+  }
+  e71["ChatMessage_senderId_fkey"] {
+    %% columns not resolved
+  }
+  e72["ChatMessage_sessionId_fkey"] {
+    %% columns not resolved
+  }
+  e73["ContentAssignment_courseId_fkey"] {
+    %% columns not resolved
+  }
+  e74["ContentAssignment_exerciseId_fkey"] {
+    %% columns not resolved
+  }
+  e75["ContentAssignment_sessionEnrollmentId_fkey"] {
+    %% columns not resolved
+  }
+  e76["ContentAssignment_studentId_fkey"] {
+    %% columns not resolved
+  }
+  e77["ContentAssignment_tutorId_fkey"] {
+    %% columns not resolved
+  }
+  e78["FinancialTransaction_centerId_fkey"] {
+    %% columns not resolved
+  }
+  e79["FinancialTransaction_userId_fkey"] {
+    %% columns not resolved
+  }
+  e80["PhysicalWorkUpload_exerciseId_fkey"] {
+    %% columns not resolved
+  }
+  e81["PhysicalWorkUpload_sessionEnrollmentId_fkey"] {
+    %% columns not resolved
+  }
+  e82["PhysicalWorkUpload_studentId_fkey"] {
+    %% columns not resolved
+  }
+  e83["PhysicalWorkUpload_uploadedById_fkey"] {
+    %% columns not resolved
+  }
+  e84["SessionAttendance_sessionId_fkey"] {
+    %% columns not resolved
+  }
+  e85["SessionAttendance_userId_fkey"] {
+    %% columns not resolved
+  }
+  e86["StudentSessionActivity_enrollmentId_fkey"] {
+    %% columns not resolved
+  }
+  e87["StudentSessionActivity_exerciseId_fkey"] {
+    %% columns not resolved
+  }
+  e88["TicketAttachment_ticketId_fkey"] {
+    %% columns not resolved
+  }
+  e89["TicketAttachment_uploadedById_fkey"] {
+    %% columns not resolved
+  }
+  e90["VideoRecording_centreId_fkey"] {
+    %% columns not resolved
+  }
+  e91["VideoRecording_sessionId_fkey"] {
+    %% columns not resolved
+  }
+  e92["WhiteboardState_centreId_fkey"] {
+    %% columns not resolved
+  }
+  e93["WhiteboardState_sessionId_fkey"] {
+    %% columns not resolved
+  }
+  e94["WhiteboardState_studentId_fkey"] {
+    %% columns not resolved
+  }
+  e95["pg_constraint"] {
+    %% columns not resolved
+  }
+  e59 }o--o| e62 : "foreign key"
+  e59 }o--|| e21 : "foreign key"
+  e18 }o--|| e62 : "foreign key"
+  e18 }o--|| e19 : "foreign key"
+  e20 }o--|| e13 : "foreign key"
+  e20 }o--|| e48 : "foreign key"
+  e20 }o--|| e62 : "foreign key"
+  e1 }o--|| e62 : "foreign key"
+  e1 }o--|| e58 : "foreign key"
+  e1 }o--|| e27 : "foreign key"
+  e44 }o--|| e62 : "foreign key"
+  e44 }o--|| e37 : "foreign key"
+  e39 }o--|| e62 : "foreign key"
+  e24 }o--|| e22 : "foreign key"
+  e4 }o--o| e62 : "foreign key"
+  e4 }o--|| e21 : "foreign key"
+  e57 }o--|| e62 : "foreign key"
+  e57 }o--o| e27 : "foreign key"
+  e26 }o--|| e33 : "foreign key"
+  e26 }o--|| e27 : "foreign key"
+  e42 }o--|| e27 : "foreign key"
   e8 }o--o| e11 : "foreign key"
   e8 }o--|| e9 : "foreign key"
-  e8 }o--o| e69 : "foreign key"
-  e8 }o--|| e22 : "foreign key"
-  e8 }o--|| e60 : "foreign key"
-  e13 }o--|| e37 : "foreign key"
-  e13 }o--|| e30 : "foreign key"
-  e44 }o--o| e29 : "foreign key"
-  e44 }o--|| e46 : "foreign key"
-  e36 }o--|| e69 : "foreign key"
-  e73 }o--|| e69 : "foreign key"
-  e51 }o--|| e48 : "foreign key"
-  e51 }o--o| e10 : "foreign key"
-  e51 }o--o| e69 : "foreign key"
-  e42 }o--|| e41 : "foreign key"
-  e67 }o--|| e65 : "foreign key"
-  e67 }o--|| e69 : "foreign key"
-  e14 }o--|| e53 : "foreign key"
-  e14 }o--o| e69 : "foreign key"
-  e32 }o--|| e44 : "foreign key"
-  e56 }o--|| e53 : "foreign key"
-  e56 }o--|| e69 : "foreign key"
-  e56 }o--|| e22 : "foreign key"
-  e56 }o--|| e62 : "foreign key"
-  e3 }o--|| e69 : "foreign key"
-  e3 }o--|| e22 : "foreign key"
+  e8 }o--o| e62 : "foreign key"
+  e8 }o--|| e21 : "foreign key"
+  e8 }o--|| e54 : "foreign key"
+  e12 }o--|| e33 : "foreign key"
+  e12 }o--|| e27 : "foreign key"
+  e40 }o--o| e26 : "foreign key"
+  e40 }o--|| e42 : "foreign key"
+  e32 }o--|| e62 : "foreign key"
+  e64 }o--|| e62 : "foreign key"
+  e46 }o--|| e44 : "foreign key"
+  e46 }o--o| e10 : "foreign key"
+  e46 }o--o| e62 : "foreign key"
+  e38 }o--|| e37 : "foreign key"
+  e60 }o--|| e59 : "foreign key"
+  e60 }o--|| e62 : "foreign key"
+  e13 }o--|| e48 : "foreign key"
+  e13 }o--o| e62 : "foreign key"
+  e29 }o--o| e40 : "foreign key"
+  e29 }o--o| e6 : "foreign key"
+  e50 }o--|| e48 : "foreign key"
+  e50 }o--|| e62 : "foreign key"
+  e50 }o--|| e21 : "foreign key"
+  e50 }o--|| e56 : "foreign key"
   e3 }o--|| e62 : "foreign key"
-  e38 }o--o| e32 : "foreign key"
-  e38 }o--|| e53 : "foreign key"
-  e38 }o--o| e69 : "foreign key"
-  e38 }o--|| e22 : "foreign key"
-  e38 }o--o| e62 : "foreign key"
-  e61 }o--|| e69 : "foreign key"
-  e23 }o--|| e53 : "foreign key"
-  e23 }o--o| e69 : "foreign key"
-  e58 }o--|| e69 : "foreign key"
-  e39 }o--|| e32 : "foreign key"
-  e39 }o--|| e69 : "foreign key"
-  e39 }o--o| e62 : "foreign key"
-  e39 }o--|| e30 : "foreign key"
-  e52 }o--|| e22 : "foreign key"
-  e55 }o--o| e32 : "foreign key"
-  e55 }o--o| e6 : "foreign key"
-  e55 }o--|| e22 : "foreign key"
+  e3 }o--|| e21 : "foreign key"
+  e3 }o--|| e56 : "foreign key"
+  e34 }o--o| e29 : "foreign key"
+  e34 }o--|| e48 : "foreign key"
+  e34 }o--o| e62 : "foreign key"
+  e34 }o--|| e21 : "foreign key"
+  e34 }o--o| e56 : "foreign key"
   e55 }o--|| e62 : "foreign key"
+  e52 }o--|| e62 : "foreign key"
+  e35 }o--|| e29 : "foreign key"
+  e35 }o--|| e62 : "foreign key"
+  e35 }o--o| e56 : "foreign key"
+  e35 }o--o| e27 : "foreign key"
+  e47 }o--|| e21 : "foreign key"
+  e49 }o--o| e29 : "foreign key"
+  e49 }o--o| e6 : "foreign key"
+  e49 }o--|| e21 : "foreign key"
+  e49 }o--|| e56 : "foreign key"
   e9 }o--|| e11 : "foreign key"
-  e9 }o--o| e22 : "foreign key"
-  e15 }o--|| e22 : "foreign key"
-  e24 }o--|| e69 : "foreign key"
-  e24 }o--|| e22 : "foreign key"
-  e10 }o--o| e69 : "foreign key"
-  e10 }o--|| e22 : "foreign key"
-  e50 }o--|| e44 : "foreign key"
-  e50 }o--|| e69 : "foreign key"
-  e16 }o--|| e22 : "foreign key"
+  e9 }o--o| e21 : "foreign key"
+  e14 }o--|| e21 : "foreign key"
+  e22 }o--|| e62 : "foreign key"
+  e22 }o--|| e21 : "foreign key"
+  e10 }o--o| e62 : "foreign key"
+  e10 }o--|| e21 : "foreign key"
+  e45 }o--|| e40 : "foreign key"
+  e45 }o--|| e62 : "foreign key"
+  e15 }o--|| e21 : "foreign key"
   e6 }o--|| e11 : "foreign key"
-  e6 }o--o| e22 : "foreign key"
-  e18 }o--|| e36 : "foreign key"
-  e53 }o--o| e24 : "foreign key"
-  e53 }o--|| e69 : "foreign key"
-  e53 }o--|| e22 : "foreign key"
-  e40 }o--|| e32 : "foreign key"
-  e40 }o--|| e39 : "foreign key"
-  e12 }o--o| e49 : "foreign key"
-  e12 }o--o| e13 : "foreign key"
-  e12 }o--|| e69 : "foreign key"
-  e12 }o--o| e33 : "foreign key"
-  e45 }o--|| e44 : "foreign key"
-  e17 }o--|| e16 : "foreign key"
-  e17 }o--|| e69 : "foreign key"
-  e35 }o--|| e69 : "foreign key"
-  e35 }o--|| e22 : "foreign key"
-  e69 }o--o| e69 : "foreign key"
-  e69 }o--|| e22 : "foreign key"
-  e2 }o--|| e36 : "foreign key"
-  e27 }o--|| e44 : "foreign key"
-  e47 }o--|| e69 : "foreign key"
-  e33 }o--|| e32 : "foreign key"
-  e33 }o--o| e39 : "foreign key"
-  e33 }o--|| e69 : "foreign key"
-  e33 }o--o| e62 : "foreign key"
-  e28 }o--o| e32 : "foreign key"
-  e28 }o--|| e69 : "foreign key"
-  e28 }o--o| e62 : "foreign key"
-  e28 }o--|| e30 : "foreign key"
-  e66 }o--|| e65 : "foreign key"
-  e66 }o--|| e69 : "foreign key"
-  e0 }o--|| e69 : "foreign key"
-  e64 }o--|| e69 : "foreign key"
-  e64 }o--|| e30 : "foreign key"
-  e62 }o--o| e44 : "foreign key"
-  e62 }o--|| e53 : "foreign key"
-  e62 }o--|| e69 : "foreign key"
-  e62 }o--|| e22 : "foreign key"
-  e62 }o--o| e30 : "foreign key"
-  e54 }o--|| e53 : "foreign key"
-  e54 }o--|| e69 : "foreign key"
-  e68 }o--|| e69 : "foreign key"
-  e68 }o--o| e62 : "foreign key"
-  e68 }o--o| e30 : "foreign key"
+  e6 }o--o| e21 : "foreign key"
+  e17 }o--|| e32 : "foreign key"
+  e48 }o--o| e22 : "foreign key"
+  e48 }o--|| e62 : "foreign key"
+  e48 }o--|| e21 : "foreign key"
+  e36 }o--|| e29 : "foreign key"
+  e36 }o--|| e35 : "foreign key"
+  e41 }o--|| e40 : "foreign key"
+  e16 }o--|| e15 : "foreign key"
+  e16 }o--|| e62 : "foreign key"
+  e62 }o--o| e62 : "foreign key"
+  e62 }o--|| e21 : "foreign key"
+  e2 }o--|| e32 : "foreign key"
+  e25 }o--|| e40 : "foreign key"
+  e43 }o--|| e62 : "foreign key"
+  e30 }o--|| e29 : "foreign key"
+  e30 }o--o| e35 : "foreign key"
+  e30 }o--|| e62 : "foreign key"
+  e30 }o--o| e56 : "foreign key"
+  e0 }o--|| e62 : "foreign key"
+  e58 }o--|| e62 : "foreign key"
+  e58 }o--|| e27 : "foreign key"
+  e56 }o--o| e40 : "foreign key"
+  e56 }o--|| e48 : "foreign key"
+  e56 }o--|| e62 : "foreign key"
+  e56 }o--|| e21 : "foreign key"
+  e56 }o--o| e27 : "foreign key"
+  e61 }o--|| e62 : "foreign key"
+  e61 }o--o| e56 : "foreign key"
+  e61 }o--o| e27 : "foreign key"
   e5 }o--o| e11 : "foreign key"
-  e5 }o--|| e69 : "foreign key"
-  e5 }o--|| e22 : "foreign key"
-  e5 }o--|| e60 : "foreign key"
-  e72 }o--|| e53 : "foreign key"
-  e72 }o--|| e69 : "foreign key"
-  e72 }o--|| e22 : "foreign key"
-  e30 }o--|| e69 : "foreign key"
-  e30 }o--|| e22 : "foreign key"
-  e25 }o--|| e24 : "foreign key"
-  e25 }o--|| e69 : "foreign key"
+  e5 }o--|| e62 : "foreign key"
+  e5 }o--|| e21 : "foreign key"
+  e5 }o--|| e54 : "foreign key"
+  e27 }o--|| e62 : "foreign key"
+  e27 }o--|| e21 : "foreign key"
+  e23 }o--|| e22 : "foreign key"
+  e23 }o--|| e62 : "foreign key"
   e7 }o--|| e6 : "foreign key"
-  e7 }o--o| e53 : "foreign key"
-  e7 }o--o| e69 : "foreign key"
-  e7 }o--|| e22 : "foreign key"
-  e7 }o--|| e60 : "foreign key"
-  e60 }o--o| e11 : "foreign key"
-  e60 }o--|| e69 : "foreign key"
-  e60 }o--|| e22 : "foreign key"
-  e31 }o--|| e69 : "foreign key"
-  e31 }o--|| e30 : "foreign key"
-  e41 }o--|| e22 : "foreign key"
-  e41 }o--|| e59 : "foreign key"
-  e41 }o--o| e34 : "foreign key"
-  e57 }o--|| e69 : "foreign key"
-  e57 }o--|| e22 : "foreign key"
-  e59 }o--|| e69 : "foreign key"
-  e59 }o--|| e22 : "foreign key"
-  e34 }o--|| e22 : "foreign key"
-  e70 }o--|| e53 : "foreign key"
-  e70 }o--|| e69 : "foreign key"
+  e7 }o--o| e48 : "foreign key"
+  e7 }o--o| e62 : "foreign key"
+  e7 }o--|| e21 : "foreign key"
+  e7 }o--|| e54 : "foreign key"
+  e54 }o--o| e11 : "foreign key"
+  e54 }o--|| e62 : "foreign key"
+  e54 }o--|| e21 : "foreign key"
+  e28 }o--|| e62 : "foreign key"
+  e28 }o--|| e27 : "foreign key"
+  e37 }o--|| e21 : "foreign key"
+  e37 }o--|| e53 : "foreign key"
+  e37 }o--o| e31 : "foreign key"
+  e51 }o--|| e62 : "foreign key"
+  e51 }o--|| e21 : "foreign key"
+  e53 }o--|| e62 : "foreign key"
+  e53 }o--|| e21 : "foreign key"
+  e31 }o--|| e21 : "foreign key"
+  e63 }o--|| e48 : "foreign key"
+  e63 }o--|| e62 : "foreign key"
 %% produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter
 ```
 
 | Store | Kind | Columns | Declared in | Drawn |
 |---|---|---|---|---|
 | `AcademicProfile` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `AcademicProfileLog` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `AcademicProfileLog` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `Achievement` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `ActivityLog` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201040000_work_record/migration.sql | yes |
 | `AdminLoginLog` | PostgreSQL table | 14 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
 | `AgeAssessmentHistory` | PostgreSQL table | 12 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
-| `AgeAssessmentLesson` | PostgreSQL table | 17 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | yes |
+| `AgeAssessmentLesson` | PostgreSQL table | 16 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `AgeLessonCompletion` | PostgreSQL table | 18 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
 | `AgePromotionAttempt` | PostgreSQL table | 17 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
 | `AgePromotionTest` | PostgreSQL table | 15 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | yes |
 | `ApprovalRequest` | PostgreSQL table | 16 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `AssessmentAge` | PostgreSQL table | 8 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
-| `AssessmentReview` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `AssessmentRubric` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `AttendanceRecord` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `AuditEvent` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
@@ -1183,23 +1133,20 @@ erDiagram
 | `BadgeDefinition` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `CatchUpPackage` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Center` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | yes |
-| `ChatMessage` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `ClassCohort` | PostgreSQL table | 17 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql | yes |
 | `ClassMembership` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `ClassScheduleRule` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Content` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `ContentAssignment` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `ContentUnit` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Course` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Enrollment` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `Exercise` | PostgreSQL table | 16 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `Exercise` | PostgreSQL table | 17 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `ExerciseAttempt` | PostgreSQL table | 16 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `FeePlan` | PostgreSQL table | 12 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `FinancialTransaction` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | yes |
 | `GamificationProfile` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `GradeLevel` | PostgreSQL table | 3 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `HelpRequest` | PostgreSQL table | 15 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `HomeworkAssignment` | PostgreSQL table | 19 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `HomeworkAssignment` | PostgreSQL table | 19 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `HomeworkExercise` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Invoice` | PostgreSQL table | 18 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `InvoiceLine` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
@@ -1209,12 +1156,10 @@ erDiagram
 | `Module` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Notification` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Payment` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `PhysicalWorkUpload` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Progress` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Refund` | PostgreSQL table | 16 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `SLAConfig` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `Session` | PostgreSQL table | 27 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql | yes |
-| `SessionAttendance` | PostgreSQL table | 6 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `Session` | PostgreSQL table | 23 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `SessionPlanItem` | PostgreSQL table | 15 | prisma/migrations/20261201050000_session_plan/migration.sql | yes |
 | `SessionPresenceLog` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `SessionTemplate` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql | yes |
@@ -1226,16 +1171,41 @@ erDiagram
 | `StudentStrengthWeakness` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `SubjectAssessment` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Ticket` | PostgreSQL table | 15 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `TicketAttachment` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `TicketComment` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `TutorNote` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `User` | PostgreSQL table | 17 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `VideoParticipant` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `VideoRecording` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `WhiteboardState` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `XPTransaction` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `AcademicProfileLog_assessmentReviewId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `AssessmentReview_assessorId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `AssessmentReview_exerciseAttemptId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `AssessmentReview_physicalWorkUploadId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `AssessmentReview_rubricId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `ChatMessage_recipientId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `ChatMessage_senderId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `ChatMessage_sessionId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `ContentAssignment_courseId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `ContentAssignment_exerciseId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `ContentAssignment_sessionEnrollmentId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `ContentAssignment_studentId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `ContentAssignment_tutorId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `FinancialTransaction_centerId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `FinancialTransaction_userId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `PhysicalWorkUpload_exerciseId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `PhysicalWorkUpload_sessionEnrollmentId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `PhysicalWorkUpload_studentId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `PhysicalWorkUpload_uploadedById_fkey` | PostgreSQL table | not resolved |  | yes |
+| `SessionAttendance_sessionId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `SessionAttendance_userId_fkey` | PostgreSQL table | not resolved |  | yes |
 | `StudentSessionActivity_enrollmentId_fkey` | PostgreSQL table | not resolved |  | yes |
 | `StudentSessionActivity_exerciseId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `TicketAttachment_ticketId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `TicketAttachment_uploadedById_fkey` | PostgreSQL table | not resolved |  | yes |
+| `VideoRecording_centreId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `VideoRecording_sessionId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `WhiteboardState_centreId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `WhiteboardState_sessionId_fkey` | PostgreSQL table | not resolved |  | yes |
+| `WhiteboardState_studentId_fkey` | PostgreSQL table | not resolved |  | yes |
 | `pg_constraint` | PostgreSQL table | not resolved |  | yes |
 
 ## Tables the scanned DDL removes
@@ -1244,4 +1214,13 @@ Named elsewhere in the source, but a later statement drops or renames them, so t
 
 | Table | What happened |
 |---|---|
+| `AssessmentReview` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |
+| `ChatMessage` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |
+| `ContentAssignment` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |
+| `FinancialTransaction` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |
+| `PhysicalWorkUpload` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |
+| `SessionAttendance` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |
 | `StudentSessionActivity` | dropped in prisma/migrations/20261201050000_session_plan/migration.sql |
+| `TicketAttachment` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |
+| `VideoRecording` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |
+| `WhiteboardState` | dropped in prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql |

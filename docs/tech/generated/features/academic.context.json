@@ -34,32 +34,12 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/homework/route.ts",
-          "line": 9
+          "line": 17
         }
       ],
       "callers": [],
       "stores": [
         "HomeworkAssignment",
-        "User"
-      ],
-      "resolution": [
-        "exact"
-      ],
-      "served": true
-    },
-    {
-      "method": "GET",
-      "path": "/api/academic/catchups",
-      "handlers": [
-        {
-          "symbol": "GET",
-          "file": "app/api/academic/catchups/route.ts",
-          "line": 11
-        }
-      ],
-      "callers": [],
-      "stores": [
-        "CatchUpPackage",
         "User"
       ],
       "resolution": [
@@ -256,28 +236,6 @@
       "stores": [
         "Center",
         "ClassCohort",
-        "User"
-      ],
-      "resolution": [
-        "exact"
-      ],
-      "served": true
-    },
-    {
-      "method": "POST",
-      "path": "/api/academic/catchups",
-      "handlers": [
-        {
-          "symbol": "POST",
-          "file": "app/api/academic/catchups/route.ts",
-          "line": 83
-        }
-      ],
-      "callers": [],
-      "stores": [
-        "AttendanceRecord",
-        "CatchUpPackage",
-        "Session",
         "User"
       ],
       "resolution": [
@@ -516,7 +474,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/homework/route.ts",
-          "line": 150
+          "line": 157
         }
       ],
       "callers": [],
@@ -540,7 +498,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/homework/batch/route.ts",
-          "line": 13
+          "line": 23
         }
       ],
       "callers": [],
@@ -584,7 +542,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/sessions/[sessionId]/mode/route.ts",
-          "line": 27
+          "line": 28
         }
       ],
       "callers": [],
@@ -769,10 +727,6 @@
       "layer": "router"
     },
     {
-      "path": "app/api/academic/catchups/route.ts",
-      "layer": "router"
-    },
-    {
       "path": "app/api/academic/centre-settings/route.ts",
       "layer": "router"
     },
@@ -933,6 +887,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -952,10 +910,6 @@
     },
     {
       "name": "HomeworkAssignment",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "CatchUpPackage",
       "kind": "postgres_table"
     },
     {
@@ -1003,10 +957,6 @@
       "kind": "postgres_table"
     },
     {
-      "name": "AttendanceRecord",
-      "kind": "postgres_table"
-    },
-    {
       "name": "ClassMembership",
       "kind": "postgres_table"
     },
@@ -1031,24 +981,20 @@
       "kind": "postgres_table"
     },
     {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "CatchUpPackage",
+      "kind": "postgres_table"
+    },
+    {
       "name": "Exercise",
       "kind": "postgres_table"
     }
   ],
   "calls_to_other_groups": [],
   "gaps": [
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
-      "message": "No static frontend caller was found for GET /api/academic/catchups.",
-      "evidence": "app/api/academic/catchups/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
-      "message": "No static frontend caller was found for POST /api/academic/catchups.",
-      "evidence": "app/api/academic/catchups/route.ts"
-    },
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
@@ -1213,40 +1159,16 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/homework",
-          "app/api/academic/homework/route.ts:9",
+          "app/api/academic/homework/route.ts:17",
           "HomeworkAssignment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/homework/route.ts:9"
+          "app/api/academic/homework/route.ts:17"
         ],
         "stores": [
           "HomeworkAssignment",
-          "User"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "GET /api/academic/catchups",
-        "direction": "feature endpoint",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "GET /api/academic/catchups",
-          "app/api/academic/catchups/route.ts:11",
-          "CatchUpPackage",
-          "User"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/catchups/route.ts:11"
-        ],
-        "stores": [
-          "CatchUpPackage",
           "User"
         ],
         "resolution": [
@@ -1489,34 +1411,6 @@
         "stores": [
           "Center",
           "ClassCohort",
-          "User"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "POST /api/academic/catchups",
-        "direction": "feature endpoint",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/academic/catchups",
-          "app/api/academic/catchups/route.ts:83",
-          "AttendanceRecord",
-          "CatchUpPackage",
-          "Session",
-          "User"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/catchups/route.ts:83"
-        ],
-        "stores": [
-          "AttendanceRecord",
-          "CatchUpPackage",
-          "Session",
           "User"
         ],
         "resolution": [
@@ -1809,7 +1703,7 @@
         "static_chain": [
           "no static caller found",
           "POST /api/academic/homework",
-          "app/api/academic/homework/route.ts:150",
+          "app/api/academic/homework/route.ts:157",
           "AuditEvent",
           "Course",
           "Exercise",
@@ -1819,7 +1713,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/homework/route.ts:150"
+          "app/api/academic/homework/route.ts:157"
         ],
         "stores": [
           "AuditEvent",
@@ -1841,7 +1735,7 @@
         "static_chain": [
           "no static caller found",
           "POST /api/academic/homework/batch",
-          "app/api/academic/homework/batch/route.ts:13",
+          "app/api/academic/homework/batch/route.ts:23",
           "AuditEvent",
           "Course",
           "Exercise",
@@ -1851,7 +1745,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/homework/batch/route.ts:13"
+          "app/api/academic/homework/batch/route.ts:23"
         ],
         "stores": [
           "AuditEvent",
@@ -1897,13 +1791,13 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/academic/sessions/{sessionId}/mode",
-          "app/api/academic/sessions/[sessionId]/mode/route.ts:27",
+          "app/api/academic/sessions/[sessionId]/mode/route.ts:28",
           "AuditEvent",
           "Session"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/mode/route.ts:27"
+          "app/api/academic/sessions/[sessionId]/mode/route.ts:28"
         ],
         "stores": [
           "AuditEvent",

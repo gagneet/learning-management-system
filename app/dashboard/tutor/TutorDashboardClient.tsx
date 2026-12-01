@@ -12,7 +12,6 @@ import type {
   User,
   Module,
   Lesson,
-  SessionAttendance,
 } from "@prisma/client";
 
 interface TutorDashboardData {
@@ -40,14 +39,14 @@ interface TutorDashboardData {
       course: { title: string } | null;
       lesson: { title: string } | null;
     }[];
-    attendance: SessionAttendance[];
+    attendanceRecords: { id: string }[];
   })[];
   todaySessions: (Session & {
     studentEnrollments: {
       course: { title: string } | null;
       lesson: { title: string } | null;
     }[];
-    attendance: SessionAttendance[];
+    attendanceRecords: { id: string }[];
   })[];
   totalStudents: number;
   avgProgress: number;
@@ -199,7 +198,7 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
                         <span className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs">
                           {s.provider}
                         </span>
-                        <span>{s.attendance.length} attendees</span>
+                        <span>{s.attendanceRecords.length} present</span>
                       </div>
                     </div>
                     {s.sessionMode === "ONLINE" && s.meetingLink && s.status !== "COMPLETED" && (
@@ -364,14 +363,6 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
         defaultExpanded={false}
         persistKey="tutor-courses"
       >
-        <div className="flex justify-end mb-4 mt-4">
-          <Link
-            href="/courses/create"
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
-          >
-            + Create Course
-          </Link>
-        </div>
 
         {courses.length > 0 ? (
           <div className="space-y-4">
@@ -424,10 +415,7 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
           </div>
         ) : (
           <p className="text-gray-600 dark:text-gray-400 text-center py-8">
-            You haven&apos;t created any courses yet.{" "}
-            <Link href="/courses/create" className="text-blue-600 hover:underline">
-              Create your first course
-            </Link>
+            No courses assigned to you.
           </p>
         )}
       </CollapsibleSection>

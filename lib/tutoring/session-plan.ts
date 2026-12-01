@@ -35,7 +35,7 @@ export async function generateSessionPlans(
   const wanted = chosen.filter((p): p is NonNullable<typeof p> => p !== null);
   const lessons = wanted.length
     ? resolveLessons(
-        await tx.ageAssessmentLesson.findMany({
+        (await tx.ageAssessmentLesson.findMany({
           where: {
             isActive: true,
             AND: [
@@ -43,8 +43,16 @@ export async function generateSessionPlans(
               { OR: wanted.map((p) => ({ assessmentAgeId: p.currentAgeId, subject: p.subject, lessonNumber: p.currentLessonNumber })) },
             ],
           },
-          select: { id: true, assessmentAgeId: true, subject: true, lessonNumber: true, centreId: true, title: true, exerciseIds: true },
-        }),
+          select: {
+            id: true,
+            assessmentAgeId: true,
+            subject: true,
+            lessonNumber: true,
+            centreId: true,
+            title: true,
+            exercises: { where: { isActive: true }, orderBy: { sequenceOrder: "asc" }, select: { id: true } },
+          },
+        })).map(({ exercises, ...l }) => ({ ...l, exerciseIds: exercises.map((x) => x.id) })),
       )
     : [];
   const lessonFor = (p: (typeof wanted)[number] | null): PlanLesson | null =>

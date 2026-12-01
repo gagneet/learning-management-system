@@ -28,25 +28,26 @@ mindmap
       m18["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
       m19["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
       m20["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m21["prisma/schema.prisma"]
-    m22["Code: frontend"]
-      m23["app/dashboard/student/assessment/#91;placementId#93;/lesson/#91;lessonId#93;/LessonDetailCli"]
-      m24["app/dashboard/tutor/assessment/AssessmentGridClient.tsx"]
-      m25["app/dashboard/tutor/marking/LessonMarkingQueue.tsx"]
-    m26["Stores"]
-      m27["User (PostgreSQL table)"]
-      m28["StudentAgeAssessment (PostgreSQL table)"]
-      m29["AgeAssessmentHistory (PostgreSQL table)"]
-      m30["AssessmentAge (PostgreSQL table)"]
-      m31["AgeLessonCompletion (PostgreSQL table)"]
-      m32["AgeAssessmentLesson (PostgreSQL table)"]
-      m33["Notification (PostgreSQL table)"]
-      m34["AgePromotionTest (PostgreSQL table)"]
-    m35["Gaps"]
-      m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/lesson-comp"]
-      m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m21["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m22["prisma/schema.prisma"]
+    m23["Code: frontend"]
+      m24["app/dashboard/student/assessment/#91;placementId#93;/lesson/#91;lessonId#93;/LessonDetailCli"]
+      m25["app/dashboard/tutor/assessment/AssessmentGridClient.tsx"]
+      m26["app/dashboard/tutor/marking/LessonMarkingQueue.tsx"]
+    m27["Stores"]
+      m28["User (PostgreSQL table)"]
+      m29["StudentAgeAssessment (PostgreSQL table)"]
+      m30["AgeAssessmentHistory (PostgreSQL table)"]
+      m31["AssessmentAge (PostgreSQL table)"]
+      m32["AgeLessonCompletion (PostgreSQL table)"]
+      m33["AgeAssessmentLesson (PostgreSQL table)"]
+      m34["Notification (PostgreSQL table)"]
+      m35["AgePromotionTest (PostgreSQL table)"]
+    m36["Gaps"]
+      m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/lesson-comp"]
       m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
-      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/route.ts"]
+      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/route.ts"]
 ```
 
 ## Endpoints
@@ -81,6 +82,7 @@ None found.
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
+| prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

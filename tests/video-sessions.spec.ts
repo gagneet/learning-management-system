@@ -237,17 +237,6 @@ test.describe("Student Sessions Page - Video Join", () => {
     }
   });
 
-  test("should show recording link for completed video sessions", async ({ page }) => {
-    await page.goto("/dashboard/student/sessions");
-    const recordingButton = page
-      .getByRole("link", { name: /📼 Watch Recording/i })
-      .first();
-    const hasRecording = await recordingButton.isVisible({ timeout: 5000 }).catch(() => false);
-    if (hasRecording) {
-      const href = await recordingButton.getAttribute("href");
-      expect(href).toBeTruthy();
-    }
-  });
 
   test("student dashboard shows My Sessions card", async ({ page }) => {
     await page.goto("/dashboard");
@@ -273,15 +262,7 @@ test.describe("Video Session API Endpoints", () => {
     expect(response.status()).toBe(401);
   });
 
-  test("GET /api/sessions/:id/video/recording - requires authentication", async ({ request }) => {
-    const response = await request.get("/api/sessions/test-session-id/video/recording");
-    expect(response.status()).toBe(401);
-  });
 
-  test("POST /api/sessions/:id/video/recording - requires authentication", async ({ request }) => {
-    const response = await request.post("/api/sessions/test-session-id/video/recording");
-    expect(response.status()).toBe(401);
-  });
 
   test("DELETE /api/sessions/:id/video/create - requires authentication", async ({ request }) => {
     const response = await request.delete("/api/sessions/test-session-id/video/create");
