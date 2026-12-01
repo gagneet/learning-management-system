@@ -237,7 +237,7 @@ components/
 ├── Footer.tsx                    # Application footer
 ├── NotificationBell.tsx          # Notification dropdown
 ├── NotificationProvider.tsx      # Notification context provider
-├── ClickableCard.tsx             # Accessible card component
+├── ui/Card.tsx                   # Card / LinkCard (stretched title link) / StatTile
 ├── ThemeToggle.tsx               # Theme switcher (LIGHT/GRAY/DARK)
 ├── Providers.tsx                 # Root context providers
 └── dashboard/

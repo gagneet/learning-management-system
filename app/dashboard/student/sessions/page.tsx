@@ -107,7 +107,7 @@ export default async function StudentSessionsPage() {
               {upcomingSessions.map((s) => (
                 <div
                   key={s.id}
-                  className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
+                  className="relative has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -130,7 +130,7 @@ export default async function StudentSessionsPage() {
                         )}
                       </div>
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                        {s.title}
+                        <Link href={`/dashboard/student/session/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">{s.title}</Link>
                       </h3>
                       <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
                         {s.studentEnrollments[0]?.planItems[0]?.ageLesson?.title ?? s.description ?? "Tutoring session"}
@@ -149,7 +149,7 @@ export default async function StudentSessionsPage() {
                         )}
                       </div>
                     </div>
-                    <div className="flex gap-2 flex-wrap">
+                    <div className="relative z-10 flex gap-2 flex-wrap">
                       <Link
                         href={`/dashboard/student/session/${s.id}`}
                         className={`px-4 py-2 rounded-lg font-semibold transition-colors ${
@@ -213,7 +213,7 @@ export default async function StudentSessionsPage() {
                 return (
                   <div
                     key={s.id}
-                    className="border border-gray-200 dark:border-gray-700 rounded-lg p-4"
+                    className="relative has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -231,7 +231,7 @@ export default async function StudentSessionsPage() {
                           </span>
                         </div>
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                          {s.title}
+                          <Link href={`/dashboard/student/session/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">{s.title}</Link>
                         </h3>
                         <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
                           {s.studentEnrollments[0]?.planItems[0]?.ageLesson?.title ?? s.description ?? "Tutoring session"}
@@ -244,9 +244,7 @@ export default async function StudentSessionsPage() {
                           </span>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                      </div>
-                    </div>
+                                          </div>
                   </div>
                 );
               })}

@@ -1,5 +1,5 @@
 import { Footer } from "@/components/Footer";
-import { ClickableCard } from "@/components/ClickableCard";
+import { LinkCard } from "@/components/ui/Card";
 import Link from "next/link";
 
 export default function AboutPage() {
@@ -38,32 +38,32 @@ export default function AboutPage() {
           <div className="container mx-auto px-4">
             <h2 className="text-3xl font-bold mb-12 text-center">What Makes Us Different</h2>
             <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-              <ClickableCard
+              <LinkCard
                 title="🔒 Security First"
                 description="Every action is logged in our comprehensive audit trail. Multi-tenant architecture ensures complete data isolation between learning centres."
                 href="/privacy"
               />
-              <ClickableCard
+              <LinkCard
                 title="👥 Role-Based Access"
                 description="7 distinct user roles with granular permissions ensure the right people have the right access at the right time."
                 href="/features"
               />
-              <ClickableCard
+              <LinkCard
                 title="📊 Complete Transparency"
                 description="Full audit history available to administrators and users. Track all changes, transfers, and actions for compliance and peace of mind."
                 href="/features"
               />
-              <ClickableCard
+              <LinkCard
                 title="🎓 Academic Excellence"
                 description="Track student progress, attendance, and academic profiles. Automated catch-up packages for absent students ensure no one falls behind."
                 href="/features"
               />
-              <ClickableCard
+              <LinkCard
                 title="💰 Financial Management"
                 description="Comprehensive invoicing, payment tracking, and refund approval workflows with full audit trails for financial accountability."
                 href="/features"
               />
-              <ClickableCard
+              <LinkCard
                 title="🎮 Gamification"
                 description="XP points, badges, achievements, and streaks keep students engaged and motivated throughout their learning journey."
                 href="/features"

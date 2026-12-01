@@ -29,6 +29,16 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
     take: 100,
   });
 
+  // Link each approval to its invoice (refunds via their payment) — only for viewers who can open invoices.
+  const canViewInvoices = hasPermission(session, Permissions.FINANCE_INVOICE_VIEW_ALL);
+  const refundIds = approvals.filter((a) => a.resourceType === "Refund").map((a) => a.resourceId);
+  const refunds = canViewInvoices && refundIds.length
+    ? await prisma.refund.findMany({ where: { id: { in: refundIds } }, select: { id: true, payment: { select: { invoiceId: true } } } })
+    : [];
+  const refundInvoice = new Map(refunds.map((r) => [r.id, r.payment.invoiceId]));
+  const invoiceFor = (a: { resourceType: string; resourceId: string }): string | null | undefined =>
+    !canViewInvoices ? null : a.resourceType === "Invoice" ? a.resourceId : a.resourceType === "Refund" ? refundInvoice.get(a.resourceId) : null;
+
   const now = new Date();
   const canApprove = hasPermission(session, Permissions.APPROVAL_APPROVE);
   const canReject = hasPermission(session, Permissions.APPROVAL_REJECT);
@@ -80,7 +90,13 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Requested by <span className="font-semibold">{a.requestedByName}</span> on {a.createdAt.toLocaleString()}
                   {" · "}
-                  {a.resourceType} <span className="font-mono">{a.resourceId}</span>
+                  {invoiceFor(a) ? (
+                    <Link href={`/dashboard/supervisor/fees/invoices/${invoiceFor(a)}`} className="font-semibold text-blue-700 underline dark:text-blue-300">
+                      View invoice{a.resourceType === "Refund" ? " for this refund" : ""}
+                    </Link>
+                  ) : (
+                    <>{a.resourceType} <span className="font-mono">{a.resourceId}</span></>
+                  )}
                   {" · "}expires {a.expiresAt.toLocaleString()}
                 </p>
                 {Object.keys(metadata).length > 0 && (

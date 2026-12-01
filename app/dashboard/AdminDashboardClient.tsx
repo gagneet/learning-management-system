@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { ActionCardsSection } from "@/components/dashboard/ActionCardsSection";
+import { StatTile } from "@/components/ui/Card";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 import { ProgressBar } from "@/components/ProgressBar";
 import type { Enrollment, User, Course } from "@prisma/client";
@@ -66,45 +67,10 @@ export function AdminDashboardClient({ data }: { data: AdminDashboardData }) {
         persistKey="admin-metrics"
       >
         <div className="grid md:grid-cols-4 gap-6 mt-4">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Total Courses
-            </h3>
-            <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">{courseCount}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-              Across all centres
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Avg Progress
-            </h3>
-            <p className="text-3xl font-bold text-green-600 dark:text-green-400">{avgProgress.toFixed(0)}%</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-              Overall completion
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Active Users
-            </h3>
-            <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">{userCount}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-              Registered users
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Students
-            </h3>
-            <p className="text-3xl font-bold text-orange-600 dark:text-orange-400">{activeStudents}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-              Enrolled students
-            </p>
-          </div>
+          <StatTile href="/admin/courses" label="Total Courses" value={courseCount} valueClassName="text-blue-700 dark:text-blue-300" />
+          <StatTile href="/admin/analytics" label="Avg Progress" value={`${avgProgress.toFixed(0)}%`} valueClassName="text-green-700 dark:text-green-300" />
+          <StatTile href="/admin/users" label="Active Users" value={userCount} valueClassName="text-purple-700 dark:text-purple-300" />
+          <StatTile href="/admin/users" label="Students" value={activeStudents} valueClassName="text-orange-700 dark:text-orange-300" />
         </div>
       </CollapsibleSection>
 

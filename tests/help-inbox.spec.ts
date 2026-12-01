@@ -84,7 +84,7 @@ test("positive: default view is open requests, waited longest first; a row opens
   await page.goto(`/dashboard/tutor/help?q=${TAG}`);
   await expect(page.getByRole("status").filter({ hasText: "request" })).toHaveText("1 request");
   await expect(page.getByText(`${TAG} resolved`)).toHaveCount(0);
-  await page.getByRole("link", { name: new RegExp(`${TAG} fractions`) }).click();
+  await page.getByRole("listitem").filter({ hasText: `${TAG} fractions` }).getByRole("link").click(); // card link = student name
   await expect(page).toHaveURL(new RegExp(`/dashboard/tutor/help/${ids.mine}$`));
   await page.getByRole("link", { name: "Help Requests" }).first().click(); // crumb back to the inbox
   await expect(page).toHaveURL(/\/dashboard\/tutor\/help$/);
@@ -107,7 +107,7 @@ test("edge: a request with no message and no exercise still renders", async ({ p
   test.skip(!ids.silent, "no enrolment for student6");
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/help?sort=created&dir=desc");
-  await expect(page.getByRole("link", { name: /No message — just asked for help/ }).first()).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "No message — just asked for help." }).first().getByRole("link")).toBeVisible();
 });
 
 test("edge: no matches offers Clear; a tutor with nothing open sees All clear", async ({ page }) => {

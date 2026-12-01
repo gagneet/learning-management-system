@@ -18,7 +18,8 @@ import { login } from "./helpers/login";
 
 /** A dashboard stat card is a link (keyboard reachable) to the page with the detail. */
 async function expectCardLink(page: Page, heading: string, href: string) {
-  const card = page.getByRole("link").filter({ has: page.getByRole("heading", { name: heading, exact: true }) }).first();
+  // UX-1: a card's link is named by its title only.
+  const card = page.getByRole("link", { name: heading, exact: true }).first();
   await expect(card).toHaveAttribute("href", href);
 }
 
@@ -113,8 +114,8 @@ test.describe("Dashboard Card Navigation - Supervisor", () => {
   });
 
   test("no money cards (D5)", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: /^Outstanding/ })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Paid this month", exact: true })).toHaveCount(0);
+    await expect(page.getByText(/^Outstanding/)).toHaveCount(0);
+    await expect(page.getByText("Paid this month", { exact: true })).toHaveCount(0);
   });
 });
 
@@ -124,7 +125,7 @@ test.describe("Dashboard Card Navigation - Centre Admin", () => {
   });
 
   test("Outstanding card links to fees", async ({ page }) => {
-    const card = page.getByRole("link").filter({ has: page.getByRole("heading", { name: /^Outstanding/ }) });
+    const card = page.getByRole("link", { name: /^Outstanding/ });
     await expect(card).toHaveAttribute("href", "/dashboard/supervisor/fees");
   });
 

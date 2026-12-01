@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { getTutorMyDayData } from "@/lib/academic/tutor-actions";
-import LinkCard from "@/components/ui/LinkCard";
+import { LinkCard, StatTile } from "@/components/ui/Card";
 
 /** Dates arrive as Date from the server render and as ISO strings from the 60 s refresh; read them via `new Date()`. */
 type MyDayData = Awaited<ReturnType<typeof getTutorMyDayData>>;
@@ -113,10 +113,10 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
 
       {/* Quick Stats — each tile leads to its list */}
       <section aria-label="Today at a glance" className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Tile href="#todays-sessions" icon="📅" value={stats.sessionsToday} label="Sessions Today" tone="text-blue-600 dark:text-blue-400" />
-        <Tile href="/dashboard/tutor/help" icon="🆘" value={stats.activeHelpRequests} label="Help Requests" tone="text-red-600 dark:text-red-400" />
-        <Tile href="/dashboard/tutor/marking" icon="📝" value={stats.pendingMarking} label="Pending Marking" tone="text-orange-600 dark:text-orange-400" />
-        <Tile href="/dashboard/tutor/students" icon="⚠️" value={stats.studentsNeedingAttention} label="Need Attention" tone="text-yellow-600 dark:text-yellow-400" />
+        <StatTile href="#todays-sessions" icon="📅" value={stats.sessionsToday} label="Sessions Today" valueClassName="text-blue-600 dark:text-blue-400" />
+        <StatTile href="/dashboard/tutor/help" icon="🆘" value={stats.activeHelpRequests} label="Help Requests" valueClassName="text-red-600 dark:text-red-400" />
+        <StatTile href="/dashboard/tutor/marking" icon="📝" value={stats.pendingMarking} label="Pending Marking" valueClassName="text-orange-600 dark:text-orange-400" />
+        <StatTile href="/dashboard/tutor/students" icon="⚠️" value={stats.studentsNeedingAttention} label="Need Attention" valueClassName="text-yellow-600 dark:text-yellow-400" />
       </section>
 
       {/* Lessons to Mark Widget */}
@@ -271,56 +271,24 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
                 <li key={request.id}>
                 <LinkCard
                   href={`/dashboard/tutor/help/${request.id}`}
-                  className={`p-3 ${
+                  title={request.student.name}
+                  titleClassName="font-semibold text-gray-900 dark:text-white"
+                  className="p-3"
+                  surface={
                     request.priority === "URGENT"
                       ? "border-red-500 bg-red-50 dark:bg-red-900/20"
                       : request.priority === "HIGH"
                       ? "border-orange-500 bg-orange-50 dark:bg-orange-900/20"
-                      : "border-gray-200 dark:border-gray-700"
-                  }`}
+                      : "border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800"
+                  }
+                  badge={request.priority.toLowerCase()}
+                  description={new Date(request.createdAt).toLocaleTimeString()}
                 >
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-sm">
-                        {request.student.avatar ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL, any host
-                          <img
-                            src={request.student.avatar}
-                            alt={request.student.name}
-                            className="w-full h-full rounded-full"
-                          />
-                        ) : (
-                          request.student.name[0]
-                        )}
-                      </div>
-                      <div>
-                        <div className="font-medium text-gray-900 dark:text-white text-sm">
-                          {request.student.name}
-                        </div>
-                        <div className="text-xs text-gray-600 dark:text-gray-400">
-                          {new Date(request.createdAt).toLocaleTimeString()}
-                        </div>
-                      </div>
-                    </div>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      request.priority === "URGENT"
-                        ? "bg-red-600 text-white"
-                        : request.priority === "HIGH"
-                        ? "bg-orange-600 text-white"
-                        : "bg-blue-600 text-white"
-                    }`}>
-                      {request.priority}
-                    </span>
-                  </div>
                   {request.exercise && (
-                    <div className="text-sm text-gray-700 dark:text-gray-300 mb-1">
-                      📚 {request.exercise.title}
-                    </div>
+                    <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">📚 {request.exercise.title}</p>
                   )}
                   {request.message && (
-                    <div className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-                      {request.message}
-                    </div>
+                    <p className="mt-1 line-clamp-2 text-sm text-gray-700 dark:text-gray-300">{request.message}</p>
                   )}
                 </LinkCard>
                 </li>
@@ -490,20 +458,5 @@ export function MyDayClient({ initialData, tutorName }: MyDayClientProps) {
         </div>
       </div>
     </div>
-  );
-}
-
-function Tile({ href, icon, value, label, tone }: { href: string; icon: string; value: number; label: string; tone: string }) {
-  return (
-    <Link
-      href={href}
-      className="block min-h-11 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 transition-all hover:-translate-y-0.5 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-    >
-      <div className="flex items-center justify-between mb-2">
-        <div className="text-3xl" aria-hidden="true">{icon}</div>
-        <div className={`text-2xl font-bold ${tone}`}>{value}</div>
-      </div>
-      <div className="text-sm text-gray-600 dark:text-gray-400">{label}</div>
-    </Link>
   );
 }

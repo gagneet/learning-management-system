@@ -29,3 +29,24 @@ Edge: long titles wrap without breaking the stretched area; Dark/Gray theme cont
 
 ## Dependencies
 None.
+
+## Status (2026-12-01)
+Built. `components/ui/Card.tsx` holds `Card`, `LinkCard` and `StatTile`, following Chrome's card guidance and Adrian Roselli's "block links" pattern:
+- the title is the only primary link (so the link's name is just the title), stretched over the card with `::after`;
+- secondary actions sit above it (`relative z-10`);
+- the focus ring comes from `has-[.card-link:focus-visible]`;
+- there's no translate or scale on hover.
+`hoverOnlyWhenSupported` is on. `ClickableCard` and the interim `ui/LinkCard` are deleted.
+
+Linked where the research found inert cards:
+- student KPI, academic-age, session, course and badge cards;
+- tutor dashboard tiles, not-started chips and session cards;
+- My Day tiles;
+- marking KPIs, which jump to sections on the page;
+- tutor session and student cards;
+- parent progress tiles;
+- admin KPIs;
+- supervisor unplaced students (for roles that can place them);
+- approval → invoice (when the viewer can open invoices).
+
+Not linked: the parent sections for schedule, homework, activity and badges, because no parent page exists for them yet (no placeholder navigation). "At least one link per section" waits for those pages.

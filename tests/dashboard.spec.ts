@@ -37,7 +37,7 @@ test.describe("Admin Dashboard", () => {
     await expect(page.getByText("Total Courses")).toBeVisible();
     await expect(page.getByText("Avg Progress")).toBeVisible();
     await expect(page.getByText("Active Users")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Students", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Students", exact: true })).toBeVisible();
   });
 
   test("should display quick action buttons", async ({ page }) => {
@@ -83,11 +83,11 @@ test.describe("Student Dashboard", () => {
   });
 
   test("should display Reading Age stat", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Reading Age", level: 3 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Reading Age", exact: true })).toBeVisible();
   });
 
   test("should display Level stat", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Level", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Level", exact: true })).toBeVisible();
   });
 
   test("shows no loss-framed streak (removed in GAM-1)", async ({ page }) => {
@@ -133,7 +133,7 @@ test.describe("Tutor Dashboard", () => {
   });
 
   test("should show My Courses stat", async ({ page }) => {
-    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("heading", { name: "My Courses" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("link", { name: "My Courses" })).toBeVisible();
   });
 
   test("should show Total Students stat", async ({ page }) => {
@@ -145,7 +145,7 @@ test.describe("Tutor Dashboard", () => {
   });
 
   test("should show Upcoming Sessions stat", async ({ page }) => {
-    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("heading", { name: "Upcoming Sessions" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("link", { name: "Upcoming Sessions" })).toBeVisible();
   });
 
   test("should display Classes Today section", async ({ page }) => {

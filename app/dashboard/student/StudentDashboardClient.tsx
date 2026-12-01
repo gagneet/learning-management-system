@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { ActionCardsSection } from "@/components/dashboard/ActionCardsSection";
+import { LinkCard, StatTile } from "@/components/ui/Card";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 import { ProgressBar } from "@/components/ProgressBar";
 import type {
@@ -111,78 +112,27 @@ export function StudentDashboardClient({
         persistKey="student-stats"
       >
         <div className="grid md:grid-cols-4 gap-6 mt-4">
-          <Link href="/dashboard/student/sessions" className="block">
-            <div className="bg-gradient-to-br from-indigo-400 to-indigo-600 p-6 rounded-xl shadow-lg text-white hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold mb-1">Today&apos;s Lessons</h3>
-                  <p className="text-4xl font-bold">{todaySessions.length}</p>
-                  <p className="text-sm opacity-90">scheduled today</p>
-                </div>
-                <div className="text-5xl opacity-80" aria-hidden="true">📅</div>
-              </div>
-            </div>
-          </Link>
-
+          <StatTile href="/dashboard/student/sessions" icon="📅" value={todaySessions.length} label="Today's Lessons" valueClassName="text-white" labelClassName="text-white" surface="border-transparent bg-gradient-to-br from-indigo-600 to-indigo-800" />
           {rewards && (
-          <Link href="/dashboard/student/gamification" className="block">
-            <div className="bg-gradient-to-br from-blue-400 to-blue-600 p-6 rounded-xl shadow-lg text-white hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold mb-1">Total XP</h3>
-                  <p className="text-4xl font-bold">{gamificationProfile?.xp || 0}</p>
-                </div>
-                <div className="text-5xl opacity-80" aria-hidden="true">⭐</div>
-              </div>
-            </div>
-          </Link>
+            <StatTile href="/dashboard/student/gamification" icon="⭐" value={gamificationProfile?.xp || 0} label="Total XP" valueClassName="text-white" labelClassName="text-white" surface="border-transparent bg-gradient-to-br from-blue-600 to-blue-800" />
           )}
-
-          <div className="bg-gradient-to-br from-green-400 to-green-600 p-6 rounded-xl shadow-lg text-white">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-semibold mb-1">Reading Age</h3>
-                <p className="text-4xl font-bold">
-                  {academicProfile?.readingAge ? `${academicProfile.readingAge.toFixed(1)}` : "N/A"}
-                </p>
-                {academicProfile?.readingAge && <p className="text-sm opacity-90">years</p>}
-              </div>
-              <div className="text-5xl opacity-80" aria-hidden="true">📖</div>
-            </div>
-          </div>
-
+          <StatTile
+            href="/dashboard/student/assessment"
+            icon="📖"
+            value={academicProfile?.readingAge ? `${academicProfile.readingAge.toFixed(1)} yrs` : "N/A"}
+            label="Reading Age"
+            valueClassName="text-white" labelClassName="text-white"
+            surface="border-transparent bg-gradient-to-br from-green-600 to-green-800"
+          />
           {rewards && (
-          <Link href="/dashboard/student/gamification" className="block">
-            <div className="bg-gradient-to-br from-yellow-400 to-orange-500 p-6 rounded-xl shadow-lg text-white hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold mb-1">Level</h3>
-                  <p className="text-4xl font-bold">{gamificationProfile?.level || 1}</p>
-                </div>
-                <div className="text-5xl opacity-80" aria-hidden="true">🏆</div>
-              </div>
-            </div>
-          </Link>
+            <StatTile href="/dashboard/student/gamification" icon="🏆" value={gamificationProfile?.level || 1} label="Level" valueClassName="text-white" labelClassName="text-white" surface="border-transparent bg-gradient-to-br from-orange-600 to-orange-800" />
           )}
         </div>
 
-        {/* Badges Row */}
         {rewards && (
-        <div className="grid md:grid-cols-2 gap-6 mt-6">
-          <Link href="/dashboard/student/gamification" className="block">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all cursor-pointer">
-              <div className="flex items-center gap-4">
-                <div className="text-4xl" aria-hidden="true">🎖️</div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Badges Earned</h3>
-                  <p className="text-3xl font-bold text-purple-600 dark:text-purple-400">
-                    {gamificationProfile?.badges.length || 0}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Link>
-        </div>
+          <div className="grid md:grid-cols-2 gap-6 mt-6">
+            <StatTile href="/dashboard/student/gamification" icon="🎖️" value={gamificationProfile?.badges.length || 0} label="Badges Earned" valueClassName="text-purple-700 dark:text-purple-300" />
+          </div>
         )}
       </CollapsibleSection>
 
@@ -196,49 +146,49 @@ export function StudentDashboardClient({
         >
           <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-6 mt-4">
             {academicProfile.readingAge && (
-              <div className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                <div className="text-3xl mb-2">📖</div>
+              <Link href="/dashboard/student/assessment" className="block text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500">
+                <div className="text-3xl mb-2" aria-hidden="true">📖</div>
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Reading Age</h4>
                 <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                   {academicProfile.readingAge.toFixed(1)} yrs
                 </p>
-              </div>
+              </Link>
             )}
             {academicProfile.numeracyAge && (
-              <div className="text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <div className="text-3xl mb-2">🔢</div>
+              <Link href="/dashboard/student/assessment" className="block text-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500">
+                <div className="text-3xl mb-2" aria-hidden="true">🔢</div>
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Numeracy Age</h4>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                   {academicProfile.numeracyAge.toFixed(1)} yrs
                 </p>
-              </div>
+              </Link>
             )}
             {academicProfile.spellingAge && (
-              <div className="text-center p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
-                <div className="text-3xl mb-2">🔤</div>
+              <Link href="/dashboard/student/assessment" className="block text-center p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500">
+                <div className="text-3xl mb-2" aria-hidden="true">🔤</div>
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Spelling Age</h4>
                 <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                   {academicProfile.spellingAge.toFixed(1)} yrs
                 </p>
-              </div>
+              </Link>
             )}
             {academicProfile.comprehensionIndex && (
-              <div className="text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-                <div className="text-3xl mb-2">🧠</div>
+              <Link href="/dashboard/student/assessment" className="block text-center p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500">
+                <div className="text-3xl mb-2" aria-hidden="true">🧠</div>
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Comprehension</h4>
                 <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                   {academicProfile.comprehensionIndex.toFixed(0)}%
                 </p>
-              </div>
+              </Link>
             )}
             {academicProfile.writingProficiency && (
-              <div className="text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                <div className="text-3xl mb-2">✍️</div>
+              <Link href="/dashboard/student/assessment" className="block text-center p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg hover:shadow-md transition-shadow focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500">
+                <div className="text-3xl mb-2" aria-hidden="true">✍️</div>
                 <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Writing</h4>
                 <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
                   {academicProfile.writingProficiency.toFixed(0)}%
                 </p>
-              </div>
+              </Link>
             )}
           </div>
         </CollapsibleSection>
@@ -255,42 +205,33 @@ export function StudentDashboardClient({
         {upcomingSessions.length > 0 ? (
           <div className="space-y-4 mt-4">
             {upcomingSessions.map((s) => (
-              <div key={s.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="font-semibold text-lg text-gray-900 dark:text-white mb-1">
-                        <Link href={`/dashboard/student/session/${s.id}`} className="hover:underline">
-                          {s.title}
-                        </Link>
-                      </h4>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                        {s.studentEnrollments[0]?.course?.title || 'Course'} - {s.studentEnrollments[0]?.lesson?.title || 'Lesson'}
-                      </p>
-                      <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
-                        <span>{new Date(s.startTime).toLocaleDateString()}</span>
-                        <span>{new Date(s.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                        <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs">
-                          {s.provider}
-                        </span>
-                        {s.status === "LIVE" && (
-                          <span className="px-2 py-1 bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 rounded text-xs font-semibold animate-pulse">
-                            LIVE NOW
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    {s.meetingLink && (
-                      <a
-                        href={s.meetingLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm whitespace-nowrap"
-                      >
-                        Join
-                      </a>
-                    )}
-                  </div>
-              </div>
+              <LinkCard
+                key={s.id}
+                href={`/dashboard/student/session/${s.id}`}
+                title={s.title}
+                description={`${s.studentEnrollments[0]?.course?.title || "Course"} - ${s.studentEnrollments[0]?.lesson?.title || "Lesson"}`}
+                actions={
+                  s.meetingLink && (
+                    <a
+                      href={s.meetingLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500"
+                    >
+                      Join
+                    </a>
+                  )
+                }
+              >
+                <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-gray-700 dark:text-gray-300">
+                  <span>{new Date(s.startTime).toLocaleDateString()}</span>
+                  <span>{new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                  <span className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-800 dark:bg-blue-900 dark:text-blue-200">{s.provider}</span>
+                  {s.status === "LIVE" && (
+                    <span className="rounded bg-red-100 px-2 py-1 text-xs font-semibold text-red-800 dark:bg-red-900 dark:text-red-200">LIVE NOW</span>
+                  )}
+                </div>
+              </LinkCard>
             ))}
           </div>
         ) : (
@@ -392,30 +333,16 @@ export function StudentDashboardClient({
         {enrollments.length > 0 ? (
           <div className="space-y-4 mt-4">
             {enrollments.map((enrollment) => (
-                <div key={enrollment.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition">
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-lg text-gray-900 dark:text-white mb-1">
-                        <Link href={`/courses/${enrollment.course.slug}`} className="hover:underline">
-                          {enrollment.course.title}
-                        </Link>
-                      </h4>
-                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                        Instructor: {enrollment.course.teacher.name}
-                      </p>
-                      <ProgressBar
-                        progress={enrollment.progress}
-                        showLabel={true}
-                      />
-                    </div>
-                    <Link
-                      href={`/courses/${enrollment.course.slug}`}
-                      className="ml-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm whitespace-nowrap"
-                    >
-                      Continue
-                    </Link>
-                  </div>
+              <LinkCard
+                key={enrollment.id}
+                href={`/courses/${enrollment.course.slug}`}
+                title={enrollment.course.title}
+                description={`Instructor: ${enrollment.course.teacher.name}`}
+              >
+                <div className="mt-2">
+                  <ProgressBar progress={enrollment.progress} showLabel={true} />
                 </div>
+              </LinkCard>
             ))}
           </div>
         ) : (
@@ -439,20 +366,17 @@ export function StudentDashboardClient({
         >
           <div className="grid md:grid-cols-5 gap-4 mt-4">
             {gamificationProfile.badges.map((badge) => (
-              <div
+              <LinkCard
                 key={badge.id}
-                className="bg-gradient-to-br from-yellow-100 to-yellow-200 dark:from-yellow-900/40 dark:to-yellow-800/40 p-4 rounded-lg text-center"
-              >
-                <div className="text-4xl mb-2">
-                  {badge.iconUrl || "🏅"}
-                </div>
-                <h4 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">
-                  {badge.name}
-                </h4>
-                <p className="text-xs text-gray-600 dark:text-gray-400">
-                  {badge.category}
-                </p>
-              </div>
+                href="/dashboard/student/gamification"
+                title={badge.name}
+                as="h4"
+                titleClassName="text-sm font-semibold text-gray-900 dark:text-white"
+                icon={<span className="text-4xl">{badge.iconUrl && !/^(https?:|\/)/.test(badge.iconUrl) ? badge.iconUrl : "🏅"}</span>}
+                description={badge.category}
+                className="text-center"
+                surface="border-yellow-200 bg-gradient-to-br from-yellow-100 to-yellow-200 dark:border-yellow-800 dark:from-yellow-900/40 dark:to-yellow-800/40"
+              />
             ))}
           </div>
         </CollapsibleSection>

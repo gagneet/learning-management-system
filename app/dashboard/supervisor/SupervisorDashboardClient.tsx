@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { ActionCardsSection } from "@/components/dashboard/ActionCardsSection";
+import { StatTile } from "@/components/ui/Card";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 import type { Role } from "@prisma/client";
 
@@ -32,18 +33,10 @@ const aud = (n: number): string => n.toLocaleString("en-AU", { style: "currency"
 const th = "px-4 py-3 text-left text-xs font-medium uppercase text-gray-700 dark:text-gray-300";
 const td = "px-4 py-3 text-sm text-gray-700 dark:text-gray-300";
 
-function Stat({ label, value, href, tone }: { label: string; value: string; href?: string; tone: string }) {
-  const body = (
-    <div className="h-full rounded-lg border border-transparent bg-white p-6 shadow transition-all hover:shadow-lg dark:bg-gray-800">
-      <h3 className="mb-2 text-sm font-semibold text-gray-600 dark:text-gray-300">{label}</h3>
-      <p className={`text-3xl font-bold ${tone}`}>{value}</p>
-    </div>
-  );
-  return href ? <Link href={href} className="block">{body}</Link> : body;
-}
-
 export function SupervisorDashboardClient({ data }: { data: SupervisorDashboardData }) {
   const { finance, attendanceTrends, tutorStats, recentPayments, unplacedStudents } = data;
+  // Same roles as /dashboard/tutor/students/[id]/assessment — finance admins see the list without links.
+  const canPlace = ["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"].includes(data.userRole);
   // Same roles /admin/users admits; finance sees the counts without a link.
   const usersHref = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR"].includes(data.userRole) ? "/admin/users" : undefined;
   const actionCards = getActionCardsForRole(data.userRole as Role, { pendingTransactionsCount: finance.pendingRefunds });
@@ -56,20 +49,20 @@ export function SupervisorDashboardClient({ data }: { data: SupervisorDashboardD
 
       <CollapsibleSection title="Centre at a glance" icon="📊" defaultExpanded={true} persistKey="supervisor-metrics">
         <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Students" value={String(data.studentsCount)} href={usersHref} tone="text-blue-600 dark:text-blue-400" />
-          <Stat label="Tutors" value={String(data.tutorsCount)} href={usersHref} tone="text-green-600 dark:text-green-400" />
+          <StatTile label="Students" value={String(data.studentsCount)} href={usersHref} valueClassName="text-blue-600 dark:text-blue-400" />
+          <StatTile label="Tutors" value={String(data.tutorsCount)} href={usersHref} valueClassName="text-green-600 dark:text-green-400" />
           {data.canSeeMoney ? (
             <>
-              <Stat
+              <StatTile
                 label={`Outstanding (${finance.outstandingInvoices} invoices)`}
                 value={aud(finance.outstanding)}
                 href="/dashboard/supervisor/fees"
-                tone="text-orange-600 dark:text-orange-400"
+                valueClassName="text-orange-600 dark:text-orange-400"
               />
-              <Stat label="Paid this month" value={aud(finance.paidThisMonth)} href="/dashboard/supervisor/transactions" tone="text-emerald-600 dark:text-emerald-400" />
+              <StatTile label="Paid this month" value={aud(finance.paidThisMonth)} href="/dashboard/supervisor/transactions" valueClassName="text-emerald-600 dark:text-emerald-400" />
             </>
           ) : (
-            <Stat label="Unpaid invoices" value={String(finance.outstandingInvoices)} tone="text-orange-600 dark:text-orange-400" />
+            <StatTile label="Unpaid invoices" value={String(finance.outstandingInvoices)} valueClassName="text-orange-600 dark:text-orange-400" />
           )}
         </div>
         {finance.pendingRefunds > 0 && (
@@ -88,7 +81,17 @@ export function SupervisorDashboardClient({ data }: { data: SupervisorDashboardD
             <ul className="space-y-1 text-sm">
               {unplacedStudents.map((s) => (
                 <li key={s.id} className="text-gray-900 dark:text-white">
-                  {s.name} <span className="text-gray-500 dark:text-gray-400">{s.email}</span>
+                  {canPlace ? (
+                    <Link
+                      href={`/dashboard/tutor/students/${s.id}/assessment`}
+                      className="inline-flex min-h-11 items-center gap-2 font-semibold text-blue-800 underline dark:text-blue-200"
+                    >
+                      {s.name}
+                    </Link>
+                  ) : (
+                    s.name
+                  )}{" "}
+                  <span className="text-gray-700 dark:text-gray-300">{s.email}</span>
                 </li>
               ))}
             </ul>

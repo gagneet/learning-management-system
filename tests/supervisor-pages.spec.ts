@@ -104,8 +104,8 @@ test.describe("Supervisor Action Cards", () => {
     await expect(card).toBeVisible();
   });
 
-  test("should show Classes action card", async ({ page }) => {
-    const card = page.getByRole("link", { name: /Classes/i }).first();
+  test("should show Class Assessment action card", async ({ page }) => {
+    const card = page.getByRole("link", { name: /Class Assessment/i }).first(); // /admin/classes is centre-admin only
     await expect(card).toBeVisible();
   });
 

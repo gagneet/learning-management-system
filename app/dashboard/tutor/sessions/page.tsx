@@ -108,7 +108,7 @@ export default async function TutorSessionsPage() {
               {upcomingSessions.map((s) => (
                 <div
                   key={s.id}
-                  className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
+                  className="relative has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -131,7 +131,7 @@ export default async function TutorSessionsPage() {
                         )}
                       </div>
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                        {s.title}
+                        <Link href={`/dashboard/tutor/sessions/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">{s.title}</Link>
                       </h3>
                       <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
                         {s.studentEnrollments.length > 0 ? `${s.studentEnrollments.length} student(s) enrolled` : 'No enrollments yet'}
@@ -149,7 +149,7 @@ export default async function TutorSessionsPage() {
                         )}
                       </div>
                     </div>
-                    <div className="flex gap-2 flex-wrap">
+                    <div className="relative z-10 flex gap-2 flex-wrap">
                       {(s.sessionMode === "ONLINE" || s.sessionMode === "HYBRID") ? (
                         <Link
                           href={`/dashboard/tutor/sessions/${s.id}/video`}
@@ -183,12 +183,6 @@ export default async function TutorSessionsPage() {
                           Meeting Link
                         </a>
                       )}
-                      <Link
-                        href={`/dashboard/tutor/sessions/${s.id}`}
-                        className="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
-                      >
-                        Details
-                      </Link>
                     </div>
                   </div>
                   {s.description && (
@@ -221,12 +215,12 @@ export default async function TutorSessionsPage() {
                 return (
                   <div
                     key={s.id}
-                    className="border border-gray-200 dark:border-gray-700 rounded-lg p-4"
+                    className="relative has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                          {s.title}
+                          <Link href={`/dashboard/tutor/sessions/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">{s.title}</Link>
                         </h3>
                         <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
                           {s.studentEnrollments.length > 0 ? `${s.studentEnrollments.length} student(s) enrolled` : 'No enrollments'}
@@ -242,7 +236,7 @@ export default async function TutorSessionsPage() {
                           <span>📊 {Math.round(attendanceRate)}% attendance</span>
                         </div>
                       </div>
-                      <div className="flex gap-2 flex-wrap">
+                      <div className="relative z-10 flex gap-2 flex-wrap">
                         {s.videoRoomId && (
                           <Link
                             href={`/dashboard/tutor/sessions/${s.id}/video`}
@@ -251,12 +245,6 @@ export default async function TutorSessionsPage() {
                             📹 Video
                           </Link>
                         )}
-                        <Link
-                          href={`/dashboard/tutor/sessions/${s.id}`}
-                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                        >
-                          View Details
-                        </Link>
                       </div>
                     </div>
                   </div>
