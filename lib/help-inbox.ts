@@ -5,7 +5,7 @@
 // Tests: tests/api/help-inbox.test.ts
 import type { HelpRequestPriority, HelpRequestStatus, Prisma } from "@prisma/client";
 import { zonedTimeToUtc } from "@/lib/academic/route-helpers";
-import type { ListParams, ListSpec } from "@/lib/list-params";
+import { escapeLike, type ListParams, type ListSpec } from "@/lib/list-params";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
 const STATUSES = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS", "RESOLVED", "CANCELLED"] as const satisfies readonly HelpRequestStatus[];
@@ -52,8 +52,8 @@ export function helpInboxWhere(
     }),
     ...(p.q && {
       OR: [
-        { student: { name: { contains: p.q, mode: "insensitive" } } },
-        { message: { contains: p.q, mode: "insensitive" } },
+        { student: { name: { contains: escapeLike(p.q), mode: "insensitive" } } },
+        { message: { contains: escapeLike(p.q), mode: "insensitive" } },
       ],
     }),
   };

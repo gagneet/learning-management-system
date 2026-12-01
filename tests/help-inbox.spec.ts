@@ -113,7 +113,7 @@ test("edge: a request with no message and no exercise still renders", async ({ p
 test("edge: no matches offers Clear; a tutor with nothing open sees All clear", async ({ page }) => {
   await login(page, "teacher2");
   await page.goto("/dashboard/tutor/help?q=zz-no-such-request-zz");
-  await expect(page.getByText("No requests match.")).toBeVisible();
+  await expect(page.getByText("No matches.")).toBeVisible();
   await page.getByRole("link", { name: "Clear search and filters" }).click();
   await expect(page).toHaveURL(/\/dashboard\/tutor\/help$/);
   const open = await prisma.helpRequest.count({ where: { status: { in: [...OPEN] }, session: { tutor: { email: USERS.teacher2[0] } } } });

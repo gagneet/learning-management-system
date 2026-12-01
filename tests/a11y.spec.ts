@@ -11,8 +11,8 @@ import { login, USERS } from "./helpers/login";
 
 const PAGES: Record<string, string[]> = {
   student: ["/dashboard", "/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/help", "/dashboard/student/goals"],
-  teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/help", "/dashboard/tutor/help?status=RESOLVED", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/planner", "/dashboard/tutor/students"],
-  supervisor: ["/dashboard", "/dashboard/supervisor/help", "/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/audit"],
+  teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/help", "/dashboard/tutor/help?status=RESOLVED", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/planner", "/dashboard/tutor/students", "/dashboard/tutor/students?q=zz-none", "/dashboard/tutor/history?sort=title&dir=asc", "/dashboard/tutor/tickets"],
+  supervisor: ["/dashboard", "/dashboard/supervisor/help", "/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/audit", "/dashboard/supervisor/tickets?sort=subject&dir=asc"],
   parent1: ["/dashboard", "/dashboard/parent/payments"],
   centreAdmin: ["/admin/settings", "/admin/users"],
 };
@@ -40,6 +40,7 @@ for (const theme of THEMES) {
 
     for (const [who, urls] of Object.entries(PAGES)) {
       test(`${who} pages`, async ({ page }) => {
+        test.setTimeout(30_000 + urls.length * 15_000); // login + one axe pass per page
         const email = USERS[who as keyof typeof USERS][0];
         await prisma.user.update({ where: { email }, data: { themePreference: theme } });
         try {

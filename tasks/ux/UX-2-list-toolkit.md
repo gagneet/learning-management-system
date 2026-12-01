@@ -29,3 +29,23 @@ Edge: zero results shows "no matches" + Clear; exactly page-size results shows n
 
 ## Dependencies
 None. Function-lens `TicketListPage`/`pick` and audit `pageHref` first; fold `pick` into `list-params`.
+
+## Status (2026-12-01)
+Built, with no new dependency:
+- **`lib/list-params.ts`:**
+  - `parseListParams` (whitelisted), `listHref`, `listState` (URL state, filtered flag, form key);
+  - `escapeLike`: Prisma passes `contains` straight into LIKE, so `%` and `_` matched every row. That's checked against the DB, and the help inbox had the same bug.
+- **Specs** live in `lib/list-specs.ts`. Page files can't export them.
+- **`components/list/`:**
+  - `ListToolbar`: a GET form with role=search, labelled selects, Apply/Clear and a `role=status` count;
+  - `SearchBox`: a client component that submits itself after 300 ms with `router.push` and keeps focus. Back works. Without JS it's a plain GET field;
+  - `Pager`, `EmptyState` ("No matches." + Clear, or the list's own "nothing yet" text);
+  - `SortHeader`: `aria-sort` only on the sorted column, plus a link that flips the direction.
+- **Pilots:**
+  - tutor students: now a query over students (search name/email, course filter, sort name/date joined, paged);
+  - tutor history: search, month filter (`<input type="month">`, centre timezone), sort, paged; replaces `take: 50`. Student chips link to profiles;
+  - tutor sessions, past list: search, mode filter, sort, paged; replaces `take: 20`;
+  - tickets: search on subject/ticket number, sortable columns, paged; replaces `take: 100`. Local `pick` removed.
+  The help inbox uses the same toolkit.
+
+The SortHeader pilot is on the ticket table. The other pilots are card lists, so they sort with a select.

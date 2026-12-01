@@ -1,133 +1,100 @@
+// @featuretrace:list-toolkit — Tutor's students: server-side search, course filter, sort and pages (UX-2 pilot).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(TUTOR_STUDENTS_SPEC) → User (students in this tutor's courses) → stretched-link cards
+// Related: lib/list-specs.ts, components/list/ListToolbar.tsx
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { escapeLike, listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { TUTOR_STUDENTS_SPEC } from "@/lib/list-specs";
+import ListToolbar from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
+import { StatTile } from "@/components/ui/Card";
 
-export default async function TutorStudentsPage() {
+const BASE = "/dashboard/tutor/students";
+
+export default async function TutorStudentsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
+  if (user.role !== "TEACHER") redirect("/dashboard");
 
-  if (user.role !== "TEACHER") {
-    redirect("/dashboard");
-  }
+  const p = parseListParams(await searchParams, TUTOR_STUDENTS_SPEC);
+  const { current, filtered, stateKey } = listState(p, TUTOR_STUDENTS_SPEC);
+  const mine: Prisma.EnrollmentWhereInput = { course: { teacherId: user.id } };
+  const where: Prisma.UserWhereInput = {
+    enrollments: { some: { ...mine, ...(p.filters.course && { courseId: p.filters.course }) } },
+    ...(p.q && {
+      OR: [
+        { name: { contains: escapeLike(p.q), mode: "insensitive" } },
+        { email: { contains: escapeLike(p.q), mode: "insensitive" } },
+      ],
+    }),
+  };
 
-  // Fetch all students enrolled in tutor's courses
-  const enrollments = await prisma.enrollment.findMany({
-    where: {
-      course: {
-        teacherId: user.id,
-      },
-    },
-    include: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
+  const [courses, total, allStudents, enrolmentStats, rows] = await Promise.all([
+    prisma.course.findMany({ where: { teacherId: user.id }, select: { id: true, title: true }, orderBy: { title: "asc" } }),
+    prisma.user.count({ where }),
+    prisma.user.count({ where: { enrollments: { some: mine } } }),
+    prisma.enrollment.aggregate({ where: mine, _count: true, _avg: { progress: true } }),
+    prisma.user.findMany({
+      where,
+      orderBy: p.sort === "joined" ? [{ createdAt: p.dir }, { name: "asc" }] : [{ name: p.dir }],
+      skip: p.skip,
+      take: p.take,
+      select: {
+        id: true, name: true, email: true,
+        enrollments: {
+          where: mine,
+          select: { progress: true, enrolledAt: true, course: { select: { title: true, slug: true } } },
+          orderBy: { enrolledAt: "desc" },
         },
       },
-      course: {
-        select: {
-          id: true,
-          title: true,
-          slug: true,
-        },
-      },
-    },
-    orderBy: {
-      enrolledAt: "desc",
-    },
-  });
-
-  // Group students by unique userId
-  const studentMap = new Map();
-  enrollments.forEach((enrollment) => {
-    const studentId = enrollment.user.id;
-    if (!studentMap.has(studentId)) {
-      studentMap.set(studentId, {
-        ...enrollment.user,
-        courses: [],
-        totalProgress: 0,
-      });
-    }
-    studentMap.get(studentId).courses.push({
-      title: enrollment.course.title,
-      slug: enrollment.course.slug,
-      progress: enrollment.progress,
-      enrolledAt: enrollment.enrolledAt,
-    });
-    studentMap.get(studentId).totalProgress += enrollment.progress;
-  });
-
-  const students = Array.from(studentMap.values()).map((student) => ({
-    ...student,
-    averageProgress: student.courses.length > 0 ? student.totalProgress / student.courses.length : 0,
+    }),
+  ]);
+  const students = rows.map((s) => ({
+    ...s,
+    courses: s.enrollments.map((e) => ({ ...e.course, progress: e.progress, enrolledAt: e.enrolledAt })),
+    averageProgress: s.enrollments.length ? s.enrollments.reduce((a, e) => a + e.progress, 0) / s.enrollments.length : 0,
   }));
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
+      <main className="container mx-auto space-y-6 px-4 py-8">
+        <div>
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">My Students</h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            View and manage students enrolled in your courses
-          </p>
+          <p className="text-gray-700 dark:text-gray-300">Students enrolled in your courses</p>
         </div>
 
-        {/* Stats Overview */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="text-3xl mb-2">👥</div>
-            <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-              {students.length}
-            </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Total Students</div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="text-3xl mb-2">📚</div>
-            <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-              {enrollments.length}
-            </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Total Enrollments</div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="text-3xl mb-2">📊</div>
-            <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-              {students.length > 0
-                ? Math.round(
-                    students.reduce((acc, s) => acc + s.averageProgress, 0) / students.length
-                  )
-                : 0}
-              %
-            </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">Average Progress</div>
-          </div>
+        <div className="grid md:grid-cols-3 gap-6">
+          <StatTile icon="👥" value={allStudents} label="Total Students" />
+          <StatTile icon="📚" value={enrolmentStats._count} label="Total Enrollments" />
+          <StatTile icon="📊" value={`${Math.round(enrolmentStats._avg.progress ?? 0)}%`} label="Average Progress" />
         </div>
 
-        {/* Students List */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Students List</h2>
+        <ListToolbar
+          id="students"
+          label="Students"
+          searchLabel="Search name or email"
+          stateKey={stateKey}
+          clearHref={BASE}
+          filtered={filtered}
+          total={total}
+          noun={["student", "students"]}
+          selects={[
+            { name: "course", label: "Course", value: p.filters.course, any: "All courses", options: courses.map((c) => [c.id, c.title] as const) },
+            { name: "sort", label: "Sort by", value: p.sort, options: [["name", "Name"], ["joined", "Date joined"]] },
+            { name: "dir", label: "Order", value: p.dir, options: [["asc", "A–Z / oldest first"], ["desc", "Z–A / newest first"]] },
+          ]}
+        />
 
-          {students.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">👨‍🎓</div>
-              <p className="text-gray-500 dark:text-gray-400 text-lg">
-                No students enrolled yet
-              </p>
-              <p className="text-sm text-gray-400 dark:text-gray-500 mt-2">
-                Students will appear here when they enroll in your courses
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
+        {students.length === 0 ? (
+          <EmptyState filtered={filtered} clearHref={BASE} none="No students enrolled yet — they appear here when they enrol in your courses." />
+        ) : (
+          <div className="space-y-4">
               {students.map((student) => (
                 <article
                   key={student.id}
@@ -184,9 +151,10 @@ export default async function TutorStudentsPage() {
 
                 </article>
               ))}
-            </div>
-          )}
-        </div>
+          </div>
+        )}
+
+        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
       </main>
     </div>
   );

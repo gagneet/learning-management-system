@@ -1,9 +1,21 @@
+// @featuretrace:list-toolkit — Tutor sessions: upcoming list, and past sessions with search, mode filter, sort and pages (UX-2 pilot).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(TUTOR_PAST_SESSIONS_SPEC) → Session (this tutor, started) → stretched-link cards
+// Related: lib/list-specs.ts, components/list/ListToolbar.tsx
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { escapeLike, listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { TUTOR_PAST_SESSIONS_SPEC } from "@/lib/list-specs";
+import ListToolbar from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
 
-export default async function TutorSessionsPage() {
+const BASE = "/dashboard/tutor/sessions";
+
+export default async function TutorSessionsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
 
   if (!session) {
@@ -17,9 +29,17 @@ export default async function TutorSessionsPage() {
   }
 
   const now = new Date();
+  const p = parseListParams(await searchParams, TUTOR_PAST_SESSIONS_SPEC);
+  const { current, filtered, stateKey } = listState(p, TUTOR_PAST_SESSIONS_SPEC);
+  const pastWhere: Prisma.SessionWhereInput = {
+    tutorId: user.id,
+    startTime: { lt: now },
+    ...(p.filters.mode && { sessionMode: p.filters.mode as Prisma.SessionWhereInput["sessionMode"] }),
+    ...(p.q && { title: { contains: escapeLike(p.q), mode: "insensitive" } }),
+  };
 
   // Fetch tutor's sessions
-  const [upcomingSessions, pastSessions] = await Promise.all([
+  const [upcomingSessions, pastSessions, pastTotal] = await Promise.all([
     prisma.session.findMany({
       where: {
         tutorId: user.id,
@@ -51,10 +71,7 @@ export default async function TutorSessionsPage() {
       orderBy: { startTime: "asc" },
     }),
     prisma.session.findMany({
-      where: {
-        tutorId: user.id,
-        startTime: { lt: now },
-      },
+      where: pastWhere,
       include: {
         studentEnrollments: {
           include: {
@@ -64,9 +81,11 @@ export default async function TutorSessionsPage() {
         },
         attendanceRecords: true,
       },
-      orderBy: { startTime: "desc" },
-      take: 20,
+      orderBy: p.sort === "title" ? [{ title: p.dir }, { startTime: "desc" }] : [{ startTime: p.dir }],
+      skip: p.skip,
+      take: p.take,
     }),
+    prisma.session.count({ where: pastWhere }),
   ]);
 
   return (
@@ -198,13 +217,28 @@ export default async function TutorSessionsPage() {
 
         {/* Past Sessions */}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Past Sessions</h2>
+          <h2 id="past-sessions" className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Past Sessions</h2>
+
+          <div className="mb-4 space-y-3">
+            <ListToolbar
+              id="past"
+              label="Past sessions"
+              searchLabel="Search session title"
+              stateKey={stateKey}
+              clearHref={BASE}
+              filtered={filtered}
+              total={pastTotal}
+              noun={["past session", "past sessions"]}
+              selects={[
+                { name: "mode", label: "Mode", value: p.filters.mode, any: "Any", options: [["ONLINE", "Online"], ["PHYSICAL", "In person"], ["HYBRID", "Hybrid"]] },
+                { name: "sort", label: "Sort by", value: p.sort, options: [["date", "Date"], ["title", "Title"]] },
+                { name: "dir", label: "Order", value: p.dir, options: [["desc", "Newest / Z–A first"], ["asc", "Oldest / A–Z first"]] },
+              ]}
+            />
+          </div>
 
           {pastSessions.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">📚</div>
-              <p className="text-gray-500 dark:text-gray-400 text-lg">No past sessions yet</p>
-            </div>
+            <EmptyState filtered={filtered} clearHref={BASE} none="No past sessions yet." />
           ) : (
             <div className="space-y-4">
               {pastSessions.map((s) => {
@@ -252,6 +286,9 @@ export default async function TutorSessionsPage() {
               })}
             </div>
           )}
+          <div className="mt-4">
+            <Pager base={BASE} current={current} page={p.page} total={pastTotal} pageSize={p.take} />
+          </div>
         </div>
       </main>
     </div>

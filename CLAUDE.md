@@ -124,6 +124,8 @@ Course (status: DRAFT/PUBLISHED/ARCHIVED)
 - **Money**: `Invoice`/`Payment`/`Refund` amounts are `Decimal`; sum with `.plus()`, and convert with `.toNumber()` before passing to client components (Decimal isn't serialisable)
 - **SQL-only constraints** (Prisma can't express them; `migrate diff` ignores them): `NULLS NOT DISTINCT` on curriculum unique keys, and the partial unique index `HelpRequest_one_active_per_student_session`
 - **Exercises**: belong to a level lesson (`Exercise.ageLessonId`, core curriculum) or a course lesson (`lessonId`, optional add-on). Access via `canUseExercise`/`usableExerciseWhere`, lesson linking via `setLessonExercises`, grading and answer-key stripping via `gradeAnswers`/`publicQuestions` — all in `lib/exercises.ts`; never send `questions` to students without `publicQuestions()`
+- **Record lists**: server-side and URL-driven via `lib/list-params.ts` (`parseListParams` whitelist + `listState`, spec in `lib/list-specs.ts`) and `components/list/*` (`ListToolbar`, `Pager`, `EmptyState`, `SortHeader`). Wrap every user search in `escapeLike()`, because Prisma `contains` doesn't escape `%`/`_`
+- **Cards**: `components/ui/Card.tsx`, i.e. `LinkCard` (the title is the one stretched link; actions in `actions`), `StatTile` (link only with `href`), `Card` (static). No `hover:-translate`/scale
 - **Multi-tenancy**: `centerId` foreign key on most models
 - **Parent-Student Relationships**: Self-referential relationship on User model (parentId/children)
 - **Soft Deletes**: Use `ARCHIVED` status instead of deletion
