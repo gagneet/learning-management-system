@@ -15,6 +15,8 @@ const config: Config = {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   darkMode: 'class',
+  // Hover styles only where a real pointer can hover, so a tap never leaves a card stuck "hovered" (UX-1).
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

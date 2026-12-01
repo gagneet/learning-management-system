@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import type { HelpRequestStatus } from "@prisma/client";
-import LinkCard from "@/components/ui/LinkCard";
+import { LinkCard } from "@/components/ui/Card";
 import { HELP_STATUS_LABEL, OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
 type HelpRequest = {
@@ -23,13 +23,6 @@ interface StudentHelpClientProps {
   helpRequests: HelpRequest[];
   liveEnrollment: { id: string; sessionTitle: string } | null;
 }
-
-const STATUS_COLORS: Record<string, string> = {
-  PENDING: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-  ACKNOWLEDGED: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
-  IN_PROGRESS: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-  RESOLVED: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-};
 
 export default function StudentHelpClient({ helpRequests, liveEnrollment }: StudentHelpClientProps) {
   const [message, setMessage] = useState("");
@@ -168,14 +161,11 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
                 <li key={req.id}>
                   <LinkCard
                     href={`/dashboard/student/help/${req.id}`}
-                    className="bg-white dark:bg-gray-800 shadow-sm border-gray-200 dark:border-gray-700 p-5"
+                    title={req.message || "Asked for help"}
+                    titleClassName="text-gray-900 dark:text-white"
+                    className="p-5"
+                    badge={HELP_STATUS_LABEL[req.status]}
                   >
-                    <div className="flex items-start justify-between gap-3 mb-3">
-                      <p className="text-gray-900 dark:text-white flex-1">{req.message || "Asked for help"}</p>
-                      <span className={`text-xs px-2 py-1 rounded-full font-medium flex-shrink-0 ${STATUS_COLORS[req.status] ?? ""}`}>
-                        {HELP_STATUS_LABEL[req.status]}
-                      </span>
-                    </div>
                     {req.responseText && (
                       <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-lg">
                         <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">Your tutor replied:</p>
@@ -205,11 +195,11 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
                 <li key={req.id}>
                   <LinkCard
                     href={`/dashboard/student/help/${req.id}`}
-                    className="bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700"
+                    title={req.message || "Asked for help"}
+                    titleClassName="text-sm text-gray-800 dark:text-gray-200"
+                    surface="bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700"
+                    badge={HELP_STATUS_LABEL[req.status]}
                   >
-                    <p className="text-gray-700 dark:text-gray-300 text-sm mb-1">
-                      <span className="font-semibold">{HELP_STATUS_LABEL[req.status]}:</span> {req.message || "Asked for help"}
-                    </p>
                     {req.responseText && (
                       <p className="text-xs text-gray-600 dark:text-gray-400 italic">Reply: {req.responseText}</p>
                     )}

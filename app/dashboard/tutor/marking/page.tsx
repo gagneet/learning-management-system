@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import LessonMarkingQueue from "./LessonMarkingQueue";
+import { StatTile } from "@/components/ui/Card";
 import PaperMarkForm from "@/components/tutoring/PaperMarkForm";
 import type { AttemptWork } from "@/components/exercises/AttemptReview";
 import { reviewAnswers } from "@/lib/exercises";
@@ -235,57 +236,16 @@ export default async function TutorMarkingPage() {
 
         {/* Summary Cards */}
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="flex items-center gap-4">
-              <div className="text-4xl">📚</div>
-              <div>
-                <div className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
-                  {submittedLessons.length}
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Lessons to Mark</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="flex items-center gap-4">
-              <div className="text-4xl">📝</div>
-              <div>
-                <div className="text-3xl font-bold text-orange-600 dark:text-orange-400">
-                  {homeworkToGrade.length}
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Homework to Grade</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="flex items-center gap-4">
-              <div className="text-4xl">⚠️</div>
-              <div>
-                <div className="text-3xl font-bold text-yellow-600 dark:text-yellow-400">
-                  {enrollmentsNeedingReview.length}
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Need Attention</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="flex items-center gap-4">
-              <div className="text-4xl">🚫</div>
-              <div>
-                <div className="text-3xl font-bold text-red-600 dark:text-red-400">
-                  {notStarted.length}
-                </div>
-                <div className="text-sm text-gray-600 dark:text-gray-400">Not Started</div>
-              </div>
-            </div>
-          </div>
+          <StatTile href="#lessons" icon="📚" value={submittedLessons.length} label="Lessons to Mark" valueClassName="text-indigo-700 dark:text-indigo-300" />
+          <StatTile href="#homework" icon="📝" value={homeworkToGrade.length} label="Homework to Grade" valueClassName="text-orange-700 dark:text-orange-300" />
+          <StatTile href="#attention" icon="⚠️" value={enrollmentsNeedingReview.length} label="Need Attention" valueClassName="text-yellow-700 dark:text-yellow-300" />
+          <StatTile href={notStarted.length ? "#not-started" : undefined} icon="🚫" value={notStarted.length} label="Not Started" valueClassName="text-red-700 dark:text-red-300" />
         </div>
 
         {/* Assessment Lessons — rendered above homework (highest priority) */}
-        <LessonMarkingQueue submittedLessons={submittedLessons} />
+        <div id="lessons" className="scroll-mt-24">
+          <LessonMarkingQueue submittedLessons={submittedLessons} />
+        </div>
 
         <section aria-labelledby="paper-title" className="mb-8 rounded-lg bg-white p-6 shadow-lg dark:bg-gray-800">
           <h2 id="paper-title" className="mb-4 text-2xl font-bold text-gray-900 dark:text-white">Paper work to mark ({paperToMark.length})</h2>
@@ -313,7 +273,7 @@ export default async function TutorMarkingPage() {
         </section>
 
         {/* Homework to Grade */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+        <div id="homework" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
             Homework to Grade ({homeworkToGrade.length})
           </h2>
@@ -382,7 +342,7 @@ export default async function TutorMarkingPage() {
         </div>
 
         {/* Students Needing Attention */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
+        <div id="attention" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
             Students Needing Attention ({enrollmentsNeedingReview.length})
           </h2>
@@ -467,7 +427,7 @@ export default async function TutorMarkingPage() {
 
         {/* Students Not Started */}
         {notStarted.length > 0 && (
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-6">
+          <div id="not-started" className="scroll-mt-24 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-6">
             <h3 className="text-xl font-bold text-yellow-900 dark:text-yellow-100 mb-4">
               Students Who Haven&apos;t Started ({notStarted.length})
             </h3>

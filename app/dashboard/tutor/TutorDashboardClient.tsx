@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CollapsibleSection } from "@/components/dashboard/CollapsibleSection";
 import { ActionCardsSection } from "@/components/dashboard/ActionCardsSection";
+import { LinkCard, StatTile } from "@/components/ui/Card";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 import { ProgressBar } from "@/components/ProgressBar";
 import type {
@@ -112,47 +113,10 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
         persistKey="tutor-stats"
       >
         <div className="grid md:grid-cols-4 gap-6 mt-4">
-          <Link href="/dashboard/tutor/courses" className="block">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow hover:shadow-lg hover:border-blue-500 hover:-translate-y-1 transition-all cursor-pointer border border-transparent">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                My Courses
-              </h3>
-              <p className="text-4xl font-bold text-blue-600 dark:text-blue-400">
-                {courses.length}
-              </p>
-            </div>
-          </Link>
-
-          <Link href="/dashboard/tutor/students" className="block">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow hover:shadow-lg hover:border-blue-500 hover:-translate-y-1 transition-all cursor-pointer border border-transparent">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                Total Students
-              </h3>
-              <p className="text-4xl font-bold text-green-600 dark:text-green-400">
-                {totalStudents}
-              </p>
-            </div>
-          </Link>
-
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow border border-transparent">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Avg Progress
-            </h3>
-            <p className="text-4xl font-bold text-purple-600 dark:text-purple-400">
-              {avgProgress.toFixed(0)}%
-            </p>
-          </div>
-
-          <Link href="/dashboard/tutor/sessions" className="block">
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow hover:shadow-lg hover:border-blue-500 hover:-translate-y-1 transition-all cursor-pointer border border-transparent">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                Upcoming Sessions
-              </h3>
-              <p className="text-4xl font-bold text-orange-600 dark:text-orange-400">
-                {upcomingSessions.length}
-              </p>
-            </div>
-          </Link>
+          <StatTile href="/dashboard/tutor/courses" label="My Courses" value={courses.length} valueClassName="text-blue-700 dark:text-blue-300" />
+          <StatTile href="/dashboard/tutor/students" label="Total Students" value={totalStudents} valueClassName="text-green-700 dark:text-green-300" />
+          <StatTile href="/dashboard/tutor/students" label="Avg Progress" value={`${avgProgress.toFixed(0)}%`} valueClassName="text-purple-700 dark:text-purple-300" />
+          <StatTile href="/dashboard/tutor/sessions" label="Upcoming Sessions" value={upcomingSessions.length} valueClassName="text-orange-700 dark:text-orange-300" />
         </div>
       </CollapsibleSection>
 
@@ -293,9 +257,13 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {notStarted.slice(0, 5).map((e) => (
-                <span key={e.id} className="text-xs text-yellow-700 dark:text-yellow-300 bg-yellow-100 dark:bg-yellow-900 px-2 py-1 rounded">
+                <Link
+                  key={e.id}
+                  href={`/dashboard/tutor/students/${e.userId}`}
+                  className="inline-flex min-h-11 items-center rounded bg-yellow-100 px-3 text-sm text-yellow-900 underline hover:bg-yellow-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500 dark:bg-yellow-900 dark:text-yellow-100"
+                >
                   {e.user.name} - {e.course.title}
-                </span>
+                </Link>
               ))}
               {notStarted.length > 5 && (
                 <span className="text-xs text-yellow-600 dark:text-yellow-400">
@@ -318,38 +286,30 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
         >
           <div className="space-y-4 mt-4">
             {upcomingSessions.map((s) => (
-              <div
+              <LinkCard
                 key={s.id}
-                className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="font-semibold text-lg text-gray-900 dark:text-white mb-1">
-                      {s.title}
-                    </h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                      {s.studentEnrollments[0]?.course?.title || 'Course'} - {s.studentEnrollments[0]?.lesson?.title || 'Lesson'}
-                    </p>
-                    <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
-                      <span>{new Date(s.startTime).toLocaleDateString()}</span>
-                      <span>{new Date(s.startTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                      <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded text-xs">
-                        {s.provider}
-                      </span>
-                    </div>
-                  </div>
-                  {s.sessionMode === "ONLINE" && s.meetingLink && (
+                href={`/dashboard/tutor/sessions/${s.id}`}
+                title={s.title}
+                description={`${s.studentEnrollments[0]?.course?.title || "Course"} - ${s.studentEnrollments[0]?.lesson?.title || "Lesson"}`}
+                actions={
+                  s.sessionMode === "ONLINE" && s.meetingLink && (
                     <a
                       href={s.meetingLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm whitespace-nowrap"
+                      className="inline-flex min-h-11 items-center rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500"
                     >
                       Join Session
                     </a>
-                  )}
+                  )
+                }
+              >
+                <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-gray-700 dark:text-gray-300">
+                  <span>{new Date(s.startTime).toLocaleDateString()}</span>
+                  <span>{new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                  <span className="rounded bg-blue-100 px-2 py-1 text-xs text-blue-800 dark:bg-blue-900 dark:text-blue-200">{s.provider}</span>
                 </div>
-              </div>
+              </LinkCard>
             ))}
           </div>
         </CollapsibleSection>

@@ -129,14 +129,17 @@ export default async function TutorStudentsPage() {
           ) : (
             <div className="space-y-4">
               {students.map((student) => (
-                <div
+                <article
                   key={student.id}
-                  className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md hover:border-blue-500 transition-all"
+                  className="relative border border-gray-200 dark:border-gray-700 rounded-lg p-4 transition-shadow hover:shadow-md has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500"
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1">
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                        {student.name}
+                        {/* Stretched: the whole card opens the profile; course links sit above it (UX-1). */}
+                        <Link href={`/dashboard/tutor/students/${student.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">
+                          {student.name}
+                        </Link>
                       </h3>
                       <p className="text-sm text-gray-600 dark:text-gray-400">{student.email}</p>
                     </div>
@@ -162,7 +165,7 @@ export default async function TutorStudentsPage() {
                         >
                           <Link
                             href={`/courses/${course.slug}`}
-                            className="text-blue-600 dark:text-blue-300 hover:underline flex-1"
+                            className="relative z-10 inline-flex min-h-11 flex-1 items-center text-blue-700 underline dark:text-blue-300"
                           >
                             {course.title}
                           </Link>
@@ -179,16 +182,7 @@ export default async function TutorStudentsPage() {
                     </div>
                   </div>
 
-                  {/* Action Button */}
-                  <div className="flex gap-2">
-                    <Link
-                      href={`/dashboard/tutor/students/${student.id}`}
-                      className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-center transition-colors"
-                    >
-                      View Full Profile
-                    </Link>
-                  </div>
-                </div>
+                </article>
               ))}
             </div>
           )}

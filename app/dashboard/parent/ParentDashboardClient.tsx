@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { StatTile } from "@/components/ui/Card";
 import type {
   User,
   AcademicProfile,
@@ -240,52 +242,22 @@ export function ParentDashboardClient({ parentName, childrenData }: ParentDashbo
 
       {/* Quick Stats */}
       <div className="grid md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <div className="text-4xl mb-2">📚</div>
-          <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">
-            {selectedChild.enrollments.length}
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">Active Courses</div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <div className="text-4xl mb-2">📝</div>
-          <div className="text-3xl font-bold text-orange-600 dark:text-orange-400 mb-1">
-            {pendingHomework}
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            Pending Homework
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <div className="text-4xl mb-2">📈</div>
-          <div className="text-3xl font-bold text-green-600 dark:text-green-400 mb-1">
-            {avgProgress.toFixed(0)}%
-          </div>
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            Avg Progress
-          </div>
-        </div>
-
+        <StatTile href="/dashboard/parent/assessment" icon="📚" value={selectedChild.enrollments.length} label="Active Courses" valueClassName="text-blue-700 dark:text-blue-300" />
+        <StatTile icon="📝" value={pendingHomework} label="Pending Homework" valueClassName="text-orange-700 dark:text-orange-300" />
+        <StatTile href="/dashboard/parent/assessment" icon="📈" value={`${avgProgress.toFixed(0)}%`} label="Avg Progress" valueClassName="text-green-700 dark:text-green-300" />
         {selectedChild.gamificationProfile && (
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <div className="text-4xl mb-2">🏆</div>
-            <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-1">
-              {selectedChild.gamificationProfile.badges.length}
-            </div>
-            <div className="text-sm text-gray-600 dark:text-gray-400">
-              Badges Earned
-            </div>
-          </div>
+          <StatTile icon="🏆" value={selectedChild.gamificationProfile.badges.length} label="Badges Earned" valueClassName="text-purple-700 dark:text-purple-300" />
         )}
       </div>
 
       {/* Academic Progress */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
-        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-          📊 Academic Progress
-        </h3>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-white">📊 Academic Progress</h3>
+          <Link href="/dashboard/parent/assessment" className="inline-flex min-h-11 items-center font-semibold text-blue-700 underline dark:text-blue-300">
+            Year levels and progress
+          </Link>
+        </div>
 
         {selectedChild.academicProfile ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">

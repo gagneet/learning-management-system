@@ -10,7 +10,7 @@ import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import PageCrumb from "@/components/navigation/PageCrumb";
-import LinkCard from "@/components/ui/LinkCard";
+import { LinkCard, StatTile } from "@/components/ui/Card";
 import { centreTimezone, dayRangeInZone, zonedParts } from "@/lib/academic/route-helpers";
 import { listHref, parseListParams, type SearchParams } from "@/lib/list-params";
 import { HELP_STATUS_LABEL, OPEN_HELP_STATUSES } from "@/lib/help-requests";
@@ -87,14 +87,13 @@ export default async function HelpRequestList({
 
         {centreView && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <LinkCard href={basePath} className="border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-              <span className="block text-3xl font-bold text-red-700 dark:text-red-300">{openCount}</span>
-              <span className="text-gray-800 dark:text-gray-200">Open now</span>
-            </LinkCard>
-            <LinkCard href={`${basePath}?status=all&from=${todayIso}&to=${todayIso}`} className="border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-              <span className="block text-3xl font-bold text-blue-800 dark:text-blue-200">{medianAck === null ? "—" : formatDuration(medianAck)}</span>
-              <span className="text-gray-800 dark:text-gray-200">Median time to acknowledge today</span>
-            </LinkCard>
+            <StatTile href={basePath} value={openCount} label="Open now" valueClassName="text-red-700 dark:text-red-300" />
+            <StatTile
+              href={`${basePath}?status=all&from=${todayIso}&to=${todayIso}`}
+              value={medianAck === null ? "—" : formatDuration(medianAck)}
+              label="Median time to acknowledge today"
+              valueClassName="text-blue-800 dark:text-blue-200"
+            />
           </div>
         )}
 
@@ -169,13 +168,7 @@ export default async function HelpRequestList({
               const open = (OPEN_HELP_STATUSES as readonly string[]).includes(r.status);
               return (
                 <li key={r.id}>
-                  <LinkCard href={`${basePath}/${r.id}`} className="border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-                    <span className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="text-lg font-semibold text-gray-900 dark:text-white">{r.student.name}</span>
-                      <span className="rounded-full bg-blue-100 px-3 py-0.5 text-sm font-semibold text-blue-900 dark:bg-blue-900/40 dark:text-blue-100">
-                        {HELP_STATUS_LABEL[r.status]}
-                      </span>
-                    </span>
+                  <LinkCard href={`${basePath}/${r.id}`} title={r.student.name} as="h2" badge={HELP_STATUS_LABEL[r.status]}>
                     <span className="mt-1 block line-clamp-2 text-gray-800 dark:text-gray-200">
                       {r.message || "No message — just asked for help."}
                     </span>
