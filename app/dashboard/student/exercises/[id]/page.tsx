@@ -53,6 +53,15 @@ export default async function ExercisePage({
       })
     : null;
 
+  // Opened from "My session": lead back there (only for the student's own enrolment).
+  const ownEnrollment = enrollment
+    ? await prisma.studentSessionEnrollment.findFirst({
+        where: { id: enrollment, studentId: user.id },
+        select: { sessionId: true },
+      })
+    : null;
+  const sessionCrumb = ownEnrollment ? { label: "My session", href: `/dashboard/student/session/${ownEnrollment.sessionId}` } : null;
+
   const lastSubmitted = await prisma.exerciseAttempt.findFirst({
     where: { studentId: user.id, exerciseId: id, status: { not: "IN_PROGRESS" } },
     orderBy: { submittedAt: "desc" },
@@ -66,7 +75,7 @@ export default async function ExercisePage({
         title={exercise.title}
         breadcrumbs={[
           { label: "Dashboard", href: "/dashboard/student" },
-          { label: "Homework", href: "/dashboard/student/homework" },
+          sessionCrumb ?? { label: "Homework", href: "/dashboard/student/homework" },
           { label: exercise.title },
         ]}
       />
@@ -83,7 +92,8 @@ export default async function ExercisePage({
             questions: publicQuestions(exercise.questions),
           }}
           homeworkAssignmentId={homeworkRow?.id}
-          sessionEnrollmentId={enrollment}
+          sessionEnrollmentId={ownEnrollment ? enrollment : undefined}
+          backTo={sessionCrumb ? { href: sessionCrumb.href, label: "my session" } : undefined}
           lastResult={
             lastSubmitted && {
               score: lastSubmitted.score,

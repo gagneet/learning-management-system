@@ -250,12 +250,13 @@ export function StudentDashboardClient({
         {upcomingSessions.length > 0 ? (
           <div className="space-y-4 mt-4">
             {upcomingSessions.map((s) => (
-              <Link key={s.id} href="/dashboard/student/sessions" className="block">
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition cursor-pointer">
+              <div key={s.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition">
                   <div className="flex justify-between items-start">
                     <div>
                       <h4 className="font-semibold text-lg text-gray-900 dark:text-white mb-1">
-                        {s.title}
+                        <Link href={`/dashboard/student/session/${s.id}`} className="hover:underline">
+                          {s.title}
+                        </Link>
                       </h4>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                         {s.studentEnrollments[0]?.course?.title || 'Course'} - {s.studentEnrollments[0]?.lesson?.title || 'Lesson'}
@@ -284,8 +285,7 @@ export function StudentDashboardClient({
                       </a>
                     )}
                   </div>
-                </div>
-              </Link>
+              </div>
             ))}
           </div>
         ) : (

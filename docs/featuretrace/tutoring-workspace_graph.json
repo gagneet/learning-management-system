@@ -1,0 +1,224 @@
+{
+  "tag": "tutoring-workspace",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "tag": "tutoring-workspace",
+      "layer": "frontend",
+      "description": "\"My session\": the signed-in student's own plan; any other enrolment is a 404.",
+      "data_flow": "auth() → loadStudentWorkspace(own enrolment only) → StudentWorkspace (centre-scoped)",
+      "related": [
+        "lib/tutoring/workspace.ts",
+        "components/tutoring/StudentWorkspace.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/StudentWorkspace.tsx",
+      "tag": "tutoring-workspace",
+      "layer": "frontend",
+      "description": "The student's own session screen: what to do now, the rest of the plan, \"I need help\".",
+      "data_flow": "page props → PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests → router.refresh (centre-scoped)",
+      "related": [
+        "lib/tutoring/workspace.ts",
+        "app/dashboard/student/session/[sessionId]/page.tsx",
+        "app/api/academic/plan-items/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/workspace.ts",
+      "tag": "tutoring-workspace",
+      "layer": "service",
+      "description": "Loads one student's own session: their plan, the item to work on now, open help request.",
+      "data_flow": "/dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem (centre-scoped)",
+      "related": [
+        "app/dashboard/student/session/[sessionId]/page.tsx",
+        "components/tutoring/StudentWorkspace.tsx",
+        "lib/tutoring/plan.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-workspace.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutoring-workspace.test.ts",
+      "tag": "tutoring-workspace",
+      "layer": "test",
+      "description": "TC-6: a student sees only their own session plan, with the item to work on now.",
+      "data_flow": "tests → lib/tutoring/workspace.ts (centre-scoped)",
+      "related": [
+        "lib/tutoring/workspace.ts",
+        "app/dashboard/student/session/[sessionId]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/tutoring-workspace.spec.ts",
+      "tag": "tutoring-workspace",
+      "layer": "test",
+      "description": "E2E: a student works through their own plan, asks for help, and can't open another's.",
+      "data_flow": "student browser → /dashboard/student/session/[sessionId] → plan-items PATCH, help-requests POST (centre-scoped)",
+      "related": [
+        "components/tutoring/StudentWorkspace.tsx",
+        "app/dashboard/student/session/[sessionId]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "to": "loadStudentWorkspace(own enrolment only)",
+      "type": "data_flow",
+      "label": "auth() → loadStudentWorkspace(own enrolment only)"
+    },
+    {
+      "from": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "to": "StudentWorkspace (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadStudentWorkspace(own enrolment only) → StudentWorkspace (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "to": "lib/tutoring/workspace.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests",
+      "type": "data_flow",
+      "label": "page props → PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests"
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "lib/tutoring/workspace.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "app/api/academic/plan-items/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "loadStudentWorkspace",
+      "type": "data_flow",
+      "label": "/dashboard/student/session/[sessionId] → loadStudentWorkspace"
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "StudentSessionEnrollment + SessionPlanItem (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "lib/tutoring/plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-workspace.test.ts",
+      "to": "lib/tutoring/workspace.ts (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/workspace.ts (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutoring-workspace.test.ts",
+      "to": "lib/tutoring/workspace.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-workspace.test.ts",
+      "to": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-workspace.spec.ts",
+      "to": "/dashboard/student/session/[sessionId]",
+      "type": "data_flow",
+      "label": "student browser → /dashboard/student/session/[sessionId]"
+    },
+    {
+      "from": "tests/tutoring-workspace.spec.ts",
+      "to": "plan-items PATCH, help-requests POST (centre-scoped)",
+      "type": "data_flow",
+      "label": "/dashboard/student/session/[sessionId] → plan-items PATCH, help-requests POST (centre-scoped)"
+    },
+    {
+      "from": "tests/tutoring-workspace.spec.ts",
+      "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-workspace.spec.ts",
+      "to": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

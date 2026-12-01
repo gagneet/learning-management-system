@@ -1,0 +1,244 @@
+{
+  "registry": "docs/repolens/canonical_owners.yaml",
+  "version": 1,
+  "debt_ceiling": {},
+  "concepts": [
+    {
+      "concept": "tutoring-group-size",
+      "language": "javascript",
+      "owner": "lib/tutoring/capacity.ts",
+      "owner_exists": true,
+      "symbols": [
+        "GROUP_SIZE_CEILING",
+        "EFFECTIVE_GROUP_SIZE",
+        "readTutoringSettings",
+        "parseTutoringSettingsInput",
+        "parseGroupSizeInput",
+        "effectiveCapacity",
+        "checkCapacity",
+        "groupSizeWarnings"
+      ],
+      "missing_symbols": [],
+      "rule": "Group sizes, the 25 ceiling and the >6 warning are decided only in lib/tutoring/capacity.ts.",
+      "why": "Six class/cohort routes each had their own default (20, 30) and no ceiling.",
+      "tests": [
+        "tests/api/tutoring-capacity.test.ts",
+        "tests/api/tutoring-capacity-routes.test.ts"
+      ],
+      "detectable": true,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [
+        {
+          "path": "app/api/academic/centre-settings/route.ts",
+          "surface": "GET/PUT /api/academic/centre-settings"
+        },
+        {
+          "path": "components/tutoring/GroupSizeWarning.tsx",
+          "surface": "group size warning"
+        }
+      ],
+      "featuretrace_tags": null,
+      "metric_id": null
+    },
+    {
+      "concept": "session-seat-reservation",
+      "language": "javascript",
+      "owner": "lib/tutoring/session-capacity.ts",
+      "owner_exists": true,
+      "symbols": [
+        "reserveSessionSeats",
+        "SessionFullError",
+        "loadTutoringSettings"
+      ],
+      "missing_symbols": [],
+      "rule": "Adding students to an existing session goes through reserveSessionSeats inside a transaction.",
+      "why": "A count-then-insert without a lock lets two concurrent adds overfill a session.",
+      "tests": [
+        "tests/api/tutoring-capacity-routes.test.ts"
+      ],
+      "detectable": false,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [],
+      "featuretrace_tags": null,
+      "metric_id": null
+    },
+    {
+      "concept": "level-label",
+      "language": "javascript",
+      "owner": "lib/tutoring/levels.ts",
+      "owner_exists": true,
+      "symbols": [
+        "levelLabel",
+        "audienceForRole",
+        "yearLevelRange"
+      ],
+      "missing_symbols": [],
+      "rule": "Turn an assessment level into text only through levelLabel; families get Year levels only.",
+      "why": "Parent pages rendered the assessment age (e.g. 8.3), which the product owner decided parents must not see.",
+      "tests": [
+        "tests/api/tutoring-levels.test.ts",
+        "tests/tutoring-levels.spec.ts"
+      ],
+      "detectable": false,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [
+        {
+          "path": "app/dashboard/parent/assessment/page.tsx",
+          "surface": "/dashboard/parent/assessment"
+        }
+      ],
+      "featuretrace_tags": null,
+      "metric_id": null
+    },
+    {
+      "concept": "presence-event-choice",
+      "language": "javascript",
+      "owner": "lib/tutoring/presence.ts",
+      "owner_exists": true,
+      "symbols": [
+        "presenceEvent",
+        "HEARTBEAT_INTERVAL_MS"
+      ],
+      "missing_symbols": [],
+      "rule": "The browser decides which presence event to send only through presenceEvent.",
+      "why": "Active time is only correct if hidden tabs stop heartbeating and resume with RECONNECT.",
+      "tests": [
+        "tests/api/tutoring-presence-client.test.ts",
+        "tests/tutoring-presence.spec.ts"
+      ],
+      "detectable": false,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [
+        {
+          "path": "components/tutoring/PresenceReporter.tsx",
+          "surface": "student area (LIVE session)"
+        }
+      ],
+      "featuretrace_tags": null,
+      "metric_id": null
+    },
+    {
+      "concept": "student-work-record",
+      "language": "javascript",
+      "owner": "lib/tutoring/work-record.ts",
+      "owner_exists": true,
+      "symbols": [
+        "recordWork",
+        "WORK_EVENTS"
+      ],
+      "missing_symbols": [],
+      "rule": "Write to ActivityLog only through recordWork; it derives student and centre from the enrolment.",
+      "why": "The work record is the audit trail of what each student did in a session; it must be append-only and correctly attributed.",
+      "tests": [
+        "tests/api/tutoring-work-record.test.ts",
+        "tests/db/work-record-append-only.test.ts"
+      ],
+      "detectable": true,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [],
+      "featuretrace_tags": null,
+      "metric_id": null
+    },
+    {
+      "concept": "session-plan",
+      "language": "javascript",
+      "owner": "lib/tutoring/plan.ts",
+      "owner_exists": true,
+      "symbols": [
+        "buildStudentPlan",
+        "tutorSlotMinutes",
+        "planWarnings",
+        "canTransition"
+      ],
+      "missing_symbols": [],
+      "rule": "Plan blocks, tutor-led staggering and plan item transitions are decided only in lib/tutoring/plan.ts; plans are created only by generateSessionPlans (lib/tutoring/session-plan.ts).",
+      "why": "A tutor can only teach one student at a time; every plan must stagger tutor-led blocks the same way.",
+      "tests": [
+        "tests/api/tutoring-plan.test.ts",
+        "tests/api/tutoring-session-plan.test.ts",
+        "tests/api/tutoring-plan-routes.test.ts",
+        "tests/tutoring-plan.spec.ts"
+      ],
+      "detectable": true,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [
+        {
+          "path": "app/api/academic/sessions/manage/route.ts",
+          "surface": "POST /api/academic/sessions/manage"
+        },
+        {
+          "path": "app/api/academic/plan-items/[id]/route.ts",
+          "surface": "PATCH /api/academic/plan-items/[id]"
+        }
+      ],
+      "featuretrace_tags": null,
+      "metric_id": null
+    },
+    {
+      "concept": "exercise-access",
+      "language": "javascript",
+      "owner": "lib/exercises.ts",
+      "owner_exists": true,
+      "symbols": [
+        "EXERCISE_OWNER_SELECT",
+        "exerciseOwnerCentre",
+        "canUseExercise",
+        "usableExerciseWhere",
+        "exerciseLinkError",
+        "setLessonExercises"
+      ],
+      "missing_symbols": [],
+      "rule": "Who may use an exercise (course centre, centre level lesson, platform) is decided only in lib/exercises.ts.",
+      "why": "Three routes each derived the centre from lesson.module.course and let an exercise with no centre through.",
+      "tests": [
+        "tests/api/exercise-ownership.test.ts"
+      ],
+      "detectable": true,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [
+        {
+          "path": "app/api/v1/exercises/[id]/route.ts",
+          "surface": "GET /api/v1/exercises/[id]"
+        },
+        {
+          "path": "app/dashboard/student/exercises/[id]/page.tsx",
+          "surface": "student exercise player"
+        }
+      ],
+      "featuretrace_tags": null,
+      "metric_id": null
+    }
+  ],
+  "known_violations_by_language": {
+    "javascript": 0
+  },
+  "content_sha256": "eb12aaabb0846002a028d026742966707722dda9869b64aef79b6ba90f1eba71"
+}

@@ -22,13 +22,15 @@ interface Props {
   };
   homeworkAssignmentId?: string;
   sessionEnrollmentId?: string;
+  /** Where "back" goes after submitting (defaults to homework). */
+  backTo?: { href: string; label: string };
   lastResult: { score: number | null; maxScore: number; status: string; submittedAt: string | null } | null;
 }
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500";
 
-export default function ExercisePlayer({ exercise, homeworkAssignmentId, sessionEnrollmentId, lastResult }: Props) {
+export default function ExercisePlayer({ exercise, homeworkAssignmentId, sessionEnrollmentId, lastResult, backTo }: Props) {
   const router = useRouter();
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
@@ -137,8 +139,8 @@ export default function ExercisePlayer({ exercise, homeworkAssignmentId, session
         ) : (
           <p className="text-lg text-gray-700 dark:text-gray-300">Your answers are awaiting tutor marking.</p>
         )}
-        <Link href="/dashboard/student/homework" className="inline-block mt-6 text-blue-600 dark:text-blue-400 hover:underline">
-          ← Back to homework
+        <Link href={backTo?.href ?? "/dashboard/student/homework"} className="inline-block mt-6 text-blue-600 dark:text-blue-400 hover:underline">
+          ← Back to {backTo?.label ?? "homework"}
         </Link>
       </div>
     );
