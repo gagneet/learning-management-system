@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import type { Role } from "@prisma/client";
-import { ChevronDown, Home, Loader2, LogOut, Settings, User } from "lucide-react";
+import { Building2, ChevronDown, Home, Loader2, LogOut, Settings, User } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
 import Wayfinding from "./navigation/Wayfinding";
@@ -103,13 +103,16 @@ export default function Header({ user: appUser }: HeaderProps) {
             <Image src="/aetherlearn-header-logo.svg" alt="AetherLearn" width={240} height={60} className="h-8 w-auto sm:h-9" priority />
           </Link>
           {showCentre && (
-            <span className="hidden max-w-[11rem] truncate border-l border-gray-200 pl-3 text-sm text-gray-600 dark:border-gray-600 dark:text-gray-300 md:block" title={user.centreName ?? undefined}>
-              {user.centreName}
-            </span>
+            // The organisation's name, not a control: its own typeface and weight, no hover, no pointer.
+            <p className="hidden min-w-0 cursor-default select-none items-center gap-2 border-l-2 border-gray-300 pl-3 md:flex dark:border-gray-600" title={user.centreName ?? undefined}>
+              <Building2 className="h-5 w-5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+              <span className="sr-only">Centre: </span>
+              <span className="max-w-[14rem] truncate font-inter text-lg font-bold tracking-tight text-gray-900 dark:text-white">{user.centreName}</span>
+            </p>
           )}
 
           {shortcuts.length > 0 && (
-            <nav aria-label="Shortcuts" className="ml-4 hidden h-full lg:flex">
+            <nav aria-label="Shortcuts" className="ml-4 hidden h-full xl:flex">
               <ul className="flex h-full items-stretch gap-1">
                 {shortcuts.map((s) => {
                   const active = trailHrefs.has(s.href);
@@ -118,7 +121,7 @@ export default function Header({ user: appUser }: HeaderProps) {
                       <Link
                         href={s.href}
                         aria-current={pathname === s.href ? "page" : active ? "true" : undefined}
-                        className={`flex items-center rounded-md px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${
+                        className={`flex items-center whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 ${
                           active ? "text-gray-900 dark:text-white" : "text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
                         }`}
                       >
@@ -159,7 +162,7 @@ export default function Header({ user: appUser }: HeaderProps) {
                     )}
                   </span>
                   <span className="hidden flex-col items-start leading-tight md:flex">
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">{user.name}</span>
+                    <span className="whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">{user.name}</span>
                     <span className={`mt-0.5 rounded-full px-2 py-px text-xs ${tint.badge}`}>{roleLabel(user.role)}</span>
                   </span>
                   <span className="sr-only">, account menu</span>
@@ -181,7 +184,7 @@ export default function Header({ user: appUser }: HeaderProps) {
                     </div>
 
                     {shortcuts.length > 0 && (
-                      <ul className="border-b border-gray-200 py-1 dark:border-gray-700 lg:hidden" aria-label="Shortcuts">
+                      <ul className="border-b border-gray-200 py-1 dark:border-gray-700 xl:hidden" aria-label="Shortcuts">
                         {shortcuts.map((s) => (
                           <li key={s.href}>
                             <Link href={s.href} className={menuItem} onClick={close} aria-current={pathname === s.href ? "page" : undefined}>
