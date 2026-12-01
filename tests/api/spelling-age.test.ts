@@ -51,7 +51,9 @@ it("POST /api/v1/assessments stores the spelling age", async () => {
 it("POST /api/v1/assessments clears the spelling age when it is left blank", async () => {
   db.subjectAssessment.findUnique.mockResolvedValue(null);
   await recordAssessment(post("http://x/api/v1/assessments", { studentId: "s1", courseId: "k1", assessedGradeLevel: 4, spellingAge: "" }));
-  expect(db.subjectAssessment.upsert.mock.calls[0][0].create.spellingAge).toBeNull();
+  const { create, update } = db.subjectAssessment.upsert.mock.calls[0][0];
+  expect(create.spellingAge).toBeNull();
+  expect(update.spellingAge).toBeNull(); // an existing record is cleared too
 });
 
 it("POST /api/v1/students/:id/assessments creates with a spelling age", async () => {
