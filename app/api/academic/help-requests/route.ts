@@ -1,6 +1,13 @@
+// @featuretrace:tutoring-work-record — Students raise help requests in a live session; each one is added to the work record.
+// Layer: router
+// Data flow: student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)
+// Related: lib/tutoring/work-record.ts
+// Table: HelpRequest, ActivityLog
+// Tests: tests/api/tutoring-work-record.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { recordWork } from "@/lib/tutoring/work-record";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { HelpRequestPriority, HelpRequestStatus } from "@prisma/client";
 
@@ -273,6 +280,13 @@ export async function POST(request: NextRequest) {
       }
       throw error;
     }
+
+    await recordWork(prisma, {
+      enrollmentId: sessionEnrollmentId,
+      type: "HELP_REQUESTED",
+      activityId: helpRequest.id,
+      details: { priority },
+    });
 
     // TODO: Trigger real-time notification to tutor via WebSocket
 

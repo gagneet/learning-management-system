@@ -30,7 +30,6 @@
   "anonymous@28:14",
   "anonymous@320:35",
   "anonymous@35:25",
-  "anonymous@36:25",
   "anonymous@40:11",
   "anonymous@56:11",
   "anonymous@69:23",
@@ -97,20 +96,21 @@
   "lib/tutoring/levels.ts::yearLevelRange",
   "lib/tutoring/presence.ts::presenceEvent",
   "lib/tutoring/session-capacity.ts::loadTutoringSettings",
-  "lib/tutoring/session-capacity.ts::reserveSessionSeats"
+  "lib/tutoring/session-capacity.ts::reserveSessionSeats",
+  "lib/tutoring/work-record.ts::recordWork"
  ],
- "content_sha256": "cfdff29a04a2c9685f3375d8aa818872a9803fd449c029c000b46ed2169c1063",
+ "content_sha256": "300ed88af4b9279bb784c6e859f650bef695831a9182e036148ffe8cc4415180",
  "counts": {
-  "ambiguous_edges": 361,
+  "ambiguous_edges": 359,
   "duplicate_stable_ids": 0,
   "guarded": 0,
-  "javascript": 1989,
+  "javascript": 1990,
   "python": 0,
   "routed": 0,
   "stable_ids": 0,
-  "tests_name_ambiguous": 361,
-  "total": 1989,
-  "untested_upper_bound": 1821
+  "tests_name_ambiguous": 359,
+  "total": 1990,
+  "untested_upper_bound": 1815
  },
  "javascript_parser": "tree-sitter",
  "limits": [

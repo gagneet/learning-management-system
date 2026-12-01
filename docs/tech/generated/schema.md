@@ -48,6 +48,7 @@ erDiagram
     text activityId
     jsonb details
     timestamp_3 timestamp
+    text clientEventId
   }
   e4["AdminLoginLog"] {
     text id PK
@@ -1148,7 +1149,7 @@ erDiagram
 | `AcademicProfile` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `AcademicProfileLog` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Achievement` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `ActivityLog` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `ActivityLog` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201040000_work_record/migration.sql | yes |
 | `AdminLoginLog` | PostgreSQL table | 14 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
 | `AgeAssessmentHistory` | PostgreSQL table | 12 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
 | `AgeAssessmentLesson` | PostgreSQL table | 17 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | yes |

@@ -17,7 +17,7 @@ Analysis complete: **no**
 ## Feature groups
 
 - [about](features/about.md) ([context](features/about.context.json)): 1 page, 0 endpoints, 0 stores
-- [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 34 endpoints, 20 stores
+- [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 34 endpoints, 21 stores
 - [academic-profile](features/academic-profile.md) ([context](features/academic-profile.context.json)): 0 pages, 2 endpoints, 3 stores
 - [admin](features/admin.md) ([context](features/admin.context.json)): 12 pages, 3 endpoints, 18 stores
 - [assessment-export](features/assessment-export.md) ([context](features/assessment-export.context.json)): 0 pages, 1 endpoint, 1 store
@@ -36,7 +36,7 @@ Analysis complete: **no**
 - [courses](features/courses.md) ([context](features/courses.context.json)): 4 pages, 2 endpoints, 3 stores
 - [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 65 pages, 0 endpoints, 46 stores
 - [docs](features/docs.md) ([context](features/docs.context.json)): 1 page, 0 endpoints, 0 stores
-- [exercises](features/exercises.md) ([context](features/exercises.context.json)): 0 pages, 3 endpoints, 8 stores
+- [exercises](features/exercises.md) ([context](features/exercises.context.json)): 0 pages, 3 endpoints, 9 stores
 - [features](features/features.md) ([context](features/features.context.json)): 8 pages, 0 endpoints, 0 stores
 - [finance](features/finance.md) ([context](features/finance.context.json)): 0 pages, 12 endpoints, 7 stores
 - [financial](features/financial.md) ([context](features/financial.context.json)): 0 pages, 3 endpoints, 3 stores
@@ -64,5 +64,5 @@ Analysis complete: **no**
 - [support](features/support.md) ([context](features/support.context.json)): 1 page, 0 endpoints, 0 stores
 - [terms](features/terms.md) ([context](features/terms.context.json)): 1 page, 0 endpoints, 0 stores
 - [tickets](features/tickets.md) ([context](features/tickets.context.json)): 0 pages, 9 endpoints, 5 stores
-- [tutor-notes](features/tutor-notes.md) ([context](features/tutor-notes.context.json)): 0 pages, 5 endpoints, 3 stores
+- [tutor-notes](features/tutor-notes.md) ([context](features/tutor-notes.context.json)): 0 pages, 5 endpoints, 4 stores
 - [users](features/users.md) ([context](features/users.context.json)): 0 pages, 5 endpoints, 3 stores

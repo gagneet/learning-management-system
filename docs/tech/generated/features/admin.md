@@ -131,9 +131,9 @@ mindmap
 ## Calls to other groups
 
 - `PATCH /api/v1/assessment-levels/{dynamic}`
-- `POST /api/academic/classes/{dynamic}/members`
 - `DELETE /api/academic/classes/{dynamic}/members`
 - `PATCH /api/academic/classes/{dynamic}`
+- `POST /api/academic/classes/{dynamic}/members`
 - `POST /api/academic/classes/{dynamic}/schedule`
 - `POST /api/academic/classes`
 - `PUT /api/academic/centre-settings`
@@ -159,9 +159,9 @@ Start with `repolens analyze --query admin`. If you add runtime telemetry, carry
 | `GET /api/admin/login-logs` | feature endpoint | no static caller found → GET /api/admin/login-logs → app/api/admin/login-logs/route.ts:8 → AdminLoginLog | the client and handler locations, then each store boundary | exact |
 | `POST /api/admin/transfer-user/export` | feature endpoint | no static caller found → POST /api/admin/transfer-user/export → app/api/admin/transfer-user/export/route.ts:19 → AcademicProfile → AttendanceRecord → AuditEvent → ClassMembership → Enrollment → FinancialTransaction → GamificationProfile → Invoice → Progress → SessionAttendance → User | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/assessment-levels/{id}` | outbound request | no static caller found → PATCH /api/v1/assessment-levels/{id} → app/api/v1/assessment-levels/[id]/route.ts:99 → AssessmentAge | the client and handler locations, then each store boundary | exact |
-| `POST /api/academic/classes/{id}/members` | outbound request | no static caller found → POST /api/academic/classes/{id}/members → app/api/academic/classes/[id]/members/route.ts:9 → ClassCohort → ClassMembership → User | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/academic/classes/{id}/members` | outbound request | no static caller found → DELETE /api/academic/classes/{id}/members → app/api/academic/classes/[id]/members/route.ts:80 → ClassCohort → ClassMembership | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/academic/classes/{id}` | outbound request | no static caller found → PATCH /api/academic/classes/{id} → app/api/academic/classes/[id]/route.ts:9 → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/academic/classes/{id}/members` | outbound request | no static caller found → POST /api/academic/classes/{id}/members → app/api/academic/classes/[id]/members/route.ts:9 → ClassCohort → ClassMembership → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes/{id}/schedule` | outbound request | no static caller found → POST /api/academic/classes/{id}/schedule → app/api/academic/classes/[id]/schedule/route.ts:62 → Center → ClassCohort → ClassScheduleRule → Session | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes` | outbound request | no static caller found → POST /api/academic/classes → app/api/academic/classes/route.ts:65 → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings` | outbound request | no static caller found → PUT /api/academic/centre-settings → app/api/academic/centre-settings/route.ts:37 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |

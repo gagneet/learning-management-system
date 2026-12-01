@@ -687,7 +687,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/help-requests/route.ts",
-          "line": 8
+          "line": 15
         },
         "x-repolens-resolution": [
           "exact"
@@ -725,13 +725,17 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/help-requests/route.ts",
-          "line": 132
+          "line": 139
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
           {
             "name": "HelpRequest",
             "kind": "postgres_table"
@@ -6424,7 +6428,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/start/route.ts",
-          "line": 6
+          "line": 13
         },
         "x-repolens-resolution": [
           "exact"
@@ -6433,6 +6437,10 @@
           "components/exercises/ExercisePlayer.tsx:66"
         ],
         "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
           {
             "name": "Exercise",
             "kind": "postgres_table"
@@ -6488,7 +6496,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/submit/route.ts",
-          "line": 8
+          "line": 15
         },
         "x-repolens-resolution": [
           "exact"
@@ -6497,6 +6505,10 @@
           "components/exercises/ExercisePlayer.tsx:92"
         ],
         "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
           {
             "name": "ExerciseAttempt",
             "kind": "postgres_table"
@@ -6515,6 +6527,10 @@
           },
           {
             "name": "StudentSessionActivity",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
             "kind": "postgres_table"
           },
           {
@@ -7887,7 +7903,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/tutor-notes/route.ts",
-          "line": 8
+          "line": 15
         },
         "x-repolens-resolution": [
           "exact"
@@ -7925,7 +7941,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/tutor-notes/route.ts",
-          "line": 132
+          "line": 139
         },
         "x-repolens-resolution": [
           "exact"
@@ -7935,6 +7951,10 @@
           "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342"
         ],
         "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
           {
             "name": "StudentSessionEnrollment",
             "kind": "postgres_table"

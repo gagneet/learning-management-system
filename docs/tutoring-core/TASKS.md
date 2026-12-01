@@ -14,7 +14,7 @@ before it is written. Status: `todo` → `tests` (failing tests committed) → `
 | TC-1 | Configurable group size, hard cap 25, warn above 6 | `tutoring-capacity` | done |
 | TC-2 | Level labels: Year level for parents, assessment age + Year level for staff | `tutoring-levels` | done (parents); students: open question |
 | TC-3 | Presence heartbeat client + active time | `tutoring-presence` | done |
-| TC-4 | Unified work record (append-only `ActivityLog`) | `tutoring-work-record` | todo |
+| TC-4 | Unified work record (append-only `ActivityLog`) | `tutoring-work-record` | done (paper/plan events wired in TC-5/TC-8) |
 | TC-5 | Per-student session plan (TUTOR_LED / COMPUTER / WRITTEN) | `tutoring-plan` | todo |
 | TC-6 | Student workspace ("my session") | `tutoring-workspace` | todo |
 | TC-7 | Tutor console: all students, need-sorted, focus on one | `tutoring-console` | todo |

@@ -66,6 +66,24 @@ LEAVE on close (`sendBeacon`). The server adds the gap between consecutive HEART
 **Debugging**: `SessionPresenceLog` holds every event per enrolment; `StudentSessionEnrollment.activeMs` stays 0
 if only JOIN rows appear (the tab was hidden, or heartbeats are blocked).
 
+## TC-4 Work record
+
+| Piece | Where |
+|---|---|
+| Writer (only one) | `lib/tutoring/work-record.ts` → `recordWork(db, {enrollmentId, type, activityId?, details?, clientEventId?})` |
+| Table | `ActivityLog` (+ `clientEventId`, unique per enrolment; index `enrollmentId, timestamp`) |
+| Append-only | trigger `ActivityLog_no_update` (migration `20261201040000_work_record`); DELETE only via enrolment cascade |
+| Wired | exercise start/submit (in a session), help requests, tutor notes on an enrolment |
+
+Event types (`WORK_EVENTS`): EXERCISE_START, EXERCISE_SUBMIT, PAPER_UPLOAD, PAPER_MARKED, TUTOR_NOTE, HELP_REQUESTED,
+PLAN_ACTIVITY_STARTED, PLAN_ACTIVITY_COMPLETED. Student and centre always come from the enrolment row. Tutor note
+text is never copied in; the row points at the `TutorNote`, which keeps its visibility rules. Exercise submit records
+inside the grading transaction, so a failed record rolls the submit back.
+
+**Debugging**: `SELECT "activityType", "activityId", details, timestamp FROM "ActivityLog" WHERE "enrollmentId" = '…'
+ORDER BY timestamp;` is the full story of one student's session. "ActivityLog is append-only" in a log means code
+tried to UPDATE a row; write a new event instead.
+
 ## Known limits
 
 - repolens lens computes guards for Python only, so TypeScript routes show "0 guarded".

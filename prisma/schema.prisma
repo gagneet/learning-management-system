@@ -2129,20 +2129,24 @@ model WhiteboardState {
 }
 
 model ActivityLog {
-  id           String   @id @default(cuid())
-  centreId     String
-  centre       Center   @relation(fields: [centreId], references: [id], onDelete: Cascade)
-  enrollmentId String
-  studentId    String
-  activityType String // EXERCISE_START, EXERCISE_COMPLETE, QUESTION_ANSWER, WHITEBOARD_SAVE, PAGE_VIEW
-  activityId   String? // ID of exercise, question etc
-  details      Json?
-  timestamp    DateTime @default(now())
+  id            String   @id @default(cuid())
+  centreId      String
+  centre        Center   @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  enrollmentId  String
+  studentId     String
+  // Work record (TC-4): written only through lib/tutoring/work-record.ts; rows are append-only
+  // (a DB trigger rejects UPDATE). activityType is one of WORK_EVENTS.
+  activityType  String
+  activityId    String? // ID of the exercise, help request, note, upload...
+  details       Json?
+  clientEventId String? // browser-generated UUID; retries of the same event are dropped
+  timestamp     DateTime @default(now())
 
   enrollment StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
   student    User                     @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
-  @@index([enrollmentId])
+  @@unique([enrollmentId, clientEventId])
+  @@index([enrollmentId, timestamp])
   @@index([timestamp])
   @@index([centreId])
 }

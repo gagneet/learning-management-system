@@ -72,3 +72,14 @@ concepts:
     tests: [tests/api/tutoring-presence-client.test.ts, tests/tutoring-presence.spec.ts]
     consumers:
       - {path: components/tutoring/PresenceReporter.tsx, surface: student area (LIVE session)}
+  - concept: student-work-record
+    language: javascript
+    owner: lib/tutoring/work-record.ts
+    symbols: [recordWork, WORK_EVENTS]
+    rule: Write to ActivityLog only through recordWork; it derives student and centre from the enrolment.
+    why: The work record is the audit trail of what each student did in a session; it must be append-only and correctly attributed.
+    detect: 'activityLog\.(create|createMany|update|updateMany|upsert)\('
+    allow: [lib/tutoring/work-record.ts, tests/db/work-record-append-only.test.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-work-record.test.ts, tests/db/work-record-append-only.test.ts]
+    consumers: []

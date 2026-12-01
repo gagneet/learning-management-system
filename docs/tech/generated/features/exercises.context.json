@@ -12,13 +12,14 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/start/route.ts",
-          "line": 6
+          "line": 13
         }
       ],
       "callers": [
         "components/exercises/ExercisePlayer.tsx:66"
       ],
       "stores": [
+        "ActivityLog",
         "Exercise",
         "ExerciseAttempt",
         "HomeworkAssignment",
@@ -56,18 +57,20 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/submit/route.ts",
-          "line": 8
+          "line": 15
         }
       ],
       "callers": [
         "components/exercises/ExercisePlayer.tsx:92"
       ],
       "stores": [
+        "ActivityLog",
         "ExerciseAttempt",
         "GamificationProfile",
         "HomeworkAssignment",
         "HomeworkExercise",
         "StudentSessionActivity",
+        "StudentSessionEnrollment",
         "XPTransaction"
       ],
       "resolution": [
@@ -98,7 +101,15 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutoring/work-record.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201040000_work_record/migration.sql",
       "layer": "model"
     },
     {
@@ -108,11 +119,15 @@
   ],
   "stores": [
     {
-      "name": "Exercise",
+      "name": "StudentSessionEnrollment",
       "kind": "postgres_table"
     },
     {
-      "name": "StudentSessionEnrollment",
+      "name": "ActivityLog",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Exercise",
       "kind": "postgres_table"
     },
     {
@@ -160,7 +175,8 @@
         "static_chain": [
           "components/exercises/ExercisePlayer.tsx:66",
           "POST /api/v1/exercises/{id}/start",
-          "app/api/v1/exercises/[id]/start/route.ts:6",
+          "app/api/v1/exercises/[id]/start/route.ts:13",
+          "ActivityLog",
           "Exercise",
           "ExerciseAttempt",
           "HomeworkAssignment",
@@ -171,9 +187,10 @@
           "components/exercises/ExercisePlayer.tsx:66"
         ],
         "handler_locations": [
-          "app/api/v1/exercises/[id]/start/route.ts:6"
+          "app/api/v1/exercises/[id]/start/route.ts:13"
         ],
         "stores": [
+          "ActivityLog",
           "Exercise",
           "ExerciseAttempt",
           "HomeworkAssignment",
@@ -214,26 +231,30 @@
         "static_chain": [
           "components/exercises/ExercisePlayer.tsx:92",
           "POST /api/v1/exercises/{id}/submit",
-          "app/api/v1/exercises/[id]/submit/route.ts:8",
+          "app/api/v1/exercises/[id]/submit/route.ts:15",
+          "ActivityLog",
           "ExerciseAttempt",
           "GamificationProfile",
           "HomeworkAssignment",
           "HomeworkExercise",
           "StudentSessionActivity",
+          "StudentSessionEnrollment",
           "XPTransaction"
         ],
         "caller_locations": [
           "components/exercises/ExercisePlayer.tsx:92"
         ],
         "handler_locations": [
-          "app/api/v1/exercises/[id]/submit/route.ts:8"
+          "app/api/v1/exercises/[id]/submit/route.ts:15"
         ],
         "stores": [
+          "ActivityLog",
           "ExerciseAttempt",
           "GamificationProfile",
           "HomeworkAssignment",
           "HomeworkExercise",
           "StudentSessionActivity",
+          "StudentSessionEnrollment",
           "XPTransaction"
         ],
         "resolution": [

@@ -6,7 +6,7 @@ Repository: tutoring-core. Supported analysis complete: False.
 
 Produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter; configuration 26a738faa98a.
 
-3946 nodes, 10209 relationships, 142 analysis diagnostics, 1 findings.
+4126 nodes, 10439 relationships, 141 analysis diagnostics, 1 findings.
 
 ## Linkage map
 
@@ -110,7 +110,7 @@ flowchart TD
     n_postgres_table_f2130cd75c389a -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
 ```
 
-Diagram omits 3916 nodes. Use --query to inspect one feature or module.
+Diagram omits 4096 nodes. Use --query to inspect one feature or module.
 
 ## Findings
 
@@ -154,7 +154,6 @@ Diagram omits 3916 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/by-date/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/create/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/manage/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/presence/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic-profile/[userId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic-profile/[userId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/admin/login-logs/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |

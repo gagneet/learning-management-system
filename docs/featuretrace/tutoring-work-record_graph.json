@@ -1,0 +1,331 @@
+{
+  "tag": "tutoring-work-record",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 7,
+  "nodes": [
+    {
+      "file": "app/api/academic/help-requests/route.ts",
+      "tag": "tutoring-work-record",
+      "layer": "router",
+      "description": "Students raise help requests in a live session; each one is added to the work record.",
+      "data_flow": "student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)",
+      "related": [
+        "lib/tutoring/work-record.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "HelpRequest",
+        "ActivityLog"
+      ],
+      "tests": [
+        "tests/api/tutoring-work-record.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/exercises/[id]/start/route.ts",
+      "tag": "tutoring-work-record",
+      "layer": "router",
+      "description": "Start an exercise attempt; in a session it is added to the work record.",
+      "data_flow": "student exercise player → POST /api/v1/exercises/[id]/start → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)",
+      "related": [
+        "lib/tutoring/work-record.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "ExerciseAttempt",
+        "ActivityLog"
+      ],
+      "tests": [
+        "tests/api/tutoring-work-record.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/exercises/[id]/submit/route.ts",
+      "tag": "tutoring-work-record",
+      "layer": "router",
+      "description": "Submit and auto-grade an attempt; in a session the result is added to the work record.",
+      "data_flow": "student exercise player → POST /api/v1/exercises/[id]/submit → gradeAnswers → recordWork(EXERCISE_SUBMIT) (centre-scoped)",
+      "related": [
+        "lib/tutoring/work-record.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "ExerciseAttempt",
+        "ActivityLog"
+      ],
+      "tests": [
+        "tests/api/tutoring-work-record.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/tutor-notes/route.ts",
+      "tag": "tutoring-work-record",
+      "layer": "router",
+      "description": "Tutor notes; a note on an enrolment is referenced (not copied) in the work record.",
+      "data_flow": "tutor UI → POST /api/v1/tutor-notes → TutorNote + recordWork(TUTOR_NOTE) (centre-scoped)",
+      "related": [
+        "lib/tutoring/work-record.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "TutorNote",
+        "ActivityLog"
+      ],
+      "tests": [
+        "tests/api/tutoring-work-record.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/work-record.ts",
+      "tag": "tutoring-work-record",
+      "layer": "service",
+      "description": "The one writer of the student work record (append-only ActivityLog).",
+      "data_flow": "exercise/help/note/paper/plan routes → recordWork → ActivityLog (centre-scoped)",
+      "related": [
+        "app/api/v1/exercises/[id]/start/route.ts",
+        "app/api/v1/exercises/[id]/submit/route.ts",
+        "app/api/academic/help-requests/route.ts",
+        "app/api/v1/tutor-notes/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "ActivityLog"
+      ],
+      "tests": [
+        "tests/api/tutoring-work-record.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutoring-work-record.test.ts",
+      "tag": "tutoring-work-record",
+      "layer": "test",
+      "description": "TC-4: every piece of student work in a session lands in one append-only record.",
+      "data_flow": "tests → recordWork / exercise start+submit / help request / tutor note routes → ActivityLog (centre-scoped)",
+      "related": [
+        "lib/tutoring/work-record.ts",
+        "app/api/v1/exercises/[id]/start/route.ts",
+        "app/api/v1/exercises/[id]/submit/route.ts",
+        "app/api/academic/help-requests/route.ts",
+        "app/api/v1/tutor-notes/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/db/work-record-append-only.test.ts",
+      "tag": "tutoring-work-record",
+      "layer": "test",
+      "description": "Real-database check that the work record is append-only (DB trigger).",
+      "data_flow": "test → prisma (real DB, rolled back) → ActivityLog trigger (centre-scoped)",
+      "related": [
+        "lib/tutoring/work-record.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "ActivityLog"
+      ],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/help-requests/route.ts",
+      "to": "POST /api/academic/help-requests",
+      "type": "data_flow",
+      "label": "student help page → POST /api/academic/help-requests"
+    },
+    {
+      "from": "app/api/academic/help-requests/route.ts",
+      "to": "HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/help-requests/route.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/start/route.ts",
+      "to": "POST /api/v1/exercises/[id]/start",
+      "type": "data_flow",
+      "label": "student exercise player → POST /api/v1/exercises/[id]/start"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/start/route.ts",
+      "to": "ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/exercises/[id]/start → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/start/route.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/submit/route.ts",
+      "to": "POST /api/v1/exercises/[id]/submit",
+      "type": "data_flow",
+      "label": "student exercise player → POST /api/v1/exercises/[id]/submit"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/submit/route.ts",
+      "to": "gradeAnswers",
+      "type": "data_flow",
+      "label": "POST /api/v1/exercises/[id]/submit → gradeAnswers"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/submit/route.ts",
+      "to": "recordWork(EXERCISE_SUBMIT) (centre-scoped)",
+      "type": "data_flow",
+      "label": "gradeAnswers → recordWork(EXERCISE_SUBMIT) (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/submit/route.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/tutor-notes/route.ts",
+      "to": "POST /api/v1/tutor-notes",
+      "type": "data_flow",
+      "label": "tutor UI → POST /api/v1/tutor-notes"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/route.ts",
+      "to": "TutorNote + recordWork(TUTOR_NOTE) (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/tutor-notes → TutorNote + recordWork(TUTOR_NOTE) (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/route.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "recordWork",
+      "type": "data_flow",
+      "label": "exercise/help/note/paper/plan routes → recordWork"
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "ActivityLog (centre-scoped)",
+      "type": "data_flow",
+      "label": "recordWork → ActivityLog (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "app/api/v1/exercises/[id]/start/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "app/api/v1/exercises/[id]/submit/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "app/api/academic/help-requests/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "app/api/v1/tutor-notes/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-work-record.test.ts",
+      "to": "recordWork / exercise start+submit / help request / tutor note routes",
+      "type": "data_flow",
+      "label": "tests → recordWork / exercise start+submit / help request / tutor note routes"
+    },
+    {
+      "from": "tests/api/tutoring-work-record.test.ts",
+      "to": "ActivityLog (centre-scoped)",
+      "type": "data_flow",
+      "label": "recordWork / exercise start+submit / help request / tutor note routes → ActivityLog (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutoring-work-record.test.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-work-record.test.ts",
+      "to": "app/api/v1/exercises/[id]/start/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-work-record.test.ts",
+      "to": "app/api/v1/exercises/[id]/submit/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-work-record.test.ts",
+      "to": "app/api/academic/help-requests/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-work-record.test.ts",
+      "to": "app/api/v1/tutor-notes/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/db/work-record-append-only.test.ts",
+      "to": "prisma (real DB, rolled back)",
+      "type": "data_flow",
+      "label": "test → prisma (real DB, rolled back)"
+    },
+    {
+      "from": "tests/db/work-record-append-only.test.ts",
+      "to": "ActivityLog trigger (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma (real DB, rolled back) → ActivityLog trigger (centre-scoped)"
+    },
+    {
+      "from": "tests/db/work-record-append-only.test.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "ActivityLog",
+      "ExerciseAttempt",
+      "HelpRequest",
+      "TutorNote"
+    ]
+  },
+  "feature_toggles": []
+}

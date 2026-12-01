@@ -297,9 +297,9 @@
   ],
   "calls_to_other_groups": [
     "PATCH /api/v1/assessment-levels/{dynamic}",
-    "POST /api/academic/classes/{dynamic}/members",
     "DELETE /api/academic/classes/{dynamic}/members",
     "PATCH /api/academic/classes/{dynamic}",
+    "POST /api/academic/classes/{dynamic}/members",
     "POST /api/academic/classes/{dynamic}/schedule",
     "POST /api/academic/classes",
     "PUT /api/academic/centre-settings",
@@ -456,32 +456,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "POST /api/academic/classes/{id}/members",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/academic/classes/{id}/members",
-          "app/api/academic/classes/[id]/members/route.ts:9",
-          "ClassCohort",
-          "ClassMembership",
-          "User"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/classes/[id]/members/route.ts:9"
-        ],
-        "stores": [
-          "ClassCohort",
-          "ClassMembership",
-          "User"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "DELETE /api/academic/classes/{id}/members",
         "direction": "outbound request",
         "served": true,
@@ -524,6 +498,32 @@
         "stores": [
           "Center",
           "ClassCohort",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/academic/classes/{id}/members",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/academic/classes/{id}/members",
+          "app/api/academic/classes/[id]/members/route.ts:9",
+          "ClassCohort",
+          "ClassMembership",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/classes/[id]/members/route.ts:9"
+        ],
+        "stores": [
+          "ClassCohort",
+          "ClassMembership",
           "User"
         ],
         "resolution": [

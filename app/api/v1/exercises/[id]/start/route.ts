@@ -1,6 +1,13 @@
+// @featuretrace:tutoring-work-record — Start an exercise attempt; in a session it is added to the work record.
+// Layer: router
+// Data flow: student exercise player → POST /api/v1/exercises/[id]/start → ExerciseAttempt + recordWork(EXERCISE_START) (centre-scoped)
+// Related: lib/tutoring/work-record.ts
+// Table: ExerciseAttempt, ActivityLog
+// Tests: tests/api/tutoring-work-record.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { recordWork } from "@/lib/tutoring/work-record";
 
 // POST /api/v1/exercises/:id/start - Start an exercise attempt
 export async function POST(
@@ -135,6 +142,7 @@ export async function POST(
 
     // Update session activity if in a session
     if (sessionEnrollmentId) {
+      await recordWork(prisma, { enrollmentId: sessionEnrollmentId, type: "EXERCISE_START", activityId: exerciseId, details: { attemptId: attempt.id } });
       await prisma.studentSessionActivity.create({
         data: {
           enrollmentId: sessionEnrollmentId,

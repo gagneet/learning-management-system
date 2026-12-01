@@ -1,6 +1,13 @@
+// @featuretrace:tutoring-work-record — Submit and auto-grade an attempt; in a session the result is added to the work record.
+// Layer: router
+// Data flow: student exercise player → POST /api/v1/exercises/[id]/submit → gradeAnswers → recordWork(EXERCISE_SUBMIT) (centre-scoped)
+// Related: lib/tutoring/work-record.ts
+// Table: ExerciseAttempt, ActivityLog
+// Tests: tests/api/tutoring-work-record.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { recordWork } from "@/lib/tutoring/work-record";
 import { awardXP } from "@/lib/gamification-utils";
 import { AUTO_GRADABLE_TYPES, gradeAnswers } from "@/lib/exercises";
 
@@ -121,6 +128,12 @@ export async function POST(
       if (count !== 1) throw new AlreadySubmittedError();
 
       if (attempt.sessionEnrollmentId) {
+        await recordWork(tx, {
+          enrollmentId: attempt.sessionEnrollmentId,
+          type: "EXERCISE_SUBMIT",
+          activityId: attempt.exerciseId,
+          details: { attemptId, score: isAutoGradable ? score : null, maxScore: attempt.exercise.maxScore },
+        });
         await tx.studentSessionActivity.updateMany({
           where: { enrollmentId: attempt.sessionEnrollmentId, exerciseId: attempt.exerciseId, status: "WORKING" },
           data: { status: "COMPLETED", completedAt: new Date(), progressPct: 100 },

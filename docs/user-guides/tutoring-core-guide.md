@@ -25,6 +25,13 @@ While a session is live, the app records a student's active time whenever they h
 the front. Switching to another tab or app pauses the clock; coming back restarts it. Tutors see this as active
 time for each student.
 
+## Tutors and management: the work record
+
+Everything a student does in a session is kept in one timeline: exercises started and submitted (with scores), help
+requests, and your notes about that student. Later releases add paper work photos and their marks, and each step of the
+session plan. Entries are never edited after they are written, so the record can be relied on for reviews and audits.
+Private notes stay private: the timeline shows that a note was written, and only staff can open the note.
+
 ## Parents: levels
 
 Your child's level is shown as an Australian school Year level, for example **Year 3**, for each subject.
