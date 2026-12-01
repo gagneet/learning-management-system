@@ -1258,12 +1258,14 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/presence/route.ts",
-          "line": 13
+          "line": 20
         },
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [],
+        "x-repolens-callers": [
+          "components/tutoring/PresenceReporter.tsx:22"
+        ],
         "x-repolens-stores": [
           {
             "name": "SessionPresenceLog",

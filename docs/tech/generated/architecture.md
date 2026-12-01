@@ -9,7 +9,7 @@ Feature groups are route areas named by their first path segment, not business f
 flowchart LR
   subgraph frontend["Pages and clients"]
     f0["about: 1 page, 1 file"]
-    f1["academic: 0 pages, 7 files"]
+    f1["academic: 0 pages, 8 files"]
     f3["admin: 12 pages, 12 files"]
     f4["assessment-export: 0 pages, 1 file"]
     f7["assessment-levels: 0 pages, 1 file"]

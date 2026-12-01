@@ -51,6 +51,21 @@ Families get Year levels only (`AssessmentAge.australianYear`; missing → "Year
 `tests/tutoring-levels.spec.ts` fails if any assessment age appears in the page or its props.
 Lessons and promotion tests remain authored per assessment-age level (`AgeAssessmentLesson`, `AgePromotionTest`).
 
+## TC-3 Presence and active time
+
+| Piece | Where |
+|---|---|
+| Which event to send | `lib/tutoring/presence.ts` → `presenceEvent(signal, visible)` |
+| Reporter | `components/tutoring/PresenceReporter.tsx`, mounted by `app/dashboard/student/layout.tsx` when the student has a LIVE enrolment |
+| Server | `POST /api/academic/sessions/presence` (unchanged) |
+
+JOIN on open, HEARTBEAT every 30 s while the tab is visible, DISCONNECT when hidden, RECONNECT when shown again,
+LEAVE on close (`sendBeacon`). The server adds the gap between consecutive HEARTBEATs only when it is under
+120 s, so time in a hidden tab or after a dropped connection is never counted.
+
+**Debugging**: `SessionPresenceLog` holds every event per enrolment; `StudentSessionEnrollment.activeMs` stays 0
+if only JOIN rows appear (the tab was hidden, or heartbeats are blocked).
+
 ## Known limits
 
 - repolens lens computes guards for Python only, so TypeScript routes show "0 guarded".

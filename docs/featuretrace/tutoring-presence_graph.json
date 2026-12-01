@@ -1,0 +1,260 @@
+{
+  "tag": "tutoring-presence",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/api/academic/sessions/presence/route.ts",
+      "tag": "tutoring-presence",
+      "layer": "router",
+      "description": "Records presence events; only HEARTBEATs under 120 s apart add active time.",
+      "data_flow": "PresenceReporter → POST /api/academic/sessions/presence → SessionPresenceLog + StudentSessionEnrollment.activeMs (centre-scoped)",
+      "related": [
+        "lib/tutoring/presence.ts",
+        "components/tutoring/PresenceReporter.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "SessionPresenceLog",
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/presence.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/layout.tsx",
+      "tag": "tutoring-presence",
+      "layer": "frontend",
+      "description": "Student area layout: mounts the presence reporter while the student is in a LIVE session.",
+      "data_flow": "auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)",
+      "related": [
+        "components/tutoring/PresenceReporter.tsx",
+        "lib/tutoring/presence.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/PresenceReporter.tsx",
+      "tag": "tutoring-presence",
+      "layer": "frontend",
+      "description": "Invisible reporter: sends JOIN/HEARTBEAT/DISCONNECT/RECONNECT/LEAVE for a live enrolment.",
+      "data_flow": "browser visibility + timer → presenceEvent → POST /api/academic/sessions/presence (centre-scoped)",
+      "related": [
+        "lib/tutoring/presence.ts",
+        "app/dashboard/student/layout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-presence-client.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/presence.ts",
+      "tag": "tutoring-presence",
+      "layer": "domain",
+      "description": "Which presence event the student's browser sends, and when.",
+      "data_flow": "PresenceReporter (browser signals) → presenceEvent → POST /api/academic/sessions/presence (global)",
+      "related": [
+        "components/tutoring/PresenceReporter.tsx",
+        "app/api/academic/sessions/presence/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-presence-client.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutoring-presence-client.test.ts",
+      "tag": "tutoring-presence",
+      "layer": "test",
+      "description": "Tests for the client presence rules (which event to send when).",
+      "data_flow": "tests → lib/tutoring/presence.ts (global)",
+      "related": [
+        "lib/tutoring/presence.ts",
+        "components/tutoring/PresenceReporter.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/tutoring-presence.spec.ts",
+      "tag": "tutoring-presence",
+      "layer": "test",
+      "description": "E2E: a student in a LIVE session reports JOIN, and active time is recorded.",
+      "data_flow": "student browser → PresenceReporter → POST /api/academic/sessions/presence (centre-scoped)",
+      "related": [
+        "components/tutoring/PresenceReporter.tsx",
+        "app/dashboard/student/layout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/sessions/presence/route.ts",
+      "to": "POST /api/academic/sessions/presence",
+      "type": "data_flow",
+      "label": "PresenceReporter → POST /api/academic/sessions/presence"
+    },
+    {
+      "from": "app/api/academic/sessions/presence/route.ts",
+      "to": "SessionPresenceLog + StudentSessionEnrollment.activeMs (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/presence → SessionPresenceLog + StudentSessionEnrollment.activeMs (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/presence/route.ts",
+      "to": "lib/tutoring/presence.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/presence/route.ts",
+      "to": "components/tutoring/PresenceReporter.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "prisma.studentSessionEnrollment (own, LIVE)",
+      "type": "data_flow",
+      "label": "auth() → prisma.studentSessionEnrollment (own, LIVE)"
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "PresenceReporter (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "components/tutoring/PresenceReporter.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "lib/tutoring/presence.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PresenceReporter.tsx",
+      "to": "presenceEvent",
+      "type": "data_flow",
+      "label": "browser visibility + timer → presenceEvent"
+    },
+    {
+      "from": "components/tutoring/PresenceReporter.tsx",
+      "to": "POST /api/academic/sessions/presence (centre-scoped)",
+      "type": "data_flow",
+      "label": "presenceEvent → POST /api/academic/sessions/presence (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/PresenceReporter.tsx",
+      "to": "lib/tutoring/presence.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PresenceReporter.tsx",
+      "to": "app/dashboard/student/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/presence.ts",
+      "to": "presenceEvent",
+      "type": "data_flow",
+      "label": "PresenceReporter (browser signals) → presenceEvent"
+    },
+    {
+      "from": "lib/tutoring/presence.ts",
+      "to": "POST /api/academic/sessions/presence (global)",
+      "type": "data_flow",
+      "label": "presenceEvent → POST /api/academic/sessions/presence (global)"
+    },
+    {
+      "from": "lib/tutoring/presence.ts",
+      "to": "components/tutoring/PresenceReporter.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/presence.ts",
+      "to": "app/api/academic/sessions/presence/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-presence-client.test.ts",
+      "to": "lib/tutoring/presence.ts (global)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/presence.ts (global)"
+    },
+    {
+      "from": "tests/api/tutoring-presence-client.test.ts",
+      "to": "lib/tutoring/presence.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutoring-presence-client.test.ts",
+      "to": "components/tutoring/PresenceReporter.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-presence.spec.ts",
+      "to": "PresenceReporter",
+      "type": "data_flow",
+      "label": "student browser → PresenceReporter"
+    },
+    {
+      "from": "tests/tutoring-presence.spec.ts",
+      "to": "POST /api/academic/sessions/presence (centre-scoped)",
+      "type": "data_flow",
+      "label": "PresenceReporter → POST /api/academic/sessions/presence (centre-scoped)"
+    },
+    {
+      "from": "tests/tutoring-presence.spec.ts",
+      "to": "components/tutoring/PresenceReporter.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/tutoring-presence.spec.ts",
+      "to": "app/dashboard/student/layout.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "SessionPresenceLog",
+      "StudentSessionEnrollment"
+    ]
+  },
+  "feature_toggles": []
+}

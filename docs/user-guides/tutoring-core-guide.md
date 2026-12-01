@@ -19,6 +19,12 @@ students. You can still run larger groups (up to 25), but the app warns you each
 When a session is full, adding another student shows "Session is full: capacity N". Raise that session's
 group size (up to your maximum) or book the student into another session.
 
+## Students and tutors: time in session
+
+While a session is live, the app records a student's active time whenever they have a student page open in
+the front. Switching to another tab or app pauses the clock; coming back restarts it. Tutors see this as active
+time for each student.
+
 ## Parents: levels
 
 Your child's level is shown as an Australian school Year level, for example **Year 3**, for each subject.

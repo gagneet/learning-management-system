@@ -95,10 +95,12 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/presence/route.ts",
-          "line": 13
+          "line": 20
         }
       ],
-      "callers": [],
+      "callers": [
+        "components/tutoring/PresenceReporter.tsx:22"
+      ],
       "stores": [
         "SessionPresenceLog",
         "StudentSessionEnrollment"
@@ -852,6 +854,10 @@
       "layer": "frontend"
     },
     {
+      "path": "components/tutoring/PresenceReporter.tsx",
+      "layer": "frontend"
+    },
+    {
       "path": "components/tutoring/TutoringSettingsForm.tsx",
       "layer": "frontend"
     },
@@ -1125,12 +1131,6 @@
       "severity": "info",
       "message": "No static frontend caller was found for POST /api/academic/sessions/manage.",
       "evidence": "app/api/academic/sessions/manage/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
-      "message": "No static frontend caller was found for POST /api/academic/sessions/presence.",
-      "evidence": "app/api/academic/sessions/presence/route.ts"
     }
   ],
   "debugging": {
@@ -1242,15 +1242,17 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "no static caller found",
+          "components/tutoring/PresenceReporter.tsx:22",
           "POST /api/academic/sessions/presence",
-          "app/api/academic/sessions/presence/route.ts:13",
+          "app/api/academic/sessions/presence/route.ts:20",
           "SessionPresenceLog",
           "StudentSessionEnrollment"
         ],
-        "caller_locations": [],
+        "caller_locations": [
+          "components/tutoring/PresenceReporter.tsx:22"
+        ],
         "handler_locations": [
-          "app/api/academic/sessions/presence/route.ts:13"
+          "app/api/academic/sessions/presence/route.ts:20"
         ],
         "stores": [
           "SessionPresenceLog",

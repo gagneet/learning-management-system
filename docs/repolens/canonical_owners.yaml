@@ -59,3 +59,16 @@ concepts:
     tests: [tests/api/tutoring-levels.test.ts, tests/tutoring-levels.spec.ts]
     consumers:
       - {path: app/dashboard/parent/assessment/page.tsx, surface: /dashboard/parent/assessment}
+  - concept: presence-event-choice
+    language: javascript
+    owner: lib/tutoring/presence.ts
+    symbols: [presenceEvent, HEARTBEAT_INTERVAL_MS]
+    rule: The browser decides which presence event to send only through presenceEvent.
+    why: Active time is only correct if hidden tabs stop heartbeating and resume with RECONNECT.
+    detect: null
+    detect_reason: Event names also appear in the server route and tests legitimately.
+    allow: [lib/tutoring/presence.ts]
+    known_violations: []
+    tests: [tests/api/tutoring-presence-client.test.ts, tests/tutoring-presence.spec.ts]
+    consumers:
+      - {path: components/tutoring/PresenceReporter.tsx, surface: student area (LIVE session)}
