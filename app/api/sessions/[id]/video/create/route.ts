@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { videoService } from "@/lib/video-service";
+import { recordingBlockers } from "@/lib/tutoring/consent";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -66,7 +67,7 @@ export async function POST(
     const body = await request.json().catch(() => ({}));
     const {
       maxParticipants = 10,
-      enableRecording = true,
+      enableRecording: requestedRecording,
       enableTranscription = true,
     } = body;
 
@@ -80,6 +81,16 @@ export async function POST(
         { status: 400 }
       );
     }
+
+    // TC-9: record only when every enrolled student's guardian has consented to recordings.
+    const missingConsent = requestedRecording === false ? [] : await recordingBlockers(prisma, sessionData.studentEnrollments);
+    if (requestedRecording === true && missingConsent.length > 0) {
+      return NextResponse.json(
+        { error: "Recording needs consent from every student's parent or guardian", missingConsent },
+        { status: 409 }
+      );
+    }
+    const enableRecording = requestedRecording !== false && missingConsent.length === 0;
 
     // Create video room via Daily.co
     const room = await videoService.createRoom({
@@ -104,6 +115,7 @@ export async function POST(
       success: true,
       roomId: room.name,
       roomUrl: room.url,
+      recording: { enabled: enableRecording, missingConsent },
       session: {
         id: updatedSession.id,
         videoRoomId: updatedSession.videoRoomId,

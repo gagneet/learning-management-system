@@ -1,4 +1,5 @@
 import {
+  ShieldCheck,
   BookOpen,
   Calendar,
   Trophy,
@@ -402,6 +403,12 @@ export function getActionCardsForRole(
           description: "View payment history",
           icon: createElement(DollarSign, { className: "w-6 h-6" }),
           href: "/dashboard/parent/payments",
+        },
+        {
+          title: "Permissions",
+          description: "Recordings and photos of your child's work",
+          icon: createElement(ShieldCheck, { className: "w-6 h-6" }),
+          href: "/dashboard/parent/permissions",
         },
         {
           title: "Support Tickets",

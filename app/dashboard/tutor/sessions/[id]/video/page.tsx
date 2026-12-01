@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { videoService } from "@/lib/video-service";
 import { prisma } from "@/lib/prisma";
+import { recordingBlockers } from "@/lib/tutoring/consent";
 import MultiStudentSessionPage from "@/components/session/MultiStudentSessionPage";
 
 // One open VideoParticipant row per user; Daily.co webhooks/clients close it on leave.
@@ -80,13 +81,17 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
     redirect("/dashboard");
   }
 
+  // TC-9: recording only with every enrolled student's guardian consent.
+  const missingConsent = isTutor ? await recordingBlockers(prisma, sessionData.studentEnrollments) : [];
+  const canRecord = isTutor && missingConsent.length === 0;
+
   // Tutors auto-create the Daily.co room on first visit (in-process, no HTTP hop).
   if (!sessionData.videoRoomUrl && isTutor) {
     try {
       const room = await videoService.createRoom({
         sessionId: sessionData.id,
         maxParticipants: 10,
-        enableRecording: true,
+        enableRecording: canRecord,
         enableTranscription: true,
         expiresAt: sessionData.endTime || undefined,
       });
@@ -124,7 +129,7 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
       userId: user.id,
       userName: user.name || "Unknown User",
       isTutor,
-      enableRecording: isTutor,
+      enableRecording: canRecord,
       expiresIn: 7200,
     });
     await trackParticipantJoin(sessionData.id, user.id);
@@ -164,6 +169,12 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
   }));
 
   return (
+    <>
+    {missingConsent.length > 0 && (
+      <p role="status" className="bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950">
+        Recording is off for this session: no recording consent from the parent of {missingConsent.map((s) => s.name).join(", ")}.
+      </p>
+    )}
     <MultiStudentSessionPage
       session={{
         id: sessionData.id,
@@ -179,5 +190,6 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
       isTutor={isTutor}
       tutorName={sessionData.tutor.name || "Unknown Tutor"}
     />
+    </>
   );
 }

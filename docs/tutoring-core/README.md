@@ -146,6 +146,24 @@ placement, or no lesson exists for their level/subject/lesson number.
 - Where it appears: the student workspace (WRITTEN item, "Send my photo"), console focus (list, mark, upload) and the marking queue ("Paper work to mark").
 - Debugging: a 413 means over 10 MB; a 415 means the bytes aren't an accepted type (often a HEIC photo from an iPhone, so set the camera to "Most Compatible"); a 404 on upload means the user isn't staff for that session, or the tag's student isn't in that session.
 
+## TC-9 Consent and the recording gate
+
+- `GuardianConsent` keeps one row per decision (student, guardian, kind RECORDING or WORK_PHOTOS, granted, policyVersion, recordedAt, withdrawnAt, and recordedById when staff entered a paper form).
+- A consent is **in force** when it is granted, not withdrawn and on the current `CONSENT_POLICY_VERSION`. That rule lives in `activeConsentWhere`, `lib/tutoring/consent.ts`. Bumping the version makes every parent consent again.
+- `POST /api/v1/consents {studentId, kind, granted}`:
+  - a parent can change only their own child;
+  - centre staff can enter a signed form, recorded against the child's parent with `recordedById` set to the staff member;
+  - withdrawing sets `withdrawnAt` on the consent in force and adds a `granted:false` row;
+  - every change is audited;
+  - the centre comes from the student; a `centreId` in the body is rejected.
+- `GET /api/v1/consents` (parent) returns the current state per child. The UI is `/dashboard/parent/permissions`, reached from the Permissions card.
+- Recording gate (`recordingBlockers`):
+  - `POST /api/sessions/[id]/video/create` returns 409 with `missingConsent: [{id, name}]` when recording is explicitly requested. By default it creates the room with recording off and reports who blocked it.
+  - The video token route and the tutor video page give the tutor recording rights only when no enrolled student blocks it. This is re-checked on every join, so a student added later turns recording off.
+  - The video page shows the tutor which students are missing consent.
+- Photo gate: `POST /api/academic/paper-work` returns 409 without WORK_PHOTOS consent for that student, telling the tutor to mark by hand and the student to hand in their paper.
+- Seed: student1–3's parents have given both consents; Sophia (student4) has none, so both states can be shown. **Production has no consents until parents give them** (or a reseed).
+
 ## TC-L Legacy removal and exercises on the level curriculum
 
 - **Exercises** belong to a level lesson (`Exercise.ageLessonId`) or to a course lesson (`lessonId`, the optional

@@ -56,6 +56,7 @@ model Center {
   centreAssessmentHistory AgeAssessmentHistory[] @relation("CentreAssessmentHistory")
   planItems               SessionPlanItem[]
   paperWork               PaperWork[]
+  guardianConsents        GuardianConsent[]
 }
 
 // User model with role-based access
@@ -198,6 +199,10 @@ model User {
   paperWork     PaperWork[] @relation("PaperWorkStudent")
   paperUploaded PaperWork[] @relation("PaperWorkUploader")
   paperMarked   PaperWork[] @relation("PaperWorkMarker")
+
+  consentsAsStudent GuardianConsent[] @relation("ConsentStudent")
+  consentsGiven     GuardianConsent[] @relation("ConsentGuardian")
+  consentsRecorded  GuardianConsent[] @relation("ConsentRecorder")
 
   @@index([centerId])
   @@index([email])
@@ -2351,4 +2356,31 @@ model PaperWork {
   @@index([centreId, markedAt])
   @@index([enrollmentId])
   @@index([studentId])
+}
+
+/// TC-9: what a parent/guardian has agreed to for a child. Rows are kept for audit; withdrawing sets withdrawnAt.
+enum ConsentKind {
+  RECORDING // session video recordings that include the child
+  WORK_PHOTOS // photos/scans of the child's paper work
+}
+
+model GuardianConsent {
+  id            String      @id @default(cuid())
+  centreId      String
+  centre        Center      @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       User        @relation("ConsentStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  guardianId    String
+  guardian      User        @relation("ConsentGuardian", fields: [guardianId], references: [id], onDelete: Cascade)
+  kind          ConsentKind
+  granted       Boolean
+  policyVersion String
+  /// Staff member who entered a signed paper form on the guardian's behalf; null when the guardian did it.
+  recordedById  String?
+  recordedBy    User?       @relation("ConsentRecorder", fields: [recordedById], references: [id], onDelete: SetNull)
+  recordedAt    DateTime    @default(now())
+  withdrawnAt   DateTime?
+
+  @@index([studentId, kind])
+  @@index([centreId])
 }
