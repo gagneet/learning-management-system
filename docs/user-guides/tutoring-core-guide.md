@@ -40,6 +40,15 @@ Open **Plan Session** (`/dashboard/tutor/planner`) and choose **+ Plan a session
 On the session page, under **Student plans**, you can move items up or down, change minutes, skip or restore an item,
 and mark an item done. Students start and finish their own computer and written work during the session.
 
+## Tutors: the console
+
+1. Open a session and choose **Tutor console**. Every student appears as a tile. The ones who need you most come first:
+   **Needs help**, then **Idle**, **Stuck**, **On track** and **Done**.
+2. Each tile shows what the student is on, minutes on that item, active minutes, and how long since you last visited.
+3. Click a tile to focus on that student. Opening it counts as a visit. In focus you can change their plan, mark
+   their help request as helped, add a quick staff-only note, and see what they've done this session.
+4. Use **Start session** and **End session** at the top. While the session is live the console updates itself every 15 seconds.
+
 ## Students: my session
 
 1. Open **My sessions** (or the session on your dashboard) and choose **Open my session**.

@@ -118,6 +118,20 @@ placement, or no lesson exists for their level/subject/lesson number.
 - Debugging: a 404 for a student who should see the session means the enrolment's `centreId` differs from the
   student's centre, or they aren't enrolled. Buttons disabled → the session isn't LIVE.
 
+## TC-7 Tutor console
+
+- `/dashboard/tutor/sessions/[id]/live` replaces the old live dashboard. `canRunConsole` lets in the session's tutor,
+  that centre's admin/supervisor, and SUPER_ADMIN; everyone else gets a 404.
+- Each tile's state comes from `studentState` (lib/tutoring/console.ts):
+  - **help**: an open URGENT/HIGH help request;
+  - **idle**: computer work in progress with no heartbeat for 2 min, or the student's own item not started 3 min after it was due (waiting for the tutor never counts);
+  - **stuck**: an item running 50% over its planned time, or an open MEDIUM/LOW request;
+  - **on track** and **done** otherwise.
+- `sortByNeed` puts help first (URGENT before HIGH), then idle, stuck, on track and done; within a state, the student the tutor visited longest ago (or never) comes first.
+- Opening a tile POSTs `/api/academic/sessions/[id]/visits`, which writes a `TUTOR_VISIT` work event. That event drives "visited N min ago".
+- Focus mode shows the plan editor, "Mark helped", a staff-only note (tutor-notes POST) and the last 20 work events.
+- The page refreshes every 15 s while the session is LIVE. Start and End use the session PUT, which enforces transitions and writes an audit entry.
+
 ## TC-L Legacy removal and exercises on the level curriculum
 
 - **Exercises** belong to a level lesson (`Exercise.ageLessonId`) or to a course lesson (`lessonId`, the optional

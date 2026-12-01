@@ -119,7 +119,7 @@ test.describe("Tutor Session Details Page - Start Session Button", () => {
       const videoButton = page.getByRole("link", {
         name: /📹 Start Video Session|📹 Live Video Session/i,
       });
-      const sessionDashBtn = page.getByRole("link", { name: /Session Dashboard/i });
+      const sessionDashBtn = page.getByRole("link", { name: /Tutor console/i });
       const hasVideoBtn = await videoButton.isVisible({ timeout: 3000 }).catch(() => false);
       const hasDashBtn = await sessionDashBtn.isVisible({ timeout: 3000 }).catch(() => false);
       // At least one action button should be present

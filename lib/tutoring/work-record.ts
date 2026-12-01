@@ -20,6 +20,7 @@ export const WORK_EVENTS = [
   "HELP_REQUESTED",
   "PLAN_ACTIVITY_STARTED",
   "PLAN_ACTIVITY_COMPLETED",
+  "TUTOR_VISIT",
 ] as const;
 export type WorkEvent = (typeof WORK_EVENTS)[number];
 
