@@ -4,7 +4,6 @@ import type { Prisma, Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
-import Header from "@/components/Header";
 import TicketCreateForm from "./TicketCreateForm";
 import {
   PRIORITY_BADGE, STATUS_BADGE, TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES,
@@ -63,7 +62,6 @@ export default async function TicketListPage({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="Support Tickets" />
       <main className="container mx-auto px-4 py-8 flex-1 space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Support Tickets</h1>

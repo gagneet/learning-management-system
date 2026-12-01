@@ -41,7 +41,7 @@ export default function ThemeToggle() {
             type="button"
             aria-pressed={themeMode === theme.value}
             onClick={() => handleThemeChange(index)}
-            className={`relative z-10 flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 ${
+            className={`relative z-10 flex items-center gap-2 px-2.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800 ${
               themeMode === theme.value
                 ? "text-white"
                 : "text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white"
@@ -49,8 +49,8 @@ export default function ThemeToggle() {
             aria-label={`${theme.label} theme`}
             title={`${theme.label} theme`}
           >
-            <span className="text-lg" aria-hidden="true">{theme.icon}</span>
-            <span className="text-sm font-medium hidden sm:inline">{theme.label}</span>
+            <span className="text-base 2xl:text-lg" aria-hidden="true">{theme.icon}</span>
+            <span className="text-sm font-medium hidden 2xl:inline">{theme.label}</span>
           </button>
         ))}
         

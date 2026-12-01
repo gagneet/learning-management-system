@@ -1,3 +1,8 @@
+// @featuretrace:wayfinding — Role action cards; getShortcutsForRole picks the header shortcuts from them (same titles).
+// Layer: frontend
+// Data flow: role → getActionCardsForRole (dashboards) / getShortcutsForRole (Header) (global)
+// Related: components/Header.tsx
+// Tests: tests/api/navigation.test.ts
 import {
   ShieldCheck,
   BookOpen,
@@ -427,4 +432,24 @@ export function getActionCardsForRole(
     default:
       return [];
   }
+}
+
+/** Header shortcuts: each role's most-used destinations, in this order (a subset of its cards). */
+const SHORTCUT_HREFS: Partial<Record<Role, string[]>> = {
+  STUDENT: ["/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/goals", "/dashboard/student/help"],
+  TEACHER: ["/dashboard/tutor/my-day", "/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/sessions"],
+  PARENT: ["/dashboard/parent/assessment", "/dashboard/parent/payments", "/dashboard/parent/tickets"],
+  CENTER_ADMIN: ["/admin/classes", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
+  CENTER_SUPERVISOR: ["/admin/classes", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
+  FINANCE_ADMIN: ["/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/approvals"],
+  SUPER_ADMIN: ["/admin/users", "/admin/analytics", "/admin/classes", "/dashboard/supervisor/governance/approvals"],
+};
+
+/** Shortcut links for the header, titled exactly like the role's action cards. */
+export function getShortcutsForRole(role: Role): { title: string; href: string }[] {
+  const cards = getActionCardsForRole(role);
+  return (SHORTCUT_HREFS[role] ?? []).flatMap((href) => {
+    const card = cards.find((c) => c.href === href);
+    return card ? [{ title: card.title, href }] : [];
+  });
 }

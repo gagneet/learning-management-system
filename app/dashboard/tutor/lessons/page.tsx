@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import LessonBuilderClient from "./LessonBuilderClient";
 import { lessonPlanFromSource } from "@/lib/lesson-plans";
 
@@ -70,13 +69,6 @@ export default async function TutorLessonsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name || "", email: user.email || "", role: user.role || "" }}
-        breadcrumbs={[
-          { label: "Tutor Dashboard", href: "/dashboard/tutor" },
-          { label: "Lesson Builder" },
-        ]}
-      />
 
       <main className="container mx-auto px-4 py-8">
         <LessonBuilderClient

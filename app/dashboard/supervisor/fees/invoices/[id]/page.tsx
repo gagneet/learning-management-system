@@ -4,9 +4,9 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
-import Header from "@/components/Header";
 import { card, money, shortDate, statusClass, td, th } from "@/components/finance/format";
 import { ActionButton, PaymentForm, RefundForm } from "@/components/finance/FinanceForms";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -43,20 +43,9 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title={`Invoice ${invoice.invoiceNumber}`}
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Fees & Invoices", href: "/dashboard/supervisor/fees" },
-          { label: invoice.invoiceNumber },
-        ]}
-      />
+      <PageCrumb label={invoice.invoiceNumber} />
 
       <main className="container mx-auto px-4 py-8 flex-1 space-y-6">
-        <Link href="/dashboard/supervisor/fees" className="text-sm text-blue-600 dark:text-blue-400 hover:underline">
-          ← Back to invoices
-        </Link>
 
         <section className={`${card} p-6`}>
           <div className="flex flex-wrap items-start justify-between gap-4">

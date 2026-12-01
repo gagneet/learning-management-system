@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Header from "@/components/Header";
 import { useSession } from "next-auth/react";
 
 type HelpRequest = {
@@ -81,20 +80,6 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {session?.user && (
-        <Header
-          user={{
-            name: session.user.name ?? "Student",
-            email: session.user.email ?? "",
-            role: session.user.role ?? "STUDENT",
-          }}
-          title="Request Help"
-          breadcrumbs={[
-            { label: "Dashboard", href: "/dashboard/student" },
-            { label: "Request Help" },
-          ]}
-        />
-      )}
 
       <main className="container mx-auto px-4 py-8 max-w-4xl">
         <div className="mb-8">
@@ -248,14 +233,6 @@ export default function StudentHelpClient({ helpRequests, liveEnrollment }: Stud
           </div>
         )}
 
-        <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-          <Link
-            href="/dashboard/student"
-            className="text-blue-600 dark:text-blue-400 hover:underline text-sm"
-          >
-            ← Back to Dashboard
-          </Link>
-        </div>
       </main>
     </div>
   );

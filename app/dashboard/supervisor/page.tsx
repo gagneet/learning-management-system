@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { centreTimezone, zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
 import { SupervisorDashboardClient } from "./SupervisorDashboardClient";
 
@@ -104,8 +103,8 @@ export default async function SupervisorDashboardPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="Centre Overview" />
       <main id="main-content" className="container mx-auto px-4 py-8 flex-1 scroll-mt-20">
+        <h1 className="mb-6 text-3xl font-bold text-gray-900 dark:text-white">Centre overview</h1>
         <SupervisorDashboardClient
           data={{
             userRole: user.role,

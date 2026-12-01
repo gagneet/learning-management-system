@@ -1,0 +1,223 @@
+// @featuretrace:wayfinding — Breadcrumb trail and back target for every page, derived from one route map.
+// Layer: domain
+// Data flow: usePathname + session role + page-supplied record names → crumbsFor → Wayfinding (header strip) (global)
+// Related: components/navigation/Wayfinding.tsx
+//          components/navigation/PageCrumb.tsx
+//          components/Header.tsx
+// Tests: tests/api/navigation.test.ts
+
+export interface Crumb {
+  label: string;
+  href: string;
+  /** True when the path isn't in ROUTES and the label was made from the URL. */
+  guessed?: boolean;
+}
+
+/** Where each role's "Home" is. */
+export function roleHome(role: string | undefined): string {
+  switch (role) {
+    case "STUDENT":
+      return "/dashboard/student";
+    case "TEACHER":
+      return "/dashboard/tutor";
+    case "PARENT":
+      return "/dashboard/parent";
+    case "CENTER_ADMIN":
+    case "CENTER_SUPERVISOR":
+    case "FINANCE_ADMIN":
+      return "/dashboard/supervisor";
+    case "SUPER_ADMIN":
+      return "/dashboard";
+    default:
+      return "/";
+  }
+}
+
+const ROLE_LABEL: Record<string, string> = {
+  SUPER_ADMIN: "Super Admin",
+  CENTER_ADMIN: "Centre Admin",
+  CENTER_SUPERVISOR: "Supervisor",
+  FINANCE_ADMIN: "Finance",
+  TEACHER: "Tutor",
+  PARENT: "Parent",
+  STUDENT: "Student",
+};
+
+/** The role as people say it (shown on the account badge). */
+export const roleLabel = (role: string): string => ROLE_LABEL[role] ?? role.replace(/_/g, " ").toLowerCase();
+
+/** Section roots: each is someone's dashboard, so all of them collapse into the viewer's own "Home". */
+const SECTION_ROOTS = new Set(["/", "/dashboard", "/dashboard/student", "/dashboard/tutor", "/dashboard/parent", "/dashboard/supervisor", "/admin"]);
+
+interface Route {
+  label: string;
+  /** Pattern of the parent page when it isn't simply the folder above (that folder has no page, or the flow differs). */
+  parent?: string;
+}
+
+/**
+ * Every page's crumb label. Labels match the dashboard action cards, so the words people click are
+ * the words they see in the trail. `[param]` segments are records; pages name them with <PageCrumb>.
+ */
+const ROUTES: Record<string, Route> = {
+  // Shared
+  "/courses": { label: "Courses" },
+  "/courses/[slug]": { label: "Course" },
+  "/courses/[slug]/lessons/[lessonId]": { label: "Lesson", parent: "/courses/[slug]" },
+  "/support": { label: "Support" },
+  "/docs": { label: "Documentation" },
+  "/gdpr": { label: "Privacy & data" },
+  "/dashboard/profile": { label: "My Profile" },
+  "/dashboard/settings": { label: "Settings" },
+
+  // Student
+  "/dashboard/student/sessions": { label: "My Sessions" },
+  "/dashboard/student/session/[sessionId]": { label: "Session", parent: "/dashboard/student/sessions" },
+  "/dashboard/student/homework": { label: "Homework" },
+  "/dashboard/student/exercises/[id]": { label: "Exercise", parent: "/dashboard/student/homework" },
+  "/dashboard/student/help": { label: "Request Help" },
+  "/dashboard/student/goals": { label: "My Goals" },
+  "/dashboard/student/catchups": { label: "Catch-ups" },
+  "/dashboard/student/catchups/[id]": { label: "Catch-up" },
+  "/dashboard/student/assessment": { label: "My Assessment" },
+  "/dashboard/student/assessment/[placementId]/lesson/[lessonId]": { label: "Lesson", parent: "/dashboard/student/assessment" },
+  "/dashboard/student/gamification": { label: "My Achievements" },
+  "/dashboard/student/achievements": { label: "Achievements", parent: "/dashboard/student/gamification" },
+  "/dashboard/student/awards": { label: "Awards", parent: "/dashboard/student/gamification" },
+
+  // Tutor
+  "/dashboard/tutor/my-day": { label: "Today's Sessions" },
+  "/dashboard/tutor/planner": { label: "Plan Session" },
+  "/dashboard/tutor/lessons": { label: "Lesson Builder" },
+  "/dashboard/tutor/students": { label: "My Students" },
+  "/dashboard/tutor/students/[studentId]": { label: "Student" },
+  "/dashboard/tutor/students/[studentId]/assessment": { label: "Assessment" },
+  "/dashboard/tutor/students/[studentId]/assessment/report": { label: "Report" },
+  "/dashboard/tutor/students/[studentId]/promote": { label: "Promote" },
+  "/dashboard/tutor/marking": { label: "Marking Queue" },
+  "/dashboard/tutor/homework/[id]": { label: "Homework", parent: "/dashboard/tutor/marking" },
+  "/dashboard/tutor/sessions": { label: "All Sessions" },
+  "/dashboard/tutor/sessions/[id]": { label: "Session" },
+  "/dashboard/tutor/sessions/[id]/live": { label: "Tutor console" },
+  "/dashboard/tutor/sessions/[id]/video": { label: "Video" },
+  "/dashboard/tutor/sessions/[id]/labels": { label: "Paper labels" },
+  "/dashboard/tutor/attendance/[sessionId]": { label: "Attendance", parent: "/dashboard/tutor/sessions/[sessionId]" },
+  "/dashboard/tutor/history": { label: "Session History" },
+  "/dashboard/tutor/content-library": { label: "Content Library" },
+  "/dashboard/tutor/courses": { label: "My Courses" },
+  "/dashboard/tutor/resources": { label: "Resources" },
+  "/dashboard/tutor/resources/assessments": { label: "Assessment Tools" },
+  "/dashboard/tutor/resources/templates": { label: "Lesson Templates" },
+  "/dashboard/tutor/assessment": { label: "Assessment Grid" },
+  "/dashboard/tutor/assessments/create": { label: "Create Assessment" },
+  "/dashboard/tutor/catchups": { label: "Catch-up Packages" },
+  "/dashboard/tutor/catchups/[id]": { label: "Catch-up" },
+  "/dashboard/tutor/tickets": { label: "Support Tickets" },
+  "/dashboard/tutor/tickets/[id]": { label: "Ticket" },
+
+  // Parent
+  "/dashboard/parent/payments": { label: "Payments" },
+  "/dashboard/parent/permissions": { label: "Permissions" },
+  "/dashboard/parent/assessment": { label: "Year Levels & Progress" },
+  "/dashboard/parent/tickets": { label: "Support Tickets" },
+  "/dashboard/parent/tickets/[id]": { label: "Ticket" },
+
+  // Centre (supervisor, centre admin, finance)
+  "/dashboard/supervisor/fees": { label: "Fees & Invoices" },
+  "/dashboard/supervisor/fees/invoices/[id]": { label: "Invoice", parent: "/dashboard/supervisor/fees" },
+  "/dashboard/supervisor/transactions": { label: "Transactions" },
+  "/dashboard/supervisor/governance/approvals": { label: "Approvals" },
+  "/dashboard/supervisor/governance/audit": { label: "Audit Log" },
+  "/dashboard/supervisor/tickets": { label: "Support Tickets" },
+  "/dashboard/supervisor/tickets/[id]": { label: "Ticket" },
+  "/dashboard/supervisor/class-assessment": { label: "Class Assessment" },
+  "/dashboard/supervisor/class-assessment/[classId]": { label: "Class" },
+  "/dashboard/supervisor/assessment-analytics": { label: "Assessment Analytics" },
+  "/dashboard/supervisor/assessment-kpis": { label: "Assessment KPIs" },
+  "/dashboard/supervisor/assessment-risk": { label: "Students at Risk" },
+
+  // Admin
+  "/admin/users": { label: "Users" },
+  "/admin/login-logs": { label: "Admin Login Logs" },
+  "/admin/analytics": { label: "System Analytics" },
+  "/admin/courses": { label: "All Courses" },
+  "/admin/settings": { label: "Centre Settings" },
+  "/admin/classes": { label: "Classes" },
+  "/admin/classes/create": { label: "New Class" },
+  "/admin/classes/[id]/edit": { label: "Edit Class", parent: "/admin/classes" },
+  "/admin/classes/[id]/schedule": { label: "Schedule", parent: "/admin/classes" },
+  "/admin/assessments": { label: "Assessment Levels" },
+  "/admin/assessments/[levelId]": { label: "Level" },
+};
+
+const PATTERNS = Object.keys(ROUTES).map((p) => ({ pattern: p, parts: p.split("/") }));
+
+const parts = (path: string): string[] => (path === "/" ? [""] : path.replace(/\/+$/, "").split("/"));
+
+/** The registered pattern for a concrete path, plus the values of its [params]. */
+function match(path: string): { pattern: string; params: Record<string, string> } | null {
+  const segs = parts(path);
+  for (const { pattern, parts: p } of PATTERNS) {
+    if (p.length !== segs.length) continue;
+    const params: Record<string, string> = {};
+    if (p.every((part, i) => (part.startsWith("[") ? ((params[part.slice(1, -1)] = segs[i]), true) : part === segs[i]))) {
+      return { pattern, params };
+    }
+  }
+  return null;
+}
+
+/**
+ * Fill a pattern's [params] by name. A name the child doesn't have (e.g. [id] vs [sessionId]) takes the
+ * next value no other slot claimed by name, so a value is never used twice or swapped into a named slot.
+ */
+function fill(pattern: string, params: Record<string, string>): string {
+  const names = [...pattern.matchAll(/\[(\w+)\]/g)].map((m) => m[1]);
+  const unclaimed = Object.keys(params).filter((k) => !names.includes(k)).map((k) => params[k]);
+  return pattern.replace(/\[(\w+)\]/g, (_, name: string) => params[name] ?? unclaimed.shift() ?? name);
+}
+
+const humanise = (seg: string): string => {
+  const s = decodeURIComponent(seg).replace(/[-_]+/g, " ").trim();
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+};
+
+/**
+ * The trail for a page: Home (the viewer's dashboard) first, the page itself last.
+ * `names` maps a concrete href to a record's real name (from <PageCrumb>), replacing the generic noun.
+ */
+export function crumbsFor(pathname: string, role: string | undefined, names: Record<string, string>): Crumb[] {
+  const home: Crumb = { label: "Home", href: roleHome(role) };
+  const trail: Crumb[] = [];
+  let path: string | null = pathname.replace(/\/+$/, "") || "/";
+  const seen = new Set<string>();
+
+  while (path && !SECTION_ROOTS.has(path) && !seen.has(path)) {
+    seen.add(path);
+    const m = match(path);
+    if (m) {
+      trail.unshift({ label: names[path] ?? ROUTES[m.pattern].label, href: path });
+      const parent = ROUTES[m.pattern].parent;
+      path = parent ? fill(parent, m.params) : parentOf(path);
+    } else {
+      // Unknown page: name it from the URL so the trail still reads, and keep walking up.
+      trail.unshift({ label: names[path] ?? humanise(path.split("/").pop() ?? ""), href: path, guessed: true });
+      path = parentOf(path);
+    }
+    // Skip folders that have no page of their own (e.g. /dashboard/tutor/attendance).
+    while (path && !SECTION_ROOTS.has(path) && !match(path)) path = parentOf(path);
+  }
+  return [home, ...trail];
+}
+
+function parentOf(path: string): string | null {
+  const i = path.lastIndexOf("/");
+  return i <= 0 ? "/" : path.slice(0, i);
+}
+
+/** The named back action: the crumb before the current page, or null on Home. */
+export function backFor(crumbs: Crumb[]): { label: string; href: string } | null {
+  if (crumbs.length < 2) return null;
+  const { label, href } = crumbs[crumbs.length - 2];
+  return { label, href };
+}

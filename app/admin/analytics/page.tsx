@@ -44,26 +44,6 @@ export default async function AdminAnalyticsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <nav className="bg-white dark:bg-gray-800 shadow-sm">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex justify-between items-center">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Analytics & Reporting
-            </h1>
-            <div className="flex items-center gap-4">
-              <a
-                href="/dashboard"
-                className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-blue-600"
-              >
-                ← Back to Dashboard
-              </a>
-              <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm">
-                {user.role}
-              </span>
-            </div>
-          </div>
-        </div>
-      </nav>
 
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
@@ -115,7 +95,7 @@ export default async function AdminAnalyticsPage() {
               Users by Role
             </h3>
             <div className="space-y-3">
-              {usersByRole.map((item: any) => (
+              {usersByRole.map((item) => (
                 <div key={item.role} className="flex justify-between items-center">
                   <span className="text-gray-700 dark:text-gray-300">{item.role}</span>
                   <span className="font-semibold text-gray-900 dark:text-white">{item._count}</span>
@@ -130,7 +110,7 @@ export default async function AdminAnalyticsPage() {
               Courses by Status
             </h3>
             <div className="space-y-3">
-              {coursesByStatus.map((item: any) => (
+              {coursesByStatus.map((item) => (
                 <div key={item.status} className="flex justify-between items-center">
                   <span className="text-gray-700 dark:text-gray-300">{item.status}</span>
                   <span className="font-semibold text-gray-900 dark:text-white">{item._count}</span>

@@ -298,7 +298,7 @@ export default function LessonBuilderClient({
           <p className="mt-2 max-w-3xl text-sm text-gray-600 dark:text-gray-300">
             Create full lesson plans for every lesson, then switch a lesson to{" "}
             <span className="font-semibold text-emerald-600 dark:text-emerald-400">Mathematics</span>{" "}
-            whenever you need LaTeX formulas rendered with MathJax.
+            whenever you need LaTeX formulas.
           </p>
         </div>
         <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-100">
@@ -439,7 +439,7 @@ export default function LessonBuilderClient({
                               : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
                           }`}
                         >
-                          {lesson.plan.planType === "MATHEMATICS" ? "MathJax" : "Standard"}
+                          {lesson.plan.planType === "MATHEMATICS" ? "With formulas" : "Standard"}
                         </span>
                         <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                           {lesson.plan.objectives.length} objectives
@@ -621,7 +621,7 @@ export default function LessonBuilderClient({
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Mathematics formula bank</h3>
                         <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                          Add reusable formulas for mathematics lessons. They will preview with MathJax and appear on the lesson page.
+                          Add reusable formulas for mathematics lessons. They preview here and appear on the lesson page.
                         </p>
                       </div>
                       <button
@@ -700,7 +700,7 @@ export default function LessonBuilderClient({
               <div className="mb-5">
                 <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Live preview</h2>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
-                  This preview uses the same MathJax rendering shown on lesson pages.
+                  This preview matches what students see on the lesson page.
                 </p>
               </div>
 

@@ -30,7 +30,7 @@ test.describe("Admin Dashboard", () => {
   });
 
   test("should display SUPER_ADMIN role badge", async ({ page }) => {
-    await expect(page.getByRole("button", { name: /User menu|account menu/ })).toContainText("SUPER ADMIN");
+    await expect(page.getByRole("button", { name: /User menu|account menu/ })).toContainText("Super Admin");
   });
 
   test("should show real statistics", async ({ page }) => {
@@ -66,8 +66,8 @@ test.describe("Student Dashboard", () => {
     await login(page, "student");
   });
 
-  test("should display My Learning Dashboard heading", async ({ page }) => {
-    await expect(page.getByText("My Learning Dashboard")).toBeVisible();
+  test("should display the welcome heading", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: /Welcome back,/ })).toBeVisible();
   });
 
   test("should display welcome message with student name", async ({ page }) => {
@@ -124,12 +124,12 @@ test.describe("Tutor Dashboard", () => {
     await login(page, "teacher");
   });
 
-  test("should display Tutor Dashboard heading", async ({ page }) => {
-    await expect(page.getByText("Tutor Dashboard")).toBeVisible();
+  test("should display Today's Sessions heading", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: "Today's Sessions" })).toBeVisible();
   });
 
   test("should display My Day section", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Today's Sessions", level: 2 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Today's Sessions", level: 1 })).toBeVisible();
   });
 
   test("should show My Courses stat", async ({ page }) => {
@@ -175,7 +175,7 @@ test.describe("Supervisor Dashboard", () => {
   });
 
   test("should display Centre Overview heading", async ({ page }) => {
-    await expect(page.getByText("Centre Overview")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Centre overview" })).toBeVisible();
   });
 
   test("should display centre metrics from invoices and payments", async ({ page }) => {

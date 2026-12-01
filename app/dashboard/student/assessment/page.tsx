@@ -1,7 +1,7 @@
+import type { ComponentProps } from "react";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { StudentAssessmentClient } from "@/app/dashboard/tutor/students/[studentId]/assessment/StudentAssessmentClient";
 
 export default async function StudentAssessmentPage() {
@@ -94,16 +94,11 @@ export default async function StudentAssessmentPage() {
       ) / 10
     : null;
 
+  // The client takes plain JSON (dates as ISO strings); this makes the rows exactly that.
+  const clientPlacements: ComponentProps<typeof StudentAssessmentClient>["placements"] = JSON.parse(JSON.stringify(placements));
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="My Assessment Progress"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "My Assessment" },
-        ]}
-      />
       <main className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
@@ -116,7 +111,7 @@ export default async function StudentAssessmentPage() {
 
         <StudentAssessmentClient
           student={{ id: user.id, name: user.name!, chronoAge }}
-          placements={placements as any}
+          placements={clientPlacements}
           assessmentAges={[]}
           canEdit={false}
         />

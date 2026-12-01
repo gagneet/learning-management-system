@@ -2,9 +2,9 @@ import { auth } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import CatchUpDetail from "@/components/catchups/CatchUpDetail";
 import CatchUpControls from "@/components/catchups/CatchUpControls";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 const STAFF_ROLES = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR", "TEACHER"];
 
@@ -31,15 +31,7 @@ export default async function TutorCatchUpPage({ params }: { params: Promise<{ i
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Catch-Up"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Catch-Ups", href: "/dashboard/tutor/catchups" },
-          { label: `${pkg.student.name} – ${pkg.session.title}` },
-        ]}
-      />
+      <PageCrumb label={pkg.student.name} />
       <main className="container mx-auto px-4 py-8 flex-1 max-w-3xl space-y-6">
         <CatchUpDetail
           studentName={pkg.student.name}

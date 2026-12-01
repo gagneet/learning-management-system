@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import { HomeworkTrackerClient } from "./HomeworkTrackerClient";
 
 export default async function HomeworkTrackerPage() {
@@ -51,14 +50,6 @@ export default async function HomeworkTrackerPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Homework Tracker"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard/student" },
-          { label: "Homework" },
-        ]}
-      />
 
       <main className="container mx-auto px-4 py-8 flex-1">
         <HomeworkTrackerClient homework={homeworkAssignments} />

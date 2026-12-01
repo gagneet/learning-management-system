@@ -2,8 +2,8 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { isEffectiveForCentre, resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
-import Header from "@/components/Header";
 import { LessonDetailClient } from "./LessonDetailClient";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 export default async function LessonDetailPage({
   params,
@@ -68,19 +68,7 @@ export default async function LessonDetailPage({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Lesson Detail"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard/student" },
-          { label: "My Assessment", href: "/dashboard/student/assessment" },
-          {
-            label: `${placement.subject} Level ${placement.currentAge.displayLabel}`,
-            href: "/dashboard/student/assessment",
-          },
-          { label: `Lesson ${lesson.lessonNumber}` },
-        ]}
-      />
+      <PageCrumb label={lesson.title} />
       <LessonDetailClient
         placementId={placementId}
         placement={{

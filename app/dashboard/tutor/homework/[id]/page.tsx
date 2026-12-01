@@ -2,10 +2,10 @@ import { auth } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import AttemptReview from "@/components/exercises/AttemptReview";
 import { reviewAnswers } from "@/lib/exercises";
 import HomeworkGradeForm from "./HomeworkGradeForm";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 export default async function HomeworkGradePage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -45,12 +45,9 @@ export default async function HomeworkGradePage({ params }: { params: Promise<{ 
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header user={{ name: user.name!, email: user.email!, role: user.role }} title="Grade Homework" />
+      <PageCrumb label={homework.exercise.title} />
       <main className="container mx-auto px-4 py-8 max-w-3xl">
-        <Link href="/dashboard/tutor/marking" className="text-blue-600 dark:text-blue-400 hover:underline text-sm">
-          ← Back to Marking Queue
-        </Link>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mt-4 mb-1">{homework.exercise.title}</h1>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">{homework.exercise.title}</h1>
         <p className="text-gray-600 dark:text-gray-400 mb-6">
           {homework.student.name} · {homework.course?.title ?? "Tutoring"} · Status: {homework.status.replace(/_/g, " ")}
           {homework.submittedAt && ` · Submitted ${homework.submittedAt.toLocaleDateString()}`}

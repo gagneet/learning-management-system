@@ -4,9 +4,9 @@ import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
-import Header from "@/components/Header";
 import TicketDetailControls from "./TicketDetailControls";
 import { PRIORITY_BADGE, STATUS_BADGE, badge, card, isTicketOverdue, label } from "./ticketUi";
+import PageCrumb from "@/components/navigation/PageCrumb";
 
 /**
  * Ticket detail shared by the supervisor, tutor and parent dashboards.
@@ -59,14 +59,10 @@ export default async function TicketDetailPage({
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        breadcrumbs={[{ label: "Tickets", href: basePath }, { label: ticket.ticketNumber }]}
-      />
+      <PageCrumb label={ticket.ticketNumber} />
       <main className="container mx-auto px-4 py-8 flex-1 grid gap-6 lg:grid-cols-3">
         <section className="lg:col-span-2 space-y-6">
           <div className={`${card} p-6 space-y-3`}>
-            <Link href={basePath} className="text-sm text-blue-600 dark:text-blue-400 underline">← All tickets</Link>
             <p className="font-mono text-sm text-gray-500">{ticket.ticketNumber}</p>
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{ticket.subject}</h1>
             <div className="flex flex-wrap gap-2">

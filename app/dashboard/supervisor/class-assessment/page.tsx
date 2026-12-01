@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Header from "@/components/Header";
 import Link from "next/link";
 import { Users, BookOpen, ChevronRight, GraduationCap } from "lucide-react";
 
@@ -53,14 +52,6 @@ export default async function ClassAssessmentIndexPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Class Assessment Overview"
-        breadcrumbs={[
-          { label: "Supervisor Dashboard", href: "/dashboard/supervisor" },
-          { label: "Class Assessment" },
-        ]}
-      />
 
       <main className="container mx-auto px-4 py-8">
         {/* Page heading */}

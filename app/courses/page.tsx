@@ -1,8 +1,8 @@
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import Header from "@/components/Header";
 
 export default async function CoursesPage() {
   const session = await auth();
@@ -14,7 +14,7 @@ export default async function CoursesPage() {
   const { user } = session;
 
   // Fetch courses based on user role
-  const where: any = {
+  const where: Prisma.CourseWhereInput = {
     centerId: user.centerId,
   };
 
@@ -55,14 +55,6 @@ export default async function CoursesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Header
-        user={{ name: user.name!, email: user.email!, role: user.role }}
-        title="Browse Courses"
-        breadcrumbs={[
-          { label: "Dashboard", href: "/dashboard" },
-          { label: "Browse Courses" },
-        ]}
-      />
 
       <main className="container mx-auto px-4 py-8">
         <div className="mb-6">
@@ -84,6 +76,7 @@ export default async function CoursesPage() {
                 {/* Course Thumbnail */}
                 <div className="h-48 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
                   {course.thumbnail ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- user-supplied thumbnail URL; next/image needs a fixed remote host
                     <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
                   ) : (
                     <div className="text-white text-6xl">📚</div>
