@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 
 // GET /api/v1/assessment-levels/:id - Get a single assessment level with lesson plans and promotion tests
 export async function GET(
@@ -20,12 +21,15 @@ export async function GET(
       where: { id },
       include: {
         lessons: {
-          where: { isActive: true },
+          where: { isActive: true, ...visibleCurriculum(session.user.centerId) },
           orderBy: [{ subject: "asc" }, { lessonNumber: "asc" }],
         },
         promotionTests: {
+          where: visibleCurriculum(session.user.centerId),
           select: {
             id: true,
+            assessmentAgeId: true,
+            centreId: true,
             subject: true,
             title: true,
             isActive: true,
@@ -46,6 +50,10 @@ export async function GET(
         { status: 404 }
       );
     }
+
+    // Centre-authored rows supersede platform rows with the same key.
+    level.lessons = resolveLessons(level.lessons);
+    level.promotionTests = resolvePromotionTests(level.promotionTests);
 
     // Group lessons by subject
     const lessonsBySubject: Record<string, typeof level.lessons> = {};
@@ -98,7 +106,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Curriculum is global (no centreId), so only SUPER_ADMIN may change it.
+  // The level scale (AssessmentAge) is global, so only SUPER_ADMIN may change it.
   if (!hasPermission(session, Permissions.ASSESSMENT_LEVEL_MANAGE) || session.user.role !== "SUPER_ADMIN") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

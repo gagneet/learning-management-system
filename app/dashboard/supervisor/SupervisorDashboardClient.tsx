@@ -38,7 +38,7 @@ interface SupervisorDashboardData {
     totalStudents: number;
     totalCourses: number;
   }>;
-  recentTransactions: (FinancialTransaction & {
+  recentTransactions: (Omit<FinancialTransaction, "amount"> & { amount: number } & {
     user: {
       name: string | null;
       email: string;

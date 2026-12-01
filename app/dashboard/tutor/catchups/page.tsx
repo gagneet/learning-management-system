@@ -129,8 +129,8 @@ export default async function TutorCatchupsPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <Link href={`/dashboard/tutor/students/${cp.studentId}`} className="text-blue-600 hover:text-blue-900">
-                          View Student
+                        <Link href={`/dashboard/tutor/catchups/${cp.id}`} className="text-blue-600 hover:text-blue-900">
+                          Review
                         </Link>
                       </td>
                     </tr>

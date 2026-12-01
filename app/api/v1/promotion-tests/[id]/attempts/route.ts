@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { isEffectiveForCentre } from "@/lib/academic/curriculum";
 import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
 
 // ---------------------------------------------------------------------------
@@ -287,7 +288,6 @@ export async function POST(
     }
 
     // Fetch the promotion test
-    // Fetch the promotion test
     const test = await prisma.agePromotionTest.findUnique({
       where: { id: promotionTestId },
       include: {
@@ -361,6 +361,15 @@ export async function POST(
           success: false,
           error: `Promotion test subject (${test.subject}) does not match placement subject (${placement.subject})`,
         },
+        { status: 400 }
+      );
+    }
+
+    // The test must be the one the placement's centre uses: visible to it and not
+    // superseded by a centre-authored test for the same level+subject.
+    if (!(await isEffectiveForCentre("test", test, placement.centreId))) {
+      return NextResponse.json(
+        { success: false, error: "This promotion test is not the one used by the student's centre" },
         { status: 400 }
       );
     }

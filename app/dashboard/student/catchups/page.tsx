@@ -102,23 +102,18 @@ export default async function StudentCatchupsPage() {
                         Due: {new Date(cp.dueDate).toLocaleDateString()}
                       </p>
                     </div>
-                    <div>
-                      {cp.status !== "COMPLETED" ? (
-                        <div className="space-y-1">
-                          {cp.notes && <p className="text-sm text-gray-600 dark:text-gray-400">{cp.notes}</p>}
-                          {(Array.isArray(cp.resources) ? (cp.resources as { id?: string; title?: string; url?: string }[]) : []).map((r, i) =>
-                            r?.url ? (
-                              <a key={r.id ?? i} href={r.url} target="_blank" rel="noopener noreferrer" className="block text-blue-600 dark:text-blue-400 hover:underline text-sm">
-                                {r.title || r.url}
-                              </a>
-                            ) : null
-                          )}
-                        </div>
-                      ) : (
-                        <div className="text-green-600 dark:text-green-400 font-medium">
-                          Completed on {cp.completedAt && new Date(cp.completedAt).toLocaleDateString()}
-                        </div>
+                    <div className="flex flex-col items-start md:items-end gap-2">
+                      {cp.status === "COMPLETED" && cp.completedAt && (
+                        <span className="text-green-600 dark:text-green-400 font-medium">
+                          Completed on {new Date(cp.completedAt).toLocaleDateString()}
+                        </span>
                       )}
+                      <Link
+                        href={`/dashboard/student/catchups/${cp.id}`}
+                        className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium"
+                      >
+                        {cp.status === "COMPLETED" ? "View" : "Open catch-up"}
+                      </Link>
                     </div>
                   </div>
                 </div>

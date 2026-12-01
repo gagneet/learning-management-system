@@ -1,0 +1,76 @@
+# repolens profile for lms. Written by `repolens init`; edit freely.
+#
+# repolens knows nothing about a repository except what this file says. Every section is
+# optional: a missing one falls back to generic defaults. Detected when written:
+#   356 javascript
+
+# ── FeatureTrace: what makes up a feature ────────────────────────────────────────
+[featuretrace]
+scan_dirs = ["app", "components", "contexts", "lib", "prisma", "scripts", "tests"]
+map_dir = "docs/featuretrace"
+
+[featuretrace.audit]
+# A multi-tenant codebase lists its scope qualifiers, e.g. ["tenant-scoped", "global"],
+# and every marker must then state one.
+scope_values = ["centre-scoped", "global", "scope param: centreId (SUPER_ADMIN)"]
+
+# ── Function lens: one page per function ─────────────────────────────────────────
+[lens]
+python_roots = []
+frontend_roots = ["app", "components", "contexts", "lib", "prisma", "scripts"]
+tests_dir = "tests"
+# Calls that establish a trust boundary (auth dependencies, role guards). The lens answers
+# "what gates this function?" from them.
+guard_calls = ["auth", "requirePermission", "hasPermission", "validateCentreAccess", "getCentreIdForQuery", "preventCentreIdInjection", "authorizeCurriculumWrite"]
+owners_yaml = "docs/repolens/canonical_owners.yaml"
+
+# ── Capability index: one concept, one owner ─────────────────────────────────────
+[owners]
+registry = "docs/repolens/canonical_owners.yaml"
+python_roots = []
+javascript_roots = ["app", "components", "contexts", "lib", "prisma", "scripts"]
+
+# ── Static scanners (security, performance) ──────────────────────────────────────
+[scan]
+python_roots = []
+# Code that never serves a request (one-off scripts, seeds): findings there rank lower.
+internal_prefixes = ["prisma/seed", "scripts/"]
+
+
+# Route path regex -> why it is public BY DESIGN. Each reason names what authorises the
+# request instead of a session, so a reviewer can check that thing.
+[scan.security.public_routes]
+
+# ── Docstring coverage and the code reference ────────────────────────────────────
+[docs]
+python_roots = []
+javascript_roots = ["app", "components", "contexts", "lib", "prisma", "scripts"]
+# Regexes for generated boilerplate that must count as undocumented.
+placeholder_patterns = []
+
+[docs.python]
+# pdoc IMPORTS these; their dependencies must be installed where the docs are built.
+modules = []
+path = []
+exclude = []
+
+[docs.typescript]
+entry_points = []
+tsconfig = ""
+
+# ── The findings report ──────────────────────────────────────────────────────────
+[report]
+title = "lms code health report"
+
+# A repository's own checks join the report: a non-zero exit is one finding, and a crash
+# is an error. Check that a command CAN exit non-zero before relying on it.
+# [[report.commands]]
+# name = "typecheck"
+# run = ["npx", "tsc", "--noEmit"]
+# category = "correctness"
+
+# ── Validation gates ─────────────────────────────────────────────────────────────
+# Every validation script is run by something, and every audit can fail.
+# [gates]
+# scripts = ["scripts/check_*.py"]
+# must_fail = ["scripts/check_*.py"]

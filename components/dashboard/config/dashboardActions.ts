@@ -299,6 +299,29 @@ export function getActionCardsForRole(
           icon: createElement(Ticket, { className: "w-6 h-6" }),
           href: "/dashboard/supervisor/tickets",
         },
+        {
+          title: "Approvals",
+          description: "Review pending approval requests",
+          icon: createElement(ClipboardCheck, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/governance/approvals",
+        },
+        {
+          title: "Audit Log",
+          description: "Trace every privileged action",
+          icon: createElement(History, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/governance/audit",
+        },
+        // Invoices need FINANCE_INVOICE_VIEW_ALL, which supervisors don't hold
+        ...(role === "CENTER_ADMIN"
+          ? [
+            {
+              title: "Fees & Invoices",
+              description: "Fee plans, invoices and payments",
+              icon: createElement(DollarSign, { className: "w-6 h-6" }),
+              href: "/dashboard/supervisor/fees",
+            },
+            ]
+          : []),
       ];
 
     case "FINANCE_ADMIN":
@@ -325,8 +348,8 @@ export function getActionCardsForRole(
           href: "/dashboard/supervisor/reports",
         },
         {
-          title: "Student Fees",
-          description: "View student payment status",
+          title: "Fees & Invoices",
+          description: "Fee plans, invoices and payments",
           icon: createElement(Users, { className: "w-6 h-6" }),
           href: "/dashboard/supervisor/fees",
         },
@@ -341,6 +364,18 @@ export function getActionCardsForRole(
           description: "Monitor operational costs",
           icon: createElement(ClipboardList, { className: "w-6 h-6" }),
           href: "/dashboard/supervisor/budget",
+        },
+        {
+          title: "Approvals",
+          description: "Review pending approval requests",
+          icon: createElement(ClipboardCheck, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/governance/approvals",
+        },
+        {
+          title: "Audit Log",
+          description: "Trace every privileged action",
+          icon: createElement(History, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/governance/audit",
         },
       ];
 
@@ -399,6 +434,30 @@ export function getActionCardsForRole(
           description: "Manage age-band levels, lessons and promotion tests",
           icon: createElement(Grid3x3, { className: "w-6 h-6" }),
           href: "/admin/assessments",
+        },
+        {
+          title: "Approvals",
+          description: "Review pending approval requests",
+          icon: createElement(ClipboardCheck, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/governance/approvals",
+        },
+        {
+          title: "Audit Log",
+          description: "Trace every privileged action",
+          icon: createElement(History, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/governance/audit",
+        },
+        {
+          title: "Fees & Invoices",
+          description: "Fee plans, invoices and payments",
+          icon: createElement(DollarSign, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/fees",
+        },
+        {
+          title: "Support Tickets",
+          description: "View and manage support requests",
+          icon: createElement(Ticket, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/tickets",
         },
       ];
 

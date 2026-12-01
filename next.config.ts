@@ -21,17 +21,7 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        source: "/dashboard/supervisor/transactions",
-        destination: "/dashboard/supervisor",
-        permanent: false,
-      },
-      {
         source: "/dashboard/supervisor/reports",
-        destination: "/dashboard/supervisor",
-        permanent: false,
-      },
-      {
-        source: "/dashboard/supervisor/fees",
         destination: "/dashboard/supervisor",
         permanent: false,
       },
@@ -74,28 +64,7 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
-        source: "/dashboard/parent/payments",
-        destination: "/dashboard/parent",
-        permanent: false,
-      },
-      {
         source: "/dashboard/parent/messages",
-        destination: "/dashboard/parent",
-        permanent: false,
-      },
-      // ── Ticket sub-pages → supervisor dashboard (tickets not yet on own page) ─
-      {
-        source: "/dashboard/supervisor/tickets",
-        destination: "/dashboard/supervisor",
-        permanent: false,
-      },
-      {
-        source: "/dashboard/tutor/tickets",
-        destination: "/dashboard/tutor",
-        permanent: false,
-      },
-      {
-        source: "/dashboard/parent/tickets",
         destination: "/dashboard/parent",
         permanent: false,
       },

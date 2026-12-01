@@ -168,13 +168,15 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
         {todaySessions.length > 0 ? (
           <div className="space-y-4 mt-4">
             {todaySessions.map((s) => (
-              <Link key={s.id} href={`/dashboard/tutor/sessions/${s.id}`} className="block">
-                <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition cursor-pointer">
+              // The card can't be one <Link>: it contains the external Join <a>, and nested anchors break hydration.
+              <div key={s.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition">
                   <div className="flex justify-between items-start">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <h4 className="font-semibold text-lg text-gray-900 dark:text-white">
-                          {s.title}
+                          <Link href={`/dashboard/tutor/sessions/${s.id}`} className="hover:underline">
+                            {s.title}
+                          </Link>
                         </h4>
                         <span className={`px-2 py-1 text-xs rounded font-semibold ${
                           s.status === "LIVE"
@@ -211,8 +213,7 @@ export function TutorDashboardClient({ data }: { data: TutorDashboardData }) {
                       </a>
                     )}
                   </div>
-                </div>
-              </Link>
+              </div>
             ))}
           </div>
         ) : (

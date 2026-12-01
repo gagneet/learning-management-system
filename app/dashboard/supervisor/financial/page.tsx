@@ -39,7 +39,7 @@ export default async function SupervisorFinancialPage() {
 
   const totalRevenue = recentTransactions
     .filter(t => t.type.includes("PAYMENT"))
-    .reduce((sum, t) => sum + t.amount, 0);
+    .reduce((sum, t) => sum + t.amount.toNumber(), 0); // display only
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
@@ -123,7 +123,7 @@ export default async function SupervisorFinancialPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 font-bold text-gray-900 dark:text-white">
-                      ${t.amount.toLocaleString()}
+                      ${t.amount.toNumber().toLocaleString()}
                     </td>
                     <td className="px-6 py-4">
                       <span className={`text-xs ${t.status === 'completed' ? 'text-green-600' : 'text-orange-600'}`}>

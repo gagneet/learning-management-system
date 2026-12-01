@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma';
+import { resolveLessons, visibleCurriculum } from '../lib/academic/curriculum';
 import { approveRefund } from '../app/api/finance/_lib/shared';
 import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
@@ -4273,13 +4274,30 @@ async function main() {
   }
   console.log(`  ✅ ${totalLessonsCreated} assessment lessons created (6 per level × 2 subjects × 9 levels)`);
 
+  // Centre-authored override: center1 replaces the platform ENGLISH lesson 1 at age 8.
+  await prisma.ageAssessmentLesson.create({
+    data: {
+      centreId:         center1.id,
+      assessmentAgeId:  ageLevelMap['8-1'],
+      subject:          'ENGLISH',
+      lessonNumber:     1,
+      title:            'Year 3 — Phonics & Decoding (Centre programme)',
+      description:      'Centre-authored replacement for the platform lesson 1, using the centre\'s own phonics sequence.',
+      difficultyScore:  Math.round((1 / 6) * 60 + 8 * 3),
+      estimatedMinutes: 50,
+      isActive:         true,
+    },
+  });
+  console.log('  ✅ 1 centre-authored lesson override created (center1, ENGLISH age 8, lesson 1)');
+
   // Helper: get lesson records for a level+subject
   async function getLessons(ageYear: number, subject: string) {
     const ageId = ageLevelMap[`${ageYear}-1`];
-    return prisma.ageAssessmentLesson.findMany({
-      where: { assessmentAgeId: ageId, subject: subject as any },
+    // The lessons center1 actually uses (its override replaces the platform row).
+    return resolveLessons(await prisma.ageAssessmentLesson.findMany({
+      where: { assessmentAgeId: ageId, subject: subject as any, ...visibleCurriculum(center1.id) },
       orderBy: { lessonNumber: 'asc' },
-    });
+    }));
   }
 
   // ── 3. Student Placements (StudentAgeAssessment) ───────────────────────────

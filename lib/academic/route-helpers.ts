@@ -1,7 +1,15 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
-/** Default centre timezone (matches the Session/ClassScheduleRule schema default). */
+/** Fallback only: centres carry their own IANA zone in Center.timezone. */
 export const DEFAULT_TIMEZONE = "Australia/Sydney";
+
+/** The centre's configured timezone, falling back to DEFAULT_TIMEZONE. */
+export async function centreTimezone(centreId: string | null | undefined): Promise<string> {
+  if (!centreId) return DEFAULT_TIMEZONE;
+  const centre = await prisma.center.findUnique({ where: { id: centreId }, select: { timezone: true } });
+  return centre && isValidTimeZone(centre.timezone) ? centre.timezone : DEFAULT_TIMEZONE;
+}
 
 /** Type guard: value is one of a Prisma enum's values (or a string list). */
 export function isOneOf<T extends string>(

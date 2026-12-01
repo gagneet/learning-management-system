@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { DEFAULT_TIMEZONE, dayRangeInZone } from '@/lib/academic/route-helpers';
+import { centreTimezone, dayRangeInZone } from '@/lib/academic/route-helpers';
 
 /**
  * Fetches comprehensive daily overview data for a tutor.
@@ -10,7 +10,7 @@ import { DEFAULT_TIMEZONE, dayRangeInZone } from '@/lib/academic/route-helpers';
  */
 export async function getTutorMyDayData(tutorId: string, centreId: string) {
   // Today's range in the centre timezone (not the server's)
-  const { start: today, end: tomorrow } = dayRangeInZone(new Date(), DEFAULT_TIMEZONE);
+  const { start: today, end: tomorrow } = dayRangeInZone(new Date(), await centreTimezone(centreId));
 
   // Stage 1: Fetch base data in parallel.
   const [

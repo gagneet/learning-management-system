@@ -6,7 +6,8 @@ import type { HomeworkAssignment, Course, Exercise, User } from "@prisma/client"
 
 type HomeworkWithRelations = HomeworkAssignment & {
   course: Pick<Course, "title">;
-  exercise: Pick<Exercise, "title">;
+  exercise: Pick<Exercise, "id" | "title">;
+  exercises: { exerciseId: string; isCompleted: boolean; exercise: Pick<Exercise, "title"> }[];
   assignedBy: Pick<User, "name">;
 };
 
@@ -251,13 +252,25 @@ export function HomeworkTrackerClient({ homework }: HomeworkTrackerClientProps) 
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    {hw.status !== "GRADED" && (
-                      <button
-                        className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium whitespace-nowrap transition"
-                      >
-                        {hw.status === "NOT_STARTED" ? "Start Homework" : "Continue"}
-                      </button>
-                    )}
+                    {hw.status !== "GRADED" &&
+                      // Multi-exercise homework uses the junction; legacy rows have a single exercise.
+                      (hw.exercises.length > 0
+                        ? hw.exercises.map((e) => ({ id: e.exerciseId, title: e.exercise.title, done: e.isCompleted }))
+                        : [{ id: hw.exercise.id, title: hw.exercise.title, done: hw.status === "SUBMITTED" }]
+                      ).map((ex, idx, all) => (
+                        <Link
+                          key={ex.id}
+                          href={`/dashboard/student/exercises/${ex.id}?homework=${hw.id}`}
+                          className={`px-6 py-3 rounded-lg font-medium whitespace-nowrap transition text-center ${
+                            ex.done
+                              ? "bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200"
+                              : "bg-blue-600 hover:bg-blue-700 text-white"
+                          }`}
+                        >
+                          {ex.done ? "✓ " : hw.status === "NOT_STARTED" ? "Start " : "Continue "}
+                          {all.length > 1 ? ex.title : "Homework"}
+                        </Link>
+                      ))}
                   </div>
                 </div>
               </div>

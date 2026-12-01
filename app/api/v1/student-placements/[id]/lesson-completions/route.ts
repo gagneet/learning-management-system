@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
 import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
+import { isEffectiveForCentre } from "@/lib/academic/curriculum";
 
 // GET /api/v1/student-placements/:id/lesson-completions - Get lesson completions for a placement
 export async function GET(
@@ -204,6 +205,7 @@ export async function POST(
         subject: true,
         lessonNumber: true,
         assessmentAgeId: true,
+        centreId: true,
         difficultyScore: true,
       },
     });
@@ -228,6 +230,14 @@ export async function POST(
           success: false,
           error: `Lesson subject (${lesson.subject}) does not match placement subject (${placement.subject})`,
         },
+        { status: 400 }
+      );
+    }
+
+    // Must be the lesson the placement's centre actually uses (visible, not superseded).
+    if (!(await isEffectiveForCentre("lesson", lesson, placement.centreId))) {
+      return NextResponse.json(
+        { success: false, error: "Lesson is not part of the student's centre curriculum" },
         { status: 400 }
       );
     }
@@ -307,14 +317,18 @@ export async function POST(
     // and check if all 25 lessons are done → set readyForPromotion = true
     if (status === "MARKED" || status === "COMPLETED") {
       // Count completed/marked lessons for this placement
-      const completedCount = await prisma.ageLessonCompletion.count({
+      const completed = await prisma.ageLessonCompletion.findMany({
         where: {
           placementId,
           status: { in: ["MARKED", "COMPLETED"] },
           // Only the current level counts: completions from before a promotion stay as history.
           lesson: { assessmentAgeId: placement.currentAgeId },
         },
+        select: { lesson: { select: { lessonNumber: true } } },
       });
+      // Distinct lesson numbers: a platform lesson and the centre lesson that later
+      // superseded it are the same step and must not count twice.
+      const completedCount = new Set(completed.map((c) => c.lesson.lessonNumber)).size;
 
       const placementUpdateData: Record<string, unknown> = {
         lessonsCompleted: completedCount,

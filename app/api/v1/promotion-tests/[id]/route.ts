@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { canEditCurriculumRow } from "@/lib/academic/curriculum";
 
 const VALID_SUBJECTS = [
   "ENGLISH",
@@ -66,7 +67,9 @@ export async function GET(
       },
     });
 
-    if (!test) {
+    // Another centre's own tests are invisible.
+    const visible = user.role === "SUPER_ADMIN" || test?.centreId == null || test.centreId === user.centerId;
+    if (!test || !visible) {
       return NextResponse.json(
         { success: false, error: "Promotion test not found" },
         { status: 404 }
@@ -120,8 +123,8 @@ export async function PATCH(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  // Promotion tests are global curriculum (no centreId), so only SUPER_ADMIN may change them.
-  if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE) || session.user.role !== "SUPER_ADMIN") {
+  // Row-level ownership is checked once the test is loaded.
+  if (!hasPermission(session, Permissions.PROMOTION_TEST_CREATE)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -138,6 +141,11 @@ export async function PATCH(
         { success: false, error: "Promotion test not found" },
         { status: 404 }
       );
+    }
+
+    // Platform tests: SUPER_ADMIN only. Centre tests: that centre's staff.
+    if (!canEditCurriculumRow(session, existing.centreId, "test")) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await request.json();

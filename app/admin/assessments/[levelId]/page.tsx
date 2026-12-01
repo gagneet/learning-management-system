@@ -3,6 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Header from "@/components/Header";
 import { AssessmentLevelDetailClient } from "./AssessmentLevelDetailClient";
+import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 
 export default async function AssessmentLevelDetailPage({
   params,
@@ -28,10 +29,13 @@ export default async function AssessmentLevelDetailPage({
     where: { id: levelId },
     include: {
       lessons: {
-        where: { isActive: true },
+        where: { isActive: true, ...visibleCurriculum(user.centerId) },
         orderBy: [{ subject: "asc" }, { lessonNumber: "asc" }],
         select: {
           id: true,
+          assessmentAgeId: true,
+          centreId: true,
+          exerciseIds: true,
           subject: true,
           lessonNumber: true,
           title: true,
@@ -45,9 +49,12 @@ export default async function AssessmentLevelDetailPage({
         },
       },
       promotionTests: {
+        where: visibleCurriculum(user.centerId),
         orderBy: [{ subject: "asc" }],
         select: {
           id: true,
+          assessmentAgeId: true,
+          centreId: true,
           subject: true,
           title: true,
           description: true,
@@ -86,7 +93,14 @@ export default async function AssessmentLevelDetailPage({
         },
       },
       _count: {
-        select: { lessons: true, promotionTests: true, currentPlacements: true },
+        select: {
+          currentPlacements: {
+            where: {
+              status: { not: "ARCHIVED" },
+              ...(user.role === "SUPER_ADMIN" ? {} : { centreId: user.centerId }),
+            },
+          },
+        },
       },
     },
   });
@@ -95,9 +109,13 @@ export default async function AssessmentLevelDetailPage({
     notFound();
   }
 
+  // Centre-authored rows supersede platform rows with the same key.
+  const lessons = resolveLessons(level.lessons);
+  const promotionTests = resolvePromotionTests(level.promotionTests);
+
   // Group lessons by subject
-  const lessonsBySubject: Record<string, typeof level.lessons> = {};
-  for (const lesson of level.lessons) {
+  const lessonsBySubject: Record<string, typeof lessons> = {};
+  for (const lesson of lessons) {
     if (!lessonsBySubject[lesson.subject]) {
       lessonsBySubject[lesson.subject] = [];
     }
@@ -114,8 +132,8 @@ export default async function AssessmentLevelDetailPage({
     description: level.description,
     isActive: level.isActive,
     createdAt: level.createdAt.toISOString(),
-    totalLessons: level._count.lessons,
-    totalPromotionTests: level._count.promotionTests,
+    totalLessons: lessons.length,
+    totalPromotionTests: promotionTests.length,
     totalPlacements: level._count.currentPlacements,
     lessonsBySubject: Object.fromEntries(
       Object.entries(lessonsBySubject).map(([subject, lessons]) => [
@@ -130,13 +148,13 @@ export default async function AssessmentLevelDetailPage({
           estimatedMinutes: l.estimatedMinutes,
           curriculumCode: l.curriculumCode,
           strandArea: l.strandArea,
-          exerciseIds: (l as any).exerciseIds ?? [],
+          exerciseIds: l.exerciseIds,
           isActive: l.isActive,
           createdAt: l.createdAt.toISOString(),
         })),
       ])
     ),
-    promotionTests: level.promotionTests.map((t) => ({
+    promotionTests: promotionTests.map((t) => ({
       id: t.id,
       subject: t.subject,
       title: t.title,
