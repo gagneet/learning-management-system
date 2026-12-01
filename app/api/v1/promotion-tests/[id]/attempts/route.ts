@@ -82,7 +82,7 @@ function autoGrade(
       answer: studentAnswer,
       isCorrect,
       marksAwarded,
-      correctAnswer,
+      // correctAnswer deliberately not stored: attempts are readable by students/parents
     });
   }
 
@@ -365,8 +365,8 @@ export async function POST(
       );
     }
 
-    // Multi-tenancy guard for staff submissions
-    if (isStaff && user.role !== "SUPER_ADMIN") {
+    // Multi-tenancy guard (staff and students alike; a transferred student's stale placement is rejected)
+    if (user.role !== "SUPER_ADMIN") {
       if (placement.centreId !== user.centerId) {
         return NextResponse.json(
           {
@@ -600,8 +600,11 @@ export async function POST(
       },
     });
 
+    if (!fullAttempt) {
+      return NextResponse.json({ success: false, error: "Internal Server Error" }, { status: 500 });
+    }
     return NextResponse.json(
-      { success: true, data: fullAttempt && !isStaff ? stripAnswerKey(fullAttempt) : fullAttempt },
+      { success: true, data: isStaff ? fullAttempt : stripAnswerKey(fullAttempt) },
       { status: 201 }
     );
   } catch (error) {

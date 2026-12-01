@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Only the enrolled student reports their own presence
-    if (enrollment.studentId !== user.id) {
+    if (enrollment.studentId !== user.id || enrollment.centreId !== user.centerId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
