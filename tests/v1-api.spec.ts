@@ -1,3 +1,4 @@
+import { prisma } from "@/lib/prisma";
 import { test, expect } from "@playwright/test";
 
 /**
@@ -17,7 +18,7 @@ async function getAuthCookies(
   email: string,
   password: string
 ) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -40,7 +41,7 @@ test.describe("v1 Help Requests API", () => {
     });
     expect(response.status()).toBe(200);
     const body = await response.json();
-    expect(body).toHaveProperty("helpRequests");
+    expect(Array.isArray(body.data)).toBe(true);
   });
 
   test("GET /api/v1/help-requests returns 401 for unauthenticated request", async ({
@@ -96,7 +97,7 @@ test.describe("v1 Student Goals API", () => {
     });
     expect(response.status()).toBe(200);
     const body = await response.json();
-    expect(body).toHaveProperty("goals");
+    expect(Array.isArray(body.data)).toBe(true);
   });
 
   test("GET /api/v1/student-goals returns 401 for unauthenticated", async ({
@@ -123,7 +124,7 @@ test.describe("v1 Awards API", () => {
     });
     expect(response.status()).toBe(200);
     const body = await response.json();
-    expect(body).toHaveProperty("awards");
+    expect(Array.isArray(body.data.awards)).toBe(true);
   });
 
   test("GET /api/v1/award-redemptions returns 200 for authenticated user", async ({
@@ -182,7 +183,7 @@ test.describe("v1 Homework API", () => {
     });
     expect(response.status()).toBe(200);
     const body = await response.json();
-    expect(body).toHaveProperty("assignments");
+    expect(Array.isArray(body.data)).toBe(true);
   });
 
   test("GET /api/v1/homework returns 401 for unauthenticated", async ({
@@ -314,7 +315,11 @@ test.describe("v1 Student Traits API", () => {
     const cookies = await page.context().cookies();
     const cookieStr = cookies.map((c) => `${c.name}=${c.value}`).join("; ");
 
-    const response = await request.get("/api/v1/student-traits", {
+    // studentId is required; without it the route answers 400.
+    const missing = await request.get("/api/v1/student-traits", { headers: { Cookie: cookieStr } });
+    expect(missing.status()).toBe(400);
+    const student = await prisma.user.findUniqueOrThrow({ where: { email: "student@lms.com" }, select: { id: true } });
+    const response = await request.get(`/api/v1/student-traits?studentId=${student.id}`, {
       headers: { Cookie: cookieStr },
     });
     expect(response.status()).toBe(200);

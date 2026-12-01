@@ -11,7 +11,7 @@ import { test, expect, Page } from "@playwright/test";
  */
 
 async function loginAsStudent(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("student@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("student123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -19,7 +19,7 @@ async function loginAsStudent(page: Page) {
 }
 
 async function loginAsTeacher(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("teacher@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("teacher123");
   await page.getByRole("button", { name: "Sign In" }).click();

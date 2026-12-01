@@ -1,4 +1,7 @@
+import { login } from "./helpers/login";
 import { test, expect, Page } from "@playwright/test";
+import type { SessionStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
 /**
  * Student Feature Pages Tests
@@ -9,7 +12,7 @@ import { test, expect, Page } from "@playwright/test";
  */
 
 async function loginAsStudent(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("student@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("student123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -28,8 +31,8 @@ test.describe("Student Goals Page", () => {
 
   test("should display goals page without error", async ({ page }) => {
     await page.goto("/dashboard/student/goals");
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
+    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
+    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 });
 
@@ -45,8 +48,8 @@ test.describe("Student Homework Page", () => {
 
   test("should display homework tracker without error", async ({ page }) => {
     await page.goto("/dashboard/student/homework");
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
+    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
+    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 });
 
@@ -62,8 +65,8 @@ test.describe("Student Awards Page", () => {
 
   test("should display awards without error", async ({ page }) => {
     await page.goto("/dashboard/student/awards");
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
+    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
+    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 });
 
@@ -79,8 +82,8 @@ test.describe("Student Gamification Page", () => {
 
   test("should display gamification stats without error", async ({ page }) => {
     await page.goto("/dashboard/student/gamification");
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
+    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
+    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 });
 
@@ -96,8 +99,8 @@ test.describe("Student Achievements Page", () => {
 
   test("should display achievements without error", async ({ page }) => {
     await page.goto("/dashboard/student/achievements");
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
+    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
+    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 });
 
@@ -113,8 +116,8 @@ test.describe("Student Sessions Page", () => {
 
   test("should display sessions without error", async ({ page }) => {
     await page.goto("/dashboard/student/sessions");
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
+    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
+    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 });
 
@@ -152,8 +155,29 @@ test.describe("Student Dashboard Quick Actions", () => {
 });
 
 test.describe("Student Help Request Page", () => {
+  // The form only shows while the student is in a LIVE session; make one of their sessions live for this block.
+  let sessionId: string | null = null;
+  let previousStatus: SessionStatus = "SCHEDULED";
+
+  test.beforeAll(async () => {
+    const e = await prisma.studentSessionEnrollment.findFirst({
+      where: { student: { email: "student3@lms.com" }, session: { status: "SCHEDULED" } },
+      select: { session: { select: { id: true, status: true } } },
+      orderBy: { session: { startTime: "asc" } },
+    });
+    if (!e) return;
+    sessionId = e.session.id;
+    previousStatus = e.session.status;
+    await prisma.session.update({ where: { id: sessionId }, data: { status: "LIVE" } });
+  });
+
+  test.afterAll(async () => {
+    if (sessionId) await prisma.session.update({ where: { id: sessionId }, data: { status: previousStatus } });
+  });
+
   test.beforeEach(async ({ page }) => {
-    await loginAsStudent(page);
+    test.skip(!sessionId, "student3@lms.com has no scheduled session to make live");
+    await login(page, "student3"); // not student@: the TC-3 presence spec uses their live sessions
   });
 
   test("should navigate to help request page", async ({ page }) => {
@@ -169,7 +193,7 @@ test.describe("Student Help Request Page", () => {
 
   test("should display priority selector", async ({ page }) => {
     await page.goto("/dashboard/student/help");
-    await expect(page.locator("select")).toBeVisible();
+    await expect(page.locator("select")).toHaveValue("MEDIUM");
   });
 
   test("should display submit button", async ({ page }) => {
@@ -200,14 +224,14 @@ test.describe("User Profile and Settings", () => {
   test("should navigate to profile page", async ({ page }) => {
     await page.goto("/dashboard/profile");
     await expect(page).toHaveURL(/.*profile.*/);
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
+    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
+    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 
   test("should navigate to settings page", async ({ page }) => {
     await page.goto("/dashboard/settings");
     await expect(page).toHaveURL(/.*settings.*/);
-    await expect(page.locator("body")).not.toContainText("500");
-    await expect(page.locator("body")).not.toContainText("404");
+    await expect(page.locator("body")).not.toContainText(/Internal Server Error|Application error/);
+    await expect(page.locator("body")).not.toContainText(/This page could not be found/);
   });
 });

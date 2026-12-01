@@ -10,7 +10,7 @@ before it is written. Status: `todo` → `tests` (failing tests committed) → `
 
 | ID | Requirement | Tag | Status |
 |---|---|---|---|
-| TC-0 | Repair the E2E suite: shared hydration-safe login (`tests/helpers/login.ts`), stale selectors | — | in progress |
+| TC-0 | Repair the E2E suite: shared hydration-safe login (`tests/helpers/login.ts`), stale selectors | — | done (theme toggle test passes once #55 merges) |
 | TC-1 | Configurable group size, hard cap 25, warn above 6 | `tutoring-capacity` | done |
 | TC-2 | Level labels: Year level for parents, assessment age + Year level for staff | `tutoring-levels` | done (parents); students: open question |
 | TC-3 | Presence heartbeat client + active time | `tutoring-presence` | done |

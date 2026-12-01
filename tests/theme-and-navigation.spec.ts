@@ -14,17 +14,17 @@ import { test, expect, Page } from "@playwright/test";
  * - supervisor@lms.com / admin123 (SUPERVISOR)
  */
 
-async function login(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
-  await page.getByRole("textbox", { name: /Password/i }).fill(password);
-  await page.getByRole("button", { name: "Sign In" }).click();
-  await page.waitForURL("**/dashboard**", { timeout: 15000 });
+import { login } from "./helpers/login";
+
+/** A dashboard stat card is a link (keyboard reachable) to the page with the detail. */
+async function expectCardLink(page: Page, heading: string, href: string) {
+  const card = page.getByRole("link").filter({ has: page.getByRole("heading", { name: heading, exact: true }) }).first();
+  await expect(card).toHaveAttribute("href", href);
 }
 
 test.describe("Theme Toggle Functionality", () => {
   test("should display theme toggle button in student dashboard", async ({ page }) => {
-    await login(page, "student@lms.com", "student123");
+    await login(page, "student");
 
     // Look for theme toggle button (it should have Moon or Sun icon)
     const themeToggle = page.locator('button').filter({ hasText: /theme/i }).or(
@@ -37,7 +37,7 @@ test.describe("Theme Toggle Functionality", () => {
   });
 
   test("should display theme toggle button in tutor dashboard", async ({ page }) => {
-    await login(page, "teacher@lms.com", "teacher123");
+    await login(page, "teacher");
 
     const themeToggle = page.locator('button').filter({ hasText: /theme/i }).or(
       page.locator('button[aria-label*="theme"]')
@@ -47,7 +47,7 @@ test.describe("Theme Toggle Functionality", () => {
   });
 
   test("should display theme toggle button in supervisor dashboard", async ({ page }) => {
-    await login(page, "supervisor@lms.com", "admin123");
+    await login(page, "supervisor");
 
     const themeToggle = page.locator('button').filter({ hasText: /theme/i }).or(
       page.locator('button[aria-label*="theme"]')
@@ -57,150 +57,91 @@ test.describe("Theme Toggle Functionality", () => {
   });
 
   test("should toggle between themes when clicked", async ({ page }) => {
-    await login(page, "student@lms.com", "student123");
-
-    // Get initial theme class on html or body
-    const initialTheme = await page.locator('html').getAttribute('class');
-
-    // Click theme toggle button
-    const themeToggle = page.locator('button').filter({ hasText: /theme/i }).or(
-      page.locator('button[aria-label*="theme"]')
-    );
-    await themeToggle.first().click();
-
-    // Wait for theme to change
-    await page.waitForTimeout(500);
-
-    // Get new theme
-    const newTheme = await page.locator('html').getAttribute('class');
-
-    // Themes should be different
-    expect(initialTheme).not.toBe(newTheme);
+    await login(page, "student");
+    const html = page.locator("html");
+    await page.getByRole("button", { name: "Switch to Dark theme" }).click();
+    await expect.poll(() => html.evaluate((el) => el.classList.contains("dark"))).toBe(true);
+    await page.getByRole("button", { name: "Switch to Light theme" }).click();
+    await expect.poll(() => html.evaluate((el) => el.classList.contains("dark"))).toBe(false);
   });
 });
 
 test.describe("Dashboard Card Navigation - Student", () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, "student@lms.com", "student123");
+    await login(page, "student");
   });
 
-  test("Today's Lessons card should be clickable", async ({ page }) => {
-    const card = page.locator('text="Today\'s Lessons"').locator('..');
-
-    // Card should have cursor-pointer class
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("Today's Lessons card links to sessions", async ({ page }) => {
+    await expectCardLink(page, "Today's Lessons", "/dashboard/student/sessions");
   });
 
-  test("Total XP card should be clickable and link to gamification", async ({ page }) => {
-    const card = page.locator('text="Total XP"').locator('..');
-
-    // Card should have hover effect classes
-    const classes = await card.getAttribute('class');
-    expect(classes).toMatch(/hover:(shadow|translate)/);
+  test("Total XP card links to gamification", async ({ page }) => {
+    await expectCardLink(page, "Total XP", "/dashboard/student/gamification");
   });
 
-  test("Activity Streak card should be clickable", async ({ page }) => {
-    const card = page.locator('text="Activity Streak"').locator('..');
-
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("Activity Streak card links to gamification", async ({ page }) => {
+    await expectCardLink(page, "Activity Streak", "/dashboard/student/gamification");
   });
 
-  test("Badges Earned card should be clickable", async ({ page }) => {
-    const card = page.locator('text="Badges Earned"').locator('..');
-
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("Badges Earned card links to gamification", async ({ page }) => {
+    await expectCardLink(page, "Badges Earned", "/dashboard/student/gamification");
   });
 });
 
 test.describe("Dashboard Card Navigation - Tutor", () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, "teacher@lms.com", "teacher123");
+    await login(page, "teacher");
   });
 
-  test("My Courses card should be clickable", async ({ page }) => {
-    const card = page.locator('text="My Courses"').locator('..');
-
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("My Courses card links to courses", async ({ page }) => {
+    await expectCardLink(page, "My Courses", "/dashboard/tutor/courses");
   });
 
-  test("Total Students card should be clickable", async ({ page }) => {
-    const card = page.locator('text="Total Students"').locator('..');
-
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("Total Students card links to students", async ({ page }) => {
+    await expectCardLink(page, "Total Students", "/dashboard/tutor/students");
   });
 
-  test("Upcoming Sessions card should be clickable", async ({ page }) => {
-    const card = page.locator('text="Upcoming Sessions"').locator('..');
-
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("Upcoming Sessions card links to sessions", async ({ page }) => {
+    await expectCardLink(page, "Upcoming Sessions", "/dashboard/tutor/sessions");
   });
 });
 
 test.describe("Dashboard Card Navigation - Supervisor", () => {
   test.beforeEach(async ({ page }) => {
-    await login(page, "supervisor@lms.com", "admin123");
+    await login(page, "supervisor");
   });
 
-  test("Total Students card should be clickable", async ({ page }) => {
-    const card = page.locator('text="Total Students"').locator('..');
-
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("Students and Tutors cards link to user management", async ({ page }) => {
+    await expectCardLink(page, "Students", "/admin/users");
+    await expectCardLink(page, "Tutors", "/admin/users");
   });
 
-  test("Total Tutors card should be clickable", async ({ page }) => {
-    const card = page.locator('text="Total Tutors"').locator('..');
-
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("Outstanding card links to fees", async ({ page }) => {
+    const card = page.getByRole("link").filter({ has: page.getByRole("heading", { name: /^Outstanding/ }) });
+    await expect(card).toHaveAttribute("href", "/dashboard/supervisor/fees");
   });
 
-  test("Active Courses card should be clickable", async ({ page }) => {
-    const card = page.locator('text="Active Courses"').locator('..');
-
-    const classes = await card.getAttribute('class');
-    expect(classes).toContain('cursor-pointer');
+  test("Paid this month card links to transactions", async ({ page }) => {
+    await expectCardLink(page, "Paid this month", "/dashboard/supervisor/transactions");
   });
 });
 
 test.describe("Dashboard Footer", () => {
-  test("should display footer in student dashboard", async ({ page }) => {
-    await login(page, "student@lms.com", "student123");
-
-    // Footer should have links
-    await expect(page.getByText("About")).toBeVisible();
-    await expect(page.getByText("Privacy")).toBeVisible();
-    await expect(page.getByText("Terms")).toBeVisible();
-    await expect(page.getByText("Contact")).toBeVisible();
-  });
-
-  test("should display footer in tutor dashboard", async ({ page }) => {
-    await login(page, "teacher@lms.com", "teacher123");
-
-    await expect(page.getByText("About")).toBeVisible();
-    await expect(page.getByText("Privacy")).toBeVisible();
-  });
-
-  test("should display footer in supervisor dashboard", async ({ page }) => {
-    await login(page, "supervisor@lms.com", "admin123");
-
-    await expect(page.getByText("About")).toBeVisible();
-    await expect(page.getByText("Terms")).toBeVisible();
-  });
+  for (const who of ["student", "teacher", "supervisor"] as const) {
+    test(`should display footer in ${who} dashboard`, async ({ page }) => {
+      await login(page, who);
+      const footer = page.getByRole("contentinfo");
+      for (const name of ["About", "Resources", "Legal"]) {
+        await expect(footer.getByRole("heading", { name, exact: true })).toBeVisible();
+      }
+    });
+  }
 
   test("footer links should be functional", async ({ page }) => {
-    await login(page, "student@lms.com", "student123");
-
-    const privacyLink = page.getByRole("link", { name: "Privacy" });
-    await expect(privacyLink).toHaveAttribute("href", "/privacy");
-
-    const termsLink = page.getByRole("link", { name: "Terms" });
-    await expect(termsLink).toHaveAttribute("href", "/terms");
+    await login(page, "student");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute("href", "/privacy");
+    await expect(footer.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "/terms");
+    await expect(footer.getByRole("link", { name: "Contact Us" })).toHaveAttribute("href", "/contact");
   });
 });

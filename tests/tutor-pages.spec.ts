@@ -9,7 +9,7 @@ import { test, expect, Page } from "@playwright/test";
  */
 
 async function loginAsTeacher(page: Page) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill("teacher@lms.com");
   await page.getByRole("textbox", { name: /Password/i }).fill("teacher123");
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -200,8 +200,8 @@ test.describe("Tutor Action Cards Navigation", () => {
     await expect(page.getByText("Quick Actions")).toBeVisible();
   });
 
-  test("should show My Day action card", async ({ page }) => {
-    await expect(page.getByRole("link", { name: /My Day/i }).first()).toBeVisible();
+  test("should show the Today's Sessions (My Day) action card", async ({ page }) => {
+    await expect(page.getByRole("link", { name: /Today's Sessions/i }).first()).toBeVisible();
   });
 
   test("should show Plan Session action card", async ({ page }) => {
@@ -216,8 +216,8 @@ test.describe("Tutor Action Cards Navigation", () => {
     await expect(page.getByRole("link", { name: /Marking Queue/i }).first()).toBeVisible();
   });
 
-  test("My Day card should link to correct page", async ({ page }) => {
-    const myDayCard = page.getByRole("link", { name: /My Day/i }).first();
+  test("Today's Sessions card should link to My Day", async ({ page }) => {
+    const myDayCard = page.getByRole("link", { name: /Today's Sessions/i }).first();
     await expect(myDayCard).toHaveAttribute("href", "/dashboard/tutor/my-day");
   });
 });

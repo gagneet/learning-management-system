@@ -17,7 +17,7 @@ import { test, expect, Page } from "@playwright/test";
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 async function loginAs(page: Page, email: string, password: string) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -53,7 +53,7 @@ test.describe("Assessment Levels Admin — /admin/assessments", () => {
 
   test("admin dashboard has Assessment Levels action card", async ({ page }) => {
     await page.goto("/dashboard");
-    await expect(page.getByRole("link", { name: /assessment levels/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Assessment Levels/ })).toHaveAttribute("href", "/admin/assessments");
   });
 
   test("admin can navigate to /admin/assessments", async ({ page }) => {
@@ -80,9 +80,9 @@ test.describe("Assessment Levels Admin — /admin/assessments", () => {
   });
 
   test("unauthenticated redirect to login", async ({ page }) => {
+    await page.context().clearCookies(); // beforeEach logged in; drop the session
     await page.goto("/admin/assessments");
-    // If not logged in, should redirect to login
-    await expect(page).toHaveURL(/login|dashboard/);
+    await expect(page).toHaveURL(/\/login/);
   });
 });
 

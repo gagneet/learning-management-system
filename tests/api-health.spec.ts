@@ -75,7 +75,7 @@ test.describe("Public Pages", () => {
   });
 
   test("login page should load", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("/login", { waitUntil: "networkidle" });
     await expect(page.getByRole("textbox", { name: /Email Address/i })).toBeVisible();
     await expect(page.getByRole("textbox", { name: /Password/i })).toBeVisible();
   });

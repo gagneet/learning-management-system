@@ -18,7 +18,7 @@ import { test, expect, Page } from "@playwright/test";
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 async function loginAs(page: Page, email: string, password: string) {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -109,8 +109,9 @@ test.describe("Assessment Grid — Bulk Place UI", () => {
       await checkboxes.first().click();
       // Bulk actions bar should appear
       await expect(
-        page.getByRole("button", { name: /bulk place/i }).or(page.getByText(/students selected/i))
+        page.getByRole("button", { name: /bulk place/i })
       ).toBeVisible({ timeout: 3_000 });
+      await expect(page.getByText(/students? selected/i)).toBeVisible();
     }
   });
 });

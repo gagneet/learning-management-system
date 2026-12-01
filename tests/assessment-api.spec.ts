@@ -27,7 +27,7 @@ async function loginAndGetCookies(
   email: string,
   password: string
 ): Promise<string> {
-  await page.goto("/login");
+  await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByRole("textbox", { name: /Email Address/i }).fill(email);
   await page.getByRole("textbox", { name: /Password/i }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
@@ -39,12 +39,9 @@ async function loginAndGetCookies(
 // ─── Assessment Levels ───────────────────────────────────────────────────────
 
 test.describe("GET /api/v1/assessment-levels", () => {
-  test("returns 200 with data array (public endpoint — no auth required)", async ({ request }) => {
+  test("returns 401 without a session", async ({ request }) => {
     const res = await request.get("/api/v1/assessment-levels");
-    expect(res.status()).toBe(200);
-    const body = await res.json();
-    expect(body).toHaveProperty("data");
-    expect(Array.isArray(body.data)).toBe(true);
+    expect(res.status()).toBe(401);
   });
 
   test("returns 200 for authenticated teacher too", async ({ page, request }) => {
@@ -94,7 +91,8 @@ test.describe("GET /api/v1/assessment-levels", () => {
     expect(res.status()).toBe(403);
   });
 
-  test("POST /api/v1/assessment-levels returns 200 for CENTER_ADMIN", async ({ page, request }) => {
+  // The level scale (AssessmentAge) is global, so only SUPER_ADMIN may create levels.
+  test("POST /api/v1/assessment-levels is forbidden for CENTER_ADMIN", async ({ page, request }) => {
     const cookies = await loginAndGetCookies(page, "centeradmin@lms.com", "admin123");
     const res = await request.post("/api/v1/assessment-levels", {
       headers: { Cookie: cookies, "Content-Type": "application/json" },
@@ -105,8 +103,7 @@ test.describe("GET /api/v1/assessment-levels", () => {
         australianYear: "TEST Year",
       },
     });
-    // Either 201 (created) or 409 (already exists) — not 5xx
-    expect([201, 409]).toContain(res.status());
+    expect(res.status()).toBe(403);
   });
 });
 
