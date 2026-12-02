@@ -11,22 +11,11 @@ import {
   notFoundResponse,
 } from "@/lib/api-utils";
 import { awardXP } from "@/lib/gamification-utils";
+import { XP_AWARDS } from "@/lib/config/gamification";
 import { parseDate } from "@/lib/academic/route-helpers";
 import type { Role } from "@prisma/client";
 import { auditDelete, auditUpdate } from "@/lib/audit";
 
-function goalXp(category: string | null) {
-  switch (category?.toUpperCase()) {
-    case "ACADEMIC":
-      return 150;
-    case "SKILL":
-      return 100;
-    case "PERSONAL":
-      return 75;
-    default:
-      return 50;
-  }
-}
 
 // GET /api/v1/student-goals/:id - Get specific student goal
 export async function GET(
@@ -198,7 +187,7 @@ export async function PATCH(
         if (count === 1) {
           await awardXP(
             existingGoal.studentId,
-            goalXp(goal.category),
+            XP_AWARDS.GOAL_REACHED,
             `Goal achieved: ${goal.goalText}`,
             "GOAL_COMPLETE",
             tx,

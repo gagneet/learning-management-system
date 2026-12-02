@@ -13,6 +13,7 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { relativeDay, subjectLevels } from "@/lib/student-home";
 import { badgeTiles, certificates, prizeState } from "@/lib/student-awards";
 import AwardsView from "@/components/student-awards/AwardsView";
+import { starLabel } from "@/lib/rewards/stars";
 
 export default async function StudentGamificationPage() {
   const session = await auth();
@@ -41,9 +42,9 @@ export default async function StudentGamificationPage() {
       orderBy: { createdAt: "desc" },
       take: 6,
     }),
-    prisma.xPTransaction.findMany({
-      where: { userId: user.id, source: "TUTOR_RECOGNITION" },
-      select: { id: true, description: true, createdAt: true },
+    prisma.tutorStar.findMany({
+      where: { studentId: user.id },
+      select: { id: true, reason: true, note: true, createdAt: true, tutor: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
       take: 5,
     }),
@@ -66,7 +67,11 @@ export default async function StudentGamificationPage() {
         points: balance,
         badges: badgeTiles(defs, awards),
         certificates: certificates(history, levels),
-        stars: recognitions.map((r) => ({ id: r.id, text: r.description ?? "A star from your tutor", when: relativeDay(r.createdAt, now, tz) })),
+        stars: recognitions.map((r) => ({
+          id: r.id,
+          text: `${starLabel(r.reason)}${r.note ? `: ${r.note}` : ""} · ${r.tutor?.name ?? "Your tutor"}`,
+          when: relativeDay(r.createdAt, now, tz),
+        })),
         prizeShop: settings.prizeShop,
         balance,
         prizes: prizes.map((p) => ({ id: p.id, name: p.name, cost: p.xpCost, imageUrl: p.imageUrl, state: prizeState({ id: p.id, cost: p.xpCost }, balance, pendingIds) })),

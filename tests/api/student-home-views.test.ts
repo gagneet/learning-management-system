@@ -50,6 +50,7 @@ function view(over: Partial<StudentHomeView> = {}): StudentHomeView {
     ],
     levelChart: { subjectName: "Maths", xLabels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], level: [null, 4.5, 4.5, 5, 5, 5], expected: [5.1, 5.2, 5.3, 5.4, 5.5, 5.6] },
     tutorNote: { text: "You kept trying on the hard words!", tutorName: "Ms Priya", when: "today" },
+    groupGoal: null,
     weeklyRun: { weeks: [{ label: "W1", state: "on" }, { label: "Fixed", state: "fixed" }, { label: "W3", state: "off" }, { label: "W4", state: "on" }, { label: "W5", state: "on" }, { label: "W6", state: "on" }], count: 5 },
     stars: 7,
     nextSession: { id: "s1", title: "Algebra · Quadratics", mode: "ONLINE", whenText: "6:00 pm", tutorName: "Marcus Lee", live: false, joinHref: "https://meet.example/x", external: true },
@@ -60,6 +61,20 @@ function view(over: Partial<StudentHomeView> = {}): StudentHomeView {
 }
 
 const NO_REWARD_NOISE = /\bXP\b|Leaderboard|Streak|Total XP|Badges Earned/i;
+
+describe("Our group goal (Phase 6)", () => {
+  const goal = { title: "Master 12 lessons together this week", className: "Year 5 Maths", target: 12, done: 8, pct: 67, reached: false, mine: 2, daysLeft: 3 };
+  it("shows the shared number, what you added and the days left, as a meter; no names or ranks", () => {
+    const html = renderToStaticMarkup(h(MiddleHome, { view: view({ groupGoal: goal }) }));
+    expect(html).toContain("Our group goal");
+    expect(html).toContain('role="meter"');
+    expect(text(html)).toContain("8 of 12 · you added 2");
+    expect(text(html)).toContain("3 days left");
+  });
+  it("hidden when the class has no goal this week", () => {
+    expect(renderToStaticMarkup(h(MiddleHome, { view: view({ groupGoal: null }) }))).not.toContain("Our group goal");
+  });
+});
 
 describe("MiddleHome (9–13)", () => {
   const html = renderToStaticMarkup(h(MiddleHome, { view: view() }));

@@ -528,7 +528,7 @@ export async function POST(
             outcome === "LEVEL_SKIPPED"
               ? `Level skipped! Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`
               : `Promoted from ${placement.currentAge.displayLabel} to ${nextAge.displayLabel}`,
-            outcome === "LEVEL_SKIPPED" ? "QUIZ_PERFECT" : "QUIZ_COMPLETION",
+            "PROMOTION_PASSED",
             tx,
             gradedAttempt.id
           );

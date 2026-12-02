@@ -116,17 +116,15 @@ describe("refundXP", () => {
 });
 
 describe("XP amounts live in config", () => {
-  it("homework XP by score band", () => {
-    expect(homeworkXp(95)).toBe(XP_AWARDS.HOMEWORK_EXCELLENT);
-    expect(homeworkXp(90)).toBe(XP_AWARDS.HOMEWORK_EXCELLENT);
-    expect(homeworkXp(70)).toBe(XP_AWARDS.HOMEWORK_GOOD);
-    expect(homeworkXp(50)).toBe(XP_AWARDS.HOMEWORK_PASS);
-    expect(homeworkXp(49.9)).toBe(0);
+  it("homework XP only when the set is done to standard (no score bands; Phase 6)", () => {
+    expect(homeworkXp(95)).toBe(XP_AWARDS.LESSON_MASTERED);
+    expect(homeworkXp(80)).toBe(XP_AWARDS.LESSON_MASTERED);
+    expect(homeworkXp(70)).toBe(0);
     expect(homeworkXp(Number.NaN)).toBe(0);
   });
 
-  it("promotion XP: skipping a level earns more than a normal promotion", () => {
-    expect(promotionXp("LEVEL_SKIPPED")).toBeGreaterThan(promotionXp("PROMOTED"));
+  it("promotion XP: passing pays the same however it was passed (no reward for speed)", () => {
+    expect(promotionXp("LEVEL_SKIPPED")).toBe(promotionXp("PROMOTED"));
   });
 
   it("level is derived from lifetime XP", () => {

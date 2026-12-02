@@ -7,6 +7,7 @@ import { isEffectiveForCentre } from "@/lib/academic/curriculum";
 import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
+import { payLessonMastery } from "@/lib/rewards/mastery";
 
 // GET /api/v1/student-placements/:id/lesson-completions - Get lesson completions for a placement
 export async function GET(
@@ -328,6 +329,16 @@ export async function POST(
     // If the lesson is now MARKED or COMPLETED, recount the level's lessons (and flag readiness for promotion).
     if (status === "MARKED" || status === "COMPLETED") {
       await refreshLessonProgress(placement);
+    }
+    // A grader marking the lesson at or above the mastery threshold pays "lesson mastered" once (Phase 6).
+    if (status === "MARKED" && isGrader) {
+      await payLessonMastery({
+        studentId: placement.studentId,
+        centreId: placement.centreId,
+        completionId: completion.id,
+        percentage: completion.percentageScore ?? (completion.score !== null && completion.maxScore ? (completion.score / completion.maxScore) * 100 : null),
+        title: completion.lesson.title,
+      });
     }
 
     // ── Notify tutor when student submits a lesson for marking ──────────────

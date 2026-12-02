@@ -58,6 +58,8 @@ model Center {
   paperWork               PaperWork[]
   guardianConsents        GuardianConsent[]
   workMarks               WorkMark[]             @relation("CentreWorkMarks")
+  tutorStars              TutorStar[]            @relation("CentreTutorStars")
+  groupGoals              GroupGoal[]            @relation("CentreGroupGoals")
 }
 
 // User model with role-based access
@@ -204,6 +206,9 @@ model User {
   consentsGiven     GuardianConsent[] @relation("ConsentGuardian")
   consentsRecorded  GuardianConsent[] @relation("ConsentRecorder")
   workMarks         WorkMark[]        @relation("WorkMarkMarker")
+  starsReceived     TutorStar[]       @relation("StarsReceived")
+  starsGiven        TutorStar[]       @relation("StarsGiven")
+  groupGoalsCreated GroupGoal[]       @relation("GroupGoalsCreated")
 
   @@index([centerId])
   @@index([email])
@@ -635,6 +640,8 @@ enum XPSource {
   GOAL_COMPLETE
   EXERCISE_COMPLETE
   TUTOR_RECOGNITION
+  LESSON_MASTERED // level lesson marked at or above the mastery threshold (Phase 6)
+  PROMOTION_PASSED // promotion test passed (replaces QUIZ_COMPLETION/QUIZ_PERFECT for promotions)
 }
 
 // Badge Definitions (reusable templates)
@@ -854,8 +861,9 @@ model ClassCohort {
   sessions      Session[]           @relation("ClassSessions")
   scheduleRules ClassScheduleRule[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  groupGoals GroupGoal[] @relation("ClassGroupGoals")
 
   @@index([centreId])
   @@index([teacherId])
@@ -2372,4 +2380,55 @@ model WorkMark {
   @@index([centreId, status])
   @@index([markerId, releasedAt])
   @@index([centreId, moderation])
+}
+
+// -----------------------------------------------------------------------------
+// Rewards (redesign Phase 6, docs/research/gamification-young-learners.md §4)
+// -----------------------------------------------------------------------------
+
+/// Why a tutor gave a star: effort and strategy, never ability.
+enum StarReason {
+  KEPT_TRYING
+  GREAT_STRATEGY
+  CHECKED_OWN_WORK
+  HELPED_GROUP
+}
+
+/// Specific, private recognition from a tutor. Students see their own; parents see their child's.
+model TutorStar {
+  id        String     @id @default(cuid())
+  centreId  String
+  centre    Center     @relation("CentreTutorStars", fields: [centreId], references: [id], onDelete: Cascade)
+  studentId String
+  student   User       @relation("StarsReceived", fields: [studentId], references: [id], onDelete: Cascade)
+  /// Null once the tutor's account is removed: the star stays in the student's record.
+  tutorId   String?
+  tutor     User?      @relation("StarsGiven", fields: [tutorId], references: [id], onDelete: SetNull)
+  sessionId String?
+  reason    StarReason
+  note      String?
+  createdAt DateTime   @default(now())
+
+  @@index([studentId, createdAt])
+  @@index([centreId, createdAt])
+  @@index([tutorId])
+}
+
+/// A class's shared weekly target ("master 12 lessons this week"). Progress is everyone's lessons mastered; nobody is ranked.
+model GroupGoal {
+  id          String      @id @default(cuid())
+  centreId    String
+  centre      Center      @relation("CentreGroupGoals", fields: [centreId], references: [id], onDelete: Cascade)
+  classId     String
+  class       ClassCohort @relation("ClassGroupGoals", fields: [classId], references: [id], onDelete: Cascade)
+  title       String
+  target      Int
+  weekStart   DateTime // Monday 00:00 UTC
+  /// Null once the creator's account is removed: the goal belongs to the class.
+  createdById String?
+  createdBy   User?       @relation("GroupGoalsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now())
+
+  @@unique([classId, weekStart])
+  @@index([centreId, weekStart])
 }
