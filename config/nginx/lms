@@ -103,8 +103,29 @@ server {
     }
 
     # Login endpoint with rate limiting
-    location /api/auth/ {
+    # Password sign-in only: the brute-force target. Strict per-client limit (needs the real client IP: set_real_ip_from above).
+    location = /api/auth/callback/credentials {
         limit_req zone=lms_login burst=10 nodelay;
+        limit_req_status 429;
+
+        proxy_pass http://lms_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
+        proxy_set_header CF-IPCountry $http_cf_ipcountry;
+        proxy_set_header CF-Ray $http_cf_ray;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    # The rest of NextAuth (session checks on every page, CSRF, sign-out) under the general API limit, so switching
+    # accounts or browsing doesn't use up the sign-in allowance.
+    location /api/auth/ {
+        limit_req zone=lms_api burst=20 nodelay;
         limit_req_status 429;
 
         proxy_pass http://lms_backend;
