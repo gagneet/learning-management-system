@@ -59,6 +59,10 @@ describe("student free text and date of birth", () => {
     expect((await PATCH(req({ dateOfBirth: "2000-01-01" }))).status).toBe(403);
     expect(update).not.toHaveBeenCalled();
   });
+  it("negative: a student can't set their own age tier either (review on #91)", async () => {
+    expect((await PATCH(req({ ageTier: "TIER3" }))).status).toBe(403);
+    expect(update).not.toHaveBeenCalled();
+  });
   it("positive: staff set their bio and date of birth without an age check", async () => {
     asRole("TEACHER");
     expect((await PATCH(req({ bio: "Maths tutor", dateOfBirth: "1990-05-01" }))).status).toBe(200);

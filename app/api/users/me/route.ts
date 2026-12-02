@@ -52,6 +52,10 @@ export async function PATCH(request: Request) {
     const { name, bio, avatar, dateOfBirth, languagePreference, themePreference, ageTier } = body;
 
     // A student's date of birth sets their age band (shell, free-text rules): staff change it, not the student.
+    // Same for the stored age tier (review on #91): staff set it, never the student.
+    if (session.user.role === "STUDENT" && ageTier !== undefined) {
+      return NextResponse.json({ error: "Ask your centre to change your age group" }, { status: 403 });
+    }
     if (session.user.role === "STUDENT" && dateOfBirth !== undefined) {
       return NextResponse.json({ error: "Ask your centre to change your date of birth" }, { status: 403 });
     }

@@ -126,7 +126,8 @@ test("parent: top nav and a child switcher that keeps you on the same page", asy
   await switcher.click();
   await page.getByRole("listitem").getByRole("button", { pressed: false }).first().click();
   await expect(page).toHaveURL(/\/dashboard\/parent\/payments$/);
-  await expect(page.getByRole("button", { name: /^Child:/ })).not.toHaveText(before);
+  // router.refresh() re-renders the whole parent shell; allow for a busy dev server in the full parallel run.
+  await expect(page.getByRole("button", { name: /^Child:/ })).not.toHaveText(before, { timeout: 15_000 });
 });
 
 test("parent dashboard: the in-page child pills switch the child, like the header switcher", async ({ page }) => {

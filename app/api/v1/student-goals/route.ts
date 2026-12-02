@@ -5,6 +5,7 @@ import type { Prisma, Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
 import { studentTier } from "@/lib/student-band";
 import { canCreateGoals } from "@/lib/student-pages";
+import { achievedFilter } from "@/lib/goal-filters";
 
 // GET /api/v1/student-goals - List student goals
 export async function GET(request: NextRequest) {
@@ -57,8 +58,9 @@ export async function GET(request: NextRequest) {
       where.category = category;
     }
 
-    if (isAchieved !== null) {
-      where.isAchieved = isAchieved === "true";
+    const achieved = achievedFilter(isAchieved);
+    if (achieved !== undefined) {
+      where.isAchieved = achieved;
     }
 
     const goals = await prisma.studentGoal.findMany({
