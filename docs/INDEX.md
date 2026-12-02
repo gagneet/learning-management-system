@@ -26,8 +26,8 @@
 #### Deployment Records (Newest First)
 | Document | Date | Description |
 |----------|------|-------------|
-| [Feb 18 Maintenance](deployment-operations/DEPLOYMENT-2026-02-18-MAINTENANCE.md) | 2026-02-18 | ESLint v9, nav fixes, student help page (v1.2.1) |
-| [Phase 1.1 Deployment](deployment-operations/DEPLOYMENT-2026-02-13-PHASE-1.1.md) | 2026-02-13 | Parent dashboard, tutor portal pages (v1.1.0) |
+| [Feb 18 Maintenance](deployment-operations/DEPLOYMENT-2026-02-18-MAINTENANCE.md) | 2026-02-18 | ESLint v9, nav fixes, student help page (v1.6.0) |
+| [Phase 1.1 Deployment](deployment-operations/DEPLOYMENT-2026-02-13-PHASE-1.1.md) | 2026-02-13 | Parent dashboard, tutor portal pages (v1.1.0–v1.4.0) |
 | [Deployment Status](deployment-operations/deployment-status.md) | Live | Current production status |
 | [Implementation Summary](deployment-operations/implementation-summary.md) | 2026-02-13 | Phase 1 deployment details |
 
@@ -56,7 +56,7 @@
 | [Feb 18 Maintenance Summary](implementation-records/IMPLEMENTATION-SUMMARY-2026-02-18.md) | 2026-02-18 | ESLint migration, nav fixes, student help page analysis |
 | [Feb 2026 Comprehensive Summary](implementation-records/IMPLEMENTATION-SUMMARY-FEB-2026.md) | 2026-02-13 | Phase 1.1 full implementation |
 | [Feb 12 Summary](implementation-records/IMPLEMENTATION-SUMMARY-2026-02-12.md) | 2026-02-12 | Initial Phase 1 design system |
-| [Changelog](implementation-records/CHANGELOG.md) | Live | Full version history (v1.0.0–v1.2.1) |
+| [Changelog](implementation-records/CHANGELOG.md) | Live | Original-build implementation notes (v0.4.0–v1.9.0); release history in root CHANGELOG.md |
 
 #### Planning & Specification
 | Document | Purpose | Status |

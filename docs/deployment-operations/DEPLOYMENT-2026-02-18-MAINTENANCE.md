@@ -1,7 +1,7 @@
 # LMS Maintenance Deployment - February 18, 2026
 
 **Date:** February 18, 2026
-**Version:** v1.2.1 (post-maintenance)
+**Version:** v1.6.0 (post-maintenance)
 **Deployment Type:** Maintenance — ESLint upgrade, navigation fixes, new feature page, test expansion
 **Status:** ✅ Successfully Deployed
 **Production URL:** https://lms.gagneet.com
@@ -211,7 +211,7 @@ Build: ✅ Successful
 ### Steps Performed (Both Sessions)
 1. `npm run build` — Clean production build
 2. `pm2 restart lms-nextjs` — Reload all 4 cluster instances
-3. `sudo nginx -s reload` — Reload nginx config (password: Gagneet$5)
+3. `sudo nginx -s reload` — Reload nginx config
 4. `curl http://localhost:3001/api/health` — Verify health
 
 ### Post-Deployment Health Check
@@ -280,5 +280,5 @@ standalone pages in future sessions:
 ## Related Documents
 
 - [Implementation Summary 2026-02-18](../implementation-records/IMPLEMENTATION-SUMMARY-2026-02-18.md)
-- [Changelog](../implementation-records/CHANGELOG.md) — v1.2.0 and v1.2.1 entries
+- [Changelog](../implementation-records/CHANGELOG.md) — v1.6.0 entries (formerly 1.2.0 and 1.2.1)
 - [Previous Phase 1.1 Deployment](DEPLOYMENT-2026-02-13-PHASE-1.1.md)

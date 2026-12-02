@@ -1,8 +1,11 @@
 # Phase 1 Implementation Changelog
 
+> Detailed implementation notes for the original build. Headings now name the git tag that contains the work;
+> the old numbers are kept in parentheses. The release history is in the root [CHANGELOG.md](../../CHANGELOG.md).
+
 ---
 
-## Version 1.2.2 - 2026-03-02
+## Release v1.9.0 (was 1.2.2) - 2026-03-02
 
 ### 🔐 Admin Login Logging (NEW)
 - Added **AdminLoginLog** model to capture admin sign-in attempts (IP, country, user agent, Cloudflare ray).
@@ -30,7 +33,7 @@
 
 ---
 
-## Version 1.2.1 - 2026-02-18 (Session 2)
+## Release v1.6.0 (was 1.2.1) - 2026-02-18 (Session 2)
 
 ### 🔧 Navigation & Feature Completeness
 
@@ -71,7 +74,7 @@
 
 ---
 
-## Version 1.2.0 - 2026-02-18 (Session 1)
+## Release v1.6.0 (was 1.2.0) - 2026-02-18 (Session 1)
 
 ### 🛠️ Tooling & Code Quality
 
@@ -121,7 +124,7 @@
 
 ---
 
-## Version 1.1.0 - 2026-02-13
+## Release v1.4.0 (was 1.1.0) - 2026-02-13
 
 ### 🎉 Major Features Added
 
@@ -260,7 +263,7 @@
 
 ---
 
-## Version 1.0.1 - 2026-02-13
+## Release v1.4.0 (was 1.0.1) - 2026-02-13
 
 ### 🐛 Bug Fixes & Improvements
 
@@ -300,7 +303,7 @@
 
 ---
 
-## Version 1.0.0 - 2026-02-11
+## Release v0.4.0 (was 1.0.0) - 2026-02-11
 
 ### ✅ Completed
 
