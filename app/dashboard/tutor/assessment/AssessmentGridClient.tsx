@@ -386,7 +386,7 @@ export function AssessmentGridClient({ initialData, subjects }: Props) {
           No students match the current filters.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800">
+        <div className="overflow-x-auto rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800" tabIndex={0} role="region" aria-label="Scrollable content">
           <table className="min-w-full border-collapse">
             <caption className="sr-only">Assessment grid: each student&apos;s level in each subject, coloured by how far it is from their age</caption>
             <thead className="bg-[#F6F4EF] dark:bg-gray-900">

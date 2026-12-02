@@ -407,7 +407,7 @@ export function StudentProfileClient({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="-mx-1 overflow-x-auto px-1 pb-1">
+      <div className="-mx-1 overflow-x-auto px-1 pb-1" tabIndex={0} role="region" aria-label="Scrollable content">
         <Segmented label="Sections" value={activeTab} onChange={setActiveTab} options={TABS.map((t) => ({ value: t, label: TAB_LABEL[t] }))} />
       </div>
 

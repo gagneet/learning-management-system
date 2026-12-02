@@ -115,7 +115,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
           </div>
         }
       >
-        <div className="overflow-x-auto rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800">
+        <div className="overflow-x-auto rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800" tabIndex={0} role="region" aria-label="Scrollable content">
           <table className="w-full min-w-[760px] table-fixed border-collapse">
             <caption className="sr-only">Sessions in {grid.label}, Monday to Sunday</caption>
             <thead className="bg-[#F6F4EF] dark:bg-gray-900">
