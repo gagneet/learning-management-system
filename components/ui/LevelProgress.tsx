@@ -1,0 +1,56 @@
+// @featuretrace:ui-primitives — Progress through a level's lessons: segmented bar (9+), stepping-stone path (5–8).
+// Layer: frontend
+// Tests: tests/api/ui-primitives.test.ts
+import { Check, Star } from "lucide-react";
+
+export function LevelProgress({
+  done, total, label, variant = "bar", color = "#0E7C86", onDark = false,
+}: {
+  /** Lessons mastered. */
+  done: number;
+  total: number;
+  /** Names the meter ("Numeracy level 7"). */
+  label: string;
+  variant?: "bar" | "path";
+  color?: string;
+  /** Bar on a solid coloured card: light segments. */
+  onDark?: boolean;
+}) {
+  const n = Math.max(0, Math.floor(total));
+  const d = Math.max(0, Math.min(n, Math.floor(done)));
+  const meter = { role: "meter" as const, "aria-label": label, "aria-valuemin": 0, "aria-valuemax": n, "aria-valuenow": d, "aria-valuetext": `${d} of ${n} lessons` };
+
+  if (variant === "path") {
+    return (
+      <ol {...meter} className="flex flex-wrap items-center gap-3">
+        {Array.from({ length: n }, (_, i) => {
+          const state = i < d ? "done" : i === d ? "current" : "todo";
+          return (
+            <li
+              key={i}
+              data-seg={state}
+              className={`flex items-center justify-center rounded-full ${
+                state === "current" ? "h-[72px] w-[72px] border-4 border-owl bg-white text-owl shadow-[0_0_0_6px_#FDE3C6]" : "h-12 w-12"
+              } ${state === "done" ? "bg-role-student text-white" : state === "todo" ? "border-2 border-dashed border-[#E3D7BE] bg-white text-[#9A8F7A]" : ""}`}
+            >
+              {state === "done" ? <Check className="h-6 w-6" aria-hidden="true" /> : state === "current" ? <Star className="h-8 w-8" aria-hidden="true" /> : <span className="text-sm font-semibold" aria-hidden="true">{i + 1}</span>}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+
+  return (
+    <div {...meter} className="flex gap-1">
+      {Array.from({ length: n }, (_, i) => (
+        <span
+          key={i}
+          data-seg={i < d ? "done" : "todo"}
+          className="h-2 flex-1 rounded-full"
+          style={{ background: i < d ? (onDark ? "#FFFFFF" : color) : onDark ? "rgba(255,255,255,.3)" : "#E3E1DC" }}
+        />
+      ))}
+    </div>
+  );
+}

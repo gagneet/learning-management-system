@@ -6,9 +6,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import SearchBox from "./SearchBox";
 
-export const field = "min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white";
-export const fieldLabel = "block text-sm font-medium text-gray-700 dark:text-gray-200";
-export const textLink = "inline-flex min-h-11 items-center font-semibold text-blue-700 underline dark:text-blue-300";
+export const field = "min-h-11 rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink dark:border-gray-600 dark:bg-gray-900 dark:text-white";
+export const fieldLabel = "block text-[13px] font-medium text-ink-2 dark:text-gray-200";
+// Inline links use the role ink (≥ 4.5:1 on paper and white for every role).
+export const textLink = "inline-flex min-h-11 items-center font-semibold text-[var(--role-ink,#0E6E78)] underline underline-offset-4 dark:text-blue-300";
 
 export interface SelectDef {
   name: string;
@@ -44,7 +45,7 @@ export default function ListToolbar({
         method="get"
         role="search"
         aria-label={label}
-        className="flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800"
+        className="flex flex-wrap items-end gap-3 rounded-card border border-line bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
       >
         <SearchBox id={`${id}-q`} label={searchLabel} />
         {selects.map((s) => (
@@ -57,12 +58,12 @@ export default function ListToolbar({
           </div>
         ))}
         {children}
-        <button type="submit" className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400">
+        <button type="submit" className="min-h-11 rounded-[10px] bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-[#10161F] dark:bg-white dark:text-ink">
           Apply
         </button>
         {filtered && <Link href={clearHref} className={textLink}>Clear</Link>}
       </form>
-      <p role="status" className="font-medium text-gray-800 dark:text-gray-200">
+      <p role="status" className="text-[13px] font-medium text-ink-2 dark:text-gray-200">
         {total} {total === 1 ? noun[0] : noun[1]}
       </p>
     </>

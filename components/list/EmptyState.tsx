@@ -8,15 +8,15 @@ export default function EmptyState({ filtered, clearHref, none, noneAction }: {
   filtered: boolean; clearHref: string; none: ReactNode; noneAction?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6 text-center dark:border-gray-700 dark:bg-gray-800">
+    <div className="rounded-card border border-line bg-white px-6 py-8 text-center dark:border-gray-700 dark:bg-gray-800">
       {filtered ? (
         <>
-          <p className="text-lg text-gray-900 dark:text-white">No matches.</p>
+          <p className="text-base text-ink dark:text-white">No matches.</p>
           <Link href={clearHref} className={textLink}>Clear search and filters</Link>
         </>
       ) : (
         <>
-          <p className="text-lg text-gray-900 dark:text-white">{none}</p>
+          <p className="text-base text-ink dark:text-white">{none}</p>
           {noneAction}
         </>
       )}
