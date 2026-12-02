@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Session Mode API - Update session mode (ONLINE/PHYSICAL)
  *
@@ -172,7 +173,7 @@ export async function PATCH(
         physicalLocation: updatedSession.physicalLocation,
       },
       session.user.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ session: updatedSession });

@@ -1,19 +1,22 @@
 // @featuretrace:parent-overview — Parent dashboard (design: Parent Dashboard): child pills, "How {child} is going" subject cards
-// with Year levels, level-vs-age line by term, recent sessions with shared tutor notes, next session, this term, payments.
+// with Year levels, level-vs-age line by term, recent sessions with shared tutor notes, next session (Report absence),
+// tutor recognition (latest star), this term, payments.
 // Pure view: no data fetching. Never shows assessment ages, XP or ranks.
 // Layer: frontend
 // Data flow: page.tsx (Prisma → lib/parent-overview) → ParentView props → this view
 // Related: app/dashboard/parent/page.tsx
 //          app/dashboard/parent/ChildPills.tsx
 //          lib/parent-overview.ts
+//          components/parent/ReportAbsenceButton.tsx
 // Tests: tests/api/parent-dashboard-view.test.ts
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { Armchair, BookOpen, Calculator, Cpu, FlaskConical, MonitorSmartphone, PenLine, RefreshCw, Video } from "lucide-react";
+import { Armchair, BookOpen, Calculator, Cpu, FlaskConical, MonitorSmartphone, PenLine, RefreshCw, Star, Video } from "lucide-react";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { LineChart } from "@/components/charts/LineChart";
 import { SERIES } from "@/lib/design/tokens";
 import { LESSONS_PER_LEVEL, TAGS, yearShort, type ProgressTag } from "@/lib/parent-overview";
+import ReportAbsenceButton from "@/components/parent/ReportAbsenceButton";
 import { ChildPills, type ChildPill } from "./ChildPills";
 
 export interface SubjectCard {
@@ -44,7 +47,20 @@ export interface ParentView {
   subjects: SubjectCard[];
   chart: { subject: string; labels: string[]; level: (number | null)[]; expected: (number | null)[]; min: number; max: number } | null;
   sessions: RecentSession[];
-  next: { when: string; where: string; mode: string } | null;
+  next: {
+    when: string;
+    where: string;
+    mode: string;
+    sessionId: string;
+    /** Scheduled and not started yet (a LIVE session can't be reported). */
+    canReport: boolean;
+    /** The child is already marked absent or excused for it. */
+    reported: boolean;
+    /** "Mon 7 Dec · 4:00 PM · Maths & Reading" for the dialog. */
+    label: string;
+  } | null;
+  /** The child's latest tutor star (null hides the card). Never XP or ranks. */
+  recognition: { label: string; note: string | null; by: string; when: string; term: string | null } | null;
   term: { attended: string; homework: string; catchup: string | null };
   payments: { amount: string; due: string | null; what: string } | null;
 }
@@ -134,7 +150,10 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
           </section>
 
           <section className={`${CARD} flex flex-col px-[26px] py-6`}>
-            <h2 className="mb-2 text-xl font-semibold text-ink dark:text-white">Recent sessions</h2>
+            <div className="mb-2 flex items-center">
+              <h2 className="flex-1 text-xl font-semibold text-ink dark:text-white">Recent sessions</h2>
+              <Link href="/dashboard/parent/sessions" className={LINK}>All sessions</Link>
+            </div>
             {v.sessions.length === 0 ? (
               <p className="py-2 text-sm text-ink-2 dark:text-gray-300">No sessions yet. Notes from {v.child.first}&apos;s tutor appear here after each session.</p>
             ) : (
@@ -176,11 +195,40 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
               <>
                 <p className="text-xl font-semibold">{v.next.when}</p>
                 <p className="text-sm">{v.next.where}</p>
+                {(v.next.canReport || v.next.reported) && (
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    <ReportAbsenceButton
+                      variant="onRole"
+                      sessionId={v.next.sessionId}
+                      studentId={v.child.id}
+                      childName={v.child.first}
+                      sessionLabel={v.next.label}
+                      reported={v.next.reported}
+                    />
+                  </div>
+                )}
               </>
             ) : (
               <p className="text-base font-semibold">No sessions booked yet.</p>
             )}
           </section>
+
+          {v.recognition && (
+            <section className={`${CARD} flex flex-col gap-3 px-6 py-[22px]`} aria-labelledby="recognition">
+              <div className="flex items-center gap-2.5">
+                <Star className="h-[18px] w-[18px] text-[#A87A0B] dark:text-amber-300" aria-hidden="true" />
+                <h2 id="recognition" className={`${H2} flex-1`}>Tutor recognition</h2>
+              </div>
+              <p className="text-sm font-semibold text-ink dark:text-white">{v.recognition.label}</p>
+              {v.recognition.note && (
+                <blockquote className="font-read text-base leading-normal text-ink dark:text-gray-100">&ldquo;{v.recognition.note}&rdquo;</blockquote>
+              )}
+              <p className="text-xs text-ink-3 dark:text-gray-400">
+                {v.recognition.by} · {v.recognition.when}
+              </p>
+              {v.recognition.term && <p className="text-[13px] text-ink-2 dark:text-gray-300">{v.recognition.term}</p>}
+            </section>
+          )}
 
           <section className={`${CARD} flex flex-col gap-3.5 px-6 py-[22px]`}>
             <h2 className={H2}>This term</h2>

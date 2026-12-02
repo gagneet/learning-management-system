@@ -72,6 +72,27 @@ test.describe("Ticket screens", () => {
   });
 });
 
+test.describe("Parent sessions", () => {
+  test("parent: sessions page, and the Report absence dialog opens, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
+    await login(page, "parent1@lms.com", "admin123");
+    await expectRenders(page, "/dashboard/parent/sessions");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1, name: "Sessions" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Upcoming" })).toBeVisible();
+    await expect(main.getByRole("heading", { name: "Past four weeks" })).toBeVisible();
+    const report = main.getByRole("button", { name: "Report absence" }).first();
+    if (await report.count()) {
+      await report.click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole("textbox", { name: "Reason (optional)" })).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(report).toBeFocused();
+    }
+  });
+});
+
 test.describe("Governance screens", () => {
   test("centre admin: approvals and audit log", async ({ page }) => {
     await login(page, "centeradmin@lms.com", "admin123");

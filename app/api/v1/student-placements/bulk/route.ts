@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -89,7 +90,7 @@ export async function POST(request: NextRequest) {
   let created = 0;
   let updated = 0;
   const errors: PlacementError[] = [];
-  const ip = request.headers.get("x-forwarded-for") ?? undefined;
+  const ip = clientIp(request);
 
   for (const item of placements) {
     const { studentId, subject, placementMethod, placementNotes } = item;

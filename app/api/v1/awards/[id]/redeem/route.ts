@@ -1,6 +1,7 @@
 // @featuretrace:gamification — Redeeming spends XP via deductXP, keyed by the redemption.
 // Layer: router
 // Related: lib/gamification-utils.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
@@ -105,7 +106,7 @@ export async function POST(
       user.id, user.name ?? "", user.role as Role, "AwardRedemption", redemption.id,
       { studentId: actualStudentId, awardId, xpSpent: award.xpCost },
       award.centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return NextResponse.json(

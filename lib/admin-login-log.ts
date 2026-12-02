@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { prisma } from "@/lib/prisma";
 import type { Role } from "@prisma/client";
 
@@ -20,9 +21,8 @@ export function extractAdminLoginContext(request?: Request): AdminLoginLogContex
   const forwardedFor = headers.get("x-forwarded-for");
 
   return {
-    ipAddress:
-      headers.get("cf-connecting-ip") ||
-      (forwardedFor ? forwardedFor.split(",")[0]?.trim() : null),
+    // The trusted address comes from our own proxy (lib/request-ip); the raw X-Forwarded-For chain is kept for diagnosis only.
+    ipAddress: clientIp(request) ?? null,
     ipCountry: headers.get("cf-ipcountry"),
     forwardedFor,
     userAgent: headers.get("user-agent"),

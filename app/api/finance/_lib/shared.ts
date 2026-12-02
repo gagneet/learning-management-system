@@ -144,6 +144,4 @@ export async function approveRefund(refundId: string, actor: Actor, ipAddress?: 
   return result;
 }
 
-export function clientIp(request: Request) {
-  return request.headers.get("x-forwarded-for") || undefined;
-}
+export { clientIp } from "@/lib/request-ip";

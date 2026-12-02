@@ -5,6 +5,7 @@
 //          lib/tutoring/work-record.ts
 // Table: SessionPlanItem
 // Tests: tests/api/tutoring-plan-routes.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { PlanItemKind, PlanItemStatus, type Prisma, type Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -131,7 +132,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       { status: item.status, kind: item.kind, title: item.title, plannedMinutes: item.plannedMinutes, order: item.order },
       { ...data, ...(move !== undefined ? { move } : {}) },
       item.centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
   }
   return NextResponse.json({ success: true });

@@ -1,6 +1,7 @@
 // @featuretrace:gamification — Rejected redemption refunds XP via refundXP (once per redemption).
 // Layer: router
 // Related: lib/gamification-utils.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -178,7 +179,7 @@ export async function PATCH(
       { status: existing.status },
       { status: redemption.status, awardId: existing.awardId, xpSpent: existing.xpSpent, notesChanged: notes !== undefined },
       existing.student.centerId ?? user.centerId ?? "PLATFORM",
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     ] as const;
     if (status === "FULFILLED") await auditApprove(...auditArgs);
     else if (status === "REJECTED") await auditReject(...auditArgs);

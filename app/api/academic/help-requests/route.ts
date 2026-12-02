@@ -5,6 +5,7 @@
 // Related: lib/tutoring/work-record.ts
 // Table: HelpRequest, ActivityLog
 // Tests: tests/api/tutoring-work-record.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -303,7 +304,7 @@ export async function POST(request: NextRequest) {
       details: { priority },
     });
     await auditCreate(user.id, user.name ?? "", user.role as Role, "HelpRequest", helpRequest.id,
-      { enrollmentId: sessionEnrollmentId, priority }, enrollment.centreId, request.headers.get("x-forwarded-for") ?? undefined);
+      { enrollmentId: sessionEnrollmentId, priority }, enrollment.centreId, clientIp(request));
 
     // Tell the session tutor. The request already exists, so a failed notification must not fail it.
     const n = createNotification("HELP_REQUEST", enrollment.session.tutorId, {

@@ -28,14 +28,16 @@ for (const who of ROLES) {
   });
 }
 
-test("supervisor: no money tiles and no admin-only cards", async ({ page }) => {
+test("supervisor: no admin-only cards; money pages open because the seeded centre allows it (D5)", async ({ page }) => {
   await login(page, "supervisor");
   await page.goto("/dashboard/supervisor");
-  await expect(page.getByText("Paid this month")).toHaveCount(0);
-  await expect(page.getByText(/\$\d/)).toHaveCount(0);
-  await expect(page.getByText("Unpaid invoices")).toBeVisible();
-  for (const href of ["/admin/classes", "/admin/login-logs", "/dashboard/supervisor/transactions", "/dashboard/supervisor/fees"]) {
+  for (const href of ["/admin/classes", "/admin/login-logs"]) {
     await expect(page.locator(`a[href='${href}']`)).toHaveCount(0);
+  }
+  // supervisorCanSeeMoney is on for Main Campus (prisma/seed-demo-extras.ts): every money link must open, never bounce.
+  for (const href of ["/dashboard/supervisor/fees", "/dashboard/supervisor/transactions"]) {
+    await page.goto(href);
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
   }
 });
 

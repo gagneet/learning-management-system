@@ -88,9 +88,10 @@ describe("AwardsView", () => {
     expect(t).toContain("Waiting for desk");
     expect(t).toContain("Need 60");
   });
-  it("no tutor stars → no Stars section; shop off → no prize shelf", () => {
+  it("no tutor stars → the Stars section says how to earn one; shop off → no prize shelf", () => {
     const off = text(renderToStaticMarkup(h(AwardsView, { data: data({ prizeShop: false }) })));
-    expect(off).not.toContain("Stars from tutors");
+    expect(off).toContain("Stars from tutors");
+    expect(off).toContain("No stars yet");
     expect(off).not.toContain("Prize shelf");
   });
   it("tutor stars when there are some", () => {

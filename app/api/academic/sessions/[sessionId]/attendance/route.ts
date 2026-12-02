@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Session Attendance API - Bulk attendance marking
  *
@@ -81,7 +82,7 @@ export async function POST(
       );
     }
 
-    const ip = request.headers.get("x-forwarded-for") || undefined;
+    const ip = clientIp(request);
     const actorName = session.user.name || session.user.email || "Unknown";
     const results = [];
     const catchUpPackages = [];

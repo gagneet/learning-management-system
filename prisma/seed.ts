@@ -7,6 +7,7 @@ import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { levelExercises } from './seed-level-exercises';
+import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { calculateLevel } from '../lib/config/gamification';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
@@ -4182,6 +4183,11 @@ async function main() {
   });
   await updateOverdueCatchups();
 
+  // Demo extras: one student per age band, a session that is live now, stars and a class goal (seed-demo-extras.ts).
+  const demoCtx = { centreId: center1.id, parentId: parent2.id, teacherId: teacher1.id, classId: class1.id, password: studentPassword, ageLevelMap, now: new Date() };
+  const { ageStudents, roomStudents } = await seedAgeStudents(prisma, demoCtx);
+  const liveSession = await seedLiveSession(prisma, demoCtx, [student1, student2, ...ageStudents, ...roomStudents, student3, student4].map((u) => u.id));
+
   // 10. Session plans (TC-5): every seeded session gets per-student plans from the students' placements
   const seededSessions = await prisma.session.findMany({
     select: { id: true, centreId: true, duration: true, studentEnrollments: { select: { id: true, studentId: true }, orderBy: { createdAt: 'asc' } } },
@@ -4196,6 +4202,12 @@ async function main() {
     );
   }
   console.log(`✅ Session plans generated for ${seededSessions.length} sessions`);
+  const liveCount = await animateLiveSession(prisma, demoCtx, liveSession.id);
+  const stars = await seedRecognition(prisma, demoCtx, [student1, student2, student3, student4, ...ageStudents].map((u) => u.id));
+  console.log(`✅ Live session "${liveSession.title}" for teacher@lms.com with ${liveCount} students; ${stars} tutor stars; class goal`);
+  await enableSupervisorMoney(prisma, center1.id);
+  console.log('  Main Campus: supervisors can see money (Centre Settings → Staff access)');
+  console.log('  Age-band students (password student123): student.young@lms.com (5–8), student.middle@lms.com (9–13), student.teen@lms.com (14+)');
 }
 
 main()

@@ -6,6 +6,7 @@
 //          app/dashboard/tutor/planner/SessionPlannerClient.tsx
 // Table: Session, StudentSessionEnrollment, SessionPlanItem
 // Tests: tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { SessionMode, SessionProvider, TuitionSubject, type Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -167,7 +168,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       created.id,
       { title, tutorId, sessionMode, startTime: start, studentCount: students.length, lessonMinutes },
       centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return NextResponse.json({ ...created, warnings: [...groupSizeWarnings(capacity), ...planWarnings] }, { status: 201 });

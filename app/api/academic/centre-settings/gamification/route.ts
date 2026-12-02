@@ -4,6 +4,7 @@
 // Related: lib/gamification-settings.ts, app/admin/settings/page.tsx
 // Table: Center
 // Tests: tests/api/gamification-settings.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma, Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -54,7 +55,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
       { gamification: current.gamification ?? null },
       { gamification },
       centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
     return NextResponse.json({ gamification: readGamificationSettings({ gamification }) });
   } catch (error) {

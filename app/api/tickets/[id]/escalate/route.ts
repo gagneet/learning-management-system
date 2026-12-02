@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Ticket Escalation API
  * 
@@ -104,7 +105,7 @@ export async function POST(
         priority: updatedTicket.priority,
       },
       ticket.centreId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ ticket: updatedTicket });

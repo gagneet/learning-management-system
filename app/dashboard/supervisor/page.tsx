@@ -6,6 +6,7 @@
 // Related: lib/supervisor-analytics.ts
 //          app/dashboard/supervisor/SupervisorAnalyticsView.tsx
 //          app/dashboard/supervisor/assessment-risk/page.tsx
+import { canViewCentreMoney } from "@/lib/supervisor-money";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -54,7 +55,8 @@ export default async function SupervisorDashboardPage({ searchParams }: { search
 
   const period = parsePeriod((await searchParams).period);
   // D5: dollar figures only for roles that can open the fee pages they link to
-  const canSeeMoney = hasPermission(session, Permissions.FINANCE_INVOICE_VIEW_ALL);
+  // …or a supervisor whose centre turned on supervisorCanSeeMoney (lib/supervisor-money.ts).
+  const canSeeMoney = await canViewCentreMoney(session);
   const isFinance = user.role === "FINANCE_ADMIN";
   // Same roles /admin/users and the placement page admit; finance sees counts without links.
   const managesUsers = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR"].includes(user.role);

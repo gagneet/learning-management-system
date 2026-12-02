@@ -1,6 +1,7 @@
 // @featuretrace:gamification — Staff award a catalogue badge (BadgeDefinition) to a student; idempotent, audited.
 // Layer: router
 // Related: lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
       award.id,
       { userId, badgeId, name: definition.name },
       target.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
     return NextResponse.json(award, { status: 201 });
   } catch (error) {

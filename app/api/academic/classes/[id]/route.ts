@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
@@ -78,7 +79,7 @@ export async function PATCH(
     });
 
     await auditUpdate(user.id, user.name ?? "", user.role as Role, "ClassCohort", id, null,
-      { name, subject, teacherId, maxCapacity: updatedClass.maxCapacity, gradeMin, gradeMax }, classCohort.centreId, request.headers.get("x-forwarded-for") ?? undefined);
+      { name, subject, teacherId, maxCapacity: updatedClass.maxCapacity, gradeMin, gradeMax }, classCohort.centreId, clientIp(request));
     return NextResponse.json({ success: true, data: updatedClass });
   } catch (error) {
     const tenancy = tenancyErrorResponse(error);

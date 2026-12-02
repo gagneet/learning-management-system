@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { usableExerciseWhere } from "@/lib/exercises";
@@ -164,7 +165,7 @@ export async function POST(request: NextRequest) {
       resourceId: "batch",
       afterState: { count: result.count, studentCount: assignments.length },
       centreId: targetCenterId, // Derived from assignments
-      ipAddress: request.headers.get("x-forwarded-for") || undefined,
+      ipAddress: clientIp(request),
       metadata: { isBatch: true }
     });
 

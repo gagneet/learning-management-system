@@ -3,6 +3,7 @@
 // Layer: frontend
 // Data flow: searchParams → parseListParams(TRANSACTIONS_SPEC) → paymentsWhere / refundsWhere (centre) → tables
 // Related: lib/list-specs.ts, components/list/*
+import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PaymentMethod, RefundStatus } from "@prisma/client";
@@ -26,14 +27,16 @@ const words = (v: string) => v.replace(/_/g, " ").toLowerCase();
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session) redirect("/login");
-  if (!hasAnyPermission(session, [Permissions.FINANCE_PAYMENT_VIEW, Permissions.FINANCE_REFUND_VIEW])) {
+  // A supervisor reads payments and refunds while their centre has supervisorCanSeeMoney on (D5); approving stays finance-only.
+  const supervisorReads = session.user.role === "CENTER_SUPERVISOR" && (await canViewCentreMoney(session));
+  if (!supervisorReads && !hasAnyPermission(session, [Permissions.FINANCE_PAYMENT_VIEW, Permissions.FINANCE_REFUND_VIEW])) {
     redirect("/dashboard");
   }
 
   const { user } = session;
   const centreId = user.centerId;
-  const canViewPayments = hasPermission(session, Permissions.FINANCE_PAYMENT_VIEW);
-  const canViewRefunds = hasPermission(session, Permissions.FINANCE_REFUND_VIEW);
+  const canViewPayments = supervisorReads || hasPermission(session, Permissions.FINANCE_PAYMENT_VIEW);
+  const canViewRefunds = supervisorReads || hasPermission(session, Permissions.FINANCE_REFUND_VIEW);
   const canApprove = hasPermission(session, Permissions.FINANCE_REFUND_APPROVE);
 
   const p = parseListParams(await searchParams, TRANSACTIONS_SPEC);

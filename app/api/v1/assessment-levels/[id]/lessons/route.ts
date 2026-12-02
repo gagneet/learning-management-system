@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -223,7 +224,7 @@ export async function POST(
     const u = session.user;
     const auditState = { assessmentAgeId: id, subject, lessonNumber: parsedLessonNumber, title, centreId: owner };
     const auditCentre = owner ?? u.centerId ?? "PLATFORM";
-    const ip = request.headers.get("x-forwarded-for") ?? undefined;
+    const ip = clientIp(request);
     if (existing) {
       await auditUpdate(u.id, u.name ?? "", u.role as Role, "AgeAssessmentLesson", lesson.id, null, auditState, auditCentre, ip);
     } else {

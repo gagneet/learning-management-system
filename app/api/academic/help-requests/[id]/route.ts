@@ -3,6 +3,7 @@
 // Data flow: detail page / console → PATCH {status?, responseText?} → ALLOWED_TRANSITIONS → HelpRequest + AuditEvent (centre-scoped)
 // Related: lib/help-requests.ts, components/help/HelpRequestActions.tsx
 // Tests: tests/api/help-requests.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate } from "@/lib/audit";
 import { HelpRequestStatus, type HelpRequest, type Role } from "@prisma/client";
@@ -199,7 +200,7 @@ export async function PATCH(
 
     await auditUpdate(user.id, user.name ?? "", user.role as Role, "HelpRequest", helpRequestId,
       Object.fromEntries(Object.keys(updateData).map((k) => [k, existing[k as keyof typeof updateData]])), updateData,
-      existing.centreId, request.headers.get("x-forwarded-for") ?? undefined);
+      existing.centreId, clientIp(request));
 
     return NextResponse.json({ success: true, data: helpRequest });
   } catch (error) {

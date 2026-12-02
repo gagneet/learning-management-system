@@ -1,6 +1,7 @@
 // @featuretrace:gamification — Homework grading pays XP via awardXP (idempotent per homework).
 // Layer: router
 // Related: lib/gamification-utils.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
@@ -299,7 +300,7 @@ export async function PATCH(
     await auditUpdate(user.id, user.name ?? "", user.role as Role, "HomeworkAssignment", homeworkId,
       { status: existing.status, totalScore: existing.totalScore },
       { status: homework.status, totalScore: homework.totalScore },
-      existing.student.centerId ?? "PLATFORM", request.headers.get("x-forwarded-for") ?? undefined);
+      existing.student.centerId ?? "PLATFORM", clientIp(request));
 
     return NextResponse.json({
       success: true,

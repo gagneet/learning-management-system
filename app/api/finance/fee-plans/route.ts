@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Fee Plans API
  * 
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest) {
         status: feePlan.status,
       },
       session.user.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ feePlan }, { status: 201 });

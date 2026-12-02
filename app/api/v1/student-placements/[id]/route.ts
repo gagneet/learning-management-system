@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -373,7 +374,7 @@ export async function PATCH(
       before,
       { ...changed, notesChanged: newNotes !== undefined },
       existing.centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return NextResponse.json({ success: true, data: result });

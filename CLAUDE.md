@@ -327,7 +327,7 @@ await auditUpdate(
   { status: "PENDING" },
   { status: "PAID" },
   session.user.centerId,
-  request.headers.get("x-forwarded-for") || undefined
+  clientIp(request) // lib/request-ip: proxy-set X-Real-IP only; never read X-Forwarded-For (client-forgeable)
 );
 ```
 
@@ -606,3 +606,11 @@ All documentation is organized under the `docs/` directory:
 - **Business Analysis**: See `docs/business-technical-analysis.md`
 - **Technical Implementation**: See `docs/technical-implementation.md`
 - **Quick Reference**: See `docs/quickstart.md` for common operations
+
+## Demo accounts and demo data
+
+- `/login` lists demo accounts only when `DEMO_LOGINS` allows (`lib/demo-accounts.ts`): unset → shown in development, hidden in production; `"true"`/`"false"` force it. The list is rendered on the server, so a hidden list never reaches the browser.
+- One student per age band, birth dates set relative to the day the seed runs (`prisma/seed-demo-extras.ts`): `student.young@lms.com` (5–8, tier1 home), `student.middle@lms.com` (9–13), `student.teen@lms.com` (14+, dark teen shell); password `student123`. `student4@lms.com` (fixed DOB 2018-01-05) moves from 5–8 to 9–13 on 2027-01-05.
+- The seed starts a hybrid session for `teacher@lms.com` 25 minutes before it runs, with help, idle, stuck, on-track and done students (sidebar: "Live session"). States are computed against the current time, so re-seed to get a fresh room.
+- Main Campus has `supervisorCanSeeMoney` on (D5 switch, Centre Settings → Staff access), so the supervisor overview shows revenue and outstanding fees.
+- Client IPs for audit logs: always `clientIp(request)` from `lib/request-ip.ts` (proxy-set `X-Real-IP`, or `CLIENT_IP_HEADER`). Never read `X-Forwarded-For`.

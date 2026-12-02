@@ -34,7 +34,7 @@ test.describe("Login Page", () => {
   test("should display demo credentials", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Try a demo account" })).toBeVisible();
     const email = page.getByRole("textbox", { name: /Email Address/i });
-    for (const [button, address] of [[/Admin/, "admin@lms.com"], [/Teacher/, "teacher@lms.com"], [/^Student$/, "student@lms.com"]] as const) {
+    for (const [button, address] of [[/Admin/, "admin@lms.com"], [/Teacher/, "teacher@lms.com"], [/^Student$/, "student@lms.com"], [/Assessor/, "assessor@lms.com"], [/Student, 5–8/, "student.young@lms.com"], [/Student, 9–13/, "student.middle@lms.com"], [/Student, 14\+/, "student.teen@lms.com"]] as const) {
       await page.getByRole("button", { name: button }).click();
       await expect(email).toHaveValue(address);
     }

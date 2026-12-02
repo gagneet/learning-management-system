@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -169,7 +170,7 @@ export async function PATCH(
       },
       updateData,
       user.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json(updatedEnrollment);
@@ -284,7 +285,7 @@ export async function DELETE(
         lessonId: existingEnrollment.lessonId,
       },
       user.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ message: "Student removed from session successfully" });

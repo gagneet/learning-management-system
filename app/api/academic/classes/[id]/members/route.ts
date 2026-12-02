@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditCreate, auditDelete } from "@/lib/audit";
 import type { Role } from "@prisma/client";
@@ -64,7 +65,7 @@ export async function POST(
       });
     });
 
-    await auditCreate(user.id, user.name ?? "", user.role as Role, "ClassMembership", membership.id, { classId: id, studentId }, classCohort.centreId, request.headers.get("x-forwarded-for") ?? undefined);
+    await auditCreate(user.id, user.name ?? "", user.role as Role, "ClassMembership", membership.id, { classId: id, studentId }, classCohort.centreId, clientIp(request));
     return NextResponse.json({ success: true, data: membership });
   } catch (error) {
     if (error instanceof CapacityError) {
@@ -133,7 +134,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Membership not found" }, { status: 404 });
     }
 
-    await auditDelete(user.id, user.name ?? "", user.role as Role, "ClassMembership", `${id}:${studentId}`, { classId: id, studentId }, classCohort.centreId, request.headers.get("x-forwarded-for") ?? undefined);
+    await auditDelete(user.id, user.name ?? "", user.role as Role, "ClassMembership", `${id}:${studentId}`, { classId: id, studentId }, classCohort.centreId, clientIp(request));
     return NextResponse.json({ success: true });
   } catch (error) {
     const tenancy = tenancyErrorResponse(error);

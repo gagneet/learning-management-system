@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
@@ -181,7 +182,7 @@ export async function PATCH(
     await auditUpdate(
       user.id, user.name ?? "", user.role as Role, "Award", awardId,
       before, awardUpdatePayload, existingAward.centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return successResponse(updatedAward);
@@ -228,7 +229,7 @@ export async function DELETE(
 
     // Redemptions reference the award (no cascade): keep their history and retire the award instead.
     const redemptionCount = await prisma.awardRedemption.count({ where: { awardId } });
-    const ip = request.headers.get("x-forwarded-for") ?? undefined;
+    const ip = clientIp(request);
     if (redemptionCount > 0) {
       await prisma.award.update({ where: { id: awardId }, data: { isActive: false } });
       await auditUpdate(user.id, user.name ?? "", user.role as Role, "Award", awardId, { isActive: existingAward.isActive }, { isActive: false }, existingAward.centreId, ip);

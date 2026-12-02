@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Single Ticket API - GET, PUT, DELETE operations
  * 
@@ -204,7 +205,7 @@ export async function PUT(
         resolution: updatedTicket.resolution,
       },
       existingTicket.centreId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ ticket: updatedTicket });
@@ -266,7 +267,7 @@ export async function DELETE(
       ticket.id,
       beforeState,
       ticket.centreId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ message: "Ticket deleted successfully" });

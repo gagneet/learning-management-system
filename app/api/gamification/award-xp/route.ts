@@ -1,6 +1,7 @@
 // @featuretrace:gamification — Staff manual XP award (TUTOR_RECOGNITION), audited.
 // Layer: router
 // Related: lib/gamification-utils.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { Role, XPSource } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -77,7 +78,7 @@ export async function POST(request: NextRequest) {
       userId,
       { userId, xp, source, reason: description },
       target.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({

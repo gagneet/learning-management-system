@@ -4,6 +4,7 @@
 // Related: lib/tutoring/work-record.ts
 // Table: TutorNote, ActivityLog
 // Tests: tests/api/tutoring-work-record.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -291,7 +292,7 @@ export async function POST(request: NextRequest) {
     // Audit who wrote a note about whom and its visibility — never the note text.
     await auditCreate(user.id, user.name ?? "", user.role as Role, "TutorNote", note.id,
       { studentId, enrollmentId: enrollmentId ?? null, visibility: finalVisibility },
-      student.centerId ?? "PLATFORM", request.headers.get("x-forwarded-for") ?? undefined);
+      student.centerId ?? "PLATFORM", clientIp(request));
 
     return NextResponse.json(
       {

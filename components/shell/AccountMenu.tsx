@@ -10,6 +10,7 @@ import { signOut } from "next-auth/react";
 import { Accessibility, ChevronDown, ChevronsUpDown, Loader2, LogOut, Settings, SunMoon, User } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { roleLabel } from "@/lib/navigation";
+import { AWARDS_HREF } from "./nav-items";
 
 export interface ShellUser {
   name: string;
@@ -20,10 +21,14 @@ export interface ShellUser {
   centreName?: string | null;
   /** Students: the centre's rewards switch (lib/gamification-settings.ts). false hides the awards link; default shown. */
   rewards?: boolean;
+  /** Tutors: the session they are running now (shell nav "Live session"). */
+  liveSession?: { href: string; title: string } | null;
+  /** Supervisors: the centre's D5 money switch (lib/supervisor-money.ts). */
+  supervisorMoney?: boolean;
 }
 
 /** The student's awards page; hidden from the shell while the centre's rewards are switched off. */
-export const AWARDS_HREF = "/dashboard/student/gamification";
+export { AWARDS_HREF };
 export const showsNavItem = (user: Pick<ShellUser, "rewards">, href: string): boolean => user.rewards !== false || href !== AWARDS_HREF;
 
 export const initials = (name: string): string =>

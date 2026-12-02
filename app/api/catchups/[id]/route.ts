@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { CatchUpStatus, Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -91,7 +92,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     { status: pkg.status, notes: pkg.notes, resources: pkg.resources },
     data,
     pkg.centreId,
-    request.headers.get("x-forwarded-for") || undefined
+    clientIp(request)
   );
 
   const updated = await prisma.catchUpPackage.findUnique({ where: { id } });

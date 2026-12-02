@@ -4,6 +4,7 @@
 // Related: lib/tutoring/console.ts
 //          lib/tutoring/work-record.ts
 // Tests: tests/api/tutoring-console.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { auditCreate } from "@/lib/audit";
@@ -33,6 +34,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!enrolment || enrolment.sessionId !== s.id) return NextResponse.json({ error: "Student not in this session" }, { status: 404 });
 
   await recordWork(prisma, { enrollmentId: enrolment.id, type: "TUTOR_VISIT", details: { tutorId: user.id } });
-  await auditCreate(user.id, user.name ?? "", user.role as Role, "TutorVisit", enrolment.id, { sessionId: s.id }, s.centreId, request.headers.get("x-forwarded-for") ?? undefined);
+  await auditCreate(user.id, user.name ?? "", user.role as Role, "TutorVisit", enrolment.id, { sessionId: s.id }, s.centreId, clientIp(request));
   return NextResponse.json({ recorded: true }, { status: 201 });
 }

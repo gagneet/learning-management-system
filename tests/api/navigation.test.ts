@@ -125,6 +125,16 @@ describe("header shortcuts", () => {
   });
 });
 
+describe("parent top nav", () => {
+  it("has a Sessions tab right after Overview (design: Overview, Sessions, …), named in the trail", async () => {
+    const { getNavForRole, getShortcutsForRole } = await import("@/components/dashboard/config/dashboardActions");
+    expect(getNavForRole("PARENT").slice(0, 2).map((n) => `${n.title}=${n.href}`)).toEqual(["Home=/dashboard/parent", "Sessions=/dashboard/parent/sessions"]);
+    expect(getShortcutsForRole("PARENT")[0]).toEqual({ title: "Sessions", href: "/dashboard/parent/sessions" });
+    expect(trail("/dashboard/parent/sessions", "PARENT")).toEqual(["Home=/dashboard/parent", "Sessions=/dashboard/parent/sessions"]);
+    expect(crumbsFor("/dashboard/parent/sessions", "PARENT", {}).some((c) => c.guessed)).toBe(false);
+  });
+});
+
 describe("explicit parents keep each id in its own slot", () => {
   it("a parent with renamed params never swaps values", () => {
     // /dashboard/tutor/attendance/[sessionId] → /dashboard/tutor/sessions/[id]: one unnamed id, filled by position.

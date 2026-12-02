@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Ticket Comments API
  * 
@@ -157,7 +158,7 @@ export async function POST(
         isInternal: comment.isInternal,
       },
       ticket.centreId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ comment }, { status: 201 });

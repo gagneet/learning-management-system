@@ -89,6 +89,19 @@ export function dayLabel(d: Date, now: Date, tz: string): string {
   return fmt(tz, { weekday: "short", day: "numeric", month: "short" }).format(d).replace(",", "");
 }
 
+/** "today", "yesterday", "Tuesday" within the week, else "Wed 18 Nov" (centre time) — for "Priya Sharma · Tuesday". */
+export function relativeDay(d: Date, now: Date, tz: string): string {
+  const ymd = (x: Date) => {
+    const p = Object.fromEntries(fmt(tz, { year: "numeric", month: "numeric", day: "numeric" }).formatToParts(x).map((q) => [q.type, Number(q.value)]));
+    return Date.UTC(p.year, p.month - 1, p.day);
+  };
+  const days = Math.round((ymd(now) - ymd(d)) / 86_400_000);
+  if (days === 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days > 1 && days < 7) return fmt(tz, { weekday: "long" }).format(d);
+  return dayLabel(d, now, tz);
+}
+
 /** "18 Nov" in centre time. */
 export const dayMonth = (d: Date, tz: string): string => fmt(tz, { day: "numeric", month: "short" }).format(d);
 
