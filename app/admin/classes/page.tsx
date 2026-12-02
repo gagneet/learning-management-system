@@ -1,10 +1,22 @@
-import type { Prisma } from "@prisma/client";
+// @featuretrace:list-toolkit — Admin classes: search name/teacher, sortable Class name, pages (UX-7c; was uncapped).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table
+// Related: lib/list-specs.ts, components/list/*
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { ADMIN_CLASSES_SPEC, adminClassesWhere } from "@/lib/list-specs";
+import ListToolbar from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
+import SortHeader from "@/components/list/SortHeader";
 
-export default async function AdminClassesPage() {
+const BASE = "/admin/classes";
+const th = "px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300";
+
+export default async function AdminClassesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
 
   if (!session) {
@@ -18,15 +30,10 @@ export default async function AdminClassesPage() {
     redirect("/dashboard");
   }
 
-  // Fetch classes
-  const where: Prisma.ClassCohortWhereInput = {
-    isActive: true,
-  };
-  if (user.role !== "SUPER_ADMIN") {
-    where.centreId = user.centerId;
-  }
-
-  const classes = await prisma.classCohort.findMany({
+  const p = parseListParams(await searchParams, ADMIN_CLASSES_SPEC);
+  const { current, filtered, stateKey } = listState(p, ADMIN_CLASSES_SPEC);
+  const where = adminClassesWhere(user, p);
+  const [total, classes] = await Promise.all([prisma.classCohort.count({ where }), prisma.classCohort.findMany({
     where,
     include: {
       teacher: {
@@ -48,10 +55,10 @@ export default async function AdminClassesPage() {
         },
       },
     },
-    orderBy: {
-      name: "asc",
-    },
-  });
+    orderBy: p.sort === "created" ? [{ createdAt: p.dir }] : [{ name: p.dir }],
+    skip: p.skip,
+    take: p.take,
+  })]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -67,13 +74,29 @@ export default async function AdminClassesPage() {
             </p>
           </div>
 
+          <div className="px-6 pt-6">
+            <ListToolbar
+              id="classes"
+              label="Classes"
+              searchLabel="Search class or teacher"
+              stateKey={stateKey}
+              clearHref={BASE}
+              filtered={filtered}
+              total={total}
+              noun={["class", "classes"]}
+              selects={[]}
+            >
+              {current.sort && <input type="hidden" name="sort" value={current.sort} />}
+              {current.dir && <input type="hidden" name="dir" value={current.dir} />}
+            </ListToolbar>
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full">
+              <caption className="sr-only">Classes. The Class name header sorts the table.</caption>
               <thead className="bg-gray-50 dark:bg-gray-700">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Class Name
-                  </th>
+                  <SortHeader label="Class name" sortKey="name" sort={p.sort} dir={p.dir} base={BASE} current={current} className={`${th} py-1`} />
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                     Subject
                   </th>
@@ -137,11 +160,12 @@ export default async function AdminClassesPage() {
           </div>
 
           {classes.length === 0 && (
-            <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-              No classes found
+            <div className="p-6">
+              <EmptyState filtered={filtered} clearHref={BASE} none="No classes yet." />
             </div>
           )}
         </div>
+        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
       </main>
     </div>
   );

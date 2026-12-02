@@ -163,3 +163,38 @@ test("fees: status chips keep the search; Clear resets everything", async ({ pag
   await page.getByRole("link", { name: "Clear", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard\/supervisor\/fees$/);
 });
+
+// UX-7c — admin lists and URL-backed client filters.
+test("admin courses: status filter + title search; classes: search; both paged server-side", async ({ page }) => {
+  await login(page, "centreAdmin");
+  await page.goto("/admin/courses?status=PUBLISHED");
+  await expect(page.getByLabel("Status")).toHaveValue("PUBLISHED");
+  await expect(page.getByRole("status").filter({ hasText: /courses?$/ })).toHaveText(/^\d+ courses?$/);
+  await page.goto("/admin/courses?q=%25");
+  await expect(page.getByRole("status").filter({ hasText: /courses?$/ })).toHaveText("0 courses");
+  await page.goto("/admin/classes?q=zz-nobody");
+  await expect(page.getByText("No matches.")).toBeVisible();
+  await page.goto("/admin/classes?sort=name&dir=desc");
+  await expect(page.getByRole("columnheader", { name: /Class name/ })).toHaveAttribute("aria-sort", "descending");
+});
+
+test("admin login logs: Failed filter shows only failures", async ({ page }) => {
+  await login(page, "centreAdmin");
+  await page.goto("/admin/login-logs?result=failed");
+  await expect(page.getByLabel("Result")).toHaveValue("failed");
+  const results = await page.locator("tbody tr").allTextContents();
+  expect(results.every((r) => !/\bSuccess\b/.test(r))).toBe(true);
+});
+
+test("assessment risk: the tab lives in the URL; Back returns to All", async ({ page }) => {
+  await login(page, "centreAdmin");
+  await page.goto("/dashboard/supervisor/assessment-risk");
+  const tab = (name: RegExp) => page.locator("button[aria-pressed]").filter({ hasText: name });
+  await tab(/^No Progress/).click();
+  await expect(page).toHaveURL(/show=no-progress/);
+  await expect(tab(/^No Progress/)).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(tab(/^No Progress/)).toHaveAttribute("aria-pressed", "true");
+  await page.goBack();
+  await expect(tab(/^All/)).toHaveAttribute("aria-pressed", "true");
+});

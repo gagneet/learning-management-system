@@ -1,9 +1,22 @@
+// @featuretrace:list-toolkit — Admin courses: search title, status filter, sort, pages (UX-7c; was uncapped).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list
+// Related: lib/list-specs.ts, components/list/*
+import { CourseStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
+import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { ADMIN_COURSES_SPEC, adminCoursesWhere } from "@/lib/list-specs";
+import ListToolbar from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
+
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 
-export default async function AdminCoursesPage() {
+const BASE = "/admin/courses";
+
+export default async function AdminCoursesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
 
   if (!session) {
@@ -17,9 +30,11 @@ export default async function AdminCoursesPage() {
     redirect("/dashboard");
   }
 
-  // Fetch courses
-  const courses = await prisma.course.findMany({
-    where: user.role === "SUPER_ADMIN" ? {} : { centerId: user.centerId },
+  const p = parseListParams(await searchParams, ADMIN_COURSES_SPEC);
+  const { current, filtered, stateKey } = listState(p, ADMIN_COURSES_SPEC);
+  const where = adminCoursesWhere(user, p);
+  const [total, courses] = await Promise.all([prisma.course.count({ where }), prisma.course.findMany({
+    where,
     include: {
       teacher: {
         select: {
@@ -35,10 +50,10 @@ export default async function AdminCoursesPage() {
         },
       },
     },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
+    orderBy: p.sort === "title" ? [{ title: p.dir }] : [{ createdAt: p.dir }],
+    skip: p.skip,
+    take: p.take,
+  })]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -56,6 +71,25 @@ export default async function AdminCoursesPage() {
                 </p>
               </div>
             </div>
+          </div>
+
+          <div className="px-6 pt-6">
+            <ListToolbar
+              id="courses"
+              label="Courses"
+              searchLabel="Search course title"
+              stateKey={stateKey}
+              clearHref={BASE}
+              filtered={filtered}
+              total={total}
+              noun={["course", "courses"]}
+              selects={[
+                { name: "status", label: "Status", value: p.filters.status, any: "Any", options: Object.values(CourseStatus).map((v) => [v, v.toLowerCase()] as const) },
+                { name: "sort", label: "Sort by", value: p.sort, options: [["created", "Date created"], ["title", "Title"]] },
+                { name: "dir", label: "Order", value: p.dir, options: [["desc", "Newest / Z–A first"], ["asc", "Oldest / A–Z first"]] },
+              ]}
+            >
+            </ListToolbar>
           </div>
 
           <div className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -92,7 +126,7 @@ export default async function AdminCoursesPage() {
                   </div>
                   <Link
                     href={`/courses/${course.slug}`}
-                    className="ml-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm"
+                    className="ml-4 inline-flex min-h-11 items-center px-4 py-2 bg-blue-700 hover:bg-blue-700 text-white rounded-lg text-sm"
                   >
                     View Course
                   </Link>
@@ -102,11 +136,12 @@ export default async function AdminCoursesPage() {
           </div>
 
           {courses.length === 0 && (
-            <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-              No courses found. Create your first course to get started!
+            <div className="p-6">
+              <EmptyState filtered={filtered} clearHref={BASE} none="No courses yet." />
             </div>
           )}
         </div>
+        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
       </main>
     </div>
   );

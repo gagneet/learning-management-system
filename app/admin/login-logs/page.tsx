@@ -1,8 +1,19 @@
+// @featuretrace:list-toolkit — Admin login logs: search email/name/IP, success/failed filter, pages (UX-7c; replaces take 100).
+// Layer: frontend
+// Data flow: searchParams → parseListParams(LOGIN_LOGS_SPEC) → loginLogsWhere (centre) → table
+// Related: lib/list-specs.ts, components/list/*
 import { auth } from "@/lib/auth";
+import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
+import { LOGIN_LOGS_SPEC, loginLogsWhere } from "@/lib/list-specs";
+import ListToolbar from "@/components/list/ListToolbar";
+import Pager from "@/components/list/Pager";
+import EmptyState from "@/components/list/EmptyState";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
-export default async function AdminLoginLogsPage() {
+const BASE = "/admin/login-logs";
+
+export default async function AdminLoginLogsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
 
   if (!session) {
@@ -18,13 +29,13 @@ export default async function AdminLoginLogsPage() {
     redirect("/dashboard");
   }
 
-  const where = user.role === "SUPER_ADMIN" ? {} : { centreId: user.centerId };
-
-  const logs = await prisma.adminLoginLog.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+  const p = parseListParams(await searchParams, LOGIN_LOGS_SPEC);
+  const { current, filtered, stateKey } = listState(p, LOGIN_LOGS_SPEC);
+  const where = loginLogsWhere(user, p);
+  const [total, logs] = await Promise.all([
+    prisma.adminLoginLog.count({ where }),
+    prisma.adminLoginLog.findMany({ where, orderBy: { createdAt: p.dir }, skip: p.skip, take: p.take }),
+  ]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -33,11 +44,25 @@ export default async function AdminLoginLogsPage() {
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
           <div className="p-6 border-b border-gray-200 dark:border-gray-700">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              Recent Admin Logins
+              Admin Logins
             </h2>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
-              Showing the latest 100 login attempts
-            </p>
+            <p className="text-gray-700 dark:text-gray-300 mt-1">Every admin sign-in attempt, newest first.</p>
+          </div>
+          <div className="px-6 pt-6">
+            <ListToolbar
+              id="logins"
+              label="Login attempts"
+              searchLabel="Search email, name or IP"
+              stateKey={stateKey}
+              clearHref={BASE}
+              filtered={filtered}
+              total={total}
+              noun={["attempt", "attempts"]}
+              selects={[
+                { name: "result", label: "Result", value: p.filters.result, any: "Any", options: [["success", "Success"], ["failed", "Failed"]] },
+                { name: "dir", label: "Order", value: p.dir, options: [["desc", "Newest first"], ["asc", "Oldest first"]] },
+              ]}
+            />
           </div>
 
           <div className="overflow-x-auto">
@@ -117,11 +142,12 @@ export default async function AdminLoginLogsPage() {
           </div>
 
           {logs.length === 0 && (
-            <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-              No login logs found
+            <div className="p-6">
+              <EmptyState filtered={filtered} clearHref={BASE} none="No admin sign-ins recorded yet." />
             </div>
           )}
         </div>
+        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
       </main>
     </div>
   );
