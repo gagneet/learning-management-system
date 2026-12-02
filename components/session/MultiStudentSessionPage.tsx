@@ -1,301 +1,150 @@
 "use client";
-
-import { useState, useEffect } from "react";
+// @featuretrace:tutor-video-tiles — Video session workspace (template E): the video grid on the left; for the tutor, compact
+//                                   console tiles on the right (need state, current item, wait, place, time in the call).
+// Layer: frontend
+// Data flow: video page (Daily token + room, compactTiles snapshot) → MultiStudentVideoGrid (Daily participant times) → tiles
+// Related: app/dashboard/tutor/sessions/[id]/video/page.tsx
+//          components/video/MultiStudentVideoGrid.tsx
+//          lib/tutoring/video-tiles.ts
+import { useState } from "react";
+import Link from "next/link";
+import type { SessionStatus } from "@prisma/client";
+import { LayoutGrid } from "lucide-react";
 import MultiStudentVideoGrid, { type VideoParticipant } from "@/components/video/MultiStudentVideoGrid";
+import { NeedChip } from "@/components/ui/NeedChip";
+import { KIND, LOCATION_ICON } from "@/components/tutoring/ConsoleParts";
+import { StatusChip, ACTION_PRIMARY } from "@/components/tutoring/SessionListParts";
+import { LOCATION_LABEL } from "@/lib/tutoring/console";
+import type { CompactTile } from "@/lib/tutoring/video-tiles";
 
 interface Student {
   id: string;
   name: string;
-  email: string;
-  gradeLevel: string;
   enrollmentId: string;
-  courseTitle: string;
-  currentExercise?: string;
-  progress: number;
-  status: "WORKING" | "WAITING_HELP" | "COMPLETED" | "IDLE" | "NOT_STARTED";
-  sessionTime: number; // seconds
-  totalTime: number; // seconds
 }
 
 interface MultiStudentSessionPageProps {
   session: {
     id: string;
     title: string;
-    status: string;
-    startTime: Date;
-    duration: number;
+    status: SessionStatus;
+    /** "Tue 2 Dec · 4:00 pm · 60 min", formatted in the centre's timezone on the server. */
+    when: string;
     videoRoomUrl?: string;
-    videoRoomId?: string;
     students: Student[];
   };
   videoToken: string;
   isTutor: boolean;
   tutorName: string;
+  /** Tutor only: console tiles as of `tilesAsOf` (the full console refreshes live). */
+  tiles?: CompactTile[];
+  tilesAsOf?: string;
 }
 
-export default function MultiStudentSessionPage({
-  session,
-  videoToken,
-  isTutor,
-  tutorName,
-}: MultiStudentSessionPageProps) {
-  const [students, setStudents] = useState<Student[]>(session.students);
-  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
-  const [mode, setMode] = useState<Record<string, "TEACH" | "OBSERVE">>({});
+const mmss = (seconds: number): string => `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
-  // Initialize modes
-  useEffect(() => {
-    const initialModes: Record<string, "TEACH" | "OBSERVE"> = {};
-    session.students.forEach((student) => {
-      initialModes[student.id] = "TEACH";
-    });
-    setMode(initialModes); // eslint-disable-line react-hooks/set-state-in-effect
-  }, [session.students]);
-
-  const handleParticipantUpdate = (participants: VideoParticipant[]) => {
-    // Update student session times based on video participant data
-    setStudents((prev) =>
-      prev.map((student) => {
-        const participant = participants.find((p) => p.userId === student.id);
-        if (participant) {
-          return {
-            ...student,
-            sessionTime: participant.sessionTime,
-            totalTime: participant.totalTime,
-          };
-        }
-        return student;
-      })
-    );
-  };
-
-  const chooseMode = (studentId: string, m: "TEACH" | "OBSERVE") => setMode((prev) => ({ ...prev, [studentId]: m }));
-
-  const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
-
-  const getStatusColor = (status: Student["status"]) => {
-    switch (status) {
-      case "WORKING":
-        return "bg-green-100 text-green-800 border-green-300";
-      case "WAITING_HELP":
-        return "bg-red-100 text-red-800 border-red-300";
-      case "COMPLETED":
-        return "bg-blue-100 text-blue-800 border-blue-300";
-      case "IDLE":
-        return "bg-yellow-100 text-yellow-800 border-yellow-300";
-      default:
-        return "bg-gray-100 text-gray-800 border-gray-300";
-    }
-  };
+export default function MultiStudentSessionPage({ session, videoToken, isTutor, tutorName, tiles, tilesAsOf }: MultiStudentSessionPageProps) {
+  // Seconds in the call per student, from Daily participant updates.
+  const [inCall, setInCall] = useState<Record<string, number>>({});
+  const onParticipantUpdate = (participants: VideoParticipant[]) =>
+    setInCall(Object.fromEntries(participants.map((p) => [p.userId, p.sessionTime])));
 
   if (!session.videoRoomUrl) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="bg-white p-8 rounded-lg shadow-lg text-center">
-          <p className="text-xl font-semibold text-gray-800 mb-4">
-            Video room not yet created
-          </p>
-          <p className="text-gray-600">
-            Please wait for the tutor to start the session.
-          </p>
+      <main id="main-content" className="flex flex-1 items-center justify-center px-4 py-16">
+        <div className="max-w-md rounded-card border border-line bg-white px-8 py-8 text-center dark:border-gray-700 dark:bg-gray-800">
+          <h1 className="text-xl font-semibold text-ink dark:text-white">Video room not yet created</h1>
+          <p className="mt-2 text-sm text-ink-2 dark:text-gray-300">Please wait for the tutor to start the session.</p>
         </div>
-      </div>
+      </main>
     );
   }
 
+  const consoleHref = `/dashboard/tutor/sessions/${session.id}/live`;
+  const showTiles = isTutor && tiles;
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 p-4">
-        <div className="max-w-[1920px] mx-auto">
-          <h1 className="text-2xl font-bold text-gray-900">{session.title}</h1>
-          <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
-            <span>Tutor: {tutorName}</span>
-            <span>•</span>
-            <span>
-              {new Date(session.startTime).toLocaleDateString()} at{" "}
-              {new Date(session.startTime).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </span>
-            <span>•</span>
-            <span>{students.length} Students</span>
-            <span>•</span>
-            <span className={`px-2 py-1 rounded ${
-              session.status === "LIVE" ? "bg-green-100 text-green-800" : 
-              session.status === "SCHEDULED" ? "bg-blue-100 text-blue-800" : 
-              "bg-gray-100 text-gray-800"
-            }`}>
-              {session.status}
-            </span>
+    <main id="main-content" className="flex flex-1 flex-col">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-white px-4 py-3.5 dark:border-gray-700 dark:bg-gray-800 sm:px-7">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusChip status={session.status} />
+            <span className="font-mono text-xs text-ink-2 dark:text-gray-300">{session.when}</span>
           </div>
+          <h1 className="mt-1 truncate text-[22px] font-semibold tracking-[-0.01em] text-ink dark:text-white">{session.title}</h1>
+          <p className="text-[13px] text-ink-2 dark:text-gray-300">
+            Tutor: {tutorName} · {session.students.length} student{session.students.length === 1 ? "" : "s"}
+          </p>
         </div>
-      </div>
+        {isTutor && (
+          <Link href={consoleHref} className={ACTION_PRIMARY}>
+            <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+            Open console
+          </Link>
+        )}
+      </header>
 
-      {/* Main Content: Two-Panel Layout */}
-      <div className="max-w-[1920px] mx-auto p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-200px)]">
-          {/* LEFT PANEL: Video Grid */}
-          <div className="bg-white rounded-lg shadow-lg p-4 flex flex-col">
-            <h2 className="text-lg font-semibold mb-4 text-gray-800">
-              Video Screens
-            </h2>
-            <div className="flex-1 min-h-0">
-              <MultiStudentVideoGrid
-                sessionId={session.id}
-                videoToken={videoToken}
-                roomUrl={session.videoRoomUrl}
-                isTutor={isTutor}
-                students={students.map((s) => ({
-                  id: s.id,
-                  name: s.name,
-                  enrollmentId: s.enrollmentId,
-                }))}
-                onParticipantUpdate={handleParticipantUpdate}
-              />
+      <div className={`grid flex-1 grid-cols-1 gap-4 p-4 sm:p-6 ${showTiles ? "lg:grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
+        <section aria-label="Video" className="flex min-h-[420px] flex-col rounded-card border border-line bg-white p-3 dark:border-gray-700 dark:bg-gray-800 lg:h-[calc(100vh-220px)]">
+          <MultiStudentVideoGrid
+            sessionId={session.id}
+            videoToken={videoToken}
+            roomUrl={session.videoRoomUrl}
+            isTutor={isTutor}
+            students={session.students}
+            onParticipantUpdate={onParticipantUpdate}
+          />
+        </section>
+
+        {showTiles && (
+          <section aria-labelledby="tiles-title" className="flex min-h-0 flex-col rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800 lg:h-[calc(100vh-220px)]">
+            <div className="flex items-baseline gap-2 border-b border-line-soft px-4 py-3 dark:border-gray-700">
+              <h2 id="tiles-title" className="text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-2 dark:text-gray-300">Students</h2>
+              {tilesAsOf && <span className="ml-auto font-mono text-[11px] text-ink-3 dark:text-gray-400">as of {tilesAsOf}</span>}
             </div>
-          </div>
-
-          {/* RIGHT PANEL: Student Columns */}
-          <div className="bg-white rounded-lg shadow-lg p-4 flex flex-col">
-            <h2 className="text-lg font-semibold mb-4 text-gray-800">
-              Student Information
-            </h2>
-            <div className="flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
-              <div className="flex gap-4 min-w-max pb-4">
-                {students.map((student) => (
-                  <div
-                    key={student.id}
-                    className={`relative flex-shrink-0 w-64 border-2 rounded-lg p-4 ${
-                      selectedStudentId === student.id
-                        ? "border-blue-500 bg-blue-50"
-                        : "border-gray-200 bg-white"
-                    } hover:border-blue-300 transition-colors has-[.tile-select:focus-visible]:ring-4 has-[.tile-select:focus-visible]:ring-blue-500`}
-                  >
-                    {/* Student Header — the name is the tile's one select button, stretched over the tile (UX-5). */}
-                    <div className="mb-4">
-                      <h3 className="font-semibold text-gray-900 text-lg">
-                        <button
-                          type="button"
-                          aria-pressed={selectedStudentId === student.id}
-                          onClick={() => setSelectedStudentId(student.id)}
-                          className="tile-select text-left focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
+            {tiles.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-ink-2 dark:text-gray-300">No students in this session yet.</p>
+            ) : (
+              <ul className="min-h-0 flex-1 overflow-y-auto">
+                {tiles.map((t) => {
+                  const Where = LOCATION_ICON[t.location];
+                  const Kind = t.current ? KIND[t.current.kind].Icon : null;
+                  const seconds = inCall[t.studentId];
+                  return (
+                    <li key={t.enrollmentId} className="border-b border-line-soft px-4 py-3 last:border-b-0 dark:border-gray-700">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`${consoleHref}?focus=${t.enrollmentId}`}
+                          className="min-w-0 flex-1 truncate text-sm font-semibold text-ink underline-offset-4 hover:underline dark:text-white"
                         >
-                          {student.name}
-                        </button>
-                      </h3>
-                      <p className="text-sm text-gray-600">{student.gradeLevel}</p>
-                      <p className="text-xs text-gray-500 mt-1">
-                        {student.courseTitle}
+                          {t.studentName}
+                        </Link>
+                        <NeedChip state={t.state} />
+                      </div>
+                      <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-2 dark:text-gray-300">
+                        {Kind && <Kind className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                        <span className="truncate">{t.current ? t.current.title : t.reason}</span>
                       </p>
-                    </div>
-
-                    {/* Time Tracking */}
-                    <div className="mb-4 space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Session Time:</span>
-                        <span className="font-mono font-semibold text-gray-900">
-                          {formatTime(student.sessionTime)}
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] text-ink-2 dark:text-gray-300">
+                        {t.waitMinutes !== null && t.state !== "on_track" && t.state !== "done" && <span>waiting {t.waitMinutes}m</span>}
+                        <span>{t.planDone}/{t.planTotal} done</span>
+                        <span className="inline-flex items-center gap-1 font-sans">
+                          <Where className="h-3 w-3" aria-hidden="true" />
+                          {LOCATION_LABEL[t.location]}
                         </span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Total Time:</span>
-                        <span className="font-mono font-semibold text-gray-900">
-                          {formatTime(student.totalTime)}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Status */}
-                    <div className="mb-4">
-                      <span
-                        className={`inline-block px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(
-                          student.status
-                        )}`}
-                      >
-                        {student.status.replace("_", " ")}
-                      </span>
-                    </div>
-
-                    {/* Mode Toggle (Tutor Only) */}
-                    {isTutor && (
-                      <div className="relative z-10 mb-4">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              chooseMode(student.id, "TEACH");
-                            }}
-                            type="button"
-                            aria-pressed={mode[student.id] === "TEACH"}
-                            className={`flex-1 px-3 py-2 rounded text-sm font-medium transition-colors ${
-                              mode[student.id] === "TEACH"
-                                ? "bg-blue-600 text-white"
-                                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                            }`}
-                          >
-                            Teach
-                          </button>
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              chooseMode(student.id, "OBSERVE");
-                            }}
-                            type="button"
-                            aria-pressed={mode[student.id] === "OBSERVE"}
-                            className={`flex-1 px-3 py-2 rounded text-sm font-medium transition-colors ${
-                              mode[student.id] === "OBSERVE"
-                                ? "bg-green-600 text-white"
-                                : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                            }`}
-                          >
-                            Observe
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Current Exercise */}
-                    {student.currentExercise && (
-                      <div className="mb-4">
-                        <p className="text-xs text-gray-600 mb-1">Current Exercise:</p>
-                        <p className="text-sm font-medium text-gray-900">
-                          {student.currentExercise}
-                        </p>
-                        <div className="mt-2">
-                          <div className="flex justify-between text-xs text-gray-600 mb-1">
-                            <span>Progress</span>
-                            <span>{student.progress}%</span>
-                          </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
-                            <div
-                              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                              style={{ width: `${student.progress}%` }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Scroll Hint */}
-            {students.length > 3 && (
-              <div className="text-center text-xs text-gray-500 mt-2">
-                ← Scroll to see more students →
-              </div>
+                        {seconds !== undefined && <span>in call {mmss(seconds)}</span>}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
-          </div>
-        </div>
+            <p className="border-t border-line-soft px-4 py-2.5 text-xs text-ink-2 dark:border-gray-700 dark:text-gray-300">
+              The console updates every 15 seconds; these tiles update when you reload.
+            </p>
+          </section>
+        )}
       </div>
-    </div>
+    </main>
   );
 }
