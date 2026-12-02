@@ -90,20 +90,10 @@ test.describe("Student Dashboard", () => {
     await expect(main).not.toContainText(/Total XP|\bXP\b|Leaderboard|Streak|Badges Earned/i);
   });
 
-  test("should display Upcoming Sessions section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Upcoming Sessions" })
-    ).toBeVisible();
-  });
-
-  test("should display Assignments Due section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Assignments Due" })
-    ).toBeVisible();
-  });
-
-  test("should display My Courses section", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "My Courses", level: 2 })).toBeVisible();
+  // Ages 9–13 home (Student Home - Middle): homework rows and the level card replace the old sections.
+  test("shows the Homework section with a link to all homework", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Homework", level: 2 })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /See all homework/i })).toHaveAttribute("href", "/dashboard/student/homework");
   });
 
   test("should have sign out button", async ({ page }) => {
@@ -116,44 +106,27 @@ test.describe("Tutor Dashboard", () => {
     await login(page, "teacher");
   });
 
-  test("should display Today's Sessions heading", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1, name: "Today's Sessions" })).toBeVisible();
+  // Tutor Home shows My Day (Tutor My Day design): greeting, four stat tiles, sessions, help, marking, two charts.
+  test("greets the tutor with the centre's date as the eyebrow", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening)/ })).toBeVisible();
   });
 
-  test("should display My Day section", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Today's Sessions", level: 1 })).toBeVisible();
+  test("shows the four stat tiles", async ({ page }) => {
+    const tiles = page.getByRole("region", { name: "Today at a glance" });
+    for (const label of ["Sessions today", "Help requests", "To mark", "Need attention"]) {
+      await expect(tiles.getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
-  test("should show My Courses stat", async ({ page }) => {
-    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("link", { name: "My Courses" })).toBeVisible();
+  test("shows today's sessions, help requests and lessons to mark", async ({ page }) => {
+    for (const h of ["Today's sessions", "Help requests", "Lessons to mark"]) {
+      await expect(page.getByRole("heading", { name: h, level: 2 })).toBeVisible();
+    }
   });
 
-  test("should show Total Students stat", async ({ page }) => {
-    await expect(page.getByText("Total Students")).toBeVisible();
-  });
-
-  test("should show Avg Progress stat", async ({ page }) => {
-    await expect(page.getByText("Avg Progress")).toBeVisible();
-  });
-
-  test("should show Upcoming Sessions stat", async ({ page }) => {
-    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("link", { name: "Upcoming Sessions" })).toBeVisible();
-  });
-
-  test("should display Classes Today section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Classes Today" })
-    ).toBeVisible();
-  });
-
-  test("should display Marking Queue section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Marking Queue", level: 2 })
-    ).toBeVisible();
-  });
-
-  test("should display My Courses add-on section", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "My Courses", level: 2 })).toBeVisible();
+  test("charts answer one question each", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "My students: level vs age" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Students per session" })).toBeVisible();
   });
 
   test("should have sign out button", async ({ page }) => {

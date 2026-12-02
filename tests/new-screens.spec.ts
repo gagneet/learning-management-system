@@ -92,7 +92,8 @@ test.describe("Exercise player and catch-ups", () => {
     await followFirst(page, "/dashboard/student/homework", /\/dashboard\/student\/exercises\/[^/?]+/);
     // Lesson player frame: one h1, Exit, Ask for help, Today's goals, and a Start primary.
     await expect(page.locator("h1")).toHaveCount(1);
-    await expect(page.getByRole("link", { name: "Ask for help" })).toHaveAttribute("href", "/dashboard/student/help");
+    // The player's own Ask for help (the shell's tabs have one too).
+    await expect(page.getByRole("main").getByRole("link", { name: "Ask for help" })).toHaveAttribute("href", "/dashboard/student/help");
     await expect(page.getByRole("heading", { name: "Today's goals" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^(Start|Try again)$/ })).toHaveAttribute("data-primary");
   });

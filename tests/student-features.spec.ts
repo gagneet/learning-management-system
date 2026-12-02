@@ -147,7 +147,8 @@ test.describe("Student Dashboard Quick Actions", () => {
   });
 
   test("Browse Courses should link to /courses", async ({ page }) => {
-    const coursesLink = page.getByRole("link", { name: /Browse Courses/i }).first();
+    // Ages 9–13 keep it under the tabs' "More" menu (closed), so include hidden links.
+    const coursesLink = page.getByRole("link", { name: /Browse Courses/i, includeHidden: true }).first();
     await expect(coursesLink).toHaveAttribute("href", "/courses");
   });
 

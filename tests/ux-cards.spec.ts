@@ -30,17 +30,17 @@ test("positive: a secondary action opens its own target, not the card's", async 
   await expect(page).toHaveURL(new RegExp(href.replace(/[?]/g, "\\?") + "$"));
 });
 
-test("keyboard: an action card is one tab stop, named by its title, with a visible ring", async ({ page }) => {
+test("keyboard: a navigation link is one tab stop, named by its title, with a visible focus ring", async ({ page }) => {
+  // Tutor Home no longer has action cards (the sidebar holds those destinations).
   await login(page, "teacher");
   await page.goto("/dashboard");
-  const link = page.locator("article").getByRole("link", { name: "Today's Sessions", exact: true }); // the header shortcut has the same name
+  const link = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today's Sessions", exact: true });
   await expect(link).toHaveCount(1);
   await link.focus();
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab"); // keyboard focus → :focus-visible
   await expect(link).toBeFocused();
-  const ring = await link.evaluate((a) => getComputedStyle(a.closest("article")!).boxShadow);
-  expect(ring).not.toBe("none");
+  expect(await link.evaluate((a) => getComputedStyle(a).outlineStyle)).not.toBe("none");
 });
 
 test("negative: a supervisor gets no card for a page their role can't open", async ({ page }) => {
@@ -52,7 +52,7 @@ test("negative: a supervisor gets no card for a page their role can't open", asy
 test("parent dashboard: the progress card leads to Year levels & progress", async ({ page }) => {
   await login(page, "parent1");
   await page.goto("/dashboard");
-  await page.getByRole("link", { name: "Year levels & progress" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Year levels & progress" }).click();
   await expect(page).toHaveURL(/\/dashboard\/parent\/assessment$/);
 });
 
