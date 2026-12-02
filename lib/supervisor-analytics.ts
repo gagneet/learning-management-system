@@ -5,7 +5,7 @@
 //          app/dashboard/supervisor/SupervisorAnalyticsView.tsx
 //          components/charts/scale.ts (gapBucket, GAP_BUCKETS)
 // Tests: tests/api/supervisor-analytics.test.ts
-import { zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
+import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
 import { gapBucket, type GapBucket } from "@/components/charts/scale";
 
 export type Period = "week" | "term" | "year";
@@ -211,7 +211,8 @@ export function markingBacklog(items: BacklogItem[], now: Date): {
   const late = new Map<string, number>();
   let pastSla = 0;
   for (const it of items) {
-    const hours = (now.getTime() - it.submittedAt.getTime()) / 3_600_000;
+    // A hand-in stamped slightly in the future (clock skew) counts as just handed in, so buckets always add up.
+    const hours = Math.max(0, (now.getTime() - it.submittedAt.getTime()) / 3_600_000);
     counts[BACKLOG_BUCKETS.findIndex((b) => hours < b.maxHours)] += 1;
     if (hours >= SLA_HOURS) {
       pastSla += 1;

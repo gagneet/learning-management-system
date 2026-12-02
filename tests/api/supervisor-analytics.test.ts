@@ -50,6 +50,14 @@ describe("periodRanges", () => {
     expect(r.previous.end.getTime() - r.previous.start.getTime()).toBe(elapsed);
   });
 
+  it("Term 1 compares with Term 4 of the previous year (negative month wraps correctly; review on #88)", () => {
+    const feb = new Date("2026-02-10T01:00:00Z");
+    const r = periodRanges("term", feb, TZ);
+    expect(r.current.start.toISOString()).toBe("2025-12-31T13:00:00.000Z"); // 1 Jan 2026 00:00 AEDT (+11)
+    expect(r.previous.start.toISOString()).toBe("2025-09-30T14:00:00.000Z"); // 1 Oct 2025 00:00 AEST (+10)
+    expect(r.vsLabel).toBe("vs Term 4");
+  });
+
   it("week starts on Monday in centre time", () => {
     const r = periodRanges("week", NOW, TZ);
     expect(r.current.start.toISOString()).toBe("2026-11-29T13:00:00.000Z"); // Mon 30 Nov 00:00 AEDT
@@ -236,5 +244,14 @@ describe("subjectWord", () => {
     expect(subjectWord("MATHEMATICS")).toBe("numeracy");
     expect(subjectWord("ENGLISH")).toBe("English");
     expect(subjectWord("READING")).toBe("reading");
+  });
+});
+
+describe("markingBacklog with a clock-skewed hand-in", () => {
+  it("a submittedAt slightly in the future counts as just handed in, so the buckets add up to the total (review on #88)", () => {
+    const now = new Date("2026-12-02T00:00:00Z");
+    const b = markingBacklog([{ submittedAt: new Date(now.getTime() + 60_000), tutorId: null }, { submittedAt: new Date(now.getTime() - 3_600_000), tutorId: null }], now);
+    expect(b.buckets.reduce((a, x) => a + x.count, 0)).toBe(b.total);
+    expect(b.buckets[0].count).toBe(2);
   });
 });
