@@ -211,13 +211,11 @@ test.describe("Assessment Analytics — Supervisor", () => {
 
   test("action card 'Assessment Analytics' links to analytics page", async ({ page }) => {
     await page.goto("/dashboard/supervisor");
-    const card = page.getByRole("link", { name: /Assessment Analytics/i });
-    if (await card.isVisible()) {
-      await expect(card).toHaveAttribute(
-        "href",
-        "/dashboard/supervisor/assessment-analytics"
-      );
-    }
+    // The shell's sidebar lists every destination (same titles as the old action cards).
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Assessment Analytics" })).toHaveAttribute(
+      "href",
+      "/dashboard/supervisor/assessment-analytics"
+    );
   });
 
   test("RBAC: student redirected away from analytics page", async ({ page }) => {

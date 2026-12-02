@@ -247,7 +247,8 @@ test.describe("Tutor Resources: Assessment Tools Page", () => {
 
   test("should be reachable from resources hub", async ({ page }) => {
     await page.goto("/dashboard/tutor/resources");
-    const link = page.getByRole("link", { name: /View Tools|Assessment/i }).first();
+    // Inside the page, not the shell's sidebar (which also lists assessment pages).
+    const link = page.getByRole("main").getByRole("link", { name: /View Tools|Assessment/i }).first();
     if (await link.isVisible()) {
       await expect(link).toHaveAttribute("href", "/dashboard/tutor/resources/assessments");
     }
