@@ -65,6 +65,17 @@ test.describe("Supervisor Main Dashboard", () => {
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Fees & Invoices" })).toBeVisible();
   });
 
+  test("Export report downloads a CSV of the selected period, money included when the centre allows it", async ({ page }) => {
+    await page.goto("/dashboard/supervisor?period=week");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Export report" }).click()]);
+    expect(download.suggestedFilename()).toMatch(/^centre-overview-week-\d{4}-\d{2}-\d{2}\.csv$/);
+    const { readFile } = await import("node:fs/promises");
+    const csv = await readFile((await download.path())!, "utf8");
+    expect(csv).toContain("Key figures");
+    expect(csv).toContain("Tutor utilisation");
+    expect(csv).toContain("Revenue & outstanding fees"); // supervisorCanSeeMoney is on in the seed
+  });
+
   test("the Week / Term / Year switch is in the URL and changes the range", async ({ page }) => {
     await page.goto("/dashboard/supervisor");
     const period = page.getByRole("group", { name: "Period" });

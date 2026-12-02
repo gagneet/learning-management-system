@@ -13,9 +13,11 @@ for (const who of ROLES) {
     await login(page, who);
     await page.goto("/dashboard");
     const home = new URL(page.url()).pathname;
-    const hrefs = await page.locator("a[href^='/']").evaluateAll((as) =>
+    const hrefs = await page.locator("a[href^='/']:not([download])").evaluateAll((as) =>
       [...new Set(as.map((a) => (a.getAttribute("href") ?? "").split(/[?#]/)[0]))],
     );
+    // File downloads (e.g. Export report) aren't pages: check they're served, not opened.
+    const downloads = await page.locator("a[href^='/'][download]").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
     const skip = new Set(["/", "/login", "/dashboard", home, "/api/auth/signout"]);
     const bad: string[] = [];
     for (const href of hrefs.filter((h) => !skip.has(h))) {
@@ -23,6 +25,10 @@ for (const who of ROLES) {
       const landed = new URL(page.url()).pathname;
       if (!res || res.status() >= 400) bad.push(`${href} → ${res?.status()}`);
       else if (landed !== href) bad.push(`${href} → redirected to ${landed}`);
+    }
+    for (const href of downloads) {
+      const res = await page.request.get(href);
+      if (res.status() >= 400) bad.push(`${href} → ${res.status()}`);
     }
     expect(bad, `dead ends for ${who}`).toEqual([]);
   });

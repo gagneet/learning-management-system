@@ -8,7 +8,8 @@
 // Tests: tests/api/supervisor-analytics-view.test.ts
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AlertTriangle, Clock, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { AlertTriangle, Clock, Download, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { secondaryButton } from "@/components/templates/FormPage";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Segmented } from "@/components/ui/Segmented";
 import { Banner } from "@/components/ui/Banner";
@@ -59,9 +60,13 @@ export interface SupervisorView {
   tutorsHref: string | null;
   backlog: ReturnType<typeof markingBacklog>;
   /** Null for roles without the academic risk pages (finance). */
-  risk: { rows: RiskView[]; total: number; href: string } | null;
+  /** rows: the top five shown on screen; all: every at-risk student (the CSV export). */
+  risk: { rows: RiskView[]; all: RiskView[]; total: number; href: string } | null;
   unplaced: { students: { id: string; name: string; email: string }[]; canPlace: boolean };
 }
+
+/** CSV of this overview for the selected period (same data and money rules). */
+export const EXPORT_HREF = "/api/v1/supervisor-overview/export";
 
 const CARD = "rounded-card border border-line bg-white px-[22px] py-5 dark:border-gray-700 dark:bg-gray-800";
 const H2 = "text-base font-semibold text-ink dark:text-white";
@@ -363,11 +368,18 @@ export function SupervisorAnalyticsView({ v }: { v: SupervisorView }) {
         eyebrow={v.eyebrow}
         title="Centre overview"
         actions={
-          <Segmented
-            label="Period"
-            value={v.period}
-            options={PERIODS.map((p) => ({ value: p.value, label: p.label, href: `${v.base}?period=${p.value}` }))}
-          />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Segmented
+              label="Period"
+              value={v.period}
+              options={PERIODS.map((p) => ({ value: p.value, label: p.label, href: `${v.base}?period=${p.value}` }))}
+            />
+            {/* A file download, not a page: a plain link so the browser saves it (lib/supervisor/export.ts). */}
+            <a href={`${EXPORT_HREF}?period=${v.period}`} download className={secondaryButton}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Export report
+            </a>
+          </div>
         }
       />
 

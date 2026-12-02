@@ -67,6 +67,11 @@ describe("SupervisorAnalyticsView", () => {
     expect(text(html)).toContain("Unpaid invoices");
   });
 
+  it("Export report downloads the CSV for the selected period", () => {
+    const html = renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view({ period: "week" }) }));
+    expect(html).toMatch(/<a href="\/api\/v1\/supervisor-overview\/export\?period=week" download=""[^>]*>.*Export report<\/a>/);
+  });
+
   it("D5: no revenue chart and no dollar figures without revenue data", () => {
     const html = renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view() }));
     expect(text(html)).not.toMatch(/\$\d/);

@@ -17,6 +17,8 @@ for (const key of ['DATABASE_URL', 'NEXTAUTH_URL', 'NEXTAUTH_SECRET']) {
   if (!prodEnv[key]) throw new Error(`ecosystem.config.cjs: ${key} missing from .env.production`);
 }
 
+const optional = (...keys) => Object.fromEntries(keys.filter((k) => prodEnv[k]).map((k) => [k, prodEnv[k]]));
+
 module.exports = {
   apps: [
     {
@@ -36,6 +38,10 @@ module.exports = {
         NEXTAUTH_URL: prodEnv.NEXTAUTH_URL,
         NEXTAUTH_SECRET: prodEnv.NEXTAUTH_SECRET,
         AUTH_TRUST_HOST: 'true',
+        // Optional, from .env.production. Left out when unset (pm2 would otherwise pass the string "undefined").
+        // DEMO_LOGINS=true shows the seeded demo accounts on /login (lib/demo-accounts.ts); production hides them otherwise.
+        // CLIENT_IP_HEADER names the proxy-set client IP header (lib/request-ip.ts); default x-real-ip.
+        ...optional('DEMO_LOGINS', 'CLIENT_IP_HEADER'),
       },
       error_file: './logs/pm2-error.log',
       out_file: './logs/pm2-out.log',
