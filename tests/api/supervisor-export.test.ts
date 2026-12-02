@@ -45,6 +45,8 @@ describe("csvCell", () => {
     expect(csvCell("=HYPERLINK(\"x\")")).toBe('"\'=HYPERLINK(""x"")"');
     expect(csvCell("@SUM(A1)")).toBe('"\'@SUM(A1)"');
     expect(csvCell("+12 vs Term 3")).toBe('"\'+12 vs Term 3"');
+    // A leading line break is guarded too; it stays inside the quotes, so the row never splits.
+    expect(csvCell("\n=1+1")).toBe('"\'\n=1+1"');
   });
 });
 

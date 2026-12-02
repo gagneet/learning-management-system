@@ -5,10 +5,10 @@
 // Tests: tests/api/supervisor-export.test.ts
 import type { SupervisorView } from "@/app/dashboard/supervisor/SupervisorAnalyticsView";
 
-/** One CSV cell. Text is quoted, and text a spreadsheet would run as a formula (=, +, -, @, tab, CR) is prefixed with '. */
+/** One CSV cell. Text is quoted, and text a spreadsheet would run as a formula (=, +, -, @, tab, CR, LF) is prefixed with '. */
 export function csvCell(v: string | number | null | undefined): string {
   if (typeof v === "number") return Number.isFinite(v) ? String(v) : '""';
-  const text = String(v ?? "").replace(/^([=+\-@\t\r])/, "'$1");
+  const text = String(v ?? "").replace(/^([=+\-@\t\r\n])/, "'$1");
   return `"${text.replace(/"/g, '""')}"`;
 }
 
