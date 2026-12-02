@@ -29,7 +29,7 @@ export async function starsForStudent(studentId: string, take = 10): Promise<{ t
       select: { id: true, reason: true, note: true, createdAt: true, tutor: { select: { name: true } } },
     }),
   ]);
-  return { total, recent: rows.map((r) => ({ id: r.id, reason: r.reason, label: starLabel(r.reason), note: r.note, tutorName: r.tutor.name ?? "Your tutor", createdAt: r.createdAt })) };
+  return { total, recent: rows.map((r) => ({ id: r.id, reason: r.reason, label: starLabel(r.reason), note: r.note, tutorName: r.tutor?.name ?? "Your tutor", createdAt: r.createdAt })) };
 }
 
 /** Lessons mastered (marked ≥ threshold) by each student since `since`. */

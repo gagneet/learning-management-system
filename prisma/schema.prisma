@@ -2401,8 +2401,9 @@ model TutorStar {
   centre    Center     @relation("CentreTutorStars", fields: [centreId], references: [id], onDelete: Cascade)
   studentId String
   student   User       @relation("StarsReceived", fields: [studentId], references: [id], onDelete: Cascade)
-  tutorId   String
-  tutor     User       @relation("StarsGiven", fields: [tutorId], references: [id], onDelete: Cascade)
+  /// Null once the tutor's account is removed: the star stays in the student's record.
+  tutorId   String?
+  tutor     User?      @relation("StarsGiven", fields: [tutorId], references: [id], onDelete: SetNull)
   sessionId String?
   reason    StarReason
   note      String?
@@ -2423,8 +2424,9 @@ model GroupGoal {
   title       String
   target      Int
   weekStart   DateTime // Monday 00:00 UTC
-  createdById String
-  createdBy   User        @relation("GroupGoalsCreated", fields: [createdById], references: [id], onDelete: Cascade)
+  /// Null once the creator's account is removed: the goal belongs to the class.
+  createdById String?
+  createdBy   User?       @relation("GroupGoalsCreated", fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime    @default(now())
 
   @@unique([classId, weekStart])

@@ -69,7 +69,7 @@ export default async function StudentGamificationPage() {
         certificates: certificates(history, levels),
         stars: recognitions.map((r) => ({
           id: r.id,
-          text: `${starLabel(r.reason)}${r.note ? `: ${r.note}` : ""} · ${r.tutor.name ?? "Your tutor"}`,
+          text: `${starLabel(r.reason)}${r.note ? `: ${r.note}` : ""} · ${r.tutor?.name ?? "Your tutor"}`,
           when: relativeDay(r.createdAt, now, tz),
         })),
         prizeShop: settings.prizeShop,
