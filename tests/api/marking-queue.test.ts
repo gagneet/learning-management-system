@@ -144,6 +144,13 @@ describe("POST /api/v1/marking-queue/marks", () => {
     expect(saveMark).toHaveBeenLastCalledWith(expect.objectContaining({ centreId: "c1", markerId: "u", kind: "PAPER", itemId: "p1", total: 9, max: 16, release: true }));
     const { createAuditLog } = (await import("@/lib/audit")) as unknown as { createAuditLog: Mock };
     expect(createAuditLog).toHaveBeenLastCalledWith(expect.objectContaining({ action: "APPROVE", resourceType: "WorkMark", resourceId: "m1", centreId: "c1" }));
+    // The work's own subject decides the rubric: a score set that doesn't fit it is refused (review on #89).
+    saveMark.mockResolvedValueOnce({ ok: false, reason: "invalid", error: "Score each of the 4 criteria." });
+    auth.mockResolvedValueOnce({ user: { id: "u", name: "Asha", role: "ASSESSOR", centerId: "c1" } });
+    expect((await post(good)).status).toBe(400);
+    saveMark.mockResolvedValueOnce({ ok: false, reason: "already_marked" });
+    auth.mockResolvedValueOnce({ user: { id: "u", name: "Asha", role: "ASSESSOR", centerId: "c1" } });
+    expect((await post(good)).status).toBe(409);
     saveMark.mockResolvedValueOnce({ ok: false, reason: "not_found" });
     auth.mockResolvedValueOnce({ user: { id: "u", name: "Asha", role: "ASSESSOR", centerId: "c1" } });
     expect((await post(good)).status).toBe(404);

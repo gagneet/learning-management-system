@@ -50,6 +50,7 @@ export async function POST(request: NextRequest) {
     release,
   });
   if (!result.ok) {
+    if (result.reason === "invalid") return NextResponse.json({ error: result.error }, { status: 400 });
     return result.reason === "not_found"
       ? NextResponse.json({ error: "Not found" }, { status: 404 })
       : NextResponse.json({ error: "This work has already been marked." }, { status: 409 });

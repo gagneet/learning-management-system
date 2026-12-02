@@ -11,7 +11,8 @@ import type { MarkKind, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
-import { rubricFor, RUBRIC_MAX } from "./rubrics";
+import { rubricFor, RUBRIC_MAX, validateRubricMark } from "./rubrics";
+import { persistMark, type MarkDb } from "./claim";
 import { sortQueue, type QueueItem, type Turnaround } from "./queue";
 
 const titleCase = (s: string | null | undefined) => (s ? s.charAt(0) + s.slice(1).toLowerCase() : null);
@@ -141,7 +142,10 @@ export interface SaveMarkInput {
   release: boolean;
 }
 
-export type SaveMarkResult = { ok: true; markId: string; released: boolean } | { ok: false; reason: "not_found" | "already_marked" };
+export type SaveMarkResult =
+  | { ok: true; markId: string; released: boolean }
+  | { ok: false; reason: "not_found" | "already_marked" }
+  | { ok: false; reason: "invalid"; error: string };
 
 interface Source {
   studentId: string;
@@ -178,19 +182,25 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
   if (!src) return { ok: false, reason: "not_found" };
   if (src.done) return { ok: false, reason: "already_marked" };
 
+  // The rubric comes from the work's own subject, never the request (review on #89).
   const criteria = rubricFor(src.subject).map((c) => c.name);
-  const rubric = criteria.map((criterion, i) => ({ criterion, score: input.scores[i] ?? null, max: RUBRIC_MAX })) as Prisma.InputJsonValue;
+  const checked = validateRubricMark({ scores: input.scores, feedback: input.feedback, criteria, release: input.release });
+  if (!checked.ok) return { ok: false, reason: "invalid", error: checked.error };
+  const rubric = criteria.map((criterion, i) => ({ criterion, score: checked.value.scores[i] ?? null, max: RUBRIC_MAX })) as Prisma.InputJsonValue;
   const now = new Date();
-  const data = {
-    rubric, total: input.total, maxTotal: input.max, feedback: input.feedback || null, moderation: input.moderation, markerId: input.markerId,
-    status: input.release ? ("RELEASED" as const) : ("DRAFT" as const), releasedAt: input.release ? now : null,
-  };
-  const mark = await prisma.workMark.upsert({
-    where: { kind_itemId: { kind: input.kind, itemId: input.itemId } },
-    create: { ...data, centreId: input.centreId, kind: input.kind, itemId: input.itemId, studentId: src.studentId, submittedAt: src.submittedAt },
-    update: data,
-    select: { id: true },
+  const saved = await persistMark(prisma as unknown as MarkDb, {
+    key: { kind: input.kind, itemId: input.itemId },
+    data: {
+      rubric, total: checked.value.total, maxTotal: checked.value.max, feedback: checked.value.feedback || null, moderation: input.moderation,
+      markerId: input.markerId, releasedAt: input.release ? now : null,
+    },
+    create: { centreId: input.centreId, studentId: src.studentId, submittedAt: src.submittedAt },
+    release: input.release,
   });
+  // Already released (possibly by a concurrent request): nothing is written through twice.
+  if (!saved) return { ok: false, reason: "already_marked" };
+  const mark = { id: saved.markId };
+  input = { ...input, total: checked.value.total, max: checked.value.max, feedback: checked.value.feedback };
 
   if (input.release) {
     const pct = input.max > 0 ? Math.round((input.total / input.max) * 1000) / 10 : null;
