@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:378"
+        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384"
       ],
       "stores": [
         "AgeLessonCompletion",
@@ -158,7 +158,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:378",
+          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384",
           "GET /api/v1/supervisor-overview/export",
           "app/api/v1/supervisor-overview/export/route.ts:12",
           "AgeLessonCompletion",
@@ -176,7 +176,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:378"
+          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384"
         ],
         "handler_locations": [
           "app/api/v1/supervisor-overview/export/route.ts:12"

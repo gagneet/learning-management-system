@@ -7,7 +7,7 @@ Repository: wt96. Supported analysis complete: False.
 
 Produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter; configuration 26a738faa98a.
 
-7707 nodes, 23794 relationships, 564 analysis diagnostics, 0 findings.
+7711 nodes, 23805 relationships, 564 analysis diagnostics, 0 findings.
 
 ## Linkage map
 
@@ -117,7 +117,7 @@ flowchart TD
     n_postgres_table_e34b9976bac913 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
 ```
 
-Diagram omits 7677 nodes. Use --query to inspect one feature or module.
+Diagram omits 7681 nodes. Use --query to inspect one feature or module.
 
 ## Findings
 
@@ -425,18 +425,18 @@ Diagram omits 7677 nodes. Use --query to inspect one feature or module.
 | info | AMBIGUOUS_CALL | lib/rewards/load.ts:24 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | lib/supervisor/assessment-analytics.ts:14 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | lib/supervisor/assessment-analytics.ts:17 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:83 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:117 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:118 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:210 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:210 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:216 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:249 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:82 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:115 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:116 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:208 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:208 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:214 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:247 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:263 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:265 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:267 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:270 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:279 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:284 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:268 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:277 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/overview.ts:282 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | lib/supervisor/risk-view.ts:33 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | lib/supervisor/risk-view.ts:35 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | lib/supervisor/risk-view.ts:36 | Treat this edge as a candidate until imports or type information resolve it. |
@@ -590,8 +590,8 @@ Diagram omits 7677 nodes. Use --query to inspect one feature or module.
 | info | AMBIGUOUS_CALL | tests/api/marking-claim.test.ts:39 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | tests/api/navigation.test.ts:100 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | tests/api/p7-admin-pages.test.ts:106 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | tests/api/supervisor-export.test.ts:97 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | tests/api/supervisor-export.test.ts:100 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/supervisor-export.test.ts:104 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/supervisor-export.test.ts:107 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | tests/api/tutoring-paper.test.ts:262 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | DYNAMIC_HTTP_REQUEST | lib/video-service.ts:333 | Spell more of the path at the call site, or declare the API mapping. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/centre-settings/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
