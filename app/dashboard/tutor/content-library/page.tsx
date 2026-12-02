@@ -143,7 +143,7 @@ export default async function ContentLibraryPage({ searchParams }: { searchParam
             ))}
           </ul>
         ) : (
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-x-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
             <table className="w-full text-left">
               <caption className="sr-only">Course exercises</caption>
               <thead className="bg-gray-50 dark:bg-gray-900">

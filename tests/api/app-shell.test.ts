@@ -116,3 +116,18 @@ describe("Footer variants keep the copy word for word", () => {
     for (const s of ["About us", "Documentation", "Terms of service", "Every change is recorded for security and compliance."]) expect(html).toContain(s);
   });
 });
+
+describe("student shell follows the centre's rewards switch", () => {
+  it("awards tab is listed by default and hidden when rewards are off", async () => {
+    const { studentTabs } = await import("@/components/shell/StudentTabs");
+    const { showsNavItem } = await import("@/components/shell/AccountMenu");
+    const hrefs = (r?: boolean) => {
+      const { tabs, more } = studentTabs(r === undefined ? {} : { rewards: r });
+      return [...tabs, ...more].map((n) => n.href);
+    };
+    expect(hrefs()).toContain("/dashboard/student/gamification");
+    expect(hrefs(true)).toContain("/dashboard/student/gamification");
+    expect(hrefs(false)).not.toContain("/dashboard/student/gamification");
+    expect(showsNavItem({ rewards: false }, "/dashboard/student/homework")).toBe(true);
+  });
+});

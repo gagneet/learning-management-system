@@ -83,7 +83,7 @@ export function AdminDashboardClient({ data }: { data: AdminDashboardData }) {
         persistKey="admin-enrollments"
       >
         {recentEnrollments.length > 0 ? (
-          <div className="overflow-x-auto mt-4">
+          <div className="overflow-x-auto mt-4" tabIndex={0} role="region" aria-label="Scrollable content">
             <table className="w-full">
               <thead className="bg-gray-50 dark:bg-gray-700">
                 <tr>

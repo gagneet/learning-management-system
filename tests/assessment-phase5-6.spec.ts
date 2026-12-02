@@ -126,12 +126,12 @@ test.describe("Class Assessment — /dashboard/supervisor/class-assessment", () 
     await expect(page.locator("body")).toContainText(/Class|Assessment/i);
   });
 
-  test("supervisor dashboard has Class Assessment action card", async ({ page }) => {
+  test("supervisor dashboard has a Class Assessment link in the sidebar", async ({ page }) => {
     await loginAsSupervisor(page);
     await page.goto("/dashboard");
     await expect(
-      page.getByRole("main").getByRole("link", { name: /class assessment/i })
-    ).toBeVisible();
+      page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /class assessment/i })
+    ).toHaveAttribute("href", "/dashboard/supervisor/class-assessment");
   });
 
   test("teacher can view class assessment list", async ({ page }) => {

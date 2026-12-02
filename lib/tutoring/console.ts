@@ -4,8 +4,8 @@
 // Related: app/dashboard/tutor/sessions/[id]/live/page.tsx
 //          components/tutoring/TutorConsole.tsx
 //          app/api/academic/sessions/[sessionId]/visits/route.ts
-// Tests: tests/api/tutoring-console.test.ts
-import type { PlanItemKind, PlanItemStatus } from "@prisma/client";
+// Tests: tests/api/tutoring-console.test.ts, tests/api/tutor-live-console.test.ts
+import type { PlanItemKind, PlanItemStatus, SessionMode } from "@prisma/client";
 
 /** No heartbeat for this long during computer work = the student has left the device. */
 export const IDLE_AFTER_MS = 2 * 60_000;
@@ -86,4 +86,73 @@ export function canRunConsole(
   if (user.role === "SUPER_ADMIN") return true;
   if (user.role === "TEACHER") return session.tutorId === user.id;
   return CENTRE_LEADS.has(user.role) && user.centerId === session.centreId;
+}
+
+// ── Where each student is (In room / Online split) ─────────────────────────────────────────
+
+export type ConsoleLocation = "room" | "online" | "unknown";
+export const LOCATION_LABEL: Record<ConsoleLocation, string> = { room: "In room", online: "Online", unknown: "Location unknown" };
+const GROUP_TITLE: Record<ConsoleLocation, string> = { room: "In the room", online: "Online", unknown: "Location unknown" };
+
+/**
+ * The session's mode says where an in-room or online student is. In a hybrid session a student with an open
+ * video-call join is online; anyone else is unknown — presence heartbeats only say the workspace is open, and
+ * there is no seat check-in, so we never guess "in room".
+ */
+export function studentLocation(mode: SessionMode, inVideoCall: boolean): ConsoleLocation {
+  if (mode === "PHYSICAL") return "room";
+  if (mode === "ONLINE") return "online";
+  return inVideoCall ? "online" : "unknown";
+}
+
+/** Minutes the student has been waiting in their state: help since the request, idle since last activity, stuck on the item. */
+export function waitMinutes(
+  s: { state: NeedState; helpCreatedAt: Date | null; lastActiveAt: Date | null; startedAt: Date | null },
+  now: Date,
+): number | null {
+  if (s.state === "help" || (s.state === "stuck" && s.helpCreatedAt)) return minutesSince(s.helpCreatedAt, now);
+  if (s.state === "idle") {
+    const since = Math.max(s.lastActiveAt?.getTime() ?? -Infinity, s.startedAt?.getTime() ?? -Infinity);
+    return Number.isFinite(since) ? minutesSince(new Date(since), now) : null;
+  }
+  if (s.state === "stuck") return minutesSince(s.startedAt, now);
+  return null;
+}
+
+const NEEDS_YOU: ReadonlySet<NeedState> = new Set<NeedState>(["help", "idle", "stuck"]);
+
+/** "Needs you now": help, idle and stuck students, most in need first, then longest wait (unknown waits last). */
+export function needsYouNow<T extends { state: NeedState; waitMinutes: number | null }>(tiles: T[]): T[] {
+  return tiles
+    .filter((t) => NEEDS_YOU.has(t.state))
+    .sort((a, b) => NEED_RANK[a.state] - NEED_RANK[b.state] || (b.waitMinutes ?? -1) - (a.waitMinutes ?? -1));
+}
+
+export interface RoomSummary {
+  counts: Record<NeedState, number>;
+  room: number;
+  online: number;
+  unknown: number;
+  /** Mean wait of students asking for help (whole minutes); null when nobody is. */
+  avgWaitMinutes: number | null;
+}
+
+export function roomSummary(tiles: { state: NeedState; location: ConsoleLocation; waitMinutes: number | null }[]): RoomSummary {
+  const counts: Record<NeedState, number> = { help: 0, idle: 0, stuck: 0, on_track: 0, done: 0 };
+  const where: Record<ConsoleLocation, number> = { room: 0, online: 0, unknown: 0 };
+  const waits: number[] = [];
+  for (const t of tiles) {
+    counts[t.state] += 1;
+    where[t.location] += 1;
+    if (t.state === "help" && t.waitMinutes !== null) waits.push(t.waitMinutes);
+  }
+  const avgWaitMinutes = waits.length ? Math.round(waits.reduce((a, b) => a + b, 0) / waits.length) : null;
+  return { counts, ...where, avgWaitMinutes };
+}
+
+/** The split view: In the room, Online, then Location unknown; empty groups are left out, tile order is kept. */
+export function groupByLocation<T extends { location: ConsoleLocation }>(tiles: T[]): { location: ConsoleLocation; title: string; tiles: T[] }[] {
+  return (["room", "online", "unknown"] as const)
+    .map((location) => ({ location, title: GROUP_TITLE[location], tiles: tiles.filter((t) => t.location === location) }))
+    .filter((g) => g.tiles.length > 0);
 }

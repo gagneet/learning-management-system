@@ -54,7 +54,8 @@ test("rewards on: they come back; the prize shop stays closed by default", async
   const student = await browser.newPage();
   await login(student, "student");
   await student.goto("/dashboard/student");
-  await expect(student.getByText("Total XP", { exact: true })).toBeVisible();
+  // The redesigned home shows no XP total (research §3); rewards on = the awards tab is back.
+  await expect(student.getByRole("navigation", { name: "Main" }).locator("a[href='/dashboard/student/gamification']")).toHaveCount(1);
   expect((await student.goto("/dashboard/student/gamification"))?.status()).toBe(200);
   expect((await student.goto("/dashboard/student/awards"))?.status()).toBe(404);
 });

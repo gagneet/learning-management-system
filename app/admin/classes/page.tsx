@@ -91,7 +91,7 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
             </ListToolbar>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
             <table className="w-full">
               <caption className="sr-only">Classes. The Class name header sorts the table.</caption>
               <thead className="bg-gray-50 dark:bg-gray-700">

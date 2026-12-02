@@ -301,17 +301,17 @@ test.describe("My Day — Lessons to Mark Widget", () => {
 // ─── Supervisor Dashboard Action Cards ───────────────────────────────────────
 
 test.describe("Supervisor Dashboard — Phase 7+8 Action Cards", () => {
-  test("supervisor dashboard has Assessment KPIs card", async ({ page }) => {
+  test("supervisor dashboard has an Assessment KPIs link in the sidebar", async ({ page }) => {
     await loginAsSupervisor(page);
     await page.goto("/dashboard");
     const kpiLink = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /assessment kpi/i });
-    await expect(kpiLink).toBeVisible();
+    await expect(kpiLink).toHaveAttribute("href", "/dashboard/supervisor/assessment-kpis");
   });
 
   test("admin dashboard has Assessment KPIs card", async ({ page }) => {
     await loginAsAdmin(page);
     await page.goto("/dashboard");
-    const kpiLink = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /assessment kpi/i });
+    const kpiLink = page.getByRole("link", { name: /assessment kpi/i });
     await expect(kpiLink).toBeVisible();
   });
 });

@@ -1,35 +1,31 @@
 "use client";
-// @featuretrace:tutoring-console — Tutor console: every student as a tile sorted by need; focus mode for one student.
+// @featuretrace:tutoring-console — Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
 // @featuretrace:help-request — Focus panel: one-tap help steps + quick reply + link to the request's detail page.
 // Layer: frontend
 // Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)
 // Related: lib/tutoring/console.ts
+//          components/tutoring/ConsoleParts.tsx
 //          app/dashboard/tutor/sessions/[id]/live/page.tsx
 //          components/tutoring/PlanEditor.tsx
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { HelpRequestStatus, PlanItemKind, SessionStatus } from "@prisma/client";
+import type { PlanItemStatus, SessionStatus } from "@prisma/client";
+import { Armchair, Check, HelpCircle, LayoutGrid, Printer, Video, X, type LucideIcon } from "lucide-react";
 import PlanEditor, { type StudentPlanView } from "@/components/tutoring/PlanEditor";
-import { NEED_LABEL, type NeedState } from "@/lib/tutoring/console";
+import { groupByLocation, LOCATION_LABEL, NEED_LABEL, needsYouNow, type ConsoleLocation, type NeedState } from "@/lib/tutoring/console";
+import { EFFECTIVE_GROUP_SIZE, GROUP_SIZE_WARNING_TEXT, groupSizeWarnings } from "@/lib/tutoring/capacity";
+import { currentPlanItem } from "@/lib/tutoring/workspace";
 import PaperMarkForm, { type PaperView } from "@/components/tutoring/PaperMarkForm";
 import PaperUpload from "@/components/tutoring/PaperUpload";
 import HelpRequestActions from "@/components/help/HelpRequestActions";
 import { helpActions } from "@/lib/help-requests";
+import { Banner } from "@/components/ui/Banner";
+import { Segmented } from "@/components/ui/Segmented";
+import { NEED_STATES } from "@/lib/design/tokens";
+import { ConsoleTileButton, initials, KIND, NeedsYouNow, RoomAtAGlance, type ConsoleTile } from "./ConsoleParts";
 
-export interface ConsoleTile {
-  enrollmentId: string;
-  studentId: string;
-  studentName: string;
-  lessonTitle: string | null;
-  state: NeedState;
-  reason: string;
-  current: { kind: PlanItemKind; title: string } | null;
-  minutesOnItem: number | null;
-  activeMinutes: number;
-  minutesSinceVisit: number | null;
-  help: { id: string; status: HelpRequestStatus; priority: string; message: string | null } | null;
-}
+export type { ConsoleTile } from "./ConsoleParts";
 
 export interface ConsoleFocus {
   plan: StudentPlanView;
@@ -37,28 +33,27 @@ export interface ConsoleFocus {
   paper: PaperView[];
 }
 
+export interface ConsoleSession {
+  id: string;
+  title: string;
+  status: SessionStatus;
+  /** "4:00 – 5:30 PM · Room 2 + Online" (centre timezone, from the server). */
+  timesLabel: string;
+  /** Minutes since the start while LIVE, else null. */
+  liveMinutes: number | null;
+  /** The tutor's video page (in-built call) or the external meeting link; null when the session has neither. */
+  videoHref: string | null;
+}
+
 interface Props {
-  session: { id: string; title: string; status: SessionStatus };
+  session: ConsoleSession;
   tiles: ConsoleTile[];
   focusId: string | null;
   focus: ConsoleFocus | null;
 }
 
-const STATE_CLS: Record<NeedState, string> = {
-  help: "border-red-600 bg-red-50 dark:bg-red-950/40",
-  idle: "border-orange-500 bg-orange-50 dark:bg-orange-950/30",
-  stuck: "border-amber-500 bg-amber-50 dark:bg-amber-950/30",
-  on_track: "border-green-500 bg-white dark:bg-gray-800",
-  done: "border-gray-300 bg-gray-50 dark:border-gray-600 dark:bg-gray-800/60",
-};
-const BADGE_CLS: Record<NeedState, string> = {
-  help: "bg-red-600 text-white",
-  idle: "bg-orange-500 text-white",
-  stuck: "bg-amber-400 text-gray-900",
-  on_track: "bg-green-600 text-white",
-  done: "bg-gray-400 text-white",
-};
-const KIND: Record<PlanItemKind, string> = { COMPUTER: "Computer", TUTOR_LED: "With you", WRITTEN: "Written" };
+type View = "all" | "split";
+
 const EVENT: Record<string, string> = {
   EXERCISE_START: "Started an exercise",
   EXERCISE_SUBMIT: "Submitted an exercise",
@@ -70,14 +65,53 @@ const EVENT: Record<string, string> = {
   PLAN_ACTIVITY_COMPLETED: "Finished a plan item",
   TUTOR_VISIT: "Tutor visit",
 };
-const btn = "rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus-visible:ring-4 disabled:opacity-50";
+const GROUP_ICON: Record<ConsoleLocation, LucideIcon> = { room: Armchair, online: Video, unknown: HelpCircle };
+const STATUS_CHIP: Record<SessionStatus, { label: string; cls: string }> = {
+  LIVE: { label: "LIVE", cls: "bg-[#FDECEA] text-[#C2362B] dark:bg-red-950/50 dark:text-red-200" },
+  SCHEDULED: { label: "Scheduled", cls: "bg-[#EAF0FA] text-[#1E4A94] dark:bg-blue-950/50 dark:text-blue-200" },
+  COMPLETED: { label: "Ended", cls: "bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200" },
+  CANCELLED: { label: "Cancelled", cls: "bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200" },
+};
+const FOCUS_BOX: Record<NeedState, string> = {
+  help: "bg-[#FDECEA] dark:bg-red-950/40",
+  idle: "bg-[#FDF1E6] dark:bg-orange-950/30",
+  stuck: "bg-[#FCF5DD] dark:bg-amber-950/30",
+  on_track: "bg-[#E9F5EE] dark:bg-green-950/30",
+  done: "bg-[#F5F4F1] dark:bg-gray-700",
+};
+const FOCUS_INK: Record<NeedState, string> = {
+  help: "text-[#C2362B] dark:text-red-200",
+  idle: "text-[#A8521A] dark:text-orange-200",
+  stuck: "text-[#6B4E05] dark:text-amber-200",
+  on_track: "text-[#276B43] dark:text-green-200",
+  done: "text-ink-2 dark:text-gray-200",
+};
+const OUTLINE_BTN =
+  "inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-line-hover bg-white px-4 text-sm text-ink transition-colors duration-150 ease-out hover:bg-subtle focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 [@media(pointer:coarse)]:h-11";
+const INK_BTN =
+  "inline-flex h-10 items-center justify-center whitespace-nowrap rounded-[10px] px-[18px] text-sm font-medium text-white transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 [@media(pointer:coarse)]:h-11";
+const H3 = "text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-2 dark:text-gray-300";
+const PLAN_DONE: ReadonlySet<PlanItemStatus> = new Set<PlanItemStatus>(["DONE"]);
 const REFRESH_MS = 15_000;
+
+function TileGrid({ label, tiles, cols, focusId, onOpen }: { label: string; tiles: ConsoleTile[]; cols: string; focusId: string | null; onOpen: (t: ConsoleTile) => void }) {
+  return (
+    <ul aria-label={label} className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${cols}`}>
+      {tiles.map((t) => (
+        <li key={t.enrollmentId}>
+          <ConsoleTileButton tile={t} selected={t.enrollmentId === focusId} onOpen={onOpen} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function TutorConsole({ session, tiles, focusId, focus }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [view, setView] = useState<View>("all");
   const focused = tiles.find((t) => t.enrollmentId === focusId) ?? null;
 
   // Live view: re-read the server state while the session runs.
@@ -113,125 +147,209 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   }
 
   const counts = tiles.reduce<Partial<Record<NeedState, number>>>((acc, t) => ({ ...acc, [t.state]: (acc[t.state] ?? 0) + 1 }), {});
+  const chip = STATUS_CHIP[session.status];
+  const oversize = groupSizeWarnings(tiles.length)[0];
+  const cols = focused ? "xl:grid-cols-3" : view === "all" ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-3 xl:grid-cols-4";
+  const groups =
+    view === "all"
+      ? [{ key: "all", Icon: LayoutGrid, title: "All students", sub: " · sorted by need", label: "Students by need", tiles }]
+      : groupByLocation(tiles).map((g) => ({
+          key: g.location,
+          Icon: GROUP_ICON[g.location],
+          title: g.title,
+          sub: ` · ${g.tiles.length} student${g.tiles.length === 1 ? "" : "s"}`,
+          label: g.title,
+          tiles: g.tiles,
+        }));
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 shadow dark:bg-gray-800">
-        <h1 className="flex-1 text-2xl font-bold text-gray-900 dark:text-white">{session.title}</h1>
-        <p className="text-sm text-gray-600 dark:text-gray-300" aria-live="polite">
-          {(Object.keys(NEED_LABEL) as NeedState[])
-            .filter((s) => counts[s])
-            .map((s) => `${counts[s]} ${NEED_LABEL[s].toLowerCase()}`)
-            .join(" · ") || "No students"}
-        </p>
-        <a href={`/dashboard/tutor/sessions/${session.id}/labels`} className={`${btn} text-blue-700 underline hover:text-blue-900 dark:text-blue-300`}>
+    <div className="flex flex-col">
+      <header className="flex flex-wrap items-center gap-4 border-b border-line bg-white px-4 py-[18px] dark:border-gray-700 dark:bg-gray-800 sm:px-7">
+        <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip.cls}`}>
+              {session.status === "LIVE" && <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#C2362B]" />}
+              {chip.label}
+              {session.liveMinutes !== null && ` · ${session.liveMinutes} min`}
+            </span>
+            <span className="font-mono text-xs text-ink-3 dark:text-gray-400">{session.timesLabel}</span>
+          </div>
+          <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink dark:text-white">{session.title}</h1>
+          <p className="sr-only" aria-live="polite">
+            {(Object.keys(NEED_LABEL) as NeedState[])
+              .filter((s) => counts[s])
+              .map((s) => `${counts[s]} ${NEED_LABEL[s].toLowerCase()}`)
+              .join(" · ") || "No students"}
+          </p>
+        </div>
+        <Segmented<View>
+          label="View"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "all", label: "All students" },
+            { value: "split", label: "In room / Online" },
+          ]}
+        />
+        <Link href={`/dashboard/tutor/sessions/${session.id}/labels`} className={OUTLINE_BTN}>
+          <Printer className="h-4 w-4" aria-hidden="true" />
           Paper labels
-        </a>
+        </Link>
         {session.status === "SCHEDULED" && (
-          <button type="button" disabled={busy} onClick={() => setStatus("LIVE")} className={`${btn} bg-green-600 text-white hover:bg-green-700`}>
+          <button type="button" disabled={busy} onClick={() => setStatus("LIVE")} className={`${INK_BTN} bg-role-tutor hover:bg-[#2A58A6]`}>
             Start session
           </button>
         )}
         {session.status === "LIVE" && (
-          <button type="button" disabled={busy} onClick={() => setStatus("COMPLETED")} className={`${btn} bg-gray-700 text-white hover:bg-gray-800`}>
+          <button type="button" disabled={busy} onClick={() => setStatus("COMPLETED")} className={`${INK_BTN} bg-ink hover:bg-[#2A3442] dark:bg-gray-600 dark:hover:bg-gray-500`}>
             End session
           </button>
         )}
       </header>
 
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {oversize && (
+        <Banner tone="warning" testId="group-size-warning" title={`${tiles.length} students with one tutor.`} className="rounded-none border-x-0 border-t-0 px-4 sm:px-7">
+          Above the {EFFECTIVE_GROUP_SIZE} recommended. {GROUP_SIZE_WARNING_TEXT[oversize]}
+        </Banner>
+      )}
 
-      <div className={`grid gap-6 ${focused ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]" : ""}`}>
-        <ul aria-label="Students by need" className={`grid gap-3 ${focused ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5"}`}>
-          {tiles.map((t) => (
-            <li key={t.enrollmentId}>
-              <button
-                type="button"
-                data-testid="console-tile"
-                aria-pressed={t.enrollmentId === focusId}
-                onClick={() => openFocus(t)}
-                className={`h-full w-full rounded-xl border-2 p-3 text-left shadow-sm transition hover:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 ${STATE_CLS[t.state]} ${t.enrollmentId === focusId ? "ring-4 ring-blue-500" : ""}`}
-              >
-                <span className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-gray-900 dark:text-white">{t.studentName}</span>
-                  <span data-testid="tile-state" className={`rounded-full px-2 py-0.5 text-xs font-bold ${BADGE_CLS[t.state]}`}>{NEED_LABEL[t.state]}</span>
-                </span>
-                <span className="mt-1 block text-sm text-gray-700 dark:text-gray-200">
-                  {t.current ? `${KIND[t.current.kind]}: ${t.current.title}` : "Plan finished"}
-                </span>
-                <span className="mt-1 block text-xs text-gray-600 dark:text-gray-300">
-                  {t.reason}
-                  {t.minutesOnItem !== null && ` · ${t.minutesOnItem} min on item`}
-                  {` · ${t.activeMinutes} min active`}
-                  {` · ${t.minutesSinceVisit === null ? "not visited yet" : `visited ${t.minutesSinceVisit} min ago`}`}
-                </span>
-                {t.help && (
-                  <span className="mt-1 block text-xs font-semibold text-red-800 dark:text-red-200">
-                    ✋ {t.help.priority.toLowerCase()} help{t.help.message ? `: “${t.help.message}”` : ""}
-                  </span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
+      {error && (
+        <p role="alert" className="px-4 pt-4 text-sm text-[#9B2A20] dark:text-red-300 sm:px-7">
+          {error}
+        </p>
+      )}
+
+      <div className="grid gap-5 px-4 pt-5 sm:px-7 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <NeedsYouNow tiles={needsYouNow(tiles)} videoHref={session.videoHref} onOpen={openFocus} />
+        <RoomAtAGlance tiles={tiles} />
+      </div>
+
+      <div className={`grid items-start gap-5 px-4 pb-8 pt-5 sm:px-7 ${focused ? "xl:grid-cols-[minmax(0,1fr)_380px]" : ""}`}>
+        <div className="flex min-w-0 flex-col gap-5">
+          {tiles.length === 0 && <p className="text-sm text-ink-3 dark:text-gray-400">No students in this session yet.</p>}
+          {tiles.length > 0 &&
+            groups.map((g) => (
+              <section key={g.key} aria-labelledby={`group-${g.key}`} className="flex flex-col gap-3">
+                <h2 id={`group-${g.key}`} className="flex items-center gap-2 text-[13px] text-ink-2 dark:text-gray-300">
+                  <g.Icon className="h-4 w-4" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-ink dark:text-white">{g.title}</span>
+                  {g.sub}
+                </h2>
+                <TileGrid label={g.label} tiles={g.tiles} cols={cols} focusId={focusId} onOpen={openFocus} />
+              </section>
+            ))}
+        </div>
 
         {focused && focus && (
-          <section aria-label={`Focus on ${focused.studentName}`} className="space-y-4 rounded-2xl bg-white p-4 shadow dark:bg-gray-800">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                {focused.studentName}
-                {focused.lessonTitle && <span className="ml-2 text-sm font-normal text-gray-500 dark:text-gray-400">{focused.lessonTitle}</span>}
-              </h2>
-              <button type="button" onClick={() => router.push("?", { scroll: false })} className={`${btn} text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700`}>
-                Close
+          <section
+            aria-label={`Focus on ${focused.studentName}`}
+            className="order-first flex flex-col gap-4 rounded-card border border-line bg-white p-5 dark:border-gray-700 dark:bg-gray-800 xl:sticky xl:top-5 xl:order-none"
+          >
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-subtle font-medium text-ink dark:bg-gray-700 dark:text-white">
+                {initials(focused.studentName)}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <h2 className="text-[17px] font-semibold text-ink dark:text-white">{focused.studentName}</h2>
+                <p className="text-xs text-ink-3 dark:text-gray-400">
+                  {[LOCATION_LABEL[focused.location], focused.lessonTitle, `${focused.activeMinutes} min active`].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => router.push("?", { scroll: false })}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] border border-line text-ink-2 hover:bg-subtle focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            {focused.help && (
-              <div className="space-y-3 rounded-lg bg-red-50 p-3 dark:bg-red-950/40">
-                <p className="text-sm text-red-900 dark:text-red-100">
-                  Help requested{focused.help.message ? `: “${focused.help.message}”` : ""}{" "}
-                  <Link href={`/dashboard/tutor/help/${focused.help.id}`} className="font-semibold underline">
+            <div className={`rounded-xl px-3.5 py-3 text-[13px] leading-relaxed text-ink dark:text-gray-100 ${FOCUS_BOX[focused.state]}`}>
+              <strong className={`font-semibold ${FOCUS_INK[focused.state]}`}>{NEED_STATES[focused.state].label}</strong>
+              {" · "}
+              {focused.help ? (
+                <>
+                  asked{focused.help.message ? <>: <span className="font-read">“{focused.help.message}”</span></> : " for help"}{" "}
+                  <Link href={`/dashboard/tutor/help/${focused.help.id}`} className="font-semibold underline underline-offset-4">
                     Details
                   </Link>
-                </p>
+                </>
+              ) : (
+                <>
+                  {focused.reason.toLowerCase()}
+                  {focused.minutesOnItem !== null && `, ${focused.minutesOnItem} min on current item`}
+                </>
+              )}
+            </div>
+
+            {(focused.help || (focused.location === "online" && session.videoHref)) && (
+              <div className="flex flex-col gap-3">
+                {focused.location === "online" && session.videoHref && (
+                  <a
+                    href={session.videoHref}
+                    {...(/^https?:\/\//.test(session.videoHref) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className={`${OUTLINE_BTN} h-11 self-start`}
+                  >
+                    <Video className="h-4 w-4" aria-hidden="true" />
+                    Join video
+                  </a>
+                )}
                 {/* Only staff reach the console, and staff all share the same steps. */}
-                <HelpRequestActions key={focused.help.id} id={focused.help.id} actions={helpActions(focused.help.status, "TEACHER")} canReply idPrefix="console-help" />
+                {focused.help && (
+                  <HelpRequestActions key={focused.help.id} id={focused.help.id} actions={helpActions(focused.help.status, "TEACHER")} canReply idPrefix="console-help" />
+                )}
               </div>
             )}
 
-            <PlanEditor plans={[focus.plan]} />
+            <div className="flex flex-col gap-2">
+              <h3 className={H3}>Today&apos;s plan</h3>
+              {focus.plan.items.length === 0 ? (
+                <p className="text-sm text-ink-3 dark:text-gray-400">No plan for this session yet.</p>
+              ) : (
+                <PlanChecklist items={focus.plan.items} />
+              )}
+              <details className="text-sm">
+                <summary className="cursor-pointer rounded-lg py-1 font-medium text-[var(--role-ink,#1E4A94)] dark:text-blue-300">Edit plan</summary>
+                <div className="mt-2">
+                  <PlanEditor plans={[focus.plan]} />
+                </div>
+              </details>
+            </div>
 
-            <form onSubmit={addNote} className="flex gap-2">
-              <label htmlFor="focus-note" className="sr-only">Note about {focused.studentName}</label>
-              <input
+            <form onSubmit={addNote} className="flex flex-col gap-2">
+              <h3 className={H3}>
+                <label htmlFor="focus-note">Note</label>
+              </h3>
+              <textarea
                 id="focus-note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Quick note (staff only)"
+                placeholder="Private note for this student's record"
                 maxLength={1000}
-                className="flex-1 rounded-lg border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+                rows={3}
+                className="min-h-[70px] resize-y rounded-[10px] border border-line-hover px-3 py-2.5 text-[13px] text-ink dark:border-gray-600 dark:bg-gray-900 dark:text-white"
               />
-              <button type="submit" disabled={busy || !note.trim()} className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}>
+              <button type="submit" disabled={busy || !note.trim()} className={`${OUTLINE_BTN} self-start`}>
                 Add note
               </button>
             </form>
 
-            <div className="space-y-2">
-              <h3 className="font-semibold text-gray-900 dark:text-white">Paper work</h3>
+            <div className="flex flex-col gap-2">
+              <h3 className={H3}>Paper work</h3>
               {focus.paper.map((p) => (
                 <PaperMarkForm key={p.id} paper={p} />
               ))}
               <PaperUpload enrollmentId={focused.enrollmentId} label={`Photo of ${focused.studentName}'s paper work`} />
             </div>
 
-            <div>
-              <h3 className="font-semibold text-gray-900 dark:text-white">Work record</h3>
+            <div className="flex flex-col gap-2">
+              <h3 className={H3}>Work record</h3>
               {focus.workRecord.length ? (
-                <ol className="mt-2 space-y-1 text-sm text-gray-700 dark:text-gray-200">
+                <ol className="space-y-1 text-sm text-ink-2 dark:text-gray-200">
                   {focus.workRecord.map((w) => (
                     <li key={w.id}>
-                      <time dateTime={w.at} className="mr-2 text-gray-500 dark:text-gray-400">
+                      <time dateTime={w.at} className="mr-2 font-mono text-xs text-ink-3 dark:text-gray-400">
                         {new Date(w.at).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
                       </time>
                       {EVENT[w.type] ?? w.type}
@@ -239,12 +357,52 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                   ))}
                 </ol>
               ) : (
-                <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Nothing recorded yet this session.</p>
+                <p className="text-sm text-ink-3 dark:text-gray-400">Nothing recorded yet this session.</p>
               )}
             </div>
           </section>
         )}
       </div>
     </div>
+  );
+}
+
+/** Read-only checklist of the student's plan: done ticked, the current item tinted, skipped struck through. */
+function PlanChecklist({ items }: { items: StudentPlanView["items"] }) {
+  const current = currentPlanItem(items);
+  return (
+    <ol className="flex flex-col gap-1">
+      {[...items]
+        .sort((a, b) => a.order - b.order)
+        .map((i) => {
+          const done = PLAN_DONE.has(i.status);
+          const isCurrent = i.id === current?.id;
+          const kind = KIND[i.kind];
+          return (
+            <li
+              key={i.id}
+              aria-current={isCurrent ? "step" : undefined}
+              className={`flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px] ${isCurrent ? "bg-[#EAF0FA] dark:bg-blue-950/40" : ""}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-white ${
+                  done ? "border-[#2E7D4F] bg-[#2E7D4F]" : isCurrent ? "border-role-tutor bg-white dark:bg-gray-800" : "border-line-hover bg-white dark:border-gray-500 dark:bg-gray-800"
+                }`}
+              >
+                {done && <Check className="h-3 w-3" />}
+              </span>
+              <span className={`flex-1 ${i.status === "SKIPPED" ? "text-ink-3 line-through dark:text-gray-400" : "text-ink dark:text-white"}`}>
+                {i.title}
+                <span className="sr-only">{done ? " (done)" : i.status === "SKIPPED" ? " (skipped)" : isCurrent ? " (now)" : ""}</span>
+              </span>
+              <span className="flex items-center gap-1 text-[11px] text-ink-3 dark:text-gray-400">
+                <kind.Icon className="h-3 w-3" aria-hidden="true" />
+                {kind.label}
+              </span>
+            </li>
+          );
+        })}
+    </ol>
   );
 }

@@ -14,6 +14,7 @@ const EXEMPT: Record<string, string> = {
   "app/api/academic/sessions/presence/route.ts": "student heartbeat every 30 s; recorded in SessionPresenceLog",
   "app/api/v1/exercises/[id]/start/route.ts": "a student's own work; recorded in the append-only work record (ActivityLog)",
   "app/api/v1/exercises/[id]/submit/route.ts": "a student's own work; recorded in the append-only work record (ActivityLog)",
+  "app/api/v1/exercises/[id]/check/route.ts": "read-only: grades one item of the caller's own attempt and saves nothing",
 };
 
 const AUDIT_CALL = /\b(createAuditLog|auditCreate|auditUpdate|auditDelete|auditApprove|auditReject|auditEscalate)\s*\(/;

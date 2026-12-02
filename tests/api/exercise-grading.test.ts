@@ -1,4 +1,15 @@
-import { gradeAnswers, parseNumber, publicQuestions, reviewAnswers } from "@/lib/exercises";
+// @featuretrace:exercise-item-check — Grading: whole submissions and one item at a time, never leaking the key.
+// Layer: test
+// Related: lib/exercises.ts
+//          app/api/v1/exercises/[id]/check/route.ts
+import type { Mock } from "vitest";
+import { checkOneAnswer, gradeAnswers, parseNumber, publicQuestions, reviewAnswers } from "@/lib/exercises";
+import { POST as checkItem } from "@/app/api/v1/exercises/[id]/check/route";
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/lib/auth";
+
+vi.mock("@/lib/prisma", () => ({ prisma: { exerciseAttempt: { findUnique: vi.fn() } } }));
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 
 describe("lib/exercises", () => {
   it("grades MCQ by questionIndex with equal shares of maxScore", () => {
@@ -68,5 +79,103 @@ describe("lib/exercises", () => {
       const fib = { exerciseType: "FILL_IN_BLANK", questions: [{ question: "The cat ___" }], expectedAnswers: [{ questionIndex: 0, answer: "sat", acceptableVariants: ["sits"] }] };
       expect(reviewAnswers(fib, [{ questionIndex: 0, answer: "Sits" }])[0]).toMatchObject({ given: "Sits", expected: "sat", correct: true });
     });
+  });
+});
+
+describe("checkOneAnswer (one item, for the lesson player's Check button)", () => {
+  const mcq = {
+    exerciseType: "MULTIPLE_CHOICE",
+    questions: [{ question: "2 + 2?", options: ["3", "4", "5"] }, { question: "Pick red", options: ["red", "blue"] }],
+    expectedAnswers: [
+      { questionIndex: 0, answer: 1, explanation: "Two and two more make four." },
+      { questionIndex: 1, answer: 0, points: 0 },
+    ],
+  };
+
+  it("marks a right answer correct and gives the server-side explanation", () => {
+    expect(checkOneAnswer(mcq, 0, { selectedOption: 1 })).toEqual({ gradable: true, correct: true, explanation: "Two and two more make four." });
+  });
+
+  it("marks a wrong answer incorrect and withholds the explanation (it could reveal the key)", () => {
+    expect(checkOneAnswer(mcq, 0, { selectedOption: 2 })).toEqual({ gradable: true, correct: false, explanation: null });
+  });
+
+  it("grades by questionIndex and ignores per-question points of 0", () => {
+    expect(checkOneAnswer(mcq, 1, { selectedOption: 0 }).correct).toBe(true);
+    expect(checkOneAnswer(mcq, 1, { selectedOption: 1 }).correct).toBe(false);
+  });
+
+  it("agrees with gradeAnswers for fractions and fill-in variants", () => {
+    const num = { exerciseType: "NUMERICAL", questions: [{ question: "1/2 + 1/4" }], expectedAnswers: [{ answer: "3/4" }] };
+    expect(checkOneAnswer(num, 0, { answer: "0.75" }).correct).toBe(true);
+    const fib = { exerciseType: "FILL_IN_BLANK", questions: [{ question: "The cat ___" }], expectedAnswers: [{ questionIndex: 0, answer: "sat", acceptableVariants: ["sits"] }] };
+    expect(checkOneAnswer(fib, 0, { answer: " Sits" }).correct).toBe(true);
+  });
+
+  it("is not gradable when the type isn't auto-graded or the item has no key", () => {
+    const sa = { exerciseType: "SHORT_ANSWER", questions: [{ question: "Why?" }], expectedAnswers: [{ questionIndex: 0, answer: "x" }] };
+    expect(checkOneAnswer(sa, 0, { answer: "x" })).toEqual({ gradable: false, correct: null, explanation: null });
+    expect(checkOneAnswer({ ...mcq, expectedAnswers: [] }, 0, { selectedOption: 1 })).toEqual({ gradable: false, correct: null, explanation: null });
+  });
+});
+
+describe("POST /api/v1/exercises/[id]/check", () => {
+  const attempt = {
+    id: "att-1",
+    studentId: "stu-1",
+    exerciseId: "ex-1",
+    status: "IN_PROGRESS",
+    exercise: {
+      exerciseType: "MULTIPLE_CHOICE",
+      questions: [{ question: "Which is 3/4?", options: ["A", "B", "C", "D"], correctOption: 2, explanation: "C is three quarter-steps from 0." }],
+      expectedAnswers: [{ questionIndex: 0, correctOption: 2, explanation: "C is three quarter-steps from 0." }],
+    },
+  };
+  const call = (body: unknown, id = "ex-1") =>
+    checkItem(new Request(`http://localhost/api/v1/exercises/${id}/check`, { method: "POST", body: JSON.stringify(body) }) as never, {
+      params: Promise.resolve({ id }),
+    });
+
+  beforeEach(() => {
+    (auth as Mock).mockResolvedValue({ user: { id: "stu-1", role: "STUDENT", centerId: "c1" } });
+    (prisma.exerciseAttempt.findUnique as Mock).mockResolvedValue(attempt);
+  });
+
+  it("returns only whether one item is right", async () => {
+    const res = await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 2 } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      success: true,
+      data: { questionIndex: 0, gradable: true, correct: true, explanation: "C is three quarter-steps from 0." },
+    });
+  });
+
+  it("negative: a wrong answer's response carries no answer key, no explanation and no questions", async () => {
+    const res = await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 0 } });
+    const raw = await res.text();
+    expect(JSON.parse(raw)).toEqual({ success: true, data: { questionIndex: 0, gradable: true, correct: false, explanation: null } });
+    for (const leak of ["correctOption", "expectedAnswers", "\"answer\"", "explanation\":\"", "questions", "quarter-steps"]) {
+      expect(raw).not.toContain(leak);
+    }
+  });
+
+  it("rejects signed-out callers, other students' attempts and finished attempts", async () => {
+    (auth as Mock).mockResolvedValueOnce(null);
+    expect((await call({ attemptId: "att-1", questionIndex: 0, answer: {} })).status).toBe(401);
+    (auth as Mock).mockResolvedValueOnce({ user: { id: "stu-2", role: "STUDENT", centerId: "c1" } });
+    expect((await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 2 } })).status).toBe(403);
+    (prisma.exerciseAttempt.findUnique as Mock).mockResolvedValueOnce({ ...attempt, status: "AUTO_GRADED" });
+    expect((await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 2 } })).status).toBe(409);
+    (auth as Mock).mockResolvedValueOnce({ user: { id: "t-1", role: "TEACHER", centerId: "c1" } });
+    expect((await call({ attemptId: "att-1", questionIndex: 0, answer: {} })).status).toBe(403);
+  });
+
+  it("validates the attempt, the exercise and the question index", async () => {
+    expect((await call({ questionIndex: 0, answer: {} })).status).toBe(400);
+    expect((await call({ attemptId: "att-1", questionIndex: 5, answer: { selectedOption: 1 } })).status).toBe(400);
+    expect((await call({ attemptId: "att-1", questionIndex: -1, answer: { selectedOption: 1 } })).status).toBe(400);
+    expect((await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 1 } }, "ex-other")).status).toBe(400);
+    (prisma.exerciseAttempt.findUnique as Mock).mockResolvedValueOnce(null);
+    expect((await call({ attemptId: "att-x", questionIndex: 0, answer: {} })).status).toBe(404);
   });
 });

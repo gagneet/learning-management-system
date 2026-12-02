@@ -44,6 +44,20 @@ test.describe("TC-7 tutor console", () => {
     await expect(page.getByRole("region", { name: `Focus on ${name}` }).getByText("Tutor visit").first()).toBeVisible();
   });
 
+  test("the In room / Online switch splits the same tiles by where students are", async ({ page }) => {
+    test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
+    await login(page, "teacher");
+    await page.goto(`/dashboard/tutor/sessions/${sessionId}/live`);
+    await expect(page.getByRole("heading", { name: "Needs you now" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Room at a glance" })).toBeVisible();
+    const view = page.getByRole("group", { name: "View" });
+    await view.getByRole("button", { name: "In room / Online" }).click();
+    await expect(view.getByRole("button", { name: "In room / Online" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("list", { name: "Students by need" })).toHaveCount(0);
+    await expect(page.getByRole("list", { name: /^(In the room|Online|Location unknown)$/ }).first()).toBeVisible();
+    await expect(page.getByTestId("console-tile")).toHaveCount(studentCount);
+  });
+
   test("another tutor's session is not found", async ({ page }) => {
     test.skip(!otherSessionId, "seed has no session for teacher2");
     await login(page, "teacher");

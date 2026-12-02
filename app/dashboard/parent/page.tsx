@@ -1,201 +1,228 @@
-import { auth } from "@/lib/auth";
+// @featuretrace:parent-overview — Parent dashboard for the selected child (header switcher / in-page pills, al_child cookie).
+// Levels are turned into Year levels here (levelLabel FAMILY), so no assessment age is serialised; no XP or ranks.
+// Layer: frontend
+// Data flow: auth → parent's children → selectedChild(cookie) → Prisma (that child only) → lib/parent-overview → ParentDashboardView
+// Related: lib/parent-overview.ts
+//          lib/parent-child.ts
+//          app/dashboard/parent/ParentDashboardView.tsx
+//          app/dashboard/parent/ChildPills.tsx
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
-import { gamificationFor } from "@/lib/gamification-settings";
-import { ParentDashboardClient } from "./ParentDashboardClient";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
+import { levelLabel } from "@/lib/tutoring/levels";
+import { chronoAge, expectedYear, levelGap, periodRanges } from "@/lib/supervisor-analytics";
+import {
+  dayLabel,
+  dayMonth,
+  expectedByTerm,
+  fraction,
+  levelByTerm,
+  modeLabel,
+  nextStep,
+  progressTag,
+  subjectName,
+  termPoints,
+  whenLabel,
+  yearAxis,
+  yearName,
+} from "@/lib/parent-overview";
+import { ParentDashboardView, type ParentView } from "./ParentDashboardView";
+
+const AVATARS = ["#0E7C86", "#2F62B8", "#A23B7A", "#2E7D4F"]; // white initials at ≥ 4.5:1
+const PRESENT = ["PRESENT", "LATE"] as const;
+const MARKED = ["PRESENT", "LATE", "ABSENT", "EXCUSED"] as const;
+const DONE = ["SUBMITTED", "GRADED", "RETURNED"] as const;
+const UNPAID = ["SENT", "PARTIAL", "OVERDUE"] as const;
+const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+const first = (name: string) => name.split(" ")[0] || name;
+const aud = (n: number) => n.toLocaleString("en-AU", { style: "currency", currency: "AUD" });
+const PAGE = "flex-1 scroll-mt-20 px-4 pb-10 pt-8 sm:px-10";
 
 export default async function ParentDashboardPage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
+  if (user.role !== "PARENT") redirect("/dashboard");
 
-  if (user.role !== "PARENT") {
-    redirect("/dashboard");
+  const [children, jar, tz] = await Promise.all([
+    prisma.user.findMany({
+      where: { parentId: user.id, role: "STUDENT" },
+      select: { id: true, name: true, dateOfBirth: true },
+      orderBy: { name: "asc" },
+    }),
+    cookies(),
+    centreTimezone(user.centerId),
+  ]);
+  const child = selectedChild(children, jar.get(CHILD_COOKIE)?.value);
+
+  if (!child) {
+    return (
+      <main id="main-content" className={PAGE}>
+        <h1 className="text-2xl font-semibold text-ink dark:text-white">No children linked</h1>
+        <p className="mt-2 text-ink-2 dark:text-gray-300">Please contact your centre administrator to link your children&apos;s accounts.</p>
+      </main>
+    );
   }
 
   const now = new Date();
-  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+  const term = periodRanges("term", now, tz).current;
+  const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
 
-  const { enabled: rewards } = await gamificationFor(user.centerId);
-
-  // Fetch parent's children with all related data in a single optimized query
-  const children = await prisma.user.findMany({
-    where: {
-      parentId: user.id,
-      role: "STUDENT",
-    },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      avatar: true,
-      academicProfile: true,
-      badgeAwards: { ...badgeAwardArgs, take: 5 },
-      gamificationProfile: {
-        include: {
-          achievements: {
-            orderBy: { earnedAt: "desc" },
-            take: 5,
-          },
+  const [placements, recent, next, attendance, homework, catchup, unpaid] = await Promise.all([
+    prisma.studentAgeAssessment.findMany({
+      where: { studentId: child.id, status: { not: "ARCHIVED" } },
+      select: {
+        subject: true,
+        lessonsCompleted: true,
+        readyForPromotion: true,
+        placedAt: true,
+        currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
+        initialAge: { select: { australianYear: true } },
+        historyLog: { select: { createdAt: true, toAge: { select: { australianYear: true } } }, orderBy: { createdAt: "asc" } },
+      },
+      orderBy: { subject: "asc" },
+    }),
+    prisma.studentSessionEnrollment.findMany({
+      where: { studentId: child.id, session: { startTime: { lte: now }, status: { not: "CANCELLED" } } },
+      select: {
+        id: true,
+        session: { select: { title: true, startTime: true, sessionMode: true, tutor: { select: { name: true } } } },
+        // Parents only ever get notes the tutor shared with them
+        tutorNotes: {
+          where: { visibility: "EXTERNAL" },
+          select: { content: true, tutor: { select: { name: true } } },
+          orderBy: { createdAt: "desc" },
+          take: 1,
         },
       },
-      enrollments: {
-        include: {
-          course: {
-            select: {
-              id: true,
-              title: true,
-              slug: true,
-              teacher: {
-                select: {
-                  name: true,
-                  email: true,
-                },
-              },
-            },
-          },
-        },
+      orderBy: { session: { startTime: "desc" } },
+      take: 3,
+    }),
+    prisma.studentSessionEnrollment.findFirst({
+      where: { studentId: child.id, session: { OR: [{ status: "LIVE" }, { status: "SCHEDULED", startTime: { gte: now } }] } },
+      select: {
+        session: { select: { title: true, startTime: true, sessionMode: true, physicalLocation: true, tutor: { select: { name: true } } } },
       },
-      studentSessionEnrollments: {
-        where: {
-          session: {
-            startTime: {
-              gte: now,
-            },
-            status: {
-              in: ["SCHEDULED", "LIVE"],
-            },
-          },
-        },
-        include: {
-          session: {
-            select: {
-              id: true,
-              title: true,
-              startTime: true,
-              endTime: true,
-              duration: true,
-              sessionMode: true,
-              physicalLocation: true,
-              status: true,
-              tutor: {
-                select: {
-                  name: true,
-                  email: true,
-                },
-              },
-            },
-          },
-          course: {
-            select: {
-              title: true,
-            },
-          },
-          lesson: {
-            select: {
-              title: true,
-            },
-          },
-        },
-        orderBy: {
-          session: {
-            startTime: "asc",
-          },
-        },
-        take: 10,
-      },
-      studentHomework: {
-        where: {
-          dueDate: {
-            gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
-          },
-        },
-        include: {
-          exercise: {
-            select: {
-              id: true,
-              title: true,
-              exerciseType: true,
-            },
-          },
-          course: {
-            select: {
-              title: true,
-            },
-          },
-        },
-        orderBy: {
-          dueDate: "asc",
-        },
-        take: 10,
-      },
-    },
-  });
+      orderBy: { session: { startTime: "asc" } },
+    }),
+    prisma.attendanceRecord.findMany({
+      where: { studentId: child.id, status: { in: [...MARKED] }, session: { startTime: { gte: term.start, lte: now } } },
+      select: { status: true },
+    }),
+    prisma.homeworkAssignment.findMany({
+      where: { studentId: child.id, dueDate: { gte: term.start, lte: now } },
+      select: { status: true },
+    }),
+    prisma.catchUpPackage.findFirst({
+      where: { studentId: child.id, status: { in: ["PENDING", "IN_PROGRESS", "OVERDUE"] } },
+      select: { status: true, dueDate: true, session: { select: { startTime: true } } },
+      orderBy: { dueDate: "asc" },
+    }),
+    // The family's bill: every child's issued, unpaid invoices
+    prisma.invoice.findMany({
+      where: { studentId: { in: children.map((c) => c.id) }, status: { in: [...UNPAID] } },
+      select: { balance: true, dueDate: true, studentId: true },
+      orderBy: { dueDate: "asc" },
+    }),
+  ]);
 
-  if (children.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-        <main id="main-content" className="container mx-auto px-4 py-8 flex-1 scroll-mt-20">
-          <div className="text-center py-12">
-            <div className="text-6xl mb-4">👨‍👩‍👧‍👦</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              No Children Linked
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Please contact your center administrator to link your children&apos;s accounts.
-            </p>
-          </div>
-        </main>
-      </div>
-    );
-  }
-
-  // Process children data to match expected format
-  const childrenData = children.map((child) => {
-    // Split sessions into upcoming (next 7 days) and today's sessions
-    const upcomingSessions = child.studentSessionEnrollments.filter(
-      (enrollment) =>
-        enrollment.session.startTime >= now &&
-        enrollment.session.startTime <= new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
-    );
-
-    const todaySessions = child.studentSessionEnrollments.filter(
-      (enrollment) =>
-        enrollment.session.startTime >= todayStart &&
-        enrollment.session.startTime < todayEnd
-    );
-
+  // ── How {child} is going ───────────────────────────────────────────────────
+  const subjects: ParentView["subjects"] = placements.map((p) => {
+    const level = levelLabel(p.currentAge, "FAMILY");
+    const gap = age === null ? null : levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth);
+    const done = Math.min(25, p.lessonsCompleted);
     return {
-      id: child.id,
-      name: child.name,
-      email: child.email,
-      avatar: child.avatar,
-      academicProfile: child.academicProfile,
-      // Centre rewards switch off → no rewards shown to parents (lib/gamification-settings.ts).
-      gamificationProfile: rewards && child.gamificationProfile ? { ...child.gamificationProfile, badges: child.badgeAwards.map(toBadgeView) } : null,
-      enrollments: child.enrollments,
-      upcomingSessions,
-      todaySessions,
-      homeworkAssignments: child.studentHomework,
-      recentActivity: [], // Can be populated separately if needed
+      subject: p.subject,
+      name: subjectName(p.subject),
+      level,
+      expected: age === null ? null : `Age-expected: ${yearName(expectedYear(age))}`,
+      tag: gap === null ? null : progressTag(gap),
+      done,
+      next: nextStep(done, p.readyForPromotion),
     };
   });
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+  let chart: ParentView["chart"] = null;
+  const charted = [...placements].sort((a, b) => b.historyLog.length - a.historyLog.length)[0];
+  if (charted && child.dateOfBirth) {
+    const terms = termPoints(now, tz);
+    const history = [
+      { at: charted.placedAt, year: (charted.initialAge ?? charted.currentAge).australianYear },
+      ...charted.historyLog.map((h) => ({ at: h.createdAt, year: h.toAge.australianYear })),
+      { at: now, year: charted.currentAge.australianYear },
+    ];
+    const level = levelByTerm(history, terms);
+    const expected = expectedByTerm(child.dateOfBirth, terms);
+    const axis = level.some((x) => x !== null) ? yearAxis([...level, ...expected]) : null;
+    if (axis) chart = { subject: subjectName(charted.subject), labels: terms.map((t) => t.label), level, expected, ...axis };
+  }
 
-      <main id="main-content" className="container mx-auto px-4 py-8 flex-1 scroll-mt-20">
-        <ParentDashboardClient
-          parentName={user.name!}
-          childrenData={childrenData}
-        />
-      </main>
-    </div>
+  // ── Sessions ───────────────────────────────────────────────────────────────
+  const sessions: ParentView["sessions"] = recent.map((e) => {
+    const note = e.tutorNotes[0];
+    return {
+      id: e.id,
+      day: dayLabel(e.session.startTime, now, tz),
+      mode: modeLabel(e.session.sessionMode),
+      title: e.session.title,
+      note: note ? { text: note.content, by: note.tutor.name ?? "Your tutor" } : null,
+      tutor: e.session.tutor.name ?? "their tutor",
+    };
+  });
+  const s = next?.session;
+  const place =
+    s?.sessionMode === "ONLINE" ? "Online" : s?.sessionMode === "HYBRID" ? (s.physicalLocation ? `${s.physicalLocation} or online` : "In room or online") : (s?.physicalLocation ?? "In room");
+  const nextView: ParentView["next"] = s
+    ? { when: whenLabel(s.startTime, tz), where: [s.title, place, s.tutor.name].filter(Boolean).join(" · "), mode: modeLabel(s.sessionMode) }
+    : null;
+
+  // ── This term ──────────────────────────────────────────────────────────────
+  const attended = attendance.filter((a) => (PRESENT as readonly string[]).includes(a.status)).length;
+  const hwDone = homework.filter((h) => (DONE as readonly string[]).includes(h.status)).length;
+  const catchupText = catchup
+    ? catchup.status === "OVERDUE"
+      ? `Catch-up for ${dayMonth(catchup.session.startTime, tz)} was due ${dayMonth(catchup.dueDate, tz)}.`
+      : `Catch-up for ${dayMonth(catchup.session.startTime, tz)} is ready, due ${dayMonth(catchup.dueDate, tz)}.`
+    : null;
+
+  // ── Payments (Decimal → number on the server) ─────────────────────────────
+  let payments: ParentView["payments"] = null;
+  if (unpaid.length) {
+    const total = unpaid.reduce((a, i) => a + i.balance.toNumber(), 0);
+    const kids = new Set(unpaid.map((i) => i.studentId));
+    const soonest = unpaid[0].dueDate;
+    const who = kids.size > 1 ? `${kids.size} children` : first(children.find((c) => kids.has(c.id))?.name ?? "");
+    payments = {
+      amount: aud(total),
+      what: `${unpaid.length} unpaid invoice${unpaid.length === 1 ? "" : "s"}${who ? ` · ${who}` : ""}`,
+      due: `${soonest < now ? "Was due" : "Due"} ${dayLabel(soonest, now, tz) === "Today" ? "today" : dayLabel(soonest, now, tz)}`,
+    };
+  }
+
+  const view: ParentView = {
+    child: { id: child.id, first: first(child.name) },
+    kids: children.map((c, i) => ({
+      id: c.id,
+      name: c.name,
+      sub: c.dateOfBirth ? `age ${Math.floor(chronoAge(c.dateOfBirth, now))}` : "",
+      initials: initials(c.name),
+      colour: AVATARS[i % AVATARS.length],
+    })),
+    subjects,
+    chart,
+    sessions,
+    next: nextView,
+    term: { attended: fraction(attended, attendance.length), homework: fraction(hwDone, homework.length), catchup: catchupText },
+    payments,
+  };
+
+  return (
+    <main id="main-content" className={PAGE}>
+      <ParentDashboardView v={view} />
+    </main>
   );
 }

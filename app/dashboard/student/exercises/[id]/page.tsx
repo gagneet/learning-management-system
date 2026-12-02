@@ -1,4 +1,5 @@
 // @featuretrace:exercise-ownership — Student exercise player page; 404 unless the student's centre may use the exercise.
+// @featuretrace:exercise-item-check — Lesson player route: answer keys stripped by publicQuestions, items checked server-side.
 // Layer: frontend
 // Data flow: student → /dashboard/student/exercises/[id] → canUseExercise → ExercisePlayer (centre-scoped)
 // Related: lib/exercises.ts
@@ -7,15 +8,18 @@ import { auth } from "@/lib/auth";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { canUseExercise, EXERCISE_OWNER_SELECT, exerciseLessonTitle, publicQuestions } from "@/lib/exercises";
+import { lessonPath, subjectName } from "@/lib/exercise-player";
 import ExercisePlayer from "@/components/exercises/ExercisePlayer";
 import PageCrumb from "@/components/navigation/PageCrumb";
+
+const LESSON_BACK = /^\/dashboard\/student\/assessment\/[\w-]+\/lesson\/[\w-]+$/;
 
 export default async function ExercisePage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ homework?: string; enrollment?: string }>;
+  searchParams: Promise<{ homework?: string; enrollment?: string; back?: string }>;
 }) {
   const session = await auth();
   if (!session) redirect("/login");
@@ -23,7 +27,7 @@ export default async function ExercisePage({
   if (user.role !== "STUDENT") redirect("/dashboard");
 
   const { id } = await params;
-  const { homework, enrollment } = await searchParams;
+  const { homework, enrollment, back } = await searchParams;
 
   const exercise = await prisma.exercise.findUnique({
     where: { id },
@@ -37,6 +41,10 @@ export default async function ExercisePage({
       timeLimit: true,
       isActive: true,
       ...EXERCISE_OWNER_SELECT,
+      // The owner fields plus what the player's lesson path shows.
+      ageLesson: {
+        select: { ...EXERCISE_OWNER_SELECT.ageLesson.select, subject: true, assessmentAge: { select: { displayLabel: true } } },
+      },
     },
   });
   if (!exercise || !exercise.isActive || !canUseExercise(user, exercise)) notFound();
@@ -61,6 +69,8 @@ export default async function ExercisePage({
       })
     : null;
   const sessionCrumb = ownEnrollment ? { label: "My session", href: `/dashboard/student/session/${ownEnrollment.sessionId}` } : null;
+  // Opened from a level lesson: lead back there (only that route shape, never an arbitrary URL).
+  const lessonBack = back && LESSON_BACK.test(back) ? back : null;
 
   const lastSubmitted = await prisma.exerciseAttempt.findFirst({
     where: { studentId: user.id, exerciseId: id, status: { not: "IN_PROGRESS" } },
@@ -68,11 +78,17 @@ export default async function ExercisePage({
     select: { score: true, maxScore: true, status: true, submittedAt: true },
   });
 
+  const lessonTitle = exerciseLessonTitle(exercise);
+  const path = exercise.ageLesson
+    ? lessonPath([subjectName(exercise.ageLesson.subject), `Level ${exercise.ageLesson.assessmentAge.displayLabel}`, lessonTitle])
+    : lessonPath([lessonTitle === "Practice" ? null : lessonTitle, exercise.title]);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 flex flex-col">
+    <>
       <PageCrumb label={exercise.title} />
-      <main className="container mx-auto px-4 py-8 flex-1 max-w-3xl">
+      <main className="mx-auto w-full max-w-[1360px] px-4 pb-12 pt-8 sm:px-10">
         <ExercisePlayer
+          path={path}
           exercise={{
             id: exercise.id,
             title: exercise.title,
@@ -80,12 +96,18 @@ export default async function ExercisePage({
             exerciseType: exercise.exerciseType,
             maxScore: exercise.maxScore,
             timeLimit: exercise.timeLimit,
-            lessonTitle: exerciseLessonTitle(exercise),
+            lessonTitle,
             questions: publicQuestions(exercise.questions),
           }}
           homeworkAssignmentId={homeworkRow?.id}
           sessionEnrollmentId={ownEnrollment ? enrollment : undefined}
-          backTo={sessionCrumb ? { href: sessionCrumb.href, label: "my session" } : undefined}
+          backTo={
+            sessionCrumb
+              ? { href: sessionCrumb.href, label: "my session" }
+              : lessonBack
+                ? { href: lessonBack, label: "the lesson" }
+                : undefined
+          }
           lastResult={
             lastSubmitted && {
               score: lastSubmitted.score,
@@ -96,6 +118,6 @@ export default async function ExercisePage({
           }
         />
       </main>
-    </div>
+    </>
   );
 }

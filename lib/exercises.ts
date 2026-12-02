@@ -1,4 +1,5 @@
 // @featuretrace:exercise-ownership — Which centre owns an exercise, and who may use it.
+// @featuretrace:exercise-item-check — checkOneAnswer grades one item for the player's Check button, verdict only.
 // Layer: service
 // Data flow: exercise routes/pages → EXERCISE_OWNER_SELECT → canUseExercise (centre-scoped)
 // Related: app/api/v1/exercises/[id]/route.ts
@@ -190,6 +191,37 @@ export function gradeAnswers(
 
   // Explicit per-question points can add up to more than maxScore; never exceed it.
   return Math.round(Math.min(score, maxScore) * 100) / 100;
+}
+
+export interface ItemCheck {
+  /** false when the type isn't auto-graded or this item has no key: the tutor marks it. */
+  gradable: boolean;
+  correct: boolean | null;
+  /** The author's explanation, only once the item is right (before that it could give the answer away). */
+  explanation: string | null;
+}
+
+/**
+ * Grade ONE item through gradeAnswers, for the player's Check button. Returns only the verdict (and, when right,
+ * the explanation), never the key. Per-question points are ignored: this is right/wrong, not a score.
+ */
+export function checkOneAnswer(
+  exercise: { exerciseType: string; questions: unknown; expectedAnswers: unknown },
+  questionIndex: number,
+  answer: StudentAnswer,
+): ItemCheck {
+  const none: ItemCheck = { gradable: false, correct: null, explanation: null };
+  if (!AUTO_GRADABLE_TYPES.includes(exercise.exerciseType) || !Array.isArray(exercise.expectedAnswers)) return none;
+  const expected = (exercise.expectedAnswers as ExpectedAnswer[]).find((e, i) => (e?.questionIndex ?? i) === questionIndex);
+  if (!expected || isBlank(answerKey(expected))) return none;
+
+  const correct =
+    gradeAnswers(exercise.exerciseType, [{ ...expected, questionIndex, points: 1 }], [{ ...answer, questionIndex }], 1) === 1;
+  if (!correct) return { gradable: true, correct: false, explanation: null };
+
+  const question = Array.isArray(exercise.questions) ? (exercise.questions[questionIndex] as Record<string, unknown> | undefined) : undefined;
+  const raw = (expected as Record<string, unknown>).explanation ?? question?.explanation;
+  return { gradable: true, correct: true, explanation: isBlank(raw) ? null : String(raw) };
 }
 
 export interface AnswerReview {

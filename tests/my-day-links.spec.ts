@@ -45,20 +45,27 @@ test.beforeEach(async ({ page }) => {
 test("the four summary tiles are links to their lists", async ({ page }) => {
   const tiles = page.getByRole("region", { name: "Today at a glance" });
   for (const [name, href] of [
-    [/Sessions Today/, "#todays-sessions"],
-    [/Help Requests/, "/dashboard/tutor/help"],
-    [/Pending Marking/, "/dashboard/tutor/marking"],
-    [/Need Attention/, "/dashboard/tutor/students"],
+    [/Sessions today/, "#todays-sessions"],
+    [/Help requests/, "/dashboard/tutor/help"],
+    [/To mark/, "/dashboard/tutor/marking"],
+    [/Need attention/, "/dashboard/tutor/students"],
   ] as const) {
     await expect(tiles.getByRole("link", { name })).toHaveAttribute("href", href);
   }
 });
 
 test("Help Requests tile opens the help inbox (open requests)", async ({ page }) => {
-  await page.getByRole("region", { name: "Today at a glance" }).getByRole("link", { name: /Help Requests/ }).click();
+  await page.getByRole("region", { name: "Today at a glance" }).getByRole("link", { name: /Help requests/ }).click();
   await expect(page).toHaveURL(/\/dashboard\/tutor\/help$/);
   await expect(page.getByRole("heading", { level: 1, name: "Help requests" })).toBeVisible();
   await expect(page.getByLabel("Status")).toHaveValue("open");
+});
+
+test("the tutor Home shows the same My Day (merged, same URL)", async ({ page }) => {
+  await page.goto("/dashboard/tutor");
+  await expect(page).toHaveURL(/\/dashboard\/tutor$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Good (morning|afternoon|evening)/);
+  await expect(page.getByRole("region", { name: "Today at a glance" }).getByRole("link")).toHaveCount(4);
 });
 
 test("every help request opens its detail page", async ({ page }) => {

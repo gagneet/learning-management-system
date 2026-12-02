@@ -1,7 +1,7 @@
 "use client";
 // @featuretrace:list-toolkit — Client-side (bounded) lists keep a filter in the URL, so Back and reload restore it (UX-7c).
 // Layer: frontend
-// Related: app/dashboard/student/awards/AwardsRedemptionClient.tsx, app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx
+// Related: app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 

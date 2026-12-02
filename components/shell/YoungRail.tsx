@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Hand, Home, Map, Rocket, Star, type LucideIcon } from "lucide-react";
-import AccountMenu, { type ShellUser } from "./AccountMenu";
+import AccountMenu, { showsNavItem, type ShellUser } from "./AccountMenu";
 
 interface Tile {
   label: string;
@@ -41,7 +41,7 @@ export default function YoungRail({ user }: { user: ShellUser }) {
       </Link>
       <nav aria-label="Main" className="flex-1 md:flex-none">
         <ul className="flex justify-around gap-2 md:flex-col md:gap-3">
-          {YOUNG_TILES.map((t) => {
+          {YOUNG_TILES.filter((t) => showsNavItem(user, t.href)).map((t) => {
             const on = isOn(pathname, t.href);
             return (
               <li key={t.href}>

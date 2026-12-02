@@ -66,52 +66,34 @@ test.describe("Student Dashboard", () => {
     await login(page, "student");
   });
 
-  test("should display the welcome heading", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1, name: /Welcome back,/ })).toBeVisible();
+  // student@lms.com is 10: the 9–13 home (design: Student Home - Middle).
+  test("greets the student by first name in the one h1", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: /^Hey .+, ready for today\?$/ })).toBeVisible();
   });
 
-  test("should display welcome message with student name", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: /Welcome back,/ })).toBeVisible(); // not the route announcer
+  test("shows today's plan and homework", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Today's plan", level: 2 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Homework", level: 2 })).toBeVisible();
   });
 
-  test("should display Today's Lessons stat", async ({ page }) => {
-    await expect(page.getByText("Today's Lessons")).toBeVisible();
+  test("shows the level card in Year levels with a lessons meter", async ({ page }) => {
+    await expect(page.getByRole("meter").first()).toBeVisible();
+    await expect(page.locator("main")).toContainText(/Year \d+|Year level pending/);
   });
 
-  test("should display Total XP stat", async ({ page }) => {
-    await expect(page.getByText("Total XP")).toBeVisible();
+  test("shows the tutor's shared note", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "From your tutor" })).toBeVisible();
   });
 
-  test("should display Reading Age stat", async ({ page }) => {
-    await expect(page.getByRole("link", { name: "Reading Age", exact: true })).toBeVisible();
+  test("no XP totals, XP levels, leaderboards or streaks (gamification research §3)", async ({ page }) => {
+    const main = page.locator("main");
+    await expect(main).not.toContainText(/Total XP|\bXP\b|Leaderboard|Streak|Badges Earned/i);
   });
 
-  test("should display Level stat", async ({ page }) => {
-    await expect(page.getByRole("link", { name: "Level", exact: true })).toBeVisible();
-  });
-
-  test("shows no loss-framed streak (removed in GAM-1)", async ({ page }) => {
-    await expect(page.getByText("Activity Streak")).toHaveCount(0);
-  });
-
-  test("should display Badges Earned section", async ({ page }) => {
-    await expect(page.getByText("Badges Earned")).toBeVisible();
-  });
-
-  test("should display Upcoming Sessions section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Upcoming Sessions" })
-    ).toBeVisible();
-  });
-
-  test("should display Assignments Due section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Assignments Due" })
-    ).toBeVisible();
-  });
-
-  test("should display My Courses section", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "My Courses", level: 2 })).toBeVisible();
+  // Ages 9–13 home (Student Home - Middle): homework rows and the level card replace the old sections.
+  test("shows the Homework section with a link to all homework", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Homework", level: 2 })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /See all homework/i })).toHaveAttribute("href", "/dashboard/student/homework");
   });
 
   test("should have sign out button", async ({ page }) => {
@@ -124,44 +106,27 @@ test.describe("Tutor Dashboard", () => {
     await login(page, "teacher");
   });
 
-  test("should display Today's Sessions heading", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1, name: "Today's Sessions" })).toBeVisible();
+  // Tutor Home shows My Day (Tutor My Day design): greeting, four stat tiles, sessions, help, marking, two charts.
+  test("greets the tutor with the centre's date as the eyebrow", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening)/ })).toBeVisible();
   });
 
-  test("should display My Day section", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Today's Sessions", level: 1 })).toBeVisible();
+  test("shows the four stat tiles", async ({ page }) => {
+    const tiles = page.getByRole("region", { name: "Today at a glance" });
+    for (const label of ["Sessions today", "Help requests", "To mark", "Need attention"]) {
+      await expect(tiles.getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
-  test("should show My Courses stat", async ({ page }) => {
-    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("link", { name: "My Courses" })).toBeVisible();
+  test("shows today's sessions, help requests and lessons to mark", async ({ page }) => {
+    for (const h of ["Today's sessions", "Help requests", "Lessons to mark"]) {
+      await expect(page.getByRole("heading", { name: h, level: 2 })).toBeVisible();
+    }
   });
 
-  test("should show Total Students stat", async ({ page }) => {
-    await expect(page.getByText("Total Students")).toBeVisible();
-  });
-
-  test("should show Avg Progress stat", async ({ page }) => {
-    await expect(page.getByText("Avg Progress")).toBeVisible();
-  });
-
-  test("should show Upcoming Sessions stat", async ({ page }) => {
-    await expect(page.getByRole("region", { name: "Today's Session Stats" }).last().getByRole("link", { name: "Upcoming Sessions" })).toBeVisible();
-  });
-
-  test("should display Classes Today section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Classes Today" })
-    ).toBeVisible();
-  });
-
-  test("should display Marking Queue section", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Marking Queue", level: 2 })
-    ).toBeVisible();
-  });
-
-  test("should display My Courses add-on section", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "My Courses", level: 2 })).toBeVisible();
+  test("charts answer one question each", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "My students: level vs age" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Students per session" })).toBeVisible();
   });
 
   test("should have sign out button", async ({ page }) => {
@@ -179,17 +144,16 @@ test.describe("Supervisor Dashboard", () => {
   });
 
   test("should display centre metrics from invoices and payments", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Centre at a glance" })).toBeVisible();
-    await expect(page.getByText("Students", { exact: true })).toBeVisible();
-    await expect(page.getByText("Tutors", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Outstanding \(\d+ invoices\)/)).toBeVisible();
-    await expect(page.getByText("Paid this month")).toBeVisible();
+    const kpis = page.getByRole("region", { name: "Key figures" });
+    for (const label of ["Active students", "Attendance", "Avg group size", "Lessons mastered", "Revenue, this term", "Outstanding"]) {
+      await expect(kpis.getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
-  test("should display attendance, tutor and payment sections", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Attendance" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Tutors this month" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Recent payments" })).toBeVisible();
+  test("should display progress, revenue, tutor, backlog and risk sections", async ({ page }) => {
+    for (const name of ["Student progress vs. level", "Revenue & outstanding fees", "Tutor utilisation", "Marking backlog", "At-risk students"]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    }
   });
 
 
@@ -199,42 +163,35 @@ test.describe("Supervisor Dashboard", () => {
 });
 
 test.describe("Dashboard with Seed Data", () => {
-  test("student dashboard should show today's sessions", async ({ page }) => {
+  test("student dashboard should show today's plan (or say there is no lesson)", async ({ page }) => {
     await login(page, "student");
-    
-    // Check Today's Lessons stat
-    await expect(page.getByText("Today's Lessons")).toBeVisible();
-    
-    // Check Upcoming Sessions section exists
-    await expect(
-      page.getByRole("heading", { name: "Upcoming Sessions" })
-    ).toBeVisible();
+    const plan = page.locator("section").filter({ has: page.getByRole("heading", { name: "Today's plan" }) });
+    await expect(plan).toBeVisible();
+    // Either the plan's steps with a Continue, or the "no lesson" line with a link to the sessions list.
+    await expect(plan.getByRole("link", { name: /^Continue: |See my sessions/ }).first()).toBeVisible();
   });
 
-  test("student dashboard should show assignments due", async ({ page }) => {
+  test("student dashboard should show homework due", async ({ page }) => {
     await login(page, "student");
-    
-    // Check Assignments Due section exists
-    await expect(
-      page.getByRole("heading", { name: "Assignments Due" })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Homework", level: 2 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See all homework" })).toHaveAttribute("href", "/dashboard/student/homework");
   });
 
   test("tutor dashboard should show marking queue", async ({ page }) => {
     await login(page, "teacher");
     
-    // Check Marking Queue section exists
+    // Home is My Day: lessons to mark
     await expect(
-      page.getByRole("heading", { name: "Marking Queue", level: 2 })
+      page.getByRole("heading", { name: "Lessons to mark", level: 2 })
     ).toBeVisible();
   });
 
   test("tutor dashboard should show classes today", async ({ page }) => {
     await login(page, "teacher");
     
-    // Check Classes Today section exists
+    // Home is My Day: today's sessions
     await expect(
-      page.getByRole("heading", { name: "Classes Today" })
+      page.getByRole("heading", { name: "Today's sessions", level: 2 })
     ).toBeVisible();
   });
 });

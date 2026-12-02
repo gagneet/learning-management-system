@@ -49,16 +49,19 @@ test.describe("Dashboard Card Navigation - Student", () => {
     await login(page, "student");
   });
 
-  test("Today's Lessons card links to sessions", async ({ page }) => {
-    await expectCardLink(page, "Today's Lessons", "/dashboard/student/sessions");
+  // Redesign (Student Home - Middle): no stat tiles and no XP total for children; the home's links go to the detail pages.
+  test("Homework 'See all' links to homework", async ({ page }) => {
+    await expectCardLink(page, "See all homework", "/dashboard/student/homework");
   });
 
-  test("Total XP card links to gamification", async ({ page }) => {
-    await expectCardLink(page, "Total XP", "/dashboard/student/gamification");
+  test("the level card links to the levels page", async ({ page }) => {
+    await expectCardLink(page, "See my levels", "/dashboard/student/assessment");
   });
 
-  test("Badges Earned card links to gamification", async ({ page }) => {
-    await expectCardLink(page, "Badges Earned", "/dashboard/student/gamification");
+  test("awards are a tab, not an XP card", async ({ page }) => {
+    const tabs = page.getByRole("navigation", { name: "Main" });
+    await expect(tabs.locator("a[href='/dashboard/student/gamification']")).toHaveCount(1);
+    await expect(page.locator("main").getByText(/Total XP|Badges Earned/)).toHaveCount(0);
   });
 });
 
@@ -67,16 +70,21 @@ test.describe("Dashboard Card Navigation - Tutor", () => {
     await login(page, "teacher");
   });
 
-  test("My Courses card links to courses", async ({ page }) => {
-    await expectCardLink(page, "My Courses", "/dashboard/tutor/courses");
+  // Home is My Day: its four stat tiles lead to their lists.
+  test("Sessions today card links to today's sessions", async ({ page }) => {
+    await expectCardLink(page, "Sessions today", "#todays-sessions");
   });
 
-  test("Total Students card links to students", async ({ page }) => {
-    await expectCardLink(page, "Total Students", "/dashboard/tutor/students");
+  test("Help requests card links to the help inbox", async ({ page }) => {
+    await expectCardLink(page, "Help requests", "/dashboard/tutor/help");
   });
 
-  test("Upcoming Sessions card links to sessions", async ({ page }) => {
-    await expectCardLink(page, "Upcoming Sessions", "/dashboard/tutor/sessions");
+  test("To mark card links to marking", async ({ page }) => {
+    await expectCardLink(page, "To mark", "/dashboard/tutor/marking");
+  });
+
+  test("Need attention card links to students", async ({ page }) => {
+    await expectCardLink(page, "Need attention", "/dashboard/tutor/students");
   });
 });
 
@@ -85,9 +93,9 @@ test.describe("Dashboard Card Navigation - Supervisor", () => {
     await login(page, "supervisor");
   });
 
-  test("Students and Tutors cards link to user management", async ({ page }) => {
-    await expectCardLink(page, "Students", "/admin/users");
-    await expectCardLink(page, "Tutors", "/admin/users");
+  test("Active students and Tutors KPI tiles link to user management", async ({ page }) => {
+    await expectCardLink(page, "Active students", "/admin/users?role=STUDENT");
+    await expectCardLink(page, "Tutors", "/admin/users?role=TEACHER");
   });
 
   test("no money cards (D5)", async ({ page }) => {
@@ -106,8 +114,9 @@ test.describe("Dashboard Card Navigation - Centre Admin", () => {
     await expect(card).toHaveAttribute("href", "/dashboard/supervisor/fees");
   });
 
-  test("Paid this month card links to transactions", async ({ page }) => {
-    await expectCardLink(page, "Paid this month", "/dashboard/supervisor/transactions");
+  test("Revenue card links to transactions", async ({ page }) => {
+    const card = page.getByRole("link", { name: /^Revenue, this term$/ });
+    await expect(card).toHaveAttribute("href", "/dashboard/supervisor/transactions");
   });
 });
 

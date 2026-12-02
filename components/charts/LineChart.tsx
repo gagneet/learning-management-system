@@ -17,7 +17,7 @@ const H = 220;
 const PAD = { l: 34, r: 12, t: 12, b: 24 };
 
 export function LineChart({
-  title, note, action, xLabels, series, min, max, format = (v: number) => String(v), ticks = 4,
+  title, note, action, xLabels, series, min, max, format = (v: number) => String(v), ticks = 4, bare = false, headingLevel = "h2",
 }: {
   title: ReactNode;
   note?: ReactNode;
@@ -28,6 +28,9 @@ export function LineChart({
   max?: number;
   format?: (v: number) => string;
   ticks?: number;
+  /** Without the card surface (inside another card). */
+  bare?: boolean;
+  headingLevel?: "h2" | "h3";
 }) {
   const all = series.flatMap((s) => s.values.filter((v): v is number => v !== null));
   const lo = min ?? Math.floor(Math.min(...(all.length ? all : [0])));
@@ -41,7 +44,7 @@ export function LineChart({
     rows: xLabels.map((l, i) => [l, ...series.map((s) => (s.values[i] === null || s.values[i] === undefined ? "—" : format(s.values[i] as number)))]),
   };
   return (
-    <ChartFrame title={title} note={note} action={action} table={table}>
+    <ChartFrame title={title} note={note} action={action} table={table} bare={bare} headingLevel={headingLevel}>
       <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2 dark:text-gray-300">
         {series.map((s) => (
           <span key={s.label} className="flex items-center gap-1.5">

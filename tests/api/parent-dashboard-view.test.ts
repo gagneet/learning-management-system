@@ -1,0 +1,96 @@
+// @featuretrace:parent-overview — The parent dashboard view: one h1, Year levels only, shared notes, payments, no XP/ranks.
+// Layer: test
+// Related: app/dashboard/parent/ParentDashboardView.tsx
+//          app/dashboard/parent/ChildPills.tsx
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ParentDashboardView, type ParentView } from "@/app/dashboard/parent/ParentDashboardView";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
+const text = (html: string) =>
+  html.replace(/<table class="sr-only">[\s\S]*?<\/table>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
+
+function view(over: Partial<ParentView> = {}): ParentView {
+  return {
+    child: { id: "c1", first: "Aarav" },
+    kids: [
+      { id: "c1", name: "Aarav Patel", sub: "age 10", initials: "AP", colour: "#0E7C86" },
+      { id: "c2", name: "Mia Patel", sub: "age 6", initials: "MP", colour: "#2F62B8" },
+    ],
+    subjects: [
+      { subject: "MATHEMATICS", name: "Numeracy", level: "Year 5", expected: "Age-expected: Year 5", tag: "on", done: 20, next: "5 lessons to the next level test" },
+      { subject: "READING", name: "Reading", level: "Year 4", expected: "Age-expected: Year 5", tag: "help", done: 3, next: "22 lessons to the next level test" },
+    ],
+    chart: { subject: "Numeracy", labels: ["Term 1", "Term 2", "Term 3", "Term 4"], level: [4, 4, 5, 5], expected: [4, 5, 5, 5], min: 3, max: 6 },
+    sessions: [
+      { id: "e1", day: "Today", mode: "In room", title: "Maths · fractions", note: { text: "Aarav got 4 in a row on his own.", by: "Priya Sharma" }, tutor: "Priya Sharma" },
+      { id: "e2", day: "Mon 30 Nov", mode: "Online", title: "Reading · inference", note: null, tutor: "Marcus Lee" },
+    ],
+    next: { when: "Mon 7 Dec · 4:00 PM", where: "Maths & Reading · Room 2 · Priya Sharma", mode: "In room" },
+    term: { attended: "11 / 12", homework: "7 / 8", catchup: "Catch-up for 18 Nov is ready, due 9 Dec." },
+    payments: { amount: "$480.00", due: "Due Tue 9 Dec", what: "2 unpaid invoices · 2 children" },
+    ...over,
+  };
+}
+
+describe("ParentDashboardView", () => {
+  it("one h1 naming the child; child pills only with two or more children", () => {
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(text(html)).toContain("How Aarav is going");
+    expect(html).toMatch(/aria-pressed="true"[^>]*>[\s\S]*?Aarav Patel/);
+    const one = renderToStaticMarkup(h(ParentDashboardView, { v: view({ kids: [view().kids[0]] }) }));
+    expect(one).not.toContain("Choose a child");
+  });
+
+  it("subject cards: Year level, age-expected, tag in words, lessons meter, next step", () => {
+    const t = text(renderToStaticMarkup(h(ParentDashboardView, { v: view() })));
+    expect(t).toContain("Numeracy On track Year 5 Age-expected: Year 5");
+    expect(t).toContain("Reading Extra support Year 4");
+    expect(t).toContain("5 lessons to the next level test");
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
+    expect(html).toContain('aria-valuetext="20 of 25 lessons"');
+  });
+
+  it("the level line has a data table with Year labels, never an assessment age", () => {
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
+    expect(html).toContain("Numeracy level compared with age-expected");
+    expect(html).toMatch(/<th scope="row">Term 2<\/th><td>Yr 4<\/td><td>Yr 5<\/td>/);
+    expect(text(html)).not.toMatch(/\b\d{1,2}\.\d{1,2}\b/);
+  });
+
+  it("recent sessions: shared note in Atkinson with the tutor; no note → who it was with", () => {
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
+    expect(html).toMatch(/class="font-read[^"]*">Aarav got 4 in a row on his own\.</);
+    expect(text(html)).toContain("Priya Sharma, tutor");
+    expect(text(html)).toContain("With Marcus Lee");
+  });
+
+  it("next session, this term with catch-up, and payments with Pay now", () => {
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
+    const t = text(html);
+    expect(t).toContain("Next session Mon 7 Dec · 4:00 PM");
+    expect(t).toContain("sessions attended 11 / 12");
+    expect(t).toContain("Catch-up for 18 Nov is ready, due 9 Dec.");
+    expect(t).toContain("$480.00");
+    expect(html).toMatch(/href="\/dashboard\/parent\/payments\?show=owing"[^>]*>Pay now</);
+    expect(html).toContain('href="/dashboard/parent/assessment"');
+  });
+
+  it("never shows XP, levels-as-ranks or report-absence controls without an endpoint", () => {
+    const t = text(renderToStaticMarkup(h(ParentDashboardView, { v: view() })));
+    expect(t).not.toMatch(/\bXP\b|rank|leaderboard/i);
+    expect(t).not.toContain("Report absence");
+    expect(t).not.toContain("Switch to online");
+  });
+
+  it("empty states", () => {
+    const t = text(
+      renderToStaticMarkup(h(ParentDashboardView, { v: view({ subjects: [], chart: null, sessions: [], next: null, payments: null, term: { attended: "—", homework: "—", catchup: null } }) })),
+    );
+    expect(t).toContain("hasn't been placed at a level yet");
+    expect(t).toContain("No sessions booked yet.");
+    expect(t).toContain("Nothing to pay right now.");
+  });
+});

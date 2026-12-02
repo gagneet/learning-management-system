@@ -1,13 +1,36 @@
 "use client";
-
-import { useCallback, useRef, useState } from "react";
+// @featuretrace:exercise-item-check — Student lesson player: one question at a time, Check per item (server-graded), then hand in.
+// Layer: frontend
+// Data flow: page (publicQuestions) → ExercisePlayer → POST start → POST check (per item, verdict only) → POST submit (gradeAnswers)
+// Related: app/api/v1/exercises/[id]/check/route.ts
+//          app/dashboard/student/exercises/[id]/page.tsx
+//          lib/exercise-player.ts
+// Tests: tests/api/exercise-grading.test.ts, tests/api/lesson-player.test.ts
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { PublicQuestion } from "@/lib/exercises";
+import { ArrowRight, Lightbulb } from "lucide-react";
+import { AUTO_GRADABLE_TYPES, type PublicQuestion } from "@/lib/exercises";
+import {
+  fractionsIn,
+  goalMessage,
+  goalTarget,
+  itemFeedback,
+  optionLetter,
+  progressSegments,
+  speechText,
+  type Feedback,
+} from "@/lib/exercise-player";
+import { PlayerHeader } from "./player/PlayerHeader";
+import { FeedbackPanel, FractionVisual, GoalsCard, ITEM_STATE_CLASS, OptionButton, type Goal, type ItemState } from "./player/parts";
+import { ToolsCard } from "./player/ToolsCard";
+import { BreakPrompt } from "./player/BreakPrompt";
 
 type Answer = { selectedOption?: number; answer?: string };
-
 type Result = { autoGraded: boolean; score: number | null; maxScore: number; percentageScore: number | null };
+/** Per item: right on a Check, saved for the tutor, or moved past. */
+type ItemOutcome = "correct" | "saved" | "skipped";
+type Checked = { index: number; feedback: Feedback; correct: boolean | null; answerKey: string };
 
 interface Props {
   exercise: {
@@ -20,46 +43,107 @@ interface Props {
     lessonTitle: string;
     questions: PublicQuestion[];
   };
+  /** "Mathematics · Level 7.1 · Fractions" (falls back to the lesson title). */
+  path?: string;
   homeworkAssignmentId?: string;
   sessionEnrollmentId?: string;
-  /** Where "back" goes after submitting (defaults to homework). */
+  /** Where "back" goes (defaults to homework). */
   backTo?: { href: string; label: string };
   lastResult: { score: number | null; maxScore: number; status: string; submittedAt: string | null } | null;
 }
 
-const inputClass =
-  "w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500";
+const hasAnswer = (a: Answer | undefined) => a !== undefined && (a.selectedOption !== undefined || (a.answer ?? "").trim() !== "");
+const keyOf = (a: Answer | undefined) => JSON.stringify(a ?? {});
+/** Types answered in one line; the rest (LONG_ANSWER, MATCHING, WORKSHEET, unknown) get a text area for the tutor. */
+const ONE_LINE_TYPES = ["FILL_IN_BLANK", "SHORT_ANSWER", "NUMERICAL", "MULTIPLE_CHOICE"];
 
-export default function ExercisePlayer({ exercise, homeworkAssignmentId, sessionEnrollmentId, lastResult, backTo }: Props) {
+const card = "rounded-[24px] border border-[#E2E8E6] bg-white px-5 py-7 dark:border-gray-700 dark:bg-gray-800 sm:px-12 sm:py-10";
+const primaryBase =
+  "flex h-[60px] items-center gap-2.5 rounded-2xl px-9 text-[19px] font-semibold transition-colors duration-150 ease-out disabled:cursor-not-allowed";
+const tealButton =
+  "bg-[#0E7C86] text-white hover:bg-[#0B6A73] disabled:bg-[#E2E8E6] disabled:text-ink-3 dark:disabled:bg-gray-700 dark:disabled:text-gray-300";
+
+export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, sessionEnrollmentId, lastResult, backTo }: Props) {
   const router = useRouter();
+  const total = exercise.questions.length;
+  const gradable = AUTO_GRADABLE_TYPES.includes(exercise.exerciseType);
+  const exitHref = backTo?.href ?? "/dashboard/student/homework";
+  const headerPath = path || exercise.lessonTitle;
+
   const [attemptId, setAttemptId] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
+  const [outcomes, setOutcomes] = useState<Record<number, ItemOutcome>>({});
+  const [checked, setChecked] = useState<Checked | null>(null);
+  const [tries, setTries] = useState<Record<number, number>>({});
+  const [hintOpen, setHintOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
 
-  // Per-question time: whichever question last had focus accrues the elapsed time.
+  // Per-question time: the question on screen accrues the elapsed time (event handlers only).
   const times = useRef<Record<number, number>>({});
   const active = useRef<{ index: number; since: number } | null>(null);
   const startedAt = useRef(0);
-
-  // Event-handler-only timing; useCallback keeps Date.now() out of the render path.
   const flushTime = useCallback(() => {
     if (!active.current) return;
-    const { index, since } = active.current;
-    times.current[index] = (times.current[index] ?? 0) + (Date.now() - since);
+    const { index: i, since } = active.current;
+    times.current[i] = (times.current[i] ?? 0) + (Date.now() - since);
     active.current = null;
   }, []);
-  const focusQuestion = useCallback(
-    (index: number) => {
-      if (active.current?.index === index) return;
+  const showQuestion = useCallback(
+    (i: number) => {
       flushTime();
-      active.current = { index, since: Date.now() };
+      active.current = { index: i, since: Date.now() };
+      setIndex(i);
+      setChecked(null);
+      setHintOpen(false);
     },
-    [flushTime]
+    [flushTime],
   );
-  const elapsedSeconds = useCallback(() => Math.round((Date.now() - startedAt.current) / 1000), []);
-  const setAnswer = (index: number, value: Answer) => setAnswers((prev) => ({ ...prev, [index]: value }));
+
+  const right = Object.values(outcomes).filter((o) => o === "correct").length;
+  const answered = Object.values(answers).filter(hasAnswer).length;
+  const target = goalTarget(total);
+  const goalMet = gradable ? right >= target : answered >= total;
+  const goals: Goal[] = [
+    { label: "Start the exercise", state: attemptId || result ? "done" : "current" },
+    gradable
+      ? {
+          label: `Get ${target} of ${total} right`,
+          state: result || goalMet ? "done" : attemptId ? "current" : "todo",
+          message: attemptId && !result ? goalMessage(right, target) : undefined,
+        }
+      : {
+          label: `Answer all ${total} question${total === 1 ? "" : "s"}`,
+          state: result || goalMet ? "done" : attemptId ? "current" : "todo",
+          message: attemptId && !result ? `${answered} answered so far.` : undefined,
+        },
+    { label: "Hand it in", state: result ? "done" : attemptId && goalMet ? "current" : "todo" },
+  ];
+  const usesFractions =
+    exercise.exerciseType === "NUMERICAL" || exercise.questions.some((q) => q.type === "fraction" || fractionsIn(q.question).length > 0);
+  const side = (
+    <aside className="flex flex-col gap-5" aria-label="Goals and tools">
+      <GoalsCard goals={goals} />
+      <ToolsCard fractionStrips={usesFractions} />
+      {attemptId && !result && <BreakPrompt />}
+    </aside>
+  );
+  const layout = (header: ReactNode, main: ReactNode) => (
+    <div className="flex flex-col gap-7">
+      {header}
+      <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
+        {main}
+        {side}
+      </div>
+    </div>
+  );
+  const errorBox = error && (
+    <p role="alert" className="rounded-xl border border-[#F2C4BF] bg-[#FDECEA] px-4 py-3 text-[#8A2F28] dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
+      {error}
+    </p>
+  );
 
   async function start() {
     setBusy(true);
@@ -74,6 +158,7 @@ export default function ExercisePlayer({ exercise, homeworkAssignmentId, session
       if (!res.ok) throw new Error(json.error || "Could not start the exercise");
       setAttemptId(json.data.id);
       startedAt.current = Date.now();
+      showQuestion(0);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start the exercise");
     } finally {
@@ -81,12 +166,8 @@ export default function ExercisePlayer({ exercise, homeworkAssignmentId, session
     }
   }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function submit() {
     if (!attemptId) return;
-    const unanswered = exercise.questions.length - Object.keys(answers).length;
-    if (unanswered > 0 && !confirm(`${unanswered} question(s) unanswered. Submit anyway?`)) return;
-
     flushTime();
     setBusy(true);
     setError(null);
@@ -97,7 +178,7 @@ export default function ExercisePlayer({ exercise, homeworkAssignmentId, session
         body: JSON.stringify({
           attemptId,
           answers: exercise.questions.map((_, i) => ({ questionIndex: i, ...answers[i] })),
-          timeSpent: elapsedSeconds(),
+          timeSpent: Math.round((Date.now() - startedAt.current) / 1000),
           questionTimes: exercise.questions.map((_, i) => ({
             questionIndex: i,
             timeSpentSeconds: Math.round((times.current[i] ?? 0) / 1000),
@@ -106,137 +187,233 @@ export default function ExercisePlayer({ exercise, homeworkAssignmentId, session
       });
       const json = await res.json();
       if (res.status === 409) {
-        setError("This attempt was already submitted.");
+        setError("This attempt was already handed in.");
         router.refresh();
         return;
       }
-      if (!res.ok) throw new Error(json.error || "Could not submit");
+      if (!res.ok) throw new Error(json.error || "Could not hand it in");
       setResult(json.data);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not submit");
+      setError(e instanceof Error ? e.message : "Could not hand it in");
     } finally {
       setBusy(false);
     }
   }
 
-  const card = "bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6";
-  const errorBox = error && (
-    <p role="alert" className="mb-4 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-3">
-      {error}
-    </p>
-  );
+  async function check() {
+    if (!attemptId) return;
+    const q = exercise.questions[index];
+    const answer = answers[index];
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/v1/exercises/${exercise.id}/check`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ attemptId, questionIndex: index, answer }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Could not check this answer");
+      const verdict: { gradable: boolean; correct: boolean | null; explanation: string | null } = json.data;
+      const feedback = itemFeedback({ exerciseType: exercise.exerciseType, question: q.question, type: q.type }, verdict);
+      setChecked({ index, feedback, correct: verdict.gradable ? verdict.correct : null, answerKey: keyOf(answer) });
+      if (!verdict.gradable) setOutcomes((o) => ({ ...o, [index]: "saved" }));
+      else if (verdict.correct) setOutcomes((o) => ({ ...o, [index]: "correct" }));
+      else setTries((t) => ({ ...t, [index]: (t[index] ?? 0) + 1 }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not check this answer");
+    } finally {
+      setBusy(false);
+    }
+  }
 
+  function next() {
+    if (!outcomes[index]) setOutcomes((o) => ({ ...o, [index]: "skipped" }));
+    if (index + 1 < total) showQuestion(index + 1);
+    else void submit();
+  }
+
+  // ── Handed in ──────────────────────────────────────────────────────────────
   if (result) {
-    return (
-      <div className={card} aria-live="polite">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Submitted 🎉</h2>
+    return layout(
+      <PlayerHeader exitHref={exitHref} exitLabel="Exit" path={headerPath} />,
+      <section className={`${card} flex flex-col gap-6`} aria-live="polite">
+        <span className="font-mono text-[13px] text-ink-2 dark:text-gray-300">HANDED IN</span>
+        <h1 className="font-read text-[28px] font-bold leading-tight text-ink dark:text-white sm:text-[34px]">{exercise.title}</h1>
         {result.autoGraded ? (
-          <p className="text-lg text-gray-700 dark:text-gray-300">
+          <p className="font-read text-xl text-ink dark:text-gray-100">
             Score: <strong>{result.score} / {result.maxScore}</strong>
             {result.percentageScore !== null && ` (${Math.round(result.percentageScore)}%)`}
           </p>
         ) : (
-          <p className="text-lg text-gray-700 dark:text-gray-300">Your answers are awaiting tutor marking.</p>
+          <p className="font-read text-xl text-ink dark:text-gray-100">Your answers are waiting for your tutor to mark them.</p>
         )}
-        <Link href={backTo?.href ?? "/dashboard/student/homework"} className="inline-block mt-6 text-blue-600 dark:text-blue-400 hover:underline">
-          ← Back to {backTo?.label ?? "homework"}
+        <Link href={exitHref} data-primary className={`${primaryBase} w-fit ${tealButton}`}>
+          Back to {backTo?.label ?? "homework"}
+          <ArrowRight aria-hidden className="h-5 w-5" />
         </Link>
-      </div>
+      </section>,
     );
   }
 
+  // ── Before starting ────────────────────────────────────────────────────────
   if (!attemptId) {
-    return (
-      <div className={card}>
+    return layout(
+      <PlayerHeader exitHref={exitHref} exitLabel="Exit" path={headerPath} readText={exercise.instructions ?? undefined} />,
+      <section className={`${card} flex flex-col gap-6`}>
         {errorBox}
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">{exercise.lessonTitle}</p>
-        {exercise.instructions && <p className="text-gray-700 dark:text-gray-300 mb-4">{exercise.instructions}</p>}
-        <ul className="text-gray-600 dark:text-gray-400 mb-6 space-y-1">
-          <li>{exercise.questions.length} question(s) · {exercise.maxScore} marks</li>
-          {exercise.timeLimit && <li>Suggested time: {exercise.timeLimit} minutes</li>}
-        </ul>
-        {lastResult && (
-          <p className="mb-6 text-gray-700 dark:text-gray-300">
-            Last attempt:{" "}
-            {lastResult.score !== null ? `${lastResult.score} / ${lastResult.maxScore}` : lastResult.status.replace(/_/g, " ").toLowerCase()}
-          </p>
+        <span className="font-mono text-[13px] text-ink-2 dark:text-gray-300">
+          {total} QUESTION{total === 1 ? "" : "S"} · {exercise.maxScore} MARKS
+        </span>
+        <h1 className="font-read text-[28px] font-bold leading-tight text-ink dark:text-white sm:text-[34px]">{exercise.title}</h1>
+        {exercise.instructions && <p className="font-read text-lg leading-relaxed text-ink-2 dark:text-gray-200 sm:text-xl">{exercise.instructions}</p>}
+        {(exercise.timeLimit || lastResult) && (
+          <ul className="space-y-1 text-[15px] text-ink-2 dark:text-gray-300">
+            {exercise.timeLimit && <li>Suggested time: {exercise.timeLimit} minutes</li>}
+            {lastResult && (
+              <li>
+                Last attempt:{" "}
+                {lastResult.score !== null ? `${lastResult.score} / ${lastResult.maxScore}` : lastResult.status.replace(/_/g, " ").toLowerCase()}
+              </li>
+            )}
+          </ul>
+        )}
+        <button type="button" onClick={start} disabled={busy || total === 0} data-primary className={`${primaryBase} w-fit ${tealButton}`}>
+          {busy ? "Starting…" : lastResult ? "Try again" : "Start"}
+          <ArrowRight aria-hidden className="h-5 w-5" />
+        </button>
+      </section>,
+    );
+  }
+
+  // ── One question ───────────────────────────────────────────────────────────
+  const q = exercise.questions[index];
+  const a = answers[index];
+  const outcome = outcomes[index];
+  const shown = checked?.index === index ? checked : null;
+  const isRight = outcome === "correct" || outcome === "saved";
+  const sameAsChecked = shown !== null && shown.answerKey === keyOf(a);
+  // Wrong-answer feedback stays only while the checked answer is unchanged; a new pick is a retry.
+  const feedback = shown && (shown.correct !== false || sameAsChecked) ? shown.feedback : null;
+  const wrongNow = shown?.correct === false && sameAsChecked;
+  const stateFor = (selected: boolean): ItemState =>
+    !selected ? "idle" : outcome === "correct" ? "correct" : wrongNow ? "incorrect" : "selected";
+  const setAnswer = (value: Answer) => {
+    if (isRight) return; // locked once right or saved
+    setAnswers((prev) => ({ ...prev, [index]: value }));
+  };
+  const last = index + 1 === total;
+  const visualFractions = q.type === "fraction" || exercise.exerciseType === "NUMERICAL" ? fractionsIn(q.question) : [];
+  const hint = typeof q.hint === "string" && q.hint.trim() ? q.hint : null;
+  const options = exercise.exerciseType === "MULTIPLE_CHOICE" && Array.isArray(q.options) ? q.options.map(String) : null;
+  const labelId = `q-${index}-label`;
+  const shortOptions = options !== null && options.length === 4 && options.every((o) => o.length <= 6);
+
+  // Primary: Check (gradable, until right) → Next question. Tutor-marked types go straight to Next.
+  const checking = gradable && !isRight;
+  const primaryLabel = checking ? (busy ? "Checking…" : "Check") : busy && last ? "Handing in…" : last ? "Finish and hand in" : "Next question";
+
+  return layout(
+    <PlayerHeader
+      exitHref={exitHref}
+      exitLabel="Exit"
+      path={headerPath}
+      segments={progressSegments(total, index, exercise.questions.map((_, i) => !!outcomes[i]))}
+      current={index}
+      readText={speechText(q.question, options ?? undefined, feedback)}
+    />,
+    <section className={`${card} flex flex-col gap-8`} aria-labelledby={labelId}>
+      {errorBox}
+      <div className="flex flex-col gap-2.5">
+        <span className="font-mono text-[13px] text-ink-2 dark:text-gray-300">
+          QUESTION {index + 1} OF {total}
+        </span>
+        <h1 id={labelId} className="font-read text-[26px] font-medium leading-[1.3] text-ink dark:text-white sm:text-[34px]">
+          {q.question}
+        </h1>
+      </div>
+
+      {visualFractions.length > 0 && <FractionVisual fractions={visualFractions} />}
+
+      {options ? (
+        <div role="group" aria-labelledby={labelId} className={`grid gap-4 ${shortOptions ? "grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-2"}`}>
+          {options.map((opt, o) => (
+            <OptionButton
+              key={o}
+              letter={optionLetter(o)}
+              label={opt}
+              state={stateFor(a?.selectedOption === o)}
+              onPick={() => setAnswer({ selectedOption: o })}
+              disabled={isRight && a?.selectedOption !== o}
+            />
+          ))}
+        </div>
+      ) : ONE_LINE_TYPES.includes(exercise.exerciseType) ? (
+        <input
+          aria-labelledby={labelId}
+          readOnly={isRight}
+          className={`h-[88px] w-full rounded-[18px] border-[3px] px-6 font-read text-[26px] font-bold text-ink outline-none transition-colors duration-150 ease-out placeholder:font-normal placeholder:text-ink-3 focus-visible:ring-4 focus-visible:ring-[#0E7C86]/40 dark:text-white dark:placeholder:text-gray-400 sm:text-[30px] ${ITEM_STATE_CLASS[stateFor(hasAnswer(a))]}`}
+          inputMode={exercise.exerciseType === "NUMERICAL" ? "decimal" : undefined}
+          placeholder={exercise.exerciseType === "NUMERICAL" ? "e.g. 0.75 or 3/4" : "Type your answer"}
+          value={a?.answer ?? ""}
+          onChange={(e) => setAnswer({ answer: e.target.value })}
+        />
+      ) : (
+        <div className="flex flex-col gap-2">
+          {exercise.exerciseType === "WORKSHEET" && (
+            <p className="font-read text-lg text-ink-2 dark:text-gray-300">Complete this on paper and hand it to your tutor. Add any notes below.</p>
+          )}
+          <textarea
+            aria-labelledby={labelId}
+            rows={exercise.exerciseType === "LONG_ANSWER" ? 8 : 4}
+            className={`w-full rounded-[18px] border-[3px] px-5 py-4 font-read text-xl text-ink outline-none transition-colors duration-150 ease-out focus-visible:ring-4 focus-visible:ring-[#0E7C86]/40 dark:text-white ${ITEM_STATE_CLASS[stateFor(hasAnswer(a))]}`}
+            value={a?.answer ?? ""}
+            onChange={(e) => setAnswer({ answer: e.target.value })}
+          />
+        </div>
+      )}
+
+      {feedback && <FeedbackPanel feedback={feedback} />}
+      {hint && hintOpen && !feedback && (
+        <p className="rounded-[18px] border-2 border-[#CDE7E6] bg-[#F0F9F8] px-5 py-4 font-read text-lg text-ink dark:border-teal-800 dark:bg-teal-900/30 dark:text-gray-100">
+          {hint}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-4">
+        {hint && !isRight && (
+          <button
+            type="button"
+            aria-expanded={hintOpen}
+            onClick={() => setHintOpen(!hintOpen)}
+            className="flex h-[52px] items-center gap-2 rounded-[14px] px-[18px] text-base text-ink-2 hover:bg-[#F3F1EC] dark:text-gray-300 dark:hover:bg-gray-700"
+          >
+            <Lightbulb aria-hidden className="h-5 w-5" />
+            {hintOpen ? "Hide the hint" : "Show a hint"}
+          </button>
+        )}
+        {checking && (tries[index] ?? 0) > 0 && (
+          <button
+            type="button"
+            onClick={next}
+            disabled={busy}
+            className="flex h-[52px] items-center rounded-[14px] px-[18px] text-base text-ink-2 underline-offset-4 hover:underline dark:text-gray-300"
+          >
+            {last ? "Hand in without this one" : "Skip this one for now"}
+          </button>
         )}
         <button
-          onClick={start}
-          disabled={busy}
-          className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg font-medium"
+          type="button"
+          onClick={checking ? check : next}
+          disabled={busy || (checking && (!hasAnswer(a) || wrongNow))}
+          data-primary
+          className={`${primaryBase} ml-auto ${checking ? tealButton : "bg-[#2E7D4F] text-white hover:bg-[#276B43] disabled:opacity-70"}`}
         >
-          {busy ? "Starting…" : lastResult ? "Try again" : "Start"}
+          {primaryLabel}
+          <ArrowRight aria-hidden className="h-5 w-5" />
         </button>
       </div>
-    );
-  }
-
-  return (
-    <form onSubmit={submit} className="space-y-4">
-      {errorBox}
-      {exercise.questions.map((q, i) => {
-        const id = `q-${i}`;
-        const a = answers[i] ?? {};
-        return (
-          <fieldset key={i} className={card} onFocus={() => focusQuestion(i)}>
-            <legend className="sr-only">Question {i + 1}</legend>
-            <p id={`${id}-label`} className="font-medium text-gray-900 dark:text-white mb-3">
-              {i + 1}. {q.question}
-            </p>
-            {exercise.exerciseType === "MULTIPLE_CHOICE" && Array.isArray(q.options) ? (
-              <div role="radiogroup" aria-labelledby={`${id}-label`} className="space-y-2">
-                {q.options.map((opt, o) => (
-                  <label key={o} className="flex items-center gap-3 cursor-pointer text-gray-700 dark:text-gray-300">
-                    <input
-                      type="radio"
-                      name={id}
-                      checked={a.selectedOption === o}
-                      onChange={() => setAnswer(i, { selectedOption: o })}
-                    />
-                    {opt}
-                  </label>
-                ))}
-              </div>
-            ) : exercise.exerciseType === "FILL_IN_BLANK" ||
-              exercise.exerciseType === "SHORT_ANSWER" ||
-              exercise.exerciseType === "NUMERICAL" ? (
-              <input
-                aria-labelledby={`${id}-label`}
-                className={inputClass}
-                inputMode={exercise.exerciseType === "NUMERICAL" ? "decimal" : undefined}
-                placeholder={exercise.exerciseType === "NUMERICAL" ? "e.g. 0.75 or 3/4" : undefined}
-                value={a.answer ?? ""}
-                onChange={(e) => setAnswer(i, { answer: e.target.value })}
-              />
-            ) : (
-              // LONG_ANSWER, MATCHING, WORKSHEET and anything unknown: free text for the tutor to mark.
-              <>
-                {exercise.exerciseType === "WORKSHEET" && (
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
-                    Complete this on paper and hand it to your tutor. Add any notes below.
-                  </p>
-                )}
-                <textarea
-                  aria-labelledby={`${id}-label`}
-                  rows={exercise.exerciseType === "LONG_ANSWER" ? 8 : 4}
-                  className={inputClass}
-                  value={a.answer ?? ""}
-                  onChange={(e) => setAnswer(i, { answer: e.target.value })}
-                />
-              </>
-            )}
-          </fieldset>
-        );
-      })}
-      <button
-        type="submit"
-        disabled={busy}
-        className="px-6 py-3 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded-lg font-medium"
-      >
-        {busy ? "Submitting…" : "Submit answers"}
-      </button>
-    </form>
+    </section>,
   );
 }
