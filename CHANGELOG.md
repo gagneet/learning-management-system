@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.4] - 2026-12-02
+
+Fourth pre-release of the AetherLearn redesign: a demo-ready centre.
+
 ### Fixed
 - Tutor Home and My Students now count the same students: `tutorStudentWhere()` in `lib/tutor-students.ts` (students in the tutor's courses **or** booked into the tutor's sessions, centre-scoped). My Students previously listed only course enrolments, so `teacher@lms.com` saw 4 there and up to 12 on Home
 
@@ -668,7 +672,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.3...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.4...HEAD
+[2.0.0-beta.4]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.3...v2.0.0-beta.4
 [2.0.0-beta.3]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.2...v2.0.0-beta.3
 [2.0.0-beta.2]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.1...v2.0.0-beta.2
 [2.0.0-beta.1]: https://github.com/gagneet/learning-management-system/compare/v1.18.1...v2.0.0-beta.1
