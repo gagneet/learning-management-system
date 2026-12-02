@@ -10,7 +10,7 @@ import { useUrlParam } from "@/components/list/useUrlParam";
 import { Segmented } from "@/components/ui/Segmented";
 import { AttendanceStrip } from "@/components/charts/AttendanceStrip";
 import { DataTable, TD, TH } from "@/components/templates";
-import { filterRisk, RISK_KIND_LABEL, RISK_KINDS, type FullRiskRow, type RiskKind } from "@/lib/supervisor/risk";
+import { filterRisk, RISK_KIND_LABEL, RISK_KINDS, type FullRiskRow, type RiskKind } from "@/lib/supervisor/risk-view";
 
 export interface RiskTableRow extends FullRiskRow {
   year: string | null;
