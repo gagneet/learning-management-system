@@ -2,10 +2,17 @@
 // Layer: domain
 // Data flow: User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row
 // Related: app/dashboard/tutor/students/page.tsx
-//          lib/supervisor-analytics.ts (chronoAge, levelGap, expectedYear — the same maths as the centre analytics)
+//          lib/supervisor-analytics.ts (the same level-gap maths as the centre analytics)
 //          components/tutoring/LevelGapBar.tsx
 // Tests: tests/api/tutor-students.test.ts
-import { chronoAge, expectedYear, levelGap } from "@/lib/supervisor-analytics";
+
+// The same maths as lib/supervisor-analytics.ts (chronoAge, levelGap, expectedYear), kept here because that module
+// imports the database helpers and this one is also used by client components.
+const YEAR_MS = 365.25 * 86_400_000;
+/** Age in years as a decimal. */
+export const chronoAge = (dob: Date, now: Date): number => (now.getTime() - dob.getTime()) / YEAR_MS;
+const levelGap = (age: number, ageYear: number, ageMonth: number) => Math.round((ageYear + ageMonth / 12 - age) * 10) / 10;
+const expectedYear = (age: number) => Math.max(0, Math.min(12, Math.floor(age) - 5));
 
 /** "Foundation", "Year 5" — the year a child of this age is usually in (no school year is stored). */
 export function schoolYearLabel(dob: Date | null, now: Date): string | null {
