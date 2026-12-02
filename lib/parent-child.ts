@@ -17,5 +17,6 @@ export function selectedChild<T extends ChildRef>(children: T[], cookieValue: st
 
 /** Browser only: remember the chosen child for a year (the server re-checks it against the parent's children). */
 export function rememberChild(id: string): void {
-  document.cookie = `${CHILD_COOKIE}=${encodeURIComponent(id)}; path=/; max-age=31536000; samesite=lax`;
+  const secure = window.location.protocol === "https:" ? "; secure" : "";
+  document.cookie = `${CHILD_COOKIE}=${encodeURIComponent(id)}; path=/; max-age=31536000; samesite=lax${secure}`;
 }
