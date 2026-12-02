@@ -9,6 +9,7 @@ export const USERS = {
   finance: ["finance@lms.com", "admin123"],
   teacher: ["teacher@lms.com", "teacher123"],
   teacher2: ["teacher2@lms.com", "teacher123"],
+  assessor: ["assessor@lms.com", "admin123"],
   parent1: ["parent1@lms.com", "admin123"],
   student: ["student@lms.com", "student123"],
   student2: ["student2@lms.com", "student123"],

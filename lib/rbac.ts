@@ -62,6 +62,11 @@ export const Permissions = {
   TICKET_CREATE: "operations:ticket:create",
   TICKET_VIEW_ALL: "operations:ticket:view_all",
   TICKET_VIEW_OWN: "operations:ticket:view_own",
+
+  // Assessor marking queue (redesign Phase 5)
+  MARKING_QUEUE_VIEW: "academic:marking_queue:view",
+  MARK_RELEASE: "academic:mark:release",
+  MARK_MODERATE: "academic:mark:moderate",
   TICKET_ASSIGN: "operations:ticket:assign",
   TICKET_UPDATE: "operations:ticket:update",
   TICKET_CLOSE: "operations:ticket:close",
@@ -98,6 +103,10 @@ const RolePermissions: Record<Role, string[]> = {
   SUPER_ADMIN: Object.values(Permissions), // All permissions
 
   CENTER_ADMIN: [
+    // Marking oversight: see the assessor queue, release and moderate marks
+    Permissions.MARKING_QUEUE_VIEW,
+    Permissions.MARK_RELEASE,
+    Permissions.MARK_MODERATE,
     Permissions.CENTRE_SETTINGS_MANAGE,
     // Governance
     Permissions.AUDIT_VIEW,
@@ -144,6 +153,10 @@ const RolePermissions: Record<Role, string[]> = {
   ],
 
   CENTER_SUPERVISOR: [
+    // Marking oversight: see the assessor queue, release and moderate marks
+    Permissions.MARKING_QUEUE_VIEW,
+    Permissions.MARK_RELEASE,
+    Permissions.MARK_MODERATE,
     // Governance
     Permissions.AUDIT_VIEW,
     Permissions.APPROVAL_VIEW,
@@ -225,6 +238,21 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.ASSESSMENT_GRID_VIEW,
     Permissions.ASSESSMENT_HISTORY_VIEW,
     // Operations
+    Permissions.TICKET_CREATE,
+    Permissions.TICKET_VIEW_OWN,
+  ],
+
+  // Marks queued work against rubrics; no classes, sessions, money or user admin.
+  ASSESSOR: [
+    Permissions.MARKING_QUEUE_VIEW,
+    Permissions.MARK_RELEASE,
+    Permissions.MARK_MODERATE,
+    Permissions.ASSESSMENT_VIEW,
+    Permissions.ASSESSMENT_GRADE,
+    Permissions.LESSON_GRADE,
+    Permissions.PROMOTION_TEST_GRADE,
+    Permissions.STUDENT_PLACEMENT_VIEW,
+    Permissions.ASSESSMENT_HISTORY_VIEW,
     Permissions.TICKET_CREATE,
     Permissions.TICKET_VIEW_OWN,
   ],

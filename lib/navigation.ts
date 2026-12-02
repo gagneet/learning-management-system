@@ -20,6 +20,8 @@ export function roleHome(role: string | undefined): string {
       return "/dashboard/student";
     case "TEACHER":
       return "/dashboard/tutor";
+    case "ASSESSOR":
+      return "/dashboard/assessor";
     case "PARENT":
       return "/dashboard/parent";
     case "CENTER_ADMIN":
@@ -39,6 +41,7 @@ const ROLE_LABEL: Record<string, string> = {
   CENTER_SUPERVISOR: "Supervisor",
   FINANCE_ADMIN: "Finance",
   TEACHER: "Tutor",
+  ASSESSOR: "Assessor",
   PARENT: "Parent",
   STUDENT: "Student",
 };
@@ -47,7 +50,7 @@ const ROLE_LABEL: Record<string, string> = {
 export const roleLabel = (role: string): string => ROLE_LABEL[role] ?? role.replace(/_/g, " ").toLowerCase();
 
 /** Section roots: each is someone's dashboard, so all of them collapse into the viewer's own "Home". */
-const SECTION_ROOTS = new Set(["/", "/dashboard", "/dashboard/student", "/dashboard/tutor", "/dashboard/parent", "/dashboard/supervisor", "/admin"]);
+const SECTION_ROOTS = new Set(["/", "/dashboard", "/dashboard/student", "/dashboard/tutor", "/dashboard/assessor", "/dashboard/parent", "/dashboard/supervisor", "/admin"]);
 
 interface Route {
   label: string;

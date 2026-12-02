@@ -6,6 +6,7 @@ import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
 import { isEffectiveForCentre } from "@/lib/academic/curriculum";
 import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
+import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 
 // GET /api/v1/student-placements/:id/lesson-completions - Get lesson completions for a placement
 export async function GET(
@@ -324,69 +325,9 @@ export async function POST(
       request.headers.get("x-forwarded-for") ?? undefined,
     );
 
-    // If the lesson is now MARKED or COMPLETED, update placement lessonsCompleted count
-    // and check if all 25 lessons are done → set readyForPromotion = true
+    // If the lesson is now MARKED or COMPLETED, recount the level's lessons (and flag readiness for promotion).
     if (status === "MARKED" || status === "COMPLETED") {
-      // Count completed/marked lessons for this placement
-      const completed = await prisma.ageLessonCompletion.findMany({
-        where: {
-          placementId,
-          status: { in: ["MARKED", "COMPLETED"] },
-          // Only the current level counts: completions from before a promotion stay as history.
-          lesson: { assessmentAgeId: placement.currentAgeId },
-        },
-        select: { lesson: { select: { lessonNumber: true } } },
-      });
-      // Distinct lesson numbers: a platform lesson and the centre lesson that later
-      // superseded it are the same step and must not count twice.
-      const completedCount = new Set(completed.map((c) => c.lesson.lessonNumber)).size;
-
-      const placementUpdateData: Record<string, unknown> = {
-        lessonsCompleted: completedCount,
-      };
-
-      const becameReady = completedCount >= 25 && !placement.readyForPromotion;
-      if (becameReady) {
-        placementUpdateData.readyForPromotion = true;
-        placementUpdateData.status = "PROMOTION_PENDING";
-      }
-
-      await prisma.studentAgeAssessment.update({
-        where: { id: placementId },
-        data: placementUpdateData,
-      });
-
-      // ── Notify the placing teacher when student becomes ready for promotion ──
-      if (becameReady) {
-        const [updatedPlacement, studentUser] = await Promise.all([
-          prisma.studentAgeAssessment.findUnique({
-            where: { id: placementId },
-            select: { placedById: true, currentAge: { select: { displayLabel: true, australianYear: true } } },
-          }),
-          prisma.user.findUnique({ where: { id: placement.studentId }, select: { name: true } }),
-        ]);
-        if (updatedPlacement?.placedById) {
-          const tmpl = NOTIFICATION_TEMPLATES['ASSESSMENT_READY_FOR_PROMOTION'];
-          const notifData = {
-            studentName: studentUser?.name ?? "Student",
-            studentId:   placement.studentId,
-            subject:     placement.subject,
-            levelLabel:  updatedPlacement.currentAge?.australianYear ?? updatedPlacement.currentAge?.displayLabel ?? placement.subject,
-          };
-          await prisma.notification.create({
-            data: {
-              type:     'ASSESSMENT_READY_FOR_PROMOTION',
-              userId:   updatedPlacement.placedById,
-              title:    tmpl.title,
-              message:  tmpl.getMessage(notifData),
-              link:     tmpl.getLink?.(notifData) ?? null,
-              priority: tmpl.priority,
-              read:     false,
-              data:     notifData,
-            },
-          }).catch(() => {/* non-critical — swallow notification errors */});
-        }
-      }
+      await refreshLessonProgress(placement);
     }
 
     // ── Notify tutor when student submits a lesson for marking ──────────────

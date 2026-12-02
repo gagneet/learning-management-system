@@ -88,6 +88,8 @@ export function paperActor(
   e: PaperEnrolment,
 ): "staff" | "student" | "parent" | null {
   if (canRunConsole(user, { tutorId: e.session.tutorId, centreId: e.centreId })) return "staff";
+  // Assessors mark paper work for their own centre (redesign Phase 5).
+  if (user.role === "ASSESSOR" && user.centerId === e.centreId) return "staff";
   if (user.role === "STUDENT" && user.id === e.studentId) return "student";
   if (user.role === "PARENT" && e.student.parentId === user.id) return "parent";
   return null;
