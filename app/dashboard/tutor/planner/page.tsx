@@ -1,39 +1,29 @@
-// @featuretrace:tutoring-plan — Tutor planner: month calendar plus the "plan a session" form with each student's level.
+// @featuretrace:tutoring-plan — Tutor planner: students with their levels, a live preview of each plan, and the level-lesson library.
 // Layer: frontend
-// Data flow: auth() → prisma (own sessions this month, centre students + placements, centre settings) → SessionPlannerClient (centre-scoped)
+// Data flow: auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)
+//            → SessionPlannerClient → PlanSessionForm (centre-scoped)
 // Related: app/dashboard/tutor/planner/SessionPlannerClient.tsx
 //          components/tutoring/PlanSessionForm.tsx
+//          lib/tutoring/session-views.ts
 //          app/api/academic/sessions/manage/route.ts
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { centreTimezone, zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
 import { readTutoringSettings } from "@/lib/tutoring/capacity";
 import { levelLabel } from "@/lib/tutoring/levels";
 import SessionPlannerClient from "./SessionPlannerClient";
 
-export default async function SessionPlannerPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+export default async function SessionPlannerPage() {
   const session = await auth();
   if (!session) redirect("/login");
   const { user } = session;
   if (user.role !== "TEACHER" || !user.centerId) redirect("/dashboard");
   const centreId = user.centerId;
 
-  // ?month=YYYY-MM in the centre's timezone (defaults to this month there)
-  const timezone = await centreTimezone(centreId);
-  const now = zonedParts(new Date(), timezone);
-  const match = /^(\d{4})-(\d{2})$/.exec((await searchParams).month ?? "");
-  const year = match ? Number(match[1]) : now.year;
-  const month = match && Number(match[2]) >= 1 && Number(match[2]) <= 12 ? Number(match[2]) - 1 : now.month;
-  const from = zonedTimeToUtc(year, month, 1, 0, 0, timezone);
-  const to = zonedTimeToUtc(year, month + 1, 1, 0, 0, timezone);
-
-  const [sessions, students, centre] = await Promise.all([
-    prisma.session.findMany({
-      where: { tutorId: user.id, centreId, startTime: { gte: from, lt: to } },
-      select: { id: true, title: true, status: true, startTime: true, duration: true, _count: { select: { studentEnrollments: true } } },
-      orderBy: { startTime: "asc" },
-    }),
+  const [timezone, students, centre] = await Promise.all([
+    centreTimezone(centreId),
     prisma.user.findMany({
       where: { role: "STUDENT", centerId: centreId },
       select: {
@@ -41,7 +31,12 @@ export default async function SessionPlannerPage({ searchParams }: { searchParam
         name: true,
         studentAgeAssessments: {
           where: { status: "ACTIVE" },
-          select: { subject: true, currentAge: { select: { displayLabel: true, australianYear: true } } },
+          select: {
+            subject: true,
+            currentAgeId: true,
+            currentLessonNumber: true,
+            currentAge: { select: { displayLabel: true, australianYear: true } },
+          },
           orderBy: { updatedAt: "desc" },
         },
       },
@@ -51,22 +46,54 @@ export default async function SessionPlannerPage({ searchParams }: { searchParam
   ]);
   const settings = readTutoringSettings(centre?.settings ?? null);
 
+  // The library: each placement's current level lesson (centre rows supersede platform rows), with its exercises.
+  const placements = students.flatMap((s) => s.studentAgeAssessments);
+  const keys = [...new Map(placements.map((p) => [`${p.currentAgeId}|${p.subject}|${p.currentLessonNumber}`, p])).values()];
+  const lessons = keys.length
+    ? resolveLessons(
+        await prisma.ageAssessmentLesson.findMany({
+          where: {
+            isActive: true,
+            AND: [
+              visibleCurriculum(centreId),
+              { OR: keys.map((p) => ({ assessmentAgeId: p.currentAgeId, subject: p.subject, lessonNumber: p.currentLessonNumber })) },
+            ],
+          },
+          select: {
+            id: true,
+            assessmentAgeId: true,
+            subject: true,
+            lessonNumber: true,
+            centreId: true,
+            title: true,
+            estimatedMinutes: true,
+            exercises: { where: { isActive: true }, orderBy: { sequenceOrder: "asc" }, select: { id: true, title: true, exerciseType: true } },
+          },
+        }),
+      )
+    : [];
+  const lessonFor = (p: (typeof placements)[number]) =>
+    lessons.find((l) => l.assessmentAgeId === p.currentAgeId && l.subject === p.subject && l.lessonNumber === p.currentLessonNumber) ?? null;
+
   return (
     <SessionPlannerClient
-      user={{ name: user.name ?? "", email: user.email ?? "", role: user.role }}
-      initialDate={from.toISOString()}
-      sessions={sessions.map((s) => ({
-        id: s.id,
-        title: s.title,
-        status: s.status,
-        startTime: s.startTime,
-        duration: s.duration ?? settings.lessonMinutes,
-        studentCount: s._count.studentEnrollments,
-      }))}
       students={students.map((s) => ({
         id: s.id,
         name: s.name ?? "Unnamed student",
-        placements: s.studentAgeAssessments.map((p) => ({ subject: p.subject, level: levelLabel(p.currentAge, "STAFF") })),
+        placements: s.studentAgeAssessments.map((p) => {
+          const l = lessonFor(p);
+          return {
+            subject: p.subject,
+            level: levelLabel(p.currentAge, "STAFF"),
+            lesson: l && {
+              id: l.id,
+              title: l.title,
+              lessonNumber: l.lessonNumber,
+              estimatedMinutes: l.estimatedMinutes,
+              exercises: l.exercises.map((x) => ({ id: x.id, title: x.title, type: x.exerciseType })),
+            },
+          };
+        }),
       }))}
       settings={settings}
       timezone={timezone}

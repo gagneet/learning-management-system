@@ -16,8 +16,7 @@ test.afterAll(async () => {
 test("tutor plans a two-student session and reorders a plan item", async ({ page }) => {
   test.setTimeout(180_000);
   await login(page, "teacher");
-  await page.goto("/dashboard/tutor/planner");
-  await page.getByRole("button", { name: "+ Plan a session" }).click();
+  await page.goto("/dashboard/tutor/planner"); // the planner opens straight on the plan-a-session workspace
 
   const form = page.getByRole("form", { name: "Plan a session" });
   await form.getByLabel("Session name").fill(TITLE);
@@ -27,6 +26,8 @@ test("tutor plans a two-student session and reorders a plan item", async ({ page
   await students.nth(0).check();
   await students.nth(1).check();
   await expect(form.getByText(/Students \(2 of/)).toBeVisible();
+  // the plan items column previews each student's three blocks before the session exists
+  await expect(form.getByRole("region", { name: "Plan items" }).getByRole("listitem")).toHaveCount(6);
   await form.getByRole("button", { name: "Create session and plans" }).click();
 
   await page.waitForURL(/\/dashboard\/tutor\/sessions\/[^/]+$/, { timeout: 60_000 });

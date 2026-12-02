@@ -61,11 +61,11 @@ test.describe("Tutor Sessions Page - Video Integration", () => {
     }
   });
 
-  test("should show 📹 Start Video button for upcoming ONLINE sessions", async ({ page }) => {
+  test("should show the Start video button for upcoming ONLINE sessions", async ({ page }) => {
     await page.goto("/dashboard/tutor/sessions");
     // After fix, video button appears for ALL ONLINE/HYBRID sessions
     const videoButton = page
-      .getByRole("link", { name: /📹 Start Video|📹 Live Video|📹 Video Session/i })
+      .getByRole("link", { name: /^(Start video|Live video)$/i })
       .first();
     const hasVideoButton = await videoButton.isVisible({ timeout: 5000 }).catch(() => false);
     if (hasVideoButton) {
@@ -99,7 +99,7 @@ test.describe("Tutor Session Details Page - Start Session Button", () => {
 
   test("should load session details page without error", async ({ page }) => {
     await page.goto("/dashboard/tutor/sessions");
-    const detailsLink = page.getByRole("link", { name: /Details/i }).first();
+    const detailsLink = page.locator('a.card-link[href^="/dashboard/tutor/sessions/"]').first(); // a session card's title link
     if (await detailsLink.isVisible({ timeout: 5000 }).catch(() => false)) {
       await detailsLink.click();
       await expect(page).toHaveURL(/.*\/dashboard\/tutor\/sessions\/[^/]+$/);
@@ -112,14 +112,14 @@ test.describe("Tutor Session Details Page - Start Session Button", () => {
     page,
   }) => {
     await page.goto("/dashboard/tutor/sessions");
-    const detailsLink = page.getByRole("link", { name: /Details/i }).first();
+    const detailsLink = page.locator('a.card-link[href^="/dashboard/tutor/sessions/"]').first(); // a session card's title link
     if (await detailsLink.isVisible({ timeout: 5000 }).catch(() => false)) {
       await detailsLink.click();
       // Check for video button - should be present for ONLINE sessions (fixed behavior)
       const videoButton = page.getByRole("link", {
-        name: /📹 Start Video Session|📹 Live Video Session/i,
+        name: /^(Start video session|Live video session)$/i,
       });
-      const sessionDashBtn = page.getByRole("link", { name: /Tutor console/i });
+      const sessionDashBtn = page.getByRole("link", { name: /^(Start session|Open tutor console)$/i });
       const hasVideoBtn = await videoButton.isVisible({ timeout: 3000 }).catch(() => false);
       const hasDashBtn = await sessionDashBtn.isVisible({ timeout: 3000 }).catch(() => false);
       // At least one action button should be present
@@ -136,7 +136,7 @@ test.describe("Tutor Session Details Page - Start Session Button", () => {
 
   test("session details page shows attendance stats", async ({ page }) => {
     await page.goto("/dashboard/tutor/sessions");
-    const detailsLink = page.getByRole("link", { name: /Details/i }).first();
+    const detailsLink = page.locator('a.card-link[href^="/dashboard/tutor/sessions/"]').first(); // a session card's title link
     if (await detailsLink.isVisible({ timeout: 5000 }).catch(() => false)) {
       await detailsLink.click();
       await page.waitForURL(/\/dashboard\/tutor\/sessions\/[^/]+$/);
@@ -165,7 +165,7 @@ test.describe("Tutor Video Session Page", () => {
   test("should navigate to video page from sessions list", async ({ page }) => {
     await page.goto("/dashboard/tutor/sessions");
     const videoLink = page
-      .getByRole("link", { name: /📹 Start Video|📹 Live Video/i })
+      .getByRole("link", { name: /^(Start video|Live video)$/i })
       .first();
     const hasVideoLink = await videoLink.isVisible({ timeout: 5000 }).catch(() => false);
 
@@ -180,13 +180,13 @@ test.describe("Tutor Video Session Page", () => {
 
   test("should navigate to video session from session details page", async ({ page }) => {
     await page.goto("/dashboard/tutor/sessions");
-    const detailsLink = page.getByRole("link", { name: /Details/i }).first();
+    const detailsLink = page.locator('a.card-link[href^="/dashboard/tutor/sessions/"]').first(); // a session card's title link
     if (await detailsLink.isVisible({ timeout: 5000 }).catch(() => false)) {
       await detailsLink.click();
       await expect(page).toHaveURL(/.*\/dashboard\/tutor\/sessions\/[^/]+$/);
 
       const videoButton = page.getByRole("link", {
-        name: /📹 Start Video Session|📹 Live Video Session/i,
+        name: /^(Start video session|Live video session)$/i,
       });
       if (await videoButton.isVisible({ timeout: 3000 }).catch(() => false)) {
         await expect(videoButton).toHaveAttribute("href", /\/video$/);
