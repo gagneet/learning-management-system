@@ -2,6 +2,24 @@
 
 A comprehensive web-based platform for managing courses, users, and learning content. Built with Next.js 16, React 19, TypeScript, Prisma, and PostgreSQL.
 
+## Release status
+
+**Current version: `2.0.0-beta.2`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+
+| Line | Tags | What it is |
+|------|------|------------|
+| 2.x (beta) | `v2.0.0-beta.1`, `v2.0.0-beta.2` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data) |
+| 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
+| 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
+
+`2.0.0` is tagged once the redesign issues are closed; until then fixes ship as `2.0.0-beta.N`.
+
+### New in 2.0.0-beta.2
+- **Parents** can report an absence from an upcoming session (the tutor is told and a catch-up is set), and have a **Sessions** page and a tutor recognition card
+- **Supervisor money switch (D5):** centre admins choose whether supervisors see revenue, fees, invoices and transactions (Centre Settings → Staff access)
+- **Security:** audit logs take the client IP only from the proxy-set `X-Real-IP` (`lib/request-ip.ts`); demo logins are hidden in production unless `DEMO_LOGINS=true`
+- **Demo data:** one student per age band and a live session for `teacher@lms.com`
+
 ## 🆕 Phase 3: Promotion Workflow + Analytics + Export (Mar 2026)
 
 **Completing the Assessment Engine with tutor workflows and supervisor oversight:**
@@ -208,12 +226,14 @@ Edit `.env` and configure your database connection:
 DATABASE_URL="postgresql://user:password@localhost:5432/lms_db?schema=public"
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="your-secret-key-change-this-in-production"
+# Optional: DEMO_LOGINS=true|false (demo buttons on /login; default on in development, off in production)
+# Optional: CLIENT_IP_HEADER=x-real-ip (the header your proxy sets with the client IP)
 ```
 
-4. Generate Prisma client and push schema to database:
+4. Generate the Prisma client and apply the migrations:
 ```bash
 npm run db:generate
-npm run db:push
+npm run db:migrate:deploy
 ```
 
 5. Seed the database with sample data:
@@ -347,14 +367,17 @@ learning-management-system/
   - `lib/rbac.ts` - Permission-based authorization
   - `lib/tenancy.ts` - Multi-tenancy enforcement
 - **CRITICAL**: centreId comes from session only, never from request body
+- **Client IP**: audit logs use `clientIp(request)` from `lib/request-ip.ts` (proxy-set `X-Real-IP`); `X-Forwarded-For` is never read
+- **Demo logins**: shown on `/login` only when `DEMO_LOGINS` allows (hidden in production by default)
 
 ## 🛠️ Technology Stack
 
-- **Frontend**: Next.js 16, React 19, TypeScript, Tailwind CSS
+- **Frontend**: Next.js 16, React 19, TypeScript 6 (strict)
 - **Backend**: Next.js API Routes
-- **Database**: PostgreSQL with Prisma ORM
+- **Database**: PostgreSQL 18 with Prisma 7 (`@prisma/adapter-pg` driver adapter)
 - **Authentication**: NextAuth.js v5
-- **Styling**: Tailwind CSS
+- **Styling**: Tailwind CSS v3 with the AetherLearn design tokens (`lib/design/tokens.ts`)
+- **Testing**: Vitest (unit/API) and Playwright (E2E)
 
 ## 📝 Available Scripts
 
@@ -363,8 +386,11 @@ learning-management-system/
 - `npm start` - Start production server
 - `npm run lint` - Run ESLint
 - `npm run db:generate` - Generate Prisma client
-- `npm run db:push` - Push schema to database
+- `npm run db:migrate:dev` - Create a migration during development
+- `npm run db:migrate:deploy` - Apply committed migrations
 - `npm run db:seed` - Seed database with sample data
+- `npx vitest run` - Unit and API tests
+- `npm test` - Playwright E2E tests (needs a seeded database)
 
 ## 🚀 Production Deployment
 
@@ -437,7 +463,7 @@ For comprehensive production deployment documentation, including:
 - Troubleshooting guide
 - Security considerations
 
-See: **[Production Deployment Guide](docs/deployment-production.md)**
+See: **[Production Deployment Guide](docs/deployment-operations/deployment-production.md)**
 
 ## Documentation
 
@@ -445,20 +471,25 @@ All project documentation is organized under the `docs/` directory:
 
 | Document | Description |
 |----------|-------------|
-| [API Documentation](docs/api.md) | REST API endpoints, request/response formats |
-| [Features](docs/features.md) | Complete feature inventory |
-| [Deployment Guide](docs/deployment.md) | Local, Vercel, and Docker deployment |
-| [Production Deployment](docs/deployment-production.md) | Full production setup guide |
-| [Deployment Quick Start](docs/deployment-quickstart.md) | Quick setup reference |
-| [Deployment Status](docs/deployment-status.md) | Current production status |
-| [Deployment Notes](docs/deployment-notes.md) | Tailwind CSS/build notes |
-| [CloudFlare Tunnel Setup](docs/cloudflare-tunnel-setup.md) | Tunnel configuration |
-| [CloudFlare Dashboard](docs/cloudflare-dashboard-setup.md) | Dashboard hostname setup |
-| [Troubleshooting](docs/troubleshooting.md) | Common issues and solutions |
-| [Implementation Summary](docs/implementation-summary.md) | Deployment implementation details |
-| [Business Analysis](docs/business-technical-analysis.md) | Business vision and architecture |
-| [Technical Implementation](docs/technical-implementation.md) | Technical specs and wireframes |
-| [Quick Reference](docs/quickstart.md) | Common operations cheat sheet |
+| [API Documentation](docs/api-reference/api.md) | REST API endpoints, request/response formats |
+| [Features](docs/architecture/features.md) | Complete feature inventory |
+| [Deployment Guide](docs/deployment-operations/deployment.md) | Local, Vercel, and Docker deployment |
+| [Production Deployment](docs/deployment-operations/deployment-production.md) | Full production setup guide |
+| [Deployment Quick Start](docs/deployment-operations/deployment-quickstart.md) | Quick setup reference |
+| [Deployment Status](docs/deployment-operations/deployment-status.md) | Current production status |
+| [Deployment Notes](docs/deployment-operations/deployment-notes.md) | Tailwind CSS/build notes |
+| [CloudFlare Tunnel Setup](docs/user-guides/cloudflare-tunnel-setup.md) | Tunnel configuration |
+| [CloudFlare Dashboard](docs/user-guides/cloudflare-dashboard-setup.md) | Dashboard hostname setup |
+| [Troubleshooting](docs/troubleshooting/troubleshooting.md) | Common issues and solutions |
+| [Implementation Summary](docs/deployment-operations/implementation-summary.md) | Deployment implementation details |
+| [Business Analysis](docs/business/business-technical-analysis.md) | Business vision and architecture |
+| [Technical Implementation](docs/architecture/technical-implementation.md) | Technical specs and wireframes |
+| [Quick Reference](docs/user-guides/quickstart.md) | Common operations cheat sheet |
+| [Documentation Index](docs/INDEX.md) | Every document, by area |
+| [FeatureTrace maps](docs/featuretrace/FEATURETRACE_INDEX.md) | Per-feature flowcharts, mind maps and tours (`repolens featuretrace`) |
+| [Generated tech docs](docs/tech/generated/index.md) | OpenAPI, schema, architecture and feature-group maps (`repolens docs generate`) |
+| [Repository rules](docs/repolens/README.md) | Function lens, one concept one owner, generated artefacts |
+| [Changelog](CHANGELOG.md) | Release history, one entry per tag |
 
 ### Production Architecture
 

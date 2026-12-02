@@ -179,6 +179,7 @@ The system supports multiple centers (tenants) under one instance:
 - Role-based authorization on all API endpoints
 - SQL injection prevention via Prisma ORM
 - CSRF protection via NextAuth.js
+- Audit logs record the client IP from `clientIp(request)` (`lib/request-ip.ts`): the proxy-set `X-Real-IP` (or the header named in `CLIENT_IP_HEADER`), accepted only as one valid IP. `X-Forwarded-For` is never read, because clients can forge it
 
 ---
 
@@ -273,5 +274,58 @@ List all student traits visible to the caller.
   "traits": [...]
 }
 ```
+
+---
+
+## v2 Endpoints (2.0.0-beta.2)
+
+### Absences
+
+#### POST /api/v1/absences
+A parent reports their child absent from an upcoming session. The attendance becomes `ABSENT` (note: "Reported by parent: …"), a catch-up package is created via `ensureCatchUpForAbsence`, the session's tutor is notified, and the change is audited. The centre comes from the session, never the body.
+
+**Authorization:** `PARENT`, for their own child only (another family's child returns 404)
+
+**Request Body:**
+```json
+{
+  "sessionId": "session_id",
+  "studentId": "child_id",
+  "reason": "Sick today"
+}
+```
+`reason` is optional, up to 300 characters. Sending `centreId`/`centerId` returns 400.
+
+**Response (201):**
+```json
+{ "status": "ABSENT", "alreadyReported": false, "attendanceId": "...", "catchUpPackageId": "..." }
+```
+Reporting the same absence again returns 200 with `"alreadyReported": true` and changes nothing.
+
+**Errors:** 400 invalid body, 401, 403 (not a parent), 404 (not your child or not enrolled), 409 (session started, completed or cancelled)
+
+### Centre settings: supervisor money (D5)
+
+#### GET /api/academic/centre-settings/supervisor-money
+Whether supervisors in the caller's centre may see money (revenue KPIs, fees and invoices, transactions, approvals). Off by default.
+
+**Authorization:** `CENTRE_SETTINGS_MANAGE` permission
+
+**Response (200):**
+```json
+{ "supervisorCanSeeMoney": false }
+```
+
+#### PUT /api/academic/centre-settings/supervisor-money
+Turns the switch on or off for the caller's centre (from the session). Audited.
+
+**Authorization:** `CENTRE_SETTINGS_MANAGE` permission
+
+**Request Body:**
+```json
+{ "supervisorCanSeeMoney": true }
+```
+
+**Response (200):** the saved value. **Errors:** 400 (not a boolean, or `centreId` in the body), 401, 403
 
 ---
