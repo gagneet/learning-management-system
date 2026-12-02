@@ -10,7 +10,8 @@ test.describe("Home Page", () => {
   });
 
   test("should display the main heading", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Intelligent Multi-Centre Learning Platform" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Small-group tutoring, in the room and online at once");
+    await expect(page.getByText("Intelligent multi-centre learning platform")).toBeVisible();
   });
 
   test("should have a Sign In button in the navigation", async ({ page }) => {
@@ -24,16 +25,16 @@ test.describe("Home Page", () => {
     await expect(page.getByRole("link", { name: "Explore Features" })).toHaveAttribute("href", "/features");
   });
 
-  test("should display feature highlights", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Core Platform Capabilities" })).toBeVisible();
-    for (const name of ["Multi-Centre Support", "Role-Based Access", "Academic Intelligence"]) {
+  test("should display the three role stories, hybrid sessions and proof", async ({ page }) => {
+    for (const name of ["For tutors and centres", "For families", "For students", "How hybrid sessions work", "Built to be trusted"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
+    await expect(page.getByRole("heading", { name: "Ideal group: 6 or fewer per tutor" })).toBeVisible();
   });
 
-  test("should display key features section", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Comprehensive Feature Set" })).toBeVisible();
-    for (const name of ["Course Management", "Gamification", "Live Sessions", "Financial Tracking"]) {
+  test("should link every feature page", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Explore the platform" })).toBeVisible();
+    for (const name of ["Multi-Centre Support", "Role-Based Access", "Academic Intelligence", "Course Management", "Gamification", "Live Sessions", "Financial Tracking"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
   });

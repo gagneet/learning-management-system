@@ -6,10 +6,10 @@ test.describe("Login Page", () => {
   });
 
   test("should display the login form", async ({ page }) => {
-    await expect(
-      page.getByRole("heading", { name: "Welcome Back" })
-    ).toBeVisible();
-    await expect(page.getByText("Ready to embark on your learning adventure?")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
+    await expect(page.getByText("Sign in with the email address your centre set up for you.")).toBeVisible();
+    // Split screen: the brand panel's logo goes home (replaces the old "Back to Home" link).
+    await expect(page.getByRole("complementary", { name: "About AetherLearn" }).getByRole("link", { name: "AetherLearn home" })).toHaveAttribute("href", "/");
   });
 
   test("should have email input field", async ({ page }) => {
@@ -32,12 +32,18 @@ test.describe("Login Page", () => {
   });
 
   test("should display demo credentials", async ({ page }) => {
-    await expect(page.getByText("Try Demo Accounts:")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Try a demo account" })).toBeVisible();
     const email = page.getByRole("textbox", { name: /Email Address/i });
     for (const [button, address] of [[/Admin/, "admin@lms.com"], [/Teacher/, "teacher@lms.com"], [/^Student$/, "student@lms.com"]] as const) {
       await page.getByRole("button", { name: button }).click();
       await expect(email).toHaveValue(address);
     }
+  });
+
+  test("young learners: the centre device switch is behind a disclosure", async ({ page }) => {
+    await page.getByText("Signing in a young learner?").click();
+    await expect(page.getByRole("heading", { name: "This device" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /centre device/ })).toBeVisible();
   });
 
   test("should show error for invalid credentials", async ({ page }) => {

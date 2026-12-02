@@ -1,252 +1,85 @@
-import { Footer } from "@/components/Footer";
-import { LinkCard } from "@/components/ui/Card";
+// @featuretrace:marketing-site — /about (template H): what AetherLearn is, what it believes, who uses it, how it is built.
+// Layer: frontend
+// Related: components/templates/DocPage.tsx, components/marketing/Prose.tsx
+import type { Metadata } from "next";
 import Link from "next/link";
+import { DocPage } from "@/components/templates";
+import { MarketingShell } from "@/components/marketing/MarketingShell";
+import { Bullets, DocSection, Terms, proseLink } from "@/components/marketing/Prose";
+
+export const metadata: Metadata = {
+  title: "About | AetherLearn",
+  description: "AetherLearn is a learning platform for tutoring centres that run small groups in person and online.",
+};
+
+const CONTENTS = [
+  { id: "what", label: "What AetherLearn is" },
+  { id: "beliefs", label: "What we believe" },
+  { id: "roles", label: "Who uses it" },
+  { id: "built", label: "How it is built" },
+  { id: "next", label: "Talk to us" },
+];
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-20">
-          <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto text-center">
-              <h1 className="text-5xl font-bold mb-6">About Our Learning Management System</h1>
-              <p className="text-xl opacity-90">
-                Empowering educators and learners with a comprehensive, secure, and intuitive platform for modern education.
-              </p>
-            </div>
-          </div>
-        </section>
+    <MarketingShell>
+      <DocPage eyebrow="About" title="About AetherLearn" meta="A learning platform for tutoring centres." contents={CONTENTS}>
+        <DocSection id="what" title="What AetherLearn is">
+          <p>
+            AetherLearn is where a tutoring centre runs its sessions, students, families and fees. It was built for centres that teach small groups, often
+            with some students in the room and some online at the same time, and where every student in the group works on their own lesson at their own level.
+          </p>
+          <p>One installation can serve several centres, with each centre&apos;s data kept apart.</p>
+        </DocSection>
 
-        {/* Mission Section */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold mb-8 text-center">Our Mission</h2>
-              <p className="text-lg text-gray-700 leading-relaxed mb-6">
-                We believe that quality education should be accessible, engaging, and effective for everyone. Our Learning Management System is designed to bridge the gap between traditional and modern learning, providing educators with powerful tools and students with engaging experiences.
-              </p>
-              <p className="text-lg text-gray-700 leading-relaxed">
-                Built on principles of security, accountability, and user-centric design, our platform serves multiple learning centres with complete data isolation and comprehensive audit trails to ensure compliance and trust.
-              </p>
-            </div>
-          </div>
-        </section>
+        <DocSection id="beliefs" title="What we believe">
+          <Terms
+            items={[
+              { term: "Small groups work best", detail: "Small-group tuition loses most of its benefit above 6–7 students, so the platform warns above 6." },
+              { term: "Level, not age", detail: "Students are placed by ability in each subject, and move up when a promotion test shows they are ready." },
+              { term: "Reward mastery, not activity", detail: "Points come from mastering lessons and reaching goals. There are no public rankings." },
+              { term: "Families should know how it is going", detail: "Parents see levels, attendance and the notes tutors share after each session." },
+              { term: "Privacy by default", detail: "Recordings and photos of written work need a parent's consent, and staff only see their own centre." },
+            ]}
+          />
+        </DocSection>
 
-        {/* Key Features */}
-        <section className="py-16 bg-gray-50">
-          <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold mb-12 text-center">What Makes Us Different</h2>
-            <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-              <LinkCard
-                title="🔒 Security First"
-                description="Every action is logged in our comprehensive audit trail. Multi-tenant architecture ensures complete data isolation between learning centres."
-                href="/privacy"
-              />
-              <LinkCard
-                title="👥 Role-Based Access"
-                description="7 distinct user roles with granular permissions ensure the right people have the right access at the right time."
-                href="/features"
-              />
-              <LinkCard
-                title="📊 Complete Transparency"
-                description="Full audit history available to administrators and users. Track all changes, transfers, and actions for compliance and peace of mind."
-                href="/features"
-              />
-              <LinkCard
-                title="🎓 Academic Excellence"
-                description="Track student progress, attendance, and academic profiles. Automated catch-up packages for absent students ensure no one falls behind."
-                href="/features"
-              />
-              <LinkCard
-                title="💰 Financial Management"
-                description="Comprehensive invoicing, payment tracking, and refund approval workflows with full audit trails for financial accountability."
-                href="/features"
-              />
-              <LinkCard
-                title="🎮 Gamification"
-                description="XP points, badges, achievements, and streaks keep students engaged and motivated throughout their learning journey."
-                href="/features"
-              />
-            </div>
-          </div>
-        </section>
+        <DocSection id="roles" title="Who uses it">
+          <p>Eight roles, each with its own home page and permissions:</p>
+          <Terms
+            items={[
+              { term: "Super admin", detail: "Runs the platform across all centres." },
+              { term: "Centre admin", detail: "Runs one centre: users, classes, courses, settings and approvals." },
+              { term: "Supervisor", detail: "Oversees teaching and progress in a centre." },
+              { term: "Finance admin", detail: "Invoices, payments and refunds for a centre." },
+              { term: "Tutor", detail: "Plans and teaches sessions, marks work and follows up absences." },
+              { term: "Assessor", detail: "Marks paper work, homework, lessons and promotion tests against rubrics." },
+              { term: "Parent", detail: "Follows their children's progress, sessions and payments." },
+              { term: "Student", detail: "Works through their lessons, asks for help and earns rewards for mastery." },
+            ]}
+          />
+        </DocSection>
 
-        {/* Architecture */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold mb-8 text-center">Built on Modern Technology</h2>
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">Frontend</h3>
-                  <ul className="space-y-2 text-gray-700">
-                    <li>✓ Next.js 16 (App Router)</li>
-                    <li>✓ React 19</li>
-                    <li>✓ TypeScript</li>
-                    <li>✓ Tailwind CSS</li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">Backend</h3>
-                  <ul className="space-y-2 text-gray-700">
-                    <li>✓ Next.js API Routes</li>
-                    <li>✓ Prisma ORM</li>
-                    <li>✓ PostgreSQL Database</li>
-                    <li>✓ NextAuth v5</li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">Security</h3>
-                  <ul className="space-y-2 text-gray-700">
-                    <li>✓ Role-Based Access Control (RBAC)</li>
-                    <li>✓ Multi-Tenancy Isolation</li>
-                    <li>✓ Comprehensive Audit Logging</li>
-                    <li>✓ bcrypt Password Hashing</li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold mb-4">Deployment</h3>
-                  <ul className="space-y-2 text-gray-700">
-                    <li>✓ PM2 Process Management</li>
-                    <li>✓ Nginx Reverse Proxy</li>
-                    <li>✓ CloudFlare CDN & SSL</li>
-                    <li>✓ Automated Backups</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <DocSection id="built" title="How it is built">
+          <Bullets
+            items={[
+              "Next.js 16 and React 19, written in TypeScript.",
+              "PostgreSQL through Prisma, with every centre-owned record tied to its centre.",
+              "Sign-in with NextAuth v5; passwords are hashed with bcrypt.",
+              "Role-based permissions checked on the server, and an audit log of privileged changes.",
+              "Served behind Nginx and Cloudflare, with automated backups before each deployment.",
+            ]}
+          />
+        </DocSection>
 
-        {/* User Roles */}
-        <section className="py-16 bg-gray-50">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-3xl font-bold mb-8 text-center">Designed for Everyone</h2>
-              <p className="text-center text-gray-600 mb-12">
-                Our platform supports seven distinct user roles, each tailored to specific needs
-              </p>
-              <div className="space-y-4">
-                <div className="border rounded-lg p-6 bg-white">
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">👑</div>
-                    <div>
-                      <h3 className="font-semibold text-lg">Super Admin</h3>
-                      <p className="text-gray-600 text-sm">Full system access across all learning centres</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="border rounded-lg p-6 bg-white">
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">🏢</div>
-                    <div>
-                      <h3 className="font-semibold text-lg">Centre Admin</h3>
-                      <p className="text-gray-600 text-sm">Administrative control within their learning centre</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="border rounded-lg p-6 bg-white">
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">👔</div>
-                    <div>
-                      <h3 className="font-semibold text-lg">Centre Supervisor</h3>
-                      <p className="text-gray-600 text-sm">Supervisory access and reporting capabilities</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="border rounded-lg p-6 bg-white">
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">💰</div>
-                    <div>
-                      <h3 className="font-semibold text-lg">Finance Admin</h3>
-                      <p className="text-gray-600 text-sm">Financial management, invoicing, and payment oversight</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="border rounded-lg p-6 bg-white">
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">👨‍🏫</div>
-                    <div>
-                      <h3 className="font-semibold text-lg">Teacher</h3>
-                      <p className="text-gray-600 text-sm">Create courses, manage classes, track student progress</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="border rounded-lg p-6 bg-white">
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">👪</div>
-                    <div>
-                      <h3 className="font-semibold text-lg">Parent</h3>
-                      <p className="text-gray-600 text-sm">Monitor children&apos;s progress and academic information</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="border rounded-lg p-6 bg-white">
-                  <div className="flex items-center gap-4">
-                    <div className="text-3xl">🎓</div>
-                    <div>
-                      <h3 className="font-semibold text-lg">Student</h3>
-                      <p className="text-gray-600 text-sm">Enroll in courses, complete lessons, earn achievements</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Compliance */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto text-center">
-              <h2 className="text-3xl font-bold mb-8">Compliance & Security</h2>
-              <p className="text-lg text-gray-700 leading-relaxed mb-8">
-                We take data protection seriously. Our platform is designed to comply with major educational and data privacy regulations:
-              </p>
-              <div className="grid md:grid-cols-3 gap-6">
-                <div className="border rounded-lg p-6">
-                  <h3 className="font-semibold text-lg mb-2">GDPR</h3>
-                  <p className="text-sm text-gray-600">European data protection and privacy regulation compliance</p>
-                </div>
-                <div className="border rounded-lg p-6">
-                  <h3 className="font-semibold text-lg mb-2">FERPA</h3>
-                  <p className="text-sm text-gray-600">Student educational records privacy protection</p>
-                </div>
-                <div className="border rounded-lg p-6">
-                  <h3 className="font-semibold text-lg mb-2">COPPA</h3>
-                  <p className="text-sm text-gray-600">Children&apos;s online privacy protection</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Call to Action */}
-        <section className="py-16 bg-blue-600 text-white">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-            <p className="text-xl mb-8 opacity-90">
-              Join thousands of educators and learners already using our platform
-            </p>
-            <div className="flex gap-4 justify-center">
-              <Link
-                href="/login"
-                className="px-8 py-3 bg-white text-blue-600 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/contact"
-                className="px-8 py-3 border-2 border-white text-white rounded-lg font-semibold hover:bg-white hover:text-blue-600 transition-colors"
-              >
-                Contact Us
-              </Link>
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+        <DocSection id="next" title="Talk to us">
+          <p>
+            See <Link href="/features" className={proseLink}>what the platform does</Link>, read{" "}
+            <Link href="/privacy" className={proseLink}>how we handle data</Link>, or{" "}
+            <Link href="/contact" className={proseLink}>contact us</Link> to book a demo.
+          </p>
+        </DocSection>
+      </DocPage>
+    </MarketingShell>
   );
 }

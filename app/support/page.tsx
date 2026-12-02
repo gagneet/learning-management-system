@@ -1,167 +1,90 @@
-import { Footer } from "@/components/Footer";
+// @featuretrace:marketing-site — /support (template H): where to get help, and answers to common questions (product facts only).
+// Layer: frontend
+// Related: app/contact/page.tsx, app/docs/page.tsx, lib/config/gamification.ts, lib/catchups.ts
+// Tests: tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)
+import type { Metadata } from "next";
 import Link from "next/link";
-import Header from "@/components/Header";
+import type { ReactNode } from "react";
+import { DocPage } from "@/components/templates";
+import { MarketingShell } from "@/components/marketing/MarketingShell";
+import { DocSection, SubHeading, proseLink } from "@/components/marketing/Prose";
 
-export const metadata = {
-  title: "Help & Support | Learning Management System",
-  description: "Get help and find answers to common questions",
+export const metadata: Metadata = {
+  title: "Help & Support | AetherLearn",
+  description: "Get help with AetherLearn: where to ask, and answers to common questions.",
 };
+
+const FAQ: { q: string; a: ReactNode }[] = [
+  {
+    q: "How do I sign in?",
+    a: <>Go to <Link href="/login" className={proseLink}>Sign in</Link> and use the email address and password your centre set up for you. You land on the home page for your role.</>,
+  },
+  {
+    q: "I have forgotten my password.",
+    a: "Accounts are managed by your centre, so ask your centre to help you get back in.",
+  },
+  {
+    q: "How does a student ask for help during a session?",
+    a: "While a session is live, the student chooses Request Help. The tutor sees the request straight away in Help Requests and in the tutor console, with the student's lesson beside it.",
+  },
+  {
+    q: "What happens when a student misses a session?",
+    a: "When an absence is recorded, a catch-up package for the missed work is created for the student, due within 7 days. Tutors track them under Catch-up Packages.",
+  },
+  {
+    q: "How do rewards work?",
+    a: "Students earn mastery points: 50 for a lesson mastered, 150 for a goal reached and 200 for a promotion test passed. Doing more questions or working faster earns nothing extra, and there are no public rankings. A centre can switch rewards off.",
+  },
+  {
+    q: "What can parents see?",
+    a: "Each child's level in each subject against their age-expected level, recent sessions with the notes tutors share, the next session, attendance this term, and the family's invoices and payments. Parents choose under Permissions whether sessions may be recorded and worksheets photographed.",
+  },
+  {
+    q: "Who can see a student's information?",
+    a: "Staff at the student's own centre, according to their role, and the student's parents. Staff at other centres cannot. Privileged changes are recorded in the audit log.",
+  },
+  {
+    q: "Which roles are there?",
+    a: "Super admin, centre admin, supervisor, finance admin, tutor, assessor, parent and student.",
+  },
+  {
+    q: "Can I change how it looks?",
+    a: "Yes. Choose the Light, Gray or Dark theme from your account menu or in Settings. Your choice is saved to your account.",
+  },
+];
 
 export default function SupportPage() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header />
-
-      <main id="main-content" className="container mx-auto px-4 py-12 flex-1 scroll-mt-20">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4 text-center">
-            Help & Support
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-12 text-center">
-            Find answers to common questions and get the help you need
+    <MarketingShell>
+      <DocPage
+        eyebrow="Help"
+        title="Help & Support"
+        meta="Where to ask, and answers to the questions we hear most."
+        contents={[
+          { id: "ask", label: "Where to ask" },
+          { id: "faq", label: "Common questions" },
+        ]}
+      >
+        <DocSection id="ask" title="Where to ask">
+          <p>
+            <strong>Signed in?</strong> Parents, tutors and centre staff can raise a ticket from Support Tickets; your centre replies there. Students
+            should ask their tutor.
           </p>
+          <p>
+            <strong>Not signed in, or something else?</strong> <Link href="/contact" className={proseLink}>Contact us</Link> by email, or read the{" "}
+            <Link href="/docs" className={proseLink}>documentation</Link> for a guide to each role.
+          </p>
+        </DocSection>
 
-          {/* Quick Links */}
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <Link
-              href="/docs"
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow"
-            >
-              <div className="text-4xl mb-4"><span aria-hidden="true">📚</span></div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                Documentation
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                Browse our comprehensive guides and tutorials
-              </p>
-            </Link>
-
-            <Link
-              href="/contact"
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow"
-            >
-              <div className="text-4xl mb-4"><span aria-hidden="true">💬</span></div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                Contact Us
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                Get in touch with our support team
-              </p>
-            </Link>
-
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-              <div className="text-4xl mb-4"><span aria-hidden="true">🎥</span></div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                Video Tutorials
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                Learn with step-by-step video guides
-              </p>
+        <DocSection id="faq" title="Common questions">
+          {FAQ.map((f) => (
+            <div key={f.q} className="flex flex-col gap-1">
+              <SubHeading>{f.q}</SubHeading>
+              <p className="text-ink-2 dark:text-gray-300">{f.a}</p>
             </div>
-          </div>
-
-          {/* FAQ Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8">
-              Frequently Asked Questions
-            </h2>
-
-            <div className="space-y-6">
-              <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  How do I create a new course?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Teachers can create courses from their dashboard. Navigate to the Courses section
-                  and click &quot;Create New Course&quot;. Fill in the course details, add modules and
-                  lessons, and publish when ready.
-                </p>
-              </div>
-
-              <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  How do students enroll in courses?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Students can browse available courses from the Courses page. Click on a course to
-                  view details and click &quot;Enroll&quot; to join. Some courses may require approval from
-                  the teacher.
-                </p>
-              </div>
-
-              <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  What is the gamification system?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Students earn XP points by completing lessons, participating in sessions, and
-                  achieving milestones. They can unlock badges, level up, and compete on
-                  leaderboards. This motivates learning through friendly competition and rewards.
-                </p>
-              </div>
-
-              <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  How do I schedule a live session?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Teachers can schedule live sessions from the Sessions page. Choose the lesson,
-                  select a date and time, add the meeting link (Teams, Zoom, etc.), and save.
-                  Students will see upcoming sessions in their dashboard.
-                </p>
-              </div>
-
-              <div className="border-b border-gray-200 dark:border-gray-700 pb-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  How can parents monitor their child&apos;s progress?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  Parents have access to a dedicated dashboard showing their children&apos;s course
-                  progress, attendance, grades, and achievements. They receive notifications about
-                  important events and milestones.
-                </p>
-              </div>
-
-              <div className="pb-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  What roles are available in the system?
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  The system supports 7 roles: Super Admin (full system access), Center Admin
-                  (center management), Supervisor (oversight), Finance Admin (financial management),
-                  Teacher (course creation), Parent (child monitoring), and Student (learning).
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Support Contact */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-8 text-center">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Still Need Help?
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Can&apos;t find what you&apos;re looking for? Our support team is here to help.
-            </p>
-            <div className="flex justify-center gap-4">
-              <Link
-                href="/contact"
-                className="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Contact Support
-              </Link>
-              <Link
-                href="/docs"
-                className="inline-block px-8 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
-              >
-                View Docs
-              </Link>
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+          ))}
+        </DocSection>
+      </DocPage>
+    </MarketingShell>
   );
 }
