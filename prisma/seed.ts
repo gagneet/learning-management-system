@@ -7,10 +7,22 @@ import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { levelExercises } from './seed-level-exercises';
-import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney } from './seed-demo-extras';
+import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { calculateLevel } from '../lib/config/gamification';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
+import { zonedParts, zonedTimeToUtc } from '../lib/academic/timezone';
+import { seedTimetable, seedParents, seedMonthlyFees } from './seed-demo-term';
+
+/** The demo centres run on Sydney time; the server (and so `new Date().setHours`) runs on UTC. */
+const DEMO_TZ = 'Australia/Sydney';
+/** `hour:minute` on the centre's calendar day that contains `day`. */
+function atCentreTime(day: Date, hour: number, minute: number): Date {
+  const p = zonedParts(day, DEMO_TZ);
+  return zonedTimeToUtc(p.year, p.month, p.day, hour, minute, DEMO_TZ);
+}
+/** Today's earlier sessions are over by the time the demo runs; only the seeded live room is LIVE. */
+const statusNow = (end: Date) => (end.getTime() <= Date.now() ? 'COMPLETED' as const : 'SCHEDULED' as const);
 
 /** A realistic submitted attempt: every answer from the key except the last, which is wrong. */
 async function seedSubmittedAttempt(
@@ -116,14 +128,15 @@ async function main() {
   // Create centers
   const center1 = await prisma.center.upsert({
     where: { slug: 'main-campus' },
-    update: {},
+    update: { timezone: DEMO_TZ, region: 'NSW, Australia' },
     create: {
       name: 'Main Campus',
       slug: 'main-campus',
-      description: 'Primary learning center',
-      region: 'North America',
+      description: 'After-school tutoring centre: Maths and English, Years 1–10, in the room and online',
+      region: 'NSW, Australia',
+      timezone: DEMO_TZ,
       settings: {
-        timezone: 'America/New_York',
+        timezone: DEMO_TZ,
         language: 'en',
       },
     },
@@ -131,14 +144,15 @@ async function main() {
 
   const center2 = await prisma.center.upsert({
     where: { slug: 'online-campus' },
-    update: {},
+    update: { timezone: DEMO_TZ, region: 'Australia (online)' },
     create: {
       name: 'Online Campus',
       slug: 'online-campus',
-      description: 'Virtual learning center',
-      region: 'Global',
+      description: 'Online-only tutoring for families outside Sydney',
+      region: 'Australia (online)',
+      timezone: DEMO_TZ,
       settings: {
-        timezone: 'UTC',
+        timezone: DEMO_TZ,
         language: 'en',
       },
     },
@@ -1118,9 +1132,9 @@ async function main() {
 
   // Today's sessions
   const todaySession1StartTime = new Date(today);
-  todaySession1StartTime.setHours(10, 0, 0, 0);
+  todaySession1StartTime.setTime(atCentreTime(todaySession1StartTime, 10, 0).getTime());
   const todaySession1EndTime = new Date(today);
-  todaySession1EndTime.setHours(11, 0, 0, 0);
+  todaySession1EndTime.setTime(atCentreTime(todaySession1EndTime, 11, 0).getTime());
 
   const todaySession1 = await prisma.session.create({
     data: {
@@ -1129,16 +1143,16 @@ async function main() {
       provider: 'TEAMS',
       startTime: todaySession1StartTime,
       endTime: todaySession1EndTime,
-      status: 'SCHEDULED',
+      status: statusNow(todaySession1EndTime),
       tutorId: teacher1.id,
       centreId: center1.id,
     },
   });
 
   const todaySession2StartTime = new Date(today);
-  todaySession2StartTime.setHours(14, 0, 0, 0);
+  todaySession2StartTime.setTime(atCentreTime(todaySession2StartTime, 14, 0).getTime());
   const todaySession2EndTime = new Date(today);
-  todaySession2EndTime.setHours(15, 30, 0, 0);
+  todaySession2EndTime.setTime(atCentreTime(todaySession2EndTime, 15, 30).getTime());
 
   const todaySession2 = await prisma.session.create({
     data: {
@@ -1147,16 +1161,16 @@ async function main() {
       provider: 'ZOOM',
       startTime: todaySession2StartTime,
       endTime: todaySession2EndTime,
-      status: 'SCHEDULED',
+      status: statusNow(todaySession2EndTime),
       tutorId: teacher1.id,
       centreId: center1.id,
     },
   });
 
   const todaySession3StartTime = new Date(today);
-  todaySession3StartTime.setHours(16, 0, 0, 0);
+  todaySession3StartTime.setTime(atCentreTime(todaySession3StartTime, 15, 0).getTime());
   const todaySession3EndTime = new Date(today);
-  todaySession3EndTime.setHours(17, 0, 0, 0);
+  todaySession3EndTime.setTime(atCentreTime(todaySession3EndTime, 16, 0).getTime());
 
   const todaySession3 = await prisma.session.create({
     data: {
@@ -1165,7 +1179,7 @@ async function main() {
       provider: 'TEAMS',
       startTime: todaySession3StartTime,
       endTime: todaySession3EndTime,
-      status: 'SCHEDULED',
+      status: statusNow(todaySession3EndTime),
       tutorId: teacher2.id,
       centreId: center1.id,
     },
@@ -1173,9 +1187,9 @@ async function main() {
 
   // Tomorrow's sessions
   const tomorrowSession1StartTime = new Date(tomorrow);
-  tomorrowSession1StartTime.setHours(10, 0, 0, 0);
+  tomorrowSession1StartTime.setTime(atCentreTime(tomorrowSession1StartTime, 10, 0).getTime());
   const tomorrowSession1EndTime = new Date(tomorrow);
-  tomorrowSession1EndTime.setHours(11, 30, 0, 0);
+  tomorrowSession1EndTime.setTime(atCentreTime(tomorrowSession1EndTime, 11, 30).getTime());
 
   const tomorrowSession1 = await prisma.session.create({
     data: {
@@ -1191,9 +1205,9 @@ async function main() {
   });
 
   const tomorrowSession2StartTime = new Date(tomorrow);
-  tomorrowSession2StartTime.setHours(15, 0, 0, 0);
+  tomorrowSession2StartTime.setTime(atCentreTime(tomorrowSession2StartTime, 15, 0).getTime());
   const tomorrowSession2EndTime = new Date(tomorrow);
-  tomorrowSession2EndTime.setHours(16, 30, 0, 0);
+  tomorrowSession2EndTime.setTime(atCentreTime(tomorrowSession2EndTime, 16, 30).getTime());
 
   const tomorrowSession2 = await prisma.session.create({
     data: {
@@ -1210,9 +1224,9 @@ async function main() {
 
   // Completed sessions (past week)
   const completedSession1StartTime = new Date(lastWeek);
-  completedSession1StartTime.setHours(10, 0, 0, 0);
+  completedSession1StartTime.setTime(atCentreTime(completedSession1StartTime, 10, 0).getTime());
   const completedSession1EndTime = new Date(lastWeek);
-  completedSession1EndTime.setHours(11, 0, 0, 0);
+  completedSession1EndTime.setTime(atCentreTime(completedSession1EndTime, 11, 0).getTime());
 
   const completedSession1 = await prisma.session.create({
     data: {
@@ -1228,9 +1242,9 @@ async function main() {
   });
 
   const completedSession2StartTime = new Date(yesterday);
-  completedSession2StartTime.setHours(14, 0, 0, 0);
+  completedSession2StartTime.setTime(atCentreTime(completedSession2StartTime, 14, 0).getTime());
   const completedSession2EndTime = new Date(yesterday);
-  completedSession2EndTime.setHours(15, 30, 0, 0);
+  completedSession2EndTime.setTime(atCentreTime(completedSession2EndTime, 15, 30).getTime());
 
   const completedSession2 = await prisma.session.create({
     data: {
@@ -1246,9 +1260,9 @@ async function main() {
   });
 
   const completedSession3StartTime = new Date(lastWeek);
-  completedSession3StartTime.setHours(16, 0, 0, 0);
+  completedSession3StartTime.setTime(atCentreTime(completedSession3StartTime, 16, 0).getTime());
   const completedSession3EndTime = new Date(lastWeek);
-  completedSession3EndTime.setHours(17, 0, 0, 0);
+  completedSession3EndTime.setTime(atCentreTime(completedSession3EndTime, 17, 0).getTime());
 
   const completedSession3 = await prisma.session.create({
     data: {
@@ -1265,9 +1279,9 @@ async function main() {
 
   // Video-enabled session (Daily.co integrated)
   const videoSessionStartTime = new Date(today);
-  videoSessionStartTime.setHours(13, 0, 0, 0);
+  videoSessionStartTime.setTime(atCentreTime(videoSessionStartTime, 13, 0).getTime());
   const videoSessionEndTime = new Date(today);
-  videoSessionEndTime.setHours(14, 0, 0, 0);
+  videoSessionEndTime.setTime(atCentreTime(videoSessionEndTime, 14, 0).getTime());
 
   const videoSession = await prisma.session.create({
     data: {
@@ -1287,9 +1301,9 @@ async function main() {
 
   // Completed video session (for recording demo)
   const completedVideoSessionStart = new Date(yesterday);
-  completedVideoSessionStart.setHours(10, 0, 0, 0);
+  completedVideoSessionStart.setTime(atCentreTime(completedVideoSessionStart, 10, 0).getTime());
   const completedVideoSessionEnd = new Date(yesterday);
-  completedVideoSessionEnd.setHours(11, 0, 0, 0);
+  completedVideoSessionEnd.setTime(atCentreTime(completedVideoSessionEnd, 11, 0).getTime());
 
   const completedVideoSession = await prisma.session.create({
     data: {
@@ -3695,19 +3709,16 @@ async function main() {
   console.log('\n🏗️  Seeding Complex Edge Cases...');
 
   // 1. Overlapping sessions for Tutor 1
-  const overlapStartTime = new Date(today);
-  overlapStartTime.setHours(11, 30, 0, 0); // Overlaps with nothing yet, let's make it overlap with todaySession1 (10-11) - wait no.
-  // todaySession1: 10:00 - 11:00
-  // todaySession2: 14:00 - 15:30
+  // A double booking the supervisor can spot: 10:30–12:00 overlaps todaySession1 (10:00–11:00).
 
   await prisma.session.create({
     data: {
-      title: 'OVERLAP: Programming Workshop',
-      description: 'Session that overlaps with another one for testing alerts',
+      title: 'Programming Workshop (holiday program)',
+      description: 'Booked over the 10:00 Q&A by mistake: a clash for the supervisor to resolve',
       provider: 'ZOOM',
-      startTime: new Date(today.getTime() + (10 * 60 + 30) * 60 * 1000), // 10:30 AM
-      endTime: new Date(today.getTime() + (12 * 60) * 60 * 1000),      // 12:00 PM
-      status: 'SCHEDULED',
+      startTime: atCentreTime(today, 10, 30),
+      endTime: atCentreTime(today, 12, 0),
+      status: statusNow(atCentreTime(today, 12, 0)),
       tutorId: teacher1.id,
       centreId: center1.id,
     }
@@ -4174,6 +4185,40 @@ async function main() {
   console.log('    Michael(11.3yr): ENGLISH 8y→SIGNIFICANTLY_BELOW, MATHS 10y→BELOW');
   console.log('    Sophia (8.2yr): ENGLISH 8y→ON_LEVEL, MATHS 9y→ABOVE');
 
+  // Demo extras: one student per age band, a session that is live now, stars and a class goal (seed-demo-extras.ts).
+  const demoCtx = { centreId: center1.id, parentId: parent2.id, teacherId: teacher1.id, classId: class1.id, password: studentPassword, ageLevelMap, now: new Date() };
+  const { ageStudents, roomStudents } = await seedAgeStudents(prisma, demoCtx);
+
+  // A real term (seed-demo-term.ts): students 5–8 get birthdays and levels, every child a parent,
+  // both tutors a weekly after-school timetable with 14 weeks of registers and marked lessons, and monthly fees.
+  const OLDER = [
+    { u: student5, years: 13, maths: 12, english: 13 },
+    { u: student6, years: 15, maths: 13, english: 12 },
+    { u: student7, years: 17, maths: 13, english: 13 },
+    { u: student8, years: 11, maths: 10, english: 11 },
+  ];
+  for (const o of OLDER) {
+    const dob = new Date(demoCtx.now);
+    dob.setFullYear(dob.getFullYear() - o.years, dob.getMonth() - 5);
+    await prisma.user.update({ where: { id: o.u.id }, data: { dateOfBirth: dob } });
+    await place(prisma, { ...demoCtx, teacherId: teacher2.id }, o.u.id, 'MATHEMATICS', o.maths, 0);
+    await place(prisma, { ...demoCtx, teacherId: teacher2.id }, o.u.id, 'ENGLISH', o.english, 0);
+  }
+  const [room1, room2, room3, room4, room5] = roomStudents;
+  const families = await seedParents(prisma, { centreId: center1.id, parentPassword: adminPassword });
+  const termCtx = {
+    centreId: center1.id, timeZone: DEMO_TZ, now: demoCtx.now, tutorIds: [teacher1.id, teacher2.id] as [string, string],
+    studentsByTutor: [
+      [student1, student2, student3, student4, ...ageStudents, room1, room2].map((u) => u.id),
+      [student5, student6, student7, student8, room3, room4, room5].map((u) => u.id),
+    ] as [string[], string[]],
+    strugglingIds: [student3.id, room4.id],
+    recordedById: financeAdmin.id, monthlyFeePlanId: feePlan2.id, monthlyFee: 250, parentPassword: adminPassword,
+  };
+  const termSessions = await seedTimetable(prisma, termCtx);
+  const termInvoices = await seedMonthlyFees(prisma, termCtx);
+  console.log(`✅ Term: ${termSessions} timetabled sessions (14 weeks back, 2 ahead), ${families} students given parents, ${termInvoices} monthly invoices`);
+
   // Catch-ups are derived from ABSENT attendance by the same logic the app uses,
   // then one is marked completed and past-due ones are flagged by the nightly rule.
   await generateCatchups();
@@ -4181,11 +4226,17 @@ async function main() {
     where: { attendanceId: attendance6.id },
     data: { status: 'COMPLETED', completedAt: new Date(completedSession2.startTime.getTime() + 5 * ONE_DAY_MS) },
   });
+  // Families do the catch-up work by its due date, except for the two students who are struggling (overdue on purpose).
+  const doneBy = demoCtx.now;
+  const oldCatchUps = await prisma.catchUpPackage.findMany({
+    where: { centreId: center1.id, dueDate: { lt: doneBy }, status: { not: 'COMPLETED' }, studentId: { notIn: termCtx.strugglingIds } },
+    select: { id: true, dueDate: true },
+  });
+  for (const c of oldCatchUps) {
+    await prisma.catchUpPackage.update({ where: { id: c.id }, data: { status: 'COMPLETED', completedAt: new Date(c.dueDate.getTime() - 2 * ONE_DAY_MS) } });
+  }
   await updateOverdueCatchups();
 
-  // Demo extras: one student per age band, a session that is live now, stars and a class goal (seed-demo-extras.ts).
-  const demoCtx = { centreId: center1.id, parentId: parent2.id, teacherId: teacher1.id, classId: class1.id, password: studentPassword, ageLevelMap, now: new Date() };
-  const { ageStudents, roomStudents } = await seedAgeStudents(prisma, demoCtx);
   const liveSession = await seedLiveSession(prisma, demoCtx, [student1, student2, ...ageStudents, ...roomStudents, student3, student4].map((u) => u.id));
 
   // 10. Session plans (TC-5): every seeded session gets per-student plans from the students' placements
@@ -4200,6 +4251,12 @@ async function main() {
         students: s.studentEnrollments.map((e) => ({ enrollmentId: e.id, studentId: e.studentId, subject: null })),
       }),
     );
+  }
+  // Past classes: plans were worked through by the students who came, skipped for those who were away.
+  await prisma.sessionPlanItem.updateMany({ where: { enrollment: { session: { status: 'COMPLETED' } } }, data: { status: 'DONE' } });
+  const away = await prisma.attendanceRecord.findMany({ where: { status: { in: ['ABSENT', 'EXCUSED'] } }, select: { sessionId: true, studentId: true } });
+  for (const a of away) {
+    await prisma.sessionPlanItem.updateMany({ where: { enrollment: { sessionId: a.sessionId, studentId: a.studentId } }, data: { status: 'SKIPPED' } });
   }
   console.log(`✅ Session plans generated for ${seededSessions.length} sessions`);
   const liveCount = await animateLiveSession(prisma, demoCtx, liveSession.id);

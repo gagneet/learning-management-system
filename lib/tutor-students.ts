@@ -1,10 +1,27 @@
 // @featuretrace:tutor-students — My Students rows: school year from age, average level gap across subjects, flags as words.
 // Layer: domain
-// Data flow: User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row
+// Data flow: tutorStudentWhere (course enrolments + sessions, centre-scoped) → User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row
 // Related: app/dashboard/tutor/students/page.tsx
 //          lib/supervisor-analytics.ts (the same level-gap maths as the centre analytics)
 //          components/tutoring/LevelGapBar.tsx
 // Tests: tests/api/tutor-students.test.ts
+
+import type { Prisma } from "@prisma/client";
+
+/**
+ * The tutor's students: enrolled in one of the tutor's courses, or booked into a session the tutor runs
+ * (tutoring students often have no course enrolment). Home (My Day) and My Students both use this, so they agree.
+ */
+export function tutorStudentWhere(tutorId: string, centreId: string): Prisma.UserWhereInput {
+  return {
+    role: "STUDENT",
+    centerId: centreId,
+    OR: [
+      { enrollments: { some: { course: { teacherId: tutorId } } } },
+      { studentSessionEnrollments: { some: { session: { tutorId, status: { not: "CANCELLED" } } } } },
+    ],
+  };
+}
 
 // The same maths as lib/supervisor-analytics.ts (chronoAge, levelGap, expectedYear), kept here because that module
 // imports the database helpers and this one is also used by client components.

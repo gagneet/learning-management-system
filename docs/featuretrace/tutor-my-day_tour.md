@@ -100,6 +100,7 @@
 - `lib/tutoring/my-day.ts`
 - `app/dashboard/tutor/my-day/MyDayPage.tsx`
 - `app/api/academic/tutor/my-day/route.ts`
+- `lib/tutor-students.ts (tutorStudentWhere: the same student list as My Students)`
 
 ---
 

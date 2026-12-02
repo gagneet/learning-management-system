@@ -342,3 +342,10 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 **Response (200):** `text/csv; charset=utf-8`. **Errors:** 401, 403, 500
 
 ---
+
+## v2 Changes (2.0.0-beta.4)
+
+#### GET /api/academic/tutor/my-day
+`stats.totalStudents` and the level-vs-age chart now count the tutor's students as `tutorStudentWhere()` defines them: students in the tutor's courses **or** booked into the tutor's (non-cancelled) sessions, in the tutor's centre. This is the same list as `/dashboard/tutor/students`. Response shape unchanged.
+
+---

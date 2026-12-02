@@ -110,7 +110,8 @@
       "related": [
         "lib/tutoring/my-day.ts",
         "app/dashboard/tutor/my-day/MyDayPage.tsx",
-        "app/api/academic/tutor/my-day/route.ts"
+        "app/api/academic/tutor/my-day/route.ts",
+        "lib/tutor-students.ts (tutorStudentWhere: the same student list as My Students)"
       ],
       "toggle": null,
       "collections": [],
@@ -299,6 +300,12 @@
     {
       "from": "lib/academic/tutor-actions.ts",
       "to": "app/api/academic/tutor/my-day/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/tutor-actions.ts",
+      "to": "lib/tutor-students.ts (tutorStudentWhere: the same student list as My Students)",
       "type": "related",
       "label": ""
     },

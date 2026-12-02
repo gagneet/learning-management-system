@@ -49,7 +49,7 @@ export default function DocsPage() {
               { term: "Help Requests", detail: "Requests students send during a session; acknowledge, respond and resolve them." },
               { term: "Marking Queue", detail: "Homework and written work waiting for marks, including paper work uploaded with printed labels." },
               { term: "Catch-up Packages", detail: "Work for students who missed a session, due within 7 days of the session." },
-              { term: "My Students", detail: "Each student's levels, assessments and history; promote a student after a promotion test." },
+              { term: "My Students", detail: "Everyone in your courses or booked into your sessions (the same students as on your Home), with each one's levels, assessments and history; promote a student after a promotion test." },
             ]}
           />
         </DocSection>

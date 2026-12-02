@@ -44,12 +44,27 @@ All passwords are hashed using bcrypt with 10 salt rounds.
 - **Main Campus** (slug: `main-campus`)
   - Primary learning center
   - Region: North America
-  - Timezone: America/New_York
+  - Timezone: Australia/Sydney (region NSW, Australia)
   
 - **Online Campus** (slug: `online-campus`)
   - Virtual learning center
   - Region: Global
-  - Timezone: UTC
+  - Timezone: Australia/Sydney
+
+## Term timetable (`seed-demo-term.ts`)
+
+A weekly after-school timetable in Sydney time, 14 weeks back and 2 weeks ahead:
+
+| Tutor | Day | Time | Class | Mode |
+|-------|-----|------|-------|------|
+| John Teacher | Mon | 16:00–17:30 | Maths & English — Years 3–5 | Room 2 |
+| John Teacher | Wed | 16:00–17:30 | Maths & English — Years 5–7 | Hybrid, Room 2 |
+| John Teacher | Sat | 09:30–10:30 | Saturday Maths | Online |
+| Maria Garcia | Tue | 16:30–18:00 | Maths — Years 6–8 | Room 1 |
+| Maria Garcia | Thu | 16:30–18:00 | English & Maths — mixed levels | Hybrid, Room 1 |
+| Maria Garcia | Sat | 11:00–12:00 | Saturday English | Room 1 |
+
+Each student comes twice a week to one tutor. Past classes have registers (deterministic, ~90% present or late; Michael Lee and Zara Ahmed miss more and have overdue catch-ups), a level lesson marked about every second class (the latest still waiting to be marked), and parent-visible tutor notes. Students without a parent get one (`parent.<surname>@lms.com` / `admin123`). Students without a fee account get monthly invoices for 6 months: card families pay the day after the invoice, one family is a month behind.
 
 ## Courses
 

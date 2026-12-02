@@ -1,7 +1,7 @@
 {
   "tag": "demo-seed",
   "generated_by": "repolens featuretrace map",
-  "node_count": 2,
+  "node_count": 4,
   "nodes": [
     {
       "file": "prisma/seed-demo-extras.ts",
@@ -18,6 +18,38 @@
       "tests": [
         "tests/demo-seed.spec.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "prisma/seed-demo-term.ts",
+      "tag": "demo-seed",
+      "layer": "seed",
+      "description": "A realistic term for the demo centre: a weekly after-school timetable for both tutors",
+      "data_flow": "prisma/seed.ts → seedTerm (before catch-ups and session plans are derived) → Session, StudentSessionEnrollment,",
+      "related": [
+        "prisma/seed-demo-extras.ts, lib/academic/timezone.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/demo-term-seed.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/demo-term-seed.test.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "The demo term: a weekly after-school timetable in the centre's zone, past weeks completed, the next ones scheduled.",
+      "data_flow": "",
+      "related": [
+        "prisma/seed-demo-term.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -52,6 +84,30 @@
     {
       "from": "prisma/seed-demo-extras.ts",
       "to": "lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-demo-term.ts",
+      "to": "seedTerm (before catch-ups and session plans are derived)",
+      "type": "data_flow",
+      "label": "prisma/seed.ts → seedTerm (before catch-ups and session plans are derived)"
+    },
+    {
+      "from": "prisma/seed-demo-term.ts",
+      "to": "Session, StudentSessionEnrollment,",
+      "type": "data_flow",
+      "label": "seedTerm (before catch-ups and session plans are derived) → Session, StudentSessionEnrollment,"
+    },
+    {
+      "from": "prisma/seed-demo-term.ts",
+      "to": "prisma/seed-demo-extras.ts, lib/academic/timezone.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/demo-term-seed.test.ts",
+      "to": "prisma/seed-demo-term.ts",
       "type": "related",
       "label": ""
     },

@@ -4,15 +4,19 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.0.0-beta.3`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.0.0-beta.4`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x (beta) | `v2.0.0-beta.1` – `v2.0.0-beta.3` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export) |
+| 2.x (beta) | `v2.0.0-beta.1` – `v2.0.0-beta.4` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 `2.0.0` is tagged once the redesign issues are closed; until then fixes ship as `2.0.0-beta.N`.
+
+### New in 2.0.0-beta.4
+- **My Students matches the tutor Home:** a tutor's students are those in their courses or booked into their sessions (`tutorStudentWhere()`), on both screens
+- **Demo data is a real term:** a weekly after-school timetable for both tutors in Sydney time, 14 weeks of registers, marked lessons, parent notes and monthly fees, the next 2 weeks scheduled, and a parent account for every student (`parent.<surname>@lms.com` / `admin123`)
 
 ### New in 2.0.0-beta.3
 - **Export report** on the supervisor centre overview: the selected period as a CSV (key figures, revenue where allowed, progress, tutor utilisation, marking backlog, every at-risk and unplaced student)

@@ -71,3 +71,17 @@ describe("tutor students", () => {
     expect(levelBand(null)).toBeNull();
   });
 });
+
+describe("tutorStudentWhere: one definition of a tutor's students (Home and My Students agree)", () => {
+  it("counts students in the tutor's courses or in sessions the tutor runs, within the centre", async () => {
+    const { tutorStudentWhere } = await import("@/lib/tutor-students");
+    expect(tutorStudentWhere("t1", "c1")).toEqual({
+      role: "STUDENT",
+      centerId: "c1",
+      OR: [
+        { enrollments: { some: { course: { teacherId: "t1" } } } },
+        { studentSessionEnrollments: { some: { session: { tutorId: "t1", status: { not: "CANCELLED" } } } } },
+      ],
+    });
+  });
+});

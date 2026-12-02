@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.4] - 2026-12-02
+
+Fourth pre-release of the AetherLearn redesign: a demo-ready centre.
+
+### Fixed
+- Tutor Home and My Students now count the same students: `tutorStudentWhere()` in `lib/tutor-students.ts` (students in the tutor's courses **or** booked into the tutor's sessions, centre-scoped). My Students previously listed only course enrolments, so `teacher@lms.com` saw 4 there and up to 12 on Home
+
+### Changed
+- Demo seed is a realistic term (`prisma/seed-demo-term.ts`): a weekly after-school timetable for both tutors (in the room, online and hybrid), 14 weeks of completed sessions with registers (~90% attendance), marked level lessons, parent-visible tutor notes, monthly fees with payments and one family behind, and the next 2 weeks scheduled
+- Demo centres run on Sydney time (`Australia/Sydney`, NSW); seeded session times are the centre's wall clock, not the server's UTC. Today's earlier sessions are seeded as completed
+- Every demo student has a parent account (`parent.<surname>@lms.com`, password `admin123`); students 5–8 have birthdays and level placements; no duplicate student names
+
 ## [2.0.0-beta.3] - 2026-12-02
 
 Third pre-release of the AetherLearn redesign.
@@ -660,7 +672,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.3...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.4...HEAD
+[2.0.0-beta.4]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.3...v2.0.0-beta.4
 [2.0.0-beta.3]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.2...v2.0.0-beta.3
 [2.0.0-beta.2]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.1...v2.0.0-beta.2
 [2.0.0-beta.1]: https://github.com/gagneet/learning-management-system/compare/v1.18.1...v2.0.0-beta.1
