@@ -165,3 +165,16 @@ describe("content library", () => {
     expect(cp({ course: "<script>" }).filters.course).toBeUndefined();
   });
 });
+
+import { listHref, listState } from "@/lib/list-params";
+
+describe("paging keeps the view (review on #83)", () => {
+  it("edge: page 2 of the Exercises view stays on the Exercises view", () => {
+    const p = parseListParams({ view: "exercises", q: "frac" }, CONTENT_SPEC);
+    const { current } = listState(p, CONTENT_SPEC);
+    const href = listHref("/dashboard/tutor/content-library", current, { page: "2" });
+    expect(href).toContain("view=exercises");
+    expect(href).toContain("q=frac");
+    expect(href).toContain("page=2");
+  });
+});
