@@ -23,6 +23,8 @@ import { helpActions } from "@/lib/help-requests";
 import { Banner } from "@/components/ui/Banner";
 import { Segmented } from "@/components/ui/Segmented";
 import { NEED_STATES } from "@/lib/design/tokens";
+import { STAR_REASONS } from "@/lib/rewards/stars";
+import type { StarReason } from "@prisma/client";
 import { ConsoleTileButton, initials, KIND, NeedsYouNow, RoomAtAGlance, type ConsoleTile } from "./ConsoleParts";
 
 export type { ConsoleTile } from "./ConsoleParts";
@@ -111,6 +113,7 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [starGiven, setStarGiven] = useState<{ enrollmentId: string; label: string } | null>(null);
   const [view, setView] = useState<View>("all");
   const focused = tiles.find((t) => t.enrollmentId === focusId) ?? null;
 
@@ -140,6 +143,13 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
     if (await call("/api/v1/tutor-notes", "POST", { studentId: focused.studentId, enrollmentId: focused.enrollmentId, content: note.trim(), visibility: "INTERNAL" })) {
       setNote("");
       router.refresh();
+    }
+  }
+  // Recognise effort (Phase 6): one tap gives the student a tutor star with that reason.
+  async function giveStar(reason: StarReason, label: string): Promise<void> {
+    if (!focused) return;
+    if (await call("/api/v1/tutor-stars", "POST", { studentId: focused.studentId, reason, sessionId: session.id })) {
+      setStarGiven({ enrollmentId: focused.enrollmentId, label });
     }
   }
   async function setStatus(status: SessionStatus): Promise<void> {
@@ -315,6 +325,28 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                   <PlanEditor plans={[focus.plan]} />
                 </div>
               </details>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <h3 className={H3}>Recognise effort</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {STAR_REASONS.map((r) => (
+                  <button
+                    key={r.value}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void giveStar(r.value, r.label)}
+                    className="h-[30px] rounded-full border border-[#EBD9A4] bg-[#FFF8E1] px-3 text-xs font-medium text-[#6B4E05] [@media(pointer:coarse)]:h-11 disabled:opacity-60 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100"
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+              {starGiven?.enrollmentId === focused.enrollmentId && (
+                <p role="status" className="text-xs text-need-ok dark:text-green-300">
+                  Star given: {starGiven.label}. {focused.studentName.split(" ")[0]} will see it straight away.
+                </p>
+              )}
             </div>
 
             <form onSubmit={addNote} className="flex flex-col gap-2">

@@ -1,15 +1,14 @@
-// @featuretrace:rewards — Read side for the screens: a student's tutor stars, their class's group goal this week, their weekly run.
+// @featuretrace:rewards — Read side for the screens: a student's tutor stars and their class's group goal this week.
 // Layer: domain
-// Data flow: TutorStar · GroupGoal + AgeLessonCompletion (mastered this week) · AttendanceRecord + CatchUpPackage → student home, awards, parent dashboard
+// Data flow: TutorStar · GroupGoal + AgeLessonCompletion (mastered this week) → student home, awards, parent dashboard
 // Related: lib/rewards/stars.ts
 //          lib/rewards/group-goal.ts
-//          lib/rewards/weekly-run.ts
 import type { StarReason } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { MASTERY_THRESHOLD } from "@/lib/config/gamification";
 import { starLabel } from "./stars";
 import { groupGoalProgress, type GroupGoalProgress } from "./group-goal";
-import { weekStart, weeklyRun, type RunWeek, type WeekAttendance } from "./weekly-run";
+import { weekStart } from "./weekly-run";
 
 export interface StarView {
   id: string;
@@ -44,7 +43,9 @@ async function masteredSince(studentIds: string[], since: Date): Promise<Record<
 }
 
 /** The goal for the student's class this week, with shared progress (null when their class has none). */
-export async function groupGoalForStudent(studentId: string, now: Date = new Date()): Promise<({ title: string; className: string } & GroupGoalProgress) | null> {
+export type GroupGoalView = { title: string; className: string; mine: number; daysLeft: number } & GroupGoalProgress;
+
+export async function groupGoalForStudent(studentId: string, now: Date = new Date()): Promise<GroupGoalView | null> {
   const week = weekStart(now);
   const goal = await prisma.groupGoal.findFirst({
     where: { weekStart: week, class: { members: { some: { studentId } } } },
@@ -52,29 +53,6 @@ export async function groupGoalForStudent(studentId: string, now: Date = new Dat
   });
   if (!goal) return null;
   const mastered = await masteredSince(goal.class.members.map((m) => m.studentId), week);
-  return { title: goal.title, className: goal.class.name, ...groupGoalProgress({ target: goal.target, masteredByStudent: mastered }) };
-}
-
-/** The last `weeks` weeks of attendance as a run (oldest first). */
-export async function weeklyRunForStudent(studentId: string, weeks = 6, now: Date = new Date()): Promise<{ weeks: { start: Date; state: RunWeek }[]; length: number }> {
-  const starts = Array.from({ length: weeks }, (_, i) => {
-    const d = weekStart(now);
-    d.setUTCDate(d.getUTCDate() - 7 * (weeks - 1 - i));
-    return d;
-  });
-  const records = await prisma.attendanceRecord.findMany({
-    where: { studentId, session: { startTime: { gte: starts[0], lte: now } }, status: { in: ["PRESENT", "LATE", "ABSENT"] } },
-    select: { status: true, session: { select: { startTime: true } }, catchUpPackage: { select: { status: true } } },
-  });
-  const buckets: WeekAttendance[] = starts.map(() => ({ attended: 0, absent: 0, repaired: 0 }));
-  for (const r of records) {
-    const i = starts.findIndex((s, k) => r.session.startTime >= s && (k === starts.length - 1 || r.session.startTime < starts[k + 1]));
-    if (i < 0) continue;
-    if (r.status === "ABSENT") {
-      buckets[i].absent += 1;
-      if (r.catchUpPackage?.status === "COMPLETED") buckets[i].repaired += 1;
-    } else buckets[i].attended += 1;
-  }
-  const run = weeklyRun(buckets);
-  return { weeks: starts.map((start, i) => ({ start, state: run.weeks[i] })), length: run.length };
+  const daysLeft = Math.max(0, 7 - Math.floor((now.getTime() - week.getTime()) / 86_400_000) - 1);
+  return { title: goal.title, className: goal.class.name, mine: mastered[studentId] ?? 0, daysLeft, ...groupGoalProgress({ target: goal.target, masteredByStudent: mastered }) };
 }

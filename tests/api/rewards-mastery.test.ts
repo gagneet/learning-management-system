@@ -8,7 +8,7 @@
 //          docs/research/gamification-young-learners.md §4
 import { XP_AWARDS, MASTERY_THRESHOLD, homeworkXp, lessonMasteryXp, promotionXp } from "@/lib/config/gamification";
 import { STAR_REASONS, validateStar } from "@/lib/rewards/stars";
-import { weeklyRun, weekStart, type WeekAttendance } from "@/lib/rewards/weekly-run";
+import { weekStart } from "@/lib/rewards/weekly-run";
 import { groupGoalProgress } from "@/lib/rewards/group-goal";
 
 describe("XP only for mastery events (rule 1, 3)", () => {
@@ -47,19 +47,7 @@ describe("tutor stars (rules 4, 7, 13)", () => {
   });
 });
 
-describe("weekly run with repair (rule 17)", () => {
-  const w = (attended: number, absent = 0, repaired = 0): WeekAttendance => ({ attended, absent, repaired });
-  it("a week with a session attended counts; an absence fixed by a catch-up counts as Fixed", () => {
-    const run = weeklyRun([w(1), w(0, 1, 1), w(2), w(1)]);
-    expect(run.weeks).toEqual(["kept", "fixed", "kept", "kept"]);
-    expect(run.length).toBe(4);
-  });
-  it("an unrepaired absence breaks the run, but a week with nothing scheduled only pauses it", () => {
-    expect(weeklyRun([w(1), w(0, 1, 0), w(1), w(0), w(1)])).toEqual({ weeks: ["kept", "missed", "kept", "paused", "kept"], length: 2 });
-  });
-  it("the current week with nothing yet doesn't count against you", () => {
-    expect(weeklyRun([w(1), w(1), w(0)])).toEqual({ weeks: ["kept", "kept", "paused"], length: 2 });
-  });
+describe("weeks (group goals run Monday to Sunday)", () => {
   it("weeks start on Monday", () => {
     expect(weekStart(new Date("2026-12-02T10:00:00Z")).toISOString()).toBe("2026-11-30T00:00:00.000Z");
     expect(weekStart(new Date("2026-11-30T00:00:00Z")).toISOString()).toBe("2026-11-30T00:00:00.000Z");

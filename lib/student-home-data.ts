@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
 import { gamificationFor } from "@/lib/gamification-settings";
 import { studentTier, type StudentTier } from "@/lib/student-band";
+import { groupGoalForStudent, type GroupGoalView } from "@/lib/rewards/load";
 import {
   SUBJECT_NAME,
   dueThisWeek,
@@ -69,6 +70,8 @@ export interface StudentHomeView {
   levelChart: (LevelChartData & { subjectName: string }) | null;
   tutorNote: { text: string; tutorName: string; when: string } | null;
   weeklyRun: { weeks: RunWeek[]; count: number } | null;
+  /** The class's shared target this week (Phase 6), or null when the class has none. */
+  groupGoal: GroupGoalView | null;
   /** Badges earned plus tutor stars (TUTOR_RECOGNITION). */
   stars: number;
   nextSession: NextSessionView | null;
@@ -145,7 +148,7 @@ export async function loadStudentHome(
       select: { status: true, session: { select: { startTime: true } }, catchUpPackage: { select: { status: true } } },
     }),
     settings.enabled ? prisma.badgeAward.count({ where: { userId: user.id } }) : Promise.resolve(0),
-    settings.enabled ? prisma.xPTransaction.count({ where: { userId: user.id, source: "TUTOR_RECOGNITION" } }) : Promise.resolve(0),
+    settings.enabled ? prisma.tutorStar.count({ where: { studentId: user.id } }) : Promise.resolve(0),
     prisma.studentGoal.findMany({
       where: { studentId: user.id },
       select: { id: true, goalText: true, isAchieved: true, targetDate: true },
@@ -197,6 +200,7 @@ export async function loadStudentHome(
       now,
     ),
     stars: badgeCount + starCount,
+    groupGoal: await groupGoalForStudent(user.id, now),
     nextSession: next
       ? {
           id: next.id,

@@ -6,7 +6,7 @@
 // Tests: tests/api/student-home-views.test.ts
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BookOpen, CalendarCheck, Check, Circle, Laptop, Map as MapIcon, PencilLine, Play, Star, User, type LucideIcon } from "lucide-react";
+import { Users, BookOpen, CalendarCheck, Check, Circle, Laptop, Map as MapIcon, PencilLine, Play, Star, User, type LucideIcon } from "lucide-react";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import type { PlanItemKind } from "@prisma/client";
 import type { HomeworkTone } from "@/lib/student-home";
@@ -44,7 +44,7 @@ function Section({ title, icon, aside, children, className = "" }: { title: stri
 }
 
 export default function MiddleHome({ view }: { view: StudentHomeView }) {
-  const { firstName, today, homework, levels, tutorNote, weeklyRun } = view;
+  const { firstName, today, homework, levels, tutorNote, weeklyRun, groupGoal } = view;
   const [main, ...others] = levels;
   const hw = homework.slice(0, 3);
 
@@ -206,6 +206,31 @@ export default function MiddleHome({ view }: { view: StudentHomeView }) {
             >
               <p className="font-read text-[17px] leading-normal text-ink dark:text-gray-100">“{tutorNote.text}”</p>
               <span className="text-[13px] text-ink-2 dark:text-gray-300">{tutorNote.tutorName}</span>
+            </Section>
+          )}
+
+          {groupGoal && (
+            <Section title="Our group goal" icon={<Users className="h-5 w-5 text-ink-2 dark:text-gray-300" aria-hidden="true" />} className="!gap-3.5">
+              <p className="font-read text-[15px] text-ink-2 dark:text-gray-300">{groupGoal.title}</p>
+              <div
+                role="meter"
+                aria-label="Our group goal"
+                aria-valuemin={0}
+                aria-valuemax={groupGoal.target}
+                aria-valuenow={Math.min(groupGoal.done, groupGoal.target)}
+                aria-valuetext={`${groupGoal.done} of ${groupGoal.target}`}
+                className="h-3.5 overflow-hidden rounded-full bg-[#EEF2F1] dark:bg-gray-700"
+              >
+                <div className="h-full rounded-full bg-owl" style={{ width: `${groupGoal.pct}%` }} />
+              </div>
+              <div className="flex justify-between text-[13px] text-ink-2 dark:text-gray-300">
+                <span>
+                  <strong className="text-ink dark:text-white">{groupGoal.done}</strong> of {groupGoal.target}
+                  {groupGoal.mine > 0 ? ` · you added ${groupGoal.mine}` : ""}
+                  {groupGoal.reached ? " · reached together!" : ""}
+                </span>
+                <span>{groupGoal.daysLeft === 0 ? "Last day" : `${groupGoal.daysLeft} ${groupGoal.daysLeft === 1 ? "day" : "days"} left`}</span>
+              </div>
             </Section>
           )}
 
