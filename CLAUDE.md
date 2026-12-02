@@ -104,6 +104,7 @@ The system uses a **center-based multi-tenancy** architecture where each center 
 3. **CENTER_SUPERVISOR**: Supervisory access within their center
 4. **FINANCE_ADMIN**: Financial management and billing oversight within their center
 5. **TEACHER**: Course creation and student management
+5b. **ASSESSOR**: Marks queued work (paper, homework, level lessons, promotion tests) against rubrics at `/dashboard/assessor`; `lib/marking/*`, `WorkMark` (draft/released, moderation flag)
 6. **PARENT**: View their children's progress and academic information
 7. **STUDENT**: Course enrollment and learning activities
 
@@ -526,6 +527,7 @@ Use demo credentials from database seed (3-month history):
 - Finance Admin: finance@lms.com / admin123
 - Teacher 1 (Programming): teacher@lms.com / teacher123
 - Teacher 2 (Mathematics): teacher2@lms.com / teacher123
+- Assessor: assessor@lms.com / admin123
 - Parent 1 (2 children): parent1@lms.com / admin123
 - Parent 2 (1 child): parent2@lms.com / admin123
 - Parent 3 (1 child): parent3@lms.com / admin123

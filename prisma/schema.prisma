@@ -57,6 +57,7 @@ model Center {
   planItems               SessionPlanItem[]
   paperWork               PaperWork[]
   guardianConsents        GuardianConsent[]
+  workMarks               WorkMark[]             @relation("CentreWorkMarks")
 }
 
 // User model with role-based access
@@ -66,6 +67,7 @@ enum Role {
   CENTER_SUPERVISOR // Supervisor for a specific center
   FINANCE_ADMIN // Financial administrator for a center
   TEACHER // Teacher/Tutor role
+  ASSESSOR // Marks paper work, homework, lesson submissions and tests against rubrics (no teaching load)
   PARENT // Parent/Guardian role
   STUDENT // Student role
 }
@@ -201,6 +203,7 @@ model User {
   consentsAsStudent GuardianConsent[] @relation("ConsentStudent")
   consentsGiven     GuardianConsent[] @relation("ConsentGuardian")
   consentsRecorded  GuardianConsent[] @relation("ConsentRecorder")
+  workMarks         WorkMark[]        @relation("WorkMarkMarker")
 
   @@index([centerId])
   @@index([email])
@@ -567,7 +570,7 @@ model GamificationProfile {
   updatedAt      DateTime  @updatedAt
 
   // NEW: Additional tracking (nullable - won't break existing)
-  totalXP     Int? @default(0) // Spendable balance (lifetime XP is `xp`)
+  totalXP Int? @default(0) // Spendable balance (lifetime XP is `xp`)
 
   userId String @unique
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -2322,4 +2325,51 @@ model GuardianConsent {
 
   @@index([studentId, kind])
   @@index([centreId])
+}
+
+// -----------------------------------------------------------------------------
+// Assessor marking (redesign Phase 5): one rubric mark per queued item, with moderation
+// -----------------------------------------------------------------------------
+
+/// What was marked: paper work (PaperWork), online homework (HomeworkAssignment),
+/// a level lesson submission (AgeLessonCompletion) or a promotion test (AgePromotionAttempt).
+enum MarkKind {
+  PAPER
+  HOMEWORK
+  LESSON
+  PROMOTION
+}
+
+enum MarkStatus {
+  DRAFT
+  RELEASED
+}
+
+/// The assessor's rubric mark for one queued item. Released marks are written through to the source record.
+model WorkMark {
+  id          String     @id @default(cuid())
+  centreId    String
+  centre      Center     @relation("CentreWorkMarks", fields: [centreId], references: [id], onDelete: Cascade)
+  kind        MarkKind
+  itemId      String // id of the PaperWork / HomeworkAssignment / AgeLessonCompletion / AgePromotionAttempt
+  studentId   String
+  markerId    String
+  marker      User       @relation("WorkMarkMarker", fields: [markerId], references: [id], onDelete: Cascade)
+  /// [{ criterion: string, score: number | null, max: 4 }]
+  rubric      Json
+  total       Float?
+  maxTotal    Float?
+  feedback    String?    @db.Text
+  status      MarkStatus @default(DRAFT)
+  /// Sent to a second marker before (or after) release.
+  moderation  Boolean    @default(false)
+  submittedAt DateTime? // when the student handed the work in (for turnaround)
+  releasedAt  DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@unique([kind, itemId])
+  @@index([centreId, status])
+  @@index([markerId, releasedAt])
+  @@index([centreId, moderation])
 }

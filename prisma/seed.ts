@@ -233,6 +233,20 @@ async function main() {
     },
   });
 
+  // Assessor - marks paper work, homework, lesson submissions and tests (redesign Phase 5)
+  await prisma.user.upsert({
+    where: { email: 'assessor@lms.com' },
+    update: {},
+    create: {
+      email: 'assessor@lms.com',
+      name: 'Asha Patel',
+      password: adminPassword,
+      role: 'ASSESSOR',
+      centerId: center1.id,
+      bio: 'Assessor: marks written and paper work against rubrics',
+    },
+  });
+
   // Parent 1 - Has 2 children
   const parent1 = await prisma.user.upsert({
     where: { email: 'parent1@lms.com' },
@@ -3557,6 +3571,8 @@ async function main() {
   console.log('\n👨‍🏫 Teachers:');
   console.log('  Teacher 1 (Programming): teacher@lms.com / teacher123');
   console.log('  Teacher 2 (Mathematics): teacher2@lms.com / teacher123');
+  console.log('\n📝 Assessor:');
+  console.log('  Assessor: assessor@lms.com / admin123');
   console.log('\n👪 Parents:');
   console.log('  Parent 1 (2 children): parent1@lms.com / admin123');
   console.log('  Parent 2 (1 child): parent2@lms.com / admin123');

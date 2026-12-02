@@ -22,6 +22,10 @@ export default async function DashboardPage() {
     redirect("/dashboard/tutor");
   }
 
+  if (user.role === "ASSESSOR") {
+    redirect("/dashboard/assessor");
+  }
+
   // Redirect parents to their parent dashboard
   if (user.role === "PARENT") {
     redirect("/dashboard/parent");
