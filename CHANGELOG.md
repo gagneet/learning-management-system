@@ -7,6 +7,188 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.1] - 2026-12-02
+
+Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.0.
+
+### Changed
+- Design tokens are the single source for colour, type and surfaces: paper/ink/line, role tints, need states, chart series, tier surfaces (Phase 1, PR #85)
+- App shell: sidebar, top bar, tier shells, parent navigation and footers (Phase 2, PR #86)
+- Shared primitives and charts (Phase 3, PR #87)
+- The 10 designed screens (Phase 4, PR #88)
+- XP is awarded for mastery only; tutor stars and group goals (Phase 6, PR #90)
+- Remaining pages moved onto the page templates (Phase 7, PR #91)
+
+### Added
+- ASSESSOR role with a rubric marking queue at `/dashboard/assessor` (Phase 5, PR #89)
+
+## [1.18.1] - 2026-12-02
+
+### Changed
+- Replaced Jest with Vitest to clear the glob/minimatch Dependabot alerts (PR #84)
+
+## [1.18.0] - 2026-12-02
+
+### Added
+- Help-request detail page with one-tap actions (UX-3, PR #74) and a help inbox for tutors and supervisors (UX-4, PR #75)
+- List toolkit: search, sort, filters and paging held in the URL (UX-2, PR #77), rolled out to admin users, tutor catch-ups, student homework, parent payments, transactions, approvals, fee invoices, admin courses, classes, login logs, the marking queue and the content library (UX-7a–7d, PR #80–#83)
+- Young-learner band, one-tap help, and idle sign-out on centre devices (UX-6, PR #79)
+
+### Changed
+- One card primitive: whole cards are clickable and inert tiles are linked (UX-1, PR #76)
+- 44px touch targets on touch screens, real controls instead of styled divs (UX-5, PR #78)
+- Profile tabs are held in the URL (PR #83)
+
+## [1.17.1] - 2026-12-01
+
+### Fixed
+- My Day tiles and help requests now lead to a page (PR #72)
+- Notification badge sits outside the bell button for screen readers (PR #73)
+
+## [1.17.0] - 2026-12-01
+
+### Changed
+- Gamification consolidated, with one idempotent XP write path (GAM-1, PR #63)
+- Centre rewards switch (GAM-3a, PR #71)
+
+### Removed
+- Dead ends: no-op buttons, links to role-forbidden pages, unused code (UX-8, PR #69)
+
+## [1.16.0] - 2026-12-01
+
+### Added
+- Centre setting for whether parents can read help requests (PR #68)
+- `tasks/` slice plans for gamification, scheduling and staff pay (PR #62), and the UX audit and UX-1..UX-8 plan (PR #66)
+
+## [1.15.1] - 2026-12-01
+
+### Fixed
+- Help form controls are labelled, the LIVE badge no longer pulses, and E2E selectors are unambiguous (PR #65)
+- Test: the attendance bulk route reports the catch-ups it created (PR #64)
+
+## [1.15.0] - 2026-12-01
+
+### Added
+- One header, breadcrumbs and a named back action on every page; refreshed header and footer (PR #60)
+- Spelling Age on the academic profile, next to Reading and Numeracy Age (PR #61)
+
+## [1.14.0] - 2026-12-01
+
+### Added
+- Student workspace, "My session" (TC-6, PR #52)
+- Tutor console: all students sorted by need, with focus on one student (TC-7, PR #53)
+- Paper work: photograph, tag, store privately and mark (TC-8, PR #56)
+- Guardian consent record, with gates on recordings and work photos (TC-9, PR #57)
+- Every tutoring write route is audited, and a coverage test enforces it (TC-10, PR #58)
+
+### Fixed
+- Marking shows the student's work; fixed the View Student 404 and missing homework (PR #54)
+- Light, Gray and Dark themes work, and 21 pages pass WCAG 2.2 AA in all three themes (PR #55)
+- E2E suite repaired (TC-0, PR #59)
+
+## [1.13.0] - 2026-12-01
+
+### Added
+- Tutoring core TC-1 to TC-5; exercises attach to the level curriculum (PR #51)
+
+### Removed
+- Legacy tutoring code replaced by the tutoring core (PR #51)
+
+## [1.12.0] - 2026-12-01
+
+### Added
+- Finance (invoices, payments, refunds with approval), support tickets, governance (approvals, audit log) and the exercise player (PR #50)
+
+## [1.11.0] - 2026-12-01
+
+### Changed
+- Upgraded to Prisma 7, PostgreSQL 18 and TypeScript 6, plus a dependency security audit (PR #49)
+
+## [1.10.0] - 2026-04-13
+
+### Added
+- Math lesson builder
+- Prisma migration recovery workflow
+
+### Fixed
+- Hardened the deploy and rollback scripts
+- Clean-build regressions
+
+### Security
+- Dependency updates: flatted, picomatch, handlebars, next 16.2.3, brace-expansion (PR #43–#47)
+
+## [1.9.0] - 2026-04-13
+
+### Added
+- Tuition centre UI design (PR #37)
+- Admin login logs at `/admin/login-logs`
+
+### Security
+- Dependency updates: ajv, minimatch, socket.io-parser (PR #35, #36, #41)
+
+## [1.8.0] - 2026-03-01
+
+### Changed
+- Accessibility improvements to the colour palette
+- Added a full analysis of the LMS and student learning system
+
+## [1.7.1] - 2026-02-23
+
+### Security
+- Fixed tenancy and data disclosure issues (PR #28), homework batch authorisation (PR #31), and a finance IDOR and info leak (PR #34)
+
+### Fixed
+- Standardised progress bars (PR #29)
+- Faster centre filters and student and tutor dashboards (PR #27, #30, #33)
+
+## [1.7.0] - 2026-02-20
+
+### Added
+- Video sessions with navigation, seed data and Playwright tests; video embeds in the whiteboard (PR #19)
+- Login password visibility toggle (PR #18)
+- UX and API improvements, with navigation, tests and docs for the new features (PR #21, #24, #26)
+
+### Changed
+- Consistent header and footer across pages
+- Faster next-content API and live and My Day dashboards (PR #17, #20, #22); refactoring to remove duplicate code (PR #16)
+
+### Security
+- Fixed a privilege escalation (PR #23)
+- Resolved vulnerabilities with Jest 30 (PR #25)
+
+## [1.6.0] - 2026-02-18
+
+### Added
+- Academic engine enhancements (PR #15)
+- Student help page
+- Notification bell UX improvements (PR #12)
+
+### Changed
+- ESLint 9 flat config, with all errors resolved
+- Faster tutor dashboard queries (PR #11, #13), accessibility improvements (PR #14)
+
+### Fixed
+- Broken navigation links, seed data, and the health endpoint excluded from the HTTPS redirect
+
+## [1.5.0] - 2026-02-13
+
+### Added
+- WebSocket notifications and enhanced session planning
+- Tutor My Day dashboard
+- Attendance marking with automatic catch-up packages
+
+## [1.4.0] - 2026-02-13
+
+### Added
+- AetherLearn branding, logo and favicon across all pages (SVG assets)
+- Parent dashboard with a child selector
+- Full student profile and the remaining Phase 1 portal pages
+
+### Fixed
+- Tutor dashboard errors and missing routes (Next.js 16 compatibility)
+- One shared Header component on every page
+- StudentProfileClient types aligned with the Prisma schema
+
 ## [1.3.0] - 2026-02-13
 
 ### Added - Collapsible Dashboards & Action Cards (Phase 1.3)
@@ -289,7 +471,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.0.0] - 2026-02-12
+## [1.0.0] - 2026-02-13
 
 ### Added - Phase 1 Individualized Tutoring Platform (Initial Release)
 
@@ -370,7 +552,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [0.9.0] - 2026-02-11
+## [0.5.0] - 2026-02-13
+
+### Added
+- Multi-student sessions and courses (PR #9), with dashboards, APIs and schema updated to match
+- HTTPS redirect middleware
+- Refactoring for consistency and better academic tracking (PR #10)
+- AetherLearn design system foundation, Phase 1 schema and user transfer between centres (PR #6, #7, #8)
+
+---
+
+## [0.4.0] - 2026-02-12
+
+### Added
+- Phase 1 features (PR #5)
+- Product, API, UX, database and test planning documents
+
+### Fixed
+- Nginx rate limits for login (no more 429 errors)
+
+---
+
+## [0.3.0] - 2026-02-11
 
 ### Added - Multi-Tenancy & RBAC Foundation
 
@@ -403,9 +606,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/api.md` with endpoint documentation
 - `docs/features.md` with feature inventory
 
+
 ---
 
-[Unreleased]: https://github.com/yourusername/lms/compare/v1.1.0...HEAD
-[1.1.0]: https://github.com/yourusername/lms/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/yourusername/lms/compare/v0.9.0...v1.0.0
-[0.9.0]: https://github.com/yourusername/lms/releases/tag/v0.9.0
+## [0.2.0] - 2026-02-11
+
+### Added
+- Tutor and student portals (PR #2)
+
+---
+
+## [0.1.0] - 2026-02-10
+
+### Added
+- Course management system: courses, modules, lessons and content (PR #1)
+
+---
+
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.1...HEAD
+[2.0.0-beta.1]: https://github.com/gagneet/learning-management-system/compare/v1.18.1...v2.0.0-beta.1
+[1.18.1]: https://github.com/gagneet/learning-management-system/compare/v1.18.0...v1.18.1
+[1.18.0]: https://github.com/gagneet/learning-management-system/compare/v1.17.1...v1.18.0
+[1.17.1]: https://github.com/gagneet/learning-management-system/compare/v1.17.0...v1.17.1
+[1.17.0]: https://github.com/gagneet/learning-management-system/compare/v1.16.0...v1.17.0
+[1.16.0]: https://github.com/gagneet/learning-management-system/compare/v1.15.1...v1.16.0
+[1.15.1]: https://github.com/gagneet/learning-management-system/compare/v1.15.0...v1.15.1
+[1.15.0]: https://github.com/gagneet/learning-management-system/compare/v1.14.0...v1.15.0
+[1.14.0]: https://github.com/gagneet/learning-management-system/compare/v1.13.0...v1.14.0
+[1.13.0]: https://github.com/gagneet/learning-management-system/compare/v1.12.0...v1.13.0
+[1.12.0]: https://github.com/gagneet/learning-management-system/compare/v1.11.0...v1.12.0
+[1.11.0]: https://github.com/gagneet/learning-management-system/compare/v1.10.0...v1.11.0
+[1.10.0]: https://github.com/gagneet/learning-management-system/compare/v1.9.0...v1.10.0
+[1.9.0]: https://github.com/gagneet/learning-management-system/compare/v1.8.0...v1.9.0
+[1.8.0]: https://github.com/gagneet/learning-management-system/compare/v1.7.1...v1.8.0
+[1.7.1]: https://github.com/gagneet/learning-management-system/compare/v1.7.0...v1.7.1
+[1.7.0]: https://github.com/gagneet/learning-management-system/compare/v1.6.0...v1.7.0
+[1.6.0]: https://github.com/gagneet/learning-management-system/compare/v1.5.0...v1.6.0
+[1.5.0]: https://github.com/gagneet/learning-management-system/compare/v1.4.0...v1.5.0
+[1.4.0]: https://github.com/gagneet/learning-management-system/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/gagneet/learning-management-system/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/gagneet/learning-management-system/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/gagneet/learning-management-system/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/gagneet/learning-management-system/compare/v0.5.0...v1.0.0
+[0.5.0]: https://github.com/gagneet/learning-management-system/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/gagneet/learning-management-system/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/gagneet/learning-management-system/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/gagneet/learning-management-system/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/gagneet/learning-management-system/releases/tag/v0.1.0
