@@ -1,17 +1,17 @@
 "use client";
 // @featuretrace:app-shell — 232 px sidebar (staff; dark for students 14+): logo, role · centre, the role's destinations, account.
 // Layer: frontend
-// Data flow: role → getNavForRole (dashboardActions titles) + crumbsFor (active item) → links; ShellUI.navOpen → phone drawer
+// Data flow: ShellUser → shellNavItems (role nav + live session + D5 money) + crumbsFor (active item) → links; ShellUI.navOpen → phone drawer
 // Related: components/dashboard/config/dashboardActions.ts
 //          components/shell/AccountMenu.tsx
 //          components/shell/ShellUI.tsx
 import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
-import type { Role } from "@prisma/client";
-import { getNavForRole, type NavItem } from "@/components/dashboard/config/dashboardActions";
+import type { NavItem } from "@/components/dashboard/config/dashboardActions";
+import { shellNavItems } from "./nav-items";
 import { roleHome, roleLabel } from "@/lib/navigation";
-import AccountMenu, { showsNavItem, type ShellUser } from "./AccountMenu";
+import AccountMenu, { type ShellUser } from "./AccountMenu";
 import { useTrail } from "./Breadcrumbs";
 import { useShellUI } from "./ShellUI";
 
@@ -48,6 +48,9 @@ function NavLinks({ items, current, dark }: { items: NavItem[]; current: string 
         >
           <n.Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
           <span className="truncate">{n.title}</span>
+          {n.badge && (
+            <span className="ml-auto rounded-full bg-[#C2362B] px-1.5 py-px font-mono text-[10px] font-semibold tracking-[0.06em] text-white">{n.badge}</span>
+          )}
         </Link>
       </li>
     );
@@ -68,7 +71,7 @@ function NavLinks({ items, current, dark }: { items: NavItem[]; current: string 
 }
 
 export default function SideNav({ user, dark = false }: { user: ShellUser; dark?: boolean }) {
-  const items = getNavForRole(user.role as Role).filter((n) => showsNavItem(user, n.href));
+  const items = shellNavItems(user);
   const { crumbs } = useTrail(user.role);
   const current = activeHref(items, crumbs.map((c) => c.href));
   const { navOpen, setNavOpen } = useShellUI();

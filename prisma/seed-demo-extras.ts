@@ -1,5 +1,5 @@
 // @featuretrace:demo-seed — Demo data that makes every designed screen reachable: one student per age band,
-// a session that is live right now with a realistic room, tutor stars and a class goal.
+// a session that is live right now with a realistic room, tutor stars, a class goal, and supervisor money on (D5 switch).
 // Layer: data
 // Data flow: prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,
 //            seedRecognition (after) → tutor console, student homes, awards, parent dashboard
@@ -193,4 +193,12 @@ export async function seedRecognition(db: Db, ctx: Ctx, studentIds: string[]) {
     data: { centreId: ctx.centreId, classId: ctx.classId, title: 'Master 12 lessons together', target: 12, weekStart: weekStart(ctx.now), createdById: ctx.teacherId },
   });
   return data.length;
+}
+
+/** The demo centre lets its supervisor see money (D5 switch, normally off), so the revenue chart shows. */
+export async function enableSupervisorMoney(db: Db, centreId: string) {
+  const centre = await db.center.findUnique({ where: { id: centreId }, select: { settings: true } });
+  const s = centre?.settings;
+  const current = s !== null && typeof s === 'object' && !Array.isArray(s) ? s : {};
+  await db.center.update({ where: { id: centreId }, data: { settings: { ...current, supervisorCanSeeMoney: true } } });
 }

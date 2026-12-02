@@ -98,9 +98,11 @@ test.describe("Dashboard Card Navigation - Supervisor", () => {
     await expectCardLink(page, "Tutors", "/admin/users?role=TEACHER");
   });
 
-  test("no money cards (D5)", async ({ page }) => {
-    await expect(page.getByText(/^Outstanding/)).toHaveCount(0);
-    await expect(page.getByText("Paid this month", { exact: true })).toHaveCount(0);
+  test("money cards link to pages the supervisor can open (D5 switch on in the seed)", async ({ page }) => {
+    const card = page.getByRole("link", { name: /^Outstanding/ });
+    await expect(card).toHaveAttribute("href", /\/dashboard\/supervisor\/fees/);
+    await card.click();
+    await expect(page).toHaveURL(/\/dashboard\/supervisor\/fees/);
   });
 });
 

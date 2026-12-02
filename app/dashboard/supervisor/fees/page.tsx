@@ -3,6 +3,7 @@
 // Layer: frontend
 // Data flow: searchParams → parseListParams(INVOICES_SPEC) → invoicesWhere (centre) → table; unpaid invoices → agingBuckets → BarChart
 // Related: lib/list-specs.ts, lib/finance/display.ts, components/list/*, components/charts/BarChart.tsx
+import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { InvoiceStatus } from "@prisma/client";
@@ -37,7 +38,8 @@ const chip = (on: boolean) =>
 export default async function FeesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session) redirect("/login");
-  if (!hasPermission(session, Permissions.FINANCE_INVOICE_VIEW_ALL)) redirect("/dashboard");
+  // Finance roles, or a supervisor whose centre turned on supervisorCanSeeMoney (D5).
+  if (!(await canViewCentreMoney(session))) redirect("/dashboard");
 
   const { user } = session;
   const centreId = user.centerId;

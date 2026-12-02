@@ -542,6 +542,8 @@ export interface NavItem {
   Icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   /** One of the role's most-used destinations (listed first, never folded away). */
   primary: boolean;
+  /** A short status pill after the title, e.g. "LIVE". */
+  badge?: string;
 }
 
 /** Every destination for a role, in nav order: Home, the shortcuts, then the rest of its action cards. */

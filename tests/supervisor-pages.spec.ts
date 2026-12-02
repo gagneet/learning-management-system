@@ -56,13 +56,13 @@ test.describe("Supervisor Main Dashboard", () => {
     await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Manage Users" })).toBeVisible();
   });
 
-  test("centre overview shows an unpaid-invoice count, no dollar figures (D5)", async ({ page }) => {
+  test("centre overview shows revenue, outstanding fees and the revenue chart when the centre allows it (D5)", async ({ page }) => {
+    // The seeded centre has supervisorCanSeeMoney on; with it off the money is hidden (tests/api/supervisor-money.test.ts).
     await page.goto("/dashboard/supervisor");
     await expect(page.getByRole("region", { name: "Key figures" })).toBeVisible();
-    await expect(page.getByText("Unpaid invoices")).toBeVisible();
-    await expect(page.getByText(/^Outstanding/)).toHaveCount(0);
-    await expect(page.getByText("Revenue & outstanding fees")).toHaveCount(0);
-    await expect(page.getByText(/\$\d/)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /^Outstanding/ })).toHaveAttribute("href", /\/dashboard\/supervisor\/fees/);
+    await expect(page.getByText("Revenue & outstanding fees")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Fees & Invoices" })).toBeVisible();
   });
 
   test("the Week / Term / Year switch is in the URL and changes the range", async ({ page }) => {

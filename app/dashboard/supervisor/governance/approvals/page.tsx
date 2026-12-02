@@ -3,6 +3,7 @@
 // Layer: frontend
 // Data flow: searchParams → parseListParams(APPROVALS_SPEC) → approvalsWhere (centre) → queue rows → selected request → ApprovalActions
 // Related: lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx
+import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ApprovalType, type ApprovalStatus } from "@prisma/client";
@@ -56,7 +57,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const a = approvals.find((x) => x.id === wanted) ?? approvals[0] ?? null;
 
   // Link the selected approval to its invoice (refunds via their payment) — only for viewers who can open invoices.
-  const canViewInvoices = hasPermission(session, Permissions.FINANCE_INVOICE_VIEW_ALL);
+  const canViewInvoices = await canViewCentreMoney(session);
   let invoiceId: string | null = null;
   if (a && canViewInvoices) {
     if (a.resourceType === "Invoice") invoiceId = a.resourceId;

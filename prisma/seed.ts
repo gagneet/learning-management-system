@@ -7,7 +7,7 @@ import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { levelExercises } from './seed-level-exercises';
-import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition } from './seed-demo-extras';
+import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { calculateLevel } from '../lib/config/gamification';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
@@ -4205,6 +4205,8 @@ async function main() {
   const liveCount = await animateLiveSession(prisma, demoCtx, liveSession.id);
   const stars = await seedRecognition(prisma, demoCtx, [student1, student2, student3, student4, ...ageStudents].map((u) => u.id));
   console.log(`✅ Live session "${liveSession.title}" for teacher@lms.com with ${liveCount} students; ${stars} tutor stars; class goal`);
+  await enableSupervisorMoney(prisma, center1.id);
+  console.log('  Main Campus: supervisors can see money (Centre Settings → Staff access)');
   console.log('  Age-band students (password student123): student.young@lms.com (5–8), student.middle@lms.com (9–13), student.teen@lms.com (14+)');
 }
 

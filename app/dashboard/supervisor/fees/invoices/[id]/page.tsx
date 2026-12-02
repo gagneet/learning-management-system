@@ -3,6 +3,7 @@
 // Layer: frontend
 // Data flow: auth (FINANCE_INVOICE_VIEW_ALL) → invoice (centre-checked) → Decimal → numbers → DocPage
 // Related: components/templates/DocPage.tsx, components/finance/FinanceForms.tsx, components/finance/format.ts
+import { canViewCentreMoney } from "@/lib/supervisor-money";
 import { notFound, redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -19,7 +20,7 @@ const LABEL = "font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark
 export default async function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session) redirect("/login");
-  if (!hasPermission(session, Permissions.FINANCE_INVOICE_VIEW_ALL)) redirect("/dashboard");
+  if (!(await canViewCentreMoney(session))) redirect("/dashboard");
 
   const { user } = session;
   const { id } = await params;

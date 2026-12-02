@@ -30,6 +30,7 @@ import YoungRail from "@/components/shell/YoungRail";
 import YoungBackRow from "@/components/shell/YoungBackRow";
 import ParentNav from "@/components/shell/ParentNav";
 import type { ShellUser } from "@/components/shell/AccountMenu";
+import { supervisorMoneyFor } from "@/lib/supervisor-money";
 
 export default async function AppShell({ children }: { children: ReactNode }) {
   const session = await auth();
@@ -55,6 +56,16 @@ export default async function AppShell({ children }: { children: ReactNode }) {
     ]);
     kids = rows.map((r) => ({ id: r.id, name: r.name ?? "Child" }));
     selectedId = selectedChild(kids, jar.get(CHILD_COOKIE)?.value)?.id ?? null;
+  } else if (u.role === "TEACHER") {
+    // The session this tutor is running now: the sidebar's "Live session" item (LIVE badge).
+    const live = await prisma.session.findFirst({
+      where: { tutorId: u.id, status: "LIVE" },
+      select: { id: true, title: true },
+      orderBy: { startTime: "desc" },
+    });
+    user.liveSession = live ? { href: `/dashboard/tutor/sessions/${live.id}/live`, title: live.title } : null;
+  } else if (u.role === "CENTER_SUPERVISOR") {
+    user.supervisorMoney = await supervisorMoneyFor(u.centerId);
   }
   const shell = shellFor(u.role, tier);
   const frame = { "data-shell": shell, "data-tier": tier, style: roleTintVars(u.role) };
