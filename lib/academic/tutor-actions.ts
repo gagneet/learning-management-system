@@ -4,10 +4,12 @@
 // Related: lib/tutoring/my-day.ts
 //          app/dashboard/tutor/my-day/MyDayPage.tsx
 //          app/api/academic/tutor/my-day/route.ts
+//          lib/tutor-students.ts (tutorStudentWhere: the same student list as My Students)
 // Tests: tests/api/help-requests.test.ts
 import { prisma } from '@/lib/prisma';
 import { centreTimezone, dayRangeInZone } from '@/lib/academic/route-helpers';
 import { levelGapRows, weekLoad, weekRangeInZone } from '@/lib/tutoring/my-day';
+import { tutorStudentWhere } from '@/lib/tutor-students';
 
 /**
  * Fetches comprehensive daily overview data for a tutor.
@@ -30,6 +32,7 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
     pendingMarking,
     activeEnrollments,
     weekSessions,
+    myStudents,
   ] = await Promise.all([
     // 1. Today's sessions
     prisma.session.findMany({
@@ -184,6 +187,9 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
       select: { startTime: true, studentEnrollments: { select: { studentId: true } } },
       orderBy: { startTime: 'asc' },
     }),
+
+    // 6. All of the tutor's students: the same definition as My Students
+    prisma.user.findMany({ where: tutorStudentWhere(tutorId, centreId), select: { id: true } }),
   ]);
 
   // Stage 2: Extract unique student IDs and fetch recent activity specifically for them.
@@ -251,8 +257,8 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
     .sort((a, b) => a.averageProgress - b.averageProgress)
     .slice(0, 10);
 
-  // Level vs age: numeracy placements of the tutor's students (course enrolments + this week's sessions).
-  const myStudentIds = new Set([...studentIds, ...weekSessions.flatMap((ws) => ws.studentEnrollments.map((e) => e.studentId))]);
+  // Level vs age: numeracy placements of the tutor's students (course enrolments + sessions).
+  const myStudentIds = new Set(myStudents.map((s) => s.id));
   const numeracy = myStudentIds.size
     ? await prisma.studentAgeAssessment.findMany({
         where: { centreId, subject: 'MATHEMATICS', studentId: { in: [...myStudentIds] } },
@@ -273,7 +279,7 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
     activeHelpRequests: helpRequests.length,
     pendingMarking: pendingMarking.length,
     studentsNeedingAttention: studentsNeedingAttention.length,
-    totalStudents: studentMap.size,
+    totalStudents: myStudentIds.size,
     completedSessions: todaySessions.filter((s) => s.status === 'COMPLETED').length,
     upcomingSessions: todaySessions.filter((s) => s.status === 'SCHEDULED').length,
   };

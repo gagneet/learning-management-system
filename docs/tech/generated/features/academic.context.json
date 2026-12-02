@@ -466,7 +466,8 @@
         "HelpRequest",
         "HomeworkAssignment",
         "Session",
-        "StudentAgeAssessment"
+        "StudentAgeAssessment",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -2025,7 +2026,8 @@
           "HelpRequest",
           "HomeworkAssignment",
           "Session",
-          "StudentAgeAssessment"
+          "StudentAgeAssessment",
+          "User"
         ],
         "caller_locations": [
           "app/dashboard/tutor/my-day/MyDayClient.tsx:42"
@@ -2040,7 +2042,8 @@
           "HelpRequest",
           "HomeworkAssignment",
           "Session",
-          "StudentAgeAssessment"
+          "StudentAgeAssessment",
+          "User"
         ],
         "resolution": [
           "exact"

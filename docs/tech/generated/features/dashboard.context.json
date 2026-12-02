@@ -956,9 +956,9 @@
     "POST /api/academic/sessions/manage",
     "GET /api/v1/supervisor-overview/export",
     "POST /api/v1/student-goals",
+    "POST /api/v1/exercises/{dynamic}/check",
     "POST /api/v1/exercises/{dynamic}/start",
-    "POST /api/v1/exercises/{dynamic}/submit",
-    "POST /api/v1/exercises/{dynamic}/check"
+    "POST /api/v1/exercises/{dynamic}/submit"
   ],
   "gaps": [],
   "debugging": {
@@ -1818,6 +1818,28 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "POST /api/v1/exercises/{id}/check",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/exercises/{id}/check",
+          "app/api/v1/exercises/[id]/check/route.ts:25",
+          "ExerciseAttempt"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/exercises/[id]/check/route.ts:25"
+        ],
+        "stores": [
+          "ExerciseAttempt"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/v1/exercises/{id}/start",
         "direction": "outbound request",
         "served": true,
@@ -1875,28 +1897,6 @@
           "HomeworkExercise",
           "SessionPlanItem",
           "StudentSessionEnrollment"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "POST /api/v1/exercises/{id}/check",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/v1/exercises/{id}/check",
-          "app/api/v1/exercises/[id]/check/route.ts:25",
-          "ExerciseAttempt"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/v1/exercises/[id]/check/route.ts:25"
-        ],
-        "stores": [
-          "ExerciseAttempt"
         ],
         "resolution": [
           "exact"

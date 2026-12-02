@@ -20,7 +20,7 @@
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
 | `demo-logins` | 3 | domain, frontend, test | — | — |
-| `demo-seed` | 2 | seed, test | — | — |
+| `demo-seed` | 4 | seed, test | — | — |
 | `design-tokens` | 2 | config, test | — | — |
 | `exercise-item-check` | 14 | domain, frontend, router, service, test | — | — |
 | `exercise-ownership` | 6 | frontend, router, service, test | — | — |

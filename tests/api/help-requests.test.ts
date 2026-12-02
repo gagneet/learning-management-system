@@ -12,6 +12,7 @@ import { GET, PATCH } from "@/app/api/academic/help-requests/[id]/route";
 import { POST } from "@/app/api/academic/help-requests/route";
 import { ALLOWED_TRANSITIONS, helpActions, helpTimeline } from "@/lib/help-requests";
 import { getTutorMyDayData } from "@/lib/academic/tutor-actions";
+import { tutorStudentWhere } from "@/lib/tutor-students";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn(), auditCreate: vi.fn() }));
@@ -30,6 +31,7 @@ vi.mock("@/lib/prisma", () => ({
     enrollment: { findMany: vi.fn() },
     exerciseAttempt: { findMany: vi.fn() },
     studentAgeAssessment: { findMany: vi.fn() },
+    user: { findMany: vi.fn() },
   },
 }));
 
@@ -270,7 +272,7 @@ describe("helpTimeline", () => {
 
 describe("My Day help list (D1: students don't set priority)", () => {
   it("orders by wait time, oldest first — not by priority", async () => {
-    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.homeworkAssignment.findMany, prisma.enrollment.findMany, prisma.exerciseAttempt.findMany, prisma.studentAgeAssessment.findMany]) {
+    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.homeworkAssignment.findMany, prisma.enrollment.findMany, prisma.exerciseAttempt.findMany, prisma.studentAgeAssessment.findMany, prisma.user.findMany]) {
       m(fn).mockResolvedValue([]);
     }
     await getTutorMyDayData("t1", "c1");
@@ -280,7 +282,7 @@ describe("My Day help list (D1: students don't set priority)", () => {
 
 describe("My Day charts (redesign)", () => {
   beforeEach(() => {
-    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.homeworkAssignment.findMany, prisma.enrollment.findMany, prisma.exerciseAttempt.findMany, prisma.studentAgeAssessment.findMany]) {
+    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.homeworkAssignment.findMany, prisma.enrollment.findMany, prisma.exerciseAttempt.findMany, prisma.studentAgeAssessment.findMany, prisma.user.findMany]) {
       m(fn).mockReset().mockResolvedValue([]);
     }
   });
@@ -299,12 +301,8 @@ describe("My Day charts (redesign)", () => {
   });
 
   it("level vs age reads numeracy placements for the tutor's students, in the tutor's centre", async () => {
-    m(prisma.session.findMany).mockResolvedValueOnce([]).mockResolvedValueOnce([
-      { startTime: new Date(), studentEnrollments: [{ studentId: "s2" }] },
-    ]);
-    m(prisma.enrollment.findMany).mockResolvedValue([
-      { user: { id: "s1", name: "A", email: "", avatar: null }, course: { title: "C" }, progress: 80 },
-    ]);
+    // The tutor's students come from tutorStudentWhere (course enrolments or sessions), the same list as My Students.
+    m(prisma.user.findMany).mockResolvedValue([{ id: "s1" }, { id: "s2" }]);
     m(prisma.studentAgeAssessment.findMany).mockResolvedValue([
       { student: { name: "Leo", dateOfBirth: new Date("2016-12-01T00:00:00Z") }, currentAge: { ageYear: 8, ageMonth: 8 } },
     ]);
@@ -312,6 +310,8 @@ describe("My Day charts (redesign)", () => {
     const q = m(prisma.studentAgeAssessment.findMany).mock.calls[0][0];
     expect(q.where).toMatchObject({ centreId: "c1", subject: "MATHEMATICS" });
     expect([...q.where.studentId.in].sort()).toEqual(["s1", "s2"]);
+    expect(m(prisma.user.findMany).mock.calls[0][0].where).toEqual(tutorStudentWhere("t1", "c1"));
+    expect(d.stats.totalStudents).toBe(2);
     expect(d.levelGaps).toHaveLength(1);
     expect(d.levelGaps[0].label).toBe("Leo");
     expect(d.levelGaps[0].value).toBeLessThan(-1);

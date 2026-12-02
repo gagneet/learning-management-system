@@ -22,7 +22,7 @@
 
 > My Students (template B): server-side search, course filter, sort and pages; a table of year, levels, level gap, last session, flags.
 
-**Data flow:** searchParams → parseListParams(TUTOR_STUDENTS_SPEC) → User (students in this tutor's courses) + placements, last session, open items → DataTable
+**Data flow:** searchParams → parseListParams(TUTOR_STUDENTS_SPEC) → User (tutorStudentWhere: this tutor's courses or sessions, centre-scoped) + placements, last session, open items → DataTable
 
 **Related files:**
 - `lib/list-specs.ts, components/list/ListToolbar.tsx`
@@ -46,7 +46,7 @@
 
 > My Students rows: school year from age, average level gap across subjects, flags as words.
 
-**Data flow:** User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row
+**Data flow:** tutorStudentWhere (course enrolments + sessions, centre-scoped) → User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row
 
 **Related files:**
 - `app/dashboard/tutor/students/page.tsx`

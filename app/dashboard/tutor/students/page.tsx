@@ -1,6 +1,6 @@
 // @featuretrace:tutor-students — My Students (template B): server-side search, course filter, sort and pages; a table of year, levels, level gap, last session, flags.
 // Layer: frontend
-// Data flow: searchParams → parseListParams(TUTOR_STUDENTS_SPEC) → User (students in this tutor's courses) + placements, last session, open items → DataTable
+// Data flow: searchParams → parseListParams(TUTOR_STUDENTS_SPEC) → User (tutorStudentWhere: this tutor's courses or sessions, centre-scoped) + placements, last session, open items → DataTable
 // Related: lib/list-specs.ts, components/list/ListToolbar.tsx
 //          lib/tutor-students.ts
 //          components/tutoring/LevelGapBar.tsx
@@ -18,7 +18,7 @@ import { DataTable, ListPage, TD, TH } from "@/components/templates";
 import { SubjectChip } from "@/components/ui/Chip";
 import { LevelGapBar } from "@/components/tutoring/LevelGapBar";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
-import { averageGap, schoolYearLabel, studentFlags, subjectShort, type FlagTone } from "@/lib/tutor-students";
+import { averageGap, schoolYearLabel, studentFlags, subjectShort, tutorStudentWhere, type FlagTone } from "@/lib/tutor-students";
 
 const BASE = "/dashboard/tutor/students";
 const FLAG_CLS: Record<FlagTone, string> = {
@@ -37,9 +37,10 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
   const now = new Date();
   const p = parseListParams(await searchParams, TUTOR_STUDENTS_SPEC);
   const { current, filtered, stateKey } = listState(p, TUTOR_STUDENTS_SPEC);
-  const mine: Prisma.EnrollmentWhereInput = { course: { teacherId: user.id } };
+  if (!user.centerId) redirect("/dashboard");
+  const mine = tutorStudentWhere(user.id, user.centerId);
   const where: Prisma.UserWhereInput = {
-    enrollments: { some: { ...mine, ...(p.filters.course && { courseId: p.filters.course }) } },
+    AND: [mine, ...(p.filters.course ? [{ enrollments: { some: { courseId: p.filters.course } } }] : [])],
     ...(p.q && {
       OR: [
         { name: { contains: escapeLike(p.q), mode: "insensitive" } },
@@ -51,8 +52,8 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
   const [courses, total, allStudents, enrolmentStats, rows] = await Promise.all([
     prisma.course.findMany({ where: { teacherId: user.id }, select: { id: true, title: true }, orderBy: { title: "asc" } }),
     prisma.user.count({ where }),
-    prisma.user.count({ where: { enrollments: { some: mine } } }),
-    prisma.enrollment.aggregate({ where: mine, _count: true, _avg: { progress: true } }),
+    prisma.user.count({ where: mine }),
+    prisma.enrollment.aggregate({ where: { course: { teacherId: user.id } }, _count: true, _avg: { progress: true } }),
     prisma.user.findMany({
       where,
       orderBy: p.sort === "joined" ? [{ createdAt: p.dir }, { name: "asc" }] : [{ name: p.dir }],
@@ -105,7 +106,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
   return (
     <ListPage
       title="My Students"
-      description={`${allStudents} students in your courses · ${enrolmentStats._count} enrolments · average progress ${Math.round(enrolmentStats._avg.progress ?? 0)}%`}
+      description={`${allStudents} students in your sessions and courses · ${enrolmentStats._count} course enrolments · average progress ${Math.round(enrolmentStats._avg.progress ?? 0)}%`}
       toolbar={
         <ListToolbar
           id="students"
@@ -126,7 +127,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
       pager={<Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />}
     >
       {students.length === 0 ? (
-        <EmptyState filtered={filtered} clearHref={BASE} none="No students enrolled yet. They appear here when they enrol in your courses." />
+        <EmptyState filtered={filtered} clearHref={BASE} none="No students yet. They appear here when they enrol in your courses or are booked into your sessions." />
       ) : (
         <DataTable caption="My students" minWidth={880}>
           <thead>

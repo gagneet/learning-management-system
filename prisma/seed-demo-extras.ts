@@ -28,7 +28,7 @@ export const AGE_STUDENTS = [
 ] as const;
 
 const ROOM_STUDENTS = [
-  { email: 'room1@lms.com', name: 'Noah Williams', years: 10, level: 9 },
+  { email: 'room1@lms.com', name: 'Harper Wilson', years: 10, level: 9 },
   { email: 'room2@lms.com', name: 'Isla Nguyen', years: 9, level: 9 },
   { email: 'room3@lms.com', name: 'Ethan Brown', years: 12, level: 11 },
   { email: 'room4@lms.com', name: 'Zara Ahmed', years: 10, level: 10 },
@@ -49,12 +49,12 @@ async function upsertStudent(db: Db, ctx: Ctx, s: { email: string; name: string;
   const dateOfBirth = bornAgo(ctx.now, s.years, 3);
   return db.user.upsert({
     where: { email: s.email },
-    update: { dateOfBirth, centerId: ctx.centreId },
+    update: { dateOfBirth, centerId: ctx.centreId, name: s.name },
     create: { email: s.email, name: s.name, password: ctx.password, role: 'STUDENT', centerId: ctx.centreId, parentId, dateOfBirth },
   });
 }
 
-async function place(db: Db, ctx: Ctx, studentId: string, subject: 'ENGLISH' | 'MATHEMATICS', ageYear: number, done: number) {
+export async function place(db: Db, ctx: Pick<Ctx, 'ageLevelMap' | 'teacherId' | 'centreId' | 'now'>, studentId: string, subject: 'ENGLISH' | 'MATHEMATICS', ageYear: number, done: number) {
   const ageId = ctx.ageLevelMap[`${ageYear}-1`];
   if (!ageId) return;
   await db.studentAgeAssessment.create({
@@ -62,7 +62,8 @@ async function place(db: Db, ctx: Ctx, studentId: string, subject: 'ENGLISH' | '
       studentId, subject, currentAgeId: ageId, initialAgeId: ageId,
       currentLessonNumber: Math.min(done + 1, 6), lessonsCompleted: done,
       placedById: ctx.teacherId, placementMethod: 'TEACHER_ASSESSMENT',
-      placementNotes: 'Demo placement.', status: 'ACTIVE', centreId: ctx.centreId,
+      placementNotes: 'Placed from the entry assessment when they joined.', status: 'ACTIVE', centreId: ctx.centreId,
+      placedAt: new Date(ctx.now.getTime() - 26 * 7 * DAY), // joined two terms ago
     },
   });
 }
