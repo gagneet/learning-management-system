@@ -211,7 +211,7 @@ Build: ✅ Successful
 ### Steps Performed (Both Sessions)
 1. `npm run build` — Clean production build
 2. `pm2 restart lms-nextjs` — Reload all 4 cluster instances
-3. `sudo nginx -s reload` — Reload nginx config (password: Gagneet$5)
+3. `sudo nginx -s reload` — Reload nginx config
 4. `curl http://localhost:3001/api/health` — Verify health
 
 ### Post-Deployment Health Check
