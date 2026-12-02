@@ -252,7 +252,7 @@ You can log in with these credentials:
 
 **Parents:**
 - **Parent 1 (2 children)**: parent1@lms.com / admin123
-- **Parent 2 (1 child)**: parent2@lms.com / admin123
+- **Parent 2 (4 children, incl. the three age-band students)**: parent2@lms.com / admin123
 - **Parent 3 (1 child)**: parent3@lms.com / admin123
 
 **Students:**
@@ -260,6 +260,9 @@ You can log in with these credentials:
 - **Student 2 - Alex (Average)**: student2@lms.com / student123
 - **Student 3 - Michael (Needs attention)**: student3@lms.com / student123
 - **Student 4 - Sophia (New student)**: student4@lms.com / student123
+- **Age bands** (birth dates relative to the seed date): student.young@lms.com (5–8), student.middle@lms.com (9–13), student.teen@lms.com (14+) / student123
+- **Assessor**: assessor@lms.com / admin123
+- Demo buttons on /login show only when `DEMO_LOGINS` allows (default: development yes, production no).
 
 ## 📁 Project Structure
 

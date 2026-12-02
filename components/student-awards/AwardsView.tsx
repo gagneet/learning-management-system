@@ -28,7 +28,7 @@ export interface AwardsViewData {
   points: number;
   badges: BadgeTile[];
   certificates: Certificates;
-  /** Tutor recognition (XPTransaction TUTOR_RECOGNITION): reason text and when. */
+  /** Tutor stars (TutorStar): reason text and when. */
   stars: { id: string; text: string; when: string }[];
   prizeShop: boolean;
   balance: number;
@@ -205,12 +205,14 @@ export default function AwardsView({ data }: { data: AwardsViewData }) {
         </section>
 
         <div className="flex flex-col gap-6">
-          {stars.length > 0 && (
-            <Section
+          <Section
               title="Stars from tutors"
               icon={<Star className="h-5 w-5 text-[#B07F00]" aria-hidden="true" />}
-              aside={<span className="text-sm text-ink-2 dark:text-gray-300">{stars.length} so far</span>}
+              aside={stars.length > 0 ? <span className="text-sm text-ink-2 dark:text-gray-300">{stars.length} so far</span> : undefined}
             >
+              {stars.length === 0 ? (
+                <p className="text-sm text-ink-2 dark:text-gray-300">No stars yet. Your tutor gives one when you keep trying, use a good strategy, check your work or help the group.</p>
+              ) : (
               <ul>
                 {stars.map((s) => (
                   <li key={s.id} className="flex flex-col gap-1 border-t border-[#EEF2F1] py-3 dark:border-gray-700">
@@ -222,8 +224,8 @@ export default function AwardsView({ data }: { data: AwardsViewData }) {
                   </li>
                 ))}
               </ul>
+              )}
             </Section>
-          )}
 
           {prizeShop && (
             <PrizeShelf
