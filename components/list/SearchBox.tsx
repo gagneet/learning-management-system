@@ -44,7 +44,7 @@ export default function SearchBox({ id, label, maxLength = 100 }: { id: string; 
 
   return (
     <div className="min-w-48 flex-1">
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 dark:text-gray-200">{label}</label>
+      <label htmlFor={id} className="block text-[13px] font-medium text-ink-2 dark:text-gray-200">{label}</label>
       <input
         id={id}
         type="search"
@@ -53,7 +53,7 @@ export default function SearchBox({ id, label, maxLength = 100 }: { id: string; 
         onChange={onChange}
         maxLength={maxLength}
         autoComplete="off"
-        className="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+        className="min-h-11 w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink dark:border-gray-600 dark:bg-gray-900 dark:text-white"
       />
     </div>
   );

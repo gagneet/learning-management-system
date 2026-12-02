@@ -13,7 +13,7 @@ export default function Pager({ base, current, page, total, pageSize }: {
   return (
     <nav aria-label="Pages" className="flex items-center justify-between gap-4">
       {page > 1 ? <Link href={listHref(base, current, { page: String(page - 1) })} className={textLink}>← Previous</Link> : <span />}
-      <span className="text-gray-800 dark:text-gray-200">Page {Math.min(page, pages)} of {pages}</span>
+      <span className="font-mono text-xs text-ink-2 dark:text-gray-200">Page {Math.min(page, pages)} of {pages}</span>
       {page < pages ? <Link href={listHref(base, current, { page: String(page + 1) })} className={textLink}>Next →</Link> : <span />}
     </nav>
   );
