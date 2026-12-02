@@ -34,6 +34,7 @@ export function pct(value: number, max: number): number {
 
 /** A bar drawn from the centre line (50 %) towards ±limit; left/width in %. */
 export function diverging(value: number, limit: number): { left: number; width: number } {
+  if (!(limit > 0)) return { left: 50, width: 0 };
   const v = Math.max(-limit, Math.min(limit, value));
   const width = Math.abs(v / limit) * 50;
   return { left: v < 0 ? 50 - width : 50, width };

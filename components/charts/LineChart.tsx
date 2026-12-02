@@ -34,7 +34,8 @@ export function LineChart({
   const hi = max ?? Math.ceil(Math.max(...(all.length ? all : [1])));
   const x = linear([0, Math.max(1, xLabels.length - 1)], [PAD.l, W - PAD.r]);
   const y = linear([lo, hi === lo ? lo + 1 : hi], [H - PAD.b, PAD.t]);
-  const tickVals = Array.from({ length: ticks + 1 }, (_, i) => lo + ((hi - lo) * i) / ticks);
+  const n = Math.max(1, Math.floor(ticks)); // ticks < 1 would divide by zero
+  const tickVals = Array.from({ length: n + 1 }, (_, i) => lo + ((hi - lo) * i) / n);
   const table = {
     columns: ["", ...series.map((s) => s.label)],
     rows: xLabels.map((l, i) => [l, ...series.map((s) => (s.values[i] === null || s.values[i] === undefined ? "—" : format(s.values[i] as number)))]),

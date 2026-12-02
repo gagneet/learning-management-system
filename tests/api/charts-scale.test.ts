@@ -42,6 +42,9 @@ describe("diverging", () => {
     expect(diverging(5, 2)).toEqual({ left: 50, width: 50 });
     expect(diverging(-9, 2)).toEqual({ left: 0, width: 50 });
     expect(diverging(0, 2)).toEqual({ left: 50, width: 0 });
+    // A zero or bad limit draws nothing rather than NaN% (review).
+    expect(diverging(1, 0)).toEqual({ left: 50, width: 0 });
+    expect(diverging(1, Number.NaN)).toEqual({ left: 50, width: 0 });
   });
 });
 
