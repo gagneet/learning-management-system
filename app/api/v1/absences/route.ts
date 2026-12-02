@@ -8,6 +8,7 @@
 //          components/parent/ReportAbsenceButton.tsx
 // Table: AttendanceRecord, CatchUpPackage, Notification, AuditEvent
 // Tests: tests/api/parent-absences.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -97,7 +98,7 @@ export async function POST(request: NextRequest) {
     beforeState: { status: existing?.status ?? null },
     afterState: { status: "ABSENT", notes, sessionId, studentId, catchUpPackageId: catchUp?.id ?? null },
     centreId: s.centreId,
-    ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+    ipAddress: clientIp(request),
   });
 
   return NextResponse.json({ status: "ABSENT", alreadyReported: false, attendanceId: record.id, catchUpPackageId: catchUp?.id ?? null }, { status: 201 });

@@ -25,3 +25,21 @@ describe("clientIp", () => {
     expect(clientIp(req({ "cf-connecting-ip": "198.51.100.4", "x-real-ip": "10.0.0.1" }))).toBe("198.51.100.4");
   });
 });
+
+describe("no code reads X-Forwarded-For for an IP", () => {
+  it("only lib/request-ip.ts decides the client IP (admin-login-log keeps the raw chain for diagnosis only)", async () => {
+    const { readdirSync, readFileSync, statSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const ALLOWED = new Set(["lib/request-ip.ts", "lib/admin-login-log.ts"]);
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const p = join(dir, name);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (/\.tsx?$/.test(name) && !ALLOWED.has(p) && /x-forwarded-for/i.test(readFileSync(p, "utf8"))) offenders.push(p);
+      }
+    };
+    for (const dir of ["app", "lib", "components"]) walk(dir);
+    expect(offenders).toEqual([]);
+  });
+});

@@ -42,9 +42,9 @@ interface CreateAuditLogParams {
  * });
  */
 /**
- * The client IP to store, from a raw X-Forwarded-For value. Cloudflare appends the real client
- * address as the last entry (nginx passes the header through unchanged), so earlier entries are
- * client-supplied and untrusted. Anything that isn't an IP is dropped (no log injection).
+ * The client IP to store. Callers pass clientIp(request) (lib/request-ip.ts: the proxy-set header);
+ * this re-checks it as defence in depth, keeping only the last comma-separated entry and dropping
+ * anything that isn't an IP (no log injection).
  */
 export function auditIp(forwardedFor: string | null | undefined): string | undefined {
   const last = forwardedFor?.split(",").pop()?.trim();
