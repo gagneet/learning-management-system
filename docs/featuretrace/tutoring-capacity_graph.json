@@ -1,7 +1,7 @@
 {
   "tag": "tutoring-capacity",
   "generated_by": "repolens featuretrace map",
-  "node_count": 10,
+  "node_count": 9,
   "nodes": [
     {
       "file": "app/admin/settings/page.tsx",
@@ -12,7 +12,8 @@
       "related": [
         "components/tutoring/TutoringSettingsForm.tsx",
         "app/api/academic/centre-settings/route.ts",
-        "lib/tutoring/capacity.ts"
+        "lib/tutoring/capacity.ts",
+        "components/templates/FormPage.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -61,27 +62,6 @@
       "line_no": 1
     },
     {
-      "file": "app/api/academic/sessions/manage/route.ts",
-      "tag": "tutoring-capacity",
-      "layer": "router",
-      "description": "Create a session with its students; enforces group size and maxStudents.",
-      "data_flow": "session planner → POST /api/academic/sessions/manage → effectiveCapacity → Session + StudentSessionEnrollment (centre-scoped)",
-      "related": [
-        "lib/tutoring/capacity.ts",
-        "lib/tutoring/session-capacity.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [
-        "Session",
-        "StudentSessionEnrollment"
-      ],
-      "tests": [
-        "tests/api/tutoring-capacity-routes.test.ts"
-      ],
-      "line_no": 1
-    },
-    {
       "file": "components/tutoring/GroupSizeWarning.tsx",
       "tag": "tutoring-capacity",
       "layer": "frontend",
@@ -89,6 +69,7 @@
       "data_flow": "group-size inputs → GroupSizeWarning (no I/O) (global)",
       "related": [
         "lib/tutoring/capacity.ts",
+        "components/ui/Banner.tsx",
         "components/tutoring/TutoringSettingsForm.tsx",
         "app/admin/settings/page.tsx"
       ],
@@ -186,7 +167,7 @@
       "data_flow": "lib/tutoring/capacity.ts pure rules (centre-scoped)",
       "related": [
         "lib/tutoring/capacity.ts",
-        "docs/tutoring-core/TASKS.md"
+        "tasks/tutoring-core/TASKS.md"
       ],
       "toggle": null,
       "collections": [],
@@ -229,6 +210,12 @@
     {
       "from": "app/admin/settings/page.tsx",
       "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/templates/FormPage.tsx",
       "type": "related",
       "label": ""
     },
@@ -287,36 +274,6 @@
       "label": ""
     },
     {
-      "from": "app/api/academic/sessions/manage/route.ts",
-      "to": "POST /api/academic/sessions/manage",
-      "type": "data_flow",
-      "label": "session planner → POST /api/academic/sessions/manage"
-    },
-    {
-      "from": "app/api/academic/sessions/manage/route.ts",
-      "to": "effectiveCapacity",
-      "type": "data_flow",
-      "label": "POST /api/academic/sessions/manage → effectiveCapacity"
-    },
-    {
-      "from": "app/api/academic/sessions/manage/route.ts",
-      "to": "Session + StudentSessionEnrollment (centre-scoped)",
-      "type": "data_flow",
-      "label": "effectiveCapacity → Session + StudentSessionEnrollment (centre-scoped)"
-    },
-    {
-      "from": "app/api/academic/sessions/manage/route.ts",
-      "to": "lib/tutoring/capacity.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/api/academic/sessions/manage/route.ts",
-      "to": "lib/tutoring/session-capacity.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
       "from": "components/tutoring/GroupSizeWarning.tsx",
       "to": "GroupSizeWarning (no I/O) (global)",
       "type": "data_flow",
@@ -325,6 +282,12 @@
     {
       "from": "components/tutoring/GroupSizeWarning.tsx",
       "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/GroupSizeWarning.tsx",
+      "to": "components/ui/Banner.tsx",
       "type": "related",
       "label": ""
     },
@@ -474,7 +437,7 @@
     },
     {
       "from": "tests/api/tutoring-capacity.test.ts",
-      "to": "docs/tutoring-core/TASKS.md",
+      "to": "tasks/tutoring-core/TASKS.md",
       "type": "related",
       "label": ""
     }

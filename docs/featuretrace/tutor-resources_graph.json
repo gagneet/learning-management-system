@@ -1,0 +1,120 @@
+{
+  "tag": "tutor-resources",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/resources/assessments/page.tsx",
+      "tag": "tutor-resources",
+      "layer": "frontend",
+      "description": "Assessment tools (template B): the centre's marking rubrics, and the ways to record an assessment.",
+      "data_flow": "auth() → prisma.assessmentRubric (course in my centre) → table",
+      "related": [
+        "app/dashboard/tutor/resources/page.tsx, app/dashboard/tutor/assessments/create/page.tsx, app/dashboard/tutor/assessment/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/resources/page.tsx",
+      "tag": "tutor-resources",
+      "layer": "frontend",
+      "description": "Teaching resources hub (template B): Lesson Templates and Assessment Tools, with their counts.",
+      "data_flow": "auth() → prisma counts (my session templates, centre rubrics) → two link cards",
+      "related": [
+        "app/dashboard/tutor/resources/templates/page.tsx",
+        "app/dashboard/tutor/resources/assessments/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/resources/templates/page.tsx",
+      "tag": "tutor-resources",
+      "layer": "frontend",
+      "description": "Lesson templates (template B): the tutor's recurring session structures.",
+      "data_flow": "auth() → prisma.sessionTemplate (tutorId = me) → table",
+      "related": [
+        "app/dashboard/tutor/resources/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/resources/assessments/page.tsx",
+      "to": "prisma.assessmentRubric (course in my centre)",
+      "type": "data_flow",
+      "label": "auth() → prisma.assessmentRubric (course in my centre)"
+    },
+    {
+      "from": "app/dashboard/tutor/resources/assessments/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "prisma.assessmentRubric (course in my centre) → table"
+    },
+    {
+      "from": "app/dashboard/tutor/resources/assessments/page.tsx",
+      "to": "app/dashboard/tutor/resources/page.tsx, app/dashboard/tutor/assessments/create/page.tsx, app/dashboard/tutor/assessment/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/resources/page.tsx",
+      "to": "prisma counts (my session templates, centre rubrics)",
+      "type": "data_flow",
+      "label": "auth() → prisma counts (my session templates, centre rubrics)"
+    },
+    {
+      "from": "app/dashboard/tutor/resources/page.tsx",
+      "to": "two link cards",
+      "type": "data_flow",
+      "label": "prisma counts (my session templates, centre rubrics) → two link cards"
+    },
+    {
+      "from": "app/dashboard/tutor/resources/page.tsx",
+      "to": "app/dashboard/tutor/resources/templates/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/resources/page.tsx",
+      "to": "app/dashboard/tutor/resources/assessments/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/resources/templates/page.tsx",
+      "to": "prisma.sessionTemplate (tutorId = me)",
+      "type": "data_flow",
+      "label": "auth() → prisma.sessionTemplate (tutorId = me)"
+    },
+    {
+      "from": "app/dashboard/tutor/resources/templates/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "prisma.sessionTemplate (tutorId = me) → table"
+    },
+    {
+      "from": "app/dashboard/tutor/resources/templates/page.tsx",
+      "to": "app/dashboard/tutor/resources/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

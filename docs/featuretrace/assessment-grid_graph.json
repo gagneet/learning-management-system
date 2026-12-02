@@ -1,0 +1,188 @@
+{
+  "tag": "assessment-grid",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "tag": "assessment-grid",
+      "layer": "frontend",
+      "description": "Heat grid of students × subjects (template G drill-down): filters, CSV export, bulk placement.",
+      "data_flow": "assessment page rows (centre students + placements) → filters → heat cells; Bulk place → POST /api/v1/student-placements/bulk",
+      "related": [
+        "app/dashboard/tutor/assessment/page.tsx",
+        "lib/assessment-grid.ts (AGE_BANDS heat scale)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/assessment/page.tsx",
+      "tag": "assessment-grid",
+      "layer": "frontend",
+      "description": "Assessment Grid (template G): KPI strip, then the heat grid of students × subjects.",
+      "data_flow": "auth() → prisma (centre students + non-archived placements, active classes) → ageGap/ageBand/gridKpis → AssessmentGridClient",
+      "related": [
+        "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+        "lib/assessment-grid.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/assessment-grid.ts",
+      "tag": "assessment-grid",
+      "layer": "domain",
+      "description": "Shaping for the tutor's assessment heat grid (students × subjects, coloured by age band).",
+      "data_flow": "assessment page (placements + date of birth) → ageGap/ageBand → AssessmentGridClient cells; gridKpis → KPI strip (global)",
+      "related": [
+        "app/dashboard/tutor/assessment/page.tsx",
+        "app/dashboard/tutor/assessment/AssessmentGridClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/assessment-grid.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/assessment-grid.test.ts",
+      "tag": "assessment-grid",
+      "layer": "test",
+      "description": "Heat grid shaping: age gap, band, the band's heat colour and the KPI strip counts.",
+      "data_flow": "tests → lib/assessment-grid.ts (global)",
+      "related": [
+        "lib/assessment-grid.ts",
+        "app/dashboard/tutor/assessment/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "to": "filters",
+      "type": "data_flow",
+      "label": "assessment page rows (centre students + placements) → filters"
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "to": "heat cells; Bulk place",
+      "type": "data_flow",
+      "label": "filters → heat cells; Bulk place"
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "to": "POST /api/v1/student-placements/bulk",
+      "type": "data_flow",
+      "label": "heat cells; Bulk place → POST /api/v1/student-placements/bulk"
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "to": "app/dashboard/tutor/assessment/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "to": "lib/assessment-grid.ts (AGE_BANDS heat scale)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/page.tsx",
+      "to": "prisma (centre students + non-archived placements, active classes)",
+      "type": "data_flow",
+      "label": "auth() → prisma (centre students + non-archived placements, active classes)"
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/page.tsx",
+      "to": "ageGap/ageBand/gridKpis",
+      "type": "data_flow",
+      "label": "prisma (centre students + non-archived placements, active classes) → ageGap/ageBand/gridKpis"
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/page.tsx",
+      "to": "AssessmentGridClient",
+      "type": "data_flow",
+      "label": "ageGap/ageBand/gridKpis → AssessmentGridClient"
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/page.tsx",
+      "to": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/assessment/page.tsx",
+      "to": "lib/assessment-grid.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/assessment-grid.ts",
+      "to": "ageGap/ageBand",
+      "type": "data_flow",
+      "label": "assessment page (placements + date of birth) → ageGap/ageBand"
+    },
+    {
+      "from": "lib/assessment-grid.ts",
+      "to": "AssessmentGridClient cells; gridKpis",
+      "type": "data_flow",
+      "label": "ageGap/ageBand → AssessmentGridClient cells; gridKpis"
+    },
+    {
+      "from": "lib/assessment-grid.ts",
+      "to": "KPI strip (global)",
+      "type": "data_flow",
+      "label": "AssessmentGridClient cells; gridKpis → KPI strip (global)"
+    },
+    {
+      "from": "lib/assessment-grid.ts",
+      "to": "app/dashboard/tutor/assessment/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/assessment-grid.ts",
+      "to": "app/dashboard/tutor/assessment/AssessmentGridClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/assessment-grid.test.ts",
+      "to": "lib/assessment-grid.ts (global)",
+      "type": "data_flow",
+      "label": "tests → lib/assessment-grid.ts (global)"
+    },
+    {
+      "from": "tests/api/assessment-grid.test.ts",
+      "to": "lib/assessment-grid.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/assessment-grid.test.ts",
+      "to": "app/dashboard/tutor/assessment/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

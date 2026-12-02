@@ -18,17 +18,18 @@ mindmap
       m8["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m9["prisma/schema.prisma"]
     m10["Code: frontend"]
-      m11["components/catchups/CatchUpControls.tsx"]
-    m12["Stores"]
-      m13["AuditEvent (PostgreSQL table)"]
-      m14["CatchUpPackage (PostgreSQL table)"]
+      m11["app/dashboard/student/catchups/#91;id#93;/StudentCatchUpActions.tsx"]
+      m12["components/catchups/CatchUpControls.tsx"]
+    m13["Stores"]
+      m14["AuditEvent (PostgreSQL table)"]
+      m15["CatchUpPackage (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/catchups/{id}` | app/api/catchups/[id]/route.ts:16 | components/catchups/CatchUpControls.tsx:37 | AuditEvent, CatchUpPackage | exact |
+| PATCH | `/api/catchups/{id}` | app/api/catchups/[id]/route.ts:17 | app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21, components/catchups/CatchUpControls.tsx:37 | AuditEvent, CatchUpPackage | exact |
 
 ## Pages
 
@@ -39,6 +40,7 @@ None found.
 | File | Layer |
 |---|---|
 | app/api/catchups/[id]/route.ts | router |
+| app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx | frontend |
 | components/catchups/CatchUpControls.tsx | frontend |
 | lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
@@ -56,7 +58,7 @@ Start with `repolens analyze --query catchups`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/catchups/{id}` | feature endpoint | components/catchups/CatchUpControls.tsx:37 → PATCH /api/catchups/{id} → app/api/catchups/[id]/route.ts:16 → AuditEvent → CatchUpPackage | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/catchups/{id}` | feature endpoint | app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21 → components/catchups/CatchUpControls.tsx:37 → PATCH /api/catchups/{id} → app/api/catchups/[id]/route.ts:17 → AuditEvent → CatchUpPackage | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

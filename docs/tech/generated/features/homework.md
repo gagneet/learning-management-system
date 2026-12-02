@@ -10,22 +10,17 @@ mindmap
   root(("homework"))
     m1["API"]
       m2["PATCH /api/v1/homework/#123;param1#125; (no handler)"]
-      m3["POST /api/v1/homework (no handler)"]
-    m4["Code: frontend"]
-      m5["app/dashboard/tutor/content-library/ContentLibraryClient.tsx"]
-      m6["app/dashboard/tutor/homework/#91;id#93;/HomeworkGradeForm.tsx"]
-      m7["app/dashboard/tutor/sessions/#91;id#93;/live/LiveSessionDashboard.tsx"]
-    m8["Gaps"]
-      m9["API_CALL_WITHOUT_HANDLER PATCH /api/v1/homework/#123;dynamic#125;"]
-      m10["API_CALL_WITHOUT_HANDLER POST /api/v1/homework"]
+    m3["Code: frontend"]
+      m4["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
+    m5["Gaps"]
+      m6["API_CALL_WITHOUT_HANDLER PATCH /api/v1/homework/#123;dynamic#125;"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/v1/homework/{param1}` | no handler | app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx:31 |  |  |
-| POST | `/api/v1/homework` | no handler | app/dashboard/tutor/content-library/ContentLibraryClient.tsx:115, app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:224 |  |  |
+| PATCH | `/api/v1/homework/{param1}` | no handler | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:241 |  |  |
 
 ## Pages
 
@@ -35,16 +30,13 @@ None found.
 
 | File | Layer |
 |---|---|
-| app/dashboard/tutor/content-library/ContentLibraryClient.tsx | frontend |
-| app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx | frontend |
-| app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx | frontend |
+| app/dashboard/tutor/marking/TutorMarkingQueue.tsx | frontend |
 
 ## Gaps
 
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
 | API_CALL_WITHOUT_HANDLER | warning | PATCH /api/v1/homework/{dynamic} | No matching backend handler was found for PATCH /api/v1/homework/{dynamic}. |
-| API_CALL_WITHOUT_HANDLER | warning | POST /api/v1/homework | No matching backend handler was found for POST /api/v1/homework. |
 
 ## Debugging plan
 
@@ -54,8 +46,7 @@ Start with `repolens analyze --query homework`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/v1/homework/{param1}` | feature endpoint | app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx:31 → PATCH /api/v1/homework/{param1} → no handler found | route registration and HTTP method | unresolved |
-| `POST /api/v1/homework` | feature endpoint | app/dashboard/tutor/content-library/ContentLibraryClient.tsx:115 → app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:224 → POST /api/v1/homework → no handler found | route registration and HTTP method | unresolved |
+| `PATCH /api/v1/homework/{param1}` | feature endpoint | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:241 → PATCH /api/v1/homework/{param1} → no handler found | route registration and HTTP method | unresolved |
 
 ## Not known from the source
 

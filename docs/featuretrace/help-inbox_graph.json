@@ -1,0 +1,258 @@
+{
+  "tag": "help-inbox",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/dashboard/supervisor/help/page.tsx",
+      "tag": "help-inbox",
+      "layer": "frontend",
+      "description": "Supervisor help queue (template D): every help request in the centre, URL-driven like the shared inbox,",
+      "data_flow": "searchParams → parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (centre) → queue rows → HelpRequestActions",
+      "related": [
+        "lib/help-inbox.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx (the tutor inbox, same filters),",
+        "components/help/HelpRequestActions.tsx, components/templates/QueueLayout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/help-inbox.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/help/HelpRequestList.tsx",
+      "tag": "help-inbox",
+      "layer": "frontend",
+      "description": "Help inbox: every help request a tutor (own sessions) or supervisor (centre) can see, URL-driven.",
+      "data_flow": "searchParams → parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy → HelpRequest (centre/tutor-scoped) → LinkCards",
+      "related": [
+        "lib/help-inbox.ts, lib/list-params.ts, components/help/HelpRequestDetailPage.tsx,",
+        "app/dashboard/{tutor,supervisor}/help/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/help-inbox.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/help-inbox.ts",
+      "tag": "help-inbox",
+      "layer": "domain",
+      "description": "The inbox query (scope, filters, sort) and response-time maths. Server-only (pulls in route-helpers).",
+      "data_flow": "ListParams → helpInboxWhere / helpInboxOrderBy → prisma.helpRequest (centre/tutor-scoped)",
+      "related": [
+        "lib/list-params.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/help-inbox.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/list-params.ts",
+      "tag": "help-inbox",
+      "layer": "domain",
+      "description": "URL state for server-rendered lists: whitelisted search, sort, filters and page.",
+      "data_flow": "page searchParams → parseListParams (whitelist) → Prisma where/orderBy; listHref → toolbar/pager links (global)",
+      "related": [
+        "lib/help-inbox.ts, components/help/HelpRequestList.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/help-inbox.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/help-inbox.test.ts",
+      "tag": "help-inbox",
+      "layer": "test",
+      "description": "URL list params (UX-2 subset) and the help inbox query: scope, filters, sort, response times.",
+      "data_flow": "",
+      "related": [
+        "lib/list-params.ts, lib/help-inbox.ts, components/help/HelpRequestList.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/help-inbox.spec.ts",
+      "tag": "help-inbox",
+      "layer": "test",
+      "description": "E2E: tutor and supervisor help inboxes — scope, filters, sort, empty states, tile links.",
+      "data_flow": "browser → /dashboard/{tutor,supervisor}/help?… → HelpRequestList → /help/[id]",
+      "related": [
+        "components/help/HelpRequestList.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/supervisor/help/page.tsx",
+      "to": "parseListParams(HELP_LIST_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(HELP_LIST_SPEC)"
+    },
+    {
+      "from": "app/dashboard/supervisor/help/page.tsx",
+      "to": "helpInboxWhere/OrderBy (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/help/page.tsx",
+      "to": "queue rows",
+      "type": "data_flow",
+      "label": "helpInboxWhere/OrderBy (centre) → queue rows"
+    },
+    {
+      "from": "app/dashboard/supervisor/help/page.tsx",
+      "to": "HelpRequestActions",
+      "type": "data_flow",
+      "label": "queue rows → HelpRequestActions"
+    },
+    {
+      "from": "app/dashboard/supervisor/help/page.tsx",
+      "to": "lib/help-inbox.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx (the tutor inbox, same filters),",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/help/page.tsx",
+      "to": "components/help/HelpRequestActions.tsx, components/templates/QueueLayout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpRequestList.tsx",
+      "to": "parseListParams(HELP_LIST_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(HELP_LIST_SPEC)"
+    },
+    {
+      "from": "components/help/HelpRequestList.tsx",
+      "to": "helpInboxWhere/OrderBy",
+      "type": "data_flow",
+      "label": "parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy"
+    },
+    {
+      "from": "components/help/HelpRequestList.tsx",
+      "to": "HelpRequest (centre/tutor-scoped)",
+      "type": "data_flow",
+      "label": "helpInboxWhere/OrderBy → HelpRequest (centre/tutor-scoped)"
+    },
+    {
+      "from": "components/help/HelpRequestList.tsx",
+      "to": "LinkCards",
+      "type": "data_flow",
+      "label": "HelpRequest (centre/tutor-scoped) → LinkCards"
+    },
+    {
+      "from": "components/help/HelpRequestList.tsx",
+      "to": "lib/help-inbox.ts, lib/list-params.ts, components/help/HelpRequestDetailPage.tsx,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpRequestList.tsx",
+      "to": "app/dashboard/{tutor,supervisor}/help/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/help-inbox.ts",
+      "to": "helpInboxWhere / helpInboxOrderBy",
+      "type": "data_flow",
+      "label": "ListParams → helpInboxWhere / helpInboxOrderBy"
+    },
+    {
+      "from": "lib/help-inbox.ts",
+      "to": "prisma.helpRequest (centre/tutor-scoped)",
+      "type": "data_flow",
+      "label": "helpInboxWhere / helpInboxOrderBy → prisma.helpRequest (centre/tutor-scoped)"
+    },
+    {
+      "from": "lib/help-inbox.ts",
+      "to": "lib/list-params.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/list-params.ts",
+      "to": "parseListParams (whitelist)",
+      "type": "data_flow",
+      "label": "page searchParams → parseListParams (whitelist)"
+    },
+    {
+      "from": "lib/list-params.ts",
+      "to": "Prisma where/orderBy; listHref",
+      "type": "data_flow",
+      "label": "parseListParams (whitelist) → Prisma where/orderBy; listHref"
+    },
+    {
+      "from": "lib/list-params.ts",
+      "to": "toolbar/pager links (global)",
+      "type": "data_flow",
+      "label": "Prisma where/orderBy; listHref → toolbar/pager links (global)"
+    },
+    {
+      "from": "lib/list-params.ts",
+      "to": "lib/help-inbox.ts, components/help/HelpRequestList.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/help-inbox.test.ts",
+      "to": "lib/list-params.ts, lib/help-inbox.ts, components/help/HelpRequestList.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/help-inbox.spec.ts",
+      "to": "/dashboard/{tutor,supervisor}/help?…",
+      "type": "data_flow",
+      "label": "browser → /dashboard/{tutor,supervisor}/help?…"
+    },
+    {
+      "from": "tests/help-inbox.spec.ts",
+      "to": "HelpRequestList",
+      "type": "data_flow",
+      "label": "/dashboard/{tutor,supervisor}/help?… → HelpRequestList"
+    },
+    {
+      "from": "tests/help-inbox.spec.ts",
+      "to": "/help/[id]",
+      "type": "data_flow",
+      "label": "HelpRequestList → /help/[id]"
+    },
+    {
+      "from": "tests/help-inbox.spec.ts",
+      "to": "components/help/HelpRequestList.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

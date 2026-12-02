@@ -1,0 +1,169 @@
+{
+  "tag": "help-queue",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/help/[id]/page.tsx",
+      "tag": "help-queue",
+      "layer": "frontend",
+      "description": "One help request: the same tutor queue with this item selected (template D).",
+      "data_flow": "",
+      "related": [
+        "components/help/HelpQueue.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/help/page.tsx",
+      "tag": "help-queue",
+      "layer": "frontend",
+      "description": "Tutor help queue (template D): open requests, longest wait first, the top one shown on the right.",
+      "data_flow": "",
+      "related": [
+        "components/help/HelpQueue.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/help/HelpQueue.tsx",
+      "tag": "help-queue",
+      "layer": "frontend",
+      "description": "Tutor help queue (template D): open requests, longest wait first | the request | steps, reply and timeline.",
+      "data_flow": "searchParams → parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped) → rows;",
+      "related": [
+        "app/dashboard/tutor/help/page.tsx",
+        "app/dashboard/tutor/help/[id]/page.tsx",
+        "components/help/HelpQueueRow.tsx",
+        "lib/help-inbox.ts, lib/help-detail.ts, lib/help-requests.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/help-inbox.spec.ts, tests/help-requests.spec.ts, tests/api/help-queue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/help/HelpQueueRow.tsx",
+      "tag": "help-queue",
+      "layer": "frontend",
+      "description": "One row of the help queue: student and wait, the message, status / priority / where. The whole row is one link.",
+      "data_flow": "",
+      "related": [
+        "components/help/HelpQueue.tsx",
+        "components/templates/QueueLayout.tsx (queueRowClass)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/help-queue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/help-queue.test.ts",
+      "tag": "help-queue",
+      "layer": "test",
+      "description": "Tutor help queue rows (template D): one link per row, the wait in words, never colour alone.",
+      "data_flow": "",
+      "related": [
+        "components/help/HelpQueueRow.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/help/[id]/page.tsx",
+      "to": "components/help/HelpQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/help/page.tsx",
+      "to": "components/help/HelpQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "parseListParams(HELP_LIST_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(HELP_LIST_SPEC)"
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped)",
+      "type": "data_flow",
+      "label": "parseListParams(HELP_LIST_SPEC) → helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped)"
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "rows;",
+      "type": "data_flow",
+      "label": "helpInboxWhere/OrderBy (tutor's own sessions, centre-scoped) → rows;"
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "app/dashboard/tutor/help/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "app/dashboard/tutor/help/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "components/help/HelpQueueRow.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpQueue.tsx",
+      "to": "lib/help-inbox.ts, lib/help-detail.ts, lib/help-requests.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpQueueRow.tsx",
+      "to": "components/help/HelpQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/help/HelpQueueRow.tsx",
+      "to": "components/templates/QueueLayout.tsx (queueRowClass)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/help-queue.test.ts",
+      "to": "components/help/HelpQueueRow.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

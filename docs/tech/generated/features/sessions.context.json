@@ -32,11 +32,13 @@
         {
           "symbol": "POST",
           "file": "app/api/sessions/[id]/video/create/route.ts",
-          "line": 12
+          "line": 16
         }
       ],
       "callers": [],
       "stores": [
+        "AuditEvent",
+        "GuardianConsent",
         "Session"
       ],
       "resolution": [
@@ -54,9 +56,7 @@
           "line": 17
         }
       ],
-      "callers": [
-        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100"
-      ],
+      "callers": [],
       "stores": [
         "AuditEvent",
         "Session"
@@ -73,11 +73,12 @@
         {
           "symbol": "DELETE",
           "file": "app/api/sessions/[id]/video/create/route.ts",
-          "line": 128
+          "line": 155
         }
       ],
       "callers": [],
       "stores": [
+        "AuditEvent",
         "Session"
       ],
       "resolution": [
@@ -92,11 +93,12 @@
         {
           "symbol": "GET",
           "file": "app/api/sessions/[id]/video/token/route.ts",
-          "line": 12
+          "line": 13
         }
       ],
       "callers": [],
       "stores": [
+        "GuardianConsent",
         "Session",
         "VideoParticipant"
       ],
@@ -124,11 +126,11 @@
       "layer": "router"
     },
     {
-      "path": "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx",
-      "layer": "frontend"
+      "path": "lib/audit.ts",
+      "layer": "service"
     },
     {
-      "path": "lib/audit.ts",
+      "path": "lib/tutoring/consent.ts",
       "layer": "service"
     },
     {
@@ -141,6 +143,10 @@
     },
     {
       "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201120000_guardian_consent/migration.sql",
       "layer": "model"
     },
     {
@@ -159,6 +165,10 @@
     },
     {
       "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "GuardianConsent",
       "kind": "postgres_table"
     },
     {
@@ -184,6 +194,12 @@
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/sessions/{dynamic}.",
+      "evidence": "app/api/sessions/[id]/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PUT /api/sessions/{dynamic}.",
       "evidence": "app/api/sessions/[id]/route.ts"
     },
     {
@@ -240,14 +256,18 @@
         "static_chain": [
           "no static caller found",
           "POST /api/sessions/{id}/video/create",
-          "app/api/sessions/[id]/video/create/route.ts:12",
+          "app/api/sessions/[id]/video/create/route.ts:16",
+          "AuditEvent",
+          "GuardianConsent",
           "Session"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/sessions/[id]/video/create/route.ts:12"
+          "app/api/sessions/[id]/video/create/route.ts:16"
         ],
         "stores": [
+          "AuditEvent",
+          "GuardianConsent",
           "Session"
         ],
         "resolution": [
@@ -260,15 +280,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100",
+          "no static caller found",
           "PUT /api/sessions/{id}",
           "app/api/sessions/[id]/route.ts:17",
           "AuditEvent",
           "Session"
         ],
-        "caller_locations": [
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100"
-        ],
+        "caller_locations": [],
         "handler_locations": [
           "app/api/sessions/[id]/route.ts:17"
         ],
@@ -288,14 +306,16 @@
         "static_chain": [
           "no static caller found",
           "DELETE /api/sessions/{id}/video/create",
-          "app/api/sessions/[id]/video/create/route.ts:128",
+          "app/api/sessions/[id]/video/create/route.ts:155",
+          "AuditEvent",
           "Session"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/sessions/[id]/video/create/route.ts:128"
+          "app/api/sessions/[id]/video/create/route.ts:155"
         ],
         "stores": [
+          "AuditEvent",
           "Session"
         ],
         "resolution": [
@@ -310,15 +330,17 @@
         "static_chain": [
           "no static caller found",
           "GET /api/sessions/{id}/video/token",
-          "app/api/sessions/[id]/video/token/route.ts:12",
+          "app/api/sessions/[id]/video/token/route.ts:13",
+          "GuardianConsent",
           "Session",
           "VideoParticipant"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/sessions/[id]/video/token/route.ts:12"
+          "app/api/sessions/[id]/video/token/route.ts:13"
         ],
         "stores": [
+          "GuardianConsent",
           "Session",
           "VideoParticipant"
         ],

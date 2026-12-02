@@ -7,7 +7,7 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_dashboard_tutor_sessions__id__labels_page_tsx["page.tsx<br/><small>Printable worksheet labels (QR + text tag) per stu…</small>"]
+        n_app_dashboard_tutor_sessions__id__labels_page_tsx["page.tsx<br/><small>Printable worksheet labels (template H: a print sh…</small>"]
         n_components_tutoring_PaperMarkForm_tsx["PaperMarkForm.tsx<br/><small>Staff mark one piece of paper work (score / out of…</small>"]
         n_components_tutoring_PaperUpload_tsx["PaperUpload.tsx<br/><small>Take or choose a photo of paper work and send it (…</small>"]
     end

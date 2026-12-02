@@ -21,44 +21,48 @@ mindmap
       m11["app/api/v1/promotion-tests/route.ts"]
     m12["Code: service"]
       m13["lib/academic/curriculum.ts"]
-    m14["Code: model"]
-      m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m16["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m17["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m18["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m19["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m20["prisma/schema.prisma"]
-    m21["Code: frontend"]
-      m22["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
-      m23["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
-    m24["Stores"]
-      m25["AgePromotionTest (PostgreSQL table)"]
-      m26["User (PostgreSQL table)"]
-      m27["AgePromotionAttempt (PostgreSQL table)"]
-      m28["StudentAgeAssessment (PostgreSQL table)"]
-      m29["Notification (PostgreSQL table)"]
-      m30["AssessmentAge (PostgreSQL table)"]
-      m31["AgeAssessmentHistory (PostgreSQL table)"]
-      m32["XPTransaction (PostgreSQL table)"]
-      m33["GamificationProfile (PostgreSQL table)"]
-      m34["AgeAssessmentLesson (PostgreSQL table)"]
-    m35["Gaps"]
-      m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/attempts/route"]
-      m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/route.ts"]
-      m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/route.ts"]
-      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/route.ts"]
+      m14["lib/audit.ts"]
+      m15["lib/gamification-utils.ts"]
+    m16["Code: model"]
+      m17["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m18["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m19["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m20["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m21["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m22["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m23["prisma/schema.prisma"]
+    m24["Code: frontend"]
+      m25["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
+      m26["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
+    m27["Stores"]
+      m28["AgePromotionTest (PostgreSQL table)"]
+      m29["User (PostgreSQL table)"]
+      m30["AgePromotionAttempt (PostgreSQL table)"]
+      m31["XPTransaction (PostgreSQL table)"]
+      m32["GamificationProfile (PostgreSQL table)"]
+      m33["StudentAgeAssessment (PostgreSQL table)"]
+      m34["Notification (PostgreSQL table)"]
+      m35["AssessmentAge (PostgreSQL table)"]
+      m36["AuditEvent (PostgreSQL table)"]
+      m37["AgeAssessmentLesson (PostgreSQL table)"]
+      m38["AgeAssessmentHistory (PostgreSQL table)"]
+    m39["Gaps"]
+      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/attempts/route"]
+      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/route.ts"]
+      m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/route.ts"]
+      m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/promotion-tests/{id}/attempts` | app/api/v1/promotion-tests/[id]/attempts/route.ts:108 | none found | AgePromotionAttempt, AgePromotionTest, User | exact |
-| POST | `/api/v1/promotion-tests/{id}/attempts` | app/api/v1/promotion-tests/[id]/attempts/route.ts:238 | app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161 | AgeAssessmentHistory, AgeAssessmentLesson, AgePromotionAttempt, AgePromotionTest, AssessmentAge, GamificationProfile, Notification, StudentAgeAssessment, XPTransaction | exact |
-| POST | `/api/v1/promotion-tests` | app/api/v1/promotion-tests/route.ts:131 | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727 | AgePromotionTest, AssessmentAge | exact |
-| PATCH | `/api/v1/promotion-tests/{id}` | app/api/v1/promotion-tests/[id]/route.ts:117 | none found | AgePromotionTest | exact |
-| GET | `/api/v1/promotion-tests` | app/api/v1/promotion-tests/route.ts:35 | none found | AgePromotionTest | exact |
-| GET | `/api/v1/promotion-tests/{id}` | app/api/v1/promotion-tests/[id]/route.ts:27 | none found | AgePromotionTest | exact |
+| GET | `/api/v1/promotion-tests/{id}/attempts` | app/api/v1/promotion-tests/[id]/attempts/route.ts:118 | none found | AgePromotionAttempt, AgePromotionTest, User | exact |
+| POST | `/api/v1/promotion-tests/{id}/attempts` | app/api/v1/promotion-tests/[id]/attempts/route.ts:248 | app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:145 | AgeAssessmentHistory, AgeAssessmentLesson, AgePromotionAttempt, AgePromotionTest, AssessmentAge, AuditEvent, GamificationProfile, Notification, StudentAgeAssessment, XPTransaction | exact |
+| POST | `/api/v1/promotion-tests` | app/api/v1/promotion-tests/route.ts:134 | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727 | AgePromotionTest, AssessmentAge, AuditEvent | exact |
+| PATCH | `/api/v1/promotion-tests/{id}` | app/api/v1/promotion-tests/[id]/route.ts:120 | none found | AgePromotionTest, AuditEvent | exact |
+| GET | `/api/v1/promotion-tests` | app/api/v1/promotion-tests/route.ts:38 | none found | AgePromotionTest | exact |
+| GET | `/api/v1/promotion-tests/{id}` | app/api/v1/promotion-tests/[id]/route.ts:30 | none found | AgePromotionTest | exact |
 
 ## Pages
 
@@ -74,11 +78,14 @@ None found.
 | app/api/v1/promotion-tests/route.ts | router |
 | app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx | frontend |
 | lib/academic/curriculum.ts | service |
+| lib/audit.ts | service |
+| lib/gamification-utils.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
+| prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -98,12 +105,12 @@ Start with `repolens analyze --query promotion-tests`. If you add runtime teleme
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/promotion-tests/{id}/attempts` | feature endpoint | no static caller found → GET /api/v1/promotion-tests/{id}/attempts → app/api/v1/promotion-tests/[id]/attempts/route.ts:108 → AgePromotionAttempt → AgePromotionTest → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/promotion-tests/{id}/attempts` | feature endpoint | app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161 → POST /api/v1/promotion-tests/{id}/attempts → app/api/v1/promotion-tests/[id]/attempts/route.ts:238 → AgeAssessmentHistory → AgeAssessmentLesson → AgePromotionAttempt → AgePromotionTest → AssessmentAge → GamificationProfile → Notification → StudentAgeAssessment → XPTransaction | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/promotion-tests` | feature endpoint | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727 → POST /api/v1/promotion-tests → app/api/v1/promotion-tests/route.ts:131 → AgePromotionTest → AssessmentAge | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/promotion-tests/{id}` | feature endpoint | no static caller found → PATCH /api/v1/promotion-tests/{id} → app/api/v1/promotion-tests/[id]/route.ts:117 → AgePromotionTest | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/promotion-tests` | feature endpoint | no static caller found → GET /api/v1/promotion-tests → app/api/v1/promotion-tests/route.ts:35 → AgePromotionTest | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/promotion-tests/{id}` | feature endpoint | no static caller found → GET /api/v1/promotion-tests/{id} → app/api/v1/promotion-tests/[id]/route.ts:27 → AgePromotionTest | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/promotion-tests/{id}/attempts` | feature endpoint | no static caller found → GET /api/v1/promotion-tests/{id}/attempts → app/api/v1/promotion-tests/[id]/attempts/route.ts:118 → AgePromotionAttempt → AgePromotionTest → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/promotion-tests/{id}/attempts` | feature endpoint | app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:145 → POST /api/v1/promotion-tests/{id}/attempts → app/api/v1/promotion-tests/[id]/attempts/route.ts:248 → AgeAssessmentHistory → AgeAssessmentLesson → AgePromotionAttempt → AgePromotionTest → AssessmentAge → AuditEvent → GamificationProfile → Notification → StudentAgeAssessment → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/promotion-tests` | feature endpoint | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727 → POST /api/v1/promotion-tests → app/api/v1/promotion-tests/route.ts:134 → AgePromotionTest → AssessmentAge → AuditEvent | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/promotion-tests/{id}` | feature endpoint | no static caller found → PATCH /api/v1/promotion-tests/{id} → app/api/v1/promotion-tests/[id]/route.ts:120 → AgePromotionTest → AuditEvent | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/promotion-tests` | feature endpoint | no static caller found → GET /api/v1/promotion-tests → app/api/v1/promotion-tests/route.ts:38 → AgePromotionTest | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/promotion-tests/{id}` | feature endpoint | no static caller found → GET /api/v1/promotion-tests/{id} → app/api/v1/promotion-tests/[id]/route.ts:30 → AgePromotionTest | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

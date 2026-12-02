@@ -20,19 +20,20 @@
 
 **Step 1** — `app/dashboard/parent/permissions/page.tsx`
 
-> Parent's permissions page: current consent per child, changed with ConsentSettings.
+> Parent's permissions page (template F): the selected child's consents, changed with ConsentSettings.
 
-**Data flow:** auth() (PARENT) → children + active GuardianConsent rows → ConsentSettings
+**Data flow:** auth() (PARENT) → children → selectedChild(al_child cookie) → active GuardianConsent rows → ConsentSettings
 
 **Related files:**
 - `components/tutoring/ConsentSettings.tsx`
 - `lib/tutoring/consent.ts`
+- `lib/parent-child.ts`
 
 ---
 
 **Step 2** — `components/tutoring/ConsentSettings.tsx`
 
-> Parent switches for each child: session recordings and photos of written work.
+> Parent switches for a child: session recordings and photos of written work, each saying plainly
 
 **Data flow:** switch → POST /api/v1/consents {studentId, kind, granted} → router.refresh
 

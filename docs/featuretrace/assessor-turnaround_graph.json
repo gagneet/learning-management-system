@@ -1,0 +1,107 @@
+{
+  "tag": "assessor-turnaround",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/dashboard/assessor/turnaround/page.tsx",
+      "tag": "assessor-turnaround",
+      "layer": "router",
+      "description": "My turnaround (template G): median hand-in → release hours and 48 h SLA breaches, mine and the centre's.",
+      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (centre-scoped) → turnaroundSummary → AnalyticsPage",
+      "related": [
+        "lib/marking/turnaround.ts, lib/marking/load.ts, components/charts/LineChart.tsx, components/charts/BarChart.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/load.ts",
+      "tag": "assessor-turnaround",
+      "layer": "domain",
+      "description": "Released marks for the centre over the last 8 weeks (turnaroundSummary shapes them).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 301
+    },
+    {
+      "file": "lib/marking/turnaround.ts",
+      "tag": "assessor-turnaround",
+      "layer": "domain",
+      "description": "Marking turnaround: median hours from hand-in to release and 48 h SLA breaches, centre and mine, by week.",
+      "data_flow": "WorkMark (RELEASED, last 8 weeks) → turnaroundSummary → app/dashboard/assessor/turnaround/page.tsx (template G)",
+      "related": [
+        "lib/marking/queue.ts (SLA_HOURS, median), lib/marking/load.ts (loadReleasedMarks)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts"
+      ],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/assessor/turnaround/page.tsx",
+      "to": "MARKING_QUEUE_VIEW",
+      "type": "data_flow",
+      "label": "auth() → MARKING_QUEUE_VIEW"
+    },
+    {
+      "from": "app/dashboard/assessor/turnaround/page.tsx",
+      "to": "loadReleasedMarks + loadQueue (centre-scoped)",
+      "type": "data_flow",
+      "label": "MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/assessor/turnaround/page.tsx",
+      "to": "turnaroundSummary",
+      "type": "data_flow",
+      "label": "loadReleasedMarks + loadQueue (centre-scoped) → turnaroundSummary"
+    },
+    {
+      "from": "app/dashboard/assessor/turnaround/page.tsx",
+      "to": "AnalyticsPage",
+      "type": "data_flow",
+      "label": "turnaroundSummary → AnalyticsPage"
+    },
+    {
+      "from": "app/dashboard/assessor/turnaround/page.tsx",
+      "to": "lib/marking/turnaround.ts, lib/marking/load.ts, components/charts/LineChart.tsx, components/charts/BarChart.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/turnaround.ts",
+      "to": "turnaroundSummary",
+      "type": "data_flow",
+      "label": "WorkMark (RELEASED, last 8 weeks) → turnaroundSummary"
+    },
+    {
+      "from": "lib/marking/turnaround.ts",
+      "to": "app/dashboard/assessor/turnaround/page.tsx (template G)",
+      "type": "data_flow",
+      "label": "turnaroundSummary → app/dashboard/assessor/turnaround/page.tsx (template G)"
+    },
+    {
+      "from": "lib/marking/turnaround.ts",
+      "to": "lib/marking/queue.ts (SLA_HOURS, median), lib/marking/load.ts (loadReleasedMarks)",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

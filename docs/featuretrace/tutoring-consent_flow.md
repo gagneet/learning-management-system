@@ -7,8 +7,8 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_dashboard_parent_permissions_page_tsx["page.tsx<br/><small>Parent's permissions page: current consent per chi…</small>"]
-        n_components_tutoring_ConsentSettings_tsx["ConsentSettings.tsx<br/><small>Parent switches for each child: session recordings…</small>"]
+        n_app_dashboard_parent_permissions_page_tsx["page.tsx<br/><small>Parent's permissions page (template F): the select…</small>"]
+        n_components_tutoring_ConsentSettings_tsx["ConsentSettings.tsx<br/><small>Parent switches for a child: session recordings an…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -35,10 +35,14 @@ flowchart LR
     n_flow_n_app_api_v1_consents_route_ts_2["GuardianConsent + audit (centre from the student, never the body)"]
     n_flow_n_app_api_v1_consents_route_ts_1 --> n_flow_n_app_api_v1_consents_route_ts_2
     n_flow_n_app_dashboard_parent_permissions_page_tsx_0["auth() (PARENT)"]
-    n_flow_n_app_dashboard_parent_permissions_page_tsx_1["children + active GuardianConsent rows"]
+    n_flow_n_app_dashboard_parent_permissions_page_tsx_1["children"]
     n_flow_n_app_dashboard_parent_permissions_page_tsx_0 --> n_flow_n_app_dashboard_parent_permissions_page_tsx_1
-    n_flow_n_app_dashboard_parent_permissions_page_tsx_2["ConsentSettings"]
+    n_flow_n_app_dashboard_parent_permissions_page_tsx_2["selectedChild(al_child cookie)"]
     n_flow_n_app_dashboard_parent_permissions_page_tsx_1 --> n_flow_n_app_dashboard_parent_permissions_page_tsx_2
+    n_flow_n_app_dashboard_parent_permissions_page_tsx_3["active GuardianConsent rows"]
+    n_flow_n_app_dashboard_parent_permissions_page_tsx_2 --> n_flow_n_app_dashboard_parent_permissions_page_tsx_3
+    n_flow_n_app_dashboard_parent_permissions_page_tsx_4["ConsentSettings"]
+    n_flow_n_app_dashboard_parent_permissions_page_tsx_3 --> n_flow_n_app_dashboard_parent_permissions_page_tsx_4
     n_flow_n_components_tutoring_ConsentSettings_tsx_0["switch"]
     n_flow_n_components_tutoring_ConsentSettings_tsx_1["POST /api/v1/consents {studentId, kind, granted}"]
     n_flow_n_components_tutoring_ConsentSettings_tsx_0 --> n_flow_n_components_tutoring_ConsentSettings_tsx_1

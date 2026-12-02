@@ -38,9 +38,9 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/governance/approvals/{id}/reject` | app/api/governance/approvals/[id]/reject/route.ts:24 | components/governance/ApprovalActions.tsx:21 | ApprovalRequest, AuditEvent, Refund | exact |
+| POST | `/api/governance/approvals/{id}/reject` | app/api/governance/approvals/[id]/reject/route.ts:24 | components/governance/ApprovalActions.tsx:24 | ApprovalRequest, AuditEvent, Refund | exact |
 | GET | `/api/governance/approvals` | app/api/governance/approvals/route.ts:22 | none found | ApprovalRequest | exact |
-| POST | `/api/governance/approvals/{id}/approve` | app/api/governance/approvals/[id]/approve/route.ts:24 | components/governance/ApprovalActions.tsx:21 | ApprovalRequest, AuditEvent, Invoice, Refund, StudentAccount | exact |
+| POST | `/api/governance/approvals/{id}/approve` | app/api/governance/approvals/[id]/approve/route.ts:24 | components/governance/ApprovalActions.tsx:24 | ApprovalRequest, AuditEvent, Invoice, Refund, StudentAccount | exact |
 
 ## Pages
 
@@ -73,9 +73,9 @@ Start with `repolens analyze --query governance`. If you add runtime telemetry, 
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/governance/approvals/{id}/reject` | feature endpoint | components/governance/ApprovalActions.tsx:21 → POST /api/governance/approvals/{id}/reject → app/api/governance/approvals/[id]/reject/route.ts:24 → ApprovalRequest → AuditEvent → Refund | the client and handler locations, then each store boundary | exact |
+| `POST /api/governance/approvals/{id}/reject` | feature endpoint | components/governance/ApprovalActions.tsx:24 → POST /api/governance/approvals/{id}/reject → app/api/governance/approvals/[id]/reject/route.ts:24 → ApprovalRequest → AuditEvent → Refund | the client and handler locations, then each store boundary | exact |
 | `GET /api/governance/approvals` | feature endpoint | no static caller found → GET /api/governance/approvals → app/api/governance/approvals/route.ts:22 → ApprovalRequest | the client and handler locations, then each store boundary | exact |
-| `POST /api/governance/approvals/{id}/approve` | feature endpoint | components/governance/ApprovalActions.tsx:21 → POST /api/governance/approvals/{id}/approve → app/api/governance/approvals/[id]/approve/route.ts:24 → ApprovalRequest → AuditEvent → Invoice → Refund → StudentAccount | the client and handler locations, then each store boundary | exact |
+| `POST /api/governance/approvals/{id}/approve` | feature endpoint | components/governance/ApprovalActions.tsx:24 → POST /api/governance/approvals/{id}/approve → app/api/governance/approvals/[id]/approve/route.ts:24 → ApprovalRequest → AuditEvent → Invoice → Refund → StudentAccount | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

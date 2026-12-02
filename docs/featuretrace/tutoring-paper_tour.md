@@ -20,7 +20,7 @@
 
 **Step 1** — `app/dashboard/tutor/sessions/[id]/labels/page.tsx`
 
-> Printable worksheet labels (QR + text tag) per student written item, and upload-by-tag.
+> Printable worksheet labels (template H: a print sheet of QR + text tags, one per student
 
 **Data flow:** auth() → canRunConsole → enrolments + WRITTEN plan items → paperTag → QR SVG; PaperUpload(tag) → POST paper-work (centre-scoped)
 

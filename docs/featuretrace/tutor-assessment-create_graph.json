@@ -1,0 +1,86 @@
+{
+  "tag": "tutor-assessment-create",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/assessments/create/page.tsx",
+      "tag": "tutor-assessment-create",
+      "layer": "frontend",
+      "description": "Record a subject assessment (template F): my course students and courses → wizard.",
+      "data_flow": "auth() → prisma (centre students enrolled in my courses, my courses) → AssessmentWizard → POST /api/v1/assessments",
+      "related": [
+        "components/dashboard/tutor/AssessmentWizard.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/dashboard/tutor/AssessmentWizard.tsx",
+      "tag": "tutor-assessment-create",
+      "layer": "frontend",
+      "description": "Record a subject assessment (template F wizard): student & course, metrics, review.",
+      "data_flow": "create page props (centre students, my courses) → this wizard → POST /api/v1/assessments",
+      "related": [
+        "app/dashboard/tutor/assessments/create/page.tsx, components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/assessments/create/page.tsx",
+      "to": "prisma (centre students enrolled in my courses, my courses)",
+      "type": "data_flow",
+      "label": "auth() → prisma (centre students enrolled in my courses, my courses)"
+    },
+    {
+      "from": "app/dashboard/tutor/assessments/create/page.tsx",
+      "to": "AssessmentWizard",
+      "type": "data_flow",
+      "label": "prisma (centre students enrolled in my courses, my courses) → AssessmentWizard"
+    },
+    {
+      "from": "app/dashboard/tutor/assessments/create/page.tsx",
+      "to": "POST /api/v1/assessments",
+      "type": "data_flow",
+      "label": "AssessmentWizard → POST /api/v1/assessments"
+    },
+    {
+      "from": "app/dashboard/tutor/assessments/create/page.tsx",
+      "to": "components/dashboard/tutor/AssessmentWizard.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/dashboard/tutor/AssessmentWizard.tsx",
+      "to": "this wizard",
+      "type": "data_flow",
+      "label": "create page props (centre students, my courses) → this wizard"
+    },
+    {
+      "from": "components/dashboard/tutor/AssessmentWizard.tsx",
+      "to": "POST /api/v1/assessments",
+      "type": "data_flow",
+      "label": "this wizard → POST /api/v1/assessments"
+    },
+    {
+      "from": "components/dashboard/tutor/AssessmentWizard.tsx",
+      "to": "app/dashboard/tutor/assessments/create/page.tsx, components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

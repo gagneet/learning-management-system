@@ -1,0 +1,298 @@
+{
+  "tag": "assessment-analytics",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 7,
+  "nodes": [
+    {
+      "file": "app/dashboard/supervisor/assessment-analytics/AssessmentAnalyticsView.tsx",
+      "tag": "assessment-analytics",
+      "layer": "frontend",
+      "description": "Assessment Analytics view (template G): KPI strip, progress vs level by year group, subject and",
+      "data_flow": "page.tsx → AnalyticsData → AnalyticsPage / KpiStrip / StackedBars / DataTable",
+      "related": [
+        "app/dashboard/supervisor/assessment-analytics/page.tsx",
+        "components/templates/AnalyticsPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/assessment-analytics.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "tag": "assessment-analytics",
+      "layer": "frontend",
+      "description": "Assessment Analytics (template G): placement KPIs, progress vs level by year group, subject",
+      "data_flow": "auth → Prisma (placements, promotion attempts, history; centre-scoped) → progressByYear / progressByGroup → AssessmentAnalyticsView",
+      "related": [
+        "lib/supervisor/assessment-analytics.ts",
+        "lib/supervisor-analytics.ts",
+        "app/dashboard/supervisor/assessment-analytics/AssessmentAnalyticsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/assessment-analytics.test.ts, tests/assessment-phase3-ui.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/assessment-kpis/page.tsx",
+      "tag": "assessment-analytics",
+      "layer": "frontend",
+      "description": "Assessment KPIs (template G): KPI strip, weekly trend lines (lessons marked, level tests),",
+      "data_flow": "auth → Prisma (placements, completions, promotion attempts; centre-scoped) → weeklyCounts → AnalyticsPage / LineChart / BarChart",
+      "related": [
+        "lib/supervisor/assessment-analytics.ts, app/api/v1/assessment-export/route.ts, components/templates/AnalyticsPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/assessment-analytics.test.ts, tests/assessment-phase7-8.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
+      "tag": "assessment-analytics",
+      "layer": "frontend",
+      "description": "Class detail (template C): the class header, the students' level-vs-age gap chart (as on",
+      "data_flow": "auth → ClassCohort (centre-checked) + members' placements → studentGap → DivergingBars + DataTable",
+      "related": [
+        "lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/my-day/MyDayView.tsx (the same chart),",
+        "app/dashboard/supervisor/class-assessment/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/assessment-analytics.test.ts, tests/assessment-phase5-6.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/class-assessment/page.tsx",
+      "tag": "assessment-analytics",
+      "layer": "frontend",
+      "description": "Class Assessment (template G): each active class with its students' level-gap distribution,",
+      "data_flow": "auth → active ClassCohorts (centre) + members' placements → studentGap → gapCounts → StackedBars + DataTable",
+      "related": [
+        "lib/supervisor/assessment-analytics.ts, app/dashboard/supervisor/class-assessment/[classId]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/assessment-analytics.test.ts, tests/assessment-phase5-6.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/supervisor/assessment-analytics.ts",
+      "tag": "assessment-analytics",
+      "layer": "domain",
+      "description": "Progress vs level grouped by subject or tutor (each placement counts once), for template G charts.",
+      "data_flow": "",
+      "related": [
+        "lib/supervisor-analytics.ts (progressByYear: the per-student, per-year version)",
+        "app/dashboard/supervisor/assessment-analytics/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/assessment-analytics.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/assessment-analytics.test.ts",
+      "tag": "assessment-analytics",
+      "layer": "test",
+      "description": "Progress vs level grouped by subject or tutor (placement level), for template G charts.",
+      "data_flow": "",
+      "related": [
+        "lib/supervisor/assessment-analytics.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/AssessmentAnalyticsView.tsx",
+      "to": "AnalyticsData",
+      "type": "data_flow",
+      "label": "page.tsx → AnalyticsData"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/AssessmentAnalyticsView.tsx",
+      "to": "AnalyticsPage / KpiStrip / StackedBars / DataTable",
+      "type": "data_flow",
+      "label": "AnalyticsData → AnalyticsPage / KpiStrip / StackedBars / DataTable"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/AssessmentAnalyticsView.tsx",
+      "to": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/AssessmentAnalyticsView.tsx",
+      "to": "components/templates/AnalyticsPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "to": "Prisma (placements, promotion attempts, history; centre-scoped)",
+      "type": "data_flow",
+      "label": "auth → Prisma (placements, promotion attempts, history; centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "to": "progressByYear / progressByGroup",
+      "type": "data_flow",
+      "label": "Prisma (placements, promotion attempts, history; centre-scoped) → progressByYear / progressByGroup"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "to": "AssessmentAnalyticsView",
+      "type": "data_flow",
+      "label": "progressByYear / progressByGroup → AssessmentAnalyticsView"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "to": "lib/supervisor/assessment-analytics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "to": "lib/supervisor-analytics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "to": "app/dashboard/supervisor/assessment-analytics/AssessmentAnalyticsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-kpis/page.tsx",
+      "to": "Prisma (placements, completions, promotion attempts; centre-scoped)",
+      "type": "data_flow",
+      "label": "auth → Prisma (placements, completions, promotion attempts; centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-kpis/page.tsx",
+      "to": "weeklyCounts",
+      "type": "data_flow",
+      "label": "Prisma (placements, completions, promotion attempts; centre-scoped) → weeklyCounts"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-kpis/page.tsx",
+      "to": "AnalyticsPage / LineChart / BarChart",
+      "type": "data_flow",
+      "label": "weeklyCounts → AnalyticsPage / LineChart / BarChart"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-kpis/page.tsx",
+      "to": "lib/supervisor/assessment-analytics.ts, app/api/v1/assessment-export/route.ts, components/templates/AnalyticsPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
+      "to": "ClassCohort (centre-checked) + members' placements",
+      "type": "data_flow",
+      "label": "auth → ClassCohort (centre-checked) + members' placements"
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
+      "to": "studentGap",
+      "type": "data_flow",
+      "label": "ClassCohort (centre-checked) + members' placements → studentGap"
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
+      "to": "DivergingBars + DataTable",
+      "type": "data_flow",
+      "label": "studentGap → DivergingBars + DataTable"
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
+      "to": "lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/my-day/MyDayView.tsx (the same chart),",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
+      "to": "app/dashboard/supervisor/class-assessment/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/page.tsx",
+      "to": "active ClassCohorts (centre) + members' placements",
+      "type": "data_flow",
+      "label": "auth → active ClassCohorts (centre) + members' placements"
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/page.tsx",
+      "to": "studentGap",
+      "type": "data_flow",
+      "label": "active ClassCohorts (centre) + members' placements → studentGap"
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/page.tsx",
+      "to": "gapCounts",
+      "type": "data_flow",
+      "label": "studentGap → gapCounts"
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/page.tsx",
+      "to": "StackedBars + DataTable",
+      "type": "data_flow",
+      "label": "gapCounts → StackedBars + DataTable"
+    },
+    {
+      "from": "app/dashboard/supervisor/class-assessment/page.tsx",
+      "to": "lib/supervisor/assessment-analytics.ts, app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor/assessment-analytics.ts",
+      "to": "lib/supervisor-analytics.ts (progressByYear: the per-student, per-year version)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor/assessment-analytics.ts",
+      "to": "app/dashboard/supervisor/assessment-analytics/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/assessment-analytics.test.ts",
+      "to": "lib/supervisor/assessment-analytics.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

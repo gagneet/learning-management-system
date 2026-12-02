@@ -19,18 +19,21 @@ mindmap
       m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m10["prisma/schema.prisma"]
     m11["Code: frontend"]
-      m12["contexts/ThemeContext.tsx"]
-    m13["Stores"]
-      m14["User (PostgreSQL table)"]
+      m12["app/dashboard/profile/ProfileForm.tsx"]
+      m13["contexts/ThemeContext.tsx"]
+    m14["Stores"]
+      m15["User (PostgreSQL table)"]
+    m16["Gaps"]
+      m17["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/users/me` | app/api/users/me/route.ts:5 | app/dashboard/settings/page.tsx:26 | User | exact |
-| PATCH | `/api/users/me` | app/api/users/me/route.ts:40 | app/dashboard/settings/page.tsx:52 | User | exact |
-| PATCH | `/api/users/theme` | app/api/users/theme/route.ts:18 | contexts/ThemeContext.tsx:95 | User | exact |
+| GET | `/api/users/me` | app/api/users/me/route.ts:8 | none found | User | exact |
+| PATCH | `/api/users/me` | app/api/users/me/route.ts:43 | app/dashboard/profile/ProfileForm.tsx:57 | User | exact |
+| PATCH | `/api/users/theme` | app/api/users/theme/route.ts:18 | contexts/ThemeContext.tsx:129 | User | exact |
 
 ## Pages
 
@@ -42,13 +45,16 @@ None found.
 |---|---|
 | app/api/users/me/route.ts | router |
 | app/api/users/theme/route.ts | router |
+| app/dashboard/profile/ProfileForm.tsx | frontend |
 | contexts/ThemeContext.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
 
-No diagnostics in this group's files or endpoints.
+| Code | Severity | Evidence | Message |
+|---|---|---|---|
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/users/me/route.ts | No static frontend caller was found for GET /api/users/me. |
 
 ## Debugging plan
 
@@ -58,9 +64,9 @@ Start with `repolens analyze --query users`. If you add runtime telemetry, carry
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/users/me` | feature endpoint | app/dashboard/settings/page.tsx:26 → GET /api/users/me → app/api/users/me/route.ts:5 → User | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/users/me` | feature endpoint | app/dashboard/settings/page.tsx:52 → PATCH /api/users/me → app/api/users/me/route.ts:40 → User | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/users/theme` | feature endpoint | contexts/ThemeContext.tsx:95 → PATCH /api/users/theme → app/api/users/theme/route.ts:18 → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/users/me` | feature endpoint | no static caller found → GET /api/users/me → app/api/users/me/route.ts:8 → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/users/me` | feature endpoint | app/dashboard/profile/ProfileForm.tsx:57 → PATCH /api/users/me → app/api/users/me/route.ts:43 → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/users/theme` | feature endpoint | contexts/ThemeContext.tsx:129 → PATCH /api/users/theme → app/api/users/theme/route.ts:18 → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -1,0 +1,442 @@
+{
+  "tag": "gamification",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 16,
+  "nodes": [
+    {
+      "file": "app/api/academic/centre-settings/gamification/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Read/update the centre's rewards switch (rewards on/off, prize shop on/off).",
+      "data_flow": "admin settings page → GET/PUT /api/academic/centre-settings/gamification → Center.settings.gamification (centre-scoped)",
+      "related": [
+        "lib/gamification-settings.ts, app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/gamification-settings.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/homework/[id]/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Homework grading pays XP via awardXP (idempotent per homework).",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/gamification/award-badge/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Staff award a catalogue badge (BadgeDefinition) to a student; idempotent, audited.",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/gamification/award-xp/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Staff manual XP award (TUTOR_RECOGNITION), audited.",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/award-redemptions/[id]/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Rejected redemption refunds XP via refundXP (once per redemption).",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/awards/[id]/redeem/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Redeeming spends XP via deductXP, keyed by the redemption.",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "tag": "gamification",
+      "layer": "router",
+      "description": "Promotion test pays XP via awardXP (idempotent per attempt).",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/gamification/page.tsx",
+      "tag": "gamification",
+      "layer": "frontend",
+      "description": "The student's one rewards page (\"My awards\"): levels, mastery points + rules, badges, certificates, tutor stars, prize shelf. No leaderboard, no streak, no XP level.",
+      "data_flow": "auth() → gamificationFor(centre) → Prisma (own rows) → lib/student-awards.ts → AwardsView",
+      "related": [
+        "lib/gamification-settings.ts",
+        "lib/student-awards.ts",
+        "components/student-awards/AwardsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/GamificationSettingsForm.tsx",
+      "tag": "gamification",
+      "layer": "frontend",
+      "description": "Admin switch: rewards on/off and prize shop on/off for this centre.",
+      "data_flow": "this form → PUT /api/academic/centre-settings/gamification → Center.settings.gamification (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx, lib/gamification-settings.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/config/gamification.ts",
+      "tag": "gamification",
+      "layer": "config",
+      "description": "Single source of truth for XP amounts and level maths.",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/gamification-settings.ts",
+      "tag": "gamification",
+      "layer": "service",
+      "description": "Centre switch for rewards (XP, levels, badges) and the prize shop.",
+      "data_flow": "Center.settings.gamification → readGamificationSettings → pages hide rewards / award routes refuse",
+      "related": [
+        "app/api/academic/centre-settings/gamification/route.ts, app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/gamification-utils.ts",
+      "tag": "gamification",
+      "layer": "service",
+      "description": "The single XP write path (award, spend, refund).",
+      "data_flow": "",
+      "related": [
+        "lib/config/gamification.ts, app/api/gamification/award-xp/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/gamification-routes.test.ts",
+      "tag": "gamification",
+      "layer": "test",
+      "description": "Route rules: one XP write path, badge awards by definition, manual XP source.",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts, app/api/gamification/award-badge/route.ts, app/api/gamification/award-xp/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/gamification-settings.test.ts",
+      "tag": "gamification",
+      "layer": "test",
+      "description": "Centre switch: rewards on/off and prize shop on/off (GAM-3a, for evaluation with and without gamification).",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-settings.ts, app/api/academic/centre-settings/gamification/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/gamification-xp.test.ts",
+      "tag": "gamification",
+      "layer": "test",
+      "description": "XP helper rules: one write path, idempotent per (student, source, event).",
+      "data_flow": "",
+      "related": [
+        "lib/gamification-utils.ts, lib/config/gamification.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/gamification-switch.centre.spec.ts",
+      "tag": "gamification",
+      "layer": "test",
+      "description": "E2E: a centre admin turns rewards off and on; students and parents follow the switch.",
+      "data_flow": "admin settings form → PUT /api/academic/centre-settings/gamification → student/parent pages",
+      "related": [
+        "components/GamificationSettingsForm.tsx, lib/gamification-settings.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/centre-settings/gamification/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings/gamification",
+      "type": "data_flow",
+      "label": "admin settings page → GET/PUT /api/academic/centre-settings/gamification"
+    },
+    {
+      "from": "app/api/academic/centre-settings/gamification/route.ts",
+      "to": "Center.settings.gamification (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings/gamification → Center.settings.gamification (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/gamification/route.ts",
+      "to": "lib/gamification-settings.ts, app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/homework/[id]/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/gamification/award-badge/route.ts",
+      "to": "lib/gamification-utils.ts, app/dashboard/student/gamification/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/gamification/award-xp/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/award-redemptions/[id]/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/awards/[id]/redeem/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "gamificationFor(centre)",
+      "type": "data_flow",
+      "label": "auth() → gamificationFor(centre)"
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "Prisma (own rows)",
+      "type": "data_flow",
+      "label": "gamificationFor(centre) → Prisma (own rows)"
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "lib/student-awards.ts",
+      "type": "data_flow",
+      "label": "Prisma (own rows) → lib/student-awards.ts"
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "AwardsView",
+      "type": "data_flow",
+      "label": "lib/student-awards.ts → AwardsView"
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "lib/gamification-settings.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "lib/student-awards.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "components/student-awards/AwardsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/GamificationSettingsForm.tsx",
+      "to": "PUT /api/academic/centre-settings/gamification",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/centre-settings/gamification"
+    },
+    {
+      "from": "components/GamificationSettingsForm.tsx",
+      "to": "Center.settings.gamification (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/gamification → Center.settings.gamification (centre-scoped)"
+    },
+    {
+      "from": "components/GamificationSettingsForm.tsx",
+      "to": "app/admin/settings/page.tsx, lib/gamification-settings.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/config/gamification.ts",
+      "to": "lib/gamification-utils.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/gamification-settings.ts",
+      "to": "readGamificationSettings",
+      "type": "data_flow",
+      "label": "Center.settings.gamification → readGamificationSettings"
+    },
+    {
+      "from": "lib/gamification-settings.ts",
+      "to": "pages hide rewards / award routes refuse",
+      "type": "data_flow",
+      "label": "readGamificationSettings → pages hide rewards / award routes refuse"
+    },
+    {
+      "from": "lib/gamification-settings.ts",
+      "to": "app/api/academic/centre-settings/gamification/route.ts, app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/gamification-utils.ts",
+      "to": "lib/config/gamification.ts, app/api/gamification/award-xp/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/gamification-routes.test.ts",
+      "to": "lib/gamification-utils.ts, app/api/gamification/award-badge/route.ts, app/api/gamification/award-xp/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/gamification-settings.test.ts",
+      "to": "lib/gamification-settings.ts, app/api/academic/centre-settings/gamification/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/gamification-xp.test.ts",
+      "to": "lib/gamification-utils.ts, lib/config/gamification.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/gamification-switch.centre.spec.ts",
+      "to": "PUT /api/academic/centre-settings/gamification",
+      "type": "data_flow",
+      "label": "admin settings form → PUT /api/academic/centre-settings/gamification"
+    },
+    {
+      "from": "tests/gamification-switch.centre.spec.ts",
+      "to": "student/parent pages",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/gamification → student/parent pages"
+    },
+    {
+      "from": "tests/gamification-switch.centre.spec.ts",
+      "to": "components/GamificationSettingsForm.tsx, lib/gamification-settings.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center"
+    ]
+  },
+  "feature_toggles": []
+}

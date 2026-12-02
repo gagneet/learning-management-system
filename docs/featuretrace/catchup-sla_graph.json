@@ -1,0 +1,90 @@
+{
+  "tag": "catchup-sla",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "lib/catchup-sla.ts",
+      "tag": "catchup-sla",
+      "layer": "domain",
+      "description": "SLA chip for a catch-up package: completed / overdue / not started in 48 h / due soon / on time.",
+      "data_flow": "tutor catch-ups page → catchupSla(package, now) → chip (global)",
+      "related": [
+        "lib/catchups.ts (due = session start + 7 days, SLA = start + 48 h)",
+        "app/dashboard/tutor/catchups/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/catchup-sla.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/catchup-sla.test.ts",
+      "tag": "catchup-sla",
+      "layer": "test",
+      "description": "The tutor catch-up list's SLA chip: completed, overdue, 48 h start SLA, due soon.",
+      "data_flow": "tests → lib/catchup-sla.ts (global)",
+      "related": [
+        "lib/catchup-sla.ts",
+        "app/dashboard/tutor/catchups/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/catchup-sla.ts",
+      "to": "catchupSla(package, now)",
+      "type": "data_flow",
+      "label": "tutor catch-ups page → catchupSla(package, now)"
+    },
+    {
+      "from": "lib/catchup-sla.ts",
+      "to": "chip (global)",
+      "type": "data_flow",
+      "label": "catchupSla(package, now) → chip (global)"
+    },
+    {
+      "from": "lib/catchup-sla.ts",
+      "to": "lib/catchups.ts (due = session start + 7 days, SLA = start + 48 h)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/catchup-sla.ts",
+      "to": "app/dashboard/tutor/catchups/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/catchup-sla.test.ts",
+      "to": "lib/catchup-sla.ts (global)",
+      "type": "data_flow",
+      "label": "tests → lib/catchup-sla.ts (global)"
+    },
+    {
+      "from": "tests/api/catchup-sla.test.ts",
+      "to": "lib/catchup-sla.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/catchup-sla.test.ts",
+      "to": "app/dashboard/tutor/catchups/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -1,0 +1,107 @@
+{
+  "tag": "assessor-moderation",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/dashboard/assessor/moderation/page.tsx",
+      "tag": "assessor-moderation",
+      "layer": "router",
+      "description": "Moderation (template D): marks sent to a second marker; the list | the first mark | what to do next.",
+      "data_flow": "auth() → MARK_MODERATE → loadModeration (centre-scoped WorkMark moderation=true) → rubricScores → QueueLayout (?id= selects)",
+      "related": [
+        "lib/marking/load.ts, lib/marking/moderation.ts, app/dashboard/assessor/AssessorQueue.tsx (drafts open there to change and release)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/load.ts",
+      "tag": "assessor-moderation",
+      "layer": "domain",
+      "description": "Marks flagged for moderation (draft or released), newest first, with the student, marker and item title.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 247
+    },
+    {
+      "file": "lib/marking/moderation.ts",
+      "tag": "assessor-moderation",
+      "layer": "domain",
+      "description": "Moderation: read a stored WorkMark rubric back into criterion rows for the second marker.",
+      "data_flow": "WorkMark.rubric (Json) → rubricScores → app/dashboard/assessor/moderation/page.tsx",
+      "related": [
+        "lib/marking/load.ts (saveMark writes the rubric, loadModeration reads it)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts"
+      ],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/assessor/moderation/page.tsx",
+      "to": "MARK_MODERATE",
+      "type": "data_flow",
+      "label": "auth() → MARK_MODERATE"
+    },
+    {
+      "from": "app/dashboard/assessor/moderation/page.tsx",
+      "to": "loadModeration (centre-scoped WorkMark moderation=true)",
+      "type": "data_flow",
+      "label": "MARK_MODERATE → loadModeration (centre-scoped WorkMark moderation=true)"
+    },
+    {
+      "from": "app/dashboard/assessor/moderation/page.tsx",
+      "to": "rubricScores",
+      "type": "data_flow",
+      "label": "loadModeration (centre-scoped WorkMark moderation=true) → rubricScores"
+    },
+    {
+      "from": "app/dashboard/assessor/moderation/page.tsx",
+      "to": "QueueLayout (?id= selects)",
+      "type": "data_flow",
+      "label": "rubricScores → QueueLayout (?id= selects)"
+    },
+    {
+      "from": "app/dashboard/assessor/moderation/page.tsx",
+      "to": "lib/marking/load.ts, lib/marking/moderation.ts, app/dashboard/assessor/AssessorQueue.tsx (drafts open there to change and release)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/moderation.ts",
+      "to": "rubricScores",
+      "type": "data_flow",
+      "label": "WorkMark.rubric (Json) → rubricScores"
+    },
+    {
+      "from": "lib/marking/moderation.ts",
+      "to": "app/dashboard/assessor/moderation/page.tsx",
+      "type": "data_flow",
+      "label": "rubricScores → app/dashboard/assessor/moderation/page.tsx"
+    },
+    {
+      "from": "lib/marking/moderation.ts",
+      "to": "lib/marking/load.ts (saveMark writes the rubric, loadModeration reads it)",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

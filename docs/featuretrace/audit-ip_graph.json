@@ -1,0 +1,82 @@
+{
+  "tag": "audit-ip",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "lib/request-ip.ts",
+      "tag": "audit-ip",
+      "layer": "domain",
+      "description": "Client IP for audit logs: only the header set by our own proxy, validated as a single IP.",
+      "data_flow": "request → clientIp → createAuditLog/auditX ipAddress (every audited route) (global)",
+      "related": [
+        "lib/audit.ts, config/nginx/lms"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/request-ip.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/request-ip.test.ts",
+      "tag": "audit-ip",
+      "layer": "test",
+      "description": "The audit log's client IP comes only from the header our own proxy sets, never X-Forwarded-For.",
+      "data_flow": "request headers → clientIp → audit ipAddress; source sweep: no X-Forwarded-For reads (global)",
+      "related": [
+        "lib/request-ip.ts, config/nginx/lms (real_ip_header CF-Connecting-IP; proxy_set_header X-Real-IP $remote_addr)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/request-ip.ts",
+      "to": "clientIp",
+      "type": "data_flow",
+      "label": "request → clientIp"
+    },
+    {
+      "from": "lib/request-ip.ts",
+      "to": "createAuditLog/auditX ipAddress (every audited route) (global)",
+      "type": "data_flow",
+      "label": "clientIp → createAuditLog/auditX ipAddress (every audited route) (global)"
+    },
+    {
+      "from": "lib/request-ip.ts",
+      "to": "lib/audit.ts, config/nginx/lms",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/request-ip.test.ts",
+      "to": "clientIp",
+      "type": "data_flow",
+      "label": "request headers → clientIp"
+    },
+    {
+      "from": "tests/api/request-ip.test.ts",
+      "to": "audit ipAddress; source sweep: no X-Forwarded-For reads (global)",
+      "type": "data_flow",
+      "label": "clientIp → audit ipAddress; source sweep: no X-Forwarded-For reads (global)"
+    },
+    {
+      "from": "tests/api/request-ip.test.ts",
+      "to": "lib/request-ip.ts, config/nginx/lms (real_ip_header CF-Connecting-IP; proxy_set_header X-Real-IP $remote_addr)",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

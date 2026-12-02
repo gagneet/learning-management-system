@@ -11,7 +11,7 @@
 |--------|--------|
 | Tables | `Center`, `Session`, `StudentSessionEnrollment` |
 | Test files | `tests/api/tutoring-capacity-routes.test.ts`, `tests/api/tutoring-capacity.test.ts` |
-| Files in chain | 10 |
+| Files in chain | 9 |
 
 ---
 
@@ -29,6 +29,7 @@
 - `components/tutoring/TutoringSettingsForm.tsx`
 - `app/api/academic/centre-settings/route.ts`
 - `lib/tutoring/capacity.ts`
+- `components/templates/FormPage.tsx`
 
 ---
 
@@ -40,6 +41,7 @@
 
 **Related files:**
 - `lib/tutoring/capacity.ts`
+- `components/ui/Banner.tsx`
 - `components/tutoring/TutoringSettingsForm.tsx`
 - `app/admin/settings/page.tsx`
 
@@ -88,23 +90,9 @@
 
 ---
 
-**Step 6** — `app/api/academic/sessions/manage/route.ts`
-
-> Create a session with its students; enforces group size and maxStudents.
-
-**Data flow:** session planner → POST /api/academic/sessions/manage → effectiveCapacity → Session + StudentSessionEnrollment (centre-scoped)
-
-**Related files:**
-- `lib/tutoring/capacity.ts`
-- `lib/tutoring/session-capacity.ts`
-
-**Tables:** `Session`, `StudentSessionEnrollment`
-
----
-
 ### ⚙️ Service Layer
 
-**Step 7** — `lib/tutoring/session-capacity.ts`
+**Step 6** — `lib/tutoring/session-capacity.ts`
 
 > Transactional seat reservation for session enrolments.
 
@@ -121,7 +109,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 8** — `lib/tutoring/capacity.ts`
+**Step 7** — `lib/tutoring/capacity.ts`
 
 > Owner of group-size rules: centre settings, session capacity, >6 warning.
 
@@ -138,7 +126,7 @@
 
 ### 🧪 Test Layer
 
-**Step 9** — `tests/api/tutoring-capacity-routes.test.ts`
+**Step 8** — `tests/api/tutoring-capacity-routes.test.ts`
 
 > Route-level enforcement of group size (TC-1).
 
@@ -152,7 +140,7 @@
 
 ---
 
-**Step 10** — `tests/api/tutoring-capacity.test.ts`
+**Step 9** — `tests/api/tutoring-capacity.test.ts`
 
 > Rules for configurable group size (TC-1).
 

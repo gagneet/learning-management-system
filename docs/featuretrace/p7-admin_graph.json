@@ -1,0 +1,923 @@
+{
+  "tag": "p7-admin",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 26,
+  "nodes": [
+    {
+      "file": "app/admin/analytics/page.tsx",
+      "tag": "p7-admin",
+      "layer": "router",
+      "description": "System analytics (template G): KPIs, users by role and courses by status, and (Super Admin) a per-centre table.",
+      "data_flow": "auth() (admins; centre-scoped unless SUPER_ADMIN) → counts + groupBy → roleBars / statusBars → AnalyticsPage",
+      "related": [
+        "lib/admin/system-analytics.ts, components/templates/AnalyticsPage.tsx, components/charts/BarChart.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/assessments/AssessmentAdminClient.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Assessment levels table: search, Active only switch, lessons by subject, owner, activate/deactivate.",
+      "data_flow": "levels (server) → filter in memory → PATCH /api/v1/assessment-levels/[id] (optimistic, reverted on failure)",
+      "related": [
+        "app/admin/assessments/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/assessments/page.tsx",
+      "tag": "p7-admin",
+      "layer": "router",
+      "description": "Assessment levels (template B): curriculum levels with lesson counts, owner (platform or centre), activate switch.",
+      "data_flow": "auth() (admins) → assessmentAge + visible curriculum (platform + this centre) → resolve → AssessmentAdminClient",
+      "related": [
+        "lib/academic/curriculum.ts, lib/admin/curriculum-owner.ts, app/admin/assessments/AssessmentAdminClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Add a weekly schedule rule (days, time, length, dates); the API generates the class's sessions.",
+      "data_flow": "fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render)",
+      "related": [
+        "app/admin/classes/[id]/schedule/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/classes/[id]/schedule/WeekCalendar.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Class week calendar: seven day columns (Mon–Sun) with each recurring slot's start–end; today marked in words.",
+      "data_flow": "page → weekSlots(rules, monday) → this view (no I/O)",
+      "related": [
+        "lib/admin/week-calendar.ts, app/admin/classes/[id]/schedule/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/classes/[id]/schedule/page.tsx",
+      "tag": "p7-admin",
+      "layer": "router",
+      "description": "Class schedule (template E): a week calendar of the class's recurring slots, the rules, and Add rule.",
+      "data_flow": "auth() (admins, centre-scoped) → classCohort + scheduleRules → weekSlots (centre-local week) → WeekCalendar + rules + ScheduleRuleForm",
+      "related": [
+        "lib/admin/week-calendar.ts, app/admin/classes/[id]/schedule/WeekCalendar.tsx, app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/classes/create/CreateClassForm.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "New class form: class, tutor, dates, group size (GroupSizeWarning inline above 6), grade range; Create / Cancel.",
+      "data_flow": "fields → POST /api/academic/classes (centre from the session) → /admin/classes",
+      "related": [
+        "app/admin/classes/create/page.tsx, components/tutoring/GroupSizeWarning.tsx, lib/tutoring/capacity.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/classes/create/page.tsx",
+      "tag": "p7-admin",
+      "layer": "router",
+      "description": "New class (template F): the create form with the group-size warning inline next to the field.",
+      "data_flow": "auth() (admins) → tutors in the centre → CreateClassForm → POST /api/academic/classes",
+      "related": [
+        "app/admin/classes/create/CreateClassForm.tsx, components/tutoring/GroupSizeWarning.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/classes/page.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Template B: a seat bar per class (one tick per student, amber above 6) and a worded warning above 6.",
+      "data_flow": "searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/ui/SeatBar.tsx, lib/tutoring/capacity.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/courses/page.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Template B: a table of courses with status in words, tutor, modules and students.",
+      "data_flow": "searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/login-logs/page.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Template B: a log table; role chips in role tints, result in words.",
+      "data_flow": "searchParams → parseListParams(LOGIN_LOGS_SPEC) → loginLogsWhere (centre) → table",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/settings/page.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Template F: sectioned settings (tutoring, rewards switch, supervisor money (D5), privacy, devices); each section saves on its own.",
+      "data_flow": "this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)",
+      "related": [
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/capacity.ts",
+        "components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/users/page.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Template B: role chips in their role tints (ASSESSOR included); the role filter lists every Role.",
+      "data_flow": "searchParams → parseListParams(ADMIN_USERS_SPEC) → adminUsersWhere (centre-scoped) → table",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx, components/templates/ListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/courses/[slug]/lessons/[lessonId]/page.tsx",
+      "tag": "p7-admin",
+      "layer": "router",
+      "description": "Course lesson (template C): record header (course, module, tutor), the lesson plan, attached content.",
+      "data_flow": "auth() → prisma.lesson (centre-scoped; students/parents: published + enrolled) → RecordHeader + LessonPlanPreview",
+      "related": [
+        "app/courses/[slug]/page.tsx, components/lesson-plans/LessonPlanPreview.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/courses/[slug]/page.tsx",
+      "tag": "p7-admin",
+      "layer": "router",
+      "description": "Course (template C): record header (tutor, modules, lessons, progress), then modules with their lessons.",
+      "data_flow": "auth() → prisma.course by slug (centre-scoped; learners/parents: published only) → RecordHeader + module cards",
+      "related": [
+        "app/courses/page.tsx, app/courses/[slug]/lessons/[lessonId]/page.tsx, components/templates/RecordHeader.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/courses/page.tsx",
+      "tag": "p7-admin",
+      "layer": "router",
+      "description": "Courses (template B, card rows): the centre's courses; students see published ones with their progress.",
+      "data_flow": "auth() → prisma.course (centre-scoped; students: published + own enrolment) → LinkCard grid",
+      "related": [
+        "app/courses/[slug]/page.tsx, components/ui/Card.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/profile/ProfileForm.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "My profile form (template F): name, language, and — by role and age — about me, avatar URL and date of birth.",
+      "data_flow": "page (server: user + rules) → this form → PATCH /api/users/me (enforces the same rules) → session update + refresh",
+      "related": [
+        "app/dashboard/profile/page.tsx, app/api/users/me/route.ts, lib/profile-rules.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/profile/page.tsx",
+      "tag": "p7-admin",
+      "layer": "router",
+      "description": "My profile (template F), the same page for every role: who you are, your details form, and role facts.",
+      "data_flow": "auth() → prisma.user (own record + role relations) → ProfileForm (PATCH /api/users/me) + read-only sections",
+      "related": [
+        "app/dashboard/profile/ProfileForm.tsx, lib/profile-rules.ts, components/ui/RoleChip.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/settings/page.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Settings (template F): theme, reading mode (easy-read font / calm via data-mode), read aloud, this device.",
+      "data_flow": "choice → ThemeContext.setThemeMode (<html> class + PATCH /api/users/theme) · setAccessibilityMode (<html data-mode> + localStorage)",
+      "related": [
+        "contexts/ThemeContext.tsx, app/globals.css ([data-mode]), components/shell/AccountMenu.tsx (links to #reading),",
+        "components/settings/ChoiceGroup.tsx, components/CentreDeviceToggle.tsx, app/dashboard/profile/page.tsx (name and details)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/settings/ChoiceGroup.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Radio cards for a one-of-n preference (theme, reading mode): a real radio group, the choice in words plus a hint.",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/RoleChip.tsx",
+      "tag": "p7-admin",
+      "layer": "frontend",
+      "description": "Role chip: the role in words (\"Tutor\", \"Assessor\") on its role tint pill (lib/design/tokens.ts ROLE_TINTS).",
+      "data_flow": "",
+      "related": [
+        "lib/navigation.ts (roleLabel), components/ui/Chip.tsx, app/admin/users/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/admin/curriculum-owner.ts",
+      "tag": "p7-admin",
+      "layer": "domain",
+      "description": "Curriculum ownership: platform rows have no centre; centre-authored rows supersede them for that centre.",
+      "data_flow": "",
+      "related": [
+        "lib/academic/curriculum.ts, app/admin/assessments/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/admin/system-analytics.ts",
+      "tag": "p7-admin",
+      "layer": "domain",
+      "description": "System analytics shaping: users by role as bars in role tints (fixed role order), course statuses in words.",
+      "data_flow": "prisma groupBy rows → roleBars / statusBars → app/admin/analytics/page.tsx (BarChart)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/admin/week-calendar.ts",
+      "tag": "p7-admin",
+      "layer": "domain",
+      "description": "Class week calendar: a class's active schedule rules laid out on the seven days of one week.",
+      "data_flow": "ClassScheduleRule[] + week (Monday, centre-local date) → weekSlots → app/admin/classes/[id]/schedule/WeekCalendar.tsx",
+      "related": [
+        "app/admin/classes/[id]/schedule/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/profile-rules.ts",
+      "tag": "p7-admin",
+      "layer": "domain",
+      "description": "Profile rules: students under 15 write no free text about themselves (bio); age comes from the date of birth.",
+      "data_flow": "User.dateOfBirth → ageInYears → studentMayWriteFreeText → profile form (fields shown) + PATCH /api/users/me (enforced)",
+      "related": [
+        "app/dashboard/profile/ProfileForm.tsx, app/api/users/me/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts, tests/api/users-me-avatar.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/p7-admin-pages.test.ts",
+      "tag": "p7-admin",
+      "layer": "test",
+      "description": "Phase 7 admin, shared and assessor pages: the pure shaping behind each redesigned page.",
+      "data_flow": "",
+      "related": [
+        "components/ui/RoleChip.tsx, lib/profile-rules.ts, lib/admin/week-calendar.ts, lib/marking/turnaround.ts,",
+        "lib/marking/moderation.ts, lib/marking/rubrics.ts, components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/analytics/page.tsx",
+      "to": "counts + groupBy",
+      "type": "data_flow",
+      "label": "auth() (admins; centre-scoped unless SUPER_ADMIN) → counts + groupBy"
+    },
+    {
+      "from": "app/admin/analytics/page.tsx",
+      "to": "roleBars / statusBars",
+      "type": "data_flow",
+      "label": "counts + groupBy → roleBars / statusBars"
+    },
+    {
+      "from": "app/admin/analytics/page.tsx",
+      "to": "AnalyticsPage",
+      "type": "data_flow",
+      "label": "roleBars / statusBars → AnalyticsPage"
+    },
+    {
+      "from": "app/admin/analytics/page.tsx",
+      "to": "lib/admin/system-analytics.ts, components/templates/AnalyticsPage.tsx, components/charts/BarChart.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/assessments/AssessmentAdminClient.tsx",
+      "to": "filter in memory",
+      "type": "data_flow",
+      "label": "levels (server) → filter in memory"
+    },
+    {
+      "from": "app/admin/assessments/AssessmentAdminClient.tsx",
+      "to": "PATCH /api/v1/assessment-levels/[id] (optimistic, reverted on failure)",
+      "type": "data_flow",
+      "label": "filter in memory → PATCH /api/v1/assessment-levels/[id] (optimistic, reverted on failure)"
+    },
+    {
+      "from": "app/admin/assessments/AssessmentAdminClient.tsx",
+      "to": "app/admin/assessments/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/assessments/page.tsx",
+      "to": "assessmentAge + visible curriculum (platform + this centre)",
+      "type": "data_flow",
+      "label": "auth() (admins) → assessmentAge + visible curriculum (platform + this centre)"
+    },
+    {
+      "from": "app/admin/assessments/page.tsx",
+      "to": "resolve",
+      "type": "data_flow",
+      "label": "assessmentAge + visible curriculum (platform + this centre) → resolve"
+    },
+    {
+      "from": "app/admin/assessments/page.tsx",
+      "to": "AssessmentAdminClient",
+      "type": "data_flow",
+      "label": "resolve → AssessmentAdminClient"
+    },
+    {
+      "from": "app/admin/assessments/page.tsx",
+      "to": "lib/academic/curriculum.ts, lib/admin/curriculum-owner.ts, app/admin/assessments/AssessmentAdminClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "to": "POST /api/academic/classes/[id]/schedule",
+      "type": "data_flow",
+      "label": "fields → POST /api/academic/classes/[id]/schedule"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "to": "router.refresh() (calendar + rules re-render)",
+      "type": "data_flow",
+      "label": "POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render)"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "to": "app/admin/classes/[id]/schedule/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/WeekCalendar.tsx",
+      "to": "weekSlots(rules, monday)",
+      "type": "data_flow",
+      "label": "page → weekSlots(rules, monday)"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/WeekCalendar.tsx",
+      "to": "this view (no I/O)",
+      "type": "data_flow",
+      "label": "weekSlots(rules, monday) → this view (no I/O)"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/WeekCalendar.tsx",
+      "to": "lib/admin/week-calendar.ts, app/admin/classes/[id]/schedule/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/page.tsx",
+      "to": "classCohort + scheduleRules",
+      "type": "data_flow",
+      "label": "auth() (admins, centre-scoped) → classCohort + scheduleRules"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/page.tsx",
+      "to": "weekSlots (centre-local week)",
+      "type": "data_flow",
+      "label": "classCohort + scheduleRules → weekSlots (centre-local week)"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/page.tsx",
+      "to": "WeekCalendar + rules + ScheduleRuleForm",
+      "type": "data_flow",
+      "label": "weekSlots (centre-local week) → WeekCalendar + rules + ScheduleRuleForm"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/page.tsx",
+      "to": "lib/admin/week-calendar.ts, app/admin/classes/[id]/schedule/WeekCalendar.tsx, app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/classes/create/CreateClassForm.tsx",
+      "to": "POST /api/academic/classes (centre from the session)",
+      "type": "data_flow",
+      "label": "fields → POST /api/academic/classes (centre from the session)"
+    },
+    {
+      "from": "app/admin/classes/create/CreateClassForm.tsx",
+      "to": "/admin/classes",
+      "type": "data_flow",
+      "label": "POST /api/academic/classes (centre from the session) → /admin/classes"
+    },
+    {
+      "from": "app/admin/classes/create/CreateClassForm.tsx",
+      "to": "app/admin/classes/create/page.tsx, components/tutoring/GroupSizeWarning.tsx, lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/classes/create/page.tsx",
+      "to": "tutors in the centre",
+      "type": "data_flow",
+      "label": "auth() (admins) → tutors in the centre"
+    },
+    {
+      "from": "app/admin/classes/create/page.tsx",
+      "to": "CreateClassForm",
+      "type": "data_flow",
+      "label": "tutors in the centre → CreateClassForm"
+    },
+    {
+      "from": "app/admin/classes/create/page.tsx",
+      "to": "POST /api/academic/classes",
+      "type": "data_flow",
+      "label": "CreateClassForm → POST /api/academic/classes"
+    },
+    {
+      "from": "app/admin/classes/create/page.tsx",
+      "to": "app/admin/classes/create/CreateClassForm.tsx, components/tutoring/GroupSizeWarning.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/classes/page.tsx",
+      "to": "parseListParams(ADMIN_CLASSES_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ADMIN_CLASSES_SPEC)"
+    },
+    {
+      "from": "app/admin/classes/page.tsx",
+      "to": "adminClassesWhere (centre, active)",
+      "type": "data_flow",
+      "label": "parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active)"
+    },
+    {
+      "from": "app/admin/classes/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "adminClassesWhere (centre, active) → table"
+    },
+    {
+      "from": "app/admin/classes/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/ui/SeatBar.tsx, lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "parseListParams(ADMIN_COURSES_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ADMIN_COURSES_SPEC)"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "adminCoursesWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre)"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "list",
+      "type": "data_flow",
+      "label": "adminCoursesWhere (centre) → list"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/login-logs/page.tsx",
+      "to": "parseListParams(LOGIN_LOGS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(LOGIN_LOGS_SPEC)"
+    },
+    {
+      "from": "app/admin/login-logs/page.tsx",
+      "to": "loginLogsWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(LOGIN_LOGS_SPEC) → loginLogsWhere (centre)"
+    },
+    {
+      "from": "app/admin/login-logs/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "loginLogsWhere (centre) → table"
+    },
+    {
+      "from": "app/admin/login-logs/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "prisma.center.findUnique",
+      "type": "data_flow",
+      "label": "this page → prisma.center.findUnique"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "TutoringSettingsForm",
+      "type": "data_flow",
+      "label": "prisma.center.findUnique → TutoringSettingsForm"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "PUT /api/academic/centre-settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/users/page.tsx",
+      "to": "parseListParams(ADMIN_USERS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ADMIN_USERS_SPEC)"
+    },
+    {
+      "from": "app/admin/users/page.tsx",
+      "to": "adminUsersWhere (centre-scoped)",
+      "type": "data_flow",
+      "label": "parseListParams(ADMIN_USERS_SPEC) → adminUsersWhere (centre-scoped)"
+    },
+    {
+      "from": "app/admin/users/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "adminUsersWhere (centre-scoped) → table"
+    },
+    {
+      "from": "app/admin/users/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx, components/templates/ListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/courses/[slug]/lessons/[lessonId]/page.tsx",
+      "to": "prisma.lesson (centre-scoped; students/parents: published + enrolled)",
+      "type": "data_flow",
+      "label": "auth() → prisma.lesson (centre-scoped; students/parents: published + enrolled)"
+    },
+    {
+      "from": "app/courses/[slug]/lessons/[lessonId]/page.tsx",
+      "to": "RecordHeader + LessonPlanPreview",
+      "type": "data_flow",
+      "label": "prisma.lesson (centre-scoped; students/parents: published + enrolled) → RecordHeader + LessonPlanPreview"
+    },
+    {
+      "from": "app/courses/[slug]/lessons/[lessonId]/page.tsx",
+      "to": "app/courses/[slug]/page.tsx, components/lesson-plans/LessonPlanPreview.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/courses/[slug]/page.tsx",
+      "to": "prisma.course by slug (centre-scoped; learners/parents: published only)",
+      "type": "data_flow",
+      "label": "auth() → prisma.course by slug (centre-scoped; learners/parents: published only)"
+    },
+    {
+      "from": "app/courses/[slug]/page.tsx",
+      "to": "RecordHeader + module cards",
+      "type": "data_flow",
+      "label": "prisma.course by slug (centre-scoped; learners/parents: published only) → RecordHeader + module cards"
+    },
+    {
+      "from": "app/courses/[slug]/page.tsx",
+      "to": "app/courses/page.tsx, app/courses/[slug]/lessons/[lessonId]/page.tsx, components/templates/RecordHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/courses/page.tsx",
+      "to": "prisma.course (centre-scoped; students: published + own enrolment)",
+      "type": "data_flow",
+      "label": "auth() → prisma.course (centre-scoped; students: published + own enrolment)"
+    },
+    {
+      "from": "app/courses/page.tsx",
+      "to": "LinkCard grid",
+      "type": "data_flow",
+      "label": "prisma.course (centre-scoped; students: published + own enrolment) → LinkCard grid"
+    },
+    {
+      "from": "app/courses/page.tsx",
+      "to": "app/courses/[slug]/page.tsx, components/ui/Card.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/profile/ProfileForm.tsx",
+      "to": "this form",
+      "type": "data_flow",
+      "label": "page (server: user + rules) → this form"
+    },
+    {
+      "from": "app/dashboard/profile/ProfileForm.tsx",
+      "to": "PATCH /api/users/me (enforces the same rules)",
+      "type": "data_flow",
+      "label": "this form → PATCH /api/users/me (enforces the same rules)"
+    },
+    {
+      "from": "app/dashboard/profile/ProfileForm.tsx",
+      "to": "session update + refresh",
+      "type": "data_flow",
+      "label": "PATCH /api/users/me (enforces the same rules) → session update + refresh"
+    },
+    {
+      "from": "app/dashboard/profile/ProfileForm.tsx",
+      "to": "app/dashboard/profile/page.tsx, app/api/users/me/route.ts, lib/profile-rules.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/profile/page.tsx",
+      "to": "prisma.user (own record + role relations)",
+      "type": "data_flow",
+      "label": "auth() → prisma.user (own record + role relations)"
+    },
+    {
+      "from": "app/dashboard/profile/page.tsx",
+      "to": "ProfileForm (PATCH /api/users/me) + read-only sections",
+      "type": "data_flow",
+      "label": "prisma.user (own record + role relations) → ProfileForm (PATCH /api/users/me) + read-only sections"
+    },
+    {
+      "from": "app/dashboard/profile/page.tsx",
+      "to": "app/dashboard/profile/ProfileForm.tsx, lib/profile-rules.ts, components/ui/RoleChip.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/settings/page.tsx",
+      "to": "ThemeContext.setThemeMode (<html> class + PATCH /api/users/theme) · setAccessibilityMode (<html data-mode> + localStorage)",
+      "type": "data_flow",
+      "label": "choice → ThemeContext.setThemeMode (<html> class + PATCH /api/users/theme) · setAccessibilityMode (<html data-mode> + localStorage)"
+    },
+    {
+      "from": "app/dashboard/settings/page.tsx",
+      "to": "contexts/ThemeContext.tsx, app/globals.css ([data-mode]), components/shell/AccountMenu.tsx (links to #reading),",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/settings/page.tsx",
+      "to": "components/settings/ChoiceGroup.tsx, components/CentreDeviceToggle.tsx, app/dashboard/profile/page.tsx (name and details)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/settings/ChoiceGroup.tsx",
+      "to": "app/dashboard/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/RoleChip.tsx",
+      "to": "lib/navigation.ts (roleLabel), components/ui/Chip.tsx, app/admin/users/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/admin/curriculum-owner.ts",
+      "to": "lib/academic/curriculum.ts, app/admin/assessments/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/admin/system-analytics.ts",
+      "to": "roleBars / statusBars",
+      "type": "data_flow",
+      "label": "prisma groupBy rows → roleBars / statusBars"
+    },
+    {
+      "from": "lib/admin/system-analytics.ts",
+      "to": "app/admin/analytics/page.tsx (BarChart)",
+      "type": "data_flow",
+      "label": "roleBars / statusBars → app/admin/analytics/page.tsx (BarChart)"
+    },
+    {
+      "from": "lib/admin/week-calendar.ts",
+      "to": "weekSlots",
+      "type": "data_flow",
+      "label": "ClassScheduleRule[] + week (Monday, centre-local date) → weekSlots"
+    },
+    {
+      "from": "lib/admin/week-calendar.ts",
+      "to": "app/admin/classes/[id]/schedule/WeekCalendar.tsx",
+      "type": "data_flow",
+      "label": "weekSlots → app/admin/classes/[id]/schedule/WeekCalendar.tsx"
+    },
+    {
+      "from": "lib/admin/week-calendar.ts",
+      "to": "app/admin/classes/[id]/schedule/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/profile-rules.ts",
+      "to": "ageInYears",
+      "type": "data_flow",
+      "label": "User.dateOfBirth → ageInYears"
+    },
+    {
+      "from": "lib/profile-rules.ts",
+      "to": "studentMayWriteFreeText",
+      "type": "data_flow",
+      "label": "ageInYears → studentMayWriteFreeText"
+    },
+    {
+      "from": "lib/profile-rules.ts",
+      "to": "profile form (fields shown) + PATCH /api/users/me (enforced)",
+      "type": "data_flow",
+      "label": "studentMayWriteFreeText → profile form (fields shown) + PATCH /api/users/me (enforced)"
+    },
+    {
+      "from": "lib/profile-rules.ts",
+      "to": "app/dashboard/profile/ProfileForm.tsx, app/api/users/me/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/p7-admin-pages.test.ts",
+      "to": "components/ui/RoleChip.tsx, lib/profile-rules.ts, lib/admin/week-calendar.ts, lib/marking/turnaround.ts,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/p7-admin-pages.test.ts",
+      "to": "lib/marking/moderation.ts, lib/marking/rubrics.ts, components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

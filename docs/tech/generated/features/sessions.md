@@ -21,25 +21,27 @@ mindmap
     m11["Code: service"]
       m12["app/api/academic/sessions/#91;sessionId#93;/route.ts"]
       m13["lib/audit.ts"]
-    m14["Code: model"]
-      m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m16["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m17["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m18["prisma/schema.prisma"]
-    m19["Code: frontend"]
-      m20["app/dashboard/tutor/sessions/#91;id#93;/live/LiveSessionDashboard.tsx"]
+      m14["lib/tutoring/consent.ts"]
+    m15["Code: model"]
+      m16["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m17["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m18["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m19["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
+      m20["prisma/schema.prisma"]
     m21["Stores"]
       m22["Session (PostgreSQL table)"]
       m23["User (PostgreSQL table)"]
       m24["AuditEvent (PostgreSQL table)"]
-      m25["VideoParticipant (PostgreSQL table)"]
-    m26["Gaps"]
-      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
+      m25["GuardianConsent (PostgreSQL table)"]
+      m26["VideoParticipant (PostgreSQL table)"]
+    m27["Gaps"]
       m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
-      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
-      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
-      m32["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
+      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
+      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
+      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
+      m32["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
 ```
 
 ## Endpoints
@@ -47,10 +49,10 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | GET | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:7 | none found | Session, User | exact |
-| POST | `/api/sessions/{id}/video/create` | app/api/sessions/[id]/video/create/route.ts:12 | none found | Session | exact |
-| PUT | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:17 | app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100 | AuditEvent, Session | exact |
-| DELETE | `/api/sessions/{id}/video/create` | app/api/sessions/[id]/video/create/route.ts:128 | none found | Session | exact |
-| GET | `/api/sessions/{id}/video/token` | app/api/sessions/[id]/video/token/route.ts:12 | none found | Session, VideoParticipant | exact |
+| POST | `/api/sessions/{id}/video/create` | app/api/sessions/[id]/video/create/route.ts:16 | none found | AuditEvent, GuardianConsent, Session | exact |
+| PUT | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:17 | none found | AuditEvent, Session | exact |
+| DELETE | `/api/sessions/{id}/video/create` | app/api/sessions/[id]/video/create/route.ts:155 | none found | AuditEvent, Session | exact |
+| GET | `/api/sessions/{id}/video/token` | app/api/sessions/[id]/video/token/route.ts:13 | none found | GuardianConsent, Session, VideoParticipant | exact |
 
 ## Pages
 
@@ -64,11 +66,12 @@ None found.
 | app/api/sessions/[id]/route.ts | router |
 | app/api/sessions/[id]/video/create/route.ts | router |
 | app/api/sessions/[id]/video/token/route.ts | router |
-| app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx | frontend |
 | lib/audit.ts | service |
+| lib/tutoring/consent.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201030000_tutoring_group_size/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
+| prisma/migrations/20261201120000_guardian_consent/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -78,6 +81,7 @@ None found.
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/route.ts | No static frontend caller was found for GET /api/academic/sessions/{dynamic}. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/route.ts | No static frontend caller was found for PUT /api/academic/sessions/{dynamic}. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/sessions/[id]/route.ts | No static frontend caller was found for GET /api/sessions/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/sessions/[id]/route.ts | No static frontend caller was found for PUT /api/sessions/{dynamic}. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/sessions/[id]/video/create/route.ts | No static frontend caller was found for DELETE /api/sessions/{dynamic}/video/create. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/sessions/[id]/video/create/route.ts | No static frontend caller was found for POST /api/sessions/{dynamic}/video/create. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/sessions/[id]/video/token/route.ts | No static frontend caller was found for GET /api/sessions/{dynamic}/video/token. |
@@ -91,10 +95,10 @@ Start with `repolens analyze --query sessions`. If you add runtime telemetry, ca
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `GET /api/sessions/{id}` | feature endpoint | no static caller found → GET /api/sessions/{id} → app/api/sessions/[id]/route.ts:7 → Session → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/sessions/{id}/video/create` | feature endpoint | no static caller found → POST /api/sessions/{id}/video/create → app/api/sessions/[id]/video/create/route.ts:12 → Session | the client and handler locations, then each store boundary | exact |
-| `PUT /api/sessions/{id}` | feature endpoint | app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:100 → PUT /api/sessions/{id} → app/api/sessions/[id]/route.ts:17 → AuditEvent → Session | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/sessions/{id}/video/create` | feature endpoint | no static caller found → DELETE /api/sessions/{id}/video/create → app/api/sessions/[id]/video/create/route.ts:128 → Session | the client and handler locations, then each store boundary | exact |
-| `GET /api/sessions/{id}/video/token` | feature endpoint | no static caller found → GET /api/sessions/{id}/video/token → app/api/sessions/[id]/video/token/route.ts:12 → Session → VideoParticipant | the client and handler locations, then each store boundary | exact |
+| `POST /api/sessions/{id}/video/create` | feature endpoint | no static caller found → POST /api/sessions/{id}/video/create → app/api/sessions/[id]/video/create/route.ts:16 → AuditEvent → GuardianConsent → Session | the client and handler locations, then each store boundary | exact |
+| `PUT /api/sessions/{id}` | feature endpoint | no static caller found → PUT /api/sessions/{id} → app/api/sessions/[id]/route.ts:17 → AuditEvent → Session | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/sessions/{id}/video/create` | feature endpoint | no static caller found → DELETE /api/sessions/{id}/video/create → app/api/sessions/[id]/video/create/route.ts:155 → AuditEvent → Session | the client and handler locations, then each store boundary | exact |
+| `GET /api/sessions/{id}/video/token` | feature endpoint | no static caller found → GET /api/sessions/{id}/video/token → app/api/sessions/[id]/video/token/route.ts:13 → GuardianConsent → Session → VideoParticipant | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

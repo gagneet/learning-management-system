@@ -1,0 +1,229 @@
+{
+  "tag": "ui-primitives",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 8,
+  "nodes": [
+    {
+      "file": "components/ui/Banner.tsx",
+      "tag": "ui-primitives",
+      "layer": "frontend",
+      "description": "Inline banner: warning (amber), info (blue), danger (red), success (green). Icon + words, never colour alone.",
+      "data_flow": "",
+      "related": [
+        "components/tutoring/GroupSizeWarning.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ui-primitives.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/Chip.tsx",
+      "tag": "ui-primitives",
+      "layer": "frontend",
+      "description": "Small pill chips: subject (Maths/English/Reading/Writing tints) and a neutral/tinted generic chip.",
+      "data_flow": "",
+      "related": [
+        "lib/design/tokens.ts (SUBJECT_CHIPS)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ui-primitives.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/LevelProgress.tsx",
+      "tag": "ui-primitives",
+      "layer": "frontend",
+      "description": "Progress through a level's lessons: segmented bar (9+), stepping-stone path (5–8).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ui-primitives.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/NeedChip.tsx",
+      "tag": "ui-primitives",
+      "layer": "frontend",
+      "description": "Need state as colour plus word (Needs help, Idle, Stuck, On track, Done).",
+      "data_flow": "",
+      "related": [
+        "lib/design/tokens.ts (NEED_STATES), lib/tutoring/console.ts (NEED_LABEL)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ui-primitives.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/PageHeader.tsx",
+      "tag": "ui-primitives",
+      "layer": "frontend",
+      "description": "Page header: mono eyebrow, H1 (30/600, −0.02em), optional description, actions on the right.",
+      "data_flow": "",
+      "related": [
+        "components/ui/Segmented.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ui-primitives.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/SeatBar.tsx",
+      "tag": "ui-primitives",
+      "layer": "frontend",
+      "description": "Seat bar: one 6×12 tick per student, ticks past the recommended 6 in amber; the words say the same.",
+      "data_flow": "",
+      "related": [
+        "components/charts/scale.ts (seatTicks)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ui-primitives.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/Segmented.tsx",
+      "tag": "ui-primitives",
+      "layer": "frontend",
+      "description": "Segmented switch (view / period): #F3F1EC track, white active. Links when URL-driven, buttons otherwise.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ui-primitives.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/ui-primitives.test.ts",
+      "tag": "ui-primitives",
+      "layer": "test",
+      "description": "Shared redesign primitives render the right semantics (labels with colour, real controls, data tables for charts).",
+      "data_flow": "",
+      "related": [
+        "components/ui/PageHeader.tsx",
+        "components/ui/Segmented.tsx",
+        "components/ui/Banner.tsx",
+        "components/ui/LevelProgress.tsx",
+        "components/ui/SeatBar.tsx",
+        "components/ui/NeedChip.tsx",
+        "components/ui/Chip.tsx",
+        "components/charts/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/ui/Banner.tsx",
+      "to": "components/tutoring/GroupSizeWarning.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/Chip.tsx",
+      "to": "lib/design/tokens.ts (SUBJECT_CHIPS)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/NeedChip.tsx",
+      "to": "lib/design/tokens.ts (NEED_STATES), lib/tutoring/console.ts (NEED_LABEL)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/PageHeader.tsx",
+      "to": "components/ui/Segmented.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/SeatBar.tsx",
+      "to": "components/charts/scale.ts (seatTicks)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ui-primitives.test.ts",
+      "to": "components/ui/PageHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ui-primitives.test.ts",
+      "to": "components/ui/Segmented.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ui-primitives.test.ts",
+      "to": "components/ui/Banner.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ui-primitives.test.ts",
+      "to": "components/ui/LevelProgress.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ui-primitives.test.ts",
+      "to": "components/ui/SeatBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ui-primitives.test.ts",
+      "to": "components/ui/NeedChip.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ui-primitives.test.ts",
+      "to": "components/ui/Chip.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ui-primitives.test.ts",
+      "to": "components/charts/*",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

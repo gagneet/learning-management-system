@@ -1,7 +1,7 @@
 {
   "tag": "wayfinding",
   "generated_by": "repolens featuretrace map",
-  "node_count": 14,
+  "node_count": 16,
   "nodes": [
     {
       "file": "app/admin/layout.tsx",
@@ -52,7 +52,7 @@
       "file": "components/Footer.tsx",
       "tag": "wayfinding",
       "layer": "frontend",
-      "description": "Footer: a slim strip inside the signed-in app, the full site map on public pages.",
+      "description": "Footer: a slim strip inside the signed-in app (app / student / teen), the full site map on public pages.",
       "data_flow": "AppShell → <Footer variant=\"app\">; public pages → <Footer> (site map) (global)",
       "related": [
         "components/navigation/AppShell.tsx",
@@ -68,13 +68,12 @@
       "file": "components/Header.tsx",
       "tag": "wayfinding",
       "layer": "frontend",
-      "description": "The one app header: brand + centre, role shortcuts, account; role bar; wayfinding row (back + trail).",
-      "data_flow": "layout (session user) → Header → shortcuts (dashboardActions) + Wayfinding (lib/navigation.ts crumbsFor/backFor) (global)",
+      "description": "Public-site header: logo, site nav, Sign in + Book a demo; a signed-in visitor sees their account instead.",
+      "data_flow": "useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)",
       "related": [
-        "components/navigation/Wayfinding.tsx",
-        "components/navigation/roleTint.ts",
-        "components/dashboard/config/dashboardActions.ts",
-        "components/navigation/AppShell.tsx"
+        "components/Footer.tsx",
+        "components/shell/AccountMenu.tsx",
+        "components/navigation/AppShell.tsx (signed-in pages use the app shell, not this header)"
       ],
       "toggle": null,
       "collections": [],
@@ -103,10 +102,16 @@
       "file": "components/navigation/AppShell.tsx",
       "tag": "wayfinding",
       "layer": "frontend",
-      "description": "Signed-in page frame: the one header (with wayfinding), the page, the footer.",
-      "data_flow": "auth() session → Header user → Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)",
+      "description": "Signed-in page frame: picks the shell for the role (and a student's age tier), then page + footer.",
+      "data_flow": "auth() session → (STUDENT: dateOfBirth → studentTier) (PARENT: children + al_child cookie) → shellFor → frame (global)",
       "related": [
-        "components/Header.tsx",
+        "lib/navigation.ts",
+        "lib/student-band.ts",
+        "components/shell/SideNav.tsx",
+        "components/shell/TopBar.tsx",
+        "components/shell/StudentTabs.tsx",
+        "components/shell/YoungRail.tsx",
+        "components/shell/ParentNav.tsx",
         "app/dashboard/layout.tsx",
         "app/admin/layout.tsx"
       ],
@@ -153,36 +158,52 @@
       "file": "components/navigation/Wayfinding.tsx",
       "tag": "wayfinding",
       "layer": "frontend",
-      "description": "The header's second row: a named back pill and the breadcrumb trail, same on every page.",
-      "data_flow": "usePathname + role + NavigationProvider names → crumbsFor/backFor (lib/navigation.ts) → back pill + trail (global)",
+      "description": "Kept as the import path; the trail now lives in components/shell/Breadcrumbs.tsx.",
+      "data_flow": "",
       "related": [
-        "lib/navigation.ts",
-        "components/Header.tsx",
-        "components/navigation/NavigationProvider.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/api/navigation.test.ts, tests/navigation-wayfinding.spec.ts"
-      ],
-      "line_no": 2
-    },
-    {
-      "file": "components/navigation/roleTint.ts",
-      "tag": "wayfinding",
-      "layer": "frontend",
-      "description": "One colour per role (matches the role badge), used for the header bar and back pill.",
-      "data_flow": "session role → roleTint → header bar, back pill, role badge (global)",
-      "related": [
-        "components/navigation/Wayfinding.tsx",
-        "components/Header.tsx"
+        "components/shell/Breadcrumbs.tsx"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "components/navigation/roleTint.ts",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "One colour per role (bar, pill, ink), set once on the shell as CSS variables.",
+      "data_flow": "session role → roleTint → --role / --role-pill / --role-ink on the shell → back pill, active nav, focus ring (global)",
+      "related": [
+        "lib/design/tokens.ts",
+        "components/shell/AppShellFrame.tsx",
+        "components/shell/Breadcrumbs.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/shell/Breadcrumbs.tsx",
+      "tag": "wayfinding",
+      "layer": "frontend",
+      "description": "Back pill + breadcrumb trail in three sizes: full (staff, teen, parent), short (9–13), young (5–8: one big Back).",
+      "data_flow": "usePathname + role + NavigationProvider names → crumbsFor/backFor/collapseCrumbs (lib/navigation.ts) → pill + trail (global)",
+      "related": [
+        "lib/navigation.ts",
+        "components/navigation/NavigationProvider.tsx",
+        "components/shell/TopBar.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/app-shell.test.ts, tests/navigation-wayfinding.spec.ts"
+      ],
+      "line_no": 2
     },
     {
       "file": "lib/navigation.ts",
@@ -212,6 +233,21 @@
       "related": [
         "lib/navigation.ts",
         "components/navigation/Wayfinding.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/dead-ends.spec.ts",
+      "tag": "wayfinding",
+      "layer": "test",
+      "description": "UX-8: nothing on a dashboard links somewhere the role can't go.",
+      "data_flow": "Playwright → each role's dashboard → every internal link → must load and stay put",
+      "related": [
+        "components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/ux/UX-8-dead-ends.md"
       ],
       "toggle": null,
       "collections": [],
@@ -317,37 +353,25 @@
     },
     {
       "from": "components/Header.tsx",
-      "to": "Header",
+      "to": "signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)",
       "type": "data_flow",
-      "label": "layout (session user) → Header"
+      "label": "useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)"
     },
     {
       "from": "components/Header.tsx",
-      "to": "shortcuts (dashboardActions) + Wayfinding (lib/navigation.ts crumbsFor/backFor) (global)",
-      "type": "data_flow",
-      "label": "Header → shortcuts (dashboardActions) + Wayfinding (lib/navigation.ts crumbsFor/backFor) (global)"
-    },
-    {
-      "from": "components/Header.tsx",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "components/Footer.tsx",
       "type": "related",
       "label": ""
     },
     {
       "from": "components/Header.tsx",
-      "to": "components/navigation/roleTint.ts",
+      "to": "components/shell/AccountMenu.tsx",
       "type": "related",
       "label": ""
     },
     {
       "from": "components/Header.tsx",
-      "to": "components/dashboard/config/dashboardActions.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "components/Header.tsx",
-      "to": "components/navigation/AppShell.tsx",
+      "to": "components/navigation/AppShell.tsx (signed-in pages use the app shell, not this header)",
       "type": "related",
       "label": ""
     },
@@ -365,19 +389,67 @@
     },
     {
       "from": "components/navigation/AppShell.tsx",
-      "to": "Header user",
+      "to": "(STUDENT: dateOfBirth",
       "type": "data_flow",
-      "label": "auth() session → Header user"
+      "label": "auth() session → (STUDENT: dateOfBirth"
     },
     {
       "from": "components/navigation/AppShell.tsx",
-      "to": "Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)",
+      "to": "studentTier) (PARENT: children + al_child cookie)",
       "type": "data_flow",
-      "label": "Header user → Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)"
+      "label": "(STUDENT: dateOfBirth → studentTier) (PARENT: children + al_child cookie)"
     },
     {
       "from": "components/navigation/AppShell.tsx",
-      "to": "components/Header.tsx",
+      "to": "shellFor",
+      "type": "data_flow",
+      "label": "studentTier) (PARENT: children + al_child cookie) → shellFor"
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "frame (global)",
+      "type": "data_flow",
+      "label": "shellFor → frame (global)"
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "lib/student-band.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/TopBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/StudentTabs.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/YoungRail.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/ParentNav.tsx",
       "type": "related",
       "label": ""
     },
@@ -467,31 +539,7 @@
     },
     {
       "from": "components/navigation/Wayfinding.tsx",
-      "to": "crumbsFor/backFor (lib/navigation.ts)",
-      "type": "data_flow",
-      "label": "usePathname + role + NavigationProvider names → crumbsFor/backFor (lib/navigation.ts)"
-    },
-    {
-      "from": "components/navigation/Wayfinding.tsx",
-      "to": "back pill + trail (global)",
-      "type": "data_flow",
-      "label": "crumbsFor/backFor (lib/navigation.ts) → back pill + trail (global)"
-    },
-    {
-      "from": "components/navigation/Wayfinding.tsx",
-      "to": "lib/navigation.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "components/navigation/Wayfinding.tsx",
-      "to": "components/Header.tsx",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "components/navigation/Wayfinding.tsx",
-      "to": "components/navigation/NavigationProvider.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
       "type": "related",
       "label": ""
     },
@@ -503,19 +551,61 @@
     },
     {
       "from": "components/navigation/roleTint.ts",
-      "to": "header bar, back pill, role badge (global)",
+      "to": "--role / --role-pill / --role-ink on the shell",
       "type": "data_flow",
-      "label": "roleTint → header bar, back pill, role badge (global)"
+      "label": "roleTint → --role / --role-pill / --role-ink on the shell"
     },
     {
       "from": "components/navigation/roleTint.ts",
-      "to": "components/navigation/Wayfinding.tsx",
+      "to": "back pill, active nav, focus ring (global)",
+      "type": "data_flow",
+      "label": "--role / --role-pill / --role-ink on the shell → back pill, active nav, focus ring (global)"
+    },
+    {
+      "from": "components/navigation/roleTint.ts",
+      "to": "lib/design/tokens.ts",
       "type": "related",
       "label": ""
     },
     {
       "from": "components/navigation/roleTint.ts",
-      "to": "components/Header.tsx",
+      "to": "components/shell/AppShellFrame.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/roleTint.ts",
+      "to": "components/shell/Breadcrumbs.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/Breadcrumbs.tsx",
+      "to": "crumbsFor/backFor/collapseCrumbs (lib/navigation.ts)",
+      "type": "data_flow",
+      "label": "usePathname + role + NavigationProvider names → crumbsFor/backFor/collapseCrumbs (lib/navigation.ts)"
+    },
+    {
+      "from": "components/shell/Breadcrumbs.tsx",
+      "to": "pill + trail (global)",
+      "type": "data_flow",
+      "label": "crumbsFor/backFor/collapseCrumbs (lib/navigation.ts) → pill + trail (global)"
+    },
+    {
+      "from": "components/shell/Breadcrumbs.tsx",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/Breadcrumbs.tsx",
+      "to": "components/navigation/NavigationProvider.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/Breadcrumbs.tsx",
+      "to": "components/shell/TopBar.tsx",
       "type": "related",
       "label": ""
     },
@@ -564,6 +654,30 @@
     {
       "from": "tests/api/navigation.test.ts",
       "to": "components/navigation/Wayfinding.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/dead-ends.spec.ts",
+      "to": "each role's dashboard",
+      "type": "data_flow",
+      "label": "Playwright → each role's dashboard"
+    },
+    {
+      "from": "tests/dead-ends.spec.ts",
+      "to": "every internal link",
+      "type": "data_flow",
+      "label": "each role's dashboard → every internal link"
+    },
+    {
+      "from": "tests/dead-ends.spec.ts",
+      "to": "must load and stay put",
+      "type": "data_flow",
+      "label": "every internal link → must load and stay put"
+    },
+    {
+      "from": "tests/dead-ends.spec.ts",
+      "to": "components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/ux/UX-8-dead-ends.md",
       "type": "related",
       "label": ""
     },

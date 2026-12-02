@@ -1,0 +1,216 @@
+{
+  "tag": "tutor-video-tiles",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "tag": "tutor-video-tiles",
+      "layer": "frontend",
+      "description": "Video session (template E): Daily room for the tutor and enrolled students; the tutor also",
+      "data_flow": "auth() → Session (+ enrolments, plans, open help) → recordingBlockers → Daily room/token → compactTiles → MultiStudentSessionPage",
+      "related": [
+        "components/session/MultiStudentSessionPage.tsx",
+        "lib/tutoring/video-tiles.ts",
+        "lib/video-service.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/session/MultiStudentSessionPage.tsx",
+      "tag": "tutor-video-tiles",
+      "layer": "frontend",
+      "description": "Video session workspace (template E): the video grid on the left; for the tutor, compact",
+      "data_flow": "video page (Daily token + room, compactTiles snapshot) → MultiStudentVideoGrid (Daily participant times) → tiles",
+      "related": [
+        "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+        "components/video/MultiStudentVideoGrid.tsx",
+        "lib/tutoring/video-tiles.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/video-tiles.ts",
+      "tag": "tutor-video-tiles",
+      "layer": "domain",
+      "description": "Compact console tiles for the video page: the live console's need-state rules, fewer fields.",
+      "data_flow": "video page (enrolments + plan items + open help + open video joins) → compactTiles → CompactConsoleTiles (global)",
+      "related": [
+        "lib/tutoring/console.ts (studentState, sortByNeed, studentLocation, waitMinutes — the console's own rules)",
+        "lib/tutoring/workspace.ts (currentPlanItem)",
+        "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+        "components/session/MultiStudentSessionPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-video-tiles.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-video-tiles.test.ts",
+      "tag": "tutor-video-tiles",
+      "layer": "test",
+      "description": "Compact console tiles beside the video grid: need state, current item, wait, location, order.",
+      "data_flow": "tests → lib/tutoring/video-tiles.ts (global)",
+      "related": [
+        "lib/tutoring/video-tiles.ts",
+        "lib/tutoring/console.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "to": "Session (+ enrolments, plans, open help)",
+      "type": "data_flow",
+      "label": "auth() → Session (+ enrolments, plans, open help)"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "to": "recordingBlockers",
+      "type": "data_flow",
+      "label": "Session (+ enrolments, plans, open help) → recordingBlockers"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "to": "Daily room/token",
+      "type": "data_flow",
+      "label": "recordingBlockers → Daily room/token"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "to": "compactTiles",
+      "type": "data_flow",
+      "label": "Daily room/token → compactTiles"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "to": "MultiStudentSessionPage",
+      "type": "data_flow",
+      "label": "compactTiles → MultiStudentSessionPage"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "to": "components/session/MultiStudentSessionPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "to": "lib/tutoring/video-tiles.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "to": "lib/video-service.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/session/MultiStudentSessionPage.tsx",
+      "to": "MultiStudentVideoGrid (Daily participant times)",
+      "type": "data_flow",
+      "label": "video page (Daily token + room, compactTiles snapshot) → MultiStudentVideoGrid (Daily participant times)"
+    },
+    {
+      "from": "components/session/MultiStudentSessionPage.tsx",
+      "to": "tiles",
+      "type": "data_flow",
+      "label": "MultiStudentVideoGrid (Daily participant times) → tiles"
+    },
+    {
+      "from": "components/session/MultiStudentSessionPage.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/session/MultiStudentSessionPage.tsx",
+      "to": "components/video/MultiStudentVideoGrid.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/session/MultiStudentSessionPage.tsx",
+      "to": "lib/tutoring/video-tiles.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/video-tiles.ts",
+      "to": "compactTiles",
+      "type": "data_flow",
+      "label": "video page (enrolments + plan items + open help + open video joins) → compactTiles"
+    },
+    {
+      "from": "lib/tutoring/video-tiles.ts",
+      "to": "CompactConsoleTiles (global)",
+      "type": "data_flow",
+      "label": "compactTiles → CompactConsoleTiles (global)"
+    },
+    {
+      "from": "lib/tutoring/video-tiles.ts",
+      "to": "lib/tutoring/console.ts (studentState, sortByNeed, studentLocation, waitMinutes — the console's own rules)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/video-tiles.ts",
+      "to": "lib/tutoring/workspace.ts (currentPlanItem)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/video-tiles.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/video/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/video-tiles.ts",
+      "to": "components/session/MultiStudentSessionPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-video-tiles.test.ts",
+      "to": "lib/tutoring/video-tiles.ts (global)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/video-tiles.ts (global)"
+    },
+    {
+      "from": "tests/api/tutor-video-tiles.test.ts",
+      "to": "lib/tutoring/video-tiles.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-video-tiles.test.ts",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

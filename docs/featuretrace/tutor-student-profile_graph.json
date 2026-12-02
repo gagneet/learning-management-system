@@ -1,0 +1,121 @@
+{
+  "tag": "tutor-student-profile",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "tag": "tutor-student-profile",
+      "layer": "frontend",
+      "description": "Tabs of a student's record: overview (subject level cards), plan, notes timeline, recognition, assessments, goals, strengths, activity.",
+      "data_flow": "page.tsx props → tab in ?tab= (useUrlParam) → POST /api/v1/tutor-notes · /api/v1/student-traits → router.refresh",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/page.tsx",
+        "components/tutoring/GiveStar.tsx",
+        "lib/tutor-students.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "tag": "tutor-student-profile",
+      "layer": "frontend",
+      "description": "A student's record (template C): header with levels and a star, subject level cards, notes timeline, plan and recognition history.",
+      "data_flow": "tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+        "components/tutoring/GiveStar.tsx",
+        "lib/tutor-students.ts",
+        "lib/rewards/load.ts (starsForStudent)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "tab in ?tab= (useUrlParam)",
+      "type": "data_flow",
+      "label": "page.tsx props → tab in ?tab= (useUrlParam)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "POST /api/v1/tutor-notes · /api/v1/student-traits",
+      "type": "data_flow",
+      "label": "tab in ?tab= (useUrlParam) → POST /api/v1/tutor-notes · /api/v1/student-traits"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "router.refresh",
+      "type": "data_flow",
+      "label": "POST /api/v1/tutor-notes · /api/v1/student-traits → router.refresh"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "components/tutoring/GiveStar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "to": "lib/tutor-students.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "User + placements + notes + sessions (plan items) + stars + homework / attendance …",
+      "type": "data_flow",
+      "label": "tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance …"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "RecordHeader + StudentProfileClient (tabs in the URL)",
+      "type": "data_flow",
+      "label": "User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "components/tutoring/GiveStar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "lib/tutor-students.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "lib/rewards/load.ts (starsForStudent)",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -297,10 +297,34 @@
       "consumers": null,
       "featuretrace_tags": null,
       "metric_id": null
+    },
+    {
+      "concept": "client-ip",
+      "language": "javascript",
+      "owner": "lib/request-ip.ts",
+      "owner_exists": true,
+      "symbols": [
+        "clientIp"
+      ],
+      "missing_symbols": [],
+      "rule": "A request's client IP (for audit logs) comes only from clientIp(request), which reads the proxy-set X-Real-IP (or CLIENT_IP_HEADER) and validates it.",
+      "why": "64 routes logged the first X-Forwarded-For entry, which the client controls (PR",
+      "tests": [
+        "tests/api/request-ip.test.ts"
+      ],
+      "detectable": true,
+      "known_violations": [],
+      "found_violations": [],
+      "new_violations": [],
+      "resolved_violations": [],
+      "detail": [],
+      "consumers": [],
+      "featuretrace_tags": null,
+      "metric_id": null
     }
   ],
   "known_violations_by_language": {
     "javascript": 0
   },
-  "content_sha256": "a5df467d78795b8b5247ab650259c6d9f13324aedcc1d698bc751c8ae19ba4c6"
+  "content_sha256": "e514d4f8602a9f1afed771489645d487e409550e69bb8c6641ad998308b381d5"
 }

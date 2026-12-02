@@ -1,0 +1,196 @@
+{
+  "tag": "assessment-risk",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "tag": "assessment-risk",
+      "layer": "frontend",
+      "description": "The full at-risk table (template B): kind tabs in the URL (?show=, UX-7c), one row per student with",
+      "data_flow": "page.tsx (loadRisk → mergeRiskKinds) → rows → filterRisk(show) → table",
+      "related": [
+        "lib/supervisor/risk.ts",
+        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx (the overview's top-5 card)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "tag": "assessment-risk",
+      "layer": "frontend",
+      "description": "Students at risk (template B): every flagged student, not just the overview's top 5, with an owner.",
+      "data_flow": "auth → loadRisk(centre) → mergeRiskKinds → attendanceWeeks/expectedYear → AssessmentRiskClient",
+      "related": [
+        "lib/supervisor/risk.ts",
+        "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/supervisor-risk.test.ts, tests/ux-lists.spec.ts, tests/assessment-phase7-8.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/supervisor/risk.ts",
+      "tag": "assessment-risk",
+      "layer": "domain",
+      "description": "Students at risk: the centre overview's risk signals, kept with their kind so the full page can filter",
+      "data_flow": "Prisma (placements, lesson completions, attendance, catch-ups) → KindedSignal[] → mergeRiskKinds → assessment-risk page",
+      "related": [
+        "app/dashboard/supervisor/assessment-risk/page.tsx",
+        "app/dashboard/supervisor/page.tsx (the overview's top-5 card computes the same signals)",
+        "lib/supervisor-analytics.ts (mergeRisk, attendanceWeeks)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/supervisor-risk.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/supervisor-risk.test.ts",
+      "tag": "assessment-risk",
+      "layer": "test",
+      "description": "Students at risk: signals merged per student, with the kinds kept for the URL tabs.",
+      "data_flow": "",
+      "related": [
+        "lib/supervisor/risk.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "to": "mergeRiskKinds)",
+      "type": "data_flow",
+      "label": "page.tsx (loadRisk → mergeRiskKinds)"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "to": "rows",
+      "type": "data_flow",
+      "label": "mergeRiskKinds) → rows"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "to": "filterRisk(show)",
+      "type": "data_flow",
+      "label": "rows → filterRisk(show)"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "filterRisk(show) → table"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "to": "lib/supervisor/risk.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "to": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx (the overview's top-5 card)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "to": "loadRisk(centre)",
+      "type": "data_flow",
+      "label": "auth → loadRisk(centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "to": "mergeRiskKinds",
+      "type": "data_flow",
+      "label": "loadRisk(centre) → mergeRiskKinds"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "to": "attendanceWeeks/expectedYear",
+      "type": "data_flow",
+      "label": "mergeRiskKinds → attendanceWeeks/expectedYear"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "to": "AssessmentRiskClient",
+      "type": "data_flow",
+      "label": "attendanceWeeks/expectedYear → AssessmentRiskClient"
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "to": "lib/supervisor/risk.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "to": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor/risk.ts",
+      "to": "KindedSignal[]",
+      "type": "data_flow",
+      "label": "Prisma (placements, lesson completions, attendance, catch-ups) → KindedSignal[]"
+    },
+    {
+      "from": "lib/supervisor/risk.ts",
+      "to": "mergeRiskKinds",
+      "type": "data_flow",
+      "label": "KindedSignal[] → mergeRiskKinds"
+    },
+    {
+      "from": "lib/supervisor/risk.ts",
+      "to": "assessment-risk page",
+      "type": "data_flow",
+      "label": "mergeRiskKinds → assessment-risk page"
+    },
+    {
+      "from": "lib/supervisor/risk.ts",
+      "to": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor/risk.ts",
+      "to": "app/dashboard/supervisor/page.tsx (the overview's top-5 card computes the same signals)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor/risk.ts",
+      "to": "lib/supervisor-analytics.ts (mergeRisk, attendanceWeeks)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/supervisor-risk.test.ts",
+      "to": "lib/supervisor/risk.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

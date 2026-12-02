@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/navigation.test.ts`, `tests/api/navigation.test.ts, tests/navigation-wayfinding.spec.ts` |
-| Files in chain | 14 |
+| Test files | `tests/api/app-shell.test.ts, tests/navigation-wayfinding.spec.ts`, `tests/api/navigation.test.ts` |
+| Files in chain | 16 |
 
 ---
 
@@ -20,7 +20,7 @@
 
 **Step 1** — `components/Footer.tsx`
 
-> Footer: a slim strip inside the signed-in app, the full site map on public pages.
+> Footer: a slim strip inside the signed-in app (app / student / teen), the full site map on public pages.
 
 **Data flow:** AppShell → <Footer variant="app">; public pages → <Footer> (site map) (global)
 
@@ -32,15 +32,14 @@
 
 **Step 2** — `components/Header.tsx`
 
-> The one app header: brand + centre, role shortcuts, account; role bar; wayfinding row (back + trail).
+> Public-site header: logo, site nav, Sign in + Book a demo; a signed-in visitor sees their account instead.
 
-**Data flow:** layout (session user) → Header → shortcuts (dashboardActions) + Wayfinding (lib/navigation.ts crumbsFor/backFor) (global)
+**Data flow:** useSession → signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)
 
 **Related files:**
-- `components/navigation/Wayfinding.tsx`
-- `components/navigation/roleTint.ts`
-- `components/dashboard/config/dashboardActions.ts`
-- `components/navigation/AppShell.tsx`
+- `components/Footer.tsx`
+- `components/shell/AccountMenu.tsx`
+- `components/navigation/AppShell.tsx (signed-in pages use the app shell, not this header)`
 
 ---
 
@@ -57,12 +56,18 @@
 
 **Step 4** — `components/navigation/AppShell.tsx`
 
-> Signed-in page frame: the one header (with wayfinding), the page, the footer.
+> Signed-in page frame: picks the shell for the role (and a student's age tier), then page + footer.
 
-**Data flow:** auth() session → Header user → Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)
+**Data flow:** auth() session → (STUDENT: dateOfBirth → studentTier) (PARENT: children + al_child cookie) → shellFor → frame (global)
 
 **Related files:**
-- `components/Header.tsx`
+- `lib/navigation.ts`
+- `lib/student-band.ts`
+- `components/shell/SideNav.tsx`
+- `components/shell/TopBar.tsx`
+- `components/shell/StudentTabs.tsx`
+- `components/shell/YoungRail.tsx`
+- `components/shell/ParentNav.tsx`
 - `app/dashboard/layout.tsx`
 - `app/admin/layout.tsx`
 
@@ -95,32 +100,42 @@
 
 **Step 7** — `components/navigation/Wayfinding.tsx`
 
-> The header's second row: a named back pill and the breadcrumb trail, same on every page.
-
-**Data flow:** usePathname + role + NavigationProvider names → crumbsFor/backFor (lib/navigation.ts) → back pill + trail (global)
+> Kept as the import path; the trail now lives in components/shell/Breadcrumbs.tsx.
 
 **Related files:**
-- `lib/navigation.ts`
-- `components/Header.tsx`
-- `components/navigation/NavigationProvider.tsx`
+- `components/shell/Breadcrumbs.tsx`
 
 ---
 
 **Step 8** — `components/navigation/roleTint.ts`
 
-> One colour per role (matches the role badge), used for the header bar and back pill.
+> One colour per role (bar, pill, ink), set once on the shell as CSS variables.
 
-**Data flow:** session role → roleTint → header bar, back pill, role badge (global)
+**Data flow:** session role → roleTint → --role / --role-pill / --role-ink on the shell → back pill, active nav, focus ring (global)
 
 **Related files:**
-- `components/navigation/Wayfinding.tsx`
-- `components/Header.tsx`
+- `lib/design/tokens.ts`
+- `components/shell/AppShellFrame.tsx`
+- `components/shell/Breadcrumbs.tsx`
+
+---
+
+**Step 9** — `components/shell/Breadcrumbs.tsx`
+
+> Back pill + breadcrumb trail in three sizes: full (staff, teen, parent), short (9–13), young (5–8: one big Back).
+
+**Data flow:** usePathname + role + NavigationProvider names → crumbsFor/backFor/collapseCrumbs (lib/navigation.ts) → pill + trail (global)
+
+**Related files:**
+- `lib/navigation.ts`
+- `components/navigation/NavigationProvider.tsx`
+- `components/shell/TopBar.tsx`
 
 ---
 
 ### 🔌 Router Layer
 
-**Step 9** — `app/admin/layout.tsx`
+**Step 10** — `app/admin/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -131,7 +146,7 @@
 
 ---
 
-**Step 10** — `app/courses/layout.tsx`
+**Step 11** — `app/courses/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -142,7 +157,7 @@
 
 ---
 
-**Step 11** — `app/dashboard/layout.tsx`
+**Step 12** — `app/dashboard/layout.tsx`
 
 > Signed-in section frame: one header (shortcuts, trail, back pill) and the app footer.
 
@@ -155,7 +170,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 12** — `lib/navigation.ts`
+**Step 13** — `lib/navigation.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
@@ -170,7 +185,7 @@
 
 ### 🧪 Test Layer
 
-**Step 13** — `tests/api/navigation.test.ts`
+**Step 14** — `tests/api/navigation.test.ts`
 
 > Breadcrumb trail and back target for every page, derived from one route map.
 
@@ -182,7 +197,18 @@
 
 ---
 
-**Step 14** — `tests/navigation-wayfinding.spec.ts`
+**Step 15** — `tests/dead-ends.spec.ts`
+
+> UX-8: nothing on a dashboard links somewhere the role can't go.
+
+**Data flow:** Playwright → each role's dashboard → every internal link → must load and stay put
+
+**Related files:**
+- `components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/ux/UX-8-dead-ends.md`
+
+---
+
+**Step 16** — `tests/navigation-wayfinding.spec.ts`
 
 > Every signed-in page, every role: one header, a Home-first trail, a named back pill.
 

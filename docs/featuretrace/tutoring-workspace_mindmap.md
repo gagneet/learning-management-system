@@ -8,9 +8,9 @@ mindmap
   root((tutoring-workspace))
     m1["🖥 Frontend"]
       m2["page.tsx"]
-        m3["'My session': the signed-in student's own plan; any other en…"]
+        m3["'My session' (template E): the signed-in student's own plan;…"]
       m4["StudentWorkspace.tsx"]
-        m5["The student's own session screen: what to do now, the rest o…"]
+        m5["The student's own session screen (template E): what to do no…"]
     m6["⚙️ Service"]
       m7["workspace.ts"]
         m8["Loads one student's own session: their plan, the item to wor…"]

@@ -1,0 +1,151 @@
+{
+  "tag": "tutor-promotion",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "tag": "tutor-promotion",
+      "layer": "frontend",
+      "description": "Promotion wizard (template F): 1 evidence (placement, lessons, test and answers), 2 decision (record the result), 3 notify the family.",
+      "data_flow": "placement + test + answers → POST /api/v1/promotion-tests/[id]/attempts (grades, promotes, notifies the student, audits)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+        "lib/promotion-wizard.ts",
+        "components/templates/FormPage.tsx (FormSection, SaveBar, StepHeader)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "tag": "tutor-promotion",
+      "layer": "frontend",
+      "description": "Promotion wizard page (template F): centre check, placements, the centre's promotion tests.",
+      "data_flow": "centre check → StudentAgeAssessment + resolvePromotionTests (centre curriculum) → PromoteStudentClient",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+        "lib/academic/curriculum.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/promotion-wizard.ts",
+      "tag": "tutor-promotion",
+      "layer": "domain",
+      "description": "The promotion wizard's words: outcome labels and the message the tutor can send the family.",
+      "data_flow": "POST /api/v1/promotion-tests/[id]/attempts result → outcomeLabel / familyMessage → (optional) POST /api/v1/tutor-notes (EXTERNAL, parents see it)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/promotion-wizard.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/promotion-wizard.test.ts",
+      "tag": "tutor-promotion",
+      "layer": "test",
+      "description": "Promotion wizard words: outcomes and the family note.",
+      "data_flow": "",
+      "related": [
+        "lib/promotion-wizard.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "to": "POST /api/v1/promotion-tests/[id]/attempts (grades, promotes, notifies the student, audits)",
+      "type": "data_flow",
+      "label": "placement + test + answers → POST /api/v1/promotion-tests/[id]/attempts (grades, promotes, notifies the student, audits)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "to": "lib/promotion-wizard.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "to": "components/templates/FormPage.tsx (FormSection, SaveBar, StepHeader)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "to": "StudentAgeAssessment + resolvePromotionTests (centre curriculum)",
+      "type": "data_flow",
+      "label": "centre check → StudentAgeAssessment + resolvePromotionTests (centre curriculum)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "to": "PromoteStudentClient",
+      "type": "data_flow",
+      "label": "StudentAgeAssessment + resolvePromotionTests (centre curriculum) → PromoteStudentClient"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/promote/page.tsx",
+      "to": "lib/academic/curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/promotion-wizard.ts",
+      "to": "outcomeLabel / familyMessage",
+      "type": "data_flow",
+      "label": "POST /api/v1/promotion-tests/[id]/attempts result → outcomeLabel / familyMessage"
+    },
+    {
+      "from": "lib/promotion-wizard.ts",
+      "to": "(optional) POST /api/v1/tutor-notes (EXTERNAL, parents see it)",
+      "type": "data_flow",
+      "label": "outcomeLabel / familyMessage → (optional) POST /api/v1/tutor-notes (EXTERNAL, parents see it)"
+    },
+    {
+      "from": "lib/promotion-wizard.ts",
+      "to": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/promotion-wizard.test.ts",
+      "to": "lib/promotion-wizard.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

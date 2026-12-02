@@ -8,9 +8,9 @@ mindmap
   root((tutoring-consent))
     m1["🖥 Frontend"]
       m2["page.tsx"]
-        m3["Parent's permissions page: current consent per child, change…"]
+        m3["Parent's permissions page (template F): the selected child's…"]
       m4["ConsentSettings.tsx"]
-        m5["Parent switches for each child: session recordings and photo…"]
+        m5["Parent switches for a child: session recordings and photos o…"]
     m6["🔌 Router"]
       m7["route.ts"]
         m8["Parents give or withdraw consent for their children; centre …"]
