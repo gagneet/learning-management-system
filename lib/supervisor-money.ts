@@ -1,7 +1,7 @@
 // @featuretrace:supervisor-money — D5: a centre switch that lets supervisors see money (KPIs, revenue chart, fees, transactions).
 // Layer: service
 // Data flow: Center.settings.supervisorCanSeeMoney → canViewCentreMoney(session) → supervisor overview, fees, invoices,
-//            transactions, approvals and the shell's nav items (never a money tile whose link would refuse)
+//            transactions, approvals and the shell's nav items (never a money tile whose link would refuse) (centre-scoped)
 // Related: app/api/academic/centre-settings/supervisor-money/route.ts, app/admin/settings/page.tsx,
 //          docs/research/ux-cards-lists-touch.md (D5)
 // Tests: tests/api/supervisor-money.test.ts

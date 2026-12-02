@@ -1,0 +1,621 @@
+{
+  "tag": "app-shell",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 16,
+  "nodes": [
+    {
+      "file": "components/dashboard/config/dashboardActions.ts",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "Sidebar / tabs / rail items: Home, then the role's cards (same titles), shortcuts first.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 544
+    },
+    {
+      "file": "components/navigation/AppShell.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "staff: sidebar + top bar · parent: top nav + child switcher · students: rail (5–8), tabs (9–13), dark sidebar (14+).",
+      "data_flow": "auth() session → (STUDENT: dateOfBirth → studentTier) (PARENT: children + al_child cookie) → shellFor → frame (global)",
+      "related": [
+        "lib/navigation.ts",
+        "lib/student-band.ts",
+        "components/shell/SideNav.tsx",
+        "components/shell/TopBar.tsx",
+        "components/shell/StudentTabs.tsx",
+        "components/shell/YoungRail.tsx",
+        "components/shell/ParentNav.tsx",
+        "app/dashboard/layout.tsx",
+        "app/admin/layout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/AccountMenu.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "Account button + 260 px popover: profile, settings, theme, reading & accessibility, sign out.",
+      "data_flow": "shell user → AccountMenu → ThemeToggle (ThemeContext) · signOut (next-auth)",
+      "related": [
+        "components/shell/SideNav.tsx",
+        "components/ThemeToggle.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/PageSearch.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "Top-bar search: jump to any of the role's pages by name; \"/\" focuses it.",
+      "data_flow": "role → getNavForRole → filter by typed text → links; Enter opens the first match",
+      "related": [
+        "components/shell/TopBar.tsx",
+        "components/dashboard/config/dashboardActions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/ParentNav.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "Parent shell: 72 px top nav (logo, text tabs, child switcher, account) and a 48 px trail row.",
+      "data_flow": "getNavForRole(PARENT) + crumbsFor → tabs; children (server) → ChildSwitcher; Wayfinding \"full\"",
+      "related": [
+        "components/shell/ChildSwitcher.tsx",
+        "components/shell/AppShellFrame.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/ShellUI.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "Shared client state for the shell: is the phone nav drawer open.",
+      "data_flow": "",
+      "related": [
+        "components/shell/SideNav.tsx",
+        "components/shell/TopBar.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/SideNav.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "232 px sidebar (staff; dark for students 14+): logo, role · centre, the role's destinations, account.",
+      "data_flow": "ShellUser → shellNavItems (role nav + live session + D5 money) + crumbsFor (active item) → links; ShellUI.navOpen → phone drawer",
+      "related": [
+        "components/dashboard/config/dashboardActions.ts",
+        "components/shell/AccountMenu.tsx",
+        "components/shell/ShellUI.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/StudentTabs.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "Ages 9–13: 76 px top bar (logo, icon+text tabs, Ask for help, account) and a short trail row.",
+      "data_flow": "getNavForRole(STUDENT) + crumbsFor (active tab) → tabs; Wayfinding variant \"short\" → back pill + page name",
+      "related": [
+        "components/shell/AppShellFrame.tsx",
+        "components/shell/Breadcrumbs.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/TopBar.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "64 px top bar (staff, teen): back pill + trail, jump-to-page search (\"/\"), help, notifications.",
+      "data_flow": "role → Wayfinding (full) · getNavForRole → PageSearch · NotificationBell",
+      "related": [
+        "components/shell/Breadcrumbs.tsx",
+        "components/shell/SideNav.tsx",
+        "components/NotificationBell.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/YoungBackRow.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "Ages 5–8 sub-pages: one big Back button above the page (no trail); nothing on Home.",
+      "data_flow": "",
+      "related": [
+        "components/shell/Breadcrumbs.tsx",
+        "components/navigation/AppShell.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/YoungRail.tsx",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "Ages 5–8: 124 px icon rail (owl, Home/Learn/Stars/Map tiles, round Help), no breadcrumbs.",
+      "data_flow": "pathname → active tile; sub-pages get one big Back (Wayfinding variant \"young\") from the page frame",
+      "related": [
+        "components/shell/AppShellFrame.tsx",
+        "components/shell/Breadcrumbs.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/nav-items.ts",
+      "tag": "app-shell",
+      "layer": "frontend",
+      "description": "The sidebar's items: the role's nav plus what depends on live data (a running session,",
+      "data_flow": "AppShell (server: live session, supervisorMoneyFor, gamificationFor) → ShellUser → shellNavItems → SideNav, PageSearch",
+      "related": [
+        "components/dashboard/config/dashboardActions.ts, lib/supervisor-money.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/supervisor-money.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/navigation.ts",
+      "tag": "app-shell",
+      "layer": "domain",
+      "description": "Which frame wraps a signed-in page, and how a long trail folds up.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 239
+    },
+    {
+      "file": "lib/student-band.ts",
+      "tag": "app-shell",
+      "layer": "domain",
+      "description": "Age tier picks the student shell: icon rail (5–8), top tabs (9–13), dark sidebar (14+).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 15
+    },
+    {
+      "file": "tests/api/app-shell.test.ts",
+      "tag": "app-shell",
+      "layer": "test",
+      "description": "Which shell each role/age gets, the nav it lists, and how the trail collapses.",
+      "data_flow": "",
+      "related": [
+        "lib/navigation.ts",
+        "lib/student-band.ts",
+        "components/dashboard/config/dashboardActions.ts",
+        "components/shell/Breadcrumbs.tsx",
+        "components/Footer.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/helpers/shell.ts",
+      "tag": "app-shell",
+      "layer": "test",
+      "description": "E2E helper: the theme switch and sign-out live in the account menu (sidebar, top bar or rail).",
+      "data_flow": "",
+      "related": [
+        "components/shell/AccountMenu.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "(STUDENT: dateOfBirth",
+      "type": "data_flow",
+      "label": "auth() session → (STUDENT: dateOfBirth"
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "studentTier) (PARENT: children + al_child cookie)",
+      "type": "data_flow",
+      "label": "(STUDENT: dateOfBirth → studentTier) (PARENT: children + al_child cookie)"
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "shellFor",
+      "type": "data_flow",
+      "label": "studentTier) (PARENT: children + al_child cookie) → shellFor"
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "frame (global)",
+      "type": "data_flow",
+      "label": "shellFor → frame (global)"
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "lib/student-band.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/TopBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/StudentTabs.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/YoungRail.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "components/shell/ParentNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "app/dashboard/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/navigation/AppShell.tsx",
+      "to": "app/admin/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/AccountMenu.tsx",
+      "to": "AccountMenu",
+      "type": "data_flow",
+      "label": "shell user → AccountMenu"
+    },
+    {
+      "from": "components/shell/AccountMenu.tsx",
+      "to": "ThemeToggle (ThemeContext) · signOut (next-auth)",
+      "type": "data_flow",
+      "label": "AccountMenu → ThemeToggle (ThemeContext) · signOut (next-auth)"
+    },
+    {
+      "from": "components/shell/AccountMenu.tsx",
+      "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/AccountMenu.tsx",
+      "to": "components/ThemeToggle.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/PageSearch.tsx",
+      "to": "getNavForRole",
+      "type": "data_flow",
+      "label": "role → getNavForRole"
+    },
+    {
+      "from": "components/shell/PageSearch.tsx",
+      "to": "filter by typed text",
+      "type": "data_flow",
+      "label": "getNavForRole → filter by typed text"
+    },
+    {
+      "from": "components/shell/PageSearch.tsx",
+      "to": "links; Enter opens the first match",
+      "type": "data_flow",
+      "label": "filter by typed text → links; Enter opens the first match"
+    },
+    {
+      "from": "components/shell/PageSearch.tsx",
+      "to": "components/shell/TopBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/PageSearch.tsx",
+      "to": "components/dashboard/config/dashboardActions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/ParentNav.tsx",
+      "to": "tabs; children (server)",
+      "type": "data_flow",
+      "label": "getNavForRole(PARENT) + crumbsFor → tabs; children (server)"
+    },
+    {
+      "from": "components/shell/ParentNav.tsx",
+      "to": "ChildSwitcher; Wayfinding \"full\"",
+      "type": "data_flow",
+      "label": "tabs; children (server) → ChildSwitcher; Wayfinding \"full\""
+    },
+    {
+      "from": "components/shell/ParentNav.tsx",
+      "to": "components/shell/ChildSwitcher.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/ParentNav.tsx",
+      "to": "components/shell/AppShellFrame.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/ShellUI.tsx",
+      "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/ShellUI.tsx",
+      "to": "components/shell/TopBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/SideNav.tsx",
+      "to": "shellNavItems (role nav + live session + D5 money) + crumbsFor (active item)",
+      "type": "data_flow",
+      "label": "ShellUser → shellNavItems (role nav + live session + D5 money) + crumbsFor (active item)"
+    },
+    {
+      "from": "components/shell/SideNav.tsx",
+      "to": "links; ShellUI.navOpen",
+      "type": "data_flow",
+      "label": "shellNavItems (role nav + live session + D5 money) + crumbsFor (active item) → links; ShellUI.navOpen"
+    },
+    {
+      "from": "components/shell/SideNav.tsx",
+      "to": "phone drawer",
+      "type": "data_flow",
+      "label": "links; ShellUI.navOpen → phone drawer"
+    },
+    {
+      "from": "components/shell/SideNav.tsx",
+      "to": "components/dashboard/config/dashboardActions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/SideNav.tsx",
+      "to": "components/shell/AccountMenu.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/SideNav.tsx",
+      "to": "components/shell/ShellUI.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/StudentTabs.tsx",
+      "to": "tabs; Wayfinding variant \"short\"",
+      "type": "data_flow",
+      "label": "getNavForRole(STUDENT) + crumbsFor (active tab) → tabs; Wayfinding variant \"short\""
+    },
+    {
+      "from": "components/shell/StudentTabs.tsx",
+      "to": "back pill + page name",
+      "type": "data_flow",
+      "label": "tabs; Wayfinding variant \"short\" → back pill + page name"
+    },
+    {
+      "from": "components/shell/StudentTabs.tsx",
+      "to": "components/shell/AppShellFrame.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/StudentTabs.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/TopBar.tsx",
+      "to": "Wayfinding (full) · getNavForRole",
+      "type": "data_flow",
+      "label": "role → Wayfinding (full) · getNavForRole"
+    },
+    {
+      "from": "components/shell/TopBar.tsx",
+      "to": "PageSearch · NotificationBell",
+      "type": "data_flow",
+      "label": "Wayfinding (full) · getNavForRole → PageSearch · NotificationBell"
+    },
+    {
+      "from": "components/shell/TopBar.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/TopBar.tsx",
+      "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/TopBar.tsx",
+      "to": "components/NotificationBell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/YoungBackRow.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/YoungBackRow.tsx",
+      "to": "components/navigation/AppShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/YoungRail.tsx",
+      "to": "active tile; sub-pages get one big Back (Wayfinding variant \"young\") from the page frame",
+      "type": "data_flow",
+      "label": "pathname → active tile; sub-pages get one big Back (Wayfinding variant \"young\") from the page frame"
+    },
+    {
+      "from": "components/shell/YoungRail.tsx",
+      "to": "components/shell/AppShellFrame.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/YoungRail.tsx",
+      "to": "components/shell/Breadcrumbs.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/nav-items.ts",
+      "to": "ShellUser",
+      "type": "data_flow",
+      "label": "AppShell (server: live session, supervisorMoneyFor, gamificationFor) → ShellUser"
+    },
+    {
+      "from": "components/shell/nav-items.ts",
+      "to": "shellNavItems",
+      "type": "data_flow",
+      "label": "ShellUser → shellNavItems"
+    },
+    {
+      "from": "components/shell/nav-items.ts",
+      "to": "SideNav, PageSearch",
+      "type": "data_flow",
+      "label": "shellNavItems → SideNav, PageSearch"
+    },
+    {
+      "from": "components/shell/nav-items.ts",
+      "to": "components/dashboard/config/dashboardActions.ts, lib/supervisor-money.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/app-shell.test.ts",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/app-shell.test.ts",
+      "to": "lib/student-band.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/app-shell.test.ts",
+      "to": "components/dashboard/config/dashboardActions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/app-shell.test.ts",
+      "to": "components/shell/Breadcrumbs.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/app-shell.test.ts",
+      "to": "components/Footer.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/helpers/shell.ts",
+      "to": "components/shell/AccountMenu.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

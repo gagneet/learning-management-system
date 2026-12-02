@@ -1,0 +1,421 @@
+{
+  "tag": "student-home",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 9,
+  "nodes": [
+    {
+      "file": "app/dashboard/student/page.tsx",
+      "tag": "student-home",
+      "layer": "frontend",
+      "description": "/dashboard/student: one home per age tier (5–8, 9–13, 14+), picked on the server from date of birth.",
+      "data_flow": "auth() → loadStudentHome (own data, centre zone) → view.tier → YoungHome | MiddleHome | TeenHome",
+      "related": [
+        "lib/student-home-data.ts",
+        "lib/student-band.ts (studentTier)",
+        "components/student-home/YoungHome.tsx",
+        "components/student-home/MiddleHome.tsx",
+        "components/student-home/TeenHome.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-home/MiddleHome.tsx",
+      "tag": "student-home",
+      "layer": "frontend",
+      "description": "Ages 9–13 home: today's plan + Continue, homework, the teal level card, tutor note, weekly run.",
+      "data_flow": "StudentHomeView (lib/student-home-data.ts) → sections; no XP, no level number from points, no ranking",
+      "related": [
+        "design_handoff_aetherlearn/designs/Student Home - Middle (9-13).dc.html",
+        "lib/student-home.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-home-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-home/ReadAloudButton.tsx",
+      "tag": "student-home",
+      "layer": "frontend",
+      "description": "\"Read to me\" (ages 5–8): reads the page's words aloud with the browser's own speech (Web Speech API).",
+      "data_flow": "text prop → speechSynthesis.speak (no network, nothing stored); hidden where the browser has no speech",
+      "related": [
+        "components/student-home/YoungHome.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/student-home/TeenHome.tsx",
+      "tag": "student-home",
+      "layer": "frontend",
+      "description": "Ages 14+ home: three summary cards, Subjects table, level line vs expected, homework, goals, private feedback.",
+      "data_flow": "StudentHomeView (lib/student-home-data.ts) → cards/table/LineChart (the dark sidebar is the shell's)",
+      "related": [
+        "design_handoff_aetherlearn/designs/Student Home - Teen (14+).dc.html",
+        "lib/student-home.ts (levelChart, vsYear, dueThisWeek)",
+        "components/charts/LineChart.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-home-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-home/YoungHome.tsx",
+      "tag": "student-home",
+      "layer": "frontend",
+      "description": "Ages 5–8 home: \"Hi {name}!\", three huge step cards, the reading path and My stars. No numbers but the stars.",
+      "data_flow": "StudentHomeView (lib/student-home-data.ts) → cards; Start = the plan's current step",
+      "related": [
+        "design_handoff_aetherlearn/designs/Student Home - Young (5-8).dc.html",
+        "lib/student-home.ts (youngSteps, pathWindow, readingFirst)",
+        "components/student-home/ReadAloudButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-home-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/student-home-data.ts",
+      "tag": "student-home",
+      "layer": "service",
+      "description": "Loads everything the student home shows, for the signed-in student only, in the centre's zone.",
+      "data_flow": "app/dashboard/student/page.tsx → loadStudentHome → Prisma (own rows, centre-scoped) → lib/student-home.ts → StudentHomeView",
+      "related": [
+        "lib/student-home.ts",
+        "components/student-home/YoungHome.tsx",
+        "components/student-home/MiddleHome.tsx",
+        "components/student-home/TeenHome.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/student-home.ts",
+      "tag": "student-home",
+      "layer": "domain",
+      "description": "Pure shaping for the student home (all three age tiers): plan steps, homework, levels, weekly run.",
+      "data_flow": "lib/student-home-data.ts (Prisma rows) → these functions → StudentHomeView → components/student-home/*",
+      "related": [
+        "lib/student-home-data.ts",
+        "app/dashboard/student/page.tsx",
+        "lib/tutoring/workspace.ts (currentPlanItem)",
+        "lib/tutoring/levels.ts (students see Year levels only)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-home.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-home-views.test.ts",
+      "tag": "student-home",
+      "layer": "test",
+      "description": "The three student homes render the designed sections from a view, with no XP, ranks or streaks.",
+      "data_flow": "",
+      "related": [
+        "components/student-home/YoungHome.tsx",
+        "components/student-home/MiddleHome.tsx",
+        "components/student-home/TeenHome.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-home.test.ts",
+      "tag": "student-home",
+      "layer": "test",
+      "description": "Pure shaping for the three student homes: plan steps, homework rows, levels, weekly run, chart.",
+      "data_flow": "",
+      "related": [
+        "lib/student-home.ts",
+        "components/student-home/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/student/page.tsx",
+      "to": "loadStudentHome (own data, centre zone)",
+      "type": "data_flow",
+      "label": "auth() → loadStudentHome (own data, centre zone)"
+    },
+    {
+      "from": "app/dashboard/student/page.tsx",
+      "to": "view.tier",
+      "type": "data_flow",
+      "label": "loadStudentHome (own data, centre zone) → view.tier"
+    },
+    {
+      "from": "app/dashboard/student/page.tsx",
+      "to": "YoungHome | MiddleHome | TeenHome",
+      "type": "data_flow",
+      "label": "view.tier → YoungHome | MiddleHome | TeenHome"
+    },
+    {
+      "from": "app/dashboard/student/page.tsx",
+      "to": "lib/student-home-data.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/page.tsx",
+      "to": "lib/student-band.ts (studentTier)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/page.tsx",
+      "to": "components/student-home/YoungHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/page.tsx",
+      "to": "components/student-home/MiddleHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/page.tsx",
+      "to": "components/student-home/TeenHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/MiddleHome.tsx",
+      "to": "sections; no XP, no level number from points, no ranking",
+      "type": "data_flow",
+      "label": "StudentHomeView (lib/student-home-data.ts) → sections; no XP, no level number from points, no ranking"
+    },
+    {
+      "from": "components/student-home/MiddleHome.tsx",
+      "to": "design_handoff_aetherlearn/designs/Student Home - Middle (9-13).dc.html",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/MiddleHome.tsx",
+      "to": "lib/student-home.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/ReadAloudButton.tsx",
+      "to": "speechSynthesis.speak (no network, nothing stored); hidden where the browser has no speech",
+      "type": "data_flow",
+      "label": "text prop → speechSynthesis.speak (no network, nothing stored); hidden where the browser has no speech"
+    },
+    {
+      "from": "components/student-home/ReadAloudButton.tsx",
+      "to": "components/student-home/YoungHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/TeenHome.tsx",
+      "to": "cards/table/LineChart (the dark sidebar is the shell's)",
+      "type": "data_flow",
+      "label": "StudentHomeView (lib/student-home-data.ts) → cards/table/LineChart (the dark sidebar is the shell's)"
+    },
+    {
+      "from": "components/student-home/TeenHome.tsx",
+      "to": "design_handoff_aetherlearn/designs/Student Home - Teen (14+).dc.html",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/TeenHome.tsx",
+      "to": "lib/student-home.ts (levelChart, vsYear, dueThisWeek)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/TeenHome.tsx",
+      "to": "components/charts/LineChart.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/YoungHome.tsx",
+      "to": "cards; Start = the plan's current step",
+      "type": "data_flow",
+      "label": "StudentHomeView (lib/student-home-data.ts) → cards; Start = the plan's current step"
+    },
+    {
+      "from": "components/student-home/YoungHome.tsx",
+      "to": "design_handoff_aetherlearn/designs/Student Home - Young (5-8).dc.html",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/YoungHome.tsx",
+      "to": "lib/student-home.ts (youngSteps, pathWindow, readingFirst)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/YoungHome.tsx",
+      "to": "components/student-home/ReadAloudButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-home-data.ts",
+      "to": "loadStudentHome",
+      "type": "data_flow",
+      "label": "app/dashboard/student/page.tsx → loadStudentHome"
+    },
+    {
+      "from": "lib/student-home-data.ts",
+      "to": "Prisma (own rows, centre-scoped)",
+      "type": "data_flow",
+      "label": "loadStudentHome → Prisma (own rows, centre-scoped)"
+    },
+    {
+      "from": "lib/student-home-data.ts",
+      "to": "lib/student-home.ts",
+      "type": "data_flow",
+      "label": "Prisma (own rows, centre-scoped) → lib/student-home.ts"
+    },
+    {
+      "from": "lib/student-home-data.ts",
+      "to": "StudentHomeView",
+      "type": "data_flow",
+      "label": "lib/student-home.ts → StudentHomeView"
+    },
+    {
+      "from": "lib/student-home-data.ts",
+      "to": "lib/student-home.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-home-data.ts",
+      "to": "components/student-home/YoungHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-home-data.ts",
+      "to": "components/student-home/MiddleHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-home-data.ts",
+      "to": "components/student-home/TeenHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-home.ts",
+      "to": "these functions",
+      "type": "data_flow",
+      "label": "lib/student-home-data.ts (Prisma rows) → these functions"
+    },
+    {
+      "from": "lib/student-home.ts",
+      "to": "StudentHomeView",
+      "type": "data_flow",
+      "label": "these functions → StudentHomeView"
+    },
+    {
+      "from": "lib/student-home.ts",
+      "to": "components/student-home/*",
+      "type": "data_flow",
+      "label": "StudentHomeView → components/student-home/*"
+    },
+    {
+      "from": "lib/student-home.ts",
+      "to": "lib/student-home-data.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-home.ts",
+      "to": "app/dashboard/student/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-home.ts",
+      "to": "lib/tutoring/workspace.ts (currentPlanItem)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-home.ts",
+      "to": "lib/tutoring/levels.ts (students see Year levels only)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-home-views.test.ts",
+      "to": "components/student-home/YoungHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-home-views.test.ts",
+      "to": "components/student-home/MiddleHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-home-views.test.ts",
+      "to": "components/student-home/TeenHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-home.test.ts",
+      "to": "lib/student-home.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-home.test.ts",
+      "to": "components/student-home/*",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

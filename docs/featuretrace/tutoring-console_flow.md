@@ -8,7 +8,8 @@ flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
         n_app_dashboard_tutor_sessions__id__live_page_tsx["page.tsx<br/><small>Live tutor console: loads every enrolled student's…</small>"]
-        n_components_tutoring_TutorConsole_tsx["TutorConsole.tsx<br/><small>Tutor console: every student as a tile sorted by n…</small>"]
+        n_components_tutoring_ConsoleParts_tsx["ConsoleParts.tsx<br/><small>Console view parts (no hooks): student tile, 'Need…</small>"]
+        n_components_tutoring_TutorConsole_tsx["TutorConsole.tsx<br/><small>Tutor console: who needs you now, the room at a gl…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -23,7 +24,9 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_tutor_live_console_test_ts["tutor-live-console.test.ts<br/><small>Live console redesign: where each student is, who …</small>"]
         n_tests_api_tutoring_console_test_ts["tutoring-console.test.ts<br/><small>TC-7 rules: each student's need state, need rankin…</small>"]
+        n_tests_my_day_links_spec_ts["my-day-links.spec.ts<br/><small>My Day leads the tutor to where the work is: tiles…</small>"]
         n_tests_tutoring_console_spec_ts["tutoring-console.spec.ts<br/><small>E2E: the tutor sees every student by need, opens f…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -37,12 +40,13 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_0["auth()"]
     n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_1["canRunConsole"]
     n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_0 --> n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_1
-    n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_2["Session + enrolments + plans + help + ActivityLog"]
+    n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_2["Session + enrolments + plans + help + ActivityLog + open video joins"]
     n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_1 --> n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_2
-    n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_3["studentState/sortByNeed"]
-    n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_2 --> n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_3
-    n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_4["TutorConsole (centre-scoped)"]
-    n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_3 --> n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_4
+    n_flow_n_components_tutoring_ConsoleParts_tsx_0["console page tiles (studentState, studentLocation, waitMinutes)"]
+    n_flow_n_components_tutoring_ConsoleParts_tsx_1["TutorConsole"]
+    n_flow_n_components_tutoring_ConsoleParts_tsx_0 --> n_flow_n_components_tutoring_ConsoleParts_tsx_1
+    n_flow_n_components_tutoring_ConsoleParts_tsx_2["these parts"]
+    n_flow_n_components_tutoring_ConsoleParts_tsx_1 --> n_flow_n_components_tutoring_ConsoleParts_tsx_2
     n_flow_n_components_tutoring_TutorConsole_tsx_0["console page props"]
     n_flow_n_components_tutoring_TutorConsole_tsx_1["POST visits, PATCH help-requests, POST tutor-notes, PUT session status"]
     n_flow_n_components_tutoring_TutorConsole_tsx_0 --> n_flow_n_components_tutoring_TutorConsole_tsx_1
@@ -67,7 +71,13 @@ flowchart LR
     n_app_api_academic_sessions__sessionId__visits_route_ts -.- n_lib_tutoring_console_ts
     n_app_dashboard_tutor_sessions__id__live_page_tsx -.- n_lib_tutoring_console_ts
     n_app_dashboard_tutor_sessions__id__live_page_tsx -.- n_components_tutoring_TutorConsole_tsx
+    n_app_dashboard_tutor_sessions__id__live_page_tsx -.- n_components_tutoring_ConsoleParts_tsx
+    n_components_tutoring_ConsoleParts_tsx -.- n_lib_tutoring_console_ts
+    n_components_tutoring_ConsoleParts_tsx -.- n_components_tutoring_TutorConsole_tsx
     n_components_tutoring_TutorConsole_tsx -.- n_lib_tutoring_console_ts
+    n_tests_api_tutor_live_console_test_ts -.- n_lib_tutoring_console_ts
+    n_tests_api_tutor_live_console_test_ts -.- n_components_tutoring_ConsoleParts_tsx
+    n_tests_api_tutor_live_console_test_ts -.- n_app_dashboard_tutor_sessions__id__live_page_tsx
     n_tests_api_tutoring_console_test_ts -.- n_lib_tutoring_console_ts
     n_tests_api_tutoring_console_test_ts -.- n_app_api_academic_sessions__sessionId__visits_route_ts
     n_tests_tutoring_console_spec_ts -.- n_components_tutoring_TutorConsole_tsx
@@ -75,11 +85,11 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_tutor_sessions__id__live_page_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
+    class n_app_dashboard_tutor_sessions__id__live_page_tsx,n_components_tutoring_ConsoleParts_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_academic_sessions__sessionId__visits_route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_tutoring_console_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_tutoring_console_test_ts,n_tests_tutoring_console_spec_ts testClass
+    class n_tests_api_tutor_live_console_test_ts,n_tests_api_tutoring_console_test_ts,n_tests_my_day_links_spec_ts,n_tests_tutoring_console_spec_ts testClass
 ```

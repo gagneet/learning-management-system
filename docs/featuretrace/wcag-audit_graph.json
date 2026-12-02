@@ -1,0 +1,67 @@
+{
+  "tag": "wcag-audit",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 1,
+  "nodes": [
+    {
+      "file": "tests/a11y.spec.ts",
+      "tag": "wcag-audit",
+      "layer": "test",
+      "description": "E2E: axe-core WCAG 2.2 AA checks on each role's main pages, in Light and Dark.",
+      "data_flow": "role login → page → AxeBuilder (wcag2a/2aa/21a/21aa/22aa) → violations",
+      "related": [
+        "contexts/ThemeContext.tsx",
+        "app/globals.css",
+        "components/Header.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "tests/a11y.spec.ts",
+      "to": "page",
+      "type": "data_flow",
+      "label": "role login → page"
+    },
+    {
+      "from": "tests/a11y.spec.ts",
+      "to": "AxeBuilder (wcag2a/2aa/21a/21aa/22aa)",
+      "type": "data_flow",
+      "label": "page → AxeBuilder (wcag2a/2aa/21a/21aa/22aa)"
+    },
+    {
+      "from": "tests/a11y.spec.ts",
+      "to": "violations",
+      "type": "data_flow",
+      "label": "AxeBuilder (wcag2a/2aa/21a/21aa/22aa) → violations"
+    },
+    {
+      "from": "tests/a11y.spec.ts",
+      "to": "contexts/ThemeContext.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y.spec.ts",
+      "to": "app/globals.css",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/a11y.spec.ts",
+      "to": "components/Header.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

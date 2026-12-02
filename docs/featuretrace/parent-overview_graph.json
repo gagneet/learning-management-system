@@ -1,0 +1,306 @@
+{
+  "tag": "parent-overview",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/dashboard/parent/ChildPills.tsx",
+      "tag": "parent-overview",
+      "layer": "frontend",
+      "description": "In-page child pills (design: 60 px, avatar 42): same cookie as the header switcher.",
+      "data_flow": "click → rememberChild (al_child cookie) → router.refresh() → page.tsx selectedChild()",
+      "related": [
+        "lib/parent-child.ts",
+        "components/shell/ChildSwitcher.tsx",
+        "app/dashboard/parent/ParentDashboardView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/parent/ParentDashboardView.tsx",
+      "tag": "parent-overview",
+      "layer": "frontend",
+      "description": "Parent dashboard (design: Parent Dashboard): child pills, \"How {child} is going\" subject cards",
+      "data_flow": "page.tsx (Prisma → lib/parent-overview) → ParentView props → this view",
+      "related": [
+        "app/dashboard/parent/page.tsx",
+        "app/dashboard/parent/ChildPills.tsx",
+        "lib/parent-overview.ts",
+        "components/parent/ReportAbsenceButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-dashboard-view.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/parent/page.tsx",
+      "tag": "parent-overview",
+      "layer": "frontend",
+      "description": "Parent dashboard for the selected child (header switcher / in-page pills, al_child cookie).",
+      "data_flow": "auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview → ParentDashboardView",
+      "related": [
+        "lib/parent-overview.ts",
+        "lib/parent-child.ts",
+        "app/dashboard/parent/ParentDashboardView.tsx",
+        "app/dashboard/parent/ChildPills.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/parent-overview.ts",
+      "tag": "parent-overview",
+      "layer": "domain",
+      "description": "Pure shaping for the parent dashboard: Year-level subject cards, the level-vs-age line by term,",
+      "data_flow": "app/dashboard/parent/page.tsx (Prisma rows) → these helpers → ParentDashboardView props",
+      "related": [
+        "app/dashboard/parent/page.tsx",
+        "app/dashboard/parent/ParentDashboardView.tsx",
+        "lib/tutoring/levels.ts (levelLabel FAMILY)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-overview.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-dashboard-view.test.ts",
+      "tag": "parent-overview",
+      "layer": "test",
+      "description": "The parent dashboard view: one h1, Year levels only, shared notes, payments, no XP/ranks.",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/parent/ParentDashboardView.tsx",
+        "app/dashboard/parent/ChildPills.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-overview.test.ts",
+      "tag": "parent-overview",
+      "layer": "test",
+      "description": "Parent dashboard shaping: Year levels only, term line, labels.",
+      "data_flow": "",
+      "related": [
+        "lib/parent-overview.ts",
+        "app/dashboard/parent/ParentDashboardView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/parent/ChildPills.tsx",
+      "to": "rememberChild (al_child cookie)",
+      "type": "data_flow",
+      "label": "click → rememberChild (al_child cookie)"
+    },
+    {
+      "from": "app/dashboard/parent/ChildPills.tsx",
+      "to": "router.refresh()",
+      "type": "data_flow",
+      "label": "rememberChild (al_child cookie) → router.refresh()"
+    },
+    {
+      "from": "app/dashboard/parent/ChildPills.tsx",
+      "to": "page.tsx selectedChild()",
+      "type": "data_flow",
+      "label": "router.refresh() → page.tsx selectedChild()"
+    },
+    {
+      "from": "app/dashboard/parent/ChildPills.tsx",
+      "to": "lib/parent-child.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ChildPills.tsx",
+      "to": "components/shell/ChildSwitcher.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ChildPills.tsx",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "lib/parent-overview)",
+      "type": "data_flow",
+      "label": "page.tsx (Prisma → lib/parent-overview)"
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "ParentView props",
+      "type": "data_flow",
+      "label": "lib/parent-overview) → ParentView props"
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "this view",
+      "type": "data_flow",
+      "label": "ParentView props → this view"
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "app/dashboard/parent/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "app/dashboard/parent/ChildPills.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "lib/parent-overview.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "parent's children",
+      "type": "data_flow",
+      "label": "auth → parent's children"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "selectedChild(cookie)",
+      "type": "data_flow",
+      "label": "parent's children → selectedChild(cookie)"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "Prisma (that child only) + starsForStudent",
+      "type": "data_flow",
+      "label": "selectedChild(cookie) → Prisma (that child only) + starsForStudent"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-overview",
+      "type": "data_flow",
+      "label": "Prisma (that child only) + starsForStudent → lib/parent-overview"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "ParentDashboardView",
+      "type": "data_flow",
+      "label": "lib/parent-overview → ParentDashboardView"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-overview.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-child.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "app/dashboard/parent/ChildPills.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-overview.ts",
+      "to": "these helpers",
+      "type": "data_flow",
+      "label": "app/dashboard/parent/page.tsx (Prisma rows) → these helpers"
+    },
+    {
+      "from": "lib/parent-overview.ts",
+      "to": "ParentDashboardView props",
+      "type": "data_flow",
+      "label": "these helpers → ParentDashboardView props"
+    },
+    {
+      "from": "lib/parent-overview.ts",
+      "to": "app/dashboard/parent/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-overview.ts",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-overview.ts",
+      "to": "lib/tutoring/levels.ts (levelLabel FAMILY)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-dashboard-view.test.ts",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-dashboard-view.test.ts",
+      "to": "app/dashboard/parent/ChildPills.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-overview.test.ts",
+      "to": "lib/parent-overview.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-overview.test.ts",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -12,13 +12,14 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/student-traits/route.ts",
-          "line": 6
+          "line": 9
         }
       ],
       "callers": [
-        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:311"
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:358"
       ],
       "stores": [
+        "AuditEvent",
         "Course",
         "StudentStrengthWeakness",
         "User"
@@ -35,7 +36,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-traits/route.ts",
-          "line": 76
+          "line": 86
         }
       ],
       "callers": [],
@@ -59,6 +60,10 @@
       "layer": "frontend"
     },
     {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -78,6 +83,10 @@
     },
     {
       "name": "StudentStrengthWeakness",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
       "kind": "postgres_table"
     }
   ],
@@ -99,20 +108,22 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:311",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:358",
           "POST /api/v1/student-traits",
-          "app/api/v1/student-traits/route.ts:6",
+          "app/api/v1/student-traits/route.ts:9",
+          "AuditEvent",
           "Course",
           "StudentStrengthWeakness",
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:311"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:358"
         ],
         "handler_locations": [
-          "app/api/v1/student-traits/route.ts:6"
+          "app/api/v1/student-traits/route.ts:9"
         ],
         "stores": [
+          "AuditEvent",
           "Course",
           "StudentStrengthWeakness",
           "User"
@@ -129,13 +140,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/student-traits",
-          "app/api/v1/student-traits/route.ts:76",
+          "app/api/v1/student-traits/route.ts:86",
           "StudentStrengthWeakness",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-traits/route.ts:76"
+          "app/api/v1/student-traits/route.ts:86"
         ],
         "stores": [
           "StudentStrengthWeakness",

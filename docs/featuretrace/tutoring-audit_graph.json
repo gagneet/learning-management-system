@@ -1,0 +1,54 @@
+{
+  "tag": "tutoring-audit",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 1,
+  "nodes": [
+    {
+      "file": "tests/api/audit-coverage.test.ts",
+      "tag": "tutoring-audit",
+      "layer": "test",
+      "description": "TC-10: every state-changing tutoring route writes an audit entry (lib/audit.ts).",
+      "data_flow": "tests → scan app/api route files → each POST/PUT/PATCH/DELETE module calls an audit helper",
+      "related": [
+        "lib/audit.ts",
+        "tests/api/tutoring-work-record.test.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "tests/api/audit-coverage.test.ts",
+      "to": "scan app/api route files",
+      "type": "data_flow",
+      "label": "tests → scan app/api route files"
+    },
+    {
+      "from": "tests/api/audit-coverage.test.ts",
+      "to": "each POST/PUT/PATCH/DELETE module calls an audit helper",
+      "type": "data_flow",
+      "label": "scan app/api route files → each POST/PUT/PATCH/DELETE module calls an audit helper"
+    },
+    {
+      "from": "tests/api/audit-coverage.test.ts",
+      "to": "lib/audit.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/audit-coverage.test.ts",
+      "to": "tests/api/tutoring-work-record.test.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

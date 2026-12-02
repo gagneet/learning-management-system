@@ -1,7 +1,7 @@
 {
   "tag": "tutoring-console",
   "generated_by": "repolens featuretrace map",
-  "node_count": 6,
+  "node_count": 9,
   "nodes": [
     {
       "file": "app/api/academic/sessions/[sessionId]/visits/route.ts",
@@ -26,10 +26,11 @@
       "tag": "tutoring-console",
       "layer": "frontend",
       "description": "Live tutor console: loads every enrolled student's state; ?focus= opens one student.",
-      "data_flow": "auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog → studentState/sortByNeed → TutorConsole (centre-scoped)",
+      "data_flow": "auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins",
       "related": [
         "lib/tutoring/console.ts",
-        "components/tutoring/TutorConsole.tsx"
+        "components/tutoring/TutorConsole.tsx",
+        "components/tutoring/ConsoleParts.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -38,13 +39,33 @@
       "line_no": 1
     },
     {
+      "file": "components/tutoring/ConsoleParts.tsx",
+      "tag": "tutoring-console",
+      "layer": "frontend",
+      "description": "Console view parts (no hooks): student tile, \"Needs you now\" queue, \"Room at a glance\".",
+      "data_flow": "console page tiles (studentState, studentLocation, waitMinutes) → TutorConsole → these parts",
+      "related": [
+        "lib/tutoring/console.ts",
+        "components/tutoring/TutorConsole.tsx",
+        "app/dashboard/tutor/sessions/[id]/live/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-live-console.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "components/tutoring/TutorConsole.tsx",
       "tag": "tutoring-console",
       "layer": "frontend",
-      "description": "Tutor console: every student as a tile sorted by need; focus mode for one student.",
+      "description": "Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.",
       "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)",
       "related": [
         "lib/tutoring/console.ts",
+        "components/tutoring/ConsoleParts.tsx",
         "app/dashboard/tutor/sessions/[id]/live/page.tsx",
         "components/tutoring/PlanEditor.tsx"
       ],
@@ -69,8 +90,25 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutoring-console.test.ts"
+        "tests/api/tutoring-console.test.ts, tests/api/tutor-live-console.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-live-console.test.ts",
+      "tag": "tutoring-console",
+      "layer": "test",
+      "description": "Live console redesign: where each student is, who needs you now, the room at a glance, tiles.",
+      "data_flow": "",
+      "related": [
+        "lib/tutoring/console.ts",
+        "components/tutoring/ConsoleParts.tsx",
+        "app/dashboard/tutor/sessions/[id]/live/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -82,6 +120,21 @@
       "related": [
         "lib/tutoring/console.ts",
         "app/api/academic/sessions/[sessionId]/visits/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/my-day-links.spec.ts",
+      "tag": "tutoring-console",
+      "layer": "test",
+      "description": "My Day leads the tutor to where the work is: tiles link to their lists,",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/tutor/my-day/MyDayClient.tsx, components/help/HelpRequestDetailPage.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -139,21 +192,9 @@
     },
     {
       "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
-      "to": "Session + enrolments + plans + help + ActivityLog",
+      "to": "Session + enrolments + plans + help + ActivityLog + open video joins",
       "type": "data_flow",
-      "label": "canRunConsole → Session + enrolments + plans + help + ActivityLog"
-    },
-    {
-      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
-      "to": "studentState/sortByNeed",
-      "type": "data_flow",
-      "label": "Session + enrolments + plans + help + ActivityLog → studentState/sortByNeed"
-    },
-    {
-      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
-      "to": "TutorConsole (centre-scoped)",
-      "type": "data_flow",
-      "label": "studentState/sortByNeed → TutorConsole (centre-scoped)"
+      "label": "canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins"
     },
     {
       "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
@@ -164,6 +205,42 @@
     {
       "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
       "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "components/tutoring/ConsoleParts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ConsoleParts.tsx",
+      "to": "TutorConsole",
+      "type": "data_flow",
+      "label": "console page tiles (studentState, studentLocation, waitMinutes) → TutorConsole"
+    },
+    {
+      "from": "components/tutoring/ConsoleParts.tsx",
+      "to": "these parts",
+      "type": "data_flow",
+      "label": "TutorConsole → these parts"
+    },
+    {
+      "from": "components/tutoring/ConsoleParts.tsx",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ConsoleParts.tsx",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ConsoleParts.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -182,6 +259,12 @@
     {
       "from": "components/tutoring/TutorConsole.tsx",
       "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "components/tutoring/ConsoleParts.tsx",
       "type": "related",
       "label": ""
     },
@@ -234,6 +317,24 @@
       "label": ""
     },
     {
+      "from": "tests/api/tutor-live-console.test.ts",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-live-console.test.ts",
+      "to": "components/tutoring/ConsoleParts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-live-console.test.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/api/tutoring-console.test.ts",
       "to": "lib/tutoring/console.ts, POST /api/academic/sessions/[sessionId]/visits (centre-scoped)",
       "type": "data_flow",
@@ -248,6 +349,12 @@
     {
       "from": "tests/api/tutoring-console.test.ts",
       "to": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/my-day-links.spec.ts",
+      "to": "app/dashboard/tutor/my-day/MyDayClient.tsx, components/help/HelpRequestDetailPage.tsx",
       "type": "related",
       "label": ""
     },

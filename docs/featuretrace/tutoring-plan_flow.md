@@ -7,11 +7,11 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_dashboard_tutor_planner_SessionPlannerClient_tsx["SessionPlannerClient.tsx<br/><small>Planner screen: calendar of the tutor's sessions a…</small>"]
-        n_app_dashboard_tutor_planner_page_tsx["page.tsx<br/><small>Tutor planner: month calendar plus the 'plan a ses…</small>"]
-        n_app_dashboard_tutor_sessions__id__page_tsx["page.tsx<br/><small>Tutor's session page: details, every student's pla…</small>"]
+        n_app_dashboard_tutor_planner_SessionPlannerClient_tsx["SessionPlannerClient.tsx<br/><small>Planner screen (template E): header, then the plan…</small>"]
+        n_app_dashboard_tutor_planner_page_tsx["page.tsx<br/><small>Tutor planner: students with their levels, a live …</small>"]
+        n_app_dashboard_tutor_sessions__id__page_tsx["page.tsx<br/><small>Tutor's session page (template C): header with 'St…</small>"]
         n_components_tutoring_PlanEditor_tsx["PlanEditor.tsx<br/><small>Each student's plan for a session; the tutor reord…</small>"]
-        n_components_tutoring_PlanSessionForm_tsx["PlanSessionForm.tsx<br/><small>Tutor's 'plan a session' form: when, how long, whe…</small>"]
+        n_components_tutoring_PlanSessionForm_tsx["PlanSessionForm.tsx<br/><small>Plan-a-session workspace: session details, then th…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -64,20 +64,16 @@ flowchart LR
     n_flow_n_app_api_academic_sessions_manage_route_ts_3 --> n_tbl_StudentSessionEnrollment
     n_flow_n_app_api_academic_sessions_manage_route_ts_3 --> n_tbl_SessionPlanItem
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_adef2fc8["planner page props"]
-    n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_a7255f6a["CalendarView / PlanSessionForm"]
+    n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_a7255f6a["PlanSessionForm"]
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_adef2fc8 --> n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_a7255f6a
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_c13bf0ed["POST /api/academic/sessions/manage (centre-scoped)"]
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_a7255f6a --> n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_c13bf0ed
     n_flow_n_app_dashboard_tutor_planner_page_tsx_0["auth()"]
-    n_flow_n_app_dashboard_tutor_planner_page_tsx_1["prisma (own sessions this month, centre students + placements, centre settings)"]
+    n_flow_n_app_dashboard_tutor_planner_page_tsx_1["prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)"]
     n_flow_n_app_dashboard_tutor_planner_page_tsx_0 --> n_flow_n_app_dashboard_tutor_planner_page_tsx_1
-    n_flow_n_app_dashboard_tutor_planner_page_tsx_2["SessionPlannerClient (centre-scoped)"]
-    n_flow_n_app_dashboard_tutor_planner_page_tsx_1 --> n_flow_n_app_dashboard_tutor_planner_page_tsx_2
     n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_0["auth()"]
-    n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_1["prisma.session (own, with enrolments + planItems)"]
+    n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_1["prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)"]
     n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_0 --> n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_1
-    n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_2["PlanEditor (centre-scoped)"]
-    n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_1 --> n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_2
     n_flow_n_components_tutoring_PlanEditor_tsx_0["session page props"]
     n_flow_n_components_tutoring_PlanEditor_tsx_1["PATCH /api/academic/plan-items/[id]"]
     n_flow_n_components_tutoring_PlanEditor_tsx_0 --> n_flow_n_components_tutoring_PlanEditor_tsx_1

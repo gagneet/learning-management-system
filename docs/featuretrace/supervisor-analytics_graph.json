@@ -1,0 +1,233 @@
+{
+  "tag": "supervisor-analytics",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "tag": "supervisor-analytics",
+      "layer": "frontend",
+      "description": "Centre overview (design: Supervisor Analytics): period switch, 6 KPIs, progress vs level,",
+      "data_flow": "page.tsx (Prisma → lib/supervisor-analytics) → SupervisorView props → this view",
+      "related": [
+        "app/dashboard/supervisor/page.tsx",
+        "lib/supervisor-analytics.ts",
+        "components/charts/StackedBars.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/supervisor-analytics-view.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/page.tsx",
+      "tag": "supervisor-analytics",
+      "layer": "frontend",
+      "description": "Centre overview for supervisors, centre admins and finance (finance sees revenue first).",
+      "data_flow": "?period= → periodRanges (centre timezone) → Prisma (centre-scoped) → lib/supervisor-analytics → SupervisorAnalyticsView",
+      "related": [
+        "lib/supervisor-analytics.ts",
+        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+        "app/dashboard/supervisor/assessment-risk/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/supervisor-analytics.ts",
+      "tag": "supervisor-analytics",
+      "layer": "domain",
+      "description": "Pure shaping for the centre overview: period ranges, KPI deltas, chart rows, backlog, at-risk merge.",
+      "data_flow": "app/dashboard/supervisor/page.tsx (Prisma rows) → these helpers → SupervisorAnalyticsView props (global)",
+      "related": [
+        "app/dashboard/supervisor/page.tsx",
+        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+        "components/charts/scale.ts (gapBucket, GAP_BUCKETS)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/supervisor-analytics.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/supervisor-analytics-view.test.ts",
+      "tag": "supervisor-analytics",
+      "layer": "test",
+      "description": "The centre overview view: period links, KPI strip, money only when given (D5), tables.",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+        "lib/supervisor-analytics.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/supervisor-analytics.test.ts",
+      "tag": "supervisor-analytics",
+      "layer": "test",
+      "description": "Centre overview shaping: period ranges, deltas, chart rows, backlog, at-risk.",
+      "data_flow": "",
+      "related": [
+        "lib/supervisor-analytics.ts",
+        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "to": "lib/supervisor-analytics)",
+      "type": "data_flow",
+      "label": "page.tsx (Prisma → lib/supervisor-analytics)"
+    },
+    {
+      "from": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "to": "SupervisorView props",
+      "type": "data_flow",
+      "label": "lib/supervisor-analytics) → SupervisorView props"
+    },
+    {
+      "from": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "to": "this view",
+      "type": "data_flow",
+      "label": "SupervisorView props → this view"
+    },
+    {
+      "from": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "to": "app/dashboard/supervisor/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "to": "lib/supervisor-analytics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "to": "components/charts/StackedBars.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/page.tsx",
+      "to": "periodRanges (centre timezone)",
+      "type": "data_flow",
+      "label": "?period= → periodRanges (centre timezone)"
+    },
+    {
+      "from": "app/dashboard/supervisor/page.tsx",
+      "to": "Prisma (centre-scoped)",
+      "type": "data_flow",
+      "label": "periodRanges (centre timezone) → Prisma (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/page.tsx",
+      "to": "lib/supervisor-analytics",
+      "type": "data_flow",
+      "label": "Prisma (centre-scoped) → lib/supervisor-analytics"
+    },
+    {
+      "from": "app/dashboard/supervisor/page.tsx",
+      "to": "SupervisorAnalyticsView",
+      "type": "data_flow",
+      "label": "lib/supervisor-analytics → SupervisorAnalyticsView"
+    },
+    {
+      "from": "app/dashboard/supervisor/page.tsx",
+      "to": "lib/supervisor-analytics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/page.tsx",
+      "to": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/page.tsx",
+      "to": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor-analytics.ts",
+      "to": "these helpers",
+      "type": "data_flow",
+      "label": "app/dashboard/supervisor/page.tsx (Prisma rows) → these helpers"
+    },
+    {
+      "from": "lib/supervisor-analytics.ts",
+      "to": "SupervisorAnalyticsView props (global)",
+      "type": "data_flow",
+      "label": "these helpers → SupervisorAnalyticsView props (global)"
+    },
+    {
+      "from": "lib/supervisor-analytics.ts",
+      "to": "app/dashboard/supervisor/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor-analytics.ts",
+      "to": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor-analytics.ts",
+      "to": "components/charts/scale.ts (gapBucket, GAP_BUCKETS)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/supervisor-analytics-view.test.ts",
+      "to": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/supervisor-analytics-view.test.ts",
+      "to": "lib/supervisor-analytics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/supervisor-analytics.test.ts",
+      "to": "lib/supervisor-analytics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/supervisor-analytics.test.ts",
+      "to": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -1,0 +1,166 @@
+{
+  "tag": "tutor-session-views",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "components/tutoring/SessionListParts.tsx",
+      "tag": "tutor-session-views",
+      "layer": "frontend",
+      "description": "Session presentation shared by the tutor's sessions list, calendar and session page:",
+      "data_flow": "sessions pages (Session rows, centre timezone) → these parts (no I/O)",
+      "related": [
+        "app/dashboard/tutor/sessions/page.tsx",
+        "app/dashboard/tutor/sessions/[id]/page.tsx",
+        "lib/tutoring/session-views.ts",
+        "lib/tutoring/my-day.ts (sessionMode)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/session-views.ts",
+      "tag": "tutor-session-views",
+      "layer": "domain",
+      "description": "Pure shaping for the tutor planner, sessions calendar and session page.",
+      "data_flow": "planner / sessions / session pages → these helpers → presentation (global)",
+      "related": [
+        "lib/tutoring/plan.ts (buildStudentPlan — the same rules the server uses to create plans)",
+        "lib/tutoring/console.ts (studentLocation, groupByLocation)",
+        "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
+        "app/dashboard/tutor/sessions/page.tsx",
+        "app/dashboard/tutor/sessions/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-session-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-session-views.test.ts",
+      "tag": "tutor-session-views",
+      "layer": "test",
+      "description": "Planner preview lanes, the sessions month grid, roster split and seat wording.",
+      "data_flow": "tests → lib/tutoring/session-views.ts (global)",
+      "related": [
+        "lib/tutoring/session-views.ts",
+        "lib/tutoring/plan.ts",
+        "lib/tutoring/console.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/tutoring/SessionListParts.tsx",
+      "to": "these parts (no I/O)",
+      "type": "data_flow",
+      "label": "sessions pages (Session rows, centre timezone) → these parts (no I/O)"
+    },
+    {
+      "from": "components/tutoring/SessionListParts.tsx",
+      "to": "app/dashboard/tutor/sessions/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/SessionListParts.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/SessionListParts.tsx",
+      "to": "lib/tutoring/session-views.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/SessionListParts.tsx",
+      "to": "lib/tutoring/my-day.ts (sessionMode)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-views.ts",
+      "to": "these helpers",
+      "type": "data_flow",
+      "label": "planner / sessions / session pages → these helpers"
+    },
+    {
+      "from": "lib/tutoring/session-views.ts",
+      "to": "presentation (global)",
+      "type": "data_flow",
+      "label": "these helpers → presentation (global)"
+    },
+    {
+      "from": "lib/tutoring/session-views.ts",
+      "to": "lib/tutoring/plan.ts (buildStudentPlan — the same rules the server uses to create plans)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-views.ts",
+      "to": "lib/tutoring/console.ts (studentLocation, groupByLocation)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-views.ts",
+      "to": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-views.ts",
+      "to": "app/dashboard/tutor/sessions/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-views.ts",
+      "to": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-session-views.test.ts",
+      "to": "lib/tutoring/session-views.ts (global)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/session-views.ts (global)"
+    },
+    {
+      "from": "tests/api/tutor-session-views.test.ts",
+      "to": "lib/tutoring/session-views.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-session-views.test.ts",
+      "to": "lib/tutoring/plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-session-views.test.ts",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

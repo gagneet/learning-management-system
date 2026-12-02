@@ -1,0 +1,182 @@
+{
+  "tag": "attendance-marking",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "tag": "attendance-marking",
+      "layer": "frontend",
+      "description": "Attendance sheet (template F): large Present / Late / Absent / Excused toggles per student, notes, a sticky save bar.",
+      "data_flow": "toggles → attendanceRecords → POST /api/academic/attendance/bulk → ABSENT creates a catch-up (ensureCatchUpForAbsence) → router.refresh",
+      "related": [
+        "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+        "lib/attendance-marking.ts",
+        "app/api/academic/attendance/bulk/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "tag": "attendance-marking",
+      "layer": "frontend",
+      "description": "Attendance for one of the tutor's sessions (template F).",
+      "data_flow": "sessionId → Session (own sessions only) + enrolments + existing records → AttendanceMarkingClient",
+      "related": [
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+        "lib/attendance-marking.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/attendance-marking.ts",
+      "tag": "attendance-marking",
+      "layer": "domain",
+      "description": "Pure helpers for the attendance sheet: counts, the save-bar summary, the rows to send.",
+      "data_flow": "sheet state → attendanceRecords → POST /api/academic/attendance/bulk (ABSENT → ensureCatchUpForAbsence on the server)",
+      "related": [
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+        "app/api/academic/attendance/bulk/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/attendance-marking.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/attendance-marking.test.ts",
+      "tag": "attendance-marking",
+      "layer": "test",
+      "description": "Attendance sheet maths: counts, the save-bar summary and which rows are sent.",
+      "data_flow": "",
+      "related": [
+        "lib/attendance-marking.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "attendanceRecords",
+      "type": "data_flow",
+      "label": "toggles → attendanceRecords"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "POST /api/academic/attendance/bulk",
+      "type": "data_flow",
+      "label": "attendanceRecords → POST /api/academic/attendance/bulk"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "ABSENT creates a catch-up (ensureCatchUpForAbsence)",
+      "type": "data_flow",
+      "label": "POST /api/academic/attendance/bulk → ABSENT creates a catch-up (ensureCatchUpForAbsence)"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "router.refresh",
+      "type": "data_flow",
+      "label": "ABSENT creates a catch-up (ensureCatchUpForAbsence) → router.refresh"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "lib/attendance-marking.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "app/api/academic/attendance/bulk/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "to": "Session (own sessions only) + enrolments + existing records",
+      "type": "data_flow",
+      "label": "sessionId → Session (own sessions only) + enrolments + existing records"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "to": "AttendanceMarkingClient",
+      "type": "data_flow",
+      "label": "Session (own sessions only) + enrolments + existing records → AttendanceMarkingClient"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "to": "lib/attendance-marking.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/attendance-marking.ts",
+      "to": "attendanceRecords",
+      "type": "data_flow",
+      "label": "sheet state → attendanceRecords"
+    },
+    {
+      "from": "lib/attendance-marking.ts",
+      "to": "POST /api/academic/attendance/bulk (ABSENT",
+      "type": "data_flow",
+      "label": "attendanceRecords → POST /api/academic/attendance/bulk (ABSENT"
+    },
+    {
+      "from": "lib/attendance-marking.ts",
+      "to": "ensureCatchUpForAbsence on the server)",
+      "type": "data_flow",
+      "label": "POST /api/academic/attendance/bulk (ABSENT → ensureCatchUpForAbsence on the server)"
+    },
+    {
+      "from": "lib/attendance-marking.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/attendance-marking.ts",
+      "to": "app/api/academic/attendance/bulk/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/attendance-marking.test.ts",
+      "to": "lib/attendance-marking.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

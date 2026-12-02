@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371"
+        "app/dashboard/supervisor/assessment-kpis/page.tsx:97"
       ],
       "stores": [
         "StudentAgeAssessment"
@@ -31,10 +31,6 @@
     {
       "path": "app/api/v1/assessment-export/route.ts",
       "layer": "router"
-    },
-    {
-      "path": "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx",
-      "layer": "frontend"
     },
     {
       "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
@@ -66,13 +62,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371",
+          "app/dashboard/supervisor/assessment-kpis/page.tsx:97",
           "GET /api/v1/assessment-export",
           "app/api/v1/assessment-export/route.ts:8",
           "StudentAgeAssessment"
         ],
         "caller_locations": [
-          "app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371"
+          "app/dashboard/supervisor/assessment-kpis/page.tsx:97"
         ],
         "handler_locations": [
           "app/api/v1/assessment-export/route.ts:8"

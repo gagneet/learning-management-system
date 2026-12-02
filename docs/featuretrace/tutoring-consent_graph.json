@@ -25,11 +25,12 @@
       "file": "app/dashboard/parent/permissions/page.tsx",
       "tag": "tutoring-consent",
       "layer": "frontend",
-      "description": "Parent's permissions page: current consent per child, changed with ConsentSettings.",
-      "data_flow": "auth() (PARENT) → children + active GuardianConsent rows → ConsentSettings",
+      "description": "Parent's permissions page (template F): the selected child's consents, changed with ConsentSettings.",
+      "data_flow": "auth() (PARENT) → children → selectedChild(al_child cookie) → active GuardianConsent rows → ConsentSettings",
       "related": [
         "components/tutoring/ConsentSettings.tsx",
-        "lib/tutoring/consent.ts"
+        "lib/tutoring/consent.ts",
+        "lib/parent-child.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -41,7 +42,7 @@
       "file": "components/tutoring/ConsentSettings.tsx",
       "tag": "tutoring-consent",
       "layer": "frontend",
-      "description": "Parent switches for each child: session recordings and photos of written work.",
+      "description": "Parent switches for a child: session recordings and photos of written work, each saying plainly",
       "data_flow": "switch → POST /api/v1/consents {studentId, kind, granted} → router.refresh",
       "related": [
         "app/api/v1/consents/route.ts",
@@ -134,15 +135,27 @@
     },
     {
       "from": "app/dashboard/parent/permissions/page.tsx",
-      "to": "children + active GuardianConsent rows",
+      "to": "children",
       "type": "data_flow",
-      "label": "auth() (PARENT) → children + active GuardianConsent rows"
+      "label": "auth() (PARENT) → children"
+    },
+    {
+      "from": "app/dashboard/parent/permissions/page.tsx",
+      "to": "selectedChild(al_child cookie)",
+      "type": "data_flow",
+      "label": "children → selectedChild(al_child cookie)"
+    },
+    {
+      "from": "app/dashboard/parent/permissions/page.tsx",
+      "to": "active GuardianConsent rows",
+      "type": "data_flow",
+      "label": "selectedChild(al_child cookie) → active GuardianConsent rows"
     },
     {
       "from": "app/dashboard/parent/permissions/page.tsx",
       "to": "ConsentSettings",
       "type": "data_flow",
-      "label": "children + active GuardianConsent rows → ConsentSettings"
+      "label": "active GuardianConsent rows → ConsentSettings"
     },
     {
       "from": "app/dashboard/parent/permissions/page.tsx",
@@ -153,6 +166,12 @@
     {
       "from": "app/dashboard/parent/permissions/page.tsx",
       "to": "lib/tutoring/consent.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/permissions/page.tsx",
+      "to": "lib/parent-child.ts",
       "type": "related",
       "label": ""
     },

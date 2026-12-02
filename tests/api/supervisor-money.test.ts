@@ -1,5 +1,6 @@
 // @featuretrace:supervisor-money — D5: supervisors see money only when the centre turns it on, and then can open every money page it links to.
 // Layer: test
+// Data flow: Center.settings → canViewCentreMoney / PUT supervisor-money → pages and nav (centre-scoped)
 // Related: lib/supervisor-money.ts, app/api/academic/centre-settings/supervisor-money/route.ts, components/shell/nav-items.ts
 import type { Mock } from "vitest";
 import type { Session } from "next-auth";

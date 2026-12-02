@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.2] - 2026-12-02
+
+Second pre-release of the AetherLearn redesign: the follow-ups from PR #93.
+
+### Added
+- Parents can report a child absent from an upcoming session (`POST /api/v1/absences`). The attendance is marked ABSENT, a catch-up package is created, the tutor is notified and the change is audited. Reporting twice changes nothing
+- Parent **Sessions** page (`/dashboard/parent/sessions`), with upcoming sessions and the past four weeks, and a tutor recognition card (latest star, stars this term)
+- Supervisor money switch (D5): the centre setting `supervisorCanSeeMoney` (off by default; Centre Settings → Staff access; `GET/PUT /api/academic/centre-settings/supervisor-money`). When it is on, supervisors see the revenue KPIs and chart, fees and invoices, transactions (read only) and approvals
+- Tutors get a **Live session** sidebar item with a LIVE badge while a session is running
+- Demo data: one student per age band (`student.young@`, `student.middle@`, `student.teen@lms.com`), a live hybrid session for `teacher@lms.com` with 12 students in every state, tutor stars and a weekly class goal. The Assessor and the age-band students are added to the demo logins
+- Student awards always show **Stars from tutors**, with an empty state
+
+### Security
+- Audit logs take the client IP only from `clientIp(request)` (`lib/request-ip.ts`): the proxy-set `X-Real-IP`, or the header named in `CLIENT_IP_HEADER`, accepted only as one valid IP. All 64 routes, the finance helper and the admin login log stopped reading the forgeable `X-Forwarded-For`, and a test fails if any code reads it again
+- nginx trusts loopback for `real_ip` (cloudflared connects locally), so `X-Real-IP` is the real client. This takes effect once `config/nginx/lms` is deployed and nginx is reloaded
+- Demo logins appear only when `DEMO_LOGINS` allows: shown in development, hidden in production unless `DEMO_LOGINS=true`. The list is rendered on the server, so a hidden list never reaches the browser
+
+### Documentation
+- FeatureTrace maps (flowchart, mind map, tour) regenerated for all 73 tags; marker layers normalised and scope qualifiers added to the new tags
+- Function lens index, the canonical owners registry (new concept: `client-ip`) and the generated tech docs (`docs/tech/generated`) regenerated
+- README release status, API docs for the new routes, and the in-app `/docs` page updated
+
 ## [2.0.0-beta.1] - 2026-12-02
 
 Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.0.
@@ -623,7 +645,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.1...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.2...HEAD
+[2.0.0-beta.2]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.1...v2.0.0-beta.2
 [2.0.0-beta.1]: https://github.com/gagneet/learning-management-system/compare/v1.18.1...v2.0.0-beta.1
 [1.18.1]: https://github.com/gagneet/learning-management-system/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/gagneet/learning-management-system/compare/v1.17.1...v1.18.0

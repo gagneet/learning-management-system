@@ -12,7 +12,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/route.ts",
-          "line": 11
+          "line": 13
         }
       ],
       "callers": [],
@@ -32,15 +32,16 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/bulk/route.ts",
-          "line": 23
+          "line": 25
         }
       ],
       "callers": [
-        "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:162"
+        "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:121"
       ],
       "stores": [
         "AgeAssessmentHistory",
         "AssessmentAge",
+        "AuditEvent",
         "StudentAgeAssessment",
         "User"
       ],
@@ -56,7 +57,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 9
+          "line": 14
         }
       ],
       "callers": [],
@@ -76,13 +77,14 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/route.ts",
-          "line": 126
+          "line": 128
         }
       ],
       "callers": [],
       "stores": [
         "AgeAssessmentHistory",
         "AssessmentAge",
+        "AuditEvent",
         "StudentAgeAssessment",
         "User"
       ],
@@ -98,7 +100,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/route.ts",
-          "line": 7
+          "line": 10
         }
       ],
       "callers": [],
@@ -117,20 +119,24 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 117
+          "line": 122
         }
       ],
       "callers": [
-        "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:180",
-        "app/dashboard/tutor/marking/LessonMarkingQueue.tsx:125"
+        "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:106",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:235"
       ],
       "stores": [
         "AgeAssessmentLesson",
         "AgeLessonCompletion",
         "AgePromotionTest",
+        "AuditEvent",
+        "Center",
+        "GamificationProfile",
         "Notification",
         "StudentAgeAssessment",
-        "User"
+        "User",
+        "XPTransaction"
       ],
       "resolution": [
         "exact"
@@ -144,13 +150,14 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/student-placements/[id]/route.ts",
-          "line": 190
+          "line": 193
         }
       ],
       "callers": [],
       "stores": [
         "AgeAssessmentHistory",
         "AssessmentAge",
+        "AuditEvent",
         "StudentAgeAssessment"
       ],
       "resolution": [
@@ -185,11 +192,27 @@
       "layer": "frontend"
     },
     {
-      "path": "app/dashboard/tutor/marking/LessonMarkingQueue.tsx",
+      "path": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
       "layer": "frontend"
     },
     {
       "path": "lib/academic/curriculum.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/academic/lesson-progress.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/gamification-settings.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/gamification-utils.ts",
       "layer": "service"
     },
     {
@@ -213,6 +236,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261202090000_gamification_consolidate/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -227,15 +254,31 @@
       "kind": "postgres_table"
     },
     {
-      "name": "AgeAssessmentHistory",
-      "kind": "postgres_table"
-    },
-    {
       "name": "AssessmentAge",
       "kind": "postgres_table"
     },
     {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentHistory",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AgeLessonCompletion",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "XPTransaction",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "GamificationProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -289,13 +332,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/student-placements",
-          "app/api/v1/student-placements/route.ts:11",
+          "app/api/v1/student-placements/route.ts:13",
           "StudentAgeAssessment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/route.ts:11"
+          "app/api/v1/student-placements/route.ts:13"
         ],
         "stores": [
           "StudentAgeAssessment",
@@ -311,23 +354,25 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:162",
+          "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:121",
           "POST /api/v1/student-placements/bulk",
-          "app/api/v1/student-placements/bulk/route.ts:23",
+          "app/api/v1/student-placements/bulk/route.ts:25",
           "AgeAssessmentHistory",
           "AssessmentAge",
+          "AuditEvent",
           "StudentAgeAssessment",
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:162"
+          "app/dashboard/tutor/assessment/AssessmentGridClient.tsx:121"
         ],
         "handler_locations": [
-          "app/api/v1/student-placements/bulk/route.ts:23"
+          "app/api/v1/student-placements/bulk/route.ts:25"
         ],
         "stores": [
           "AgeAssessmentHistory",
           "AssessmentAge",
+          "AuditEvent",
           "StudentAgeAssessment",
           "User"
         ],
@@ -343,13 +388,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/student-placements/{id}/lesson-completions",
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:9",
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:14",
           "AgeLessonCompletion",
           "StudentAgeAssessment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:9"
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:14"
         ],
         "stores": [
           "AgeLessonCompletion",
@@ -367,19 +412,21 @@
         "static_chain": [
           "no static caller found",
           "POST /api/v1/student-placements",
-          "app/api/v1/student-placements/route.ts:126",
+          "app/api/v1/student-placements/route.ts:128",
           "AgeAssessmentHistory",
           "AssessmentAge",
+          "AuditEvent",
           "StudentAgeAssessment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/route.ts:126"
+          "app/api/v1/student-placements/route.ts:128"
         ],
         "stores": [
           "AgeAssessmentHistory",
           "AssessmentAge",
+          "AuditEvent",
           "StudentAgeAssessment",
           "User"
         ],
@@ -395,12 +442,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/student-placements/{id}",
-          "app/api/v1/student-placements/[id]/route.ts:7",
+          "app/api/v1/student-placements/[id]/route.ts:10",
           "StudentAgeAssessment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/route.ts:7"
+          "app/api/v1/student-placements/[id]/route.ts:10"
         ],
         "stores": [
           "StudentAgeAssessment"
@@ -415,31 +462,39 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:180",
-          "app/dashboard/tutor/marking/LessonMarkingQueue.tsx:125",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:106",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:235",
           "POST /api/v1/student-placements/{id}/lesson-completions",
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:117",
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:122",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionTest",
+          "AuditEvent",
+          "Center",
+          "GamificationProfile",
           "Notification",
           "StudentAgeAssessment",
-          "User"
+          "User",
+          "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:180",
-          "app/dashboard/tutor/marking/LessonMarkingQueue.tsx:125"
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:106",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:235"
         ],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:117"
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:122"
         ],
         "stores": [
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionTest",
+          "AuditEvent",
+          "Center",
+          "GamificationProfile",
           "Notification",
           "StudentAgeAssessment",
-          "User"
+          "User",
+          "XPTransaction"
         ],
         "resolution": [
           "exact"
@@ -453,18 +508,20 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/student-placements/{id}",
-          "app/api/v1/student-placements/[id]/route.ts:190",
+          "app/api/v1/student-placements/[id]/route.ts:193",
           "AgeAssessmentHistory",
           "AssessmentAge",
+          "AuditEvent",
           "StudentAgeAssessment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/route.ts:190"
+          "app/api/v1/student-placements/[id]/route.ts:193"
         ],
         "stores": [
           "AgeAssessmentHistory",
           "AssessmentAge",
+          "AuditEvent",
           "StudentAgeAssessment"
         ],
         "resolution": [

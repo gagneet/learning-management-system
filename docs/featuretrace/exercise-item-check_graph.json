@@ -1,0 +1,586 @@
+{
+  "tag": "exercise-item-check",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 14,
+  "nodes": [
+    {
+      "file": "app/api/v1/exercises/[id]/check/route.ts",
+      "tag": "exercise-item-check",
+      "layer": "router",
+      "description": "Check one answer of an in-progress attempt; returns the verdict only, never the key.",
+      "data_flow": "lesson player Check → POST /api/v1/exercises/[id]/check → checkOneAnswer (gradeAnswers) → { correct, explanation? }",
+      "related": [
+        "lib/exercises.ts",
+        "components/exercises/ExercisePlayer.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "ExerciseAttempt (read only)"
+      ],
+      "tests": [
+        "tests/api/exercise-grading.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "Level lesson in the lesson-player frame (design: Student Lesson Player).",
+      "data_flow": "page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id]",
+      "related": [
+        "components/exercises/player/PlayerHeader.tsx",
+        "components/exercises/player/parts.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "Level lesson in the lesson-player frame: the lesson, its practice exercises, its status flow.",
+      "data_flow": "placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient",
+      "related": [
+        "components/exercises/player/PlayerHeader.tsx",
+        "app/api/v1/student-placements/[id]/lesson-completions/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/exercises/[id]/page.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "Lesson player route: answer keys stripped by publicQuestions, items checked server-side.",
+      "data_flow": "student → /dashboard/student/exercises/[id] → canUseExercise → ExercisePlayer (centre-scoped)",
+      "related": [
+        "lib/exercises.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-ownership.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/exercises/ExercisePlayer.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "Student lesson player: one question at a time, Check per item (server-graded), then hand in.",
+      "data_flow": "page (publicQuestions) → ExercisePlayer → POST start → POST check (per item, verdict only) → POST submit (gradeAnswers)",
+      "related": [
+        "app/api/v1/exercises/[id]/check/route.ts",
+        "app/dashboard/student/exercises/[id]/page.tsx",
+        "lib/exercise-player.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-grading.test.ts, tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/exercises/player/BreakPrompt.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "A calm, dismissible stretch-break prompt after ~20 minutes in the player (client timer).",
+      "data_flow": "ExercisePlayer / LessonDetailClient → BreakPrompt (setTimeout; no motion, nothing saved)",
+      "related": [
+        "components/exercises/ExercisePlayer.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/exercises/player/PlayerHeader.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "Lesson player header row: Save & exit, lesson path + item progress, Read aloud, Ask for help.",
+      "data_flow": "ExercisePlayer / LessonDetailClient → PlayerHeader → ProgressSegments + ReadAloudButton",
+      "related": [
+        "components/exercises/player/parts.tsx",
+        "components/exercises/player/ReadAloudButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/exercises/player/ReadAloudButton.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "Read aloud (Web Speech API): reads only the question, its options and the feedback.",
+      "data_flow": "PlayerHeader(readText) → window.speechSynthesis (browser only; hidden where unsupported)",
+      "related": [
+        "lib/exercise-player.ts (speechText)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/exercises/player/ToolsCard.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "Tools side panel: a scratch pad (kept for this visit only) and optional fraction strips.",
+      "data_flow": "ExercisePlayer / LessonDetailClient → ToolsCard (local state only, nothing is saved)",
+      "related": [
+        "components/exercises/player/parts.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/exercises/player/parts.tsx",
+      "tag": "exercise-item-check",
+      "layer": "frontend",
+      "description": "Presentational parts of the lesson player (design: Student Lesson Player).",
+      "data_flow": "ExercisePlayer / LessonDetailClient → parts (pure, no hooks)",
+      "related": [
+        "lib/exercise-player.ts",
+        "components/exercises/ExercisePlayer.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/exercise-player.ts",
+      "tag": "exercise-item-check",
+      "layer": "domain",
+      "description": "Pure helpers for the lesson player: micro-goals, progress, feedback wording, visuals.",
+      "data_flow": "ExercisePlayer / LessonDetailClient → these helpers → player parts (client-safe, no server imports)",
+      "related": [
+        "components/exercises/ExercisePlayer.tsx",
+        "components/exercises/player/parts.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/exercises.ts",
+      "tag": "exercise-item-check",
+      "layer": "service",
+      "description": "checkOneAnswer grades one item for the player's Check button, verdict only.",
+      "data_flow": "exercise routes/pages → EXERCISE_OWNER_SELECT → canUseExercise (centre-scoped)",
+      "related": [
+        "app/api/v1/exercises/[id]/route.ts",
+        "app/dashboard/student/exercises/[id]/page.tsx",
+        "app/api/academic/homework/route.ts",
+        "app/api/v1/lessons/[lessonId]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/exercise-ownership.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/exercise-grading.test.ts",
+      "tag": "exercise-item-check",
+      "layer": "test",
+      "description": "Grading: whole submissions and one item at a time, never leaking the key.",
+      "data_flow": "",
+      "related": [
+        "lib/exercises.ts",
+        "app/api/v1/exercises/[id]/check/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/lesson-player.test.ts",
+      "tag": "exercise-item-check",
+      "layer": "test",
+      "description": "The lesson player's pure parts: goals, progress, feedback wording, visuals and their markup.",
+      "data_flow": "",
+      "related": [
+        "lib/exercise-player.ts",
+        "components/exercises/player/parts.tsx",
+        "components/exercises/player/PlayerHeader.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/exercises/[id]/check/route.ts",
+      "to": "POST /api/v1/exercises/[id]/check",
+      "type": "data_flow",
+      "label": "lesson player Check → POST /api/v1/exercises/[id]/check"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/check/route.ts",
+      "to": "checkOneAnswer (gradeAnswers)",
+      "type": "data_flow",
+      "label": "POST /api/v1/exercises/[id]/check → checkOneAnswer (gradeAnswers)"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/check/route.ts",
+      "to": "{ correct, explanation? }",
+      "type": "data_flow",
+      "label": "checkOneAnswer (gradeAnswers) → { correct, explanation? }"
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/check/route.ts",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/exercises/[id]/check/route.ts",
+      "to": "components/exercises/ExercisePlayer.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "LessonDetailClient",
+      "type": "data_flow",
+      "label": "page → LessonDetailClient"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice",
+      "type": "data_flow",
+      "label": "LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "/dashboard/student/exercises/[id]",
+      "type": "data_flow",
+      "label": "POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id]"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "components/exercises/player/PlayerHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "components/exercises/player/parts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "lesson (effective for centre)",
+      "type": "data_flow",
+      "label": "placement (own) → lesson (effective for centre)"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "its active exercises + own handed-in attempts",
+      "type": "data_flow",
+      "label": "lesson (effective for centre) → its active exercises + own handed-in attempts"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "LessonDetailClient",
+      "type": "data_flow",
+      "label": "its active exercises + own handed-in attempts → LessonDetailClient"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "components/exercises/player/PlayerHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/exercises/[id]/page.tsx",
+      "to": "/dashboard/student/exercises/[id]",
+      "type": "data_flow",
+      "label": "student → /dashboard/student/exercises/[id]"
+    },
+    {
+      "from": "app/dashboard/student/exercises/[id]/page.tsx",
+      "to": "canUseExercise",
+      "type": "data_flow",
+      "label": "/dashboard/student/exercises/[id] → canUseExercise"
+    },
+    {
+      "from": "app/dashboard/student/exercises/[id]/page.tsx",
+      "to": "ExercisePlayer (centre-scoped)",
+      "type": "data_flow",
+      "label": "canUseExercise → ExercisePlayer (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/exercises/[id]/page.tsx",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/ExercisePlayer.tsx",
+      "to": "ExercisePlayer",
+      "type": "data_flow",
+      "label": "page (publicQuestions) → ExercisePlayer"
+    },
+    {
+      "from": "components/exercises/ExercisePlayer.tsx",
+      "to": "POST start",
+      "type": "data_flow",
+      "label": "ExercisePlayer → POST start"
+    },
+    {
+      "from": "components/exercises/ExercisePlayer.tsx",
+      "to": "POST check (per item, verdict only)",
+      "type": "data_flow",
+      "label": "POST start → POST check (per item, verdict only)"
+    },
+    {
+      "from": "components/exercises/ExercisePlayer.tsx",
+      "to": "POST submit (gradeAnswers)",
+      "type": "data_flow",
+      "label": "POST check (per item, verdict only) → POST submit (gradeAnswers)"
+    },
+    {
+      "from": "components/exercises/ExercisePlayer.tsx",
+      "to": "app/api/v1/exercises/[id]/check/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/ExercisePlayer.tsx",
+      "to": "app/dashboard/student/exercises/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/ExercisePlayer.tsx",
+      "to": "lib/exercise-player.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/player/BreakPrompt.tsx",
+      "to": "BreakPrompt (setTimeout; no motion, nothing saved)",
+      "type": "data_flow",
+      "label": "ExercisePlayer / LessonDetailClient → BreakPrompt (setTimeout; no motion, nothing saved)"
+    },
+    {
+      "from": "components/exercises/player/BreakPrompt.tsx",
+      "to": "components/exercises/ExercisePlayer.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/player/PlayerHeader.tsx",
+      "to": "PlayerHeader",
+      "type": "data_flow",
+      "label": "ExercisePlayer / LessonDetailClient → PlayerHeader"
+    },
+    {
+      "from": "components/exercises/player/PlayerHeader.tsx",
+      "to": "ProgressSegments + ReadAloudButton",
+      "type": "data_flow",
+      "label": "PlayerHeader → ProgressSegments + ReadAloudButton"
+    },
+    {
+      "from": "components/exercises/player/PlayerHeader.tsx",
+      "to": "components/exercises/player/parts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/player/PlayerHeader.tsx",
+      "to": "components/exercises/player/ReadAloudButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/player/ReadAloudButton.tsx",
+      "to": "window.speechSynthesis (browser only; hidden where unsupported)",
+      "type": "data_flow",
+      "label": "PlayerHeader(readText) → window.speechSynthesis (browser only; hidden where unsupported)"
+    },
+    {
+      "from": "components/exercises/player/ReadAloudButton.tsx",
+      "to": "lib/exercise-player.ts (speechText)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/player/ToolsCard.tsx",
+      "to": "ToolsCard (local state only, nothing is saved)",
+      "type": "data_flow",
+      "label": "ExercisePlayer / LessonDetailClient → ToolsCard (local state only, nothing is saved)"
+    },
+    {
+      "from": "components/exercises/player/ToolsCard.tsx",
+      "to": "components/exercises/player/parts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/player/parts.tsx",
+      "to": "parts (pure, no hooks)",
+      "type": "data_flow",
+      "label": "ExercisePlayer / LessonDetailClient → parts (pure, no hooks)"
+    },
+    {
+      "from": "components/exercises/player/parts.tsx",
+      "to": "lib/exercise-player.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/player/parts.tsx",
+      "to": "components/exercises/ExercisePlayer.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercise-player.ts",
+      "to": "these helpers",
+      "type": "data_flow",
+      "label": "ExercisePlayer / LessonDetailClient → these helpers"
+    },
+    {
+      "from": "lib/exercise-player.ts",
+      "to": "player parts (client-safe, no server imports)",
+      "type": "data_flow",
+      "label": "these helpers → player parts (client-safe, no server imports)"
+    },
+    {
+      "from": "lib/exercise-player.ts",
+      "to": "components/exercises/ExercisePlayer.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercise-player.ts",
+      "to": "components/exercises/player/parts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "EXERCISE_OWNER_SELECT",
+      "type": "data_flow",
+      "label": "exercise routes/pages → EXERCISE_OWNER_SELECT"
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "canUseExercise (centre-scoped)",
+      "type": "data_flow",
+      "label": "EXERCISE_OWNER_SELECT → canUseExercise (centre-scoped)"
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "app/api/v1/exercises/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "app/dashboard/student/exercises/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "app/api/academic/homework/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/exercises.ts",
+      "to": "app/api/v1/lessons/[lessonId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/exercise-grading.test.ts",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/exercise-grading.test.ts",
+      "to": "app/api/v1/exercises/[id]/check/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/lesson-player.test.ts",
+      "to": "lib/exercise-player.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/lesson-player.test.ts",
+      "to": "components/exercises/player/parts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/lesson-player.test.ts",
+      "to": "components/exercises/player/PlayerHeader.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "ExerciseAttempt (read only)"
+    ]
+  },
+  "feature_toggles": []
+}

@@ -38,9 +38,11 @@ module.exports = {
         NEXTAUTH_URL: prodEnv.NEXTAUTH_URL,
         NEXTAUTH_SECRET: prodEnv.NEXTAUTH_SECRET,
         AUTH_TRUST_HOST: 'true',
-        // Optional, from .env.production. Left out when unset (pm2 would otherwise pass the string "undefined").
-        // DEMO_LOGINS=true shows the seeded demo accounts on /login (lib/demo-accounts.ts); production hides them otherwise.
-        // CLIENT_IP_HEADER names the proxy-set client IP header (lib/request-ip.ts); default x-real-ip.
+        // Demo accounts on /login (lib/demo-accounts.ts): on for this pre-launch server; set 'false' before a real launch.
+        DEMO_LOGINS: 'true',
+        // Optional overrides from .env.production, left out when unset (pm2 would otherwise pass the string "undefined").
+        // DEMO_LOGINS there wins over the default above; CLIENT_IP_HEADER names the proxy-set client IP header
+        // (lib/request-ip.ts; default x-real-ip).
         ...optional('DEMO_LOGINS', 'CLIENT_IP_HEADER'),
       },
       error_file: './logs/pm2-error.log',

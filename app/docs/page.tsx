@@ -70,6 +70,7 @@ export default function DocsPage() {
           <Terms
             items={[
               { term: "Home", detail: "How each child is going: levels against their age-expected level, recent sessions and tutor notes, the next session. Switch child at the top." },
+              { term: "Sessions", detail: "Your child's upcoming sessions and the past four weeks. Report an absence from an upcoming session here or from the Next session card: the tutor is told and a catch-up package is set." },
               { term: "Payments", detail: "Your family's invoices, what is due and what has been paid." },
               { term: "Permissions", detail: "Whether sessions may be recorded and worksheets photographed. You can change your mind at any time." },
               { term: "Support Tickets", detail: "Ask your centre a question and follow the reply." },
@@ -83,7 +84,7 @@ export default function DocsPage() {
             items={[
               "Users: add and manage staff, students and parents.",
               "Classes and Courses: set up class groups and manage course content.",
-              "Settings: group size, lesson length, rewards and privacy options for your centre.",
+              "Settings: group size, lesson length, rewards and privacy options for your centre, and Staff access (whether supervisors can see fees and payments).",
             ]}
           />
           <SubHeading>Supervisors</SubHeading>
@@ -92,6 +93,7 @@ export default function DocsPage() {
               "Centre overview and Assessment Analytics: how classes compare with their expected levels, and who is at risk.",
               "Help Requests and Support Tickets across the centre.",
               "Audit Log: who changed what, and when.",
+              "Revenue, Fees & Invoices and Transactions (read only), when the centre admin turns on Staff access.",
             ]}
           />
           <SubHeading>Finance admins</SubHeading>

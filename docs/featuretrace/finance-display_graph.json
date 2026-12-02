@@ -1,0 +1,103 @@
+{
+  "tag": "finance-display",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/dashboard/supervisor/fees/invoices/[id]/page.tsx",
+      "tag": "finance-display",
+      "layer": "frontend",
+      "description": "Invoice (template H): a printable document (bill-to, dates, line items, totals, payments and",
+      "data_flow": "auth (FINANCE_INVOICE_VIEW_ALL) → invoice (centre-checked) → Decimal → numbers → DocPage",
+      "related": [
+        "components/templates/DocPage.tsx, components/finance/FinanceForms.tsx, components/finance/format.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/finance/display.ts",
+      "tag": "finance-display",
+      "layer": "domain",
+      "description": "Aging buckets, status words and outstanding totals for the fees, transactions and parent payments pages.",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/supervisor/fees/page.tsx, app/dashboard/parent/payments/page.tsx, components/finance/format.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/finance-display.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/finance-display.test.ts",
+      "tag": "finance-display",
+      "layer": "test",
+      "description": "Aging buckets, status words and outstanding totals for the fees, transactions and parent payments pages.",
+      "data_flow": "",
+      "related": [
+        "lib/finance/display.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/supervisor/fees/invoices/[id]/page.tsx",
+      "to": "invoice (centre-checked)",
+      "type": "data_flow",
+      "label": "auth (FINANCE_INVOICE_VIEW_ALL) → invoice (centre-checked)"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/invoices/[id]/page.tsx",
+      "to": "Decimal",
+      "type": "data_flow",
+      "label": "invoice (centre-checked) → Decimal"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/invoices/[id]/page.tsx",
+      "to": "numbers",
+      "type": "data_flow",
+      "label": "Decimal → numbers"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/invoices/[id]/page.tsx",
+      "to": "DocPage",
+      "type": "data_flow",
+      "label": "numbers → DocPage"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/invoices/[id]/page.tsx",
+      "to": "components/templates/DocPage.tsx, components/finance/FinanceForms.tsx, components/finance/format.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/finance/display.ts",
+      "to": "app/dashboard/supervisor/fees/page.tsx, app/dashboard/parent/payments/page.tsx, components/finance/format.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/finance-display.test.ts",
+      "to": "lib/finance/display.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

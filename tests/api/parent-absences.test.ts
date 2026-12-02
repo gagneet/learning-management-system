@@ -1,5 +1,6 @@
 // @featuretrace:parent-absence — A parent reports their child absent from an upcoming session: attendance ABSENT, catch-up, tutor told, audited.
 // Layer: test
+// Data flow: POST /api/v1/absences (mocked Prisma) → AttendanceRecord ABSENT → catch-up → notification → audit (centre-scoped)
 // Related: app/api/v1/absences/route.ts
 //          lib/absences.ts
 import type { Mock } from "vitest";

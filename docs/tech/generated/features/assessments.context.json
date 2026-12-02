@@ -12,14 +12,15 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/assessments/route.ts",
-          "line": 6
+          "line": 9
         }
       ],
       "callers": [
-        "components/dashboard/tutor/AssessmentWizard.tsx:31"
+        "components/dashboard/tutor/AssessmentWizard.tsx:41"
       ],
       "stores": [
         "AcademicProfileLog",
+        "AuditEvent",
         "Course",
         "SubjectAssessment",
         "User"
@@ -36,7 +37,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/assessments/route.ts",
-          "line": 122
+          "line": 136
         }
       ],
       "callers": [],
@@ -60,6 +61,10 @@
       "layer": "frontend"
     },
     {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -68,11 +73,19 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201150000_spelling_age/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
   ],
   "stores": [
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
     {
       "name": "User",
       "kind": "postgres_table"
@@ -108,22 +121,24 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/dashboard/tutor/AssessmentWizard.tsx:31",
+          "components/dashboard/tutor/AssessmentWizard.tsx:41",
           "POST /api/v1/assessments",
-          "app/api/v1/assessments/route.ts:6",
+          "app/api/v1/assessments/route.ts:9",
           "AcademicProfileLog",
+          "AuditEvent",
           "Course",
           "SubjectAssessment",
           "User"
         ],
         "caller_locations": [
-          "components/dashboard/tutor/AssessmentWizard.tsx:31"
+          "components/dashboard/tutor/AssessmentWizard.tsx:41"
         ],
         "handler_locations": [
-          "app/api/v1/assessments/route.ts:6"
+          "app/api/v1/assessments/route.ts:9"
         ],
         "stores": [
           "AcademicProfileLog",
+          "AuditEvent",
           "Course",
           "SubjectAssessment",
           "User"
@@ -140,13 +155,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/assessments",
-          "app/api/v1/assessments/route.ts:122",
+          "app/api/v1/assessments/route.ts:136",
           "SubjectAssessment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/assessments/route.ts:122"
+          "app/api/v1/assessments/route.ts:136"
         ],
         "stores": [
           "SubjectAssessment",

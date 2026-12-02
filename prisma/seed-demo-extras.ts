@@ -1,8 +1,8 @@
 // @featuretrace:demo-seed — Demo data that makes every designed screen reachable: one student per age band,
 // a session that is live right now with a realistic room, tutor stars, a class goal, and supervisor money on (D5 switch).
-// Layer: data
+// Layer: seed
 // Data flow: prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,
-//            seedRecognition (after) → tutor console, student homes, awards, parent dashboard
+//            seedRecognition (after) → tutor console, student homes, awards, parent dashboard (centre-scoped)
 // Related: lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*
 // Tests: tests/demo-seed.spec.ts
 //

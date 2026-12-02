@@ -1,0 +1,74 @@
+{
+  "tag": "governance",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "app/dashboard/supervisor/governance/audit/page.tsx",
+      "tag": "governance",
+      "layer": "frontend",
+      "description": "Audit log (template B, dense): filters in the URL, one row per event with a mono timestamp and the",
+      "data_flow": "searchParams → where (centre) → AuditEvent rows → table",
+      "related": [
+        "lib/audit.ts, app/dashboard/supervisor/governance/approvals/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/governance/ApprovalActions.tsx",
+      "tag": "governance",
+      "layer": "frontend",
+      "description": "Approve / reject one request (a reason is required to reject); POST → router.refresh.",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/supervisor/governance/approvals/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/supervisor/governance/audit/page.tsx",
+      "to": "where (centre)",
+      "type": "data_flow",
+      "label": "searchParams → where (centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/audit/page.tsx",
+      "to": "AuditEvent rows",
+      "type": "data_flow",
+      "label": "where (centre) → AuditEvent rows"
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/audit/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "AuditEvent rows → table"
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/audit/page.tsx",
+      "to": "lib/audit.ts, app/dashboard/supervisor/governance/approvals/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/governance/ApprovalActions.tsx",
+      "to": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

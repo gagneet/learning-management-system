@@ -1,6 +1,7 @@
 // @featuretrace:app-shell — The sidebar's items: the role's nav plus what depends on live data (a running session,
 // the centre's D5 money switch, the rewards switch). Pure, so the server-fetched facts arrive as ShellUser fields.
-// Layer: frontend (shared, client-safe)
+// Layer: frontend
+// Shared and client-safe.
 // Data flow: AppShell (server: live session, supervisorMoneyFor, gamificationFor) → ShellUser → shellNavItems → SideNav, PageSearch
 // Related: components/dashboard/config/dashboardActions.ts, lib/supervisor-money.ts
 // Tests: tests/api/supervisor-money.test.ts

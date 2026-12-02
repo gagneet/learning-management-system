@@ -38,7 +38,7 @@ None found.
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
 | API_CALL_WITHOUT_HANDLER | warning | DELETE /recordings/{dynamic} | No matching backend handler was found for DELETE /recordings/{dynamic}. |
-| DYNAMIC_HTTP_REQUEST | info | lib/video-service.ts:333 | GET /recordings could be served by 17 handlers, more than max_ambiguous_targets (12); the URL is too open to link. |
+| DYNAMIC_HTTP_REQUEST | info | lib/video-service.ts:333 | GET /recordings could be served by 16 handlers, more than max_ambiguous_targets (12); the URL is too open to link. |
 
 ## Debugging plan
 

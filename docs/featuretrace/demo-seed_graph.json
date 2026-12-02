@@ -1,0 +1,82 @@
+{
+  "tag": "demo-seed",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "prisma/seed-demo-extras.ts",
+      "tag": "demo-seed",
+      "layer": "seed",
+      "description": "Demo data that makes every designed screen reachable: one student per age band,",
+      "data_flow": "prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,",
+      "related": [
+        "lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/demo-seed.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/demo-seed.spec.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "The demo data reaches the designed screens: a live room, one student per age band, tutor stars,",
+      "data_flow": "seeded DB → login as demo accounts → live room, age-band homes, stars, parent card (centre-scoped)",
+      "related": [
+        "prisma/seed-demo-extras.ts, components/shell/nav-items.ts, lib/demo-accounts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "prisma/seed-demo-extras.ts",
+      "to": "seedAgeStudents / seedLiveSession (before plans are generated)",
+      "type": "data_flow",
+      "label": "prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated)"
+    },
+    {
+      "from": "prisma/seed-demo-extras.ts",
+      "to": "animateLiveSession,",
+      "type": "data_flow",
+      "label": "seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,"
+    },
+    {
+      "from": "prisma/seed-demo-extras.ts",
+      "to": "lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/demo-seed.spec.ts",
+      "to": "login as demo accounts",
+      "type": "data_flow",
+      "label": "seeded DB → login as demo accounts"
+    },
+    {
+      "from": "tests/demo-seed.spec.ts",
+      "to": "live room, age-band homes, stars, parent card (centre-scoped)",
+      "type": "data_flow",
+      "label": "login as demo accounts → live room, age-band homes, stars, parent card (centre-scoped)"
+    },
+    {
+      "from": "tests/demo-seed.spec.ts",
+      "to": "prisma/seed-demo-extras.ts, components/shell/nav-items.ts, lib/demo-accounts.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

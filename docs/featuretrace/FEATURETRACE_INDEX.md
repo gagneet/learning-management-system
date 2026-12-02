@@ -5,21 +5,79 @@
 
 | Tag | Files | Layers | Toggles | Collections |
 |-----|-------|--------|---------|-------------|
+| `app-shell` | 16 | domain, frontend, test | — | — |
+| `assessment-analytics` | 7 | domain, frontend, test | — | — |
+| `assessment-grid` | 4 | domain, frontend, test | — | — |
+| `assessment-risk` | 4 | domain, frontend, test | — | — |
+| `assessor-moderation` | 3 | domain, router | — | — |
+| `assessor-queue` | 14 | domain, frontend, router, test | — | — |
+| `assessor-turnaround` | 3 | domain, router | — | — |
+| `attendance-marking` | 4 | domain, frontend, test | — | — |
+| `audit-ip` | 2 | domain, test | — | — |
+| `catchup-sla` | 2 | domain, test | — | — |
+| `centre-privacy` | 4 | frontend, router, service, test | — | — |
+| `charts` | 8 | domain, frontend, test | — | — |
+| `child-switcher` | 3 | domain, frontend, test | — | — |
+| `client-boundary` | 1 | test | — | — |
+| `demo-logins` | 3 | domain, frontend, test | — | — |
+| `demo-seed` | 2 | seed, test | — | — |
+| `design-tokens` | 2 | config, test | — | — |
+| `exercise-item-check` | 14 | domain, frontend, router, service, test | — | — |
 | `exercise-ownership` | 6 | frontend, router, service, test | — | — |
+| `finance-display` | 3 | domain, frontend, test | — | — |
+| `gamification` | 16 | config, frontend, router, service, test | — | — |
+| `governance` | 2 | frontend | — | — |
+| `help-inbox` | 6 | domain, frontend, test | — | — |
+| `help-queue` | 5 | frontend, test | — | — |
+| `help-request` | 15 | domain, frontend, router, test | — | — |
+| `idle-signout` | 3 | frontend | — | — |
+| `lesson-builder` | 2 | frontend | — | — |
+| `list-toolkit` | 22 | domain, frontend, test | — | — |
+| `marketing-site` | 23 | domain, frontend, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
+| `p7-admin` | 26 | domain, frontend, router, test | — | — |
+| `page-templates` | 12 | frontend, test | — | — |
+| `parent-absence` | 4 | domain, frontend, router, test | — | — |
+| `parent-assessment` | 3 | frontend, test | — | — |
+| `parent-overview` | 6 | domain, frontend, test | — | — |
+| `parent-sessions` | 4 | domain, frontend, test | — | — |
+| `rewards` | 10 | domain, frontend, router, test | — | — |
+| `student-awards` | 6 | domain, frontend, test | — | — |
+| `student-goals` | 2 | domain, test | — | — |
+| `student-home` | 9 | domain, frontend, service, test | — | — |
+| `student-pages` | 20 | domain, frontend, service, test | — | — |
+| `supervisor-analytics` | 5 | domain, frontend, test | — | — |
+| `supervisor-money` | 4 | frontend, router, service, test | — | — |
+| `supervisor-risk` | 1 | domain | — | — |
 | `theme-mode` | 4 | frontend, test | — | — |
+| `tickets` | 6 | frontend, test | — | — |
+| `touch-targets` | 1 | test | — | — |
+| `tutor-assessment` | 4 | frontend | — | — |
+| `tutor-assessment-create` | 2 | frontend | — | — |
+| `tutor-courses` | 1 | frontend | — | — |
+| `tutor-marking` | 6 | domain, frontend, test | — | — |
+| `tutor-my-day` | 9 | domain, frontend, router, service, test | — | — |
+| `tutor-promotion` | 4 | domain, frontend, test | — | — |
+| `tutor-resources` | 3 | frontend | — | — |
+| `tutor-session-views` | 3 | domain, frontend, test | — | — |
+| `tutor-student-profile` | 2 | frontend | — | — |
+| `tutor-students` | 4 | domain, frontend, test | — | — |
+| `tutor-video-tiles` | 4 | domain, frontend, test | — | — |
 | `tutoring-audit` | 1 | test | — | — |
 | `tutoring-capacity` | 9 | domain, frontend, router, service, test | — | — |
 | `tutoring-consent` | 6 | domain, frontend, router, test | — | — |
-| `tutoring-console` | 6 | domain, frontend, router, test | — | — |
-| `tutoring-levels` | 5 | domain, frontend, test | — | — |
+| `tutoring-console` | 9 | domain, frontend, router, test | — | — |
+| `tutoring-levels` | 3 | domain, test | — | — |
 | `tutoring-paper` | 9 | domain, frontend, router, test | — | — |
 | `tutoring-plan` | 13 | domain, frontend, router, service, test | — | — |
 | `tutoring-presence` | 6 | domain, frontend, router, test | — | — |
 | `tutoring-work-record` | 7 | router, service, test | — | — |
 | `tutoring-workspace` | 5 | frontend, service, test | — | — |
-| `wayfinding` | 14 | domain, frontend, router, test | — | — |
+| `ui-card` | 4 | frontend, test | — | — |
+| `ui-primitives` | 8 | frontend, test | — | — |
+| `wayfinding` | 16 | domain, frontend, router, test | — | — |
 | `wcag-audit` | 1 | test | — | — |
+| `young-band` | 4 | domain, frontend, test | — | — |
 
 ## Layer Legend
 

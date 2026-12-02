@@ -1,5 +1,5 @@
 // @featuretrace:exercise-item-check — Pure helpers for the lesson player: micro-goals, progress, feedback wording, visuals.
-// Layer: shared
+// Layer: domain
 // Data flow: ExercisePlayer / LessonDetailClient → these helpers → player parts (client-safe, no server imports)
 // Related: components/exercises/ExercisePlayer.tsx
 //          components/exercises/player/parts.tsx

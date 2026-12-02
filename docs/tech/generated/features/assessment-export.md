@@ -16,17 +16,15 @@ mindmap
       m6["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
       m7["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
       m8["prisma/schema.prisma"]
-    m9["Code: frontend"]
-      m10["app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx"]
-    m11["Stores"]
-      m12["StudentAgeAssessment (PostgreSQL table)"]
+    m9["Stores"]
+      m10["StudentAgeAssessment (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/assessment-export` | app/api/v1/assessment-export/route.ts:8 | app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371 | StudentAgeAssessment | exact |
+| GET | `/api/v1/assessment-export` | app/api/v1/assessment-export/route.ts:8 | app/dashboard/supervisor/assessment-kpis/page.tsx:97 | StudentAgeAssessment | exact |
 
 ## Pages
 
@@ -37,7 +35,6 @@ None found.
 | File | Layer |
 |---|---|
 | app/api/v1/assessment-export/route.ts | router |
-| app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx | frontend |
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
 | prisma/schema.prisma | model |
@@ -54,7 +51,7 @@ Start with `repolens analyze --query assessment-export`. If you add runtime tele
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/assessment-export` | feature endpoint | app/dashboard/supervisor/assessment-kpis/AssessmentKPIClient.tsx:371 → GET /api/v1/assessment-export → app/api/v1/assessment-export/route.ts:8 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/assessment-export` | feature endpoint | app/dashboard/supervisor/assessment-kpis/page.tsx:97 → GET /api/v1/assessment-export → app/api/v1/assessment-export/route.ts:8 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

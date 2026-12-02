@@ -1,0 +1,154 @@
+{
+  "tag": "tutor-students",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/students/page.tsx",
+      "tag": "tutor-students",
+      "layer": "frontend",
+      "description": "My Students (template B): server-side search, course filter, sort and pages; a table of year, levels, level gap, last session, flags.",
+      "data_flow": "searchParams → parseListParams(TUTOR_STUDENTS_SPEC) → User (students in this tutor's courses) + placements, last session, open items → DataTable",
+      "related": [
+        "lib/list-specs.ts, components/list/ListToolbar.tsx",
+        "lib/tutor-students.ts",
+        "components/tutoring/LevelGapBar.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/LevelGapBar.tsx",
+      "tag": "tutor-students",
+      "layer": "frontend",
+      "description": "A small diverging bar: average level minus age, red ≤ −1, orange < 0, green ≥ 0, with the signed value.",
+      "data_flow": "",
+      "related": [
+        "components/charts/scale.ts (diverging, gapTone, signed), components/charts/DivergingBars.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-students.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutor-students.ts",
+      "tag": "tutor-students",
+      "layer": "domain",
+      "description": "My Students rows: school year from age, average level gap across subjects, flags as words.",
+      "data_flow": "User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row",
+      "related": [
+        "app/dashboard/tutor/students/page.tsx",
+        "lib/supervisor-analytics.ts (the same level-gap maths as the centre analytics)",
+        "components/tutoring/LevelGapBar.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-students.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-students.test.ts",
+      "tag": "tutor-students",
+      "layer": "test",
+      "description": "My Students table: school year from age, average level gap, flags as words, the gap bar.",
+      "data_flow": "",
+      "related": [
+        "lib/tutor-students.ts, components/tutoring/LevelGapBar.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "parseListParams(TUTOR_STUDENTS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(TUTOR_STUDENTS_SPEC)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "User (students in this tutor's courses) + placements, last session, open items",
+      "type": "data_flow",
+      "label": "parseListParams(TUTOR_STUDENTS_SPEC) → User (students in this tutor's courses) + placements, last session, open items"
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "DataTable",
+      "type": "data_flow",
+      "label": "User (students in this tutor's courses) + placements, last session, open items → DataTable"
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "lib/list-specs.ts, components/list/ListToolbar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "lib/tutor-students.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/page.tsx",
+      "to": "components/tutoring/LevelGapBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/LevelGapBar.tsx",
+      "to": "components/charts/scale.ts (diverging, gapTone, signed), components/charts/DivergingBars.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-students.ts",
+      "to": "table row",
+      "type": "data_flow",
+      "label": "User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row"
+    },
+    {
+      "from": "lib/tutor-students.ts",
+      "to": "app/dashboard/tutor/students/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-students.ts",
+      "to": "lib/supervisor-analytics.ts (the same level-gap maths as the centre analytics)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-students.ts",
+      "to": "components/tutoring/LevelGapBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-students.test.ts",
+      "to": "lib/tutor-students.ts, components/tutoring/LevelGapBar.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

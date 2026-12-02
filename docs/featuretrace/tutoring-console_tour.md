@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/tutoring-console.test.ts` |
-| Files in chain | 6 |
+| Test files | `tests/api/tutor-live-console.test.ts`, `tests/api/tutoring-console.test.ts`, `tests/api/tutoring-console.test.ts, tests/api/tutor-live-console.test.ts` |
+| Files in chain | 9 |
 
 ---
 
@@ -22,22 +22,37 @@
 
 > Live tutor console: loads every enrolled student's state; ?focus= opens one student.
 
-**Data flow:** auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog → studentState/sortByNeed → TutorConsole (centre-scoped)
+**Data flow:** auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins
 
 **Related files:**
 - `lib/tutoring/console.ts`
 - `components/tutoring/TutorConsole.tsx`
+- `components/tutoring/ConsoleParts.tsx`
 
 ---
 
-**Step 2** — `components/tutoring/TutorConsole.tsx`
+**Step 2** — `components/tutoring/ConsoleParts.tsx`
 
-> Tutor console: every student as a tile sorted by need; focus mode for one student.
+> Console view parts (no hooks): student tile, "Needs you now" queue, "Room at a glance".
+
+**Data flow:** console page tiles (studentState, studentLocation, waitMinutes) → TutorConsole → these parts
+
+**Related files:**
+- `lib/tutoring/console.ts`
+- `components/tutoring/TutorConsole.tsx`
+- `app/dashboard/tutor/sessions/[id]/live/page.tsx`
+
+---
+
+**Step 3** — `components/tutoring/TutorConsole.tsx`
+
+> Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
 
 **Data flow:** console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/console.ts`
+- `components/tutoring/ConsoleParts.tsx`
 - `app/dashboard/tutor/sessions/[id]/live/page.tsx`
 - `components/tutoring/PlanEditor.tsx`
 
@@ -45,7 +60,7 @@
 
 ### 🔌 Router Layer
 
-**Step 3** — `app/api/academic/sessions/[sessionId]/visits/route.ts`
+**Step 4** — `app/api/academic/sessions/[sessionId]/visits/route.ts`
 
 > Records that the tutor went to a student (opening focus mode); feeds "minutes since visit".
 
@@ -59,7 +74,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 4** — `lib/tutoring/console.ts`
+**Step 5** — `lib/tutoring/console.ts`
 
 > How much each student needs the tutor right now, and who may run the console.
 
@@ -74,7 +89,18 @@
 
 ### 🧪 Test Layer
 
-**Step 5** — `tests/api/tutoring-console.test.ts`
+**Step 6** — `tests/api/tutor-live-console.test.ts`
+
+> Live console redesign: where each student is, who needs you now, the room at a glance, tiles.
+
+**Related files:**
+- `lib/tutoring/console.ts`
+- `components/tutoring/ConsoleParts.tsx`
+- `app/dashboard/tutor/sessions/[id]/live/page.tsx`
+
+---
+
+**Step 7** — `tests/api/tutoring-console.test.ts`
 
 > TC-7 rules: each student's need state, need ranking, tutor-visit tracking.
 
@@ -86,7 +112,16 @@
 
 ---
 
-**Step 6** — `tests/tutoring-console.spec.ts`
+**Step 8** — `tests/my-day-links.spec.ts`
+
+> My Day leads the tutor to where the work is: tiles link to their lists,
+
+**Related files:**
+- `app/dashboard/tutor/my-day/MyDayClient.tsx, components/help/HelpRequestDetailPage.tsx`
+
+---
+
+**Step 9** — `tests/tutoring-console.spec.ts`
 
 > E2E: the tutor sees every student by need, opens focus (a recorded visit), and is kept out of others' sessions.
 

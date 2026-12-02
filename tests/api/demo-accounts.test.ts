@@ -1,5 +1,6 @@
 // @featuretrace:demo-logins — Demo logins are opt-in for production and list one student per age band plus the Assessor.
 // Layer: test
+// Data flow: env (DEMO_LOGINS, NODE_ENV) → demoAccounts → /login list (global)
 // Related: lib/demo-accounts.ts, app/login/page.tsx
 import { renderToStaticMarkup } from "react-dom/server";
 import { demoAccounts, demoLoginsEnabled } from "@/lib/demo-accounts";

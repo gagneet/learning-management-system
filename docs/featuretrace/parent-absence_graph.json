@@ -1,0 +1,253 @@
+{
+  "tag": "parent-absence",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/api/v1/absences/route.ts",
+      "tag": "parent-absence",
+      "layer": "router",
+      "description": "POST: a parent reports their child absent from an upcoming session they're enrolled in.",
+      "data_flow": "POST {sessionId, studentId, reason?} → parent owns child → enrolment → future, not cancelled/completed",
+      "related": [
+        "lib/absences.ts",
+        "lib/catchups.ts",
+        "components/parent/ReportAbsenceButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "AttendanceRecord",
+        "CatchUpPackage",
+        "Notification",
+        "AuditEvent"
+      ],
+      "tests": [
+        "tests/api/parent-absences.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/parent/ReportAbsenceButton.tsx",
+      "tag": "parent-absence",
+      "layer": "frontend",
+      "description": "\"Report absence\": a small confirm dialog (optional reason) → POST /api/v1/absences → \"Absence reported\".",
+      "data_flow": "Next session card (ParentDashboardView) / Sessions page rows → this → POST /api/v1/absences → router.refresh() (centre-scoped)",
+      "related": [
+        "app/api/v1/absences/route.ts",
+        "lib/absences.ts",
+        "app/dashboard/parent/ParentDashboardView.tsx",
+        "app/dashboard/parent/sessions/ParentSessionsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-dashboard-view.test.ts, tests/api/parent-sessions.test.ts, tests/new-screens.spec.ts (dialog focus/Escape)"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/absences.ts",
+      "tag": "parent-absence",
+      "layer": "domain",
+      "description": "A parent reports their child absent from an upcoming session (dashboard Next session card, Sessions page).",
+      "data_flow": "ReportAbsenceButton → POST /api/v1/absences → validateAbsence → AttendanceRecord ABSENT (absenceNote) → ensureCatchUpForAbsence → tutor notification + audit (centre-scoped)",
+      "related": [
+        "app/api/v1/absences/route.ts",
+        "components/parent/ReportAbsenceButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-absences.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-absences.test.ts",
+      "tag": "parent-absence",
+      "layer": "test",
+      "description": "A parent reports their child absent from an upcoming session: attendance ABSENT, catch-up, tutor told, audited.",
+      "data_flow": "POST /api/v1/absences (mocked Prisma) → AttendanceRecord ABSENT → catch-up → notification → audit (centre-scoped)",
+      "related": [
+        "app/api/v1/absences/route.ts",
+        "lib/absences.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/absences/route.ts",
+      "to": "parent owns child",
+      "type": "data_flow",
+      "label": "POST {sessionId, studentId, reason?} → parent owns child"
+    },
+    {
+      "from": "app/api/v1/absences/route.ts",
+      "to": "enrolment",
+      "type": "data_flow",
+      "label": "parent owns child → enrolment"
+    },
+    {
+      "from": "app/api/v1/absences/route.ts",
+      "to": "future, not cancelled/completed",
+      "type": "data_flow",
+      "label": "enrolment → future, not cancelled/completed"
+    },
+    {
+      "from": "app/api/v1/absences/route.ts",
+      "to": "lib/absences.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/absences/route.ts",
+      "to": "lib/catchups.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/absences/route.ts",
+      "to": "components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/ReportAbsenceButton.tsx",
+      "to": "this",
+      "type": "data_flow",
+      "label": "Next session card (ParentDashboardView) / Sessions page rows → this"
+    },
+    {
+      "from": "components/parent/ReportAbsenceButton.tsx",
+      "to": "POST /api/v1/absences",
+      "type": "data_flow",
+      "label": "this → POST /api/v1/absences"
+    },
+    {
+      "from": "components/parent/ReportAbsenceButton.tsx",
+      "to": "router.refresh() (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/absences → router.refresh() (centre-scoped)"
+    },
+    {
+      "from": "components/parent/ReportAbsenceButton.tsx",
+      "to": "app/api/v1/absences/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/ReportAbsenceButton.tsx",
+      "to": "lib/absences.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/ReportAbsenceButton.tsx",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/ReportAbsenceButton.tsx",
+      "to": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/absences.ts",
+      "to": "POST /api/v1/absences",
+      "type": "data_flow",
+      "label": "ReportAbsenceButton → POST /api/v1/absences"
+    },
+    {
+      "from": "lib/absences.ts",
+      "to": "validateAbsence",
+      "type": "data_flow",
+      "label": "POST /api/v1/absences → validateAbsence"
+    },
+    {
+      "from": "lib/absences.ts",
+      "to": "AttendanceRecord ABSENT (absenceNote)",
+      "type": "data_flow",
+      "label": "validateAbsence → AttendanceRecord ABSENT (absenceNote)"
+    },
+    {
+      "from": "lib/absences.ts",
+      "to": "ensureCatchUpForAbsence",
+      "type": "data_flow",
+      "label": "AttendanceRecord ABSENT (absenceNote) → ensureCatchUpForAbsence"
+    },
+    {
+      "from": "lib/absences.ts",
+      "to": "tutor notification + audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "ensureCatchUpForAbsence → tutor notification + audit (centre-scoped)"
+    },
+    {
+      "from": "lib/absences.ts",
+      "to": "app/api/v1/absences/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/absences.ts",
+      "to": "components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absences.test.ts",
+      "to": "AttendanceRecord ABSENT",
+      "type": "data_flow",
+      "label": "POST /api/v1/absences (mocked Prisma) → AttendanceRecord ABSENT"
+    },
+    {
+      "from": "tests/api/parent-absences.test.ts",
+      "to": "catch-up",
+      "type": "data_flow",
+      "label": "AttendanceRecord ABSENT → catch-up"
+    },
+    {
+      "from": "tests/api/parent-absences.test.ts",
+      "to": "notification",
+      "type": "data_flow",
+      "label": "catch-up → notification"
+    },
+    {
+      "from": "tests/api/parent-absences.test.ts",
+      "to": "audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "notification → audit (centre-scoped)"
+    },
+    {
+      "from": "tests/api/parent-absences.test.ts",
+      "to": "app/api/v1/absences/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absences.test.ts",
+      "to": "lib/absences.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "AttendanceRecord",
+      "AuditEvent",
+      "CatchUpPackage",
+      "Notification"
+    ]
+  },
+  "feature_toggles": []
+}

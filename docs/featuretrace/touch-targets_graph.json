@@ -1,0 +1,53 @@
+{
+  "tag": "touch-targets",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 1,
+  "nodes": [
+    {
+      "file": "tests/touch-targets.spec.ts",
+      "tag": "touch-targets",
+      "layer": "test",
+      "description": "E2E: on a tablet (iPad, touch) every control is at least 44×44 CSS px (UX-5).",
+      "data_flow": "role login → page at 820×1180, hasTouch → measure buttons/links/inputs/selects → list offenders",
+      "related": [
+        "app/globals.css, components/ui/Card.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "tests/touch-targets.spec.ts",
+      "to": "page at 820×1180, hasTouch",
+      "type": "data_flow",
+      "label": "role login → page at 820×1180, hasTouch"
+    },
+    {
+      "from": "tests/touch-targets.spec.ts",
+      "to": "measure buttons/links/inputs/selects",
+      "type": "data_flow",
+      "label": "page at 820×1180, hasTouch → measure buttons/links/inputs/selects"
+    },
+    {
+      "from": "tests/touch-targets.spec.ts",
+      "to": "list offenders",
+      "type": "data_flow",
+      "label": "measure buttons/links/inputs/selects → list offenders"
+    },
+    {
+      "from": "tests/touch-targets.spec.ts",
+      "to": "app/globals.css, components/ui/Card.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

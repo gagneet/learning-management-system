@@ -5,70 +5,22 @@
   "note": "A feature group is a route area named by its first path segment, not a business feature.",
   "pages": [
     {
-      "route": "/features/course-management",
-      "file": "app/features/course-management/page.tsx"
-    },
-    {
       "route": "/features",
       "file": "app/features/page.tsx"
     },
     {
-      "route": "/features/gamification",
-      "file": "app/features/gamification/page.tsx"
-    },
-    {
-      "route": "/features/academic-intelligence",
-      "file": "app/features/academic-intelligence/page.tsx"
-    },
-    {
-      "route": "/features/multi-centre",
-      "file": "app/features/multi-centre/page.tsx"
-    },
-    {
-      "route": "/features/role-based-access",
-      "file": "app/features/role-based-access/page.tsx"
-    },
-    {
-      "route": "/features/financial-tracking",
-      "file": "app/features/financial-tracking/page.tsx"
-    },
-    {
-      "route": "/features/live-sessions",
-      "file": "app/features/live-sessions/page.tsx"
+      "route": "/features/{slug}",
+      "file": "app/features/[slug]/page.tsx"
     }
   ],
   "endpoints": [],
   "files": [
     {
-      "path": "app/features/academic-intelligence/page.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/features/course-management/page.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/features/financial-tracking/page.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/features/gamification/page.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/features/live-sessions/page.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/features/multi-centre/page.tsx",
+      "path": "app/features/[slug]/page.tsx",
       "layer": "frontend"
     },
     {
       "path": "app/features/page.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/features/role-based-access/page.tsx",
       "layer": "frontend"
     }
   ],

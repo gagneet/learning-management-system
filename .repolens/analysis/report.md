@@ -1,24 +1,24 @@
 # Repository Lens analysis
 
-Repository: tutoring-core. Supported analysis complete: False.
+Repository: lms. Supported analysis complete: False.
 
+- Incomplete: JAVASCRIPT_PARSE_ERROR x1 (e.g. tests/api/parent-absences.test.ts:19)
 - Incomplete: SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)
 
 Produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter; configuration 26a738faa98a.
 
-4070 nodes, 10291 relationships, 101 analysis diagnostics, 0 findings.
+7668 nodes, 23485 relationships, 559 analysis diagnostics, 0 findings.
 
 ## Linkage map
 
 ```mermaid
 flowchart TD
-    n_postgres_table_075822ad551207[("postgres_table: AcademicProfileLog")]
+    n_concept_75b8eb951d1e6c(["concept: p7-admin"])
     n_postgres_table_77508c97b4c33b[("postgres_table: AgeAssessmentLesson")]
-    n_postgres_table_64f716164b7071[("postgres_table: AgePromotionTest")]
+    n_postgres_table_d91ad5dac32b5f[("postgres_table: AgeLessonCompletion")]
     n_postgres_table_6b8a62af43d581[("postgres_table: ApprovalRequest")]
     n_postgres_table_50e3aceebd8db4[("postgres_table: AssessmentAge")]
     n_postgres_table_4d093ec9256b81[("postgres_table: AttendanceRecord")]
-    n_postgres_table_767553fb515452[("postgres_table: Award")]
     n_postgres_table_0618d8a1fcfd60[("postgres_table: CatchUpPackage")]
     n_postgres_table_a96ed217628ab2[("postgres_table: Center")]
     n_postgres_table_6961c78223ce21[("postgres_table: ClassCohort")]
@@ -26,20 +26,21 @@ flowchart TD
     n_postgres_table_e2c182a82f84b8[("postgres_table: Enrollment")]
     n_postgres_table_4d6cf3b4419b2a[("postgres_table: Exercise")]
     n_postgres_table_b04490c41bc4c7[("postgres_table: ExerciseAttempt")]
-    n_postgres_table_f2130cd75c389a[("postgres_table: FeePlan")]
     n_postgres_table_447c0e37ef54b6[("postgres_table: GamificationProfile")]
+    n_postgres_table_125a4cb12acfba[("postgres_table: GuardianConsent")]
     n_postgres_table_527207acbc46ab[("postgres_table: HelpRequest")]
     n_postgres_table_623a1edf1f0eac[("postgres_table: HomeworkAssignment")]
     n_postgres_table_e34b9976bac913[("postgres_table: Invoice")]
     n_postgres_table_42f13cec6e26a8[("postgres_table: Lesson")]
+    n_postgres_table_a58308ce6c9ca1[("postgres_table: PaperWork")]
     n_postgres_table_0b90a0650ad599[("postgres_table: Payment")]
     n_postgres_table_45e5dcdb824012[("postgres_table: Refund")]
     n_postgres_table_8f33570a3c1c51[("postgres_table: Session")]
+    n_postgres_table_642b130deb9735[("postgres_table: SessionPlanItem")]
     n_postgres_table_de74164594ee25[("postgres_table: StudentAgeAssessment")]
     n_postgres_table_be97ea3fff2291[("postgres_table: StudentSessionEnrollment")]
     n_postgres_table_b5de8682223a2d[("postgres_table: SubjectAssessment")]
     n_postgres_table_02f60646d9cdb2[("postgres_table: Ticket")]
-    n_postgres_table_c48e18ce2f9a86[("postgres_table: TutorNote")]
     n_postgres_table_a422a2cfaae6ef[("postgres_table: User")]
     n_postgres_table_7fef0865d8abf7[("postgres_table: pg_constraint")]
     n_postgres_table_02f60646d9cdb2 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
@@ -48,12 +49,12 @@ flowchart TD
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_4d093ec9256b81
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_8f33570a3c1c51
     n_postgres_table_0618d8a1fcfd60 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
-    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
-    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
-    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_b5de8682223a2d
-    n_postgres_table_075822ad551207 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
     n_postgres_table_0b90a0650ad599 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_0b90a0650ad599 -->|REFERENCES · exact| n_postgres_table_e34b9976bac913
+    n_postgres_table_125a4cb12acfba -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_125a4cb12acfba -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_125a4cb12acfba -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_125a4cb12acfba -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_447c0e37ef54b6 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_45e5dcdb824012 -->|REFERENCES · exact| n_postgres_table_0b90a0650ad599
     n_postgres_table_45e5dcdb824012 -->|REFERENCES · exact| n_postgres_table_6b8a62af43d581
@@ -75,19 +76,28 @@ flowchart TD
     n_postgres_table_623a1edf1f0eac -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_623a1edf1f0eac -->|REFERENCES · exact| n_postgres_table_be97ea3fff2291
     n_postgres_table_623a1edf1f0eac -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
-    n_postgres_table_64f716164b7071 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_642b130deb9735 -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
+    n_postgres_table_642b130deb9735 -->|REFERENCES · exact| n_postgres_table_77508c97b4c33b
+    n_postgres_table_642b130deb9735 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_642b130deb9735 -->|REFERENCES · exact| n_postgres_table_be97ea3fff2291
     n_postgres_table_6961c78223ce21 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_6961c78223ce21 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_6b8a62af43d581 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_6b8a62af43d581 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_6b8a62af43d581 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
-    n_postgres_table_767553fb515452 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_77508c97b4c33b -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_6961c78223ce21
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_8f33570a3c1c51 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_a422a2cfaae6ef -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_a422a2cfaae6ef -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_a58308ce6c9ca1 -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
+    n_postgres_table_a58308ce6c9ca1 -->|REFERENCES · exact| n_postgres_table_642b130deb9735
+    n_postgres_table_a58308ce6c9ca1 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_a58308ce6c9ca1 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_a58308ce6c9ca1 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
+    n_postgres_table_a58308ce6c9ca1 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
+    n_postgres_table_a58308ce6c9ca1 -->|REFERENCES · exact| n_postgres_table_be97ea3fff2291
     n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_4d6cf3b4419b2a
     n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_623a1edf1f0eac
     n_postgres_table_b04490c41bc4c7 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
@@ -100,20 +110,14 @@ flowchart TD
     n_postgres_table_be97ea3fff2291 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_be97ea3fff2291 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_be97ea3fff2291 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
-    n_postgres_table_c48e18ce2f9a86 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
-    n_postgres_table_c48e18ce2f9a86 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
-    n_postgres_table_c48e18ce2f9a86 -->|REFERENCES · exact| n_postgres_table_be97ea3fff2291
-    n_postgres_table_c48e18ce2f9a86 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
     n_postgres_table_cac29c9c75919d -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_cac29c9c75919d -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
     n_postgres_table_e2c182a82f84b8 -->|REFERENCES · exact| n_postgres_table_a422a2cfaae6ef
     n_postgres_table_e2c182a82f84b8 -->|REFERENCES · exact| n_postgres_table_cac29c9c75919d
     n_postgres_table_e34b9976bac913 -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
-    n_postgres_table_e34b9976bac913 -->|REFERENCES · exact| n_postgres_table_f2130cd75c389a
-    n_postgres_table_f2130cd75c389a -->|REFERENCES · exact| n_postgres_table_a96ed217628ab2
 ```
 
-Diagram omits 4040 nodes. Use --query to inspect one feature or module.
+Diagram omits 7638 nodes. Use --query to inspect one feature or module.
 
 ## Findings
 
@@ -125,21 +129,474 @@ Diagram omits 4040 nodes. Use --query to inspect one feature or module.
 
 | Level | Code | Evidence | Action |
 |---|---|---|---|
-| info | DYNAMIC_HTTP_REQUEST | components/finance/FinanceForms.tsx:28 | Declare the API mapping or review the request wrapper. |
-| info | DYNAMIC_HTTP_REQUEST | components/tickets/TicketDetailControls.tsx:24 | Declare the API mapping or review the request wrapper. |
+| warning | DANGLING_RELATED | app/layout.tsx:5 | Correct the path or remove the stale relationship. |
+| info | DYNAMIC_HTTP_REQUEST | components/finance/FinanceForms.tsx:29 | Declare the API mapping or review the request wrapper. |
+| warning | DANGLING_RELATED | components/help/HelpRequestDetailPage.tsx:5 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/help/HelpRequestList.tsx:5 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/navigation/roleTint.ts:5 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/shell/ParentNav.tsx:6 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/shell/StudentTabs.tsx:5 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/shell/YoungRail.tsx:5 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/student-awards/AwardsView.tsx:4 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/student-home/MiddleHome.tsx:4 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/student-home/TeenHome.tsx:4 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/student-home/YoungHome.tsx:4 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/templates/ListPage.tsx:3 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/templates/PageBody.tsx:3 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/templates/PageBody.tsx:4 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | components/templates/index.ts:3 | Correct the path or remove the stale relationship. |
+| info | DYNAMIC_HTTP_REQUEST | components/tickets/TicketDetailControls.tsx:27 | Declare the API mapping or review the request wrapper. |
+| warning | DANGLING_RELATED | components/tickets/ticketUi.ts:4 | Correct the path or remove the stale relationship. |
+| info | DYNAMIC_HTTP_REQUEST | components/tutoring/StudentWorkspace.tsx:51 | Declare the API mapping or review the request wrapper. |
+| info | DYNAMIC_HTTP_REQUEST | components/tutoring/TutorConsole.tsx:130 | Declare the API mapping or review the request wrapper. |
+| info | DYNAMIC_HTTP_REQUEST | design_handoff_aetherlearn/designs/support.js:159 | Declare the API mapping or review the request wrapper. |
+| info | DYNAMIC_HTTP_REQUEST | design_handoff_aetherlearn/designs/support.js:1206 | Declare the API mapping or review the request wrapper. |
+| info | DYNAMIC_HTTP_REQUEST | design_handoff_aetherlearn/designs/support.js:1651 | Declare the API mapping or review the request wrapper. |
+| warning | DANGLING_RELATED | lib/parent-child.ts:5 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | lib/design/tokens.ts:5 | Correct the path or remove the stale relationship. |
 | warning | SQL_PARSE_ERROR | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23 | Check the SQL dialect, interpolation and parser support. |
 | warning | SQL_PARSE_ERROR | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29 | Check the SQL dialect, interpolation and parser support. |
-| info | AMBIGUOUS_CALL | lib/gamification-utils.ts:46 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | lib/gamification-utils.ts:70 | Treat this edge as a candidate until imports or type information resolve it. |
+| warning | DANGLING_RELATED | tests/a11y.spec.ts:5 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | tests/touch-targets.spec.ts:4 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | tests/api/design-tokens.test.ts:6 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | tests/api/marketing-routes.test.ts:3 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | tests/api/page-templates.test.ts:3 | Correct the path or remove the stale relationship. |
+| warning | JAVASCRIPT_PARSE_ERROR | tests/api/parent-absences.test.ts:19 | Correct the syntax or report a grammar limitation. |
+| warning | DANGLING_RELATED | tests/api/student-home.test.ts:4 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | tests/api/student-pages-views.test.ts:3 | Correct the path or remove the stale relationship. |
+| warning | DANGLING_RELATED | tests/api/ui-primitives.test.ts:10 | Correct the path or remove the stale relationship. |
+| info | EXTERNAL_API_REFERENCE | design_handoff_aetherlearn/designs/icons.js:4 | Review service origin and base-path configuration; list an origin in [impact] api_origins if it is this API. |
+| info | AMBIGUOUS_CALL | proxy.ts:8 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | proxy.ts:18 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/admin/analytics/page.tsx:30 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/admin/analytics/page.tsx:31 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/admin/analytics/page.tsx:32 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/admin/analytics/page.tsx:39 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/admin/classes/page.tsx:42 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/admin/courses/page.tsx:44 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/admin/login-logs/page.tsx:37 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/admin/users/page.tsx:43 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/classes/route.ts:24 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/classes/[id]/members/route.ts:102 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/help-requests/route.ts:31 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/homework/route.ts:28 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/homework/batch/route.ts:94 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/homework/batch/route.ts:95 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/homework/batch/route.ts:131 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/homework/batch/route.ts:150 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/paper-work/route.ts:37 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/paper-work/route.ts:42 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/academic/sessions/by-date/route.ts:17 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/fee-plans/route.ts:34 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/fee-plans/[id]/route.ts:195 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/invoices/route.ts:39 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/invoices/route.ts:192 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/invoices/route.ts:197 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/invoices/route.ts:210 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/refunds/route.ts:36 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/refunds/route.ts:146 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/finance/refunds/route.ts:157 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/governance/approvals/route.ts:35 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/tickets/route.ts:47 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/tickets/route.ts:173 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-export/route.ts:18 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-grid/route.ts:80 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-grid/route.ts:208 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-grid/route.ts:210 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-grid/route.ts:262 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-kpis/route.ts:32 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-kpis/route.ts:88 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-levels/route.ts:19 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessment-levels/[id]/lessons/route.ts:40 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/assessments/route.ts:145 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/award-redemptions/route.ts:16 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/awards/route.ts:20 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/awards/[id]/route.ts:231 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/exercises/[id]/submit/route.ts:156 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/marking-queue/route.ts:19 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/promotion-tests/route.ts:51 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/promotion-tests/[id]/attempts/route.ts:75 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/student-goals/route.ts:22 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/student-placements/route.ts:31 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/student-traits/route.ts:95 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/students/[id]/next-content/route.ts:19 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/students/[id]/next-content/route.ts:166 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/tutor-notes/route.ts:27 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/api/v1/tutor-stars/route.ts:65 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/page.tsx:43 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/page.tsx:44 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/page.tsx:45 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/parent/page.tsx:63 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/parent/page.tsx:147 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/parent/assessment/page.tsx:49 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/parent/payments/page.tsx:45 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/parent/permissions/page.tsx:39 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/parent/sessions/page.tsx:33 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/student/layout.tsx:33 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/student/homework/page.tsx:41 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/student/homework/page.tsx:43 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:87 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:121 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:122 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:214 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:214 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:220 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:253 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:269 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:271 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:274 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:286 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/page.tsx:291 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-analytics/page.tsx:53 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-analytics/page.tsx:78 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-analytics/page.tsx:80 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-analytics/page.tsx:85 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-analytics/page.tsx:90 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-kpis/page.tsx:39 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-kpis/page.tsx:45 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-kpis/page.tsx:67 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/assessment-risk/page.tsx:38 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/class-assessment/[classId]/page.tsx:168 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/fees/page.tsx:74 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/fees/invoices/[id]/page.tsx:141 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/fees/invoices/[id]/page.tsx:142 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/governance/approvals/page.tsx:52 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/governance/audit/page.tsx:59 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/governance/audit/page.tsx:66 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/help/page.tsx:52 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/transactions/page.tsx:53 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/supervisor/transactions/page.tsx:53 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:282 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:289 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/catchups/page.tsx:37 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/catchups/page.tsx:40 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/content-library/page.tsx:42 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/content-library/page.tsx:42 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/history/page.tsx:45 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/resources/page.tsx:20 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/resources/page.tsx:21 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/sessions/page.tsx:192 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/sessions/[id]/page.tsx:80 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/sessions/[id]/live/page.tsx:121 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | app/dashboard/tutor/students/page.tsx:53 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/dashboard/config/dashboardActions.ts:572 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/help/HelpQueue.tsx:47 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/help/HelpRequestList.tsx:44 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/list/SearchBox.tsx:36 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/list/useUrlParam.ts:13 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/list/useUrlParam.ts:20 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/navigation/AppShell.tsx:58 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/student-home/MiddleHome.tsx:94 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tickets/TicketDetailControls.tsx:60 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tickets/TicketDetailControls.tsx:74 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tickets/TicketListPage.tsx:78 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tutoring/DeviceCheck.tsx:26 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tutoring/PaperMarkForm.tsx:38 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tutoring/PaperUpload.tsx:30 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tutoring/PaperUpload.tsx:34 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tutoring/PlanSessionForm.tsx:96 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/tutoring/PlanSessionForm.tsx:98 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/video/MultiStudentVideoGrid.tsx:87 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/video/MultiStudentVideoGrid.tsx:89 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | components/video/MultiStudentVideoGrid.tsx:163 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | contexts/ThemeContext.tsx:39 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | contexts/ThemeContext.tsx:40 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/icons.js:4 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:159 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:174 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:175 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:180 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:193 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:197 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:198 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:516 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:517 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:538 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:547 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:566 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:576 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:585 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:632 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:637 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:654 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:687 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:740 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:812 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:869 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:922 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:951 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:977 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:985 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:994 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1004 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1007 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1020 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1030 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1046 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1111 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1117 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1119 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1123 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1126 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1195 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1197 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1205 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1208 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1230 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1241 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1254 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1258 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1265 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1285 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1320 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1328 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1342 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1344 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1424 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1441 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1467 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1477 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1481 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1573 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1586 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1628 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1633 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1634 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1637 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1643 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1651 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1662 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1688 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1699 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1702 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1723 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1726 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1737 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1738 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1741 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1753 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1757 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1758 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1762 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1780 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1783 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1786 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1795 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1797 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1806 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | design_handoff_aetherlearn/designs/support.js:1806 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/admin-login-log.ts:21 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/exercises.ts:189 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/exercises.ts:255 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/exercises.ts:256 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/gamification-utils.ts:57 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/gamification-utils.ts:79 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/gamification-utils.ts:104 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/navigation.ts:210 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/parent-sessions.ts:100 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/query-helpers.ts:122 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/request-ip.ts:16 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/student-home-data.ts:150 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/student-home-data.ts:151 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/student-home.ts:199 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/student-pages.ts:167 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/student-pages.ts:185 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor-analytics.ts:219 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor-analytics.ts:219 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor-analytics.ts:342 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor-analytics.ts:345 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:149 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:171 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:194 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:239 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:267 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:294 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:316 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:343 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/video-service.ts:367 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/academic/curriculum.ts:25 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/academic/curriculum.ts:26 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/academic/curriculum.ts:28 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/academic/curriculum.ts:66 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/academic/curriculum.ts:67 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/academic/tutor-actions.ts:217 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/academic/tutor-actions.ts:225 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/academic/tutor-actions.ts:237 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marketing/features.ts:215 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/load.ts:108 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/load.ts:125 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/load.ts:296 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/load.ts:297 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/tutor-load.ts:123 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/tutor-load.ts:125 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/tutor-load.ts:126 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/tutor-load.ts:127 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/marking/tutor-load.ts:176 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/rewards/load.ts:24 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/assessment-analytics.ts:14 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/assessment-analytics.ts:17 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk-view.ts:33 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk-view.ts:35 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk-view.ts:36 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk-view.ts:38 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk-view.ts:38 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk.ts:59 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk.ts:76 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk.ts:78 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk.ts:80 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/supervisor/risk.ts:87 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/tutoring/session-capacity.ts:44 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/tutoring/session-views.ts:108 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/tutoring/session-views.ts:108 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | lib/tutoring/session-views.ts:121 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:13 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:18 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:27 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:39 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:44 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:49 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:54 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:59 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api-health.spec.ts:64 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:43 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:49 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:60 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:76 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:87 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:97 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:117 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:127 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:137 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:146 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:160 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:170 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:176 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:194 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:207 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:222 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:232 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:242 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:259 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:266 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:284 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:291 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:310 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:332 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:342 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:348 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:360 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:371 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:382 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:398 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:408 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:417 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:428 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:443 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-api.spec.ts:452 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase3-ui.spec.ts:189 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase3-ui.spec.ts:262 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:157 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:183 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:206 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:226 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:236 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:247 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:253 | Treat this edge as a candidate until imports or type information resolve it. |
-| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:169 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase4.spec.ts:266 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:45 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:108 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:109 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:158 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:170 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:251 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:277 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:278 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase5-6.spec.ts:289 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase7-8.spec.ts:76 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase7-8.spec.ts:145 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase7-8.spec.ts:162 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase7-8.spec.ts:183 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-phase7-8.spec.ts:196 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-ui.spec.ts:88 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-ui.spec.ts:196 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-ui.spec.ts:242 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessment-ui.spec.ts:253 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessor-queue.spec.ts:17 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessor-queue.spec.ts:24 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/assessor-queue.spec.ts:35 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/help-inbox.spec.ts:123 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/marking-queue.spec.ts:17 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/marking-queue.spec.ts:30 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/marking-queue.spec.ts:52 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/marking-queue.spec.ts:53 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/my-day-links.spec.ts:77 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/new-screens.spec.ts:84 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/tutoring-console.spec.ts:36 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/tutoring-console.spec.ts:42 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/tutoring-levels.spec.ts:24 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/tutoring-paper.spec.ts:69 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/tutoring-paper.spec.ts:77 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/tutoring-plan.spec.ts:45 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/tutoring-workspace.spec.ts:71 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/tutoring-workspace.spec.ts:87 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/ux-cards.spec.ts:14 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/ux-cards.spec.ts:26 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:39 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:50 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:63 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:68 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:95 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:106 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:122 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:138 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:156 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:165 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:181 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:192 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:203 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:217 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:232 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:248 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:267 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:281 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:296 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:306 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/v1-api.spec.ts:319 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/video-sessions.spec.ts:257 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/video-sessions.spec.ts:262 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/video-sessions.spec.ts:351 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/video-sessions.spec.ts:370 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/young-band.spec.ts:49 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/young-band.spec.ts:101 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/young-band.spec.ts:101 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/client-boundary.test.ts:46 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/exercise-grading.test.ts:155 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/help-requests.test.ts:267 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:31 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:34 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:37 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:42 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:46 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:82 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:88 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:99 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:102 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:136 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:139 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/list-rollout.test.ts:145 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/marking-claim.test.ts:39 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/navigation.test.ts:100 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/p7-admin-pages.test.ts:106 | Treat this edge as a candidate until imports or type information resolve it. |
+| info | AMBIGUOUS_CALL | tests/api/tutoring-paper.test.ts:262 | Treat this edge as a candidate until imports or type information resolve it. |
 | info | DYNAMIC_HTTP_REQUEST | lib/video-service.ts:333 | Spell more of the path at the call site, or declare the API mapping. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/centre-settings/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/centre-settings/gamification/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/centre-settings/privacy/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/centre-settings/supervisor-money/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/classes/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/classes/[id]/schedule/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/help-requests/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/help-requests/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/help-requests/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/help-requests/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/homework/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/homework/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -154,6 +611,7 @@ Diagram omits 4040 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/[sessionId]/students/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/[sessionId]/visits/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/academic/sessions/by-date/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/fee-plans/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/fee-plans/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -167,13 +625,13 @@ Diagram omits 4040 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/refunds/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/refunds/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/finance/refunds/[id]/approve/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
-| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/gamification/[userId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/gamification/award-badge/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/gamification/award-xp/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/governance/approvals/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/health/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/notifications/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/notifications/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/video/create/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/sessions/[id]/video/create/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -185,6 +643,7 @@ Diagram omits 4040 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/tickets/[id]/comments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/tickets/[id]/comments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/tickets/[id]/escalate/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/users/me/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/assessment-grid/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/assessment-levels/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/assessment-levels/[id]/lessons/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -198,8 +657,11 @@ Diagram omits 4040 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/awards/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/awards/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/awards/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/consents/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/exercises/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/group-goals/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/lessons/[lessonId]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/marking-queue/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/promotion-tests/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/promotion-tests/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/promotion-tests/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
@@ -216,14 +678,14 @@ Diagram omits 4040 nodes. Use --query to inspect one feature or module.
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/students/[id]/assessments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/students/[id]/assessments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/students/[id]/assessments/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/students/[id]/next-content/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tutor-notes/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tutor-notes/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tutor-notes/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tutor-notes/[id]/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
+| info | API_HANDLER_WITHOUT_STATIC_CALLER | app/api/v1/tutor-stars/route.ts | Confirm whether this is external, scheduled, dynamically invoked, or unreachable. |
 | warning | API_CALL_WITHOUT_HANDLER | POST /api/v1/help-requests | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
-| warning | API_CALL_WITHOUT_HANDLER | POST /api/v1/homework | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 | warning | API_CALL_WITHOUT_HANDLER | PATCH /api/v1/homework/{dynamic} | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
-| warning | API_CALL_WITHOUT_HANDLER | PATCH /api/v1/help-requests/{dynamic} | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 | warning | API_CALL_WITHOUT_HANDLER | DELETE /rooms/{dynamic} | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 | warning | API_CALL_WITHOUT_HANDLER | DELETE /recordings/{dynamic} | Check API prefixes, dynamic path normalization, proxy routes, or a missing backend handler. |
 

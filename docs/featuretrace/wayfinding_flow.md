@@ -7,14 +7,15 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_components_Footer_tsx["Footer.tsx<br/><small>Footer: a slim strip inside the signed-in app, the…</small>"]
-        n_components_Header_tsx["Header.tsx<br/><small>The one app header: brand + centre, role shortcuts…</small>"]
+        n_components_Footer_tsx["Footer.tsx<br/><small>Footer: a slim strip inside the signed-in app (app…</small>"]
+        n_components_Header_tsx["Header.tsx<br/><small>Public-site header: logo, site nav, Sign in + Book…</small>"]
         n_components_dashboard_config_dashboardActions_ts["dashboardActions.ts<br/><small>Role action cards; getShortcutsForRole picks the h…</small>"]
-        n_components_navigation_AppShell_tsx["AppShell.tsx<br/><small>Signed-in page frame: the one header (with wayfind…</small>"]
+        n_components_navigation_AppShell_tsx["AppShell.tsx<br/><small>Signed-in page frame: picks the shell for the role…</small>"]
         n_components_navigation_NavigationProvider_tsx["NavigationProvider.tsx<br/><small>Holds record names pages supply (<PageCrumb>) so t…</small>"]
         n_components_navigation_PageCrumb_tsx["PageCrumb.tsx<br/><small>A page names its record in the header trail ('Ava …</small>"]
-        n_components_navigation_Wayfinding_tsx["Wayfinding.tsx<br/><small>The header's second row: a named back pill and the…</small>"]
-        n_components_navigation_roleTint_ts["roleTint.ts<br/><small>One colour per role (matches the role badge), used…</small>"]
+        n_components_navigation_Wayfinding_tsx["Wayfinding.tsx<br/><small>Kept as the import path; the trail now lives in co…</small>"]
+        n_components_navigation_roleTint_ts["roleTint.ts<br/><small>One colour per role (bar, pill, ink), set once on …</small>"]
+        n_components_shell_Breadcrumbs_tsx["Breadcrumbs.tsx<br/><small>Back pill + breadcrumb trail in three sizes: full …</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -32,6 +33,7 @@ flowchart LR
 
     subgraph n_test["🧪 Test"]
         n_tests_api_navigation_test_ts["navigation.test.ts<br/><small>Breadcrumb trail and back target for every page, d…</small>"]
+        n_tests_dead_ends_spec_ts["dead-ends.spec.ts<br/><small>UX-8: nothing on a dashboard links somewhere the r…</small>"]
         n_tests_navigation_wayfinding_spec_ts["navigation-wayfinding.spec.ts<br/><small>Every signed-in page, every role: one header, a Ho…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -57,18 +59,21 @@ flowchart LR
     n_flow_n_components_Footer_tsx_0 --> n_flow_n_components_Footer_tsx_1
     n_flow_n_components_Footer_tsx_2["<Footer> (site map) (global)"]
     n_flow_n_components_Footer_tsx_1 --> n_flow_n_components_Footer_tsx_2
-    n_flow_n_components_Header_tsx_0["layout (session user)"]
-    n_flow_n_components_Header_tsx_1["Header"]
+    n_flow_n_components_Header_tsx_0["useSession"]
+    n_flow_n_components_Header_tsx_1["signed out: Sign in / Book a demo · signed in: Dashboard link + AccountMenu (global)"]
     n_flow_n_components_Header_tsx_0 --> n_flow_n_components_Header_tsx_1
-    n_flow_n_components_Header_tsx_1 --> n_lib_navigation_ts
     n_flow_n_components_dashboard_config_dashboardActions_ts_0["role"]
     n_flow_n_components_dashboard_config_dashboardActions_ts_1["getActionCardsForRole (dashboards) / getShortcutsForRole (Header) (global)"]
     n_flow_n_components_dashboard_config_dashboardActions_ts_0 --> n_flow_n_components_dashboard_config_dashboardActions_ts_1
     n_flow_n_components_navigation_AppShell_tsx_0["auth() session"]
-    n_flow_n_components_navigation_AppShell_tsx_1["Header user"]
+    n_flow_n_components_navigation_AppShell_tsx_1["(STUDENT: dateOfBirth"]
     n_flow_n_components_navigation_AppShell_tsx_0 --> n_flow_n_components_navigation_AppShell_tsx_1
-    n_flow_n_components_navigation_AppShell_tsx_2["Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)"]
+    n_flow_n_components_navigation_AppShell_tsx_2["studentTier) (PARENT: children + al_child cookie)"]
     n_flow_n_components_navigation_AppShell_tsx_1 --> n_flow_n_components_navigation_AppShell_tsx_2
+    n_flow_n_components_navigation_AppShell_tsx_3["shellFor"]
+    n_flow_n_components_navigation_AppShell_tsx_2 --> n_flow_n_components_navigation_AppShell_tsx_3
+    n_flow_n_components_navigation_AppShell_tsx_4["frame (global)"]
+    n_flow_n_components_navigation_AppShell_tsx_3 --> n_flow_n_components_navigation_AppShell_tsx_4
     n_flow_n_components_navigation_NavigationProvider_tsx_0["<PageCrumb label>"]
     n_flow_n_components_navigation_NavigationProvider_tsx_1["setName(href, label)"]
     n_flow_n_components_navigation_NavigationProvider_tsx_0 --> n_flow_n_components_navigation_NavigationProvider_tsx_1
@@ -85,15 +90,17 @@ flowchart LR
     n_flow_n_components_navigation_PageCrumb_tsx_1 --> n_flow_n_components_navigation_PageCrumb_tsx_2
     n_flow_n_components_navigation_PageCrumb_tsx_3["Wayfinding (global)"]
     n_flow_n_components_navigation_PageCrumb_tsx_2 --> n_flow_n_components_navigation_PageCrumb_tsx_3
-    n_flow_n_components_navigation_Wayfinding_tsx_0["usePathname + role + NavigationProvider names"]
-    n_flow_n_components_navigation_Wayfinding_tsx_0 --> n_lib_navigation_ts
-    n_flow_n_components_navigation_Wayfinding_tsx_2["back pill + trail (global)"]
-    n_lib_navigation_ts --> n_flow_n_components_navigation_Wayfinding_tsx_2
     n_flow_n_components_navigation_roleTint_ts_0["session role"]
     n_flow_n_components_navigation_roleTint_ts_1["roleTint"]
     n_flow_n_components_navigation_roleTint_ts_0 --> n_flow_n_components_navigation_roleTint_ts_1
-    n_flow_n_components_navigation_roleTint_ts_2["header bar, back pill, role badge (global)"]
+    n_flow_n_components_navigation_roleTint_ts_2["--role / --role-pill / --role-ink on the shell"]
     n_flow_n_components_navigation_roleTint_ts_1 --> n_flow_n_components_navigation_roleTint_ts_2
+    n_flow_n_components_navigation_roleTint_ts_3["back pill, active nav, focus ring (global)"]
+    n_flow_n_components_navigation_roleTint_ts_2 --> n_flow_n_components_navigation_roleTint_ts_3
+    n_flow_n_components_shell_Breadcrumbs_tsx_0["usePathname + role + NavigationProvider names"]
+    n_flow_n_components_shell_Breadcrumbs_tsx_0 --> n_lib_navigation_ts
+    n_flow_n_components_shell_Breadcrumbs_tsx_2["pill + trail (global)"]
+    n_lib_navigation_ts --> n_flow_n_components_shell_Breadcrumbs_tsx_2
     n_flow_n_lib_navigation_ts_0["usePathname + session role + page-supplied record names"]
     n_flow_n_lib_navigation_ts_1["crumbsFor"]
     n_flow_n_lib_navigation_ts_0 --> n_flow_n_lib_navigation_ts_1
@@ -101,6 +108,13 @@ flowchart LR
     n_flow_n_lib_navigation_ts_1 --> n_flow_n_lib_navigation_ts_2
     n_flow_n_tests_api_navigation_test_ts_0["tests"]
     n_flow_n_tests_api_navigation_test_ts_0 --> n_lib_navigation_ts
+    n_flow_n_tests_dead_ends_spec_ts_0["Playwright"]
+    n_flow_n_tests_dead_ends_spec_ts_1["each role's dashboard"]
+    n_flow_n_tests_dead_ends_spec_ts_0 --> n_flow_n_tests_dead_ends_spec_ts_1
+    n_flow_n_tests_dead_ends_spec_ts_2["every internal link"]
+    n_flow_n_tests_dead_ends_spec_ts_1 --> n_flow_n_tests_dead_ends_spec_ts_2
+    n_flow_n_tests_dead_ends_spec_ts_3["must load and stay put"]
+    n_flow_n_tests_dead_ends_spec_ts_2 --> n_flow_n_tests_dead_ends_spec_ts_3
     n_flow_n_tests_navigation_wayfinding_spec_ts_0["Playwright"]
     n_flow_n_tests_navigation_wayfinding_spec_ts_1["pages"]
     n_flow_n_tests_navigation_wayfinding_spec_ts_0 --> n_flow_n_tests_navigation_wayfinding_spec_ts_1
@@ -112,16 +126,18 @@ flowchart LR
     n_app_dashboard_layout_tsx -.- n_components_navigation_AppShell_tsx
     n_components_Footer_tsx -.- n_components_navigation_AppShell_tsx
     n_components_Footer_tsx -.- n_components_Header_tsx
-    n_components_Header_tsx -.- n_components_navigation_Wayfinding_tsx
-    n_components_Header_tsx -.- n_components_navigation_roleTint_ts
-    n_components_Header_tsx -.- n_components_dashboard_config_dashboardActions_ts
     n_components_Header_tsx -.- n_components_navigation_AppShell_tsx
+    n_components_dashboard_config_dashboardActions_ts -.- n_components_Header_tsx
+    n_components_navigation_AppShell_tsx -.- n_lib_navigation_ts
     n_components_navigation_NavigationProvider_tsx -.- n_components_navigation_PageCrumb_tsx
     n_components_navigation_NavigationProvider_tsx -.- n_components_navigation_Wayfinding_tsx
     n_components_navigation_NavigationProvider_tsx -.- n_app_dashboard_layout_tsx
     n_components_navigation_PageCrumb_tsx -.- n_lib_navigation_ts
-    n_components_navigation_Wayfinding_tsx -.- n_lib_navigation_ts
-    n_components_navigation_roleTint_ts -.- n_components_navigation_Wayfinding_tsx
+    n_components_navigation_Wayfinding_tsx -.- n_components_shell_Breadcrumbs_tsx
+    n_components_navigation_roleTint_ts -.- n_components_shell_Breadcrumbs_tsx
+    n_components_shell_Breadcrumbs_tsx -.- n_lib_navigation_ts
+    n_components_shell_Breadcrumbs_tsx -.- n_components_navigation_NavigationProvider_tsx
+    n_lib_navigation_ts -.- n_components_navigation_Wayfinding_tsx
     n_lib_navigation_ts -.- n_components_Header_tsx
     n_tests_api_navigation_test_ts -.- n_lib_navigation_ts
     n_tests_api_navigation_test_ts -.- n_components_navigation_Wayfinding_tsx
@@ -130,11 +146,11 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_components_Footer_tsx,n_components_Header_tsx,n_components_dashboard_config_dashboardActions_ts,n_components_navigation_AppShell_tsx,n_components_navigation_NavigationProvider_tsx,n_components_navigation_PageCrumb_tsx,n_components_navigation_Wayfinding_tsx,n_components_navigation_roleTint_ts frontendClass
+    class n_components_Footer_tsx,n_components_Header_tsx,n_components_dashboard_config_dashboardActions_ts,n_components_navigation_AppShell_tsx,n_components_navigation_NavigationProvider_tsx,n_components_navigation_PageCrumb_tsx,n_components_navigation_Wayfinding_tsx,n_components_navigation_roleTint_ts,n_components_shell_Breadcrumbs_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_admin_layout_tsx,n_app_courses_layout_tsx,n_app_dashboard_layout_tsx routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_navigation_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_navigation_test_ts,n_tests_navigation_wayfinding_spec_ts testClass
+    class n_tests_api_navigation_test_ts,n_tests_dead_ends_spec_ts,n_tests_navigation_wayfinding_spec_ts testClass
 ```

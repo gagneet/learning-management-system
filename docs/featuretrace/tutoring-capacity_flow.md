@@ -16,7 +16,6 @@ flowchart LR
     subgraph n_router["🔌 Router"]
         n_app_api_academic_centre_settings_route_ts["route.ts<br/><small>Read/update the centre's tutoring settings (group …</small>"]
         n_app_api_academic_sessions__sessionId__students_route_ts["route.ts<br/><small>List/add/remove students in a session; adds reserv…</small>"]
-        n_app_api_academic_sessions_manage_route_ts["route.ts<br/><small>Create a session with its students; enforces group…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
 
@@ -65,15 +64,6 @@ flowchart LR
     n_flow_n_app_api_academic_sessions__sessionId__studen_952e83b4["StudentSessionEnrollment (centre-scoped)"]
     n_flow_n_app_api_academic_sessions__sessionId__studen_78d2d875 --> n_flow_n_app_api_academic_sessions__sessionId__studen_952e83b4
     n_flow_n_app_api_academic_sessions__sessionId__studen_952e83b4 --> n_tbl_StudentSessionEnrollment
-    n_flow_n_app_api_academic_sessions_manage_route_ts_0["session planner"]
-    n_flow_n_app_api_academic_sessions_manage_route_ts_1["POST /api/academic/sessions/manage"]
-    n_flow_n_app_api_academic_sessions_manage_route_ts_0 --> n_flow_n_app_api_academic_sessions_manage_route_ts_1
-    n_flow_n_app_api_academic_sessions_manage_route_ts_2["effectiveCapacity"]
-    n_flow_n_app_api_academic_sessions_manage_route_ts_1 --> n_flow_n_app_api_academic_sessions_manage_route_ts_2
-    n_flow_n_app_api_academic_sessions_manage_route_ts_3["Session + StudentSessionEnrollment (centre-scoped)"]
-    n_flow_n_app_api_academic_sessions_manage_route_ts_2 --> n_flow_n_app_api_academic_sessions_manage_route_ts_3
-    n_flow_n_app_api_academic_sessions_manage_route_ts_3 --> n_tbl_Session
-    n_flow_n_app_api_academic_sessions_manage_route_ts_3 --> n_tbl_StudentSessionEnrollment
     n_flow_n_components_tutoring_GroupSizeWarning_tsx_0["group-size inputs"]
     n_flow_n_components_tutoring_GroupSizeWarning_tsx_1["GroupSizeWarning (no I/O) (global)"]
     n_flow_n_components_tutoring_GroupSizeWarning_tsx_0 --> n_flow_n_components_tutoring_GroupSizeWarning_tsx_1
@@ -110,15 +100,12 @@ flowchart LR
     n_app_api_academic_centre_settings_route_ts -.- n_lib_tutoring_capacity_ts
     n_app_api_academic_sessions__sessionId__students_route_ts -.- n_lib_tutoring_session_capacity_ts
     n_app_api_academic_sessions__sessionId__students_route_ts -.- n_lib_tutoring_capacity_ts
-    n_app_api_academic_sessions_manage_route_ts -.- n_lib_tutoring_capacity_ts
-    n_app_api_academic_sessions_manage_route_ts -.- n_lib_tutoring_session_capacity_ts
     n_components_tutoring_GroupSizeWarning_tsx -.- n_lib_tutoring_capacity_ts
     n_components_tutoring_GroupSizeWarning_tsx -.- n_components_tutoring_TutoringSettingsForm_tsx
     n_components_tutoring_GroupSizeWarning_tsx -.- n_app_admin_settings_page_tsx
     n_components_tutoring_TutoringSettingsForm_tsx -.- n_app_api_academic_centre_settings_route_ts
     n_lib_tutoring_session_capacity_ts -.- n_lib_tutoring_capacity_ts
     n_tests_api_tutoring_capacity_routes_test_ts -.- n_app_api_academic_sessions__sessionId__students_route_ts
-    n_tests_api_tutoring_capacity_routes_test_ts -.- n_app_api_academic_sessions_manage_route_ts
     n_tests_api_tutoring_capacity_routes_test_ts -.- n_app_api_academic_centre_settings_route_ts
     n_tests_api_tutoring_capacity_routes_test_ts -.- n_lib_tutoring_session_capacity_ts
     n_tests_api_tutoring_capacity_test_ts -.- n_lib_tutoring_capacity_ts
@@ -127,7 +114,7 @@ flowchart LR
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_admin_settings_page_tsx,n_components_tutoring_GroupSizeWarning_tsx,n_components_tutoring_TutoringSettingsForm_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_academic_centre_settings_route_ts,n_app_api_academic_sessions__sessionId__students_route_ts,n_app_api_academic_sessions_manage_route_ts routerClass
+    class n_app_api_academic_centre_settings_route_ts,n_app_api_academic_sessions__sessionId__students_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_tutoring_session_capacity_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95

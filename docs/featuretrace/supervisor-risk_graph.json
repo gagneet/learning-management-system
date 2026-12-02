@@ -1,0 +1,35 @@
+{
+  "tag": "supervisor-risk",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 1,
+  "nodes": [
+    {
+      "file": "lib/supervisor/risk-view.ts",
+      "tag": "supervisor-risk",
+      "layer": "domain",
+      "description": "Pure risk shapes and helpers (kinds, merge, counts, filter); safe for client components.",
+      "data_flow": "",
+      "related": [
+        "lib/supervisor/risk.ts (loadRisk, the DB side, re-exports these)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/supervisor/risk-view.ts",
+      "to": "lib/supervisor/risk.ts (loadRisk, the DB side, re-exports these)",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -10,19 +10,7 @@
       "path": "/api/v1/homework/{param1}",
       "handlers": [],
       "callers": [
-        "app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx:31"
-      ],
-      "stores": [],
-      "resolution": [],
-      "served": false
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/homework",
-      "handlers": [],
-      "callers": [
-        "app/dashboard/tutor/content-library/ContentLibraryClient.tsx:115",
-        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:224"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:241"
       ],
       "stores": [],
       "resolution": [],
@@ -31,15 +19,7 @@
   ],
   "files": [
     {
-      "path": "app/dashboard/tutor/content-library/ContentLibraryClient.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx",
+      "path": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
       "layer": "frontend"
     }
   ],
@@ -51,12 +31,6 @@
       "severity": "warning",
       "message": "No matching backend handler was found for PATCH /api/v1/homework/{dynamic}.",
       "evidence": "PATCH /api/v1/homework/{dynamic}"
-    },
-    {
-      "code": "API_CALL_WITHOUT_HANDLER",
-      "severity": "warning",
-      "message": "No matching backend handler was found for POST /api/v1/homework.",
-      "evidence": "POST /api/v1/homework"
     }
   ],
   "debugging": {
@@ -68,31 +42,12 @@
         "direction": "feature endpoint",
         "served": false,
         "static_chain": [
-          "app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx:31",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:241",
           "PATCH /api/v1/homework/{param1}",
           "no handler found"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/homework/[id]/HomeworkGradeForm.tsx:31"
-        ],
-        "handler_locations": [],
-        "stores": [],
-        "resolution": [],
-        "first_check": "route registration and HTTP method"
-      },
-      {
-        "request": "POST /api/v1/homework",
-        "direction": "feature endpoint",
-        "served": false,
-        "static_chain": [
-          "app/dashboard/tutor/content-library/ContentLibraryClient.tsx:115",
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:224",
-          "POST /api/v1/homework",
-          "no handler found"
-        ],
-        "caller_locations": [
-          "app/dashboard/tutor/content-library/ContentLibraryClient.tsx:115",
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:224"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:241"
         ],
         "handler_locations": [],
         "stores": [],

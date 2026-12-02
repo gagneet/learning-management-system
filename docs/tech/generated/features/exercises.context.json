@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "components/exercises/ExercisePlayer.tsx:66"
+        "components/exercises/ExercisePlayer.tsx:152"
       ],
       "stores": [
         "ActivityLog",
@@ -52,26 +52,45 @@
     },
     {
       "method": "POST",
+      "path": "/api/v1/exercises/{id}/check",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/v1/exercises/[id]/check/route.ts",
+          "line": 25
+        }
+      ],
+      "callers": [
+        "components/exercises/ExercisePlayer.tsx:211"
+      ],
+      "stores": [
+        "ExerciseAttempt"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/exercises/{id}/submit",
       "handlers": [
         {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/submit/route.ts",
-          "line": 15
+          "line": 14
         }
       ],
       "callers": [
-        "components/exercises/ExercisePlayer.tsx:92"
+        "components/exercises/ExercisePlayer.tsx:175"
       ],
       "stores": [
         "ActivityLog",
         "ExerciseAttempt",
-        "GamificationProfile",
         "HomeworkAssignment",
         "HomeworkExercise",
         "SessionPlanItem",
-        "StudentSessionEnrollment",
-        "XPTransaction"
+        "StudentSessionEnrollment"
       ],
       "resolution": [
         "exact"
@@ -80,6 +99,10 @@
     }
   ],
   "files": [
+    {
+      "path": "app/api/v1/exercises/[id]/check/route.ts",
+      "layer": "router"
+    },
     {
       "path": "app/api/v1/exercises/[id]/route.ts",
       "layer": "router"
@@ -95,10 +118,6 @@
     {
       "path": "components/exercises/ExercisePlayer.tsx",
       "layer": "frontend"
-    },
-    {
-      "path": "lib/gamification-utils.ts",
-      "layer": "service"
     },
     {
       "path": "lib/tutoring/work-record.ts",
@@ -151,14 +170,6 @@
       "kind": "postgres_table"
     },
     {
-      "name": "XPTransaction",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "GamificationProfile",
-      "kind": "postgres_table"
-    },
-    {
       "name": "HomeworkExercise",
       "kind": "postgres_table"
     }
@@ -181,7 +192,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/exercises/ExercisePlayer.tsx:66",
+          "components/exercises/ExercisePlayer.tsx:152",
           "POST /api/v1/exercises/{id}/start",
           "app/api/v1/exercises/[id]/start/route.ts:14",
           "ActivityLog",
@@ -192,7 +203,7 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/exercises/ExercisePlayer.tsx:66"
+          "components/exercises/ExercisePlayer.tsx:152"
         ],
         "handler_locations": [
           "app/api/v1/exercises/[id]/start/route.ts:14"
@@ -233,37 +244,57 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "POST /api/v1/exercises/{id}/check",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/exercises/ExercisePlayer.tsx:211",
+          "POST /api/v1/exercises/{id}/check",
+          "app/api/v1/exercises/[id]/check/route.ts:25",
+          "ExerciseAttempt"
+        ],
+        "caller_locations": [
+          "components/exercises/ExercisePlayer.tsx:211"
+        ],
+        "handler_locations": [
+          "app/api/v1/exercises/[id]/check/route.ts:25"
+        ],
+        "stores": [
+          "ExerciseAttempt"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/v1/exercises/{id}/submit",
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/exercises/ExercisePlayer.tsx:92",
+          "components/exercises/ExercisePlayer.tsx:175",
           "POST /api/v1/exercises/{id}/submit",
-          "app/api/v1/exercises/[id]/submit/route.ts:15",
+          "app/api/v1/exercises/[id]/submit/route.ts:14",
           "ActivityLog",
           "ExerciseAttempt",
-          "GamificationProfile",
           "HomeworkAssignment",
           "HomeworkExercise",
           "SessionPlanItem",
-          "StudentSessionEnrollment",
-          "XPTransaction"
+          "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/exercises/ExercisePlayer.tsx:92"
+          "components/exercises/ExercisePlayer.tsx:175"
         ],
         "handler_locations": [
-          "app/api/v1/exercises/[id]/submit/route.ts:15"
+          "app/api/v1/exercises/[id]/submit/route.ts:14"
         ],
         "stores": [
           "ActivityLog",
           "ExerciseAttempt",
-          "GamificationProfile",
           "HomeworkAssignment",
           "HomeworkExercise",
           "SessionPlanItem",
-          "StudentSessionEnrollment",
-          "XPTransaction"
+          "StudentSessionEnrollment"
         ],
         "resolution": [
           "exact"

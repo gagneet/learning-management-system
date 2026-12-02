@@ -12,11 +12,12 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/award-redemptions/[id]/route.ts",
-          "line": 85
+          "line": 92
         }
       ],
       "callers": [],
       "stores": [
+        "AuditEvent",
         "Award",
         "AwardRedemption",
         "GamificationProfile",
@@ -54,7 +55,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/award-redemptions/[id]/route.ts",
-          "line": 6
+          "line": 13
         }
       ],
       "callers": [],
@@ -77,7 +78,19 @@
       "layer": "router"
     },
     {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/gamification-utils.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261202090000_gamification_consolidate/migration.sql",
       "layer": "model"
     },
     {
@@ -87,7 +100,7 @@
   ],
   "stores": [
     {
-      "name": "AwardRedemption",
+      "name": "XPTransaction",
       "kind": "postgres_table"
     },
     {
@@ -95,11 +108,15 @@
       "kind": "postgres_table"
     },
     {
-      "name": "XPTransaction",
+      "name": "AwardRedemption",
       "kind": "postgres_table"
     },
     {
       "name": "Award",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
       "kind": "postgres_table"
     },
     {
@@ -139,7 +156,8 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/award-redemptions/{id}",
-          "app/api/v1/award-redemptions/[id]/route.ts:85",
+          "app/api/v1/award-redemptions/[id]/route.ts:92",
+          "AuditEvent",
           "Award",
           "AwardRedemption",
           "GamificationProfile",
@@ -147,9 +165,10 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/award-redemptions/[id]/route.ts:85"
+          "app/api/v1/award-redemptions/[id]/route.ts:92"
         ],
         "stores": [
+          "AuditEvent",
           "Award",
           "AwardRedemption",
           "GamificationProfile",
@@ -191,12 +210,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/award-redemptions/{id}",
-          "app/api/v1/award-redemptions/[id]/route.ts:6",
+          "app/api/v1/award-redemptions/[id]/route.ts:13",
           "AwardRedemption"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/award-redemptions/[id]/route.ts:6"
+          "app/api/v1/award-redemptions/[id]/route.ts:13"
         ],
         "stores": [
           "AwardRedemption"
