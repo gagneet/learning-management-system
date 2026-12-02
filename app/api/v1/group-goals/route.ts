@@ -4,6 +4,7 @@
 // Related: lib/rewards/group-goal.ts
 //          lib/rewards/load.ts
 // Tests: tests/api/tutor-stars.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
     resourceId: goal.id,
     afterState: { classId, title, target, weekStart: week.toISOString() },
     centreId: cls.centreId,
-    ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+    ipAddress: clientIp(request),
   });
   return NextResponse.json(goal);
 }

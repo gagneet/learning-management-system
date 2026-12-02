@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Tickets API - Operations Support Ticketing System
  * 
@@ -207,7 +208,7 @@ export async function POST(request: NextRequest) {
         status: ticket.status,
       },
       session.user.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ ticket }, { status: 201 });

@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { videoService } from "@/lib/video-service";
@@ -122,7 +123,7 @@ export async function POST(
       resourceId: sessionId,
       afterState: { roomId: room.name, recording: enableRecording, missingConsent: missingConsent.map((s) => s.id) },
       centreId: sessionData.centreId,
-      ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+      ipAddress: clientIp(request),
     });
 
     return NextResponse.json({
@@ -208,7 +209,7 @@ export async function DELETE(
       resourceId: sessionId,
       beforeState: { roomId: sessionData.videoRoomId },
       centreId: sessionData.centreId,
-      ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+      ipAddress: clientIp(request),
     });
 
     return NextResponse.json({

@@ -4,6 +4,7 @@
 // Related: lib/tutoring/paper.ts
 //          components/tutoring/PaperMarkForm.tsx
 // Tests: tests/api/tutoring-paper.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -44,7 +45,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     beforeState: { score: paper.score, maxScore: paper.maxScore, feedback: paper.feedback },
     afterState: mark.value,
     centreId: paper.enrollment.centreId,
-    ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+    ipAddress: clientIp(request),
   });
   return NextResponse.json(updated);
 }

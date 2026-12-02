@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -276,7 +277,7 @@ export async function PUT(
         status: updatedSession.status,
       },
       user.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json(updatedSession);

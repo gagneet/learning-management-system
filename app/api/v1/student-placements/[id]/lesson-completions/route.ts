@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -323,7 +324,7 @@ export async function POST(
       null,
       { placementId, lessonId, studentId: placement.studentId, status, score: completion.score, graded: status === "MARKED" && isGrader },
       placement.centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     // If the lesson is now MARKED or COMPLETED, recount the level's lessons (and flag readiness for promotion).

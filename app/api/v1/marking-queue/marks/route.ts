@@ -4,6 +4,7 @@
 // Related: lib/marking/load.ts
 //          lib/marking/rubrics.ts
 // Tests: tests/api/marking-queue.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { MarkKind, Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
     resourceId: result.markId,
     afterState: { kind, itemId, total: mark.value.total, max: mark.value.max, moderation, released: release },
     centreId: user.centerId,
-    ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+    ipAddress: clientIp(request),
   });
   return NextResponse.json(result);
 }

@@ -5,6 +5,7 @@
 //          lib/tutoring/capacity.ts
 // Table: StudentSessionEnrollment
 // Tests: tests/api/tutoring-capacity-routes.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -283,7 +284,7 @@ export async function POST(
         lessonId,
       },
       user.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json(enrollment, { status: 201 });

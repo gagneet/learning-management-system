@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Payments API
  * 
@@ -162,7 +163,7 @@ export async function POST(request: NextRequest) {
         invoiceStatus: newStatus,
       },
       invoice.centreId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ payment }, { status: 201 });

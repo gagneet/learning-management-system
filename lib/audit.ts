@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Audit Logging Helper
  * 
@@ -37,7 +38,7 @@ interface CreateAuditLogParams {
  *   beforeState: { status: "PENDING" },
  *   afterState: { status: "APPROVED" },
  *   centreId: session.user.centreId,
- *   ipAddress: request.headers.get("x-forwarded-for") || undefined
+ *   ipAddress: clientIp(request)
  * });
  */
 /**

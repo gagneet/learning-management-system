@@ -4,6 +4,7 @@
 // Related: lib/centre-privacy.ts, app/admin/settings/page.tsx
 // Table: Center
 // Tests: tests/api/help-requests-parent-visibility.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma, Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -54,7 +55,7 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
       { privacy: current.privacy ?? null },
       { privacy },
       centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
     return NextResponse.json({ privacy: parsed.value });
   } catch (error) {

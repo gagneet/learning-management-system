@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -279,7 +280,7 @@ export async function POST(request: NextRequest) {
       u.id, u.name ?? "", u.role as Role, "AgePromotionTest", test.id,
       { assessmentAgeId, subject, title: test.title, totalMarks: test.totalMarks, passingScore: test.passingScore, centreId: owner },
       owner ?? u.centerId ?? "PLATFORM",
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return NextResponse.json(

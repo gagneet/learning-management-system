@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -117,7 +118,7 @@ export async function POST(request: NextRequest) {
     });
 
     const after = { studentId, courseId, assessedGradeLevel: assessment.assessedGradeLevel };
-    const ip = request.headers.get("x-forwarded-for") ?? undefined;
+    const ip = clientIp(request);
     if (existingAssessment) {
       await auditUpdate(user.id, user.name ?? "", user.role as Role, "SubjectAssessment", assessment.id, { assessedGradeLevel: previousLevel }, after, course.centerId, ip);
     } else {

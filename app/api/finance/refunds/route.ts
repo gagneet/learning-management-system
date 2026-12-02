@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Refunds API
  * 
@@ -213,7 +214,7 @@ export async function POST(request: NextRequest) {
         status: refund.status,
       },
       centreId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ refund }, { status: 201 });

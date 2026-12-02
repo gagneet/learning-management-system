@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -204,7 +205,7 @@ export async function PATCH(
       { category: existingGoal.category, targetDate: existingGoal.targetDate, isAchieved: existingGoal.isAchieved },
       { ...changed, goalTextChanged: newText !== undefined },
       existingGoal.student.centerId ?? user.centerId ?? "PLATFORM",
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return successResponse(updatedGoal);
@@ -269,7 +270,7 @@ export async function DELETE(
       user.id, user.name ?? "", user.role as Role, "StudentGoal", goalId,
       { studentId: existing.studentId, category: existing.category, isAchieved: existing.isAchieved },
       existing.student.centerId ?? user.centerId ?? "PLATFORM",
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return NextResponse.json({

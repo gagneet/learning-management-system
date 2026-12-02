@@ -1,0 +1,196 @@
+// @featuretrace:demo-seed — Demo data that makes every designed screen reachable: one student per age band,
+// a session that is live right now with a realistic room, tutor stars and a class goal.
+// Layer: data
+// Data flow: prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,
+//            seedRecognition (after) → tutor console, student homes, awards, parent dashboard
+// Related: lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*
+// Tests: tests/demo-seed.spec.ts
+//
+// Birth dates are computed from the day the seed runs, so the three age-band students stay in their band.
+import type { prisma as Client } from '../lib/prisma';
+import { weekStart } from '../lib/rewards/weekly-run';
+
+type Db = typeof Client;
+const MIN = 60_000;
+const DAY = 24 * 60 * MIN;
+
+/** A birthday `years` years and `months` months before `now`. */
+function bornAgo(now: Date, years: number, months: number): Date {
+  const d = new Date(now);
+  d.setFullYear(d.getFullYear() - years, d.getMonth() - months);
+  return d;
+}
+
+export const AGE_STUDENTS = [
+  { email: 'student.young@lms.com', name: 'Mia Chen', years: 7, xp: 300, levels: { ENGLISH: 6, MATHEMATICS: 7 } },
+  { email: 'student.middle@lms.com', name: 'Leo Okafor', years: 11, xp: 1400, levels: { ENGLISH: 10, MATHEMATICS: 11 } },
+  { email: 'student.teen@lms.com', name: 'Ava Robinson', years: 15, xp: 2900, levels: { ENGLISH: 13, MATHEMATICS: 13 } },
+] as const;
+
+const ROOM_STUDENTS = [
+  { email: 'room1@lms.com', name: 'Noah Williams', years: 10, level: 9 },
+  { email: 'room2@lms.com', name: 'Isla Nguyen', years: 9, level: 9 },
+  { email: 'room3@lms.com', name: 'Ethan Brown', years: 12, level: 11 },
+  { email: 'room4@lms.com', name: 'Zara Ahmed', years: 10, level: 10 },
+  { email: 'room5@lms.com', name: 'Oliver Smith', years: 11, level: 10 },
+] as const;
+
+interface Ctx {
+  centreId: string;
+  parentId: string;
+  teacherId: string;
+  classId: string;
+  password: string;
+  ageLevelMap: Record<string, string>;
+  now: Date;
+}
+
+async function upsertStudent(db: Db, ctx: Ctx, s: { email: string; name: string; years: number }, parentId: string | null) {
+  const dateOfBirth = bornAgo(ctx.now, s.years, 3);
+  return db.user.upsert({
+    where: { email: s.email },
+    update: { dateOfBirth, centerId: ctx.centreId },
+    create: { email: s.email, name: s.name, password: ctx.password, role: 'STUDENT', centerId: ctx.centreId, parentId, dateOfBirth },
+  });
+}
+
+async function place(db: Db, ctx: Ctx, studentId: string, subject: 'ENGLISH' | 'MATHEMATICS', ageYear: number, done: number) {
+  const ageId = ctx.ageLevelMap[`${ageYear}-1`];
+  if (!ageId) return;
+  await db.studentAgeAssessment.create({
+    data: {
+      studentId, subject, currentAgeId: ageId, initialAgeId: ageId,
+      currentLessonNumber: Math.min(done + 1, 6), lessonsCompleted: done,
+      placedById: ctx.teacherId, placementMethod: 'TEACHER_ASSESSMENT',
+      placementNotes: 'Demo placement.', status: 'ACTIVE', centreId: ctx.centreId,
+    },
+  });
+}
+
+/** One student per age band (5–8, 9–13, 14+), plus five more so the live room is a realistic size. */
+export async function seedAgeStudents(db: Db, ctx: Ctx) {
+  const ageStudents = [];
+  for (const s of AGE_STUDENTS) {
+    const u = await upsertStudent(db, ctx, s, ctx.parentId);
+    await db.gamificationProfile.upsert({
+      where: { userId: u.id },
+      update: { xp: s.xp, totalXP: s.xp },
+      create: { userId: u.id, xp: s.xp, totalXP: s.xp, level: 1, lastActivityAt: ctx.now },
+    });
+    await place(db, ctx, u.id, 'ENGLISH', s.levels.ENGLISH, 2);
+    await place(db, ctx, u.id, 'MATHEMATICS', s.levels.MATHEMATICS, 3);
+    ageStudents.push(u);
+  }
+  const roomStudents = [];
+  for (const s of ROOM_STUDENTS) {
+    const u = await upsertStudent(db, ctx, s, null);
+    await place(db, ctx, u.id, 'MATHEMATICS', s.level, 1);
+    roomStudents.push(u);
+  }
+  await db.classMembership.createMany({
+    data: [...ageStudents, ...roomStudents].map((u) => ({
+      classId: ctx.classId, studentId: u.id, status: 'ACTIVE' as const, joinedAt: new Date(ctx.now.getTime() - 30 * DAY), centreId: ctx.centreId,
+    })),
+  });
+  return { ageStudents, roomStudents };
+}
+
+/** A hybrid session that started 25 minutes ago and runs 90 minutes, so the tutor console has something live. */
+export async function seedLiveSession(db: Db, ctx: Ctx, studentIds: string[]) {
+  const start = new Date(ctx.now.getTime() - 25 * MIN);
+  const session = await db.session.create({
+    data: {
+      title: 'Maths & English — Room 2',
+      description: 'Mixed-level group: computer practice, written work and one-to-one teaching.',
+      provider: 'TEAMS',
+      startTime: start,
+      endTime: new Date(start.getTime() + 90 * MIN),
+      duration: 90,
+      status: 'LIVE',
+      sessionMode: 'HYBRID',
+      physicalLocation: 'Room 2',
+      tutorId: ctx.teacherId,
+      centreId: ctx.centreId,
+    },
+  });
+  await db.studentSessionEnrollment.createMany({
+    data: studentIds.map((studentId) => ({ sessionId: session.id, studentId, centreId: ctx.centreId, joinedAt: start })),
+  });
+  return session;
+}
+
+type Scenario = 'help' | 'idle' | 'stuck' | 'on_track' | 'tutor' | 'done';
+/** What each student in the room is doing, in enrolment order: a mix the "Needs you now" list can sort. */
+const SCENARIOS: Scenario[] = ['help', 'on_track', 'idle', 'stuck', 'on_track', 'tutor', 'help', 'on_track', 'done', 'idle', 'on_track', 'on_track'];
+
+/** Moves the generated plans part-way through the lesson and adds help requests, heartbeats, visits and video joins. */
+export async function animateLiveSession(db: Db, ctx: Ctx, sessionId: string) {
+  const enrolments = await db.studentSessionEnrollment.findMany({
+    where: { sessionId },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true, studentId: true, planItems: { select: { id: true, order: true, kind: true, plannedMinutes: true }, orderBy: { order: 'asc' } } },
+  });
+  const ago = (m: number) => new Date(ctx.now.getTime() - m * MIN);
+  for (const [i, e] of enrolments.entries()) {
+    const scenario = SCENARIOS[i % SCENARIOS.length];
+    const items = e.planItems;
+    if (items.length === 0) continue;
+    const wantKind = scenario === 'tutor' ? 'TUTOR_LED' : 'COMPUTER';
+    const cur = scenario === 'done' ? items.length : Math.max(0, items.findIndex((it) => it.kind === wantKind));
+    const before = items.slice(0, cur).map((it) => it.id);
+    if (before.length) await db.sessionPlanItem.updateMany({ where: { id: { in: before } }, data: { status: 'DONE', startedAt: ago(24), completedAt: ago(12) } });
+    const current = items[cur];
+    if (current) {
+      const startedMinsAgo = scenario === 'stuck' ? Math.ceil(current.plannedMinutes * 1.5) + 6 : scenario === 'tutor' ? 0 : 8;
+      await db.sessionPlanItem.update({
+        where: { id: current.id },
+        data: scenario === 'tutor' ? { status: 'TODO' } : { status: 'IN_PROGRESS', startedAt: ago(startedMinsAgo) },
+      });
+    }
+    // Heartbeats: idle students last moved 6 minutes ago, everyone else within the last minute.
+    await db.studentSessionEnrollment.update({
+      where: { id: e.id },
+      data: { lastActiveAt: scenario === 'idle' ? ago(6) : ago(0.5), activeMs: (scenario === 'idle' ? 12 : 22) * MIN },
+    });
+    if (scenario === 'help') {
+      await db.helpRequest.create({
+        data: {
+          studentId: e.studentId, sessionId, enrollmentId: e.id, centreId: ctx.centreId,
+          priority: i === 0 ? 'HIGH' : 'URGENT', status: 'PENDING', createdAt: ago(i === 0 ? 4 : 2),
+          message: i === 0 ? "I don't get how to carry the 1 in question 4." : 'Can you check my answer before I move on?',
+        },
+      });
+    }
+    if (i % 3 === 1) {
+      await db.activityLog.create({ data: { centreId: ctx.centreId, enrollmentId: e.id, studentId: e.studentId, activityType: 'TUTOR_VISIT', timestamp: ago(10) } });
+    }
+    // Hybrid: every fourth student joined by video, so the console shows an Online group.
+    if (i % 4 === 3) {
+      await db.videoParticipant.create({ data: { sessionId, userId: e.studentId, participantId: `demo-${e.id}`, joinedAt: ago(24) } });
+    }
+  }
+  return enrolments.length;
+}
+
+const STAR_NOTES: { reason: 'KEPT_TRYING' | 'GREAT_STRATEGY' | 'CHECKED_OWN_WORK' | 'HELPED_GROUP'; note: string | null }[] = [
+  { reason: 'KEPT_TRYING', note: 'Stuck with the fractions page until it clicked.' },
+  { reason: 'GREAT_STRATEGY', note: 'Drew a bar model before working it out.' },
+  { reason: 'CHECKED_OWN_WORK', note: null },
+  { reason: 'HELPED_GROUP', note: 'Explained place value to a classmate.' },
+];
+
+/** Stars from the tutor for every named student, and this week's class goal. */
+export async function seedRecognition(db: Db, ctx: Ctx, studentIds: string[]) {
+  await db.tutorStar.deleteMany({ where: { centreId: ctx.centreId } });
+  const data = studentIds.flatMap((studentId, si) =>
+    STAR_NOTES.slice(0, 2 + (si % 3)).map((s, k) => ({
+      centreId: ctx.centreId, studentId, tutorId: ctx.teacherId, reason: s.reason, note: s.note,
+      createdAt: new Date(ctx.now.getTime() - (1 + k * 3 + si) * DAY),
+    })),
+  );
+  await db.tutorStar.createMany({ data });
+  await db.groupGoal.create({
+    data: { centreId: ctx.centreId, classId: ctx.classId, title: 'Master 12 lessons together', target: 12, weekStart: weekStart(ctx.now), createdById: ctx.teacherId },
+  });
+  return data.length;
+}

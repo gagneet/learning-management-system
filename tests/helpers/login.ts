@@ -15,6 +15,10 @@ export const USERS = {
   student2: ["student2@lms.com", "student123"],
   student3: ["student3@lms.com", "student123"],
   student4: ["student4@lms.com", "student123"],
+  // One per age band (prisma/seed-demo-extras.ts: birth dates set relative to the day the seed runs).
+  studentYoung: ["student.young@lms.com", "student123"],
+  studentMiddle: ["student.middle@lms.com", "student123"],
+  studentTeen: ["student.teen@lms.com", "student123"],
 } as const satisfies Record<string, readonly [string, string]>;
 
 async function attempt(page: Page, email: string, password: string): Promise<boolean> {

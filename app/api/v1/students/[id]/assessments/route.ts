@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -222,7 +223,7 @@ export async function POST(
       user.id, user.name ?? "", user.role as Role, "SubjectAssessment", assessment.id,
       { studentId, courseId, assessedGradeLevel },
       assessment.course.centerId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return NextResponse.json(
@@ -369,7 +370,7 @@ export async function PATCH(
       { assessedGradeLevel: existing.assessedGradeLevel },
       { assessedGradeLevel: assessment.assessedGradeLevel, updateType: updateType || "ASSESSMENT_RESULT" },
       assessment.course.centerId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     return NextResponse.json({

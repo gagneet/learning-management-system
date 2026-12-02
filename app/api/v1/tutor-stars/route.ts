@@ -4,6 +4,7 @@
 // Related: lib/rewards/stars.ts
 //          lib/rewards/load.ts
 // Tests: tests/api/tutor-stars.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -52,7 +53,7 @@ export async function POST(request: NextRequest) {
     resourceId: star.id,
     afterState: { studentId: student.id, reason: star.reason, sessionId: v.value.sessionId },
     centreId: student.centerId,
-    ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+    ipAddress: clientIp(request),
   });
   return NextResponse.json({ ...star, label: starLabel(star.reason) }, { status: 201 });
 }

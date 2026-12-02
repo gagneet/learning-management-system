@@ -5,6 +5,7 @@
 //          lib/tutoring/work-record.ts
 //          components/tutoring/PaperUpload.tsx
 // Tests: tests/api/tutoring-paper.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { randomUUID } from "node:crypto";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -111,7 +112,7 @@ export async function POST(request: NextRequest) {
     resourceId: paper.id,
     afterState: { enrollmentId: enrolment.id, studentId: enrolment.studentId, planItemId, mimeType: type.mime, sizeBytes: bytes.length },
     centreId: enrolment.centreId,
-    ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+    ipAddress: clientIp(request),
   });
   return NextResponse.json({ id: paper.id }, { status: 201 });
 }

@@ -327,7 +327,7 @@ await auditUpdate(
   { status: "PENDING" },
   { status: "PAID" },
   session.user.centerId,
-  request.headers.get("x-forwarded-for") || undefined
+  clientIp(request) // lib/request-ip: proxy-set X-Real-IP only; never read X-Forwarded-For (client-forgeable)
 );
 ```
 

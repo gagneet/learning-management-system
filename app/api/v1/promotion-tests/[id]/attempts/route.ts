@@ -1,6 +1,7 @@
 // @featuretrace:gamification — Promotion test pays XP via awardXP (idempotent per attempt).
 // Layer: router
 // Related: lib/gamification-utils.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { awardXP } from "@/lib/gamification-utils";
@@ -544,7 +545,7 @@ export async function POST(
       user.id, user.name ?? "", user.role as Role, "AgePromotionAttempt", attempt.id,
       { studentId, placementId, promotionTestId, outcome: attempt.outcome, percentageScore: attempt.percentageScore, promotedToAgeId: attempt.promotedToAgeId },
       centreId,
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
 
     // ── Notify student of promotion outcome ─────────────────────────────────

@@ -3,6 +3,7 @@
 // Data flow: tutor → POST /api/academic/homework → usableExerciseWhere → HomeworkAssignment (centre-scoped)
 // Related: lib/exercises.ts
 // Tests: tests/api/exercise-ownership.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -338,7 +339,7 @@ export async function POST(request: NextRequest) {
         dueDate: homework.dueDate,
       },
       student.centerId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json(

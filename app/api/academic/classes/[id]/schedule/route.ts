@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditCreate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
@@ -164,7 +165,7 @@ export async function POST(
     await generateSessionsFromRule(newRule.id);
 
     await auditCreate(user.id, user.name ?? "", user.role as Role, "ClassScheduleRule", newRule.id,
-      { classId: id, recurrence: newRule.recurrence }, classCohort.centreId, request.headers.get("x-forwarded-for") ?? undefined);
+      { classId: id, recurrence: newRule.recurrence }, classCohort.centreId, clientIp(request));
     return NextResponse.json({ success: true, data: newRule }, { status: 201 });
   } catch (error) {
     console.error("Error creating schedule rule:", error);

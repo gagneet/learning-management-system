@@ -1,3 +1,4 @@
+import { clientIp } from "@/lib/request-ip";
 /**
  * Single Fee Plan API
  * 
@@ -128,7 +129,7 @@ export async function PUT(
         status: updatedPlan.status,
       },
       existingPlan.centreId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ feePlan: updatedPlan });
@@ -206,7 +207,7 @@ export async function DELETE(
       feePlan.id,
       beforeState,
       feePlan.centreId,
-      request.headers.get("x-forwarded-for") || undefined
+      clientIp(request)
     );
 
     return NextResponse.json({ message: "Fee plan deleted successfully" });

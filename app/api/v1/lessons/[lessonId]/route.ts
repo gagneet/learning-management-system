@@ -3,6 +3,7 @@
 // Data flow: admin → PATCH /api/v1/lessons/[id] → setLessonExercises → Exercise.ageLessonId (centre-scoped)
 // Related: lib/exercises.ts
 // Tests: tests/api/exercise-ownership.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -153,7 +154,7 @@ export async function PATCH(
       null,
       { ...codes, exerciseIds, descriptionChanged: newDescription !== undefined },
       existing.centreId ?? u.centerId ?? "PLATFORM",
-      request.headers.get("x-forwarded-for") ?? undefined,
+      clientIp(request),
     );
     return NextResponse.json({ success: true, data: { ...lesson, exerciseIds: exercises.map((e) => e.id) } });
   } catch (error) {

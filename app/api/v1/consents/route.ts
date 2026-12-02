@@ -4,6 +4,7 @@
 // Related: lib/tutoring/consent.ts
 //          components/tutoring/ConsentSettings.tsx
 // Tests: tests/api/tutoring-consent.test.ts
+import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { ConsentKind, Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
     // guardianId here keeps who consented in the audit trail even if the guardian account (and, by cascade, the row) is later deleted.
     afterState: { studentId, guardianId, kind, granted, policyVersion: CONSENT_POLICY_VERSION, onBehalfOfGuardian: user.role !== "PARENT" },
     centreId,
-    ipAddress: request.headers.get("x-forwarded-for") ?? undefined,
+    ipAddress: clientIp(request),
   });
   return NextResponse.json({ id: row.id, granted }, { status: 201 });
 }
