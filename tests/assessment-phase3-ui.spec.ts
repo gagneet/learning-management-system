@@ -183,15 +183,15 @@ test.describe("Assessment Analytics — Supervisor", () => {
 
   test("shows KPI summary cards (placements, ready to promote, lessons)", async ({ page }) => {
     await page.goto("/dashboard/supervisor/assessment-analytics");
-    // KPI cards contain large numbers
-    const statCards = page.locator(".text-3xl.font-bold");
+    // KPI strip (template G): a definition list of label / value pairs
+    const statCards = page.locator("main dl dd");
     await expect(statCards.first()).toBeVisible();
   });
 
-  test("shows Age Band Distribution section", async ({ page }) => {
+  test("shows progress vs level by year group", async ({ page }) => {
     await page.goto("/dashboard/supervisor/assessment-analytics");
     await expect(
-      page.getByText(/Age Band Distribution/i)
+      page.getByRole("heading", { name: /Progress vs level by year group/i })
     ).toBeVisible();
   });
 

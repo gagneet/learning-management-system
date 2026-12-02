@@ -113,12 +113,13 @@ test("negative: junk homework status falls back to To do", async ({ page }) => {
 test("parent payments: 'Paid' shows only paid invoices and keeps the outstanding total", async ({ page }) => {
   await login(page, "parent1");
   await page.goto("/dashboard/parent/payments");
-  const outstanding = await page.getByText(/^Outstanding:/).allTextContents();
+  // Redesign: the selected child's invoices; status chips read "Paid", the total is the "Outstanding" tile.
+  const outstanding = await page.getByTestId("outstanding").allTextContents();
   await page.getByRole("link", { name: "Paid", exact: true }).click();
   await expect(page).toHaveURL(/show=paid/);
-  const statuses = await page.locator("summary span:last-child").allTextContents();
-  expect(statuses.every((s) => s.trim() === "PAID")).toBe(true);
-  expect(await page.getByText(/^Outstanding:/).allTextContents()).toEqual(outstanding);
+  const statuses = await page.getByTestId("invoice-status").allTextContents();
+  expect(statuses.every((s) => s.trim() === "Paid")).toBe(true);
+  expect(await page.getByTestId("outstanding").allTextContents()).toEqual(outstanding);
 });
 
 // UX-7b — finance and governance lists.
@@ -156,11 +157,11 @@ test("approvals: a search survives switching status tabs", async ({ page }) => {
 test("fees: status chips keep the search; Clear resets everything", async ({ page }) => {
   await login(page, "finance");
   await page.goto("/dashboard/supervisor/fees?q=INV");
-  await page.getByRole("navigation", { name: "Filter invoices by status" }).getByRole("link", { name: "PAID", exact: true }).click();
+  await page.getByRole("navigation", { name: "Filter invoices by status" }).getByRole("link", { name: "Paid", exact: true }).click(); // chips use words since the redesign
   await expect(page).toHaveURL(/q=INV/);
   await expect(page).toHaveURL(/status=PAID/);
   const statuses = await page.locator("tbody tr td:nth-child(6)").allTextContents();
-  expect(statuses.every((s) => s.trim() === "PAID")).toBe(true);
+  expect(statuses.every((s) => s.trim() === "Paid")).toBe(true);
   await page.getByRole("link", { name: "Clear", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard\/supervisor\/fees$/);
 });
@@ -191,11 +192,11 @@ test("assessment risk: the tab lives in the URL; Back returns to All", async ({ 
   await login(page, "centreAdmin");
   await page.goto("/dashboard/supervisor/assessment-risk");
   const tab = (name: RegExp) => page.locator("button[aria-pressed]").filter({ hasText: name });
-  await tab(/^No Progress/).click();
+  await tab(/^No progress/).click();
   await expect(page).toHaveURL(/show=no-progress/);
-  await expect(tab(/^No Progress/)).toHaveAttribute("aria-pressed", "true");
+  await expect(tab(/^No progress/)).toHaveAttribute("aria-pressed", "true");
   await page.reload();
-  await expect(tab(/^No Progress/)).toHaveAttribute("aria-pressed", "true");
+  await expect(tab(/^No progress/)).toHaveAttribute("aria-pressed", "true");
   await page.goBack();
   await expect(tab(/^All/)).toHaveAttribute("aria-pressed", "true");
 });
