@@ -10,19 +10,7 @@
       "path": "/api/v1/help-requests",
       "handlers": [],
       "callers": [
-        "app/dashboard/student/help/StudentHelpClient.tsx:56"
-      ],
-      "stores": [],
-      "resolution": [],
-      "served": false
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/v1/help-requests/{param1}",
-      "handlers": [],
-      "callers": [
-        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:121",
-        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:141"
+        "app/dashboard/student/help/StudentHelpClient.tsx:40"
       ],
       "stores": [],
       "resolution": [],
@@ -33,21 +21,11 @@
     {
       "path": "app/dashboard/student/help/StudentHelpClient.tsx",
       "layer": "frontend"
-    },
-    {
-      "path": "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx",
-      "layer": "frontend"
     }
   ],
   "stores": [],
   "calls_to_other_groups": [],
   "gaps": [
-    {
-      "code": "API_CALL_WITHOUT_HANDLER",
-      "severity": "warning",
-      "message": "No matching backend handler was found for PATCH /api/v1/help-requests/{dynamic}.",
-      "evidence": "PATCH /api/v1/help-requests/{dynamic}"
-    },
     {
       "code": "API_CALL_WITHOUT_HANDLER",
       "severity": "warning",
@@ -64,31 +42,12 @@
         "direction": "feature endpoint",
         "served": false,
         "static_chain": [
-          "app/dashboard/student/help/StudentHelpClient.tsx:56",
+          "app/dashboard/student/help/StudentHelpClient.tsx:40",
           "POST /api/v1/help-requests",
           "no handler found"
         ],
         "caller_locations": [
-          "app/dashboard/student/help/StudentHelpClient.tsx:56"
-        ],
-        "handler_locations": [],
-        "stores": [],
-        "resolution": [],
-        "first_check": "route registration and HTTP method"
-      },
-      {
-        "request": "PATCH /api/v1/help-requests/{param1}",
-        "direction": "feature endpoint",
-        "served": false,
-        "static_chain": [
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:121",
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:141",
-          "PATCH /api/v1/help-requests/{param1}",
-          "no handler found"
-        ],
-        "caller_locations": [
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:121",
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:141"
+          "app/dashboard/student/help/StudentHelpClient.tsx:40"
         ],
         "handler_locations": [],
         "stores": [],

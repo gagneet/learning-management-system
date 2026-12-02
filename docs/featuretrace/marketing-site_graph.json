@@ -1,0 +1,585 @@
+{
+  "tag": "marketing-site",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 23,
+  "nodes": [
+    {
+      "file": "app/about/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/about (template H): what AetherLearn is, what it believes, who uses it, how it is built.",
+      "data_flow": "",
+      "related": [
+        "components/templates/DocPage.tsx, components/marketing/Prose.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/contact/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/contact (template H): book a demo, get support, privacy and legal requests, all by email.",
+      "data_flow": "",
+      "related": [
+        "components/Header.tsx (\"Book a demo\" links here), app/support/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/docs/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/docs (template H): a guide to each role's pages, plus the API basics.",
+      "data_flow": "",
+      "related": [
+        "lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/features/[slug]/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/features/{slug}: the seven feature pages, one shared template (intro, screenshot slot, 3 points, related).",
+      "data_flow": "params.slug → featureBySlug (lib/marketing/features.ts) → FeatureTemplate; unknown slugs 404 (static params only)",
+      "related": [
+        "components/marketing/FeatureTemplate.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/features/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/features: index of the seven feature pages.",
+      "data_flow": "",
+      "related": [
+        "components/marketing/FeatureIndex.tsx, app/features/[slug]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/gdpr/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/gdpr \"Privacy & data\" (template H, long form with a contents sidebar). Wording unchanged except the placeholder phone number, removed.",
+      "data_flow": "",
+      "related": [
+        "components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/privacy/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/login/LoginForm.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/login form (template F, split screen): brand panel | email + password form, young-learner help with the centre device switch, demo accounts (passed in by the server page only when enabled).",
+      "data_flow": "form → next-auth signIn(\"credentials\", redirect: false) (CSRF token handled by next-auth/react) → /dashboard",
+      "related": [
+        "components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/login.spec.ts (selectors: \"Email Address\", \"Password\" textboxes, \"Sign In\" button)"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Home (/): the public marketing page in the redesign system.",
+      "data_flow": "",
+      "related": [
+        "components/marketing/HomeContent.tsx, components/marketing/MarketingShell.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/home.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/privacy/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/privacy (template H, long form with a contents sidebar). Policy wording unchanged by the redesign.",
+      "data_flow": "",
+      "related": [
+        "components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/terms/page.tsx, app/gdpr/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/support/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/support (template H): where to get help, and answers to common questions (product facts only).",
+      "data_flow": "",
+      "related": [
+        "app/contact/page.tsx, app/docs/page.tsx, lib/config/gamification.ts, lib/catchups.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/terms/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/terms (template H, long form with a contents sidebar). Terms wording unchanged by the redesign.",
+      "data_flow": "",
+      "related": [
+        "components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/privacy/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/DemoBand.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Closing call to action on marketing pages: book a demo or read the docs.",
+      "data_flow": "",
+      "related": [
+        "components/marketing/HomeContent.tsx, components/marketing/FeatureIndex.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/FeatureIcon.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Lucide icon for each feature page (decorative).",
+      "data_flow": "",
+      "related": [
+        "lib/marketing/features.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/FeatureIndex.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/features: every feature page as a card, then a demo call to action.",
+      "data_flow": "lib/marketing/features.ts FEATURES → cards (pure view) ← app/features/page.tsx",
+      "related": [
+        "components/marketing/FeatureTemplate.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/FeatureTemplate.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "The one feature template (page plan H): intro, screenshot slot, three points, related features.",
+      "data_flow": "lib/marketing/features.ts Feature → this view (pure, no hooks) ← app/features/[slug]/page.tsx",
+      "related": [
+        "components/marketing/MarketingShell.tsx, components/marketing/ScreenshotSlot.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/HomeContent.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Home page body: hero, three role stories, how hybrid sessions work, proof (product facts only), features, CTA.",
+      "data_flow": "static copy + lib/marketing/features.ts → this view (pure, no hooks) ← app/page.tsx",
+      "related": [
+        "components/marketing/MarketingShell.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE), lib/config/gamification.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts, tests/home.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/LoginAside.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Login split screen, left half: brand panel with the logo (home link) and what the product is for.",
+      "data_flow": "",
+      "related": [
+        "app/login/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/MarketingShell.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Public page frame: the public header and footer around a 1200 px content column.",
+      "data_flow": "app/{page,features,about,contact,support,docs,privacy,terms,gdpr} → MarketingShell → Header + page + Footer",
+      "related": [
+        "components/Header.tsx, components/Footer.tsx, components/templates/DocPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/Prose.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Building blocks for long-form public pages inside DocPage (sections the contents sidebar links to, lists, callouts).",
+      "data_flow": "",
+      "related": [
+        "components/templates/DocPage.tsx, app/{about,contact,support,docs,privacy,terms,gdpr}/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/ScreenshotSlot.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Striped screenshot slot for feature pages, until real product screenshots are supplied.",
+      "data_flow": "",
+      "related": [
+        "components/marketing/FeatureTemplate.tsx, design_handoff_aetherlearn/README.md (striped placeholders)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marketing/features.ts",
+      "tag": "marketing-site",
+      "layer": "domain",
+      "description": "The seven feature pages' content: one record each, rendered by the shared feature template.",
+      "data_flow": "FEATURES → app/features/[slug]/page.tsx → components/marketing/FeatureTemplate.tsx; app/features/page.tsx; app/page.tsx",
+      "related": [
+        "components/marketing/FeatureTemplate.tsx, components/marketing/FeatureIndex.tsx, components/marketing/HomeContent.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/marketing-pages.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "Public site: feature data, the feature template, the home page body and the login aside.",
+      "data_flow": "",
+      "related": [
+        "lib/marketing/features.ts, components/marketing/*.tsx, app/page.tsx, app/features/[slug]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/marketing-routes.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "Every public page renders one main and one h1 in the public shell; doc pages' contents link to real sections.",
+      "data_flow": "",
+      "related": [
+        "app/{page,features,about,contact,support,docs,privacy,terms,gdpr}, components/marketing/MarketingShell.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/about/page.tsx",
+      "to": "components/templates/DocPage.tsx, components/marketing/Prose.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/contact/page.tsx",
+      "to": "components/Header.tsx (\"Book a demo\" links here), app/support/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/docs/page.tsx",
+      "to": "lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/features/[slug]/page.tsx",
+      "to": "featureBySlug (lib/marketing/features.ts)",
+      "type": "data_flow",
+      "label": "params.slug → featureBySlug (lib/marketing/features.ts)"
+    },
+    {
+      "from": "app/features/[slug]/page.tsx",
+      "to": "FeatureTemplate; unknown slugs 404 (static params only)",
+      "type": "data_flow",
+      "label": "featureBySlug (lib/marketing/features.ts) → FeatureTemplate; unknown slugs 404 (static params only)"
+    },
+    {
+      "from": "app/features/[slug]/page.tsx",
+      "to": "components/marketing/FeatureTemplate.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/features/page.tsx",
+      "to": "components/marketing/FeatureIndex.tsx, app/features/[slug]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/gdpr/page.tsx",
+      "to": "components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/privacy/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/login/LoginForm.tsx",
+      "to": "next-auth signIn(\"credentials\", redirect: false) (CSRF token handled by next-auth/react)",
+      "type": "data_flow",
+      "label": "form → next-auth signIn(\"credentials\", redirect: false) (CSRF token handled by next-auth/react)"
+    },
+    {
+      "from": "app/login/LoginForm.tsx",
+      "to": "/dashboard",
+      "type": "data_flow",
+      "label": "next-auth signIn(\"credentials\", redirect: false) (CSRF token handled by next-auth/react) → /dashboard"
+    },
+    {
+      "from": "app/login/LoginForm.tsx",
+      "to": "components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/page.tsx",
+      "to": "components/marketing/HomeContent.tsx, components/marketing/MarketingShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/privacy/page.tsx",
+      "to": "components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/terms/page.tsx, app/gdpr/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/support/page.tsx",
+      "to": "app/contact/page.tsx, app/docs/page.tsx, lib/config/gamification.ts, lib/catchups.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/terms/page.tsx",
+      "to": "components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/privacy/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/DemoBand.tsx",
+      "to": "components/marketing/HomeContent.tsx, components/marketing/FeatureIndex.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/FeatureIcon.tsx",
+      "to": "lib/marketing/features.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/FeatureIndex.tsx",
+      "to": "cards (pure view) ← app/features/page.tsx",
+      "type": "data_flow",
+      "label": "lib/marketing/features.ts FEATURES → cards (pure view) ← app/features/page.tsx"
+    },
+    {
+      "from": "components/marketing/FeatureIndex.tsx",
+      "to": "components/marketing/FeatureTemplate.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/FeatureTemplate.tsx",
+      "to": "this view (pure, no hooks) ← app/features/[slug]/page.tsx",
+      "type": "data_flow",
+      "label": "lib/marketing/features.ts Feature → this view (pure, no hooks) ← app/features/[slug]/page.tsx"
+    },
+    {
+      "from": "components/marketing/FeatureTemplate.tsx",
+      "to": "components/marketing/MarketingShell.tsx, components/marketing/ScreenshotSlot.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/HomeContent.tsx",
+      "to": "this view (pure, no hooks) ← app/page.tsx",
+      "type": "data_flow",
+      "label": "static copy + lib/marketing/features.ts → this view (pure, no hooks) ← app/page.tsx"
+    },
+    {
+      "from": "components/marketing/HomeContent.tsx",
+      "to": "components/marketing/MarketingShell.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE), lib/config/gamification.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/LoginAside.tsx",
+      "to": "app/login/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/MarketingShell.tsx",
+      "to": "MarketingShell",
+      "type": "data_flow",
+      "label": "app/{page,features,about,contact,support,docs,privacy,terms,gdpr} → MarketingShell"
+    },
+    {
+      "from": "components/marketing/MarketingShell.tsx",
+      "to": "Header + page + Footer",
+      "type": "data_flow",
+      "label": "MarketingShell → Header + page + Footer"
+    },
+    {
+      "from": "components/marketing/MarketingShell.tsx",
+      "to": "components/Header.tsx, components/Footer.tsx, components/templates/DocPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/Prose.tsx",
+      "to": "components/templates/DocPage.tsx, app/{about,contact,support,docs,privacy,terms,gdpr}/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/ScreenshotSlot.tsx",
+      "to": "components/marketing/FeatureTemplate.tsx, design_handoff_aetherlearn/README.md (striped placeholders)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marketing/features.ts",
+      "to": "app/features/[slug]/page.tsx",
+      "type": "data_flow",
+      "label": "FEATURES → app/features/[slug]/page.tsx"
+    },
+    {
+      "from": "lib/marketing/features.ts",
+      "to": "components/marketing/FeatureTemplate.tsx; app/features/page.tsx; app/page.tsx",
+      "type": "data_flow",
+      "label": "app/features/[slug]/page.tsx → components/marketing/FeatureTemplate.tsx; app/features/page.tsx; app/page.tsx"
+    },
+    {
+      "from": "lib/marketing/features.ts",
+      "to": "components/marketing/FeatureTemplate.tsx, components/marketing/FeatureIndex.tsx, components/marketing/HomeContent.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marketing-pages.test.ts",
+      "to": "lib/marketing/features.ts, components/marketing/*.tsx, app/page.tsx, app/features/[slug]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marketing-routes.test.ts",
+      "to": "app/{page,features,about,contact,support,docs,privacy,terms,gdpr}, components/marketing/MarketingShell.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

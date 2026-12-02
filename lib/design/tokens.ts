@@ -1,5 +1,5 @@
 // @featuretrace:design-tokens — AetherLearn redesign tokens: one source for Tailwind utilities and for SVG chart fills.
-// Layer: shared
+// Layer: config
 // Data flow: tokens → tailwind.config.ts (utilities) · components/charts/* and inline SVG (hex values)
 // Related: tailwind.config.ts
 //          app/globals.css

@@ -14,29 +14,31 @@ mindmap
     m4["Code: router"]
       m5["app/api/v1/lessons/#91;lessonId#93;/route.ts"]
     m6["Code: service"]
-      m7["lib/exercises.ts"]
-    m8["Code: model"]
-      m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m10["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m11["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m12["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m13["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m14["prisma/schema.prisma"]
-    m15["Code: frontend"]
-      m16["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
-    m17["Stores"]
-      m18["AgeAssessmentLesson (PostgreSQL table)"]
-      m19["Exercise (PostgreSQL table)"]
-    m20["Gaps"]
-      m21["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/route.ts"]
+      m7["lib/audit.ts"]
+      m8["lib/exercises.ts"]
+    m9["Code: model"]
+      m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m11["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m12["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m13["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m14["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m15["prisma/schema.prisma"]
+    m16["Code: frontend"]
+      m17["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
+    m18["Stores"]
+      m19["AgeAssessmentLesson (PostgreSQL table)"]
+      m20["AuditEvent (PostgreSQL table)"]
+      m21["Exercise (PostgreSQL table)"]
+    m22["Gaps"]
+      m23["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/v1/lessons/{lessonId}` | app/api/v1/lessons/[lessonId]/route.ts:22 | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:246 | AgeAssessmentLesson, Exercise | exact |
-| GET | `/api/v1/lessons/{lessonId}` | app/api/v1/lessons/[lessonId]/route.ts:161 | none found | AgeAssessmentLesson | exact |
+| PATCH | `/api/v1/lessons/{lessonId}` | app/api/v1/lessons/[lessonId]/route.ts:25 | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:246 | AgeAssessmentLesson, AuditEvent, Exercise | exact |
+| GET | `/api/v1/lessons/{lessonId}` | app/api/v1/lessons/[lessonId]/route.ts:173 | none found | AgeAssessmentLesson | exact |
 
 ## Pages
 
@@ -48,6 +50,7 @@ None found.
 |---|---|
 | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx | frontend |
 | app/api/v1/lessons/[lessonId]/route.ts | router |
+| lib/audit.ts | service |
 | lib/exercises.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
@@ -70,8 +73,8 @@ Start with `repolens analyze --query lessons`. If you add runtime telemetry, car
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/v1/lessons/{lessonId}` | feature endpoint | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:246 → PATCH /api/v1/lessons/{lessonId} → app/api/v1/lessons/[lessonId]/route.ts:22 → AgeAssessmentLesson → Exercise | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/lessons/{lessonId}` | feature endpoint | no static caller found → GET /api/v1/lessons/{lessonId} → app/api/v1/lessons/[lessonId]/route.ts:161 → AgeAssessmentLesson | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/lessons/{lessonId}` | feature endpoint | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:246 → PATCH /api/v1/lessons/{lessonId} → app/api/v1/lessons/[lessonId]/route.ts:25 → AgeAssessmentLesson → AuditEvent → Exercise | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/lessons/{lessonId}` | feature endpoint | no static caller found → GET /api/v1/lessons/{lessonId} → app/api/v1/lessons/[lessonId]/route.ts:173 → AgeAssessmentLesson | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

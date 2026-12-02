@@ -1,0 +1,58 @@
+{
+  "tag": "student-goals",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "lib/goal-filters.ts",
+      "tag": "student-goals",
+      "layer": "domain",
+      "description": "Parse the goals list's ?isAchieved filter: only \"true\" / \"false\" filter; anything else lists all.",
+      "data_flow": "",
+      "related": [
+        "app/api/v1/student-goals/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/goal-filters.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/goal-filters.test.ts",
+      "tag": "student-goals",
+      "layer": "test",
+      "description": "The goals list's ?isAchieved filter only accepts \"true\" or \"false\" (review on #91).",
+      "data_flow": "",
+      "related": [
+        "lib/goal-filters.ts, app/api/v1/student-goals/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/goal-filters.ts",
+      "to": "app/api/v1/student-goals/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/goal-filters.test.ts",
+      "to": "lib/goal-filters.ts, app/api/v1/student-goals/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

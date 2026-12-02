@@ -245,6 +245,7 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
 }
 
 // @featuretrace:assessor-moderation — Marks flagged for moderation (draft or released), newest first, with the student, marker and item title.
+// Layer: domain
 export interface ModerationRow {
   id: string;
   kind: MarkKind;
@@ -298,6 +299,7 @@ export async function loadModeration(centreId: string): Promise<ModerationRow[]>
 }
 
 // @featuretrace:assessor-turnaround — Released marks for the centre over the last 8 weeks (turnaroundSummary shapes them).
+// Layer: domain
 export async function loadReleasedMarks(centreId: string, now: Date = new Date()) {
   return prisma.workMark.findMany({
     where: { centreId, status: "RELEASED", releasedAt: { gte: new Date(now.getTime() - 63 * 86_400_000) } },

@@ -12,7 +12,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 108
+          "line": 118
         }
       ],
       "callers": [],
@@ -33,11 +33,11 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
-          "line": 238
+          "line": 248
         }
       ],
       "callers": [
-        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161"
+        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:145"
       ],
       "stores": [
         "AgeAssessmentHistory",
@@ -45,6 +45,7 @@
         "AgePromotionAttempt",
         "AgePromotionTest",
         "AssessmentAge",
+        "AuditEvent",
         "GamificationProfile",
         "Notification",
         "StudentAgeAssessment",
@@ -62,7 +63,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/promotion-tests/route.ts",
-          "line": 131
+          "line": 134
         }
       ],
       "callers": [
@@ -70,7 +71,8 @@
       ],
       "stores": [
         "AgePromotionTest",
-        "AssessmentAge"
+        "AssessmentAge",
+        "AuditEvent"
       ],
       "resolution": [
         "exact"
@@ -84,12 +86,13 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/promotion-tests/[id]/route.ts",
-          "line": 117
+          "line": 120
         }
       ],
       "callers": [],
       "stores": [
-        "AgePromotionTest"
+        "AgePromotionTest",
+        "AuditEvent"
       ],
       "resolution": [
         "exact"
@@ -103,7 +106,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/route.ts",
-          "line": 35
+          "line": 38
         }
       ],
       "callers": [],
@@ -122,7 +125,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/route.ts",
-          "line": 27
+          "line": 30
         }
       ],
       "callers": [],
@@ -161,6 +164,14 @@
       "layer": "service"
     },
     {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/gamification-utils.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -178,6 +189,10 @@
     },
     {
       "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261202090000_gamification_consolidate/migration.sql",
       "layer": "model"
     },
     {
@@ -199,6 +214,14 @@
       "kind": "postgres_table"
     },
     {
+      "name": "XPTransaction",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "GamificationProfile",
+      "kind": "postgres_table"
+    },
+    {
       "name": "StudentAgeAssessment",
       "kind": "postgres_table"
     },
@@ -211,19 +234,15 @@
       "kind": "postgres_table"
     },
     {
-      "name": "AgeAssessmentHistory",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "XPTransaction",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "GamificationProfile",
+      "name": "AuditEvent",
       "kind": "postgres_table"
     },
     {
       "name": "AgeAssessmentLesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentHistory",
       "kind": "postgres_table"
     }
   ],
@@ -265,14 +284,14 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/promotion-tests/{id}/attempts",
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:108",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:118",
           "AgePromotionAttempt",
           "AgePromotionTest",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:108"
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:118"
         ],
         "stores": [
           "AgePromotionAttempt",
@@ -289,24 +308,25 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161",
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:145",
           "POST /api/v1/promotion-tests/{id}/attempts",
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:238",
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:248",
           "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgePromotionAttempt",
           "AgePromotionTest",
           "AssessmentAge",
+          "AuditEvent",
           "GamificationProfile",
           "Notification",
           "StudentAgeAssessment",
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:161"
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:145"
         ],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/attempts/route.ts:238"
+          "app/api/v1/promotion-tests/[id]/attempts/route.ts:248"
         ],
         "stores": [
           "AgeAssessmentHistory",
@@ -314,6 +334,7 @@
           "AgePromotionAttempt",
           "AgePromotionTest",
           "AssessmentAge",
+          "AuditEvent",
           "GamificationProfile",
           "Notification",
           "StudentAgeAssessment",
@@ -331,19 +352,21 @@
         "static_chain": [
           "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727",
           "POST /api/v1/promotion-tests",
-          "app/api/v1/promotion-tests/route.ts:131",
+          "app/api/v1/promotion-tests/route.ts:134",
           "AgePromotionTest",
-          "AssessmentAge"
+          "AssessmentAge",
+          "AuditEvent"
         ],
         "caller_locations": [
           "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:727"
         ],
         "handler_locations": [
-          "app/api/v1/promotion-tests/route.ts:131"
+          "app/api/v1/promotion-tests/route.ts:134"
         ],
         "stores": [
           "AgePromotionTest",
-          "AssessmentAge"
+          "AssessmentAge",
+          "AuditEvent"
         ],
         "resolution": [
           "exact"
@@ -357,15 +380,17 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/promotion-tests/{id}",
-          "app/api/v1/promotion-tests/[id]/route.ts:117",
-          "AgePromotionTest"
+          "app/api/v1/promotion-tests/[id]/route.ts:120",
+          "AgePromotionTest",
+          "AuditEvent"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/route.ts:117"
+          "app/api/v1/promotion-tests/[id]/route.ts:120"
         ],
         "stores": [
-          "AgePromotionTest"
+          "AgePromotionTest",
+          "AuditEvent"
         ],
         "resolution": [
           "exact"
@@ -379,12 +404,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/promotion-tests",
-          "app/api/v1/promotion-tests/route.ts:35",
+          "app/api/v1/promotion-tests/route.ts:38",
           "AgePromotionTest"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/route.ts:35"
+          "app/api/v1/promotion-tests/route.ts:38"
         ],
         "stores": [
           "AgePromotionTest"
@@ -401,12 +426,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/promotion-tests/{id}",
-          "app/api/v1/promotion-tests/[id]/route.ts:27",
+          "app/api/v1/promotion-tests/[id]/route.ts:30",
           "AgePromotionTest"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/route.ts:27"
+          "app/api/v1/promotion-tests/[id]/route.ts:30"
         ],
         "stores": [
           "AgePromotionTest"

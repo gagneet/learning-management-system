@@ -13,27 +13,31 @@ mindmap
       m3["GET /api/v1/assessments"]
     m4["Code: router"]
       m5["app/api/v1/assessments/route.ts"]
-    m6["Code: model"]
-      m7["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m8["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m9["prisma/schema.prisma"]
-    m10["Code: frontend"]
-      m11["components/dashboard/tutor/AssessmentWizard.tsx"]
-    m12["Stores"]
-      m13["User (PostgreSQL table)"]
-      m14["Course (PostgreSQL table)"]
-      m15["SubjectAssessment (PostgreSQL table)"]
-      m16["AcademicProfileLog (PostgreSQL table)"]
-    m17["Gaps"]
-      m18["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/assessments/route.ts"]
+    m6["Code: service"]
+      m7["lib/audit.ts"]
+    m8["Code: model"]
+      m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m10["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m11["prisma/migrations/20261201150000_spelling_age/migration.sql"]
+      m12["prisma/schema.prisma"]
+    m13["Code: frontend"]
+      m14["components/dashboard/tutor/AssessmentWizard.tsx"]
+    m15["Stores"]
+      m16["AuditEvent (PostgreSQL table)"]
+      m17["User (PostgreSQL table)"]
+      m18["Course (PostgreSQL table)"]
+      m19["SubjectAssessment (PostgreSQL table)"]
+      m20["AcademicProfileLog (PostgreSQL table)"]
+    m21["Gaps"]
+      m22["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/assessments/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/assessments` | app/api/v1/assessments/route.ts:6 | components/dashboard/tutor/AssessmentWizard.tsx:31 | AcademicProfileLog, Course, SubjectAssessment, User | exact |
-| GET | `/api/v1/assessments` | app/api/v1/assessments/route.ts:122 | none found | SubjectAssessment, User | exact |
+| POST | `/api/v1/assessments` | app/api/v1/assessments/route.ts:9 | components/dashboard/tutor/AssessmentWizard.tsx:41 | AcademicProfileLog, AuditEvent, Course, SubjectAssessment, User | exact |
+| GET | `/api/v1/assessments` | app/api/v1/assessments/route.ts:136 | none found | SubjectAssessment, User | exact |
 
 ## Pages
 
@@ -45,8 +49,10 @@ None found.
 |---|---|
 | app/api/v1/assessments/route.ts | router |
 | components/dashboard/tutor/AssessmentWizard.tsx | frontend |
+| lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
+| prisma/migrations/20261201150000_spelling_age/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -63,8 +69,8 @@ Start with `repolens analyze --query assessments`. If you add runtime telemetry,
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/assessments` | feature endpoint | components/dashboard/tutor/AssessmentWizard.tsx:31 → POST /api/v1/assessments → app/api/v1/assessments/route.ts:6 → AcademicProfileLog → Course → SubjectAssessment → User | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/assessments` | feature endpoint | no static caller found → GET /api/v1/assessments → app/api/v1/assessments/route.ts:122 → SubjectAssessment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/assessments` | feature endpoint | components/dashboard/tutor/AssessmentWizard.tsx:41 → POST /api/v1/assessments → app/api/v1/assessments/route.ts:9 → AcademicProfileLog → AuditEvent → Course → SubjectAssessment → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/assessments` | feature endpoint | no static caller found → GET /api/v1/assessments → app/api/v1/assessments/route.ts:136 → SubjectAssessment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

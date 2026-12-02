@@ -1,6 +1,7 @@
 // @featuretrace:demo-logins — The seeded demo accounts offered on /login, shown only when DEMO_LOGINS allows it.
-// Layer: shared (server-rendered; the list reaches the browser only when enabled)
-// Data flow: app/login/page.tsx (server) → demoAccounts(process.env) → LoginForm "Try a demo account"
+// Layer: domain
+// Server-rendered: the list reaches the browser only when enabled.
+// Data flow: app/login/page.tsx (server) → demoAccounts(process.env) → LoginForm "Try a demo account" (global)
 // Related: prisma/seed.ts, prisma/seed-demo-extras.ts, tests/helpers/login.ts
 // Tests: tests/api/demo-accounts.test.ts, tests/login.spec.ts
 

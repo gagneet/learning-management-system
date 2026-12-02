@@ -1,5 +1,5 @@
 // @featuretrace:young-band — D4 base band for student UI: "young" (5–8) gets bigger targets and one-tap help.
-// Layer: shared
+// Layer: domain
 // Data flow: User.dateOfBirth (server only) → studentBand → data-band on the student layout
 // Related: app/dashboard/student/layout.tsx, app/globals.css
 // ponytail: date of birth only — D4 prefers Year level, then DOB by the state's school-entry rule; add when Year level exists.
@@ -13,6 +13,7 @@ export function studentBand(dob: Date | null | undefined, now: Date = new Date()
 }
 
 // @featuretrace:app-shell — Age tier picks the student shell: icon rail (5–8), top tabs (9–13), dark sidebar (14+).
+// Layer: domain
 export type StudentTier = "tier1" | "tier2" | "tier3";
 
 /** Whole years on `now` (UTC). */

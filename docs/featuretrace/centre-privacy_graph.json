@@ -1,0 +1,147 @@
+{
+  "tag": "centre-privacy",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/api/academic/centre-settings/privacy/route.ts",
+      "tag": "centre-privacy",
+      "layer": "router",
+      "description": "Read/update the centre's privacy choices (e.g. parents see help requests).",
+      "data_flow": "admin settings page → GET/PUT /api/academic/centre-settings/privacy → Center.settings.privacy (centre-scoped)",
+      "related": [
+        "lib/centre-privacy.ts, app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/help-requests-parent-visibility.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/PrivacySettingsForm.tsx",
+      "tag": "centre-privacy",
+      "layer": "frontend",
+      "description": "Admin checkbox: may parents read their child's help requests?",
+      "data_flow": "this form → PUT /api/academic/centre-settings/privacy → Center.settings.privacy (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx, lib/centre-privacy.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/centre-privacy.ts",
+      "tag": "centre-privacy",
+      "layer": "service",
+      "description": "Centre-level privacy choices (an organisation decision, not a code default).",
+      "data_flow": "Center.settings.privacy → readPrivacySettings → help-request routes (parents) / admin settings page",
+      "related": [
+        "app/api/academic/centre-settings/privacy/route.ts, app/api/academic/help-requests/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/help-requests-parent-visibility.test.ts",
+      "tag": "centre-privacy",
+      "layer": "test",
+      "description": "Centre decides whether parents can read their child's help requests (default: no).",
+      "data_flow": "",
+      "related": [
+        "lib/centre-privacy.ts, app/api/academic/help-requests/route.ts, app/api/academic/help-requests/[id]/route.ts,",
+        "app/api/academic/centre-settings/privacy/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/centre-settings/privacy/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings/privacy",
+      "type": "data_flow",
+      "label": "admin settings page → GET/PUT /api/academic/centre-settings/privacy"
+    },
+    {
+      "from": "app/api/academic/centre-settings/privacy/route.ts",
+      "to": "Center.settings.privacy (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings/privacy → Center.settings.privacy (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/privacy/route.ts",
+      "to": "lib/centre-privacy.ts, app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/PrivacySettingsForm.tsx",
+      "to": "PUT /api/academic/centre-settings/privacy",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/centre-settings/privacy"
+    },
+    {
+      "from": "components/PrivacySettingsForm.tsx",
+      "to": "Center.settings.privacy (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/privacy → Center.settings.privacy (centre-scoped)"
+    },
+    {
+      "from": "components/PrivacySettingsForm.tsx",
+      "to": "app/admin/settings/page.tsx, lib/centre-privacy.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/centre-privacy.ts",
+      "to": "readPrivacySettings",
+      "type": "data_flow",
+      "label": "Center.settings.privacy → readPrivacySettings"
+    },
+    {
+      "from": "lib/centre-privacy.ts",
+      "to": "help-request routes (parents) / admin settings page",
+      "type": "data_flow",
+      "label": "readPrivacySettings → help-request routes (parents) / admin settings page"
+    },
+    {
+      "from": "lib/centre-privacy.ts",
+      "to": "app/api/academic/centre-settings/privacy/route.ts, app/api/academic/help-requests/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/help-requests-parent-visibility.test.ts",
+      "to": "lib/centre-privacy.ts, app/api/academic/help-requests/route.ts, app/api/academic/help-requests/[id]/route.ts,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/help-requests-parent-visibility.test.ts",
+      "to": "app/api/academic/centre-settings/privacy/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center"
+    ]
+  },
+  "feature_toggles": []
+}

@@ -1,0 +1,286 @@
+{
+  "tag": "student-awards",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/dashboard/student/awards/page.tsx",
+      "tag": "student-awards",
+      "layer": "frontend",
+      "description": "\"My prizes\": the prize shelf plus what the student chose and whether the desk has it ready (AwardRedemption.status).",
+      "data_flow": "auth() → gamificationFor(centre).prizeShop (else 404) → Prisma (own redemptions, centre prizes) → PrizeShelf + history",
+      "related": [
+        "components/student-awards/AwardsView.tsx (PrizeShelf)",
+        "lib/student-awards.ts",
+        "app/api/v1/awards/[id]/redeem/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/gamification/page.tsx",
+      "tag": "student-awards",
+      "layer": "frontend",
+      "description": "Loads the student's own rows and shapes them with lib/student-awards.ts; 404 while the centre's rewards are off.",
+      "data_flow": "auth() → gamificationFor(centre) → Prisma (own rows) → lib/student-awards.ts → AwardsView",
+      "related": [
+        "lib/gamification-settings.ts",
+        "lib/student-awards.ts",
+        "components/student-awards/AwardsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/student-awards/AwardsView.tsx",
+      "tag": "student-awards",
+      "layer": "frontend",
+      "description": "\"My awards\": subject level cards, mastery points + rules, badge grid, certificates, tutor stars, prize shelf.",
+      "data_flow": "AwardsViewData (app/dashboard/student/gamification/page.tsx) → sections; no XP level, no leaderboard, no streak",
+      "related": [
+        "design_handoff_aetherlearn/designs/Student Awards.dc.html",
+        "lib/student-awards.ts",
+        "components/student-awards/ChoosePrizeButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-awards.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-awards/ChoosePrizeButton.tsx",
+      "tag": "student-awards",
+      "layer": "frontend",
+      "description": "\"Choose\" on the prize shelf: redeems through POST /api/v1/awards/[id]/redeem, then reloads the shelf.",
+      "data_flow": "click → POST /api/v1/awards/[id]/redeem (server checks balance, stock, centre, prize-shop switch) → reload",
+      "related": [
+        "components/student-awards/AwardsView.tsx",
+        "app/api/v1/awards/[id]/redeem/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/student-awards.ts",
+      "tag": "student-awards",
+      "layer": "domain",
+      "description": "Shaping for the student's awards page: badges (no streaks), certificates, prize shelf states.",
+      "data_flow": "app/dashboard/student/gamification/page.tsx (Prisma rows) → these functions → components/student-awards/AwardsView.tsx",
+      "related": [
+        "app/dashboard/student/gamification/page.tsx",
+        "app/dashboard/student/awards/page.tsx",
+        "docs/research/gamification-young-learners.md (§3–4: mastery points, no streaks, no ranks)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-awards.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-awards.test.ts",
+      "tag": "student-awards",
+      "layer": "test",
+      "description": "Shaping for \"My awards\": badge grid without streaks, prize states, certificates, redemption labels.",
+      "data_flow": "",
+      "related": [
+        "lib/student-awards.ts",
+        "components/student-awards/AwardsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/student/awards/page.tsx",
+      "to": "gamificationFor(centre).prizeShop (else 404)",
+      "type": "data_flow",
+      "label": "auth() → gamificationFor(centre).prizeShop (else 404)"
+    },
+    {
+      "from": "app/dashboard/student/awards/page.tsx",
+      "to": "Prisma (own redemptions, centre prizes)",
+      "type": "data_flow",
+      "label": "gamificationFor(centre).prizeShop (else 404) → Prisma (own redemptions, centre prizes)"
+    },
+    {
+      "from": "app/dashboard/student/awards/page.tsx",
+      "to": "PrizeShelf + history",
+      "type": "data_flow",
+      "label": "Prisma (own redemptions, centre prizes) → PrizeShelf + history"
+    },
+    {
+      "from": "app/dashboard/student/awards/page.tsx",
+      "to": "components/student-awards/AwardsView.tsx (PrizeShelf)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/awards/page.tsx",
+      "to": "lib/student-awards.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/awards/page.tsx",
+      "to": "app/api/v1/awards/[id]/redeem/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "gamificationFor(centre)",
+      "type": "data_flow",
+      "label": "auth() → gamificationFor(centre)"
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "Prisma (own rows)",
+      "type": "data_flow",
+      "label": "gamificationFor(centre) → Prisma (own rows)"
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "lib/student-awards.ts",
+      "type": "data_flow",
+      "label": "Prisma (own rows) → lib/student-awards.ts"
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "AwardsView",
+      "type": "data_flow",
+      "label": "lib/student-awards.ts → AwardsView"
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "lib/gamification-settings.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "lib/student-awards.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/gamification/page.tsx",
+      "to": "components/student-awards/AwardsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-awards/AwardsView.tsx",
+      "to": "sections; no XP level, no leaderboard, no streak",
+      "type": "data_flow",
+      "label": "AwardsViewData (app/dashboard/student/gamification/page.tsx) → sections; no XP level, no leaderboard, no streak"
+    },
+    {
+      "from": "components/student-awards/AwardsView.tsx",
+      "to": "design_handoff_aetherlearn/designs/Student Awards.dc.html",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-awards/AwardsView.tsx",
+      "to": "lib/student-awards.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-awards/AwardsView.tsx",
+      "to": "components/student-awards/ChoosePrizeButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-awards/ChoosePrizeButton.tsx",
+      "to": "POST /api/v1/awards/[id]/redeem (server checks balance, stock, centre, prize-shop switch)",
+      "type": "data_flow",
+      "label": "click → POST /api/v1/awards/[id]/redeem (server checks balance, stock, centre, prize-shop switch)"
+    },
+    {
+      "from": "components/student-awards/ChoosePrizeButton.tsx",
+      "to": "reload",
+      "type": "data_flow",
+      "label": "POST /api/v1/awards/[id]/redeem (server checks balance, stock, centre, prize-shop switch) → reload"
+    },
+    {
+      "from": "components/student-awards/ChoosePrizeButton.tsx",
+      "to": "components/student-awards/AwardsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-awards/ChoosePrizeButton.tsx",
+      "to": "app/api/v1/awards/[id]/redeem/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-awards.ts",
+      "to": "these functions",
+      "type": "data_flow",
+      "label": "app/dashboard/student/gamification/page.tsx (Prisma rows) → these functions"
+    },
+    {
+      "from": "lib/student-awards.ts",
+      "to": "components/student-awards/AwardsView.tsx",
+      "type": "data_flow",
+      "label": "these functions → components/student-awards/AwardsView.tsx"
+    },
+    {
+      "from": "lib/student-awards.ts",
+      "to": "app/dashboard/student/gamification/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-awards.ts",
+      "to": "app/dashboard/student/awards/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-awards.ts",
+      "to": "docs/research/gamification-young-learners.md (§3–4: mastery points, no streaks, no ranks)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-awards.test.ts",
+      "to": "lib/student-awards.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-awards.test.ts",
+      "to": "components/student-awards/AwardsView.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

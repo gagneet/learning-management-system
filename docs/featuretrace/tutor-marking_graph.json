@@ -1,0 +1,291 @@
+{
+  "tag": "tutor-marking",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "tag": "tutor-marking",
+      "layer": "frontend",
+      "description": "One homework assignment as the selected item of the marking queue (template D detail pane).",
+      "data_flow": "id → loadHomeworkRow (centre check, same rule as PATCH /api/v1/homework/[id]) + the tutor's queue → TutorMarkingQueue (this item selected)",
+      "related": [
+        "app/dashboard/tutor/marking/page.tsx",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+        "lib/marking/tutor-load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "tag": "tutor-marking",
+      "layer": "frontend",
+      "description": "The tutor's marking queue on template D: oldest first | the work | score (rubric optional), feedback, save & next.",
+      "data_flow": "rows (server) → select → lesson: POST /api/v1/student-placements/[id]/lesson-completions · homework: PATCH /api/v1/homework/[id]",
+      "related": [
+        "app/dashboard/tutor/marking/page.tsx",
+        "app/dashboard/tutor/homework/[id]/page.tsx",
+        "lib/marking/tutor-queue.ts",
+        "app/dashboard/assessor/AssessorQueue.tsx (the designed instance)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/marking/page.tsx",
+      "tag": "tutor-marking",
+      "layer": "frontend",
+      "description": "Marking queue (template D): student search across every kind, true totals, oldest-first items capped at 50, type pills in the URL.",
+      "data_flow": "?q=&type= → loadTutorMarking (tutor + centre scoped) → TutorMarkingQueue; students to check on in the footer",
+      "related": [
+        "lib/marking/tutor-load.ts",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+        "components/list/ListToolbar.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/tutor-load.ts",
+      "tag": "tutor-marking",
+      "layer": "domain",
+      "description": "DB side of the tutor's marking queue: submitted lessons, unmarked paper and submitted homework, plus students to check on.",
+      "data_flow": "tutor (centre-scoped) + ?q → AgeLessonCompletion · PaperWork · HomeworkAssignment (+ attempts → reviewAnswers) → TutorMarkRow[]",
+      "related": [
+        "lib/marking/tutor-queue.ts",
+        "app/dashboard/tutor/marking/page.tsx",
+        "app/dashboard/tutor/homework/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/tutor-queue.ts",
+      "tag": "tutor-marking",
+      "layer": "domain",
+      "description": "Pure logic for the tutor's marking queue: kinds, URL filter, oldest first, auto scores, the optional rubric.",
+      "data_flow": "lib/marking/tutor-load.ts (DB → TutorMarkRow) → these helpers → TutorMarkingQueue (list, preview, mark panel)",
+      "related": [
+        "lib/marking/tutor-load.ts",
+        "lib/marking/rubrics.ts",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-marking-queue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-marking-queue.test.ts",
+      "tag": "tutor-marking",
+      "layer": "test",
+      "description": "Pure queue logic for the tutor's marking page: filters, oldest first, auto scores, optional rubric.",
+      "data_flow": "",
+      "related": [
+        "lib/marking/tutor-queue.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "to": "loadHomeworkRow (centre check, same rule as PATCH /api/v1/homework/[id]) + the tutor's queue",
+      "type": "data_flow",
+      "label": "id → loadHomeworkRow (centre check, same rule as PATCH /api/v1/homework/[id]) + the tutor's queue"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "to": "TutorMarkingQueue (this item selected)",
+      "type": "data_flow",
+      "label": "loadHomeworkRow (centre check, same rule as PATCH /api/v1/homework/[id]) + the tutor's queue → TutorMarkingQueue (this item selected)"
+    },
+    {
+      "from": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "to": "app/dashboard/tutor/marking/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "to": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "to": "lib/marking/tutor-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "to": "select",
+      "type": "data_flow",
+      "label": "rows (server) → select"
+    },
+    {
+      "from": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "to": "lesson: POST /api/v1/student-placements/[id]/lesson-completions · homework: PATCH /api/v1/homework/[id]",
+      "type": "data_flow",
+      "label": "select → lesson: POST /api/v1/student-placements/[id]/lesson-completions · homework: PATCH /api/v1/homework/[id]"
+    },
+    {
+      "from": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "to": "app/dashboard/tutor/marking/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "to": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "to": "lib/marking/tutor-queue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "to": "app/dashboard/assessor/AssessorQueue.tsx (the designed instance)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/marking/page.tsx",
+      "to": "loadTutorMarking (tutor + centre scoped)",
+      "type": "data_flow",
+      "label": "?q=&type= → loadTutorMarking (tutor + centre scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/marking/page.tsx",
+      "to": "TutorMarkingQueue; students to check on in the footer",
+      "type": "data_flow",
+      "label": "loadTutorMarking (tutor + centre scoped) → TutorMarkingQueue; students to check on in the footer"
+    },
+    {
+      "from": "app/dashboard/tutor/marking/page.tsx",
+      "to": "lib/marking/tutor-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/marking/page.tsx",
+      "to": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/marking/page.tsx",
+      "to": "components/list/ListToolbar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/tutor-load.ts",
+      "to": "AgeLessonCompletion · PaperWork · HomeworkAssignment (+ attempts",
+      "type": "data_flow",
+      "label": "tutor (centre-scoped) + ?q → AgeLessonCompletion · PaperWork · HomeworkAssignment (+ attempts"
+    },
+    {
+      "from": "lib/marking/tutor-load.ts",
+      "to": "reviewAnswers)",
+      "type": "data_flow",
+      "label": "AgeLessonCompletion · PaperWork · HomeworkAssignment (+ attempts → reviewAnswers)"
+    },
+    {
+      "from": "lib/marking/tutor-load.ts",
+      "to": "TutorMarkRow[]",
+      "type": "data_flow",
+      "label": "reviewAnswers) → TutorMarkRow[]"
+    },
+    {
+      "from": "lib/marking/tutor-load.ts",
+      "to": "lib/marking/tutor-queue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/tutor-load.ts",
+      "to": "app/dashboard/tutor/marking/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/tutor-load.ts",
+      "to": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/tutor-queue.ts",
+      "to": "TutorMarkRow)",
+      "type": "data_flow",
+      "label": "lib/marking/tutor-load.ts (DB → TutorMarkRow)"
+    },
+    {
+      "from": "lib/marking/tutor-queue.ts",
+      "to": "these helpers",
+      "type": "data_flow",
+      "label": "TutorMarkRow) → these helpers"
+    },
+    {
+      "from": "lib/marking/tutor-queue.ts",
+      "to": "TutorMarkingQueue (list, preview, mark panel)",
+      "type": "data_flow",
+      "label": "these helpers → TutorMarkingQueue (list, preview, mark panel)"
+    },
+    {
+      "from": "lib/marking/tutor-queue.ts",
+      "to": "lib/marking/tutor-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/tutor-queue.ts",
+      "to": "lib/marking/rubrics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/tutor-queue.ts",
+      "to": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-marking-queue.test.ts",
+      "to": "lib/marking/tutor-queue.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

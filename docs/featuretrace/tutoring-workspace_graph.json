@@ -7,11 +7,12 @@
       "file": "app/dashboard/student/session/[sessionId]/page.tsx",
       "tag": "tutoring-workspace",
       "layer": "frontend",
-      "description": "\"My session\": the signed-in student's own plan; any other enrolment is a 404.",
-      "data_flow": "auth() → loadStudentWorkspace(own enrolment only) → StudentWorkspace (centre-scoped)",
+      "description": "\"My session\" (template E): the signed-in student's own plan; any other enrolment is a 404.",
+      "data_flow": "auth() → loadStudentWorkspace(own enrolment only) + studentContext (tier) → StudentWorkspace (centre-scoped)",
       "related": [
         "lib/tutoring/workspace.ts",
-        "components/tutoring/StudentWorkspace.tsx"
+        "components/tutoring/StudentWorkspace.tsx",
+        "lib/student-context.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -23,12 +24,13 @@
       "file": "components/tutoring/StudentWorkspace.tsx",
       "tag": "tutoring-workspace",
       "layer": "frontend",
-      "description": "The student's own session screen: what to do now, the rest of the plan, \"I need help\".",
+      "description": "The student's own session screen (template E): what to do now, \"Stuck?\", today's plan, join + device check.",
       "data_flow": "page props → PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests → router.refresh (centre-scoped)",
       "related": [
         "lib/tutoring/workspace.ts",
         "app/dashboard/student/session/[sessionId]/page.tsx",
-        "app/api/academic/plan-items/[id]/route.ts"
+        "app/api/academic/plan-items/[id]/route.ts",
+        "components/tutoring/DeviceCheck.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -91,15 +93,15 @@
   "edges": [
     {
       "from": "app/dashboard/student/session/[sessionId]/page.tsx",
-      "to": "loadStudentWorkspace(own enrolment only)",
+      "to": "loadStudentWorkspace(own enrolment only) + studentContext (tier)",
       "type": "data_flow",
-      "label": "auth() → loadStudentWorkspace(own enrolment only)"
+      "label": "auth() → loadStudentWorkspace(own enrolment only) + studentContext (tier)"
     },
     {
       "from": "app/dashboard/student/session/[sessionId]/page.tsx",
       "to": "StudentWorkspace (centre-scoped)",
       "type": "data_flow",
-      "label": "loadStudentWorkspace(own enrolment only) → StudentWorkspace (centre-scoped)"
+      "label": "loadStudentWorkspace(own enrolment only) + studentContext (tier) → StudentWorkspace (centre-scoped)"
     },
     {
       "from": "app/dashboard/student/session/[sessionId]/page.tsx",
@@ -110,6 +112,12 @@
     {
       "from": "app/dashboard/student/session/[sessionId]/page.tsx",
       "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "to": "lib/student-context.ts",
       "type": "related",
       "label": ""
     },
@@ -140,6 +148,12 @@
     {
       "from": "components/tutoring/StudentWorkspace.tsx",
       "to": "app/api/academic/plan-items/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "components/tutoring/DeviceCheck.tsx",
       "type": "related",
       "label": ""
     },

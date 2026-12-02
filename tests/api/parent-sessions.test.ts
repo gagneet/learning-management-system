@@ -1,5 +1,6 @@
 // @featuretrace:parent-sessions — Parent Sessions page: the child's upcoming sessions and the past four weeks, grouped by day in centre time.
 // Layer: test
+// Data flow: enrolment rows → sessionRows → groupByDay in centre time (centre-scoped)
 // Related: lib/parent-sessions.ts
 //          app/dashboard/parent/sessions/ParentSessionsView.tsx
 import { createElement as h } from "react";

@@ -1,0 +1,694 @@
+{
+  "tag": "student-pages",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 20,
+  "nodes": [
+    {
+      "file": "app/dashboard/student/assessment/page.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "/dashboard/student/assessment: the student's own levels (Year levels only), lesson map and next promotion test.",
+      "data_flow": "auth() → own StudentAgeAssessment rows + the centre's effective lessons (lib/academic/curriculum.ts)",
+      "related": [
+        "components/student-pages/AssessmentView.tsx",
+        "lib/student-home.ts (subjectLevels), lib/student-pages.ts (lessonMap, promotionText)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "The student's own catch-up steps: Start working / I've finished it (OVERDUE is set by the nightly job).",
+      "data_flow": "allowedCatchUpMoves(status, student) → PATCH /api/catchups/[id] → router.refresh",
+      "related": [
+        "components/catchups/transitions.ts, app/dashboard/student/catchups/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/student/catchups/[id]/page.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "/dashboard/student/catchups/[id]: the student's own catch-up in the player frame, around the missed lesson's plan.",
+      "data_flow": "auth() → CatchUpPackage (own, centre-scoped) + StudentSessionEnrollment.planItems for the missed session",
+      "related": [
+        "components/student-pages/CatchUpPlayerView.tsx, app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/catchups/page.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "/dashboard/student/catchups: the student's own catch-ups; ages 9+ see them as \"repair your week\".",
+      "data_flow": "auth() → studentContext (tier, zone) → CatchUpPackage + AttendanceRecord (own, centre-scoped)",
+      "related": [
+        "components/student-pages/CatchUpsView.tsx, lib/student-pages.ts, lib/student-home.ts (weeklyRun)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/goals/NewGoalForm.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "Ages 14+ set their own goal: text, kind, optional date → POST /api/v1/student-goals → refresh.",
+      "data_flow": "form → POST /api/v1/student-goals (own id; the API refuses under-14s) → router.refresh",
+      "related": [
+        "components/student-pages/GoalsView.tsx, app/api/v1/student-goals/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/student/goals/page.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "/dashboard/student/goals: the student's own goals; ages 14+ can add one, younger see tutor-set goals.",
+      "data_flow": "auth() → studentContext (tier, zone) → prisma.studentGoal (own) → goalRows → GoalsView (+ NewGoalForm for 14+)",
+      "related": [
+        "components/student-pages/GoalsView.tsx, app/dashboard/student/goals/NewGoalForm.tsx, lib/student-pages.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/homework/page.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "/dashboard/student/homework: the student's own homework, To do / Marked (?status=GRADED).",
+      "data_flow": "auth() → studentContext (tier, zone) → prisma.homeworkAssignment (own, centre-scoped) → homeworkRows → HomeworkView",
+      "related": [
+        "components/student-pages/HomeworkView.tsx",
+        "lib/student-home.ts (homeworkRows), lib/student-pages.ts (homeworkTab, nextExerciseId)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/sessions/page.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "/dashboard/student/sessions: the student's own upcoming (by day) and past sessions.",
+      "data_flow": "auth() → studentContext (tier, zone) → prisma.session (own enrolments, centre-scoped) → lib/student-pages → SessionsView",
+      "related": [
+        "components/student-pages/SessionsView.tsx",
+        "lib/student-pages.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-pages/AssessmentView.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "My Assessment (template A): per subject, the level's lessons as a path (5–8) or bar (9+) and the next promotion test.",
+      "data_flow": "app/dashboard/student/assessment/page.tsx (own placements, centre curriculum) → AssessmentView (pure, no hooks)",
+      "related": [
+        "lib/student-home.ts (subjectLevels, pathWindow), lib/student-pages.ts (lessonMap, promotionText)",
+        "components/ui/LevelProgress.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-pages-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-pages/CatchUpPlayerView.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "Catch-up (template E): a player frame around the missed lesson's plan, the tutor's notes and resources.",
+      "data_flow": "app/dashboard/student/catchups/[id]/page.tsx (own package + its session plan) → CatchUpPlayerView (pure; actions passed in)",
+      "related": [
+        "components/exercises/player/PlayerHeader.tsx, components/exercises/player/parts.tsx (PanelCard, GoalsCard)",
+        "components/catchups/transitions.ts (catchUpResources)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-pages-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-pages/CatchUpsView.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "Catch-ups (template B): \"repair your week\" for ages 9+ (the weekly run on top), rows by due date.",
+      "data_flow": "app/dashboard/student/catchups/page.tsx (own packages + attendance, centre zone) → CatchUpsView (pure, no hooks)",
+      "related": [
+        "lib/student-pages.ts (catchUpRows), lib/student-home.ts (weeklyRun), components/student-home/MiddleHome.tsx (same weekly run)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-pages-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-pages/GoalsView.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "My Goals (template B): goal cards with an achieved meter; ages 14+ add their own, younger see tutor-set goals.",
+      "data_flow": "app/dashboard/student/goals/page.tsx (own goals, centre zone) → GoalsView (pure) + NewGoalForm (14+ only)",
+      "related": [
+        "lib/student-pages.ts (goalRows, canCreateGoals), app/api/v1/student-goals/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-pages-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-pages/HomeworkView.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "Homework (template B): To do / Marked tabs in the URL; rows like the Middle home (progress bar, due chip).",
+      "data_flow": "app/dashboard/student/homework/page.tsx (own homework, centre-scoped) → HomeworkView (pure, no hooks)",
+      "related": [
+        "lib/student-home.ts (homeworkRows), lib/student-pages.ts (homeworkTab), components/student-home/MiddleHome.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-pages-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/student-pages/SessionsView.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "My Sessions (template B): upcoming grouped by day, in-room/online chip, Join only from 5 min before.",
+      "data_flow": "app/dashboard/student/sessions/page.tsx (own enrolments) → SessionsView (pure, no hooks)",
+      "related": [
+        "lib/student-pages.ts (joinOpen, sessionDays, placeOf)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-pages-views.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/DeviceCheck.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "Camera and microphone check before an online lesson: live preview + mic level, nothing recorded or sent.",
+      "data_flow": "button → navigator.mediaDevices.getUserMedia (local only) → <video> preview + AnalyserNode level → stopped on Stop/unmount",
+      "related": [
+        "components/tutoring/StudentWorkspace.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/student-context.ts",
+      "tag": "student-pages",
+      "layer": "service",
+      "description": "Who the signed-in student is for page layout: age tier (from date of birth) and the centre's zone.",
+      "data_flow": "page → studentContext(user) → User.dateOfBirth (server only) + Center.timezone → { tier, audience, tz }",
+      "related": [
+        "lib/student-band.ts (studentTier), lib/academic/route-helpers.ts (centreTimezone), lib/student-pages.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/student-pages.ts",
+      "tag": "student-pages",
+      "layer": "domain",
+      "description": "Pure shaping for the student list/detail pages (sessions, homework, help, goals, catch-ups, levels).",
+      "data_flow": "app/dashboard/student/*/page.tsx (own rows, centre zone) → these functions → the page's view",
+      "related": [
+        "lib/student-home.ts (dates in the centre's zone, homework rows, subject levels)",
+        "lib/student-band.ts (age tier)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-goals-tier.test.ts",
+      "tag": "student-pages",
+      "layer": "test",
+      "description": "Goals by age: students 14+ set their own goals; younger students' goals are set by staff.",
+      "data_flow": "",
+      "related": [
+        "app/api/v1/student-goals/route.ts, lib/student-pages.ts (canCreateGoals)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-pages-views.test.ts",
+      "tag": "student-pages",
+      "layer": "test",
+      "description": "Student list/detail pages render from their views: one h1, the tier's layout, honest links, no emoji.",
+      "data_flow": "",
+      "related": [
+        "components/student-pages/*, components/templates/ListPage.tsx (young audience)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-pages.test.ts",
+      "tag": "student-pages",
+      "layer": "test",
+      "description": "Pure shaping for the student list/detail pages: sessions by day, join window, homework tabs,",
+      "data_flow": "",
+      "related": [
+        "lib/student-pages.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/student/assessment/page.tsx",
+      "to": "own StudentAgeAssessment rows + the centre's effective lessons (lib/academic/curriculum.ts)",
+      "type": "data_flow",
+      "label": "auth() → own StudentAgeAssessment rows + the centre's effective lessons (lib/academic/curriculum.ts)"
+    },
+    {
+      "from": "app/dashboard/student/assessment/page.tsx",
+      "to": "components/student-pages/AssessmentView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/page.tsx",
+      "to": "lib/student-home.ts (subjectLevels), lib/student-pages.ts (lessonMap, promotionText)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx",
+      "to": "PATCH /api/catchups/[id]",
+      "type": "data_flow",
+      "label": "allowedCatchUpMoves(status, student) → PATCH /api/catchups/[id]"
+    },
+    {
+      "from": "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx",
+      "to": "router.refresh",
+      "type": "data_flow",
+      "label": "PATCH /api/catchups/[id] → router.refresh"
+    },
+    {
+      "from": "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx",
+      "to": "components/catchups/transitions.ts, app/dashboard/student/catchups/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/catchups/[id]/page.tsx",
+      "to": "CatchUpPackage (own, centre-scoped) + StudentSessionEnrollment.planItems for the missed session",
+      "type": "data_flow",
+      "label": "auth() → CatchUpPackage (own, centre-scoped) + StudentSessionEnrollment.planItems for the missed session"
+    },
+    {
+      "from": "app/dashboard/student/catchups/[id]/page.tsx",
+      "to": "components/student-pages/CatchUpPlayerView.tsx, app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/catchups/page.tsx",
+      "to": "studentContext (tier, zone)",
+      "type": "data_flow",
+      "label": "auth() → studentContext (tier, zone)"
+    },
+    {
+      "from": "app/dashboard/student/catchups/page.tsx",
+      "to": "CatchUpPackage + AttendanceRecord (own, centre-scoped)",
+      "type": "data_flow",
+      "label": "studentContext (tier, zone) → CatchUpPackage + AttendanceRecord (own, centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/catchups/page.tsx",
+      "to": "components/student-pages/CatchUpsView.tsx, lib/student-pages.ts, lib/student-home.ts (weeklyRun)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/goals/NewGoalForm.tsx",
+      "to": "POST /api/v1/student-goals (own id; the API refuses under-14s)",
+      "type": "data_flow",
+      "label": "form → POST /api/v1/student-goals (own id; the API refuses under-14s)"
+    },
+    {
+      "from": "app/dashboard/student/goals/NewGoalForm.tsx",
+      "to": "router.refresh",
+      "type": "data_flow",
+      "label": "POST /api/v1/student-goals (own id; the API refuses under-14s) → router.refresh"
+    },
+    {
+      "from": "app/dashboard/student/goals/NewGoalForm.tsx",
+      "to": "components/student-pages/GoalsView.tsx, app/api/v1/student-goals/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/goals/page.tsx",
+      "to": "studentContext (tier, zone)",
+      "type": "data_flow",
+      "label": "auth() → studentContext (tier, zone)"
+    },
+    {
+      "from": "app/dashboard/student/goals/page.tsx",
+      "to": "prisma.studentGoal (own)",
+      "type": "data_flow",
+      "label": "studentContext (tier, zone) → prisma.studentGoal (own)"
+    },
+    {
+      "from": "app/dashboard/student/goals/page.tsx",
+      "to": "goalRows",
+      "type": "data_flow",
+      "label": "prisma.studentGoal (own) → goalRows"
+    },
+    {
+      "from": "app/dashboard/student/goals/page.tsx",
+      "to": "GoalsView (+ NewGoalForm for 14+)",
+      "type": "data_flow",
+      "label": "goalRows → GoalsView (+ NewGoalForm for 14+)"
+    },
+    {
+      "from": "app/dashboard/student/goals/page.tsx",
+      "to": "components/student-pages/GoalsView.tsx, app/dashboard/student/goals/NewGoalForm.tsx, lib/student-pages.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/homework/page.tsx",
+      "to": "studentContext (tier, zone)",
+      "type": "data_flow",
+      "label": "auth() → studentContext (tier, zone)"
+    },
+    {
+      "from": "app/dashboard/student/homework/page.tsx",
+      "to": "prisma.homeworkAssignment (own, centre-scoped)",
+      "type": "data_flow",
+      "label": "studentContext (tier, zone) → prisma.homeworkAssignment (own, centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/homework/page.tsx",
+      "to": "homeworkRows",
+      "type": "data_flow",
+      "label": "prisma.homeworkAssignment (own, centre-scoped) → homeworkRows"
+    },
+    {
+      "from": "app/dashboard/student/homework/page.tsx",
+      "to": "HomeworkView",
+      "type": "data_flow",
+      "label": "homeworkRows → HomeworkView"
+    },
+    {
+      "from": "app/dashboard/student/homework/page.tsx",
+      "to": "components/student-pages/HomeworkView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/homework/page.tsx",
+      "to": "lib/student-home.ts (homeworkRows), lib/student-pages.ts (homeworkTab, nextExerciseId)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/sessions/page.tsx",
+      "to": "studentContext (tier, zone)",
+      "type": "data_flow",
+      "label": "auth() → studentContext (tier, zone)"
+    },
+    {
+      "from": "app/dashboard/student/sessions/page.tsx",
+      "to": "prisma.session (own enrolments, centre-scoped)",
+      "type": "data_flow",
+      "label": "studentContext (tier, zone) → prisma.session (own enrolments, centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/sessions/page.tsx",
+      "to": "lib/student-pages",
+      "type": "data_flow",
+      "label": "prisma.session (own enrolments, centre-scoped) → lib/student-pages"
+    },
+    {
+      "from": "app/dashboard/student/sessions/page.tsx",
+      "to": "SessionsView",
+      "type": "data_flow",
+      "label": "lib/student-pages → SessionsView"
+    },
+    {
+      "from": "app/dashboard/student/sessions/page.tsx",
+      "to": "components/student-pages/SessionsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/sessions/page.tsx",
+      "to": "lib/student-pages.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-pages/AssessmentView.tsx",
+      "to": "AssessmentView (pure, no hooks)",
+      "type": "data_flow",
+      "label": "app/dashboard/student/assessment/page.tsx (own placements, centre curriculum) → AssessmentView (pure, no hooks)"
+    },
+    {
+      "from": "components/student-pages/AssessmentView.tsx",
+      "to": "lib/student-home.ts (subjectLevels, pathWindow), lib/student-pages.ts (lessonMap, promotionText)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-pages/AssessmentView.tsx",
+      "to": "components/ui/LevelProgress.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-pages/CatchUpPlayerView.tsx",
+      "to": "CatchUpPlayerView (pure; actions passed in)",
+      "type": "data_flow",
+      "label": "app/dashboard/student/catchups/[id]/page.tsx (own package + its session plan) → CatchUpPlayerView (pure; actions passed in)"
+    },
+    {
+      "from": "components/student-pages/CatchUpPlayerView.tsx",
+      "to": "components/exercises/player/PlayerHeader.tsx, components/exercises/player/parts.tsx (PanelCard, GoalsCard)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-pages/CatchUpPlayerView.tsx",
+      "to": "components/catchups/transitions.ts (catchUpResources)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-pages/CatchUpsView.tsx",
+      "to": "CatchUpsView (pure, no hooks)",
+      "type": "data_flow",
+      "label": "app/dashboard/student/catchups/page.tsx (own packages + attendance, centre zone) → CatchUpsView (pure, no hooks)"
+    },
+    {
+      "from": "components/student-pages/CatchUpsView.tsx",
+      "to": "lib/student-pages.ts (catchUpRows), lib/student-home.ts (weeklyRun), components/student-home/MiddleHome.tsx (same weekly run)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-pages/GoalsView.tsx",
+      "to": "GoalsView (pure) + NewGoalForm (14+ only)",
+      "type": "data_flow",
+      "label": "app/dashboard/student/goals/page.tsx (own goals, centre zone) → GoalsView (pure) + NewGoalForm (14+ only)"
+    },
+    {
+      "from": "components/student-pages/GoalsView.tsx",
+      "to": "lib/student-pages.ts (goalRows, canCreateGoals), app/api/v1/student-goals/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-pages/HomeworkView.tsx",
+      "to": "HomeworkView (pure, no hooks)",
+      "type": "data_flow",
+      "label": "app/dashboard/student/homework/page.tsx (own homework, centre-scoped) → HomeworkView (pure, no hooks)"
+    },
+    {
+      "from": "components/student-pages/HomeworkView.tsx",
+      "to": "lib/student-home.ts (homeworkRows), lib/student-pages.ts (homeworkTab), components/student-home/MiddleHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-pages/SessionsView.tsx",
+      "to": "SessionsView (pure, no hooks)",
+      "type": "data_flow",
+      "label": "app/dashboard/student/sessions/page.tsx (own enrolments) → SessionsView (pure, no hooks)"
+    },
+    {
+      "from": "components/student-pages/SessionsView.tsx",
+      "to": "lib/student-pages.ts (joinOpen, sessionDays, placeOf)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/DeviceCheck.tsx",
+      "to": "navigator.mediaDevices.getUserMedia (local only)",
+      "type": "data_flow",
+      "label": "button → navigator.mediaDevices.getUserMedia (local only)"
+    },
+    {
+      "from": "components/tutoring/DeviceCheck.tsx",
+      "to": "<video> preview + AnalyserNode level",
+      "type": "data_flow",
+      "label": "navigator.mediaDevices.getUserMedia (local only) → <video> preview + AnalyserNode level"
+    },
+    {
+      "from": "components/tutoring/DeviceCheck.tsx",
+      "to": "stopped on Stop/unmount",
+      "type": "data_flow",
+      "label": "<video> preview + AnalyserNode level → stopped on Stop/unmount"
+    },
+    {
+      "from": "components/tutoring/DeviceCheck.tsx",
+      "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-context.ts",
+      "to": "studentContext(user)",
+      "type": "data_flow",
+      "label": "page → studentContext(user)"
+    },
+    {
+      "from": "lib/student-context.ts",
+      "to": "User.dateOfBirth (server only) + Center.timezone",
+      "type": "data_flow",
+      "label": "studentContext(user) → User.dateOfBirth (server only) + Center.timezone"
+    },
+    {
+      "from": "lib/student-context.ts",
+      "to": "{ tier, audience, tz }",
+      "type": "data_flow",
+      "label": "User.dateOfBirth (server only) + Center.timezone → { tier, audience, tz }"
+    },
+    {
+      "from": "lib/student-context.ts",
+      "to": "lib/student-band.ts (studentTier), lib/academic/route-helpers.ts (centreTimezone), lib/student-pages.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-pages.ts",
+      "to": "these functions",
+      "type": "data_flow",
+      "label": "app/dashboard/student/*/page.tsx (own rows, centre zone) → these functions"
+    },
+    {
+      "from": "lib/student-pages.ts",
+      "to": "the page's view",
+      "type": "data_flow",
+      "label": "these functions → the page's view"
+    },
+    {
+      "from": "lib/student-pages.ts",
+      "to": "lib/student-home.ts (dates in the centre's zone, homework rows, subject levels)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-pages.ts",
+      "to": "lib/student-band.ts (age tier)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-goals-tier.test.ts",
+      "to": "app/api/v1/student-goals/route.ts, lib/student-pages.ts (canCreateGoals)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-pages-views.test.ts",
+      "to": "components/student-pages/*, components/templates/ListPage.tsx (young audience)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-pages.test.ts",
+      "to": "lib/student-pages.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

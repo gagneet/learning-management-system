@@ -12,7 +12,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/awards/route.ts",
-          "line": 8
+          "line": 10
         }
       ],
       "callers": [],
@@ -33,11 +33,12 @@
         {
           "symbol": "DELETE",
           "file": "app/api/v1/awards/[id]/route.ts",
-          "line": 184
+          "line": 196
         }
       ],
       "callers": [],
       "stores": [
+        "AuditEvent",
         "Award",
         "AwardRedemption"
       ],
@@ -53,11 +54,12 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/awards/route.ts",
-          "line": 128
+          "line": 130
         }
       ],
       "callers": [],
       "stores": [
+        "AuditEvent",
         "Award"
       ],
       "resolution": [
@@ -72,11 +74,12 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/awards/[id]/route.ts",
-          "line": 85
+          "line": 88
         }
       ],
       "callers": [],
       "stores": [
+        "AuditEvent",
         "Award"
       ],
       "resolution": [
@@ -91,15 +94,17 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/awards/[id]/redeem/route.ts",
-          "line": 16
+          "line": 23
         }
       ],
       "callers": [
-        "app/dashboard/student/awards/AwardsRedemptionClient.tsx:87"
+        "components/student-awards/ChoosePrizeButton.tsx:17"
       ],
       "stores": [
+        "AuditEvent",
         "Award",
         "AwardRedemption",
+        "Center",
         "GamificationProfile",
         "User",
         "XPTransaction"
@@ -116,7 +121,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/awards/[id]/route.ts",
-          "line": 15
+          "line": 18
         }
       ],
       "callers": [],
@@ -143,8 +148,16 @@
       "layer": "router"
     },
     {
-      "path": "app/dashboard/student/awards/AwardsRedemptionClient.tsx",
+      "path": "components/student-awards/ChoosePrizeButton.tsx",
       "layer": "frontend"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/gamification-settings.ts",
+      "layer": "service"
     },
     {
       "path": "lib/gamification-utils.ts",
@@ -152,6 +165,14 @@
     },
     {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261202090000_gamification_consolidate/migration.sql",
       "layer": "model"
     },
     {
@@ -174,6 +195,14 @@
     },
     {
       "name": "AwardRedemption",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -225,14 +254,14 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/awards",
-          "app/api/v1/awards/route.ts:8",
+          "app/api/v1/awards/route.ts:10",
           "Award",
           "GamificationProfile",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/route.ts:8"
+          "app/api/v1/awards/route.ts:10"
         ],
         "stores": [
           "Award",
@@ -251,15 +280,17 @@
         "static_chain": [
           "no static caller found",
           "DELETE /api/v1/awards/{id}",
-          "app/api/v1/awards/[id]/route.ts:184",
+          "app/api/v1/awards/[id]/route.ts:196",
+          "AuditEvent",
           "Award",
           "AwardRedemption"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/[id]/route.ts:184"
+          "app/api/v1/awards/[id]/route.ts:196"
         ],
         "stores": [
+          "AuditEvent",
           "Award",
           "AwardRedemption"
         ],
@@ -275,14 +306,16 @@
         "static_chain": [
           "no static caller found",
           "POST /api/v1/awards",
-          "app/api/v1/awards/route.ts:128",
+          "app/api/v1/awards/route.ts:130",
+          "AuditEvent",
           "Award"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/route.ts:128"
+          "app/api/v1/awards/route.ts:130"
         ],
         "stores": [
+          "AuditEvent",
           "Award"
         ],
         "resolution": [
@@ -297,14 +330,16 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/awards/{id}",
-          "app/api/v1/awards/[id]/route.ts:85",
+          "app/api/v1/awards/[id]/route.ts:88",
+          "AuditEvent",
           "Award"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/[id]/route.ts:85"
+          "app/api/v1/awards/[id]/route.ts:88"
         ],
         "stores": [
+          "AuditEvent",
           "Award"
         ],
         "resolution": [
@@ -317,24 +352,28 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/awards/AwardsRedemptionClient.tsx:87",
+          "components/student-awards/ChoosePrizeButton.tsx:17",
           "POST /api/v1/awards/{id}/redeem",
-          "app/api/v1/awards/[id]/redeem/route.ts:16",
+          "app/api/v1/awards/[id]/redeem/route.ts:23",
+          "AuditEvent",
           "Award",
           "AwardRedemption",
+          "Center",
           "GamificationProfile",
           "User",
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/student/awards/AwardsRedemptionClient.tsx:87"
+          "components/student-awards/ChoosePrizeButton.tsx:17"
         ],
         "handler_locations": [
-          "app/api/v1/awards/[id]/redeem/route.ts:16"
+          "app/api/v1/awards/[id]/redeem/route.ts:23"
         ],
         "stores": [
+          "AuditEvent",
           "Award",
           "AwardRedemption",
+          "Center",
           "GamificationProfile",
           "User",
           "XPTransaction"
@@ -351,12 +390,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/awards/{id}",
-          "app/api/v1/awards/[id]/route.ts:15",
+          "app/api/v1/awards/[id]/route.ts:18",
           "Award"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/awards/[id]/route.ts:15"
+          "app/api/v1/awards/[id]/route.ts:18"
         ],
         "stores": [
           "Award"

@@ -7,8 +7,8 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_dashboard_student_session__sessionId__page_tsx["page.tsx<br/><small>'My session': the signed-in student's own plan; an…</small>"]
-        n_components_tutoring_StudentWorkspace_tsx["StudentWorkspace.tsx<br/><small>The student's own session screen: what to do now, …</small>"]
+        n_app_dashboard_student_session__sessionId__page_tsx["page.tsx<br/><small>'My session' (template E): the signed-in student's…</small>"]
+        n_components_tutoring_StudentWorkspace_tsx["StudentWorkspace.tsx<br/><small>The student's own session screen (template E): wha…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -25,7 +25,7 @@ flowchart LR
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_dashboard_student_session__sessionId__page_tsx_0["auth()"]
-    n_flow_n_app_dashboard_student_session__sessionId__page_tsx_1["loadStudentWorkspace(own enrolment only)"]
+    n_flow_n_app_dashboard_student_session__sessionId__page_tsx_1["loadStudentWorkspace(own enrolment only) + studentContext (tier)"]
     n_flow_n_app_dashboard_student_session__sessionId__page_tsx_0 --> n_flow_n_app_dashboard_student_session__sessionId__page_tsx_1
     n_flow_n_app_dashboard_student_session__sessionId__page_tsx_2["StudentWorkspace (centre-scoped)"]
     n_flow_n_app_dashboard_student_session__sessionId__page_tsx_1 --> n_flow_n_app_dashboard_student_session__sessionId__page_tsx_2

@@ -1,0 +1,803 @@
+{
+  "tag": "list-toolkit",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 22,
+  "nodes": [
+    {
+      "file": "app/admin/classes/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Admin classes: search name/teacher, sortable Class name, pages (UX-7c; was uncapped).",
+      "data_flow": "searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/ui/SeatBar.tsx, lib/tutoring/capacity.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/courses/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Admin courses: search title, status filter, sort, pages (UX-7c; was uncapped).",
+      "data_flow": "searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/login-logs/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Admin login logs: search email/name/IP, success/failed filter, pages (UX-7c; replaces take 100).",
+      "data_flow": "searchParams → parseListParams(LOGIN_LOGS_SPEC) → loginLogsWhere (centre) → table",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/users/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Admin users: search name/email, role filter, sortable columns, pages (UX-7a; was uncapped).",
+      "data_flow": "searchParams → parseListParams(ADMIN_USERS_SPEC) → adminUsersWhere (centre-scoped) → table",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx, components/templates/ListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/parent/payments/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Parent billing (template B): the selected child's issued invoices, status filter in the URL (UX-7a),",
+      "data_flow": "auth (PARENT) → children → selectedChild(al_child cookie) → that child's invoices (Decimal → .toNumber()) → rows",
+      "related": [
+        "lib/parent-child.ts, lib/finance/display.ts, components/finance/format.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/fees/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Fees (template B): aging buckets of unpaid balances, then the invoice table with status chips,",
+      "data_flow": "searchParams → parseListParams(INVOICES_SPEC) → invoicesWhere (centre) → table; unpaid invoices → agingBuckets → BarChart",
+      "related": [
+        "lib/list-specs.ts, lib/finance/display.ts, components/list/*, components/charts/BarChart.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Approvals (template D queue): status tabs, type filter, search and pages in the URL (UX-7b), the",
+      "data_flow": "searchParams → parseListParams(APPROVALS_SPEC) → approvalsWhere (centre) → queue rows → selected request → ApprovalActions",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/transactions/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Payments & refunds (template B ledger): Refunds / Payments views, each searchable, filterable, dated,",
+      "data_flow": "searchParams → parseListParams(TRANSACTIONS_SPEC) → paymentsWhere / refundsWhere (centre) → tables",
+      "related": [
+        "lib/list-specs.ts, components/list/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/catchups/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Tutor catch-ups (template B): tiles link to filtered lists; search student/session, sort, pages;",
+      "data_flow": "searchParams → parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions) → catchupSla → table",
+      "related": [
+        "lib/list-specs.ts, components/list/*, app/dashboard/tutor/catchups/[id]/page.tsx, lib/catchup-sla.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/content-library/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Content library (template B): Courses / Exercises views as a card grid; search, course and",
+      "data_flow": "searchParams → parseListParams(CONTENT_SPEC) → contentCoursesWhere / contentExercisesWhere (centre) → card grid",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/history/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Session history (template B): completed sessions with search, month filter, sort and pages;",
+      "data_flow": "searchParams → parseListParams(TUTOR_HISTORY_SPEC) → Session (this tutor, COMPLETED) + attendance + note counts → table",
+      "related": [
+        "lib/list-specs.ts, components/list/ListToolbar.tsx, components/templates/ListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/sessions/page.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Tutor sessions (template B): List | Calendar in the URL. List = upcoming cards with a seat bar,",
+      "data_flow": "searchParams → view/month + parseListParams(TUTOR_PAST_SESSIONS_SPEC) → Session (this tutor) → cards / table / month grid",
+      "related": [
+        "lib/list-specs.ts, components/list/ListToolbar.tsx",
+        "components/tutoring/SessionListParts.tsx",
+        "lib/tutoring/session-views.ts (monthGrid, seatsLabel)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/list/EmptyState.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "\"Nothing yet\" vs \"no matches\" (with Clear), so an empty list never looks broken.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/list/ListToolbar.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "One toolbar for record lists: search, filters, sort + order, Apply/Clear, announced count.",
+      "data_flow": "ListParams → GET form (works without JS) → URL → server page re-queries (global)",
+      "related": [
+        "components/list/SearchBox.tsx, components/list/Pager.tsx, lib/list-params.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/list/Pager.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Previous / \"Page x of y\" / Next, built from the current URL state.",
+      "data_flow": "",
+      "related": [
+        "lib/list-params.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/list/SearchBox.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Search field that applies itself 300 ms after typing stops, without losing focus.",
+      "data_flow": "typing → debounce → router.push(?q=… + the form's other fields, page dropped) → server list re-renders (global)",
+      "related": [
+        "components/list/ListToolbar.tsx, lib/list-params.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/list/SortHeader.tsx",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Sortable table header: a link that flips asc/desc; aria-sort only on the sorted column.",
+      "data_flow": "",
+      "related": [
+        "lib/list-params.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/list/useUrlParam.ts",
+      "tag": "list-toolkit",
+      "layer": "frontend",
+      "description": "Client-side (bounded) lists keep a filter in the URL, so Back and reload restore it (UX-7c).",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/list-specs.ts",
+      "tag": "list-toolkit",
+      "layer": "domain",
+      "description": "URL specs for the record lists (allowed sorts, filters, defaults).",
+      "data_flow": "",
+      "related": [
+        "lib/list-params.ts, app/dashboard/tutor/{students,history,sessions,catchups}/page.tsx, app/admin/users/page.tsx,",
+        "components/tickets/TicketListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/list-params.test.ts, tests/api/list-rollout.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/list-params.test.ts",
+      "tag": "list-toolkit",
+      "layer": "test",
+      "description": "parseListParams whitelist, listHref, LIKE escaping, and the pilot list specs.",
+      "data_flow": "",
+      "related": [
+        "lib/list-params.ts, lib/list-specs.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/list-rollout.test.ts",
+      "tag": "list-toolkit",
+      "layer": "test",
+      "description": "UX-7a where-builders: scope can't be widened by ?q=, filters whitelist, overdue rule.",
+      "data_flow": "",
+      "related": [
+        "lib/list-specs.ts, app/admin/users/page.tsx, app/dashboard/tutor/catchups/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/ux-lists.spec.ts",
+      "tag": "list-toolkit",
+      "layer": "test",
+      "description": "E2E: lists keep their state in the URL — search as you type, Back, sortable headers, empty states.",
+      "data_flow": "browser → tutor students / tickets / history → URL params → server list",
+      "related": [
+        "components/list/ListToolbar.tsx, components/list/SearchBox.tsx, components/list/SortHeader.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/classes/page.tsx",
+      "to": "parseListParams(ADMIN_CLASSES_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ADMIN_CLASSES_SPEC)"
+    },
+    {
+      "from": "app/admin/classes/page.tsx",
+      "to": "adminClassesWhere (centre, active)",
+      "type": "data_flow",
+      "label": "parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active)"
+    },
+    {
+      "from": "app/admin/classes/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "adminClassesWhere (centre, active) → table"
+    },
+    {
+      "from": "app/admin/classes/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/ui/SeatBar.tsx, lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "parseListParams(ADMIN_COURSES_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ADMIN_COURSES_SPEC)"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "adminCoursesWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre)"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "list",
+      "type": "data_flow",
+      "label": "adminCoursesWhere (centre) → list"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/login-logs/page.tsx",
+      "to": "parseListParams(LOGIN_LOGS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(LOGIN_LOGS_SPEC)"
+    },
+    {
+      "from": "app/admin/login-logs/page.tsx",
+      "to": "loginLogsWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(LOGIN_LOGS_SPEC) → loginLogsWhere (centre)"
+    },
+    {
+      "from": "app/admin/login-logs/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "loginLogsWhere (centre) → table"
+    },
+    {
+      "from": "app/admin/login-logs/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/users/page.tsx",
+      "to": "parseListParams(ADMIN_USERS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ADMIN_USERS_SPEC)"
+    },
+    {
+      "from": "app/admin/users/page.tsx",
+      "to": "adminUsersWhere (centre-scoped)",
+      "type": "data_flow",
+      "label": "parseListParams(ADMIN_USERS_SPEC) → adminUsersWhere (centre-scoped)"
+    },
+    {
+      "from": "app/admin/users/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "adminUsersWhere (centre-scoped) → table"
+    },
+    {
+      "from": "app/admin/users/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx, components/templates/ListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "children",
+      "type": "data_flow",
+      "label": "auth (PARENT) → children"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "selectedChild(al_child cookie)",
+      "type": "data_flow",
+      "label": "children → selectedChild(al_child cookie)"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "that child's invoices (Decimal",
+      "type": "data_flow",
+      "label": "selectedChild(al_child cookie) → that child's invoices (Decimal"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": ".toNumber())",
+      "type": "data_flow",
+      "label": "that child's invoices (Decimal → .toNumber())"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "rows",
+      "type": "data_flow",
+      "label": ".toNumber()) → rows"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "lib/parent-child.ts, lib/finance/display.ts, components/finance/format.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/page.tsx",
+      "to": "parseListParams(INVOICES_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(INVOICES_SPEC)"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/page.tsx",
+      "to": "invoicesWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(INVOICES_SPEC) → invoicesWhere (centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/page.tsx",
+      "to": "table; unpaid invoices",
+      "type": "data_flow",
+      "label": "invoicesWhere (centre) → table; unpaid invoices"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/page.tsx",
+      "to": "agingBuckets",
+      "type": "data_flow",
+      "label": "table; unpaid invoices → agingBuckets"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/page.tsx",
+      "to": "BarChart",
+      "type": "data_flow",
+      "label": "agingBuckets → BarChart"
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/page.tsx",
+      "to": "lib/list-specs.ts, lib/finance/display.ts, components/list/*, components/charts/BarChart.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "to": "parseListParams(APPROVALS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(APPROVALS_SPEC)"
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "to": "approvalsWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(APPROVALS_SPEC) → approvalsWhere (centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "to": "queue rows",
+      "type": "data_flow",
+      "label": "approvalsWhere (centre) → queue rows"
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "to": "selected request",
+      "type": "data_flow",
+      "label": "queue rows → selected request"
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "to": "ApprovalActions",
+      "type": "data_flow",
+      "label": "selected request → ApprovalActions"
+    },
+    {
+      "from": "app/dashboard/supervisor/governance/approvals/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/transactions/page.tsx",
+      "to": "parseListParams(TRANSACTIONS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(TRANSACTIONS_SPEC)"
+    },
+    {
+      "from": "app/dashboard/supervisor/transactions/page.tsx",
+      "to": "paymentsWhere / refundsWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(TRANSACTIONS_SPEC) → paymentsWhere / refundsWhere (centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/transactions/page.tsx",
+      "to": "tables",
+      "type": "data_flow",
+      "label": "paymentsWhere / refundsWhere (centre) → tables"
+    },
+    {
+      "from": "app/dashboard/supervisor/transactions/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/catchups/page.tsx",
+      "to": "parseListParams(TUTOR_CATCHUPS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(TUTOR_CATCHUPS_SPEC)"
+    },
+    {
+      "from": "app/dashboard/tutor/catchups/page.tsx",
+      "to": "tutorCatchupsWhere (own sessions)",
+      "type": "data_flow",
+      "label": "parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions)"
+    },
+    {
+      "from": "app/dashboard/tutor/catchups/page.tsx",
+      "to": "catchupSla",
+      "type": "data_flow",
+      "label": "tutorCatchupsWhere (own sessions) → catchupSla"
+    },
+    {
+      "from": "app/dashboard/tutor/catchups/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "catchupSla → table"
+    },
+    {
+      "from": "app/dashboard/tutor/catchups/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, app/dashboard/tutor/catchups/[id]/page.tsx, lib/catchup-sla.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/content-library/page.tsx",
+      "to": "parseListParams(CONTENT_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(CONTENT_SPEC)"
+    },
+    {
+      "from": "app/dashboard/tutor/content-library/page.tsx",
+      "to": "contentCoursesWhere / contentExercisesWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(CONTENT_SPEC) → contentCoursesWhere / contentExercisesWhere (centre)"
+    },
+    {
+      "from": "app/dashboard/tutor/content-library/page.tsx",
+      "to": "card grid",
+      "type": "data_flow",
+      "label": "contentCoursesWhere / contentExercisesWhere (centre) → card grid"
+    },
+    {
+      "from": "app/dashboard/tutor/content-library/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/history/page.tsx",
+      "to": "parseListParams(TUTOR_HISTORY_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(TUTOR_HISTORY_SPEC)"
+    },
+    {
+      "from": "app/dashboard/tutor/history/page.tsx",
+      "to": "Session (this tutor, COMPLETED) + attendance + note counts",
+      "type": "data_flow",
+      "label": "parseListParams(TUTOR_HISTORY_SPEC) → Session (this tutor, COMPLETED) + attendance + note counts"
+    },
+    {
+      "from": "app/dashboard/tutor/history/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "Session (this tutor, COMPLETED) + attendance + note counts → table"
+    },
+    {
+      "from": "app/dashboard/tutor/history/page.tsx",
+      "to": "lib/list-specs.ts, components/list/ListToolbar.tsx, components/templates/ListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/page.tsx",
+      "to": "view/month + parseListParams(TUTOR_PAST_SESSIONS_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → view/month + parseListParams(TUTOR_PAST_SESSIONS_SPEC)"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/page.tsx",
+      "to": "Session (this tutor)",
+      "type": "data_flow",
+      "label": "view/month + parseListParams(TUTOR_PAST_SESSIONS_SPEC) → Session (this tutor)"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/page.tsx",
+      "to": "cards / table / month grid",
+      "type": "data_flow",
+      "label": "Session (this tutor) → cards / table / month grid"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/page.tsx",
+      "to": "lib/list-specs.ts, components/list/ListToolbar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/page.tsx",
+      "to": "components/tutoring/SessionListParts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/page.tsx",
+      "to": "lib/tutoring/session-views.ts (monthGrid, seatsLabel)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/list/ListToolbar.tsx",
+      "to": "GET form (works without JS)",
+      "type": "data_flow",
+      "label": "ListParams → GET form (works without JS)"
+    },
+    {
+      "from": "components/list/ListToolbar.tsx",
+      "to": "URL",
+      "type": "data_flow",
+      "label": "GET form (works without JS) → URL"
+    },
+    {
+      "from": "components/list/ListToolbar.tsx",
+      "to": "server page re-queries (global)",
+      "type": "data_flow",
+      "label": "URL → server page re-queries (global)"
+    },
+    {
+      "from": "components/list/ListToolbar.tsx",
+      "to": "components/list/SearchBox.tsx, components/list/Pager.tsx, lib/list-params.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/list/Pager.tsx",
+      "to": "lib/list-params.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/list/SearchBox.tsx",
+      "to": "debounce",
+      "type": "data_flow",
+      "label": "typing → debounce"
+    },
+    {
+      "from": "components/list/SearchBox.tsx",
+      "to": "router.push(?q=… + the form's other fields, page dropped)",
+      "type": "data_flow",
+      "label": "debounce → router.push(?q=… + the form's other fields, page dropped)"
+    },
+    {
+      "from": "components/list/SearchBox.tsx",
+      "to": "server list re-renders (global)",
+      "type": "data_flow",
+      "label": "router.push(?q=… + the form's other fields, page dropped) → server list re-renders (global)"
+    },
+    {
+      "from": "components/list/SearchBox.tsx",
+      "to": "components/list/ListToolbar.tsx, lib/list-params.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/list/SortHeader.tsx",
+      "to": "lib/list-params.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/list/useUrlParam.ts",
+      "to": "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/list-specs.ts",
+      "to": "lib/list-params.ts, app/dashboard/tutor/{students,history,sessions,catchups}/page.tsx, app/admin/users/page.tsx,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/list-specs.ts",
+      "to": "components/tickets/TicketListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/list-params.test.ts",
+      "to": "lib/list-params.ts, lib/list-specs.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/list-rollout.test.ts",
+      "to": "lib/list-specs.ts, app/admin/users/page.tsx, app/dashboard/tutor/catchups/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/ux-lists.spec.ts",
+      "to": "tutor students / tickets / history",
+      "type": "data_flow",
+      "label": "browser → tutor students / tickets / history"
+    },
+    {
+      "from": "tests/ux-lists.spec.ts",
+      "to": "URL params",
+      "type": "data_flow",
+      "label": "tutor students / tickets / history → URL params"
+    },
+    {
+      "from": "tests/ux-lists.spec.ts",
+      "to": "server list",
+      "type": "data_flow",
+      "label": "URL params → server list"
+    },
+    {
+      "from": "tests/ux-lists.spec.ts",
+      "to": "components/list/ListToolbar.tsx, components/list/SearchBox.tsx, components/list/SortHeader.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

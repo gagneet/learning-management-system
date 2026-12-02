@@ -1,0 +1,291 @@
+{
+  "tag": "page-templates",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 12,
+  "nodes": [
+    {
+      "file": "components/templates/AnalyticsPage.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Template G (analytics): period switch + export, a KPI strip of up to 6, 2-up chart cards, then a drill-down.",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx (the designed instance), components/charts/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/page-templates.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/DataTable.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Table styling for list pages (template B): mono uppercase header on #F6F4EF, warm row dividers, scrolls on phones.",
+      "data_flow": "",
+      "related": [
+        "components/list/SortHeader.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/page-templates.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/DocPage.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Template H (document): printable page (reports, invoices, labels, legal) with an optional contents sidebar.",
+      "data_flow": "",
+      "related": [
+        "components/Header.tsx, components/Footer.tsx (public pages)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/page-templates.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/FormPage.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Template F (form / settings / wizard): one 640 px column, grouped fieldsets, a sticky save bar, wizard steps.",
+      "data_flow": "",
+      "related": [
+        "components/ui/Banner.tsx (inline warnings next to the field)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/page-templates.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/ListPage.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Template B (list): header with the one primary action, toolbar, rows (table or cards), pager / empty state.",
+      "data_flow": "",
+      "related": [
+        "components/list/* (ListToolbar, Pager, EmptyState, SortHeader — URL-driven, lib/list-params.ts)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/page-templates.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/PageBody.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Page frame for every redesigned page: one <main id=\"main-content\"> with the audience's padding and width.",
+      "data_flow": "",
+      "related": [
+        "components/templates/*.tsx",
+        "design_handoff_aetherlearn/designs/Design Guidelines & Page Plan.dc.html §3 (templates A–H)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/page-templates.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/QueueLayout.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Template D (queue): list sorted by urgency | the item | an action panel. Stacks on small screens.",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/assessor/AssessorQueue.tsx (the designed instance)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/page-templates.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/RecordHeader.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Template C (record detail): avatar or icon, name, meta line, chips, actions; names the record in the trail.",
+      "data_flow": "",
+      "related": [
+        "components/navigation/PageCrumb.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/page-templates.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/SaveStatus.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "The words inside a SaveBar's status: saved (green), error (red, announced as an alert), or nothing.",
+      "data_flow": "",
+      "related": [
+        "components/templates/FormPage.tsx (SaveBar renders the role=\"status\" wrapper)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/p7-admin-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/templates/index.ts",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "The eight page templates (A–H) from the page plan. A (dashboard) and E (workspace) are the designed screens themselves.",
+      "data_flow": "",
+      "related": [
+        "design_handoff_aetherlearn/designs/Design Guidelines & Page Plan.dc.html §3"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/PrintButton.tsx",
+      "tag": "page-templates",
+      "layer": "frontend",
+      "description": "Print button for template H (document) pages; hidden when printing.",
+      "data_flow": "",
+      "related": [
+        "components/templates/DocPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/page-templates.test.ts",
+      "tag": "page-templates",
+      "layer": "test",
+      "description": "Templates A–H render one landmark main, one h1, and the semantics their pages rely on.",
+      "data_flow": "",
+      "related": [
+        "components/templates/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/templates/AnalyticsPage.tsx",
+      "to": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx (the designed instance), components/charts/*",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/DataTable.tsx",
+      "to": "components/list/SortHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/DocPage.tsx",
+      "to": "components/Header.tsx, components/Footer.tsx (public pages)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/FormPage.tsx",
+      "to": "components/ui/Banner.tsx (inline warnings next to the field)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/ListPage.tsx",
+      "to": "components/list/* (ListToolbar, Pager, EmptyState, SortHeader — URL-driven, lib/list-params.ts)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/PageBody.tsx",
+      "to": "components/templates/*.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/PageBody.tsx",
+      "to": "design_handoff_aetherlearn/designs/Design Guidelines & Page Plan.dc.html §3 (templates A–H)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/QueueLayout.tsx",
+      "to": "app/dashboard/assessor/AssessorQueue.tsx (the designed instance)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/RecordHeader.tsx",
+      "to": "components/navigation/PageCrumb.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/SaveStatus.tsx",
+      "to": "components/templates/FormPage.tsx (SaveBar renders the role=\"status\" wrapper)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/index.ts",
+      "to": "design_handoff_aetherlearn/designs/Design Guidelines & Page Plan.dc.html §3",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/PrintButton.tsx",
+      "to": "components/templates/DocPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/page-templates.test.ts",
+      "to": "components/templates/*",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -12,15 +12,16 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/tutor-notes/route.ts",
-          "line": 139
+          "line": 141
         }
       ],
       "callers": [
-        "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196",
-        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342"
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383",
+        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171"
       ],
       "stores": [
         "ActivityLog",
+        "AuditEvent",
         "StudentSessionEnrollment",
         "TutorNote",
         "User"
@@ -37,11 +38,12 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 104
+          "line": 107
         }
       ],
       "callers": [],
       "stores": [
+        "AuditEvent",
         "TutorNote"
       ],
       "resolution": [
@@ -56,7 +58,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 6
+          "line": 9
         }
       ],
       "callers": [],
@@ -75,7 +77,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/tutor-notes/route.ts",
-          "line": 15
+          "line": 17
         }
       ],
       "callers": [],
@@ -95,11 +97,12 @@
         {
           "symbol": "DELETE",
           "file": "app/api/v1/tutor-notes/[id]/route.ts",
-          "line": 247
+          "line": 255
         }
       ],
       "callers": [],
       "stores": [
+        "AuditEvent",
         "TutorNote"
       ],
       "resolution": [
@@ -118,12 +121,16 @@
       "layer": "router"
     },
     {
-      "path": "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx",
+      "path": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
       "layer": "frontend"
     },
     {
-      "path": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "path": "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx",
       "layer": "frontend"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
     },
     {
       "path": "lib/tutoring/work-record.ts",
@@ -157,6 +164,10 @@
     },
     {
       "name": "TutorNote",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
       "kind": "postgres_table"
     }
   ],
@@ -196,24 +207,26 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196",
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383",
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171",
           "POST /api/v1/tutor-notes",
-          "app/api/v1/tutor-notes/route.ts:139",
+          "app/api/v1/tutor-notes/route.ts:141",
           "ActivityLog",
+          "AuditEvent",
           "StudentSessionEnrollment",
           "TutorNote",
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196",
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383",
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171"
         ],
         "handler_locations": [
-          "app/api/v1/tutor-notes/route.ts:139"
+          "app/api/v1/tutor-notes/route.ts:141"
         ],
         "stores": [
           "ActivityLog",
+          "AuditEvent",
           "StudentSessionEnrollment",
           "TutorNote",
           "User"
@@ -230,14 +243,16 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/v1/tutor-notes/{id}",
-          "app/api/v1/tutor-notes/[id]/route.ts:104",
+          "app/api/v1/tutor-notes/[id]/route.ts:107",
+          "AuditEvent",
           "TutorNote"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/tutor-notes/[id]/route.ts:104"
+          "app/api/v1/tutor-notes/[id]/route.ts:107"
         ],
         "stores": [
+          "AuditEvent",
           "TutorNote"
         ],
         "resolution": [
@@ -252,12 +267,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/tutor-notes/{id}",
-          "app/api/v1/tutor-notes/[id]/route.ts:6",
+          "app/api/v1/tutor-notes/[id]/route.ts:9",
           "TutorNote"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/tutor-notes/[id]/route.ts:6"
+          "app/api/v1/tutor-notes/[id]/route.ts:9"
         ],
         "stores": [
           "TutorNote"
@@ -274,13 +289,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/tutor-notes",
-          "app/api/v1/tutor-notes/route.ts:15",
+          "app/api/v1/tutor-notes/route.ts:17",
           "TutorNote",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/tutor-notes/route.ts:15"
+          "app/api/v1/tutor-notes/route.ts:17"
         ],
         "stores": [
           "TutorNote",
@@ -298,14 +313,16 @@
         "static_chain": [
           "no static caller found",
           "DELETE /api/v1/tutor-notes/{id}",
-          "app/api/v1/tutor-notes/[id]/route.ts:247",
+          "app/api/v1/tutor-notes/[id]/route.ts:255",
+          "AuditEvent",
           "TutorNote"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/tutor-notes/[id]/route.ts:247"
+          "app/api/v1/tutor-notes/[id]/route.ts:255"
         ],
         "stores": [
+          "AuditEvent",
           "TutorNote"
         ],
         "resolution": [

@@ -10,37 +10,38 @@ mindmap
   root(("gamification"))
     m1["API"]
       m2["POST /api/gamification/award-badge"]
-      m3["GET /api/gamification/#123;userId#125;"]
-      m4["POST /api/gamification/award-xp"]
-    m5["Code: router"]
-      m6["app/api/gamification/#91;userId#93;/route.ts"]
-      m7["app/api/gamification/award-badge/route.ts"]
-      m8["app/api/gamification/award-xp/route.ts"]
-    m9["Code: service"]
-      m10["lib/audit.ts"]
-      m11["lib/gamification-utils.ts"]
-    m12["Code: model"]
-      m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m14["prisma/schema.prisma"]
-    m15["Stores"]
-      m16["AuditEvent (PostgreSQL table)"]
-      m17["User (PostgreSQL table)"]
-      m18["GamificationProfile (PostgreSQL table)"]
-      m19["Badge (PostgreSQL table)"]
-      m20["XPTransaction (PostgreSQL table)"]
-    m21["Gaps"]
-      m22["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/#91;userId#93;/route.ts"]
-      m23["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/award-badge/route.ts"]
-      m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/award-xp/route.ts"]
+      m3["POST /api/gamification/award-xp"]
+    m4["Code: router"]
+      m5["app/api/gamification/award-badge/route.ts"]
+      m6["app/api/gamification/award-xp/route.ts"]
+    m7["Code: service"]
+      m8["lib/audit.ts"]
+      m9["lib/gamification-settings.ts"]
+      m10["lib/gamification-utils.ts"]
+    m11["Code: model"]
+      m12["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m13["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m14["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m15["prisma/schema.prisma"]
+    m16["Stores"]
+      m17["Center (PostgreSQL table)"]
+      m18["AuditEvent (PostgreSQL table)"]
+      m19["User (PostgreSQL table)"]
+      m20["BadgeDefinition (PostgreSQL table)"]
+      m21["BadgeAward (PostgreSQL table)"]
+      m22["XPTransaction (PostgreSQL table)"]
+      m23["GamificationProfile (PostgreSQL table)"]
+    m24["Gaps"]
+      m25["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/award-badge/route.ts"]
+      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/award-xp/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/gamification/award-badge` | app/api/gamification/award-badge/route.ts:8 | none found | AuditEvent, Badge, GamificationProfile, User | exact |
-| GET | `/api/gamification/{userId}` | app/api/gamification/[userId]/route.ts:6 | none found | GamificationProfile, User | exact |
-| POST | `/api/gamification/award-xp` | app/api/gamification/award-xp/route.ts:12 | none found | AuditEvent, GamificationProfile, User, XPTransaction | exact |
+| POST | `/api/gamification/award-badge` | app/api/gamification/award-badge/route.ts:15 | none found | AuditEvent, BadgeAward, BadgeDefinition, Center, User | exact |
+| POST | `/api/gamification/award-xp` | app/api/gamification/award-xp/route.ts:18 | none found | AuditEvent, Center, GamificationProfile, User, XPTransaction | exact |
 
 ## Pages
 
@@ -50,19 +51,20 @@ None found.
 
 | File | Layer |
 |---|---|
-| app/api/gamification/[userId]/route.ts | router |
 | app/api/gamification/award-badge/route.ts | router |
 | app/api/gamification/award-xp/route.ts | router |
 | lib/audit.ts | service |
+| lib/gamification-settings.ts | service |
 | lib/gamification-utils.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
+| prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
 
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/gamification/[userId]/route.ts | No static frontend caller was found for GET /api/gamification/{dynamic}. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/gamification/award-badge/route.ts | No static frontend caller was found for POST /api/gamification/award-badge. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/gamification/award-xp/route.ts | No static frontend caller was found for POST /api/gamification/award-xp. |
 
@@ -74,9 +76,8 @@ Start with `repolens analyze --query gamification`. If you add runtime telemetry
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/gamification/award-badge` | feature endpoint | no static caller found → POST /api/gamification/award-badge → app/api/gamification/award-badge/route.ts:8 → AuditEvent → Badge → GamificationProfile → User | the client and handler locations, then each store boundary | exact |
-| `GET /api/gamification/{userId}` | feature endpoint | no static caller found → GET /api/gamification/{userId} → app/api/gamification/[userId]/route.ts:6 → GamificationProfile → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/gamification/award-xp` | feature endpoint | no static caller found → POST /api/gamification/award-xp → app/api/gamification/award-xp/route.ts:12 → AuditEvent → GamificationProfile → User → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `POST /api/gamification/award-badge` | feature endpoint | no static caller found → POST /api/gamification/award-badge → app/api/gamification/award-badge/route.ts:15 → AuditEvent → BadgeAward → BadgeDefinition → Center → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/gamification/award-xp` | feature endpoint | no static caller found → POST /api/gamification/award-xp → app/api/gamification/award-xp/route.ts:18 → AuditEvent → Center → GamificationProfile → User → XPTransaction | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

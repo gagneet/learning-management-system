@@ -1,0 +1,126 @@
+{
+  "tag": "idle-signout",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/dashboard/student/layout.tsx",
+      "tag": "idle-signout",
+      "layer": "frontend",
+      "description": "mounts IdleSignOut only for students on a staff-marked centre device (D6).",
+      "data_flow": "auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)",
+      "related": [
+        "components/tutoring/PresenceReporter.tsx",
+        "lib/tutoring/presence.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "components/CentreDeviceToggle.tsx",
+      "tag": "idle-signout",
+      "layer": "frontend",
+      "description": "Staff mark the device in their hand as a shared centre device (D6). Home devices never get idle sign-out.",
+      "data_flow": "staff tap → centre_device cookie (1 year) → read by the student layout on the server",
+      "related": [
+        "components/IdleSignOut.tsx, app/dashboard/student/layout.tsx, app/dashboard/settings/page.tsx, app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/IdleSignOut.tsx",
+      "tag": "idle-signout",
+      "layer": "frontend",
+      "description": "D6: on a staff-marked centre device, an idle student is warned, then signed out.",
+      "data_flow": "centre_device cookie + LIVE enrollment (student layout, server) → idle/warn times → alertdialog → signOut",
+      "related": [
+        "app/dashboard/student/layout.tsx, components/CentreDeviceToggle.tsx, tests/young-band.spec.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "prisma.studentSessionEnrollment (own, LIVE)",
+      "type": "data_flow",
+      "label": "auth() → prisma.studentSessionEnrollment (own, LIVE)"
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "PresenceReporter (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "components/tutoring/PresenceReporter.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "lib/tutoring/presence.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/CentreDeviceToggle.tsx",
+      "to": "centre_device cookie (1 year)",
+      "type": "data_flow",
+      "label": "staff tap → centre_device cookie (1 year)"
+    },
+    {
+      "from": "components/CentreDeviceToggle.tsx",
+      "to": "read by the student layout on the server",
+      "type": "data_flow",
+      "label": "centre_device cookie (1 year) → read by the student layout on the server"
+    },
+    {
+      "from": "components/CentreDeviceToggle.tsx",
+      "to": "components/IdleSignOut.tsx, app/dashboard/student/layout.tsx, app/dashboard/settings/page.tsx, app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/IdleSignOut.tsx",
+      "to": "idle/warn times",
+      "type": "data_flow",
+      "label": "centre_device cookie + LIVE enrollment (student layout, server) → idle/warn times"
+    },
+    {
+      "from": "components/IdleSignOut.tsx",
+      "to": "alertdialog",
+      "type": "data_flow",
+      "label": "idle/warn times → alertdialog"
+    },
+    {
+      "from": "components/IdleSignOut.tsx",
+      "to": "signOut",
+      "type": "data_flow",
+      "label": "alertdialog → signOut"
+    },
+    {
+      "from": "components/IdleSignOut.tsx",
+      "to": "app/dashboard/student/layout.tsx, components/CentreDeviceToggle.tsx, tests/young-band.spec.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

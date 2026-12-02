@@ -1,0 +1,161 @@
+{
+  "tag": "supervisor-money",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/api/academic/centre-settings/supervisor-money/route.ts",
+      "tag": "supervisor-money",
+      "layer": "router",
+      "description": "Read/update the D5 switch: may supervisors see the centre's money?",
+      "data_flow": "admin settings page → GET/PUT /api/academic/centre-settings/supervisor-money → Center.settings.supervisorCanSeeMoney (centre-scoped)",
+      "related": [
+        "lib/supervisor-money.ts, app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/supervisor-money.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/SupervisorMoneyForm.tsx",
+      "tag": "supervisor-money",
+      "layer": "frontend",
+      "description": "Admin switch (D5): let centre supervisors see revenue, outstanding fees, invoices and transactions.",
+      "data_flow": "this form → PUT /api/academic/centre-settings/supervisor-money → Center.settings.supervisorCanSeeMoney (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx, lib/supervisor-money.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/supervisor-money.ts",
+      "tag": "supervisor-money",
+      "layer": "service",
+      "description": "D5: a centre switch that lets supervisors see money (KPIs, revenue chart, fees, transactions).",
+      "data_flow": "Center.settings.supervisorCanSeeMoney → canViewCentreMoney(session) → supervisor overview, fees, invoices,",
+      "related": [
+        "app/api/academic/centre-settings/supervisor-money/route.ts, app/admin/settings/page.tsx,",
+        "docs/research/ux-cards-lists-touch.md (D5)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/supervisor-money.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/supervisor-money.test.ts",
+      "tag": "supervisor-money",
+      "layer": "test",
+      "description": "D5: supervisors see money only when the centre turns it on, and then can open every money page it links to.",
+      "data_flow": "Center.settings → canViewCentreMoney / PUT supervisor-money → pages and nav (centre-scoped)",
+      "related": [
+        "lib/supervisor-money.ts, app/api/academic/centre-settings/supervisor-money/route.ts, components/shell/nav-items.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/centre-settings/supervisor-money/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings/supervisor-money",
+      "type": "data_flow",
+      "label": "admin settings page → GET/PUT /api/academic/centre-settings/supervisor-money"
+    },
+    {
+      "from": "app/api/academic/centre-settings/supervisor-money/route.ts",
+      "to": "Center.settings.supervisorCanSeeMoney (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings/supervisor-money → Center.settings.supervisorCanSeeMoney (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/supervisor-money/route.ts",
+      "to": "lib/supervisor-money.ts, app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/SupervisorMoneyForm.tsx",
+      "to": "PUT /api/academic/centre-settings/supervisor-money",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/centre-settings/supervisor-money"
+    },
+    {
+      "from": "components/SupervisorMoneyForm.tsx",
+      "to": "Center.settings.supervisorCanSeeMoney (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/supervisor-money → Center.settings.supervisorCanSeeMoney (centre-scoped)"
+    },
+    {
+      "from": "components/SupervisorMoneyForm.tsx",
+      "to": "app/admin/settings/page.tsx, lib/supervisor-money.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor-money.ts",
+      "to": "canViewCentreMoney(session)",
+      "type": "data_flow",
+      "label": "Center.settings.supervisorCanSeeMoney → canViewCentreMoney(session)"
+    },
+    {
+      "from": "lib/supervisor-money.ts",
+      "to": "supervisor overview, fees, invoices,",
+      "type": "data_flow",
+      "label": "canViewCentreMoney(session) → supervisor overview, fees, invoices,"
+    },
+    {
+      "from": "lib/supervisor-money.ts",
+      "to": "app/api/academic/centre-settings/supervisor-money/route.ts, app/admin/settings/page.tsx,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor-money.ts",
+      "to": "docs/research/ux-cards-lists-touch.md (D5)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/supervisor-money.test.ts",
+      "to": "canViewCentreMoney / PUT supervisor-money",
+      "type": "data_flow",
+      "label": "Center.settings → canViewCentreMoney / PUT supervisor-money"
+    },
+    {
+      "from": "tests/api/supervisor-money.test.ts",
+      "to": "pages and nav (centre-scoped)",
+      "type": "data_flow",
+      "label": "canViewCentreMoney / PUT supervisor-money → pages and nav (centre-scoped)"
+    },
+    {
+      "from": "tests/api/supervisor-money.test.ts",
+      "to": "lib/supervisor-money.ts, app/api/academic/centre-settings/supervisor-money/route.ts, components/shell/nav-items.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center"
+    ]
+  },
+  "feature_toggles": []
+}

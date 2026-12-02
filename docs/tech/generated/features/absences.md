@@ -1,0 +1,77 @@
+<!-- produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter -->
+# Feature group: absences
+
+A feature group is a route area named by its first path segment, not a business feature. Rename it and write its purpose; the facts below are what the source shows.
+
+> The analysis was incomplete, so this page may miss evidence. See index.md.
+
+```mermaid
+mindmap
+  root(("absences"))
+    m1["API"]
+      m2["POST /api/v1/absences"]
+    m3["Code: router"]
+      m4["app/api/v1/absences/route.ts"]
+    m5["Code: service"]
+      m6["lib/academic/route-helpers.ts"]
+      m7["lib/audit.ts"]
+      m8["lib/catchups.ts"]
+    m9["Code: model"]
+      m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m11["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m12["prisma/schema.prisma"]
+    m13["Code: frontend"]
+      m14["components/parent/ReportAbsenceButton.tsx"]
+    m15["Stores"]
+      m16["Center (PostgreSQL table)"]
+      m17["User (PostgreSQL table)"]
+      m18["StudentSessionEnrollment (PostgreSQL table)"]
+      m19["AttendanceRecord (PostgreSQL table)"]
+      m20["Notification (PostgreSQL table)"]
+      m21["AuditEvent (PostgreSQL table)"]
+      m22["CatchUpPackage (PostgreSQL table)"]
+```
+
+## Endpoints
+
+| Method | Path | Handler | Callers | Stores | Resolution |
+|---|---|---|---|---|---|
+| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:23 | components/parent/ReportAbsenceButton.tsx:98 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+
+## Pages
+
+None found.
+
+## Files by layer
+
+| File | Layer |
+|---|---|
+| app/api/v1/absences/route.ts | router |
+| components/parent/ReportAbsenceButton.tsx | frontend |
+| lib/academic/route-helpers.ts | service |
+| lib/audit.ts | service |
+| lib/catchups.ts | service |
+| prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
+| prisma/schema.prisma | model |
+
+## Gaps
+
+No diagnostics in this group's files or endpoints.
+
+## Debugging plan
+
+These are static trace candidates. Repository Lens adds no logger, span, dependency or build hook to the application.
+
+Start with `repolens analyze --query absences`. If you add runtime telemetry, carry one trace or request id across the client, handler and store boundaries; record route templates, status, duration and error class, and exclude bodies, authorization headers, cookies and secrets.
+
+| Request | Direction | Static chain | First check | Resolution |
+|---|---|---|---|---|
+| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:98 → POST /api/v1/absences → app/api/v1/absences/route.ts:23 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+
+## Not known from the source
+
+- Business purpose and rules: the source shows what the code touches, not why.
+- Authorization: middleware, guards and server-action checks are not modelled.
+- Request and response shapes the source does not declare as models.
+- Runtime behaviour: which branches run, feature flags, environment configuration.

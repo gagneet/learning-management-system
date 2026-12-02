@@ -1,0 +1,97 @@
+{
+  "tag": "design-tokens",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "lib/design/tokens.ts",
+      "tag": "design-tokens",
+      "layer": "config",
+      "description": "AetherLearn redesign tokens: one source for Tailwind utilities and for SVG chart fills.",
+      "data_flow": "tokens → tailwind.config.ts (utilities) · components/charts/* and inline SVG (hex values)",
+      "related": [
+        "tailwind.config.ts",
+        "app/globals.css",
+        "app/fonts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/design-tokens.test.ts",
+      "tag": "design-tokens",
+      "layer": "test",
+      "description": "The AetherLearn redesign tokens (handoff README §Design tokens) are the single source for Tailwind and charts.",
+      "data_flow": "",
+      "related": [
+        "lib/design/tokens.ts",
+        "tailwind.config.ts",
+        "app/fonts.ts",
+        "app/globals.css"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/design/tokens.ts",
+      "to": "tailwind.config.ts (utilities) · components/charts/* and inline SVG (hex values)",
+      "type": "data_flow",
+      "label": "tokens → tailwind.config.ts (utilities) · components/charts/* and inline SVG (hex values)"
+    },
+    {
+      "from": "lib/design/tokens.ts",
+      "to": "tailwind.config.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/design/tokens.ts",
+      "to": "app/globals.css",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/design/tokens.ts",
+      "to": "app/fonts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/design-tokens.test.ts",
+      "to": "lib/design/tokens.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/design-tokens.test.ts",
+      "to": "tailwind.config.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/design-tokens.test.ts",
+      "to": "app/fonts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/design-tokens.test.ts",
+      "to": "app/globals.css",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

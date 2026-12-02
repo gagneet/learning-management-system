@@ -1,0 +1,224 @@
+{
+  "tag": "charts",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 8,
+  "nodes": [
+    {
+      "file": "components/charts/AttendanceStrip.tsx",
+      "tag": "charts",
+      "layer": "frontend",
+      "description": "Mini attendance bars (8 weeks): attended full height green, missed 30 % red; the words say the count.",
+      "data_flow": "",
+      "related": [
+        "components/charts/scale.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/charts/BarChart.tsx",
+      "tag": "charts",
+      "layer": "frontend",
+      "description": "Vertical bars with value labels, an optional reference line (e.g. ideal ≤ 6) and per-bar colour.",
+      "data_flow": "",
+      "related": [
+        "components/charts/scale.ts, components/charts/ChartFrame.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/charts/ChartFrame.tsx",
+      "tag": "charts",
+      "layer": "frontend",
+      "description": "Chart card: the question as the title, a note, the picture (aria-hidden), and the same data as a table for screen readers.",
+      "data_flow": "",
+      "related": [
+        "components/charts/BarChart.tsx, DivergingBars.tsx, StackedBars.tsx, LineChart.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/charts/DivergingBars.tsx",
+      "tag": "charts",
+      "layer": "frontend",
+      "description": "Diverging bars from a centre line (level vs age): red ≤ −1, orange < 0, green ≥ 0, signed labels.",
+      "data_flow": "",
+      "related": [
+        "components/charts/scale.ts (diverging, gapTone, signed)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/charts/LineChart.tsx",
+      "tag": "charts",
+      "layer": "frontend",
+      "description": "SVG line chart: one path per series, dashed reference series (e.g. expected for year), y ticks, x labels.",
+      "data_flow": "",
+      "related": [
+        "components/charts/scale.ts (linear, linePath, niceMax)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/charts/StackedBars.tsx",
+      "tag": "charts",
+      "layer": "frontend",
+      "description": "Horizontal stacked bars: 100 % (progress vs level by year) or absolute (revenue + hatched outstanding), legend above.",
+      "data_flow": "",
+      "related": [
+        "components/charts/scale.ts (stackPercents, niceMax)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/charts/scale.ts",
+      "tag": "charts",
+      "layer": "domain",
+      "description": "Pure scale maths for the plain SVG/flex charts: axis tops, linear maps, diverging bars, stacks, seat ticks.",
+      "data_flow": "page data → these helpers → BarChart / DivergingBars / StackedBars / LineChart / SeatBar",
+      "related": [
+        "components/charts/BarChart.tsx",
+        "components/charts/DivergingBars.tsx",
+        "components/charts/StackedBars.tsx",
+        "components/charts/LineChart.tsx",
+        "components/ui/SeatBar.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/charts-scale.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/charts-scale.test.ts",
+      "tag": "charts",
+      "layer": "test",
+      "description": "Scale maths behind the plain SVG/flex charts (no chart library).",
+      "data_flow": "",
+      "related": [
+        "components/charts/scale.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/charts/AttendanceStrip.tsx",
+      "to": "components/charts/scale.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/BarChart.tsx",
+      "to": "components/charts/scale.ts, components/charts/ChartFrame.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/ChartFrame.tsx",
+      "to": "components/charts/BarChart.tsx, DivergingBars.tsx, StackedBars.tsx, LineChart.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/DivergingBars.tsx",
+      "to": "components/charts/scale.ts (diverging, gapTone, signed)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/LineChart.tsx",
+      "to": "components/charts/scale.ts (linear, linePath, niceMax)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/StackedBars.tsx",
+      "to": "components/charts/scale.ts (stackPercents, niceMax)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/scale.ts",
+      "to": "these helpers",
+      "type": "data_flow",
+      "label": "page data → these helpers"
+    },
+    {
+      "from": "components/charts/scale.ts",
+      "to": "BarChart / DivergingBars / StackedBars / LineChart / SeatBar",
+      "type": "data_flow",
+      "label": "these helpers → BarChart / DivergingBars / StackedBars / LineChart / SeatBar"
+    },
+    {
+      "from": "components/charts/scale.ts",
+      "to": "components/charts/BarChart.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/scale.ts",
+      "to": "components/charts/DivergingBars.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/scale.ts",
+      "to": "components/charts/StackedBars.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/scale.ts",
+      "to": "components/charts/LineChart.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/charts/scale.ts",
+      "to": "components/ui/SeatBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/charts-scale.test.ts",
+      "to": "components/charts/scale.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

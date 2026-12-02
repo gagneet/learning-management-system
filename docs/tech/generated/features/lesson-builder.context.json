@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:238"
+        "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249"
       ],
       "stores": [
         "Course",
@@ -81,7 +81,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:238",
+          "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249",
           "POST /api/lesson-builder",
           "app/api/lesson-builder/route.ts:24",
           "Course",
@@ -90,7 +90,7 @@
           "Module"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:238"
+          "app/dashboard/tutor/lessons/LessonBuilderClient.tsx:249"
         ],
         "handler_locations": [
           "app/api/lesson-builder/route.ts:24"

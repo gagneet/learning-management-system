@@ -1,0 +1,151 @@
+{
+  "tag": "tickets",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "components/tickets/TicketCreateForm.tsx",
+      "tag": "tickets",
+      "layer": "frontend",
+      "description": "New-ticket form (opens from the list header); POST /api/tickets → router.refresh.",
+      "data_flow": "",
+      "related": [
+        "components/tickets/TicketListPage.tsx, components/tickets/ticketUi.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/tickets/TicketDetailControls.tsx",
+      "tag": "tickets",
+      "layer": "frontend",
+      "description": "Manage (status, priority, assignee, resolution, escalate) and add-comment forms on the ticket detail.",
+      "data_flow": "",
+      "related": [
+        "components/tickets/TicketDetailPage.tsx, components/tickets/ticketUi.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/tickets/TicketDetailPage.tsx",
+      "tag": "tickets",
+      "layer": "frontend",
+      "description": "Ticket detail (template C): record header with status, priority and SLA escalation chips, description,",
+      "data_flow": "",
+      "related": [
+        "components/tickets/TicketDetailControls.tsx, components/tickets/ticketUi.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tickets/TicketListPage.tsx",
+      "tag": "tickets",
+      "layer": "frontend",
+      "description": "Ticket list (template B) shared by the supervisor, tutor and parent dashboards: filters/sort/pages in the",
+      "data_flow": "",
+      "related": [
+        "components/tickets/ticketUi.ts, lib/list-specs.ts (TICKETS_SPEC), components/list/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ticket-ui.test.ts, tests/ux-lists.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/tickets/ticketUi.ts",
+      "tag": "tickets",
+      "layer": "frontend",
+      "description": "Shared ticket vocabulary and redesign styles (status / priority chips with words, SLA escalation chip).",
+      "data_flow": "",
+      "related": [
+        "components/tickets/TicketListPage.tsx, TicketDetailPage.tsx, TicketDetailControls.tsx, TicketCreateForm.tsx",
+        "app/dashboard/supervisor/governance/* (reuses badge / card / input / button)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ticket-ui.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/ticket-ui.test.ts",
+      "tag": "tickets",
+      "layer": "test",
+      "description": "SLA escalation chip: escalated, past SLA, due within a day, or nothing; never colour alone.",
+      "data_flow": "",
+      "related": [
+        "components/tickets/ticketUi.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/tickets/TicketCreateForm.tsx",
+      "to": "components/tickets/TicketListPage.tsx, components/tickets/ticketUi.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tickets/TicketDetailControls.tsx",
+      "to": "components/tickets/TicketDetailPage.tsx, components/tickets/ticketUi.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tickets/TicketDetailPage.tsx",
+      "to": "components/tickets/TicketDetailControls.tsx, components/tickets/ticketUi.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tickets/TicketListPage.tsx",
+      "to": "components/tickets/ticketUi.ts, lib/list-specs.ts (TICKETS_SPEC), components/list/*",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tickets/ticketUi.ts",
+      "to": "components/tickets/TicketListPage.tsx, TicketDetailPage.tsx, TicketDetailControls.tsx, TicketCreateForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tickets/ticketUi.ts",
+      "to": "app/dashboard/supervisor/governance/* (reuses badge / card / input / button)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ticket-ui.test.ts",
+      "to": "components/tickets/ticketUi.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

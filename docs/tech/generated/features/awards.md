@@ -20,36 +20,42 @@ mindmap
       m10["app/api/v1/awards/#91;id#93;/route.ts"]
       m11["app/api/v1/awards/route.ts"]
     m12["Code: service"]
-      m13["lib/gamification-utils.ts"]
-    m14["Code: model"]
-      m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m16["prisma/schema.prisma"]
-    m17["Code: frontend"]
-      m18["app/dashboard/student/awards/AwardsRedemptionClient.tsx"]
-    m19["Stores"]
-      m20["User (PostgreSQL table)"]
-      m21["Award (PostgreSQL table)"]
-      m22["GamificationProfile (PostgreSQL table)"]
-      m23["AwardRedemption (PostgreSQL table)"]
-      m24["XPTransaction (PostgreSQL table)"]
-    m25["Gaps"]
-      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
-      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
-      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
-      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
+      m13["lib/audit.ts"]
+      m14["lib/gamification-settings.ts"]
+      m15["lib/gamification-utils.ts"]
+    m16["Code: model"]
+      m17["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m18["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m19["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m20["prisma/schema.prisma"]
+    m21["Code: frontend"]
+      m22["components/student-awards/ChoosePrizeButton.tsx"]
+    m23["Stores"]
+      m24["User (PostgreSQL table)"]
+      m25["Award (PostgreSQL table)"]
+      m26["GamificationProfile (PostgreSQL table)"]
+      m27["AwardRedemption (PostgreSQL table)"]
+      m28["AuditEvent (PostgreSQL table)"]
+      m29["Center (PostgreSQL table)"]
+      m30["XPTransaction (PostgreSQL table)"]
+    m31["Gaps"]
+      m32["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
+      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
+      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
+      m35["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
+      m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/awards` | app/api/v1/awards/route.ts:8 | none found | Award, GamificationProfile, User | exact |
-| DELETE | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:184 | none found | Award, AwardRedemption | exact |
-| POST | `/api/v1/awards` | app/api/v1/awards/route.ts:128 | none found | Award | exact |
-| PATCH | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:85 | none found | Award | exact |
-| POST | `/api/v1/awards/{id}/redeem` | app/api/v1/awards/[id]/redeem/route.ts:16 | app/dashboard/student/awards/AwardsRedemptionClient.tsx:87 | Award, AwardRedemption, GamificationProfile, User, XPTransaction | exact |
-| GET | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:15 | none found | Award | exact |
+| GET | `/api/v1/awards` | app/api/v1/awards/route.ts:10 | none found | Award, GamificationProfile, User | exact |
+| DELETE | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:196 | none found | AuditEvent, Award, AwardRedemption | exact |
+| POST | `/api/v1/awards` | app/api/v1/awards/route.ts:130 | none found | AuditEvent, Award | exact |
+| PATCH | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:88 | none found | AuditEvent, Award | exact |
+| POST | `/api/v1/awards/{id}/redeem` | app/api/v1/awards/[id]/redeem/route.ts:23 | components/student-awards/ChoosePrizeButton.tsx:17 | AuditEvent, Award, AwardRedemption, Center, GamificationProfile, User, XPTransaction | exact |
+| GET | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:18 | none found | Award | exact |
 
 ## Pages
 
@@ -62,9 +68,13 @@ None found.
 | app/api/v1/awards/[id]/redeem/route.ts | router |
 | app/api/v1/awards/[id]/route.ts | router |
 | app/api/v1/awards/route.ts | router |
-| app/dashboard/student/awards/AwardsRedemptionClient.tsx | frontend |
+| components/student-awards/ChoosePrizeButton.tsx | frontend |
+| lib/audit.ts | service |
+| lib/gamification-settings.ts | service |
 | lib/gamification-utils.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
+| prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -85,12 +95,12 @@ Start with `repolens analyze --query awards`. If you add runtime telemetry, carr
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/awards` | feature endpoint | no static caller found → GET /api/v1/awards → app/api/v1/awards/route.ts:8 → Award → GamificationProfile → User | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/v1/awards/{id}` | feature endpoint | no static caller found → DELETE /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:184 → Award → AwardRedemption | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/awards` | feature endpoint | no static caller found → POST /api/v1/awards → app/api/v1/awards/route.ts:128 → Award | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/awards/{id}` | feature endpoint | no static caller found → PATCH /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:85 → Award | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/awards/{id}/redeem` | feature endpoint | app/dashboard/student/awards/AwardsRedemptionClient.tsx:87 → POST /api/v1/awards/{id}/redeem → app/api/v1/awards/[id]/redeem/route.ts:16 → Award → AwardRedemption → GamificationProfile → User → XPTransaction | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/awards/{id}` | feature endpoint | no static caller found → GET /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:15 → Award | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/awards` | feature endpoint | no static caller found → GET /api/v1/awards → app/api/v1/awards/route.ts:10 → Award → GamificationProfile → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/awards/{id}` | feature endpoint | no static caller found → DELETE /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:196 → AuditEvent → Award → AwardRedemption | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/awards` | feature endpoint | no static caller found → POST /api/v1/awards → app/api/v1/awards/route.ts:130 → AuditEvent → Award | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/awards/{id}` | feature endpoint | no static caller found → PATCH /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:88 → AuditEvent → Award | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/awards/{id}/redeem` | feature endpoint | components/student-awards/ChoosePrizeButton.tsx:17 → POST /api/v1/awards/{id}/redeem → app/api/v1/awards/[id]/redeem/route.ts:23 → AuditEvent → Award → AwardRedemption → Center → GamificationProfile → User → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/awards/{id}` | feature endpoint | no static caller found → GET /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:18 → Award | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

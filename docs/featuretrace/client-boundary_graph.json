@@ -1,0 +1,39 @@
+{
+  "tag": "client-boundary",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 1,
+  "nodes": [
+    {
+      "file": "tests/api/client-boundary.test.ts",
+      "tag": "client-boundary",
+      "layer": "test",
+      "description": "No client component may import server-only code (Prisma, auth, next/headers), even indirectly.",
+      "data_flow": "every \"use client\" file → follow local imports (@/…, ./…) → fail if lib/prisma.ts, lib/auth.ts or next/headers is reached",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "tests/api/client-boundary.test.ts",
+      "to": "follow local imports (@/…, ./…)",
+      "type": "data_flow",
+      "label": "every \"use client\" file → follow local imports (@/…, ./…)"
+    },
+    {
+      "from": "tests/api/client-boundary.test.ts",
+      "to": "fail if lib/prisma.ts, lib/auth.ts or next/headers is reached",
+      "type": "data_flow",
+      "label": "follow local imports (@/…, ./…) → fail if lib/prisma.ts, lib/auth.ts or next/headers is reached"
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

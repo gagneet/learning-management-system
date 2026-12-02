@@ -1,44 +1,8 @@
 {
   "tag": "tutoring-levels",
   "generated_by": "repolens featuretrace map",
-  "node_count": 5,
+  "node_count": 3,
   "nodes": [
-    {
-      "file": "app/dashboard/parent/assessment/ParentAssessmentClient.tsx",
-      "tag": "tutoring-levels",
-      "layer": "frontend",
-      "description": "Parent assessment UI; renders only family (Year level) labels.",
-      "data_flow": "page.tsx props (already Year levels) → placement cards, history, comparison (centre-scoped)",
-      "related": [
-        "app/dashboard/parent/assessment/page.tsx",
-        "lib/tutoring/levels.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/tutoring-levels.spec.ts"
-      ],
-      "line_no": 2
-    },
-    {
-      "file": "app/dashboard/parent/assessment/page.tsx",
-      "tag": "tutoring-levels",
-      "layer": "frontend",
-      "description": "Parent assessment page: converts every level to a Year level on the server.",
-      "data_flow": "this page → prisma.user.findMany (children placements) → levelLabel(FAMILY) → ParentAssessmentClient (centre-scoped)",
-      "related": [
-        "lib/tutoring/levels.ts",
-        "app/dashboard/parent/assessment/ParentAssessmentClient.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/tutoring-levels.spec.ts"
-      ],
-      "line_no": 1
-    },
     {
       "file": "lib/tutoring/levels.ts",
       "tag": "tutoring-levels",
@@ -46,7 +10,7 @@
       "description": "Owner of level labels: Year level for families, assessment age + Year level for staff.",
       "data_flow": "AssessmentAge {displayLabel, australianYear} + session role → levelLabel (global)",
       "related": [
-        "app/dashboard/parent/assessment/ParentAssessmentClient.tsx",
+        "app/dashboard/parent/assessment/ParentAssessmentView.tsx",
         "app/dashboard/parent/assessment/page.tsx"
       ],
       "toggle": null,
@@ -67,7 +31,7 @@
       "data_flow": "lib/tutoring/levels.ts pure rules (global)",
       "related": [
         "lib/tutoring/levels.ts",
-        "app/dashboard/parent/assessment/ParentAssessmentClient.tsx"
+        "app/dashboard/parent/assessment/ParentAssessmentView.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -94,54 +58,6 @@
   ],
   "edges": [
     {
-      "from": "app/dashboard/parent/assessment/ParentAssessmentClient.tsx",
-      "to": "placement cards, history, comparison (centre-scoped)",
-      "type": "data_flow",
-      "label": "page.tsx props (already Year levels) → placement cards, history, comparison (centre-scoped)"
-    },
-    {
-      "from": "app/dashboard/parent/assessment/ParentAssessmentClient.tsx",
-      "to": "app/dashboard/parent/assessment/page.tsx",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/dashboard/parent/assessment/ParentAssessmentClient.tsx",
-      "to": "lib/tutoring/levels.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/dashboard/parent/assessment/page.tsx",
-      "to": "prisma.user.findMany (children placements)",
-      "type": "data_flow",
-      "label": "this page → prisma.user.findMany (children placements)"
-    },
-    {
-      "from": "app/dashboard/parent/assessment/page.tsx",
-      "to": "levelLabel(FAMILY)",
-      "type": "data_flow",
-      "label": "prisma.user.findMany (children placements) → levelLabel(FAMILY)"
-    },
-    {
-      "from": "app/dashboard/parent/assessment/page.tsx",
-      "to": "ParentAssessmentClient (centre-scoped)",
-      "type": "data_flow",
-      "label": "levelLabel(FAMILY) → ParentAssessmentClient (centre-scoped)"
-    },
-    {
-      "from": "app/dashboard/parent/assessment/page.tsx",
-      "to": "lib/tutoring/levels.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/dashboard/parent/assessment/page.tsx",
-      "to": "app/dashboard/parent/assessment/ParentAssessmentClient.tsx",
-      "type": "related",
-      "label": ""
-    },
-    {
       "from": "lib/tutoring/levels.ts",
       "to": "levelLabel (global)",
       "type": "data_flow",
@@ -149,7 +65,7 @@
     },
     {
       "from": "lib/tutoring/levels.ts",
-      "to": "app/dashboard/parent/assessment/ParentAssessmentClient.tsx",
+      "to": "app/dashboard/parent/assessment/ParentAssessmentView.tsx",
       "type": "related",
       "label": ""
     },
@@ -167,7 +83,7 @@
     },
     {
       "from": "tests/api/tutoring-levels.test.ts",
-      "to": "app/dashboard/parent/assessment/ParentAssessmentClient.tsx",
+      "to": "app/dashboard/parent/assessment/ParentAssessmentView.tsx",
       "type": "related",
       "label": ""
     },

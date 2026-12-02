@@ -237,6 +237,7 @@ export function backFor(crumbs: Crumb[]): { label: string; href: string } | null
 }
 
 // @featuretrace:app-shell — Which frame wraps a signed-in page, and how a long trail folds up.
+// Layer: domain
 export type ShellKind = "staff" | "parent" | "young" | "middle" | "teen";
 
 /** Staff (incl. Assessor) get sidebar + top bar; parents a top nav; students the shell of their age tier. */

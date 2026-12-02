@@ -61,7 +61,7 @@
       "file": "app/dashboard/tutor/sessions/[id]/labels/page.tsx",
       "tag": "tutoring-paper",
       "layer": "frontend",
-      "description": "Printable worksheet labels (QR + text tag) per student written item, and upload-by-tag.",
+      "description": "Printable worksheet labels (template H: a print sheet of QR + text tags, one per student",
       "data_flow": "auth() → canRunConsole → enrolments + WRITTEN plan items → paperTag → QR SVG; PaperUpload(tag) → POST paper-work (centre-scoped)",
       "related": [
         "lib/tutoring/paper.ts",

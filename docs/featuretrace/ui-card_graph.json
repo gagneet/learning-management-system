@@ -1,0 +1,124 @@
+{
+  "tag": "ui-card",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "components/dashboard/ActionCardsSection.tsx",
+      "tag": "ui-card",
+      "layer": "frontend",
+      "description": "Role action-card grid, built on LinkCard (one stretched link per card).",
+      "data_flow": "",
+      "related": [
+        "components/ui/Card.tsx, components/dashboard/config/dashboardActions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/ui/Card.tsx",
+      "tag": "ui-card",
+      "layer": "frontend",
+      "description": "One card primitive: static Card, LinkCard (stretched title link + secondary actions), StatTile.",
+      "data_flow": "props → <article> with one primary <a> (title) stretched over the card; actions layered above it (global)",
+      "related": [
+        "components/dashboard/ActionCardsSection.tsx, components/help/HelpRequestList.tsx, app/dashboard/tutor/my-day/MyDayClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/card.test.tsx"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/card.test.ts",
+      "tag": "ui-card",
+      "layer": "test",
+      "description": "Card primitive markup: one primary link named by the title, nothing nested in it, static tiles stay static.",
+      "data_flow": "",
+      "related": [
+        "components/ui/Card.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/ux-cards.spec.ts",
+      "tag": "ui-card",
+      "layer": "test",
+      "description": "E2E: whole cards are clickable through one title link; secondary actions keep their own target.",
+      "data_flow": "browser → dashboards → LinkCard/StatTile (stretched link) → target page",
+      "related": [
+        "components/ui/Card.tsx, components/dashboard/ActionCardsSection.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/dashboard/ActionCardsSection.tsx",
+      "to": "components/ui/Card.tsx, components/dashboard/config/dashboardActions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/Card.tsx",
+      "to": "<article> with one primary <a> (title) stretched over the card; actions layered above it (global)",
+      "type": "data_flow",
+      "label": "props → <article> with one primary <a> (title) stretched over the card; actions layered above it (global)"
+    },
+    {
+      "from": "components/ui/Card.tsx",
+      "to": "components/dashboard/ActionCardsSection.tsx, components/help/HelpRequestList.tsx, app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/card.test.ts",
+      "to": "components/ui/Card.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/ux-cards.spec.ts",
+      "to": "dashboards",
+      "type": "data_flow",
+      "label": "browser → dashboards"
+    },
+    {
+      "from": "tests/ux-cards.spec.ts",
+      "to": "LinkCard/StatTile (stretched link)",
+      "type": "data_flow",
+      "label": "dashboards → LinkCard/StatTile (stretched link)"
+    },
+    {
+      "from": "tests/ux-cards.spec.ts",
+      "to": "target page",
+      "type": "data_flow",
+      "label": "LinkCard/StatTile (stretched link) → target page"
+    },
+    {
+      "from": "tests/ux-cards.spec.ts",
+      "to": "components/ui/Card.tsx, components/dashboard/ActionCardsSection.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

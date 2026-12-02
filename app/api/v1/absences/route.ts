@@ -2,7 +2,7 @@
 // Centre comes from the session, never the body. Idempotent: a second report changes nothing and tells no one again.
 // Layer: router
 // Data flow: POST {sessionId, studentId, reason?} → parent owns child → enrolment → future, not cancelled/completed
-//            → AttendanceRecord ABSENT ("Reported by parent: …") → ensureCatchUpForAbsence → tutor Notification → audit
+//            → AttendanceRecord ABSENT ("Reported by parent: …") → ensureCatchUpForAbsence → tutor Notification → audit (centre-scoped)
 // Related: lib/absences.ts
 //          lib/catchups.ts
 //          components/parent/ReportAbsenceButton.tsx

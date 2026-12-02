@@ -20,19 +20,20 @@
 
 **Step 1** — `app/dashboard/student/session/[sessionId]/page.tsx`
 
-> "My session": the signed-in student's own plan; any other enrolment is a 404.
+> "My session" (template E): the signed-in student's own plan; any other enrolment is a 404.
 
-**Data flow:** auth() → loadStudentWorkspace(own enrolment only) → StudentWorkspace (centre-scoped)
+**Data flow:** auth() → loadStudentWorkspace(own enrolment only) + studentContext (tier) → StudentWorkspace (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/workspace.ts`
 - `components/tutoring/StudentWorkspace.tsx`
+- `lib/student-context.ts`
 
 ---
 
 **Step 2** — `components/tutoring/StudentWorkspace.tsx`
 
-> The student's own session screen: what to do now, the rest of the plan, "I need help".
+> The student's own session screen (template E): what to do now, "Stuck?", today's plan, join + device check.
 
 **Data flow:** page props → PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests → router.refresh (centre-scoped)
 
@@ -40,6 +41,7 @@
 - `lib/tutoring/workspace.ts`
 - `app/dashboard/student/session/[sessionId]/page.tsx`
 - `app/api/academic/plan-items/[id]/route.ts`
+- `components/tutoring/DeviceCheck.tsx`
 
 ---
 

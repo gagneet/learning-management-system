@@ -49,14 +49,14 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/tickets/{id}/escalate` | app/api/tickets/[id]/escalate/route.ts:20 | none found | AuditEvent, Ticket, TicketComment | exact |
-| GET | `/api/tickets/{id}/comments` | app/api/tickets/[id]/comments/route.ts:21 | none found | Ticket, TicketComment | exact |
-| POST | `/api/tickets/{id}/comments` | app/api/tickets/[id]/comments/route.ts:83 | none found | AuditEvent, Ticket, TicketComment | exact |
-| GET | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:23 | none found | Ticket | exact |
-| GET | `/api/tickets` | app/api/tickets/route.ts:30 | none found | Ticket | exact |
-| PUT | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:99 | none found | AuditEvent, Ticket, User | exact |
-| POST | `/api/tickets` | app/api/tickets/route.ts:127 | components/tickets/TicketCreateForm.tsx:20 | AuditEvent, SLAConfig, Ticket | exact |
-| DELETE | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:220 | none found | AuditEvent, Ticket | exact |
+| POST | `/api/tickets/{id}/escalate` | app/api/tickets/[id]/escalate/route.ts:21 | none found | AuditEvent, Ticket, TicketComment | exact |
+| GET | `/api/tickets/{id}/comments` | app/api/tickets/[id]/comments/route.ts:22 | none found | Ticket, TicketComment | exact |
+| POST | `/api/tickets/{id}/comments` | app/api/tickets/[id]/comments/route.ts:84 | none found | AuditEvent, Ticket, TicketComment | exact |
+| GET | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:24 | none found | Ticket | exact |
+| GET | `/api/tickets` | app/api/tickets/route.ts:31 | none found | Ticket | exact |
+| PUT | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:100 | none found | AuditEvent, Ticket, User | exact |
+| POST | `/api/tickets` | app/api/tickets/route.ts:128 | components/tickets/TicketCreateForm.tsx:23 | AuditEvent, SLAConfig, Ticket | exact |
+| DELETE | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:221 | none found | AuditEvent, Ticket | exact |
 
 ## Pages
 
@@ -95,14 +95,14 @@ Start with `repolens analyze --query tickets`. If you add runtime telemetry, car
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/tickets/{id}/escalate` | feature endpoint | no static caller found → POST /api/tickets/{id}/escalate → app/api/tickets/[id]/escalate/route.ts:20 → AuditEvent → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
-| `GET /api/tickets/{id}/comments` | feature endpoint | no static caller found → GET /api/tickets/{id}/comments → app/api/tickets/[id]/comments/route.ts:21 → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
-| `POST /api/tickets/{id}/comments` | feature endpoint | no static caller found → POST /api/tickets/{id}/comments → app/api/tickets/[id]/comments/route.ts:83 → AuditEvent → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
-| `GET /api/tickets/{id}` | feature endpoint | no static caller found → GET /api/tickets/{id} → app/api/tickets/[id]/route.ts:23 → Ticket | the client and handler locations, then each store boundary | exact |
-| `GET /api/tickets` | feature endpoint | no static caller found → GET /api/tickets → app/api/tickets/route.ts:30 → Ticket | the client and handler locations, then each store boundary | exact |
-| `PUT /api/tickets/{id}` | feature endpoint | no static caller found → PUT /api/tickets/{id} → app/api/tickets/[id]/route.ts:99 → AuditEvent → Ticket → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/tickets` | feature endpoint | components/tickets/TicketCreateForm.tsx:20 → POST /api/tickets → app/api/tickets/route.ts:127 → AuditEvent → SLAConfig → Ticket | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/tickets/{id}` | feature endpoint | no static caller found → DELETE /api/tickets/{id} → app/api/tickets/[id]/route.ts:220 → AuditEvent → Ticket | the client and handler locations, then each store boundary | exact |
+| `POST /api/tickets/{id}/escalate` | feature endpoint | no static caller found → POST /api/tickets/{id}/escalate → app/api/tickets/[id]/escalate/route.ts:21 → AuditEvent → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
+| `GET /api/tickets/{id}/comments` | feature endpoint | no static caller found → GET /api/tickets/{id}/comments → app/api/tickets/[id]/comments/route.ts:22 → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
+| `POST /api/tickets/{id}/comments` | feature endpoint | no static caller found → POST /api/tickets/{id}/comments → app/api/tickets/[id]/comments/route.ts:84 → AuditEvent → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
+| `GET /api/tickets/{id}` | feature endpoint | no static caller found → GET /api/tickets/{id} → app/api/tickets/[id]/route.ts:24 → Ticket | the client and handler locations, then each store boundary | exact |
+| `GET /api/tickets` | feature endpoint | no static caller found → GET /api/tickets → app/api/tickets/route.ts:31 → Ticket | the client and handler locations, then each store boundary | exact |
+| `PUT /api/tickets/{id}` | feature endpoint | no static caller found → PUT /api/tickets/{id} → app/api/tickets/[id]/route.ts:100 → AuditEvent → Ticket → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/tickets` | feature endpoint | components/tickets/TicketCreateForm.tsx:23 → POST /api/tickets → app/api/tickets/route.ts:128 → AuditEvent → SLAConfig → Ticket | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/tickets/{id}` | feature endpoint | no static caller found → DELETE /api/tickets/{id} → app/api/tickets/[id]/route.ts:221 → AuditEvent → Ticket | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -1,0 +1,117 @@
+{
+  "tag": "demo-logins",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/login/page.tsx",
+      "tag": "demo-logins",
+      "layer": "frontend",
+      "description": "/login: a server page so the demo credentials are rendered only when DEMO_LOGINS allows.",
+      "data_flow": "request → demoAccounts(process.env) → LoginForm (client) (global)",
+      "related": [
+        "lib/demo-accounts.ts, app/login/LoginForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/login.spec.ts, tests/api/demo-accounts.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/demo-accounts.ts",
+      "tag": "demo-logins",
+      "layer": "domain",
+      "description": "The seeded demo accounts offered on /login, shown only when DEMO_LOGINS allows it.",
+      "data_flow": "app/login/page.tsx (server) → demoAccounts(process.env) → LoginForm \"Try a demo account\" (global)",
+      "related": [
+        "prisma/seed.ts, prisma/seed-demo-extras.ts, tests/helpers/login.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/demo-accounts.test.ts, tests/login.spec.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/demo-accounts.test.ts",
+      "tag": "demo-logins",
+      "layer": "test",
+      "description": "Demo logins are opt-in for production and list one student per age band plus the Assessor.",
+      "data_flow": "env (DEMO_LOGINS, NODE_ENV) → demoAccounts → /login list (global)",
+      "related": [
+        "lib/demo-accounts.ts, app/login/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/login/page.tsx",
+      "to": "demoAccounts(process.env)",
+      "type": "data_flow",
+      "label": "request → demoAccounts(process.env)"
+    },
+    {
+      "from": "app/login/page.tsx",
+      "to": "LoginForm (client) (global)",
+      "type": "data_flow",
+      "label": "demoAccounts(process.env) → LoginForm (client) (global)"
+    },
+    {
+      "from": "app/login/page.tsx",
+      "to": "lib/demo-accounts.ts, app/login/LoginForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/demo-accounts.ts",
+      "to": "demoAccounts(process.env)",
+      "type": "data_flow",
+      "label": "app/login/page.tsx (server) → demoAccounts(process.env)"
+    },
+    {
+      "from": "lib/demo-accounts.ts",
+      "to": "LoginForm \"Try a demo account\" (global)",
+      "type": "data_flow",
+      "label": "demoAccounts(process.env) → LoginForm \"Try a demo account\" (global)"
+    },
+    {
+      "from": "lib/demo-accounts.ts",
+      "to": "prisma/seed.ts, prisma/seed-demo-extras.ts, tests/helpers/login.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/demo-accounts.test.ts",
+      "to": "demoAccounts",
+      "type": "data_flow",
+      "label": "env (DEMO_LOGINS, NODE_ENV) → demoAccounts"
+    },
+    {
+      "from": "tests/api/demo-accounts.test.ts",
+      "to": "/login list (global)",
+      "type": "data_flow",
+      "label": "demoAccounts → /login list (global)"
+    },
+    {
+      "from": "tests/api/demo-accounts.test.ts",
+      "to": "lib/demo-accounts.ts, app/login/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

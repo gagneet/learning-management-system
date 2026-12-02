@@ -26,7 +26,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/lesson-marking-queue` | app/api/v1/lesson-marking-queue/route.ts:5 | app/dashboard/tutor/my-day/MyDayClient.tsx:20 | AgeLessonCompletion | exact |
+| GET | `/api/v1/lesson-marking-queue` | app/api/v1/lesson-marking-queue/route.ts:5 | app/dashboard/tutor/my-day/MyDayClient.tsx:31 | AgeLessonCompletion | exact |
 
 ## Pages
 
@@ -54,7 +54,7 @@ Start with `repolens analyze --query lesson-marking-queue`. If you add runtime t
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/lesson-marking-queue` | feature endpoint | app/dashboard/tutor/my-day/MyDayClient.tsx:20 → GET /api/v1/lesson-marking-queue → app/api/v1/lesson-marking-queue/route.ts:5 → AgeLessonCompletion | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/lesson-marking-queue` | feature endpoint | app/dashboard/tutor/my-day/MyDayClient.tsx:31 → GET /api/v1/lesson-marking-queue → app/api/v1/lesson-marking-queue/route.ts:5 → AgeLessonCompletion | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

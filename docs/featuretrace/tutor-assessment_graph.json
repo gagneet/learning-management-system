@@ -1,0 +1,174 @@
+{
+  "tag": "tutor-assessment",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+      "tag": "tutor-assessment",
+      "layer": "frontend",
+      "description": "A student's subject assessment results (template C body): level vs age chart, one card per subject with lessons, promotion attempts and level history.",
+      "data_flow": "page.tsx (placements as JSON) → level chart (DivergingBars) + subject cards → promote link when ready",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+        "app/dashboard/tutor/students/[studentId]/assessment/StudentAssessmentClient.tsx (the student's own view; types shared)",
+        "lib/tutor-students.ts (levelBand, subjectShort)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "tag": "tutor-assessment",
+      "layer": "frontend",
+      "description": "Tutor view of a student's tuition assessment (template C): header, level vs age chart, subject results.",
+      "data_flow": "centre check → StudentAgeAssessment (+ lessons, attempts, history) → TutorAssessmentView",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+        "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx",
+      "tag": "tutor-assessment",
+      "layer": "frontend",
+      "description": "Printable assessment progress report (template H): summary, per-subject detail with the 25-lesson grid, meeting notes on paper.",
+      "data_flow": "report/page.tsx (placements, profile; staff in the centre or the student's parent) → DocPage → window.print / copy link for the parent",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+        "components/templates/DocPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "tag": "tutor-assessment",
+      "layer": "frontend",
+      "description": "Printable assessment report (template H): staff in the student's centre, or the student's parent.",
+      "data_flow": "RBAC + centre / parent check → StudentAgeAssessment (+ lessons, attempts, history) → AssessmentReportClient",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+      "to": "level chart (DivergingBars) + subject cards",
+      "type": "data_flow",
+      "label": "page.tsx (placements as JSON) → level chart (DivergingBars) + subject cards"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+      "to": "promote link when ready",
+      "type": "data_flow",
+      "label": "level chart (DivergingBars) + subject cards → promote link when ready"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/StudentAssessmentClient.tsx (the student's own view; types shared)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+      "to": "lib/tutor-students.ts (levelBand, subjectShort)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "to": "StudentAgeAssessment (+ lessons, attempts, history)",
+      "type": "data_flow",
+      "label": "centre check → StudentAgeAssessment (+ lessons, attempts, history)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "to": "TutorAssessmentView",
+      "type": "data_flow",
+      "label": "StudentAgeAssessment (+ lessons, attempts, history) → TutorAssessmentView"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx",
+      "to": "DocPage",
+      "type": "data_flow",
+      "label": "report/page.tsx (placements, profile; staff in the centre or the student's parent) → DocPage"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx",
+      "to": "window.print / copy link for the parent",
+      "type": "data_flow",
+      "label": "DocPage → window.print / copy link for the parent"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx",
+      "to": "components/templates/DocPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "to": "StudentAgeAssessment (+ lessons, attempts, history)",
+      "type": "data_flow",
+      "label": "RBAC + centre / parent check → StudentAgeAssessment (+ lessons, attempts, history)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "to": "AssessmentReportClient",
+      "type": "data_flow",
+      "label": "StudentAgeAssessment (+ lessons, attempts, history) → AssessmentReportClient"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

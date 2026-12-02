@@ -542,6 +542,7 @@ export function getShortcutsForRole(role: Role): { title: string; href: string }
 }
 
 // @featuretrace:app-shell — Sidebar / tabs / rail items: Home, then the role's cards (same titles), shortcuts first.
+// Layer: frontend
 export interface NavItem {
   title: string;
   href: string;

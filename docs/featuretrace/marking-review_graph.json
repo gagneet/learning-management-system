@@ -1,0 +1,95 @@
+{
+  "tag": "marking-review",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "components/exercises/AttemptReview.tsx",
+      "tag": "marking-review",
+      "layer": "frontend",
+      "description": "Shows staff exactly what a student answered on each question, against the key.",
+      "data_flow": "marking page / homework grade page → reviewAnswers (lib/exercises.ts) → AttemptReview (centre-scoped by the page)",
+      "related": [
+        "lib/exercises.ts",
+        "app/dashboard/tutor/marking/page.tsx",
+        "app/dashboard/tutor/homework/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/marking-queue.spec.ts",
+      "tag": "marking-review",
+      "layer": "test",
+      "description": "E2E: the marking queue (template D) shows the lesson and the student's answers, and its student links work.",
+      "data_flow": "tutor browser → /dashboard/tutor/marking, /dashboard/tutor/homework/[id] (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/marking/page.tsx",
+        "components/exercises/AttemptReview.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/exercises/AttemptReview.tsx",
+      "to": "reviewAnswers (lib/exercises.ts)",
+      "type": "data_flow",
+      "label": "marking page / homework grade page → reviewAnswers (lib/exercises.ts)"
+    },
+    {
+      "from": "components/exercises/AttemptReview.tsx",
+      "to": "AttemptReview (centre-scoped by the page)",
+      "type": "data_flow",
+      "label": "reviewAnswers (lib/exercises.ts) → AttemptReview (centre-scoped by the page)"
+    },
+    {
+      "from": "components/exercises/AttemptReview.tsx",
+      "to": "lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/AttemptReview.tsx",
+      "to": "app/dashboard/tutor/marking/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/exercises/AttemptReview.tsx",
+      "to": "app/dashboard/tutor/homework/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/marking-queue.spec.ts",
+      "to": "/dashboard/tutor/marking, /dashboard/tutor/homework/[id] (centre-scoped)",
+      "type": "data_flow",
+      "label": "tutor browser → /dashboard/tutor/marking, /dashboard/tutor/homework/[id] (centre-scoped)"
+    },
+    {
+      "from": "tests/marking-queue.spec.ts",
+      "to": "app/dashboard/tutor/marking/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/marking-queue.spec.ts",
+      "to": "components/exercises/AttemptReview.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

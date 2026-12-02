@@ -8,7 +8,7 @@ mindmap
   root((tutoring-paper))
     m1["🖥 Frontend"]
       m2["page.tsx"]
-        m3["Printable worksheet labels (QR + text tag) per student writt…"]
+        m3["Printable worksheet labels (template H: a print sheet of QR …"]
       m4["PaperMarkForm.tsx"]
         m5["Staff mark one piece of paper work (score / out of / feedbac…"]
       m6["PaperUpload.tsx"]

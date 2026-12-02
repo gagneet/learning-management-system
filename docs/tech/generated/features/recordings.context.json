@@ -35,7 +35,7 @@
     {
       "code": "DYNAMIC_HTTP_REQUEST",
       "severity": "info",
-      "message": "GET /recordings could be served by 17 handlers, more than max_ambiguous_targets (12); the URL is too open to link.",
+      "message": "GET /recordings could be served by 16 handlers, more than max_ambiguous_targets (12); the URL is too open to link.",
       "evidence": "lib/video-service.ts:333"
     }
   ],

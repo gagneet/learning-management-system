@@ -1,5 +1,5 @@
 // @featuretrace:marketing-site — The seven feature pages' content: one record each, rendered by the shared feature template.
-// Layer: shared
+// Layer: domain
 // Data flow: FEATURES → app/features/[slug]/page.tsx → components/marketing/FeatureTemplate.tsx; app/features/page.tsx; app/page.tsx
 // Related: components/marketing/FeatureTemplate.tsx, components/marketing/FeatureIndex.tsx, components/marketing/HomeContent.tsx
 // Tests: tests/api/marketing-pages.test.ts

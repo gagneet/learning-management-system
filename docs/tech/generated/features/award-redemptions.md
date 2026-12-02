@@ -15,28 +15,33 @@ mindmap
     m5["Code: router"]
       m6["app/api/v1/award-redemptions/#91;id#93;/route.ts"]
       m7["app/api/v1/award-redemptions/route.ts"]
-    m8["Code: model"]
-      m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m10["prisma/schema.prisma"]
-    m11["Stores"]
-      m12["AwardRedemption (PostgreSQL table)"]
-      m13["GamificationProfile (PostgreSQL table)"]
-      m14["XPTransaction (PostgreSQL table)"]
-      m15["Award (PostgreSQL table)"]
-      m16["User (PostgreSQL table)"]
-    m17["Gaps"]
-      m18["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/#91;id#93;/route.ts"]
-      m19["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/#91;id#93;/route.ts"]
-      m20["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/route.ts"]
+    m8["Code: service"]
+      m9["lib/audit.ts"]
+      m10["lib/gamification-utils.ts"]
+    m11["Code: model"]
+      m12["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m13["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m14["prisma/schema.prisma"]
+    m15["Stores"]
+      m16["XPTransaction (PostgreSQL table)"]
+      m17["GamificationProfile (PostgreSQL table)"]
+      m18["AwardRedemption (PostgreSQL table)"]
+      m19["Award (PostgreSQL table)"]
+      m20["AuditEvent (PostgreSQL table)"]
+      m21["User (PostgreSQL table)"]
+    m22["Gaps"]
+      m23["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/#91;id#93;/route.ts"]
+      m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/#91;id#93;/route.ts"]
+      m25["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/v1/award-redemptions/{id}` | app/api/v1/award-redemptions/[id]/route.ts:85 | none found | Award, AwardRedemption, GamificationProfile, XPTransaction | exact |
+| PATCH | `/api/v1/award-redemptions/{id}` | app/api/v1/award-redemptions/[id]/route.ts:92 | none found | AuditEvent, Award, AwardRedemption, GamificationProfile, XPTransaction | exact |
 | GET | `/api/v1/award-redemptions` | app/api/v1/award-redemptions/route.ts:6 | none found | AwardRedemption, User | exact |
-| GET | `/api/v1/award-redemptions/{id}` | app/api/v1/award-redemptions/[id]/route.ts:6 | none found | AwardRedemption | exact |
+| GET | `/api/v1/award-redemptions/{id}` | app/api/v1/award-redemptions/[id]/route.ts:13 | none found | AwardRedemption | exact |
 
 ## Pages
 
@@ -48,7 +53,10 @@ None found.
 |---|---|
 | app/api/v1/award-redemptions/[id]/route.ts | router |
 | app/api/v1/award-redemptions/route.ts | router |
+| lib/audit.ts | service |
+| lib/gamification-utils.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -67,9 +75,9 @@ Start with `repolens analyze --query award-redemptions`. If you add runtime tele
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/v1/award-redemptions/{id}` | feature endpoint | no static caller found → PATCH /api/v1/award-redemptions/{id} → app/api/v1/award-redemptions/[id]/route.ts:85 → Award → AwardRedemption → GamificationProfile → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/award-redemptions/{id}` | feature endpoint | no static caller found → PATCH /api/v1/award-redemptions/{id} → app/api/v1/award-redemptions/[id]/route.ts:92 → AuditEvent → Award → AwardRedemption → GamificationProfile → XPTransaction | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/award-redemptions` | feature endpoint | no static caller found → GET /api/v1/award-redemptions → app/api/v1/award-redemptions/route.ts:6 → AwardRedemption → User | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/award-redemptions/{id}` | feature endpoint | no static caller found → GET /api/v1/award-redemptions/{id} → app/api/v1/award-redemptions/[id]/route.ts:6 → AwardRedemption | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/award-redemptions/{id}` | feature endpoint | no static caller found → GET /api/v1/award-redemptions/{id} → app/api/v1/award-redemptions/[id]/route.ts:13 → AwardRedemption | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

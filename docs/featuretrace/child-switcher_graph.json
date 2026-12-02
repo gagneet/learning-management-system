@@ -1,0 +1,121 @@
+{
+  "tag": "child-switcher",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "components/shell/ChildSwitcher.tsx",
+      "tag": "child-switcher",
+      "layer": "frontend",
+      "description": "Header pill: pick which child every parent page shows; stays on the same page.",
+      "data_flow": "click → cookie al_child → router.refresh() → parent pages read selectedChild()",
+      "related": [
+        "lib/parent-child.ts",
+        "components/shell/ParentNav.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/parent-child.ts",
+      "tag": "child-switcher",
+      "layer": "domain",
+      "description": "Which of a parent's children the parent pages show: the header pill's choice, else the first child.",
+      "data_flow": "ChildSwitcher → cookie al_child → selectedChild(children, cookie) on parent pages",
+      "related": [
+        "components/shell/ChildSwitcher.tsx",
+        "components/shell/AppShellFrame.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-child.test.ts",
+      "tag": "child-switcher",
+      "layer": "test",
+      "description": "The header's child choice only ever selects one of the parent's own children.",
+      "data_flow": "",
+      "related": [
+        "lib/parent-child.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/shell/ChildSwitcher.tsx",
+      "to": "cookie al_child",
+      "type": "data_flow",
+      "label": "click → cookie al_child"
+    },
+    {
+      "from": "components/shell/ChildSwitcher.tsx",
+      "to": "router.refresh()",
+      "type": "data_flow",
+      "label": "cookie al_child → router.refresh()"
+    },
+    {
+      "from": "components/shell/ChildSwitcher.tsx",
+      "to": "parent pages read selectedChild()",
+      "type": "data_flow",
+      "label": "router.refresh() → parent pages read selectedChild()"
+    },
+    {
+      "from": "components/shell/ChildSwitcher.tsx",
+      "to": "lib/parent-child.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/ChildSwitcher.tsx",
+      "to": "components/shell/ParentNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-child.ts",
+      "to": "cookie al_child",
+      "type": "data_flow",
+      "label": "ChildSwitcher → cookie al_child"
+    },
+    {
+      "from": "lib/parent-child.ts",
+      "to": "selectedChild(children, cookie) on parent pages",
+      "type": "data_flow",
+      "label": "cookie al_child → selectedChild(children, cookie) on parent pages"
+    },
+    {
+      "from": "lib/parent-child.ts",
+      "to": "components/shell/ChildSwitcher.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-child.ts",
+      "to": "components/shell/AppShellFrame.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-child.test.ts",
+      "to": "lib/parent-child.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -1,0 +1,231 @@
+{
+  "tag": "parent-sessions",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "tag": "parent-sessions",
+      "layer": "frontend",
+      "description": "Parent Sessions page (template B, card rows grouped by day): upcoming with Report absence, past four weeks with attendance.",
+      "data_flow": "page.tsx (Prisma → lib/parent-sessions) → ParentSessionsData props → this view (centre-scoped)",
+      "related": [
+        "app/dashboard/parent/sessions/page.tsx",
+        "lib/parent-sessions.ts",
+        "components/parent/ReportAbsenceButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-sessions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/parent/sessions/page.tsx",
+      "tag": "parent-sessions",
+      "layer": "frontend",
+      "description": "Parent Sessions page: the selected child's upcoming sessions (with Report absence) and the past four weeks.",
+      "data_flow": "auth (PARENT) → children → selectedChild(al_child cookie) → that child's enrolments (+ their attendance) → lib/parent-sessions → ParentSessionsView (centre-scoped)",
+      "related": [
+        "lib/parent-sessions.ts",
+        "lib/parent-child.ts",
+        "app/dashboard/parent/sessions/ParentSessionsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-sessions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/parent-sessions.ts",
+      "tag": "parent-sessions",
+      "layer": "domain",
+      "description": "Pure shaping for the parent Sessions page: rows in centre time, place and attendance in words, day groups.",
+      "data_flow": "app/dashboard/parent/sessions/page.tsx (Prisma rows) → sessionRows → groupByDay → ParentSessionsView (centre-scoped)",
+      "related": [
+        "app/dashboard/parent/sessions/page.tsx",
+        "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+        "lib/parent-overview.ts (dayLabel, whenLabel)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-sessions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-sessions.test.ts",
+      "tag": "parent-sessions",
+      "layer": "test",
+      "description": "Parent Sessions page: the child's upcoming sessions and the past four weeks, grouped by day in centre time.",
+      "data_flow": "enrolment rows → sessionRows → groupByDay in centre time (centre-scoped)",
+      "related": [
+        "lib/parent-sessions.ts",
+        "app/dashboard/parent/sessions/ParentSessionsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "to": "lib/parent-sessions)",
+      "type": "data_flow",
+      "label": "page.tsx (Prisma → lib/parent-sessions)"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "to": "ParentSessionsData props",
+      "type": "data_flow",
+      "label": "lib/parent-sessions) → ParentSessionsData props"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "to": "this view (centre-scoped)",
+      "type": "data_flow",
+      "label": "ParentSessionsData props → this view (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "to": "app/dashboard/parent/sessions/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "to": "lib/parent-sessions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "to": "components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/page.tsx",
+      "to": "children",
+      "type": "data_flow",
+      "label": "auth (PARENT) → children"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/page.tsx",
+      "to": "selectedChild(al_child cookie)",
+      "type": "data_flow",
+      "label": "children → selectedChild(al_child cookie)"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/page.tsx",
+      "to": "that child's enrolments (+ their attendance)",
+      "type": "data_flow",
+      "label": "selectedChild(al_child cookie) → that child's enrolments (+ their attendance)"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/page.tsx",
+      "to": "lib/parent-sessions",
+      "type": "data_flow",
+      "label": "that child's enrolments (+ their attendance) → lib/parent-sessions"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/page.tsx",
+      "to": "ParentSessionsView (centre-scoped)",
+      "type": "data_flow",
+      "label": "lib/parent-sessions → ParentSessionsView (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/page.tsx",
+      "to": "lib/parent-sessions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/page.tsx",
+      "to": "lib/parent-child.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/page.tsx",
+      "to": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-sessions.ts",
+      "to": "sessionRows",
+      "type": "data_flow",
+      "label": "app/dashboard/parent/sessions/page.tsx (Prisma rows) → sessionRows"
+    },
+    {
+      "from": "lib/parent-sessions.ts",
+      "to": "groupByDay",
+      "type": "data_flow",
+      "label": "sessionRows → groupByDay"
+    },
+    {
+      "from": "lib/parent-sessions.ts",
+      "to": "ParentSessionsView (centre-scoped)",
+      "type": "data_flow",
+      "label": "groupByDay → ParentSessionsView (centre-scoped)"
+    },
+    {
+      "from": "lib/parent-sessions.ts",
+      "to": "app/dashboard/parent/sessions/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-sessions.ts",
+      "to": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-sessions.ts",
+      "to": "lib/parent-overview.ts (dayLabel, whenLabel)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-sessions.test.ts",
+      "to": "sessionRows",
+      "type": "data_flow",
+      "label": "enrolment rows → sessionRows"
+    },
+    {
+      "from": "tests/api/parent-sessions.test.ts",
+      "to": "groupByDay in centre time (centre-scoped)",
+      "type": "data_flow",
+      "label": "sessionRows → groupByDay in centre time (centre-scoped)"
+    },
+    {
+      "from": "tests/api/parent-sessions.test.ts",
+      "to": "lib/parent-sessions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-sessions.test.ts",
+      "to": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

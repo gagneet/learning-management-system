@@ -1,0 +1,169 @@
+{
+  "tag": "theme-mode",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/layout.tsx",
+      "tag": "theme-mode",
+      "layer": "frontend",
+      "description": "Boot script paints the saved theme on <html> before hydration (no flash).",
+      "data_flow": "localStorage.themeMode → <html class=theme-*|dark>",
+      "related": [
+        "contexts/ThemeContext.tsx",
+        "app/globals.css"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/ThemeToggle.tsx",
+      "tag": "theme-mode",
+      "layer": "frontend",
+      "description": "Light / Gray / Dark buttons (aria-pressed) that call setThemeMode.",
+      "data_flow": "click → ThemeContext.setThemeMode",
+      "related": [
+        "contexts/ThemeContext.tsx",
+        "tests/theme.spec.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "contexts/ThemeContext.tsx",
+      "tag": "theme-mode",
+      "layer": "frontend",
+      "description": "ThemeProvider: loads the saved theme (session or localStorage) and applies it to <html> via applyThemeMode.",
+      "data_flow": "ThemeToggle → setThemeMode → applyThemeMode(<html>) + PATCH /api/users/theme + localStorage",
+      "related": [
+        "components/ThemeToggle.tsx",
+        "app/layout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "tests/theme.spec.ts",
+      "tag": "theme-mode",
+      "layer": "test",
+      "description": "E2E: Light / Gray / Dark actually change what the user sees, and the choice survives a reload.",
+      "data_flow": "ThemeToggle → ThemeContext.setThemeMode → <html class=\"dark|theme-gray\"> + /api/users/theme",
+      "related": [
+        "contexts/ThemeContext.tsx",
+        "components/ThemeToggle.tsx",
+        "app/layout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/layout.tsx",
+      "to": "<html class=theme-*|dark>",
+      "type": "data_flow",
+      "label": "localStorage.themeMode → <html class=theme-*|dark>"
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "contexts/ThemeContext.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "app/globals.css",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ThemeToggle.tsx",
+      "to": "ThemeContext.setThemeMode",
+      "type": "data_flow",
+      "label": "click → ThemeContext.setThemeMode"
+    },
+    {
+      "from": "components/ThemeToggle.tsx",
+      "to": "contexts/ThemeContext.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ThemeToggle.tsx",
+      "to": "tests/theme.spec.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "contexts/ThemeContext.tsx",
+      "to": "setThemeMode",
+      "type": "data_flow",
+      "label": "ThemeToggle → setThemeMode"
+    },
+    {
+      "from": "contexts/ThemeContext.tsx",
+      "to": "applyThemeMode(<html>) + PATCH /api/users/theme + localStorage",
+      "type": "data_flow",
+      "label": "setThemeMode → applyThemeMode(<html>) + PATCH /api/users/theme + localStorage"
+    },
+    {
+      "from": "contexts/ThemeContext.tsx",
+      "to": "components/ThemeToggle.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "contexts/ThemeContext.tsx",
+      "to": "app/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/theme.spec.ts",
+      "to": "ThemeContext.setThemeMode",
+      "type": "data_flow",
+      "label": "ThemeToggle → ThemeContext.setThemeMode"
+    },
+    {
+      "from": "tests/theme.spec.ts",
+      "to": "<html class=\"dark|theme-gray\"> + /api/users/theme",
+      "type": "data_flow",
+      "label": "ThemeContext.setThemeMode → <html class=\"dark|theme-gray\"> + /api/users/theme"
+    },
+    {
+      "from": "tests/theme.spec.ts",
+      "to": "contexts/ThemeContext.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/theme.spec.ts",
+      "to": "components/ThemeToggle.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/theme.spec.ts",
+      "to": "app/layout.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

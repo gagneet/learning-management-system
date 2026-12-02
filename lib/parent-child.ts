@@ -1,5 +1,5 @@
 // @featuretrace:child-switcher — Which of a parent's children the parent pages show: the header pill's choice, else the first child.
-// Layer: shared
+// Layer: domain
 // Data flow: ChildSwitcher → cookie al_child → selectedChild(children, cookie) on parent pages
 // Related: components/shell/ChildSwitcher.tsx
 //          components/shell/AppShellFrame.tsx

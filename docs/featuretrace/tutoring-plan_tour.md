@@ -21,9 +21,9 @@
 
 **Step 1** — `app/dashboard/tutor/planner/SessionPlannerClient.tsx`
 
-> Planner screen: calendar of the tutor's sessions and the plan-a-session form.
+> Planner screen (template E): header, then the plan-a-session workspace.
 
-**Data flow:** planner page props → CalendarView / PlanSessionForm → POST /api/academic/sessions/manage (centre-scoped)
+**Data flow:** planner page props → PlanSessionForm → POST /api/academic/sessions/manage (centre-scoped)
 
 **Related files:**
 - `app/dashboard/tutor/planner/page.tsx`
@@ -33,25 +33,28 @@
 
 **Step 2** — `app/dashboard/tutor/planner/page.tsx`
 
-> Tutor planner: month calendar plus the "plan a session" form with each student's level.
+> Tutor planner: students with their levels, a live preview of each plan, and the level-lesson library.
 
-**Data flow:** auth() → prisma (own sessions this month, centre students + placements, centre settings) → SessionPlannerClient (centre-scoped)
+**Data flow:** auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)
 
 **Related files:**
 - `app/dashboard/tutor/planner/SessionPlannerClient.tsx`
 - `components/tutoring/PlanSessionForm.tsx`
+- `lib/tutoring/session-views.ts`
 - `app/api/academic/sessions/manage/route.ts`
 
 ---
 
 **Step 3** — `app/dashboard/tutor/sessions/[id]/page.tsx`
 
-> Tutor's session page: details, every student's plan (PlanEditor) and attendance.
+> Tutor's session page (template C): header with "Start session" into the console, attendance tiles,
 
-**Data flow:** auth() → prisma.session (own, with enrolments + planItems) → PlanEditor (centre-scoped)
+**Data flow:** auth() → prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)
 
 **Related files:**
 - `components/tutoring/PlanEditor.tsx`
+- `components/tutoring/SessionListParts.tsx`
+- `lib/tutoring/session-views.ts (rosterGroups — same location rule as the live console)`
 - `lib/tutoring/levels.ts`
 
 ---
@@ -70,7 +73,7 @@
 
 **Step 5** — `components/tutoring/PlanSessionForm.tsx`
 
-> Tutor's "plan a session" form: when, how long, where, which students and which subject each.
+> Plan-a-session workspace: session details, then three columns — students, plan items
 
 **Data flow:** this form → POST /api/academic/sessions/manage (startLocal in centre time) → session plan page (centre-scoped)
 
@@ -78,6 +81,7 @@
 - `app/api/academic/sessions/manage/route.ts`
 - `app/dashboard/tutor/planner/page.tsx`
 - `components/tutoring/GroupSizeWarning.tsx`
+- `lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)`
 
 ---
 

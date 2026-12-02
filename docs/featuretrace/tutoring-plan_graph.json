@@ -50,8 +50,8 @@
       "file": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
       "tag": "tutoring-plan",
       "layer": "frontend",
-      "description": "Planner screen: calendar of the tutor's sessions and the plan-a-session form.",
-      "data_flow": "planner page props → CalendarView / PlanSessionForm → POST /api/academic/sessions/manage (centre-scoped)",
+      "description": "Planner screen (template E): header, then the plan-a-session workspace.",
+      "data_flow": "planner page props → PlanSessionForm → POST /api/academic/sessions/manage (centre-scoped)",
       "related": [
         "app/dashboard/tutor/planner/page.tsx",
         "components/tutoring/PlanSessionForm.tsx"
@@ -60,17 +60,18 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 2
+      "line_no": 1
     },
     {
       "file": "app/dashboard/tutor/planner/page.tsx",
       "tag": "tutoring-plan",
       "layer": "frontend",
-      "description": "Tutor planner: month calendar plus the \"plan a session\" form with each student's level.",
-      "data_flow": "auth() → prisma (own sessions this month, centre students + placements, centre settings) → SessionPlannerClient (centre-scoped)",
+      "description": "Tutor planner: students with their levels, a live preview of each plan, and the level-lesson library.",
+      "data_flow": "auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)",
       "related": [
         "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
         "components/tutoring/PlanSessionForm.tsx",
+        "lib/tutoring/session-views.ts",
         "app/api/academic/sessions/manage/route.ts"
       ],
       "toggle": null,
@@ -83,10 +84,12 @@
       "file": "app/dashboard/tutor/sessions/[id]/page.tsx",
       "tag": "tutoring-plan",
       "layer": "frontend",
-      "description": "Tutor's session page: details, every student's plan (PlanEditor) and attendance.",
-      "data_flow": "auth() → prisma.session (own, with enrolments + planItems) → PlanEditor (centre-scoped)",
+      "description": "Tutor's session page (template C): header with \"Start session\" into the console, attendance tiles,",
+      "data_flow": "auth() → prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)",
       "related": [
         "components/tutoring/PlanEditor.tsx",
+        "components/tutoring/SessionListParts.tsx",
+        "lib/tutoring/session-views.ts (rosterGroups — same location rule as the live console)",
         "lib/tutoring/levels.ts"
       ],
       "toggle": null,
@@ -115,12 +118,13 @@
       "file": "components/tutoring/PlanSessionForm.tsx",
       "tag": "tutoring-plan",
       "layer": "frontend",
-      "description": "Tutor's \"plan a session\" form: when, how long, where, which students and which subject each.",
+      "description": "Plan-a-session workspace: session details, then three columns — students, plan items",
       "data_flow": "this form → POST /api/academic/sessions/manage (startLocal in centre time) → session plan page (centre-scoped)",
       "related": [
         "app/api/academic/sessions/manage/route.ts",
         "app/dashboard/tutor/planner/page.tsx",
-        "components/tutoring/GroupSizeWarning.tsx"
+        "components/tutoring/GroupSizeWarning.tsx",
+        "lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)"
       ],
       "toggle": null,
       "collections": [],
@@ -295,15 +299,15 @@
     },
     {
       "from": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
-      "to": "CalendarView / PlanSessionForm",
+      "to": "PlanSessionForm",
       "type": "data_flow",
-      "label": "planner page props → CalendarView / PlanSessionForm"
+      "label": "planner page props → PlanSessionForm"
     },
     {
       "from": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
       "to": "POST /api/academic/sessions/manage (centre-scoped)",
       "type": "data_flow",
-      "label": "CalendarView / PlanSessionForm → POST /api/academic/sessions/manage (centre-scoped)"
+      "label": "PlanSessionForm → POST /api/academic/sessions/manage (centre-scoped)"
     },
     {
       "from": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
@@ -319,15 +323,9 @@
     },
     {
       "from": "app/dashboard/tutor/planner/page.tsx",
-      "to": "prisma (own sessions this month, centre students + placements, centre settings)",
+      "to": "prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)",
       "type": "data_flow",
-      "label": "auth() → prisma (own sessions this month, centre students + placements, centre settings)"
-    },
-    {
-      "from": "app/dashboard/tutor/planner/page.tsx",
-      "to": "SessionPlannerClient (centre-scoped)",
-      "type": "data_flow",
-      "label": "prisma (own sessions this month, centre students + placements, centre settings) → SessionPlannerClient (centre-scoped)"
+      "label": "auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)"
     },
     {
       "from": "app/dashboard/tutor/planner/page.tsx",
@@ -343,25 +341,37 @@
     },
     {
       "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "lib/tutoring/session-views.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
       "to": "app/api/academic/sessions/manage/route.ts",
       "type": "related",
       "label": ""
     },
     {
       "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
-      "to": "prisma.session (own, with enrolments + planItems)",
+      "to": "prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)",
       "type": "data_flow",
-      "label": "auth() → prisma.session (own, with enrolments + planItems)"
-    },
-    {
-      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
-      "to": "PlanEditor (centre-scoped)",
-      "type": "data_flow",
-      "label": "prisma.session (own, with enrolments + planItems) → PlanEditor (centre-scoped)"
+      "label": "auth() → prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)"
     },
     {
       "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
       "to": "components/tutoring/PlanEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "to": "components/tutoring/SessionListParts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "to": "lib/tutoring/session-views.ts (rosterGroups — same location rule as the live console)",
       "type": "related",
       "label": ""
     },
@@ -422,6 +432,12 @@
     {
       "from": "components/tutoring/PlanSessionForm.tsx",
       "to": "components/tutoring/GroupSizeWarning.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)",
       "type": "related",
       "label": ""
     },

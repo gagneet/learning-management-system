@@ -12,10 +12,11 @@
         {
           "symbol": "PATCH",
           "file": "app/api/catchups/[id]/route.ts",
-          "line": 16
+          "line": 17
         }
       ],
       "callers": [
+        "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
         "components/catchups/CatchUpControls.tsx:37"
       ],
       "stores": [
@@ -32,6 +33,10 @@
     {
       "path": "app/api/catchups/[id]/route.ts",
       "layer": "router"
+    },
+    {
+      "path": "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx",
+      "layer": "frontend"
     },
     {
       "path": "components/catchups/CatchUpControls.tsx",
@@ -71,17 +76,19 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
+          "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
           "components/catchups/CatchUpControls.tsx:37",
           "PATCH /api/catchups/{id}",
-          "app/api/catchups/[id]/route.ts:16",
+          "app/api/catchups/[id]/route.ts:17",
           "AuditEvent",
           "CatchUpPackage"
         ],
         "caller_locations": [
+          "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
           "components/catchups/CatchUpControls.tsx:37"
         ],
         "handler_locations": [
-          "app/api/catchups/[id]/route.ts:16"
+          "app/api/catchups/[id]/route.ts:17"
         ],
         "stores": [
           "AuditEvent",

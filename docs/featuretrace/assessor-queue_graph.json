@@ -1,0 +1,614 @@
+{
+  "tag": "assessor-queue",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 14,
+  "nodes": [
+    {
+      "file": "app/api/v1/marking-queue/marks/route.ts",
+      "tag": "assessor-queue",
+      "layer": "router",
+      "description": "POST a rubric mark: save a draft or release it (written through to the student's work).",
+      "data_flow": "rubric panel → POST /api/v1/marking-queue/marks → validateRubricMark → saveMark (WorkMark + source record + audit) (centre from session only)",
+      "related": [
+        "lib/marking/load.ts",
+        "lib/marking/rubrics.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-queue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/marking-queue/route.ts",
+      "tag": "assessor-queue",
+      "layer": "router",
+      "description": "GET the centre's marking queue (optionally one type), with filter counts and KPIs.",
+      "data_flow": "assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround → { items, counts, kpis } (centre-scoped)",
+      "related": [
+        "lib/marking/load.ts",
+        "lib/marking/queue.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-queue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/assessor/AssessorQueue.tsx",
+      "tag": "assessor-queue",
+      "layer": "frontend",
+      "description": "Three panes: filterable queue (oldest first) | the work | rubric (0–4 per criterion), feedback, Release & next.",
+      "data_flow": "rows (server) → select → POST /api/v1/marking-queue/marks (draft | release) → router.refresh() → next item",
+      "related": [
+        "app/dashboard/assessor/page.tsx",
+        "app/api/v1/marking-queue/marks/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/assessor/page.tsx",
+      "tag": "assessor-queue",
+      "layer": "router",
+      "description": "Assessor home: the centre's marking queue (list | preview | rubric), oldest first.",
+      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadQueue + loadTurnaround → AssessorQueue (client) (centre-scoped)",
+      "related": [
+        "app/dashboard/assessor/AssessorQueue.tsx",
+        "lib/marking/load.ts",
+        "lib/marking/queue.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/assessor/promotions/page.tsx",
+      "tag": "assessor-queue",
+      "layer": "router",
+      "description": "Promotion tests: the marking queue filtered to submitted promotion tests (same panes, rubric and release).",
+      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadQueue (kind PROMOTION) + loadTurnaround → AssessorQueue (title, no type pills) (centre-scoped)",
+      "related": [
+        "app/dashboard/assessor/page.tsx, app/dashboard/assessor/AssessorQueue.tsx, lib/marking/load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/assessor/rubrics/page.tsx",
+      "tag": "assessor-queue",
+      "layer": "router",
+      "description": "Rubrics library (template B, read-only): each built-in rubric, the subjects that use it, its four 0–4 criteria.",
+      "data_flow": "auth() → MARKING_QUEUE_VIEW → RUBRIC_LIBRARY (lib/marking/rubrics.ts) → cards with criterion tables",
+      "related": [
+        "lib/marking/rubrics.ts, app/dashboard/assessor/AssessorQueue.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/academic/lesson-progress.ts",
+      "tag": "assessor-queue",
+      "layer": "domain",
+      "description": "After a level lesson is marked: recount the level's lessons and flag readiness for promotion.",
+      "data_flow": "lesson-completions route / assessor release (lib/marking/load.ts) → refreshLessonProgress → StudentAgeAssessment (+ notify the placing tutor)",
+      "related": [
+        "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+        "lib/marking/load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/claim.ts",
+      "tag": "assessor-queue",
+      "layer": "domain",
+      "description": "Persist a WorkMark so that a release happens at most once (no double write-through).",
+      "data_flow": "saveMark → persistMark: create (unique kind+itemId) or compare-and-set DRAFT→… ; RELEASED rows are never touched again",
+      "related": [
+        "lib/marking/load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-claim.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/load.ts",
+      "tag": "assessor-queue",
+      "layer": "domain",
+      "description": "DB side of the queue: gather markable work across four sources, save drafts, release marks.",
+      "data_flow": "PaperWork (unmarked) + HomeworkAssignment (SUBMITTED) + AgeLessonCompletion (SUBMITTED) + AgePromotionAttempt (submitted, ungraded)",
+      "related": [
+        "lib/marking/queue.ts",
+        "lib/marking/rubrics.ts",
+        "lib/academic/lesson-progress.ts",
+        "app/api/v1/marking-queue/route.ts",
+        "app/api/v1/marking-queue/marks/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/queue.ts",
+      "tag": "assessor-queue",
+      "layer": "domain",
+      "description": "Pure queue logic: one shape for every markable item, oldest first, ages, SLA, KPIs.",
+      "data_flow": "lib/marking/load.ts (DB rows → QueueItem) → sortQueue / typeCounts / queueKpis → API + assessor page",
+      "related": [
+        "lib/marking/load.ts",
+        "app/api/v1/marking-queue/route.ts",
+        "app/dashboard/assessor/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-queue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/rubrics.ts",
+      "tag": "assessor-queue",
+      "layer": "domain",
+      "description": "Rubrics: four criteria scored 0–4 per subject, and validation of a rubric mark.",
+      "data_flow": "",
+      "related": [
+        "lib/marking/queue.ts",
+        "app/api/v1/marking-queue/marks/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-queue.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/marking-claim.test.ts",
+      "tag": "assessor-queue",
+      "layer": "test",
+      "description": "A mark is released at most once, even when two releases race (review on #89).",
+      "data_flow": "",
+      "related": [
+        "lib/marking/claim.ts",
+        "lib/marking/load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/marking-queue.test.ts",
+      "tag": "assessor-queue",
+      "layer": "test",
+      "description": "The Assessor role and its marking queue: who may see it, how it sorts, rubric totals, release.",
+      "data_flow": "",
+      "related": [
+        "lib/marking/queue.ts",
+        "lib/marking/rubrics.ts",
+        "app/api/v1/marking-queue/route.ts",
+        "app/api/v1/marking-queue/marks/route.ts",
+        "lib/rbac.ts",
+        "lib/navigation.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/assessor-queue.spec.ts",
+      "tag": "assessor-queue",
+      "layer": "test",
+      "description": "E2E: the Assessor signs in to the marking queue; other roles can't open it.",
+      "data_flow": "",
+      "related": [
+        "app/dashboard/assessor/page.tsx",
+        "app/api/v1/marking-queue/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/marking-queue/marks/route.ts",
+      "to": "POST /api/v1/marking-queue/marks",
+      "type": "data_flow",
+      "label": "rubric panel → POST /api/v1/marking-queue/marks"
+    },
+    {
+      "from": "app/api/v1/marking-queue/marks/route.ts",
+      "to": "validateRubricMark",
+      "type": "data_flow",
+      "label": "POST /api/v1/marking-queue/marks → validateRubricMark"
+    },
+    {
+      "from": "app/api/v1/marking-queue/marks/route.ts",
+      "to": "saveMark (WorkMark + source record + audit) (centre from session only)",
+      "type": "data_flow",
+      "label": "validateRubricMark → saveMark (WorkMark + source record + audit) (centre from session only)"
+    },
+    {
+      "from": "app/api/v1/marking-queue/marks/route.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/marking-queue/marks/route.ts",
+      "to": "lib/marking/rubrics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/marking-queue/route.ts",
+      "to": "GET /api/v1/marking-queue?type=Paper|Online|Test",
+      "type": "data_flow",
+      "label": "assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test"
+    },
+    {
+      "from": "app/api/v1/marking-queue/route.ts",
+      "to": "loadQueue + loadTurnaround",
+      "type": "data_flow",
+      "label": "GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround"
+    },
+    {
+      "from": "app/api/v1/marking-queue/route.ts",
+      "to": "{ items, counts, kpis } (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadQueue + loadTurnaround → { items, counts, kpis } (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/marking-queue/route.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/marking-queue/route.ts",
+      "to": "lib/marking/queue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/assessor/AssessorQueue.tsx",
+      "to": "select",
+      "type": "data_flow",
+      "label": "rows (server) → select"
+    },
+    {
+      "from": "app/dashboard/assessor/AssessorQueue.tsx",
+      "to": "POST /api/v1/marking-queue/marks (draft | release)",
+      "type": "data_flow",
+      "label": "select → POST /api/v1/marking-queue/marks (draft | release)"
+    },
+    {
+      "from": "app/dashboard/assessor/AssessorQueue.tsx",
+      "to": "router.refresh()",
+      "type": "data_flow",
+      "label": "POST /api/v1/marking-queue/marks (draft | release) → router.refresh()"
+    },
+    {
+      "from": "app/dashboard/assessor/AssessorQueue.tsx",
+      "to": "next item",
+      "type": "data_flow",
+      "label": "router.refresh() → next item"
+    },
+    {
+      "from": "app/dashboard/assessor/AssessorQueue.tsx",
+      "to": "app/dashboard/assessor/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/assessor/AssessorQueue.tsx",
+      "to": "app/api/v1/marking-queue/marks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/assessor/page.tsx",
+      "to": "MARKING_QUEUE_VIEW",
+      "type": "data_flow",
+      "label": "auth() → MARKING_QUEUE_VIEW"
+    },
+    {
+      "from": "app/dashboard/assessor/page.tsx",
+      "to": "loadQueue + loadTurnaround",
+      "type": "data_flow",
+      "label": "MARKING_QUEUE_VIEW → loadQueue + loadTurnaround"
+    },
+    {
+      "from": "app/dashboard/assessor/page.tsx",
+      "to": "AssessorQueue (client) (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadQueue + loadTurnaround → AssessorQueue (client) (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/assessor/page.tsx",
+      "to": "app/dashboard/assessor/AssessorQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/assessor/page.tsx",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/assessor/page.tsx",
+      "to": "lib/marking/queue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/assessor/promotions/page.tsx",
+      "to": "MARKING_QUEUE_VIEW",
+      "type": "data_flow",
+      "label": "auth() → MARKING_QUEUE_VIEW"
+    },
+    {
+      "from": "app/dashboard/assessor/promotions/page.tsx",
+      "to": "loadQueue (kind PROMOTION) + loadTurnaround",
+      "type": "data_flow",
+      "label": "MARKING_QUEUE_VIEW → loadQueue (kind PROMOTION) + loadTurnaround"
+    },
+    {
+      "from": "app/dashboard/assessor/promotions/page.tsx",
+      "to": "AssessorQueue (title, no type pills) (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadQueue (kind PROMOTION) + loadTurnaround → AssessorQueue (title, no type pills) (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/assessor/promotions/page.tsx",
+      "to": "app/dashboard/assessor/page.tsx, app/dashboard/assessor/AssessorQueue.tsx, lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/assessor/rubrics/page.tsx",
+      "to": "MARKING_QUEUE_VIEW",
+      "type": "data_flow",
+      "label": "auth() → MARKING_QUEUE_VIEW"
+    },
+    {
+      "from": "app/dashboard/assessor/rubrics/page.tsx",
+      "to": "RUBRIC_LIBRARY (lib/marking/rubrics.ts)",
+      "type": "data_flow",
+      "label": "MARKING_QUEUE_VIEW → RUBRIC_LIBRARY (lib/marking/rubrics.ts)"
+    },
+    {
+      "from": "app/dashboard/assessor/rubrics/page.tsx",
+      "to": "cards with criterion tables",
+      "type": "data_flow",
+      "label": "RUBRIC_LIBRARY (lib/marking/rubrics.ts) → cards with criterion tables"
+    },
+    {
+      "from": "app/dashboard/assessor/rubrics/page.tsx",
+      "to": "lib/marking/rubrics.ts, app/dashboard/assessor/AssessorQueue.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "refreshLessonProgress",
+      "type": "data_flow",
+      "label": "lesson-completions route / assessor release (lib/marking/load.ts) → refreshLessonProgress"
+    },
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "StudentAgeAssessment (+ notify the placing tutor)",
+      "type": "data_flow",
+      "label": "refreshLessonProgress → StudentAgeAssessment (+ notify the placing tutor)"
+    },
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/claim.ts",
+      "to": "persistMark: create (unique kind+itemId) or compare-and-set DRAFT",
+      "type": "data_flow",
+      "label": "saveMark → persistMark: create (unique kind+itemId) or compare-and-set DRAFT"
+    },
+    {
+      "from": "lib/marking/claim.ts",
+      "to": "… ; RELEASED rows are never touched again",
+      "type": "data_flow",
+      "label": "persistMark: create (unique kind+itemId) or compare-and-set DRAFT → … ; RELEASED rows are never touched again"
+    },
+    {
+      "from": "lib/marking/claim.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/load.ts",
+      "to": "lib/marking/queue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/load.ts",
+      "to": "lib/marking/rubrics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/load.ts",
+      "to": "lib/academic/lesson-progress.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/load.ts",
+      "to": "app/api/v1/marking-queue/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/load.ts",
+      "to": "app/api/v1/marking-queue/marks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/queue.ts",
+      "to": "QueueItem)",
+      "type": "data_flow",
+      "label": "lib/marking/load.ts (DB rows → QueueItem)"
+    },
+    {
+      "from": "lib/marking/queue.ts",
+      "to": "sortQueue / typeCounts / queueKpis",
+      "type": "data_flow",
+      "label": "QueueItem) → sortQueue / typeCounts / queueKpis"
+    },
+    {
+      "from": "lib/marking/queue.ts",
+      "to": "API + assessor page",
+      "type": "data_flow",
+      "label": "sortQueue / typeCounts / queueKpis → API + assessor page"
+    },
+    {
+      "from": "lib/marking/queue.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/queue.ts",
+      "to": "app/api/v1/marking-queue/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/queue.ts",
+      "to": "app/dashboard/assessor/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/rubrics.ts",
+      "to": "lib/marking/queue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/rubrics.ts",
+      "to": "app/api/v1/marking-queue/marks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-claim.test.ts",
+      "to": "lib/marking/claim.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-claim.test.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-queue.test.ts",
+      "to": "lib/marking/queue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-queue.test.ts",
+      "to": "lib/marking/rubrics.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-queue.test.ts",
+      "to": "app/api/v1/marking-queue/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-queue.test.ts",
+      "to": "app/api/v1/marking-queue/marks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-queue.test.ts",
+      "to": "lib/rbac.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-queue.test.ts",
+      "to": "lib/navigation.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/assessor-queue.spec.ts",
+      "to": "app/dashboard/assessor/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/assessor-queue.spec.ts",
+      "to": "app/api/v1/marking-queue/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

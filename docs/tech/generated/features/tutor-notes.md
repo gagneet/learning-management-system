@@ -18,35 +18,37 @@ mindmap
       m8["app/api/v1/tutor-notes/#91;id#93;/route.ts"]
       m9["app/api/v1/tutor-notes/route.ts"]
     m10["Code: service"]
-      m11["lib/tutoring/work-record.ts"]
-    m12["Code: model"]
-      m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m14["prisma/migrations/20261201040000_work_record/migration.sql"]
-      m15["prisma/schema.prisma"]
-    m16["Code: frontend"]
-      m17["app/dashboard/tutor/sessions/#91;id#93;/live/LiveSessionDashboard.tsx"]
+      m11["lib/audit.ts"]
+      m12["lib/tutoring/work-record.ts"]
+    m13["Code: model"]
+      m14["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m15["prisma/migrations/20261201040000_work_record/migration.sql"]
+      m16["prisma/schema.prisma"]
+    m17["Code: frontend"]
       m18["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
-    m19["Stores"]
-      m20["StudentSessionEnrollment (PostgreSQL table)"]
-      m21["ActivityLog (PostgreSQL table)"]
-      m22["User (PostgreSQL table)"]
-      m23["TutorNote (PostgreSQL table)"]
-    m24["Gaps"]
-      m25["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
-      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
+      m19["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
+    m20["Stores"]
+      m21["StudentSessionEnrollment (PostgreSQL table)"]
+      m22["ActivityLog (PostgreSQL table)"]
+      m23["User (PostgreSQL table)"]
+      m24["TutorNote (PostgreSQL table)"]
+      m25["AuditEvent (PostgreSQL table)"]
+    m26["Gaps"]
       m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
-      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/route.ts"]
+      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
+      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
+      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:139 | app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196, app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342 | ActivityLog, StudentSessionEnrollment, TutorNote, User | exact |
-| PATCH | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:104 | none found | TutorNote | exact |
-| GET | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:6 | none found | TutorNote | exact |
-| GET | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:15 | none found | TutorNote, User | exact |
-| DELETE | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:247 | none found | TutorNote | exact |
+| POST | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:141 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383, app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171 | ActivityLog, AuditEvent, StudentSessionEnrollment, TutorNote, User | exact |
+| PATCH | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:107 | none found | AuditEvent, TutorNote | exact |
+| GET | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:9 | none found | TutorNote | exact |
+| GET | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:17 | none found | TutorNote, User | exact |
+| DELETE | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:255 | none found | AuditEvent, TutorNote | exact |
 
 ## Pages
 
@@ -58,8 +60,9 @@ None found.
 |---|---|
 | app/api/v1/tutor-notes/[id]/route.ts | router |
 | app/api/v1/tutor-notes/route.ts | router |
-| app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx | frontend |
 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx | frontend |
+| app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx | frontend |
+| lib/audit.ts | service |
 | lib/tutoring/work-record.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201040000_work_record/migration.sql | model |
@@ -82,11 +85,11 @@ Start with `repolens analyze --query tutor-notes`. If you add runtime telemetry,
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/tutor-notes` | feature endpoint | app/dashboard/tutor/sessions/[id]/live/LiveSessionDashboard.tsx:196 → app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:342 → POST /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:139 → ActivityLog → StudentSessionEnrollment → TutorNote → User | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → PATCH /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:104 → TutorNote | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → GET /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:6 → TutorNote | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/tutor-notes` | feature endpoint | no static caller found → GET /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:15 → TutorNote → User | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → DELETE /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:247 → TutorNote | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/tutor-notes` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383 → app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171 → POST /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:141 → ActivityLog → AuditEvent → StudentSessionEnrollment → TutorNote → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → PATCH /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:107 → AuditEvent → TutorNote | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → GET /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:9 → TutorNote | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/tutor-notes` | feature endpoint | no static caller found → GET /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:17 → TutorNote → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → DELETE /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:255 → AuditEvent → TutorNote | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

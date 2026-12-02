@@ -1,0 +1,98 @@
+{
+  "tag": "lesson-builder",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx",
+      "tag": "lesson-builder",
+      "layer": "frontend",
+      "description": "Lesson Builder workspace (template E): scope + lessons (with each lesson's exercises) | the plan",
+      "data_flow": "lessons page (courses → modules → lessons + plan + exercises) → this builder → POST /api/lesson-builder → router.refresh",
+      "related": [
+        "app/dashboard/tutor/lessons/page.tsx, components/lesson-plans/LessonPlanPreview.tsx, lib/lesson-plans.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/lessons/page.tsx",
+      "tag": "lesson-builder",
+      "layer": "frontend",
+      "description": "Lesson Builder: my (or my centre's) courses → modules → lessons with plans and exercises.",
+      "data_flow": "auth() → prisma.course (TEACHER: own; centre staff: centre; SUPER_ADMIN: all) → LessonBuilderClient",
+      "related": [
+        "app/dashboard/tutor/lessons/LessonBuilderClient.tsx, app/api/lesson-builder/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx",
+      "to": "modules",
+      "type": "data_flow",
+      "label": "lessons page (courses → modules"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx",
+      "to": "lessons + plan + exercises)",
+      "type": "data_flow",
+      "label": "modules → lessons + plan + exercises)"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx",
+      "to": "this builder",
+      "type": "data_flow",
+      "label": "lessons + plan + exercises) → this builder"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx",
+      "to": "POST /api/lesson-builder",
+      "type": "data_flow",
+      "label": "this builder → POST /api/lesson-builder"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx",
+      "to": "router.refresh",
+      "type": "data_flow",
+      "label": "POST /api/lesson-builder → router.refresh"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx",
+      "to": "app/dashboard/tutor/lessons/page.tsx, components/lesson-plans/LessonPlanPreview.tsx, lib/lesson-plans.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/page.tsx",
+      "to": "prisma.course (TEACHER: own; centre staff: centre; SUPER_ADMIN: all)",
+      "type": "data_flow",
+      "label": "auth() → prisma.course (TEACHER: own; centre staff: centre; SUPER_ADMIN: all)"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/page.tsx",
+      "to": "LessonBuilderClient",
+      "type": "data_flow",
+      "label": "prisma.course (TEACHER: own; centre staff: centre; SUPER_ADMIN: all) → LessonBuilderClient"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/page.tsx",
+      "to": "app/dashboard/tutor/lessons/LessonBuilderClient.tsx, app/api/lesson-builder/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

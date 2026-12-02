@@ -1,0 +1,47 @@
+{
+  "tag": "tutor-courses",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 1,
+  "nodes": [
+    {
+      "file": "app/dashboard/tutor/courses/page.tsx",
+      "tag": "tutor-courses",
+      "layer": "frontend",
+      "description": "My Courses (template B): the tutor's add-on courses with modules, lessons and enrolments.",
+      "data_flow": "auth() → prisma.course (teacherId = me; module/lesson counts, latest enrolments) → table",
+      "related": [
+        "app/dashboard/tutor/lessons/page.tsx (Lesson Builder), app/courses/[slug]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/tutor/courses/page.tsx",
+      "to": "prisma.course (teacherId = me; module/lesson counts, latest enrolments)",
+      "type": "data_flow",
+      "label": "auth() → prisma.course (teacherId = me; module/lesson counts, latest enrolments)"
+    },
+    {
+      "from": "app/dashboard/tutor/courses/page.tsx",
+      "to": "table",
+      "type": "data_flow",
+      "label": "prisma.course (teacherId = me; module/lesson counts, latest enrolments) → table"
+    },
+    {
+      "from": "app/dashboard/tutor/courses/page.tsx",
+      "to": "app/dashboard/tutor/lessons/page.tsx (Lesson Builder), app/courses/[slug]/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

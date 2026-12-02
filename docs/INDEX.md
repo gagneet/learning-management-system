@@ -1,7 +1,7 @@
 # 📚 LMS Documentation Index
 
-**Last Updated**: February 18, 2026
-**LMS Version**: 1.2.1 (Phase 1.2 — Maintenance)
+**Last Updated**: December 2, 2026
+**LMS Version**: 2.0.0-beta.2 (AetherLearn redesign, pre-release)
 **Production URL**: https://lms.gagneet.com
 
 ---
@@ -14,7 +14,11 @@
 | 📖 **User Guide** | [Quick Reference](user-guides/quickstart.md) | Common operations cheat sheet |
 | 🔧 **Setup** | [Production Deployment](deployment-operations/deployment-production.md) | Full production setup guide |
 | 🏗️ **Architecture** | [Technical Implementation](architecture/technical-implementation.md) | System architecture and design |
-| 📊 **Latest Changes** | [Changelog](implementation-records/CHANGELOG.md) | Implementation history |
+| 📊 **Latest Changes** | [Changelog](../CHANGELOG.md) | Release history, one entry per tag |
+| 🧭 **Feature maps** | [FeatureTrace index](featuretrace/FEATURETRACE_INDEX.md) | Flowchart, mind map and tour for every `@featuretrace` tag |
+| 🛠️ **Tech docs** | [Generated tech docs](tech/generated/index.md) | OpenAPI, schema, architecture and feature-group mind maps (`repolens docs generate`) |
+| 🔎 **Code rules** | [Repository rules](repolens/README.md) | Function lens, one concept one owner ([owners](repolens/canonical_owners.yaml)), generated artefacts |
+| 🔌 **API** | [API Documentation](api-reference/api.md) | Endpoints, incl. the v2 absences and supervisor-money routes |
 | 🆕 **Latest Deployment** | [Feb 18 Maintenance](deployment-operations/DEPLOYMENT-2026-02-18-MAINTENANCE.md) | Most recent deployment record |
 
 ---
