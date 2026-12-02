@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#FBFAF7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#4E43B8;text-decoration:none}a:hover{color:#3A3190}button{font-family:inherit}</style>
+</helmet>
+<div style="width:1440px;min-height:100vh;background:#FBFAF7;display:flex;flex-direction:column">
+  <header style="display:flex;align-items:center;gap:6px;padding:0 40px;height:72px;background:#FFFFFF;border-bottom:1px solid #E8E4DC">
+    <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:38px;width:auto;margin-right:28px"></img>
+    <a href="#" style="display:flex;align-items:center;height:40px;padding:0 14px;border-radius:10px;background:#EEECFA;color:#4E43B8;font-size:14px;font-weight:600">Overview</a>
+    <a href="#" style="display:flex;align-items:center;height:40px;padding:0 14px;border-radius:10px;color:#4A5260;font-size:14px">Sessions</a>
+    <a href="#" style="display:flex;align-items:center;height:40px;padding:0 14px;border-radius:10px;color:#4A5260;font-size:14px">Reports</a>
+    <a href="#" style="display:flex;align-items:center;height:40px;padding:0 14px;border-radius:10px;color:#4A5260;font-size:14px">Payments</a>
+    <a href="#" style="display:flex;align-items:center;height:40px;padding:0 14px;border-radius:10px;color:#4A5260;font-size:14px">Messages<span style="margin-left:6px;font-size:11px;background:#5B4FC4;color:#fff;border-radius:10px;padding:1px 7px">1</span></a>
+    <a href="#" style="display:flex;align-items:center;height:40px;padding:0 14px;border-radius:10px;color:#4A5260;font-size:14px">Permissions</a>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:19px;background:#5B4FC4;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">RP</span><div style="display:flex;flex-direction:column;font-size:13px"><strong style="font-weight:600">Rina Patel</strong><span style="font-size:12px;color:#6B7280">Parent</span></div></div>
+  </header>
+
+  <main style="padding:28px 40px 48px;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <sc-for list="{{ kids }}" as="k" hint-placeholder-count="2">
+        <button onClick="{{ k.pick }}" style="display:flex;align-items:center;gap:12px;height:60px;padding:0 20px 0 10px;border-radius:30px;cursor:pointer;border:2px solid {{ k.border }};background:{{ k.bg }};color:#1C2430">
+          <span style="width:42px;height:42px;border-radius:21px;background:{{ k.av }};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">{{ k.ini }}</span>
+          <span style="display:flex;flex-direction:column;align-items:flex-start"><strong style="font-size:15px;font-weight:600">{{ k.name }}</strong><span style="font-size:12px;color:#6B7280">{{ k.sub }}</span></span>
+        </button>
+      </sc-for>
+    </div>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <div style="background:#FFFFFF;border:1px solid #E8E4DC;border-radius:18px;padding:24px 26px;display:flex;flex-direction:column;gap:18px">
+          <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:20px;font-weight:600;flex:1">How {{ c.first }} is going</h2><span style="font-size:13px;color:#6B7280">updated after each session</span></div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+            <sc-for list="{{ c.subjects }}" as="s" hint-placeholder-count="2">
+              <div style="padding:18px 20px;border-radius:14px;background:#F8F7FD;display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:center;gap:8px"><l-i n="{{ s.icon }}" s="18"></l-i><strong style="font-size:15px;font-weight:600;flex:1">{{ s.n }}</strong><span style="font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;background:{{ s.tagBg }};color:{{ s.tagC }}">{{ s.tag }}</span></div>
+                <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:30px;font-weight:600">{{ s.lv }}</span><span style="font-size:13px;color:#4A5260">{{ s.lvSub }}</span></div>
+                <div style="display:flex;gap:4px"><sc-for list="{{ s.bars }}" as="b" hint-placeholder-count="8"><span style="flex:1;height:8px;border-radius:4px;background:{{ b }}"></span></sc-for></div>
+                <span style="font-size:13px;color:#4A5260">{{ s.next }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span style="font-size:13px;font-weight:500">{{ c.chartLabel }}</span>
+            <svg viewBox="0 0 700 140" style="width:100%;height:140px">
+              <line x1="0" y1="70" x2="700" y2="70" stroke="#C9C4D9" stroke-dasharray="4 4"></line>
+              <text x="696" y="62" text-anchor="end" font-size="11" fill="#6B7280" font-family="Lexend">age-expected</text>
+              <polyline points="{{ c.line }}" fill="none" stroke="#5B4FC4" stroke-width="3" stroke-linejoin="round"></polyline>
+            </svg>
+            <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280"><span>Term 1</span><span>Term 2</span><span>Term 3</span><span>Term 4</span></div>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #E8E4DC;border-radius:18px;padding:24px 26px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;margin-bottom:8px"><h2 style="margin:0;font-size:20px;font-weight:600;flex:1">Recent sessions</h2><a href="#" style="font-size:14px">All sessions</a></div>
+          <sc-for list="{{ c.sessions }}" as="s" hint-placeholder-count="3">
+            <div style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;padding:14px 0;border-top:1px solid #F0ECE4">
+              <div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:14px;font-weight:600">{{ s.d }}</strong><span style="font-size:12px;color:#6B7280;display:flex;align-items:center;gap:4px"><l-i n="{{ s.mi }}" s="12"></l-i>{{ s.m }}</span></div>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:14px;font-weight:500">{{ s.t }}</span>
+                <p style="margin:0;font-size:15px;line-height:1.5;color:#33394A;font-family:'Atkinson Hyperlegible',sans-serif">{{ s.note }}</p>
+                <span style="font-size:12px;color:#6B7280">{{ s.by }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <div style="background:#5B4FC4;color:#fff;border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:10px">
+          <span style="font-size:13px;opacity:0.85">Next session</span>
+          <strong style="font-size:20px;font-weight:600">{{ c.nextT }}</strong>
+          <span style="font-size:14px;opacity:0.9">{{ c.nextW }}</span>
+          <div style="display:flex;gap:8px;margin-top:6px"><button style="height:40px;padding:0 14px;border-radius:10px;border:none;background:#fff;color:#4E43B8;font-size:13px;font-weight:600;cursor:pointer">Report absence</button><button style="height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.5);background:transparent;color:#fff;font-size:13px;cursor:pointer">Switch to online</button></div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #E8E4DC;border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="color:#C99200"><l-i n="star" s="18"></l-i></span><h2 style="margin:0;font-size:17px;font-weight:600;flex:1">Tutor recognition</h2></div>
+          <p style="margin:0;font-size:16px;line-height:1.5;font-family:'Atkinson Hyperlegible',sans-serif">{{ c.praise }}</p>
+          <span style="font-size:12px;color:#6B7280">{{ c.praiseBy }}</span>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #E8E4DC;border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:14px">
+          <h2 style="margin:0;font-size:17px;font-weight:600">This term</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:26px;font-weight:600">{{ c.att }}</span><span style="font-size:13px;color:#4A5260">sessions attended</span></div>
+            <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:26px;font-weight:600">{{ c.hw }}</span><span style="font-size:13px;color:#4A5260">homework done</span></div>
+          </div>
+          <sc-if value="{{ c.hasCatchup }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:12px 14px;border-radius:12px;background:#FDF1E6;font-size:13px;color:#7E3D12;display:flex;align-items:center;gap:10px"><l-i n="refresh-cw" s="16"></l-i><span style="flex:1">Catch-up for 18 Nov is ready, due 9 Dec.</span><a href="#" style="color:#7E3D12;font-weight:600">View</a></div>
+          </sc-if>
+        </div>
+
+        <div style="background:#FFFFFF;border:1px solid #E8E4DC;border-radius:18px;padding:22px 24px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center"><h2 style="margin:0;font-size:17px;font-weight:600;flex:1">Payments</h2><a href="#" style="font-size:13px">History</a></div>
+          <div style="display:flex;align-items:center;gap:12px"><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:14px;font-weight:500">December fees · 2 children</span><span style="font-size:12px;color:#B45309">Due Tue 9 Dec</span></div><strong style="font-size:20px;font-weight:600">$480.00</strong></div>
+          <button style="height:46px;border-radius:12px;border:none;background:#1C2430;color:#fff;font-size:14px;font-weight:500;cursor:pointer">Pay now</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const bars = (d) => Array.from({ length: 8 }, (_, i) => (i < d ? '#5B4FC4' : '#E2DFF0'));
+const TAG = { ahead: ['Ahead', '#E9F5EE', '#2E7D4F'], on: ['On track', '#EEECFA', '#4E43B8'], help: ['Extra support', '#FDF1E6', '#9A4A0C'] };
+const sub = (n, icon, lv, lvSub, d, next, t) => ({ n, icon, lv, lvSub, bars: bars(d), next, tag: TAG[t][0], tagBg: TAG[t][1], tagC: TAG[t][2] });
+const KIDS = {
+  aarav: {
+    name: 'Aarav', full: 'Aarav Patel', sub: 'Year 5 · age 10', av: '#0E7C86',
+    subjects: [sub('Numeracy', 'calculator', 'Level 7', 'expected for Year 5', 3, '5 lessons to the Level 8 test', 'on'), sub('Reading', 'book-open', 'Level 6', 'Year 5 is Level 7', 5, '3 lessons to Level 7', 'help')],
+    chartLabel: 'Numeracy level compared with age-expected', line: '10,100 180,88 360,76 540,66 690,60',
+    sessions: [
+      { d: 'Today', m: 'In room', mi: 'armchair', t: 'Maths & Reading · fractions', note: 'Aarav asked for help on regrouping and then got 4 in a row on his own. He is ready for equivalent fractions next week.', by: 'Priya Sharma, tutor' },
+      { d: 'Mon 30 Nov', m: 'Online', mi: 'video', t: 'Reading · inference', note: 'Good use of evidence from the text. We\u2019re practising longer answers.', by: 'Priya Sharma, tutor' },
+      { d: 'Wed 25 Nov', m: 'In room', mi: 'armchair', t: 'Maths · word problems', note: 'Drew diagrams before solving; this helped a lot.', by: 'Marcus Lee, tutor' },
+    ],
+    nextT: 'Mon 7 Dec · 4:00 PM', nextW: 'Maths & Reading · Room 2 · Priya Sharma', praise: '\u201CGreat strategy on the word problems: drew it out first and caught his own mistake.\u201D', praiseBy: 'Priya Sharma · Tuesday',
+    att: '11 / 12', hw: '7 / 8', hasCatchup: true,
+  },
+  mia: {
+    name: 'Mia', full: 'Mia Patel', sub: 'Year 1 · age 6', av: '#F08A24',
+    subjects: [sub('Reading', 'book-open', 'Level 3', 'expected for Year 1', 3, '5 steps to Level 4', 'on'), sub('Numeracy', 'calculator', 'Level 3', 'Year 1 is Level 2', 6, '2 steps to Level 4', 'ahead')],
+    chartLabel: 'Reading level compared with age-expected', line: '10,80 180,74 360,70 540,64 690,60',
+    sessions: [
+      { d: 'Today', m: 'In room', mi: 'armchair', t: 'Phonics · long vowel sounds', note: 'Mia read 8 new words today and kept going on the hard ones.', by: 'Priya Sharma, tutor' },
+      { d: 'Mon 30 Nov', m: 'In room', mi: 'armchair', t: 'Numbers to 100', note: 'Counted on in tens confidently.', by: 'Grace Ortiz, tutor' },
+    ],
+    nextT: 'Mon 7 Dec · 3:00 PM', nextW: 'Phonics · Room 1 · Priya Sharma', praise: '\u201CYou kept trying on the hard words!\u201D', praiseBy: 'Priya Sharma · today',
+    att: '12 / 12', hw: '4 / 4', hasCatchup: false,
+  },
+};
+class Component extends DCLogic {
+  state = { kid: 'aarav' };
+  renderVals() {
+    const k = this.state.kid;
+    const kids = Object.entries(KIDS).map(([id, v]) => ({ name: v.full, sub: v.sub, ini: v.full.split(' ').map((x) => x[0]).join(''), av: v.av, border: id === k ? '#5B4FC4' : '#E8E4DC', bg: id === k ? '#F8F7FD' : '#FFFFFF', pick: () => this.setState({ kid: id }) }));
+    const c = { ...KIDS[k], first: KIDS[k].name };
+    return { kids, c };
+  }
+}
+</script>
+</body>
+</html>

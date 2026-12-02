@@ -8,16 +8,17 @@
 
 :root,
 .theme-light {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* AetherLearn redesign: paper page, white cards, warm lines, ink text (lib/design/tokens.ts). */
+  --background: #FBFAF7;
+  --foreground: #1C2430;
   --surface: #ffffff;
-  --surface-secondary: #f9fafb;
-  --surface-tertiary: #f3f4f6;
-  --border: #e5e7eb;
-  --border-hover: #d1d5db;
-  --text-primary: #111827;
-  --text-secondary: #6b7280;
-  --text-tertiary: #9ca3af;
+  --surface-secondary: #FBFAF7;
+  --surface-tertiary: #F3F1EC;
+  --border: #E8E4DC;
+  --border-hover: #D9D4CA;
+  --text-primary: #1C2430;
+  --text-secondary: #4A5260;
+  --text-tertiary: #6B7280;
 }
 
 .theme-gray {
@@ -57,9 +58,14 @@
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  font-family: var(--font-lexend), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
+
+/* Focus: a 3 px ring in the role colour at 40 % with a 2 px offset. Never remove focus outlines. */
+:root { --role: #0E7C86; --role-pill: #E1F2F1; --role-ink: #0E6E78; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--role) 40%, transparent); outline-offset: 2px; }
 
 @layer utilities {
   .text-balance {
@@ -76,7 +82,13 @@ body {
   --font-lexend: 'Lexend', sans-serif;
   --font-inter: 'Inter', sans-serif;
   --font-atkinson: 'Atkinson Hyperlegible', sans-serif;
+  --font-jetbrains: 'JetBrains Mono', monospace;
 }
+
+/* Age-tier page surfaces (redesign). */
+[data-tier="tier1"] { background-color: #FFF6E5; }
+[data-tier="tier2"] { background-color: #F6F8F7; }
+html.dark [data-tier] { background-color: transparent; }
 
 /* Age Tier Adaptations (opt-in via data attribute) */
 [data-tier="tier1"] {

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#FBFAF7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#0E6E78;text-decoration:none}a:hover{color:#09545C}</style>
+</helmet>
+<div style="max-width:1120px;margin:0 auto;padding:48px 32px 64px;display:flex;flex-direction:column;gap:40px">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:52px;width:auto;align-self:flex-start"></img>
+    <h1 style="margin:0;font-size:36px;font-weight:600;letter-spacing:-0.02em">Signed-in redesign, all roles</h1>
+    <p style="margin:0;max-width:760px;font-size:17px;line-height:1.55;color:#4A5260;text-wrap:pretty">Desktop screens for students at three age tiers, tutors, assessors, parents and supervisors. Rewards follow the project's own evidence review (docs/research/gamification-young-learners.md): progress toward the next academic level comes first, tutors give specific effort-based stars, points come only from mastery, and there are no leaderboards and no daily streaks.</p>
+  </header>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px">
+    <a href="Design Guidelines &amp; Page Plan.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:16px;background:#1C2430;color:#fff"><span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600"><l-i n="book-open" s="18"></l-i>Design guidelines &amp; page plan</span><span style="font-size:13px;color:#C9CED6;line-height:1.45">Principles, tokens, 8 page templates, components, every route with its template and wave, and the build phases.</span></a>
+    <a href="App Shell - Header, Footer, Breadcrumbs.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:16px;background:#1C2430;color:#fff"><span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600"><l-i n="panels-top-left" s="18"></l-i>App shell spec</span><span style="font-size:13px;color:#C9CED6;line-height:1.45">Sidebar, top bar, back pill and breadcrumbs, account menu and footers for every role and age tier, plus the public site.</span></a>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-size:13px;font-weight:600;color:#4A5260;text-transform:uppercase;letter-spacing:0.08em">Students</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">
+      <a href="Student Home - Young (5-8).dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#FFF6E5;border:1px solid #F3E4C6;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><l-i n="sun" s="18"></l-i>Home, ages 5–8</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Icon navigation, read-aloud, 3 large steps, a level path and tutor stars. Primary action at least 64 px.</span></a>
+      <a href="Student Home - Middle (9-13).dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><l-i n="list-checks" s="18"></l-i>Home, ages 9–13</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Session plan (computer / with tutor / paper), level progress, group goal, weekly run that can be repaired.</span></a>
+      <a href="Student Home - Teen (14+).dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><l-i n="layout-dashboard" s="18"></l-i>Home, ages 14+</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Dense overview with subjects, level against Year level, goals and private feedback.</span></a>
+      <a href="Student Lesson Player.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><l-i n="play" s="18"></l-i>Lesson player</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Interactive. Pick an answer and check it to see specific feedback, retry and micro-goals.</span></a>
+      <a href="Student Awards.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><l-i n="award" s="18"></l-i>Awards &amp; achievements</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Level progress, mastery points, badges, tutor stars, certificates and a prize shelf you can redeem from.</span></a>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-size:13px;font-weight:600;color:#4A5260;text-transform:uppercase;letter-spacing:0.08em">Staff</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">
+      <a href="Tutor My Day.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:#2F62B8"></span>Tutor · My Day</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Sessions with seat bars against the 6-student guide, help requests, marking, level-gap and group-size charts.</span></a>
+      <a href="Tutor Live Console.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:#2F62B8"></span>Tutor · Live console</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Hybrid session of 14. Queue of students who need you, a grid or room/online split, and a focus panel when you click a tile.</span></a>
+      <a href="Assessor Marking Queue.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:#A23B7A"></span>Assessor · Marking queue</span><span style="font-size:13px;color:#4A5260;line-height:1.45">New role. Queue with SLA ages, scanned paper, a rubric you can score, feedback prompts and moderation.</span></a>
+      <a href="Supervisor Analytics.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:#C0601A"></span>Supervisor · Analytics</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Progress against level, revenue and fees owed, tutor utilisation, marking backlog and at-risk students.</span></a>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-size:13px;font-weight:600;color:#4A5260;text-transform:uppercase;letter-spacing:0.08em">Family</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">
+      <a href="Parent Dashboard.dc.html" style="display:flex;flex-direction:column;gap:8px;padding:20px;border-radius:16px;background:#fff;border:1px solid #E8E4DC;color:#1C2430"><span style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:#5B4FC4"></span>Parent dashboard</span><span style="font-size:13px;color:#4A5260;line-height:1.45">Switch between children. Level against age, session notes, tutor recognition, catch-ups and payments.</span></a>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-size:13px;font-weight:600;color:#4A5260;text-transform:uppercase;letter-spacing:0.08em">System</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px">
+      <span style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC"><span style="width:14px;height:14px;border-radius:4px;background:#0E7C86"></span>Student</span>
+      <span style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC"><span style="width:14px;height:14px;border-radius:4px;background:#2F62B8"></span>Tutor</span>
+      <span style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC"><span style="width:14px;height:14px;border-radius:4px;background:#A23B7A"></span>Assessor</span>
+      <span style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC"><span style="width:14px;height:14px;border-radius:4px;background:#5B4FC4"></span>Parent</span>
+      <span style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC"><span style="width:14px;height:14px;border-radius:4px;background:#C0601A"></span>Supervisor</span>
+      <span style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC"><span style="width:14px;height:14px;border-radius:4px;background:#F08A24"></span>Owl orange (young tier)</span>
+      <span style="padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC">Lexend · UI</span>
+      <span style="padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC;font-family:'Atkinson Hyperlegible',sans-serif">Atkinson Hyperlegible · student reading</span>
+      <span style="padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #E8E4DC;font-family:'JetBrains Mono',monospace">JetBrains Mono · data</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#F6F8F7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#0E6E78;text-decoration:none}a:hover{color:#09545C}button{font-family:inherit}</style>
+</helmet>
+<div style="width:1440px;min-height:100vh;background:#F6F8F7;display:flex;flex-direction:column">
+  <header style="display:flex;align-items:center;gap:16px;padding:0 40px;height:76px;background:#FFFFFF;border-bottom:1px solid #E2E8E6">
+    <a href="Student Home - Middle (9-13).dc.html" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 10px;border-radius:12px;border:1px solid #E2E8E6;color:#1C2430;font-size:15px"><l-i n="chevron-left" s="20"></l-i>Save &amp; exit</a>
+    <div style="display:flex;flex-direction:column;flex:1;align-items:center;gap:6px">
+      <span style="font-size:14px;color:#4A5260">Numeracy · Level 7 · Fractions on a number line</span>
+      <div style="display:flex;gap:6px"><sc-for list="{{ dots }}" as="d" hint-placeholder-count="8"><span style="width:36px;height:8px;border-radius:4px;background:{{ d }}"></span></sc-for></div>
+    </div>
+    <button style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;border:1px solid #E2E8E6;background:#fff;color:#1C2430;font-size:15px;cursor:pointer"><l-i n="volume-2" s="18"></l-i>Read aloud</button>
+    <button style="display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;border:2px solid #E5484D;background:#fff;color:#C2362B;font-size:15px;font-weight:600;cursor:pointer"><l-i n="hand" s="18"></l-i>Ask for help</button>
+  </header>
+
+  <main style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;padding:36px 40px 48px;align-items:start">
+    <section style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:24px;padding:40px 48px;display:flex;flex-direction:column;gap:32px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#4A5260">QUESTION 5 OF 8</span>
+        <h1 style="margin:0;font-size:34px;font-weight:500;line-height:1.3;font-family:'Atkinson Hyperlegible',sans-serif">Which point shows <strong style="font-weight:700;color:#0E6E78">3/4</strong> on the number line?</h1>
+      </div>
+
+      <div style="position:relative;height:120px;margin:0 30px">
+        <span style="position:absolute;left:0;right:0;top:48px;height:4px;background:#1C2430;border-radius:2px"></span>
+        <sc-for list="{{ ticks }}" as="t" hint-placeholder-count="5">
+          <span style="position:absolute;left:{{ t.x }}%;top:36px;width:4px;height:28px;margin-left:-2px;background:#1C2430;border-radius:2px"></span>
+          <span style="position:absolute;left:{{ t.x }}%;top:74px;transform:translateX(-50%);font-family:'Atkinson Hyperlegible',sans-serif;font-size:22px;font-weight:700">{{ t.l }}</span>
+        </sc-for>
+        <sc-for list="{{ opts }}" as="o" hint-placeholder-count="4">
+          <span style="position:absolute;left:{{ o.x }}%;top:0;transform:translateX(-50%);width:34px;height:34px;border-radius:17px;background:{{ o.dot }};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">{{ o.k }}</span>
+        </sc-for>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+        <sc-for list="{{ opts }}" as="o" hint-placeholder-count="4">
+          <button onClick="{{ o.pick }}" style="height:88px;border-radius:18px;border:3px solid {{ o.border }};background:{{ o.bg }};color:#1C2430;font-size:30px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px">{{ o.k }}<l-i n="{{ o.icon }}" s="{{ o.iconS }}"></l-i></button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ showFeedback }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;gap:18px;align-items:flex-start;padding:22px 24px;border-radius:18px;background:{{ fb.bg }};border:2px solid {{ fb.border }}">
+          <span style="width:48px;height:48px;border-radius:24px;background:{{ fb.c }};color:#fff;display:flex;align-items:center;justify-content:center;flex:none"><l-i n="{{ fb.icon }}" s="26"></l-i></span>
+          <div style="display:flex;flex-direction:column;gap:6px;flex:1">
+            <strong style="font-size:22px;font-weight:600;color:{{ fb.c }}">{{ fb.title }}</strong>
+            <p style="margin:0;font-size:19px;line-height:1.5;font-family:'Atkinson Hyperlegible',sans-serif">{{ fb.body }}</p>
+          </div>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;align-items:center;gap:16px">
+        <button style="display:flex;align-items:center;gap:8px;height:52px;padding:0 18px;border-radius:14px;border:none;background:transparent;color:#4A5260;font-size:16px;cursor:pointer"><l-i n="lightbulb" s="20"></l-i>Show a hint</button>
+        <button onClick="{{ primary }}" data-primary="true" style="margin-left:auto;display:flex;align-items:center;gap:10px;height:60px;padding:0 36px;border-radius:16px;border:none;font-size:19px;font-weight:600;cursor:pointer;background:{{ btnBg }};color:{{ btnC }}">{{ btnLabel }}<l-i n="arrow-right" s="20"></l-i></button>
+      </div>
+    </section>
+
+    <aside style="display:flex;flex-direction:column;gap:20px">
+      <div style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px">
+        <h2 style="margin:0;font-size:17px;font-weight:600">Today's goals</h2>
+        <div style="display:flex;align-items:center;gap:12px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:#2E7D4F;color:#fff;display:flex;align-items:center;justify-content:center"><l-i n="check" s="16"></l-i></span>Warm up</div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:15px"><span style="width:28px;height:28px;border-radius:14px;background:#0E7C86;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">2</span><strong style="font-weight:600">Get 6 of 8 right</strong></div>
+        <div style="display:flex;align-items:center;gap:12px;font-size:15px;color:#4A5260"><span style="width:28px;height:28px;border-radius:14px;border:2px solid #D5DDDA;display:flex;align-items:center;justify-content:center;font-size:13px;box-sizing:border-box">3</span>Worksheet with Ms Priya</div>
+        <div style="padding:12px 14px;border-radius:12px;background:#F0F9F8;font-size:14px;color:#0E6E78">4 right so far. 2 more for this goal.</div>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-size:17px;font-weight:600">Tools</h2>
+        <button style="display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:12px;border:1px solid #E2E8E6;background:#fff;font-size:15px;color:#1C2430;cursor:pointer"><l-i n="pencil-line" s="18"></l-i>Scratch pad</button>
+        <button style="display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:12px;border:1px solid #E2E8E6;background:#fff;font-size:15px;color:#1C2430;cursor:pointer"><l-i n="ruler" s="18"></l-i>Fraction strips</button>
+      </div>
+      <div style="background:#FFF6E8;border:1px solid #F5DDB8;border-radius:20px;padding:18px 22px;display:flex;align-items:center;gap:12px;font-size:14px;color:#7A3F0B"><l-i n="coffee" s="20"></l-i><span style="flex:1">20 minutes of focus. A stretch break is coming after this question.</span></div>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { pick: null, checked: false, tries: 0 };
+  renderVals() {
+    const { pick, checked, tries } = this.state;
+    const P = [['A', 25], ['B', 50], ['C', 75], ['D', 100]];
+    const correct = 'C';
+    const ok = checked && pick === correct;
+    const opts = P.map(([k, x]) => {
+      const sel = pick === k, right = checked && sel && ok, wrong = checked && sel && !ok;
+      return {
+        k, x, pick: () => !ok && this.setState({ pick: k, checked: false }),
+        border: right ? '#2E7D4F' : wrong ? '#C0601A' : sel ? '#0E7C86' : '#E2E8E6',
+        bg: right ? '#E9F5EE' : wrong ? '#FDF1E6' : sel ? '#F0F9F8' : '#FFFFFF',
+        dot: right ? '#2E7D4F' : sel ? '#0E7C86' : '#9AA3A0',
+        icon: right ? 'check' : wrong ? 'x' : 'circle', iconS: right || wrong ? '26' : '0',
+      };
+    });
+    const hints = { A: 'A is one quarter-step from 0, so it shows 1/4.', B: 'B is at 2/4, which is the same as 1/2.', D: 'D is at the end of the line, so it shows 1 whole.' };
+    const fb = ok
+      ? { title: 'Yes, that\u2019s it!', body: 'C is three quarter-steps from 0, so it shows 3/4.', c: '#2E7D4F', bg: '#E9F5EE', border: '#BFE3CD', icon: 'check' }
+      : { title: 'Not quite. Try again.', body: (hints[pick] || '') + ' Count the quarter-steps from 0: one, two, three.', c: '#B45309', bg: '#FDF6EC', border: '#F2D3AE', icon: 'lightbulb' };
+    const dots = Array.from({ length: 8 }, (_, i) => (i < 4 ? '#0E7C86' : i === 4 ? (ok ? '#0E7C86' : '#9FD3D6') : '#E2E8E6'));
+    return {
+      opts, fb, dots, showFeedback: checked,
+      ticks: [{ x: 0, l: '0' }, { x: 25, l: '' }, { x: 50, l: '' }, { x: 75, l: '' }, { x: 100, l: '1' }],
+      btnLabel: ok ? 'Next question' : 'Check',
+      btnBg: pick ? (ok ? '#2E7D4F' : '#0E7C86') : '#E2E8E6', btnC: pick ? '#FFFFFF' : '#7A8582',
+      primary: () => { if (!pick) return; if (ok) this.setState({ pick: null, checked: false, tries: 0 }); else this.setState({ checked: true, tries: tries + 1 }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#FBFAF7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#0E6E78;text-decoration:none}a:hover{color:#09545C;text-decoration:underline}code{font-family:'JetBrains Mono',monospace;font-size:0.88em;background:#F0EDE6;padding:1px 5px;border-radius:4px}</style>
+</helmet>
+<div style="max-width:1180px;margin:0 auto;padding:48px 32px 80px;display:flex;flex-direction:column;gap:56px">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:44px;width:auto;align-self:flex-start"></img>
+    <h1 style="margin:0;font-size:38px;font-weight:600;letter-spacing:-0.02em">Design guidelines and page plan</h1>
+    <p style="margin:0;max-width:780px;font-size:17px;line-height:1.55;color:#4A5260;text-wrap:pretty">How to bring the other 80+ pages to the same standard as the 10 designed screens, and how to move the design into the Next.js codebase. Every page uses one of eight templates, built from a shared set of components.</p>
+    <nav style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;font-size:13px">
+      <a href="#principles" style="padding:6px 12px;border-radius:16px;background:#fff;border:1px solid #E8E4DC">1 Principles</a>
+      <a href="#tokens" style="padding:6px 12px;border-radius:16px;background:#fff;border:1px solid #E8E4DC">2 Tokens</a>
+      <a href="#templates" style="padding:6px 12px;border-radius:16px;background:#fff;border:1px solid #E8E4DC">3 Page templates</a>
+      <a href="#components" style="padding:6px 12px;border-radius:16px;background:#fff;border:1px solid #E8E4DC">4 Components</a>
+      <a href="#inventory" style="padding:6px 12px;border-radius:16px;background:#fff;border:1px solid #E8E4DC">5 Every page</a>
+      <a href="#code" style="padding:6px 12px;border-radius:16px;background:#fff;border:1px solid #E8E4DC">6 Design to code</a>
+      <a href="App Shell - Header, Footer, Breadcrumbs.dc.html" style="padding:6px 12px;border-radius:16px;background:#1C2430;color:#fff">App shell spec</a>
+    </nav>
+  </header>
+
+  <section id="principles" style="display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-size:24px;font-weight:600">1 · Principles</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+      <sc-for list="{{ principles }}" as="p" hint-placeholder-count="6">
+        <div style="background:#fff;border:1px solid #E8E4DC;border-radius:14px;padding:18px 20px;display:flex;gap:14px">
+          <span style="width:36px;height:36px;border-radius:10px;background:#F3F1EC;display:flex;align-items:center;justify-content:center;flex:none"><l-i n="{{ p.i }}" s="18"></l-i></span>
+          <div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:15px;font-weight:600">{{ p.t }}</strong><span style="font-size:14px;line-height:1.5;color:#4A5260">{{ p.d }}</span></div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="tokens" style="display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-size:24px;font-weight:600">2 · Tokens</h2>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+      <div style="background:#fff;border:1px solid #E8E4DC;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:15px;font-weight:600">Surfaces and ink</strong>
+        <sc-for list="{{ neutrals }}" as="c" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="width:28px;height:28px;border-radius:7px;border:1px solid #E8E4DC;background:{{ c.v }}"></span><span style="flex:1">{{ c.n }}</span><code>{{ c.v }}</code></div></sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid #E8E4DC;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:15px;font-weight:600">Student need states</strong>
+        <sc-for list="{{ states }}" as="c" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;background:{{ c.v }};color:#fff;width:76px;text-align:center">{{ c.n }}</span><span style="width:28px;height:20px;border-radius:5px;background:{{ c.bg }}"></span><code>{{ c.v }}</code><code>{{ c.bg }}</code></div></sc-for>
+        <span style="font-size:12px;color:#6B7280">From lib/tutoring/console.ts NEED_LABEL. Used for tiles, queues and chart series.</span>
+      </div>
+      <div style="background:#fff;border:1px solid #E8E4DC;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:15px;font-weight:600">Type</strong>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:28px;font-weight:600;letter-spacing:-0.02em">Lexend 600</span><span style="font-size:12px;color:#6B7280">Headings and UI. 30/22/16/14/13/12</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:20px;font-family:'Atkinson Hyperlegible',sans-serif">Atkinson Hyperlegible</span><span style="font-size:12px;color:#6B7280">Anything a student reads: questions, feedback, notes. Also the dyslexia mode.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-family:'JetBrains Mono',monospace">JetBrains Mono 12</span><span style="font-size:12px;color:#6B7280">Times, counts, axis labels, eyebrows.</span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+      <sc-for list="{{ tiers }}" as="t" hint-placeholder-count="3">
+        <div style="border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;background:{{ t.bg }};border:1px solid {{ t.bd }}">
+          <strong style="font-size:15px;font-weight:600">{{ t.n }}</strong>
+          <sc-for list="{{ t.rows }}" as="r" hint-placeholder-count="6"><div style="display:flex;gap:10px;font-size:13px"><span style="width:96px;flex:none;color:#4A5260">{{ r.k }}</span><span>{{ r.v }}</span></div></sc-for>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin:0;font-size:13px;color:#4A5260">Spacing is on a 4 px grid: 4, 8, 12, 16, 20, 24, 28, 32, 40, 48. Radii are 8 for controls, 10 for buttons and nav items, 14 to 16 for cards, 20 for student cards and 26 to 32 for young-tier cards. Shadows are limited to popovers (0 12 32 / 12%) and the young tier's "pressable" offset (0 6 0 darker tint).</p>
+  </section>
+
+  <section id="templates" style="display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-size:24px;font-weight:600">3 · Page templates</h2>
+    <p style="margin:0;font-size:15px;color:#4A5260;max-width:820px">Every route in section 5 maps to one of these. Build each template once as a layout component, then most remaining pages are a data-wiring job.</p>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+      <sc-for list="{{ templates }}" as="t" hint-placeholder-count="8">
+        <div style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;padding:18px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px">
+          <div style="height:140px;border-radius:10px;background:#F6F4EF;padding:8px;display:grid;gap:5px;grid-template-columns:{{ t.cols }};grid-template-rows:{{ t.rows }}">
+            <sc-for list="{{ t.blocks }}" as="b" hint-placeholder-count="4"><span style="border-radius:4px;background:{{ b.c }};grid-column:{{ b.gc }};grid-row:{{ b.gr }}"></span></sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;background:#1C2430;color:#fff;padding:2px 7px;border-radius:5px">{{ t.id }}</span><strong style="font-size:16px;font-weight:600">{{ t.n }}</strong></div>
+            <span style="font-size:13px;line-height:1.5;color:#33394A">{{ t.d }}</span>
+            <span style="font-size:12px;color:#6B7280">Reference: <a href="{{ t.href }}">{{ t.ref }}</a></span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="components" style="display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-size:24px;font-weight:600">4 · Components</h2>
+    <div style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;overflow:hidden">
+      <div style="display:grid;grid-template-columns:200px minmax(0,1fr) 280px 90px;gap:16px;padding:12px 20px;font-size:11px;color:#6B7280;text-transform:uppercase;letter-spacing:0.06em;background:#F6F4EF"><span>Component</span><span>Spec</span><span>Code location</span><span>Status</span></div>
+      <sc-for list="{{ components }}" as="c" hint-placeholder-count="20">
+        <div style="display:grid;grid-template-columns:200px minmax(0,1fr) 280px 90px;gap:16px;padding:11px 20px;border-top:1px solid #F0ECE4;font-size:13px;align-items:start">
+          <strong style="font-weight:600">{{ c.n }}</strong><span style="color:#33394A;line-height:1.45">{{ c.d }}</span><code style="justify-self:start">{{ c.f }}</code><span style="justify-self:start;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:{{ c.bg }};color:{{ c.c }}">{{ c.s }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section id="inventory" style="display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;align-items:baseline;gap:14px"><h2 style="margin:0;font-size:24px;font-weight:600;flex:1">5 · Every page and what it needs</h2><span style="font-size:13px;color:#4A5260">{{ total }} routes · {{ designed }} designed</span></div>
+    <div style="display:flex;gap:16px;font-size:12px;color:#4A5260">
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#2E7D4F"></span>Designed: build from the design file</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#2F62B8"></span>Wave 1: use the template, high traffic</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#9AA0A8"></span>Wave 2: use the template</span>
+      <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#A23B7A"></span>New: needs backend work</span>
+    </div>
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="7">
+      <div style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:10px;padding:14px 20px;background:#F6F4EF"><span style="width:10px;height:10px;border-radius:5px;background:{{ g.c }}"></span><strong style="font-size:15px;font-weight:600">{{ g.n }}</strong><span style="font-size:12px;color:#6B7280">{{ g.count }} pages</span></div>
+        <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="8">
+          <div style="display:grid;grid-template-columns:330px 170px 34px minmax(0,1fr);gap:14px;padding:10px 20px;border-top:1px solid #F0ECE4;font-size:13px;align-items:start">
+            <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><strong style="font-weight:500">{{ r.label }}</strong><code style="align-self:flex-start;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px">{{ r.route }}</code></div>
+            <span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:4px;background:{{ r.sc }}"></span>{{ r.status }}</span>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;background:#F0EDE6;padding:2px 6px;border-radius:5px;justify-self:start">{{ r.t }}</span>
+            <span style="color:#33394A;line-height:1.45">{{ r.note }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </section>
+
+  <section id="code" style="display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-size:24px;font-weight:600">6 · From design to code</h2>
+    <p style="margin:0;font-size:15px;color:#4A5260;max-width:860px;line-height:1.55">These design files are HTML references. They aren't meant to be pasted into the app. The handoff folder (<code>design_handoff_aetherlearn/README.md</code>) has exact values for Claude Code or a developer. Work through it in this order, one pull request per phase, and keep the TDD and FeatureTrace rules from CLAUDE.md.</p>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <sc-for list="{{ phases }}" as="p" hint-placeholder-count="7">
+        <div style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;padding:18px 22px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px">
+          <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280">{{ p.k }}</span><strong style="font-size:16px;font-weight:600">{{ p.n }}</strong></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <sc-for list="{{ p.steps }}" as="s" hint-placeholder-count="3"><div style="display:flex;gap:10px;font-size:14px;line-height:1.5"><span style="color:#9AA0A8;flex:none;margin-top:3px"><l-i n="check" s="14"></l-i></span><span>{{ s }}</span></div></sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background:#1C2430;color:#E6E8EC;border-radius:16px;padding:22px 24px;display:flex;flex-direction:column;gap:10px">
+      <strong style="font-size:15px;color:#fff;font-weight:600">Starter prompt for Claude Code (run in the lms repo)</strong>
+      <pre style="margin:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;color:#C9CED6">Read design_handoff_aetherlearn/README.md and CLAUDE.md. Implement Phase 1 (tokens) only:
+extend tailwind.config.ts with the colour, font and radius tokens in the README, add
+JetBrains Mono to app/fonts.ts, update globals.css body/background and keep every WCAG
+override. Write the failing tests first (theme.spec.ts, a11y.spec.ts must still pass).
+Do not change any page markup yet. Open the HTML file named in each section to compare.</pre>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const D = 'Designed', W1 = 'Wave 1', W2 = 'Wave 2', NW = 'New';
+const SC = { [D]: '#2E7D4F', [W1]: '#2F62B8', [W2]: '#9AA0A8', [NW]: '#A23B7A' };
+const INV = [
+  ['Student', '#0E7C86', [
+    ['/dashboard/student', 'Home (3 tier variants)', D, 'A', 'Pick the layout from lib/student-band.ts or the age-tiers tier. Remove the collapsible sections and emoji stat tiles.'],
+    ['/dashboard/student/exercises/[id]', 'Exercise', D, 'E', 'Lesson Player. Use gradeAnswers and publicQuestions from lib/exercises.ts. Show feedback for each item after Check.'],
+    ['/dashboard/student/assessment/[placementId]/lesson/[lessonId]', 'Level lesson', D, 'E', 'Same player. The header shows level and lesson number.'],
+    ['/dashboard/student/gamification', 'My Achievements', D, 'A', 'Student Awards. Hide the XP level number and leaderboard. Add tutor stars and the group goal.'],
+    ['/dashboard/student/awards', 'Awards', D, 'B', 'Becomes the prize shelf section of Awards, with PENDING/FULFILLED status.'],
+    ['/dashboard/student/sessions', 'My Sessions', W1, 'B', 'Upcoming list grouped by day. In-room or online chip. Join button only shows 5 min before the start.'],
+    ['/dashboard/student/session/[sessionId]', 'Session', W1, 'E', 'Join screen with today\u2019s plan steps and a camera/mic check for online students.'],
+    ['/dashboard/student/homework', 'Homework', W1, 'B', 'Rows like the Middle home (progress bar, due chip). Tabs: To do, Marked.'],
+    ['/dashboard/student/help', 'Request Help', W1, 'F', 'Ages 5–8 get one big button and a picture choice. Ages 9+ get a short form with exercise context.'],
+    ['/dashboard/student/help/[id]', 'Help Request', W2, 'C', 'Status timeline: Pending, Acknowledged, In progress, Resolved, plus the tutor reply.'],
+    ['/dashboard/student/goals', 'My Goals', W2, 'B', 'Goal cards with progress. Ages 14+ can create goals; younger students see tutor-set goals.'],
+    ['/dashboard/student/catchups', 'Catch-ups', W2, 'B', 'Shown as "repair your week" for ages 9+, linked to the weekly run.'],
+    ['/dashboard/student/catchups/[id]', 'Catch-up', W2, 'E', 'Player wrapper around the missed lesson plan.'],
+    ['/dashboard/student/assessment', 'My Assessment', W1, 'A', 'Level map per subject (path for 5–8, bars for 9+), next promotion test.'],
+  ]],
+  ['Tutor', '#2F62B8', [
+    ['/dashboard/tutor', 'Home', D, 'A', 'Redirect to My Day, or merge the two. Today they duplicate each other.'],
+    ['/dashboard/tutor/my-day', 'Today\u2019s Sessions', D, 'A', 'Tutor My Day. Keep the 60 s refresh.'],
+    ['/dashboard/tutor/sessions/[id]/live', 'Tutor console', D, 'E', 'Tutor Live Console. Keep the 15 s refresh. Add the room/online split using the presence data.'],
+    ['/dashboard/tutor/marking', 'Marking Queue', W1, 'D', 'Reuse the Assessor queue layout; rubric optional for auto-marked items.'],
+    ['/dashboard/tutor/homework/[id]', 'Homework', W1, 'D', 'Detail pane of the same queue.'],
+    ['/dashboard/tutor/students', 'My Students', W1, 'B', 'Table: name, year, level per subject, level-gap bar, last session, flags.'],
+    ['/dashboard/tutor/students/[studentId]', 'Student', W1, 'C', 'Profile header, subject level cards, notes timeline, plan and recognition history.'],
+    ['/dashboard/tutor/students/[studentId]/assessment', 'Assessment', W2, 'C', 'Subject assessment results with the level chart.'],
+    ['/dashboard/tutor/students/[studentId]/assessment/report', 'Report', W2, 'H', 'Printable report on a doc page. Share with parent.'],
+    ['/dashboard/tutor/students/[studentId]/promote', 'Promote', W2, 'F', 'Three-step wizard: evidence, decision, notify family.'],
+    ['/dashboard/tutor/planner', 'Plan Session', W1, 'E', 'Three columns: students, plan items (computer, with tutor, written), library. Group size warning above 6.'],
+    ['/dashboard/tutor/lessons', 'Lesson Builder', W2, 'E', 'Builder workspace with an exercise list and a live student preview.'],
+    ['/dashboard/tutor/sessions', 'All Sessions', W1, 'B', 'Calendar/list toggle. Seat bar per session.'],
+    ['/dashboard/tutor/sessions/[id]', 'Session', W1, 'C', 'Roster split into in-room and online, plan summary, "Start session" leading to the console.'],
+    ['/dashboard/tutor/sessions/[id]/video', 'Video', W2, 'E', 'Video grid on the left, compact console tiles on the right.'],
+    ['/dashboard/tutor/sessions/[id]/labels', 'Paper labels', W2, 'H', 'Print sheet of QR labels.'],
+    ['/dashboard/tutor/attendance/[sessionId]', 'Attendance', W1, 'F', 'Large present/late/absent toggles per row. Absent creates a catch-up.'],
+    ['/dashboard/tutor/help', 'Help Requests', W1, 'D', 'Queue with longest wait first. Detail on the right.'],
+    ['/dashboard/tutor/help/[id]', 'Help Request', W2, 'D', 'Same queue with this item selected.'],
+    ['/dashboard/tutor/history', 'Session History', W2, 'B', 'Filterable list with attendance and notes counts.'],
+    ['/dashboard/tutor/content-library', 'Content Library', W2, 'B', 'Card grid with filters for subject, level and type.'],
+    ['/dashboard/tutor/courses', 'My Courses', W2, 'B', 'List of courses with modules and enrolments.'],
+    ['/dashboard/tutor/resources', 'Resources', W2, 'B', 'Hub with Assessment Tools and Lesson Templates.'],
+    ['/dashboard/tutor/assessment', 'Assessment Grid', W2, 'G', 'Heat grid of students against levels.'],
+    ['/dashboard/tutor/assessments/create', 'Create Assessment', W2, 'F', 'Existing AssessmentWizard, restyled.'],
+    ['/dashboard/tutor/catchups', 'Catch-up Packages', W2, 'B', 'SLA chips with due date.'],
+    ['/dashboard/tutor/tickets', 'Support Tickets', W2, 'B', 'Shared ticket list and detail pattern.'],
+  ]],
+  ['Assessor (new role)', '#A23B7A', [
+    ['/dashboard/assessor', 'Marking queue', NW, 'D', 'Designed screen. Needs an ASSESSOR Role enum, RBAC, roleHome, ROUTES and roleTint.'],
+    ['/dashboard/assessor/placements', 'Placement tests', NW, 'D', 'Same queue, filtered to placement tests.'],
+    ['/dashboard/assessor/promotions', 'Promotion tests', NW, 'D', 'Same queue. Decision sets the student\u2019s level.'],
+    ['/dashboard/assessor/moderation', 'Moderation', NW, 'D', 'Second-marker view with both scores side by side.'],
+    ['/dashboard/assessor/rubrics', 'Rubrics', NW, 'B', 'Rubric library and editor.'],
+    ['/dashboard/assessor/turnaround', 'My turnaround', NW, 'G', 'Analytics: median turnaround and SLA breaches.'],
+  ]],
+  ['Parent', '#5B4FC4', [
+    ['/dashboard/parent', 'Home', D, 'A', 'Parent Dashboard. Child switcher in the header.'],
+    ['/dashboard/parent/assessment', 'Year Levels & Progress', W1, 'C', 'Expanded version of the "How it\u2019s going" card, per subject.'],
+    ['/dashboard/parent/payments', 'Payments', W1, 'B', 'Invoices list, pay now, receipts. Money comes in as Decimal and is converted with .toNumber().'],
+    ['/dashboard/parent/permissions', 'Permissions', W1, 'F', 'Consent toggles that state plainly what each one shares (OAIC children\u2019s code).'],
+    ['/dashboard/parent/tickets', 'Support Tickets', W2, 'B', 'Shared ticket pattern.'],
+  ]],
+  ['Supervisor, centre admin, finance', '#C0601A', [
+    ['/dashboard/supervisor', 'Home', D, 'G', 'Supervisor Analytics. Finance Admin sees revenue first.'],
+    ['/dashboard/supervisor/assessment-risk', 'Students at Risk', W1, 'B', 'Full version of the at-risk table, with an owner and follow-up workflow.'],
+    ['/dashboard/supervisor/assessment-analytics', 'Assessment Analytics', W1, 'G', 'Progress vs level by year, subject and tutor.'],
+    ['/dashboard/supervisor/assessment-kpis', 'Assessment KPIs', W2, 'G', 'KPI tiles and trend lines.'],
+    ['/dashboard/supervisor/class-assessment', 'Class Assessment', W2, 'G', 'Class list with a level-gap distribution for each class.'],
+    ['/dashboard/supervisor/class-assessment/[classId]', 'Class', W2, 'C', 'Class detail with the student gap chart (as on My Day).'],
+    ['/dashboard/supervisor/fees', 'Fees & Invoices', W1, 'B', 'Aging buckets chart plus invoice table.'],
+    ['/dashboard/supervisor/fees/invoices/[id]', 'Invoice', W2, 'H', 'Document layout, printable.'],
+    ['/dashboard/supervisor/transactions', 'Transactions', W2, 'B', 'Ledger table with Decimal sums.'],
+    ['/dashboard/supervisor/governance/approvals', 'Approvals', W2, 'D', 'Approve/decline queue.'],
+    ['/dashboard/supervisor/governance/audit', 'Audit Log', W2, 'B', 'Dense log table, mono timestamps.'],
+    ['/dashboard/supervisor/help', 'Help Requests', W2, 'D', 'Centre-wide help queue.'],
+    ['/dashboard/supervisor/tickets', 'Support Tickets', W2, 'B', 'Shared ticket pattern with SLA escalation chip.'],
+  ]],
+  ['Admin and shared', '#B8433A', [
+    ['/admin/users', 'Users', W1, 'B', 'Table with role chips in role tints.'],
+    ['/admin/classes', 'Classes', W1, 'B', 'Class list with a capacity seat bar (warn above 6).'],
+    ['/admin/classes/create', 'New Class', W2, 'F', 'Form with GroupSizeWarning inline.'],
+    ['/admin/classes/[id]/schedule', 'Schedule', W2, 'E', 'Week calendar.'],
+    ['/admin/settings', 'Centre Settings', W1, 'F', 'Sectioned settings: tutoring, rewards switch, privacy, devices.'],
+    ['/admin/analytics', 'System Analytics', W2, 'G', 'Cross-centre analytics (Super Admin).'],
+    ['/admin/courses', 'All Courses', W2, 'B', 'List.'],
+    ['/admin/assessments', 'Assessment Levels', W2, 'B', 'Curriculum levels, platform or centre-owned.'],
+    ['/admin/login-logs', 'Admin Login Logs', W2, 'B', 'Log table.'],
+    ['/dashboard/profile', 'My Profile', W2, 'F', 'Same for all roles. Students get an avatar placeholder, no free text under 15.'],
+    ['/dashboard/settings', 'Settings', W1, 'F', 'Theme, reading font, calm mode, read-aloud. Uses the existing data-mode attributes.'],
+    ['/courses, /courses/[slug]', 'Courses', W2, 'C', 'Course detail with modules and lessons.'],
+  ]],
+  ['Public website', '#1C2430', [
+    ['/', 'Home', W1, 'H', 'Marketing page in the new system: hero, three role stories, how hybrid sessions work, proof, CTA.'],
+    ['/login', 'Login', W1, 'F', 'Split screen. Young students can sign in with a picture code or a centre device QR (CentreDeviceToggle).'],
+    ['/features + 7 sub-pages', 'Features', W2, 'H', 'One feature template: intro, screenshot slot, 3 points, related features.'],
+    ['/about, /contact, /support, /docs', 'Company & help', W2, 'H', 'Doc template.'],
+    ['/privacy, /terms, /gdpr', 'Legal', W2, 'H', 'Long-form doc template with a contents sidebar.'],
+  ]],
+];
+class Component extends DCLogic {
+  renderVals() {
+    const groups = INV.map(([n, c, rows]) => ({ n, c, count: rows.length, rows: rows.map(([route, label, status, t, note]) => ({ route, label, status: status === D ? 'Designed' : status, sc: SC[status], t, note })) }));
+    const all = INV.flatMap((g) => g[2]);
+    const blk = (c, gc, gr) => ({ c, gc, gr });
+    const A = '#1C2430', B = '#D9D4CA', C = '#2F62B8', L = '#EAE6DE';
+    return {
+      groups, total: all.length, designed: all.filter((r) => r[2] === D).length,
+      principles: [
+        { i: 'target', t: 'One job per screen, stated in the header', d: 'Every page title says what the page is for. The primary action sits at the top right, with one primary button per view.' },
+        { i: 'users', t: 'Age decides the shell, not just the font size', d: 'Ages 5–8 get an icon rail, read-aloud and one task at a time. Ages 9–13 get tabs and step-by-step plans. Ages 14+ and adults get a sidebar and dense panels.' },
+        { i: 'trending-up', t: 'Motivation comes from progress', d: 'The academic level path is the main motivator. Tutor stars are specific and about effort. Points come from mastery only. No leaderboards, no daily streaks, no random rewards.' },
+        { i: 'alert-triangle', t: 'Need is colour plus a word', d: 'Need help, Idle, Stuck, On track and Done always appear as colour and label together, never colour alone. Queues sort by need, then by wait.' },
+        { i: 'bar-chart-3', t: 'Charts answer one question', d: 'Each chart has a title written as the question, a reference line where one exists (age-expected, ideal 6, SLA 48 h), and direct labels instead of legends where possible.' },
+        { i: 'accessibility', t: 'AA by default, larger where it matters', d: 'Text contrast 4.5:1. Touch targets 44 px (64 px for the young tier\u2019s primary action). Keep the data-mode dyslexia, calm and high-contrast modes.' },
+      ],
+      neutrals: [['Paper (page)', '#FBFAF7'], ['Surface (cards)', '#FFFFFF'], ['Subtle fill', '#F3F1EC'], ['Line', '#E8E4DC'], ['Ink', '#1C2430'], ['Ink 2', '#4A5260'], ['Ink 3 (min. text)', '#6B7280']].map(([n, v]) => ({ n, v })),
+      states: [['Needs help', '#C2362B', '#FDECEA'], ['Idle', '#C0601A', '#FDF1E6'], ['Stuck', '#A87A0B', '#FCF5DD'], ['On track', '#2E7D4F', '#E9F5EE'], ['Done', '#8A9099', '#F5F4F1']].map(([n, v, bg]) => ({ n, v, bg })),
+      tiers: [
+        { n: 'Tier 1 · 5–8', bg: '#FFF6E5', bd: '#F3E4C6', rows: [['Page bg', '#FFF6E5'], ['Accent', '#F08A24 owl orange'], ['Body', '24 px Atkinson'], ['H1', '48 px Lexend 700'], ['Targets', '64–84 px'], ['Nav', 'Icon rail + 1 word']].map(([k, v]) => ({ k, v })) },
+        { n: 'Tier 2 · 9–13', bg: '#F6F8F7', bd: '#E2E8E6', rows: [['Page bg', '#F6F8F7'], ['Accent', '#0E7C86 teal'], ['Body', '17 px Atkinson'], ['H1', '34 px Lexend 600'], ['Targets', '44–60 px'], ['Nav', 'Top tabs, icon + text']].map(([k, v]) => ({ k, v })) },
+        { n: 'Tier 3 · 14+ and staff', bg: '#FFFFFF', bd: '#E8E4DC', rows: [['Page bg', '#F7F7F5 / #FBFAF7'], ['Accent', 'Role tint'], ['Body', '14 px Lexend'], ['H1', '26–30 px Lexend 600'], ['Targets', '40–44 px'], ['Nav', 'Sidebar + breadcrumbs']].map(([k, v]) => ({ k, v })) },
+      ],
+      templates: [
+        { id: 'A', n: 'Dashboard', d: 'Greeting header, 3–4 stat tiles, then a 1.35 : 1 grid (primary list on the left, side cards on the right), with charts last.', ref: 'Tutor My Day', href: 'Tutor My Day.dc.html', cols: '1fr 1fr 1fr 1fr', rows: '14px 28px 1fr', blocks: [blk(A, '1 / 3', '1'), blk(B, '1', '2'), blk(B, '2', '2'), blk(B, '3', '2'), blk(B, '4', '2'), blk(L, '1 / 4', '3'), blk(L, '4', '3')] },
+        { id: 'B', n: 'List', d: 'Page header with the primary action, ListToolbar (search, filters, sort), table or card rows, Pager, EmptyState. Lists are server-side and URL-driven (lib/list-params.ts).', ref: 'Supervisor at-risk table', href: 'Supervisor Analytics.dc.html', cols: '1fr', rows: '14px 16px 1fr 1fr 1fr 1fr', blocks: [blk(A, '1', '1'), blk(B, '1', '2'), blk(L, '1', '3'), blk(L, '1', '4'), blk(L, '1', '5'), blk(L, '1', '6')] },
+        { id: 'C', n: 'Record detail', d: 'Record header (avatar or icon, name, meta, actions), summary cards, then tabs or stacked sections. The name feeds <PageCrumb>.', ref: 'Parent Dashboard', href: 'Parent Dashboard.dc.html', cols: '2fr 1fr', rows: '30px 1fr 1fr', blocks: [blk(A, '1 / 3', '1'), blk(L, '1', '2 / 4'), blk(B, '2', '2'), blk(B, '2', '3')] },
+        { id: 'D', n: 'Queue', d: 'Three panes: a filterable list sorted by urgency, the item preview, and an action panel. Release & next moves to the next item.', ref: 'Assessor Marking Queue', href: 'Assessor Marking Queue.dc.html', cols: '1fr 2fr 1.2fr', rows: '1fr', blocks: [blk(B, '1', '1'), blk(L, '2', '1'), blk(C, '3', '1')] },
+        { id: 'E', n: 'Workspace', d: 'Full-height working view: live console, lesson player, planner, video. A minimal header with Exit, and a persistent help or status control.', ref: 'Tutor Live Console · Lesson Player', href: 'Tutor Live Console.dc.html', cols: '1fr 1fr 1fr 1.2fr', rows: '14px 1fr 1fr', blocks: [blk(A, '1 / 5', '1'), blk(L, '1', '2'), blk(L, '2', '2'), blk(L, '3', '2'), blk(C, '4', '2 / 4'), blk(L, '1', '3'), blk(L, '2', '3'), blk(L, '3', '3')] },
+        { id: 'F', n: 'Form, settings, wizard', d: 'One column, 640 px wide, grouped fieldsets, a sticky save bar. Wizards add a step header. Warnings (like group size) show inline next to the field.', ref: 'App shell spec', href: 'App Shell - Header, Footer, Breadcrumbs.dc.html', cols: '1fr 2fr 1fr', rows: '14px 1fr 1fr 1fr 14px', blocks: [blk(A, '2', '1'), blk(B, '2', '2'), blk(B, '2', '3'), blk(B, '2', '4'), blk(C, '2', '5')] },
+        { id: 'G', n: 'Analytics', d: 'Period switch and export at top, a KPI strip of 6, then 2-up chart cards with the question as the title, then a drill-down table.', ref: 'Supervisor Analytics', href: 'Supervisor Analytics.dc.html', cols: 'repeat(6,1fr)', rows: '12px 1fr 1fr', blocks: [blk(B, '1', '1'), blk(B, '2', '1'), blk(B, '3', '1'), blk(B, '4', '1'), blk(B, '5', '1'), blk(B, '6', '1'), blk(L, '1 / 4', '2'), blk(L, '4 / 7', '2'), blk(L, '1 / 7', '3')] },
+        { id: 'H', n: 'Document and marketing', d: 'Reports, invoices, labels and legal pages use the doc page (printable). Marketing pages use the public header and footer and a 1200 px content column.', ref: 'App shell spec, section D', href: 'App Shell - Header, Footer, Breadcrumbs.dc.html', cols: '1fr 3fr', rows: '24px 1fr', blocks: [blk(A, '1 / 3', '1'), blk(B, '1', '2'), blk(L, '2', '2')] },
+      ],
+      components: [
+        ['AppShell, SideNav, TopBar', 'Section A of the shell spec. Nav items come from dashboardActions, so titles match.', 'components/navigation/*', 'Designed'],
+        ['BackPill, Breadcrumbs', 'Keep crumbsFor/backFor. Restyle, collapse at 5+ levels.', 'navigation/Wayfinding.tsx', 'Designed'],
+        ['Footer (app, student, site)', 'Section B–D of the shell spec. Copy kept word for word.', 'components/Footer.tsx', 'Designed'],
+        ['PageHeader', 'Eyebrow (mono 12), H1, actions on the right.', 'components/ui/PageHeader.tsx', 'New'],
+        ['StatTile', '16 px radius, label 13, value 34/600, delta line 12. Tinted variant for alerts. No emoji.', 'components/ui/Card.tsx', 'Restyle'],
+        ['Card, LinkCard', 'White, 1 px #E8E4DC border, 16 radius, 20–22 padding. Keep the stretched-link pattern.', 'components/ui/Card.tsx', 'Restyle'],
+        ['NeedChip, StudentTile', 'Need-state colour plus label. Tile: avatar, location (room/online), plan dots, minutes.', 'components/tutoring/TutorConsole.tsx', 'Designed'],
+        ['QueueRow', 'Tinted row, name + location, state and wait, message, one action.', 'components/help/*', 'Designed'],
+        ['LevelProgress', 'Segmented bar of the level\u2019s lessons. Ages 5–8 variant: stepping-stone path.', 'components/ui/LevelProgress.tsx', 'New'],
+        ['SeatBar', 'One tick per student. Ticks 7 and up turn amber.', 'components/ui/SeatBar.tsx', 'New'],
+        ['Charts', 'BarChart, DivergingBar, StackedBar, LineChart, Sparkline in plain SVG/flex, no chart library.', 'components/charts/*', 'New'],
+        ['PlanStep', 'Status dot, title, kind icon (Computer / With tutor / Written), time, state label.', 'components/tutoring/PlanEditor.tsx', 'Designed'],
+        ['AnswerOption, FeedbackPanel', '88 px options. Feedback describes the task and the next step, never the child.', 'components/exercises/*', 'Designed'],
+        ['RubricScale', '0–4 segmented per criterion, running total.', 'components/tutoring/PaperMarkForm.tsx', 'Designed'],
+        ['TutorStar, Badge, PrizeRow', 'Recognition notes, badge discs, redeem with PENDING state.', 'app/dashboard/student/awards/*', 'Designed'],
+        ['ChildSwitcher', 'Header pill for parents; persists the selection.', 'app/dashboard/parent/*', 'Designed'],
+        ['Segmented', 'View/period switch: #F3F1EC track, white active.', 'components/ui/Segmented.tsx', 'New'],
+        ['Banner', 'Inline warning (amber), info (blue), danger (red). Replaces the GroupSizeWarning styling.', 'components/ui/Banner.tsx', 'New'],
+        ['ListToolbar, Pager, EmptyState, SortHeader', 'Restyle only. Behaviour stays.', 'components/list/*', 'Restyle'],
+        ['Icon', 'lucide-react (already a dependency). 16/18/20 px, stroke 2, currentColor.', 'lucide-react', 'Exists'],
+      ].map(([n, d, f, s]) => ({ n, d, f, s, bg: s === 'Designed' ? '#E9F5EE' : s === 'New' ? '#F8EAF2' : s === 'Exists' ? '#F3F1EC' : '#EAF0FA', c: s === 'Designed' ? '#2E7D4F' : s === 'New' ? '#8E3168' : s === 'Exists' ? '#4A5260' : '#1E4A94' })),
+      phases: [
+        { k: 'PHASE 1', n: 'Tokens', steps: ['Add colour, radius and font tokens to tailwind.config.ts (handoff README §Tokens). Keep the aa() shade shift.', 'Add JetBrains Mono to app/fonts.ts. Make Atkinson the student reading font.', 'Set paper/ink in globals.css for the light theme. Map the gray and dark themes. Keep every WCAG override and the data-mode rules.'] },
+        { k: 'PHASE 2', n: 'Shell', steps: ['Rebuild AppShell as sidebar + top bar for staff and teens, top tabs for 9–13 and parents, icon rail for 5–8. Choose by role and student band.', 'Restyle Wayfinding into the top bar and update the roleTint.ts values. Update tests/navigation-wayfinding.spec.ts and theme-and-navigation.spec.ts.', 'Footer: three variants, same copy.'] },
+        { k: 'PHASE 3', n: 'Primitives', steps: ['Restyle Card, StatTile and the list components. Add PageHeader, Segmented, Banner, LevelProgress, SeatBar and NeedChip.', 'Add components/charts/* with unit tests for scale maths. Add Storybook-style examples to a /dev page if wanted.'] },
+        { k: 'PHASE 4', n: 'Designed screens', steps: ['Build the 10 designed screens on their real routes (see section 5), using the live data already returned by each page.tsx.', 'Remove CollapsibleSection and the emoji ActionCards from dashboards. Action cards become sidebar items.'] },
+        { k: 'PHASE 5', n: 'Assessor role', steps: ['Add ASSESSOR to the Role enum (migration), lib/rbac.ts, roleHome and roleLabel, ROUTES, roleTint and dashboardActions.', 'Add a queue API that combines paper work, homework and promotion tests, plus a moderation flag on marks.'] },
+        { k: 'PHASE 6', n: 'Rewards changes', steps: ['Follow docs/research/gamification-young-learners.md §3: XP only for mastery events, remove XP levels, daily streaks and leaderboards.', 'Add a tutor-star award with a reason chip, a group goal model and a weekly run with repair.'] },
+        { k: 'PHASE 7', n: 'Remaining pages', steps: ['Wave 1, then Wave 2 from section 5, template by template, so each template only gets built once.', 'Re-run a11y.spec.ts, touch-targets.spec.ts and young-band.spec.ts on every PR.'] },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

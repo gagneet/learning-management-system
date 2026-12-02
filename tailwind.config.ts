@@ -1,8 +1,9 @@
 import type { Config } from "tailwindcss";
 import colors from "tailwindcss/colors";
+import { tokens, ROLE_TINTS, NEED_STATES } from "./lib/design/tokens";
 
 /**
- * WCAG 2.2 AA (1.4.3): Tailwind's green/yellow/orange 600 fail 4.5:1 with white text and as text on white.
+ * WCAG 2.2 AA (1.4.3): Tailwind's green/yellow/orange/amber 600 fail 4.5:1 with white text and as text on white.
  * Shift those shades one step darker app-wide (600 → stock 700, 700 → stock 800) so every
  * `bg-*-600 text-white` button and `text-*-600` label passes without touching each page.
  */
@@ -23,6 +24,32 @@ const config: Config = {
         green: aa(colors.green),
         yellow: aa(colors.yellow),
         orange: aa(colors.orange),
+        amber: aa(colors.amber),
+        // AetherLearn redesign tokens (design_handoff_aetherlearn/README.md §Design tokens; lib/design/tokens.ts)
+        paper: tokens.paper,
+        surface: tokens.surface,
+        subtle: tokens.subtle,
+        line: { DEFAULT: tokens.line, soft: tokens.lineSoft, hover: tokens.lineHover },
+        ink: { DEFAULT: tokens.ink, 2: tokens.ink2, 3: tokens.ink3 },
+        mute: tokens.mute,
+        owl: tokens.owl,
+        role: {
+          student: ROLE_TINTS.STUDENT.bar,
+          tutor: ROLE_TINTS.TEACHER.bar,
+          assessor: ROLE_TINTS.ASSESSOR.bar,
+          parent: ROLE_TINTS.PARENT.bar,
+          supervisor: ROLE_TINTS.CENTER_SUPERVISOR.bar,
+          finance: ROLE_TINTS.FINANCE_ADMIN.bar,
+          admin: ROLE_TINTS.CENTER_ADMIN.bar,
+          super: ROLE_TINTS.SUPER_ADMIN.bar,
+        },
+        need: {
+          help: NEED_STATES.help.solid,
+          idle: NEED_STATES.idle.solid,
+          stuck: NEED_STATES.stuck.solid,
+          ok: NEED_STATES.on_track.solid,
+          done: NEED_STATES.done.solid,
+        },
         // Keep existing
         background: "var(--background)",
         foreground: "var(--foreground)",
@@ -73,6 +100,10 @@ const config: Config = {
         lexend: ['var(--font-lexend)', 'sans-serif'],
         inter: ['var(--font-inter)', 'sans-serif'],
         dyslexia: ['var(--font-atkinson)', 'sans-serif'],
+        // Anything a student reads: questions, feedback, tutor notes, help messages.
+        read: ['var(--font-atkinson)', 'sans-serif'],
+        // Times, counts, axis labels, eyebrows (11–13 px).
+        mono: ['var(--font-jetbrains)', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         // Tier 1 (Ages 5-8)
@@ -94,6 +125,12 @@ const config: Config = {
         'tier1': '16px',
         'tier2': '12px',
         'tier3': '8px',
+        card: '16px',
+        'card-student': '20px',
+        'card-young': '32px',
+      },
+      boxShadow: {
+        popover: '0 12px 32px rgba(0,0,0,.12)',
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-in',

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#FBFAF7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#2F62B8;text-decoration:none}a:hover{color:#1E4A94}button{font-family:inherit}</style>
+</helmet>
+<div style="display:flex;min-height:100vh;width:1440px;background:#FBFAF7">
+  <aside style="width:232px;flex:none;background:#FFFFFF;border-right:1px solid #E8E4DC;display:flex;flex-direction:column;padding:20px 12px;gap:2px;box-sizing:border-box">
+    <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:38px;width:auto;align-self:flex-start;margin:0 8px 6px"></img>
+    <div style="display:flex;align-items:center;gap:8px;margin:10px 8px 18px;font-size:12px;color:#4A5260"><span style="width:8px;height:8px;border-radius:4px;background:#2F62B8"></span>Tutor · Parramatta Centre</div>
+    <a href="Tutor My Day.dc.html" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="sun"></l-i>My Day</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#EAF0FA;color:#2F62B8;font-size:14px;font-weight:600"><l-i n="radio"></l-i>Live session<span style="margin-left:auto;font-size:11px;background:#C2362B;color:#fff;border-radius:10px;padding:1px 7px">LIVE</span></a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="calendar"></l-i>Planner</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="users"></l-i>My students</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="clipboard-check"></l-i>Marking<span style="margin-left:auto;font-size:12px;color:#6B7280">9</span></a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="life-buoy"></l-i>Help inbox<span style="margin-left:auto;font-size:12px;color:#6B7280">3</span></a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="book-open"></l-i>Lessons &amp; resources</a>
+    <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid #E8E4DC">
+      <span style="width:34px;height:34px;border-radius:17px;background:#2F62B8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">PS</span>
+      <div style="display:flex;flex-direction:column;font-size:13px"><strong style="font-weight:600">Priya Sharma</strong><span style="color:#6B7280;font-size:12px">Tutor</span></div>
+    </div>
+  </aside>
+
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header style="display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid #E8E4DC;background:#FFFFFF">
+      <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="display:flex;align-items:center;gap:6px;background:#FDECEA;color:#C2362B;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px"><span style="width:7px;height:7px;border-radius:4px;background:#C2362B"></span>LIVE · 42 min</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280">4:00 – 5:30 PM · Room 2 + Online</span>
+        </div>
+        <h1 style="margin:0;font-size:22px;font-weight:600;letter-spacing:-0.01em">Year 3–6 Maths &amp; Reading</h1>
+      </div>
+      <div style="display:flex;gap:6px;background:#F3F1EC;padding:4px;border-radius:12px">
+        <button onClick="{{ setGrid }}" style="{{ tabGrid }}"><l-i n="layout-grid" s="16"></l-i>All students</button>
+        <button onClick="{{ setSplit }}" style="{{ tabSplit }}"><l-i n="columns" s="16"></l-i>In room / Online</button>
+      </div>
+      <button style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid #D9D4CA;background:#fff;font-size:14px;color:#1C2430;cursor:pointer"><l-i n="printer" s="16"></l-i>Paper labels</button>
+      <button style="height:40px;padding:0 18px;border-radius:10px;border:none;background:#1C2430;color:#fff;font-size:14px;font-weight:500;cursor:pointer">End session</button>
+    </header>
+
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 28px;background:#FCF5DD;border-bottom:1px solid #EFE2B4;font-size:13px;color:#6B4E05">
+      <l-i n="alert-triangle" s="16"></l-i><strong style="font-weight:600">14 students with one tutor.</strong> Above the 6 recommended. A second tutor is suggested for the online group.
+      <a href="#" style="margin-left:auto;color:#6B4E05;text-decoration:underline">Request co-tutor</a>
+    </div>
+
+    <section style="padding:20px 28px 0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px">
+      <div style="background:#FFFFFF;border:1px solid #E8E4DC;border-radius:16px;padding:16px 18px">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <h2 style="margin:0;font-size:15px;font-weight:600">Needs you now</h2>
+          <span style="font-size:12px;color:#6B7280">longest wait first</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ queue }}" as="q" hint-placeholder-count="3">
+            <div style="display:grid;grid-template-columns:200px 130px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;background:{{ q.bg }}">
+              <div style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#1C2430">{{ q.ini }}</span><div style="display:flex;flex-direction:column"><strong style="font-size:14px;font-weight:600">{{ q.name }}</strong><span style="font-size:11px;color:#4A5260;display:flex;align-items:center;gap:4px"><l-i n="{{ q.locIcon }}" s="12"></l-i>{{ q.loc }}</span></div></div>
+              <span style="font-size:12px;font-weight:600;color:{{ q.c }}">{{ q.label }} · {{ q.wait }}</span>
+              <span style="font-size:13px;color:#1C2430;font-family:'Atkinson Hyperlegible',sans-serif">{{ q.msg }}</span>
+              <div style="display:flex;gap:6px">
+                <button onClick="{{ q.open }}" style="height:32px;padding:0 12px;border-radius:8px;border:1px solid rgba(0,0,0,0.12);background:#fff;font-size:12px;cursor:pointer">{{ q.action }}</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid #E8E4DC;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="margin:0;font-size:15px;font-weight:600">Room at a glance</h2>
+        <div style="display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px">
+          <span style="flex:2;background:#C2362B"></span><span style="flex:1;background:#C0601A"></span><span style="flex:2;background:#C9970F"></span><span style="flex:7;background:#2E7D4F"></span><span style="flex:2;background:#B8BCC4"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px;color:#4A5260">
+          <span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#C2362B"></span>Needs help <strong style="margin-left:auto;color:#1C2430">2</strong></span>
+          <span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#2E7D4F"></span>On track <strong style="margin-left:auto;color:#1C2430">7</strong></span>
+          <span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#C9970F"></span>Stuck <strong style="margin-left:auto;color:#1C2430">2</strong></span>
+          <span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#B8BCC4"></span>Done <strong style="margin-left:auto;color:#1C2430">2</strong></span>
+          <span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#C0601A"></span>Idle <strong style="margin-left:auto;color:#1C2430">1</strong></span>
+        </div>
+        <div style="display:flex;gap:16px;padding-top:10px;border-top:1px solid #F0ECE4;font-size:12px;color:#4A5260">
+          <span style="display:flex;align-items:center;gap:6px"><l-i n="armchair" s="14"></l-i>8 in room</span>
+          <span style="display:flex;align-items:center;gap:6px"><l-i n="video" s="14"></l-i>6 online</span>
+          <span style="display:flex;align-items:center;gap:6px;margin-left:auto"><l-i n="clock" s="14"></l-i>Avg wait 3m</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:20px 28px 32px;display:grid;grid-template-columns:{{ cols }};gap:20px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="1">
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4A5260"><l-i n="{{ g.icon }}" s="16"></l-i><strong style="color:#1C2430;font-weight:600;font-size:14px">{{ g.title }}</strong>{{ g.sub }}</div>
+            <div style="display:grid;grid-template-columns:repeat({{ g.n }},minmax(0,1fr));gap:12px">
+              <sc-for list="{{ g.tiles }}" as="t" hint-placeholder-count="8">
+                <button onClick="{{ t.open }}" style="text-align:left;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;border:2px solid {{ t.border }};background:{{ t.bg }};cursor:pointer;box-shadow:{{ t.ring }};font-family:inherit;color:#1C2430">
+                  <div style="display:flex;align-items:center;gap:8px;width:100%">
+                    <span style="width:30px;height:30px;border-radius:15px;background:#F3F1EC;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">{{ t.ini }}</span>
+                    <div style="display:flex;flex-direction:column;min-width:0;flex:1"><strong style="font-size:14px;font-weight:600">{{ t.name }}</strong><span style="font-size:11px;color:#6B7280;display:flex;align-items:center;gap:4px"><l-i n="{{ t.locIcon }}" s="12"></l-i>{{ t.loc }}</span></div>
+                    <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:{{ t.c }};color:#fff;white-space:nowrap">{{ t.label }}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#4A5260"><l-i n="{{ t.kindIcon }}" s="14"></l-i>{{ t.kind }}</div>
+                  <div style="font-size:13px;line-height:1.35;font-family:'Atkinson Hyperlegible',sans-serif">{{ t.item }}</div>
+                  <div style="display:flex;gap:3px">
+                    <sc-for list="{{ t.dots }}" as="d" hint-placeholder-count="5"><span style="flex:1;height:4px;border-radius:2px;background:{{ d }}"></span></sc-for>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280"><span>{{ t.mins }}m on item</span><span>{{ t.visit }}</span></div>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ hasFocus }}" hint-placeholder-val="{{ false }}">
+        <aside style="background:#FFFFFF;border:1px solid #E8E4DC;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;position:sticky;top:20px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="width:44px;height:44px;border-radius:22px;background:#F3F1EC;display:flex;align-items:center;justify-content:center;font-weight:600">{{ f.ini }}</span>
+            <div style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:17px;font-weight:600">{{ f.name }}</strong><span style="font-size:12px;color:#6B7280">{{ f.meta }}</span></div>
+            <button onClick="{{ closeFocus }}" aria-label="Close" style="width:36px;height:36px;border-radius:10px;border:1px solid #E8E4DC;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#4A5260"><l-i n="x" s="16"></l-i></button>
+          </div>
+          <div style="padding:12px 14px;border-radius:12px;background:{{ f.bg }};font-size:13px;line-height:1.45"><strong style="color:{{ f.c }};font-weight:600">{{ f.label }}</strong> · {{ f.reason }}</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+            <button style="height:44px;border-radius:10px;border:none;background:#2F62B8;color:#fff;font-size:13px;font-weight:500;cursor:pointer">On my way</button>
+            <button style="height:44px;border-radius:10px;border:1px solid #D9D4CA;background:#fff;font-size:13px;cursor:pointer">Join video</button>
+            <button style="height:44px;border-radius:10px;border:1px solid #D9D4CA;background:#fff;font-size:13px;cursor:pointer">Resolved</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <h3 style="margin:0;font-size:13px;font-weight:600;color:#4A5260;text-transform:uppercase;letter-spacing:0.06em">Today's plan</h3>
+            <sc-for list="{{ f.plan }}" as="p" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:{{ p.bg }};font-size:13px">
+                <span style="width:20px;height:20px;border-radius:10px;border:2px solid {{ p.c }};background:{{ p.fill }};display:flex;align-items:center;justify-content:center;color:#fff;flex:none"><l-i n="check" s="12"></l-i></span>
+                <span style="flex:1">{{ p.title }}</span><span style="font-size:11px;color:#6B7280;display:flex;align-items:center;gap:4px"><l-i n="{{ p.icon }}" s="12"></l-i>{{ p.kind }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <h3 style="margin:0;font-size:13px;font-weight:600;color:#4A5260;text-transform:uppercase;letter-spacing:0.06em">Recognise effort</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <button style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #F1D9B5;background:#FDF5E9;color:#8A4B0F;font-size:12px;cursor:pointer"><l-i n="star" s="14"></l-i>Kept trying</button>
+              <button style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #F1D9B5;background:#FDF5E9;color:#8A4B0F;font-size:12px;cursor:pointer"><l-i n="star" s="14"></l-i>Great strategy</button>
+              <button style="display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;border:1px solid #F1D9B5;background:#FDF5E9;color:#8A4B0F;font-size:12px;cursor:pointer"><l-i n="star" s="14"></l-i>Checked own work</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <h3 style="margin:0;font-size:13px;font-weight:600;color:#4A5260;text-transform:uppercase;letter-spacing:0.06em">Note</h3>
+            <textarea placeholder="Private note for this student's record" style="min-height:70px;border-radius:10px;border:1px solid #D9D4CA;padding:10px 12px;font-family:inherit;font-size:13px;resize:vertical"></textarea>
+          </div>
+        </aside>
+      </sc-if>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const S = {
+  help: { label: 'Needs help', c: '#C2362B', bg: '#FDECEA', border: '#C2362B' },
+  idle: { label: 'Idle', c: '#C0601A', bg: '#FDF1E6', border: '#E3A26B' },
+  stuck: { label: 'Stuck', c: '#A87A0B', bg: '#FCF5DD', border: '#E2C35E' },
+  on_track: { label: 'On track', c: '#2E7D4F', bg: '#FFFFFF', border: '#CFE6D8' },
+  done: { label: 'Done', c: '#8A9099', bg: '#F5F4F1', border: '#E3E1DC' },
+};
+const K = { COMPUTER: ['Computer', 'laptop'], TUTOR_LED: ['With you', 'user'], WRITTEN: ['Written', 'pencil-line'] };
+const ST = [
+  ['Aarav Patel', 'room', 'Seat 3', 'help', 'COMPUTER', 'Two-digit addition with regrouping', 6, '12m ago', 2, 5, 'I don\u2019t get carrying the 1', '4 min'],
+  ['Zoe Nguyen', 'online', 'Camera on', 'help', 'WRITTEN', 'Persuasive paragraph: school uniforms', 11, 'not yet', 1, 4, 'Can you check my opening sentence?', '2 min'],
+  ['Leo Martin', 'online', 'Camera off', 'idle', 'COMPUTER', 'Fractions on a number line', 9, '20m ago', 2, 5, 'No activity for 6 minutes', '6 min'],
+  ['Isla Brown', 'room', 'Seat 6', 'stuck', 'COMPUTER', 'Times tables: 7s and 8s', 14, '8m ago', 3, 5, '3 wrong in a row on the same item', '\u2014'],
+  ['Noah Kim', 'online', 'Camera on', 'stuck', 'WRITTEN', 'Reading comprehension: The Lighthouse', 16, '15m ago', 1, 4, '16 min on one item', '\u2014'],
+  ['Mia Chen', 'room', 'Seat 1', 'on_track', 'COMPUTER', 'Phonics: long vowel sounds', 4, '5m ago', 3, 5],
+  ['Ethan Lee', 'room', 'Seat 2', 'on_track', 'TUTOR_LED', 'Place value with base-ten blocks', 3, 'now', 2, 4],
+  ['Ava Singh', 'online', 'Camera on', 'on_track', 'COMPUTER', 'Area of rectangles', 5, '10m ago', 3, 5],
+  ['Jack Wilson', 'room', 'Seat 4', 'on_track', 'WRITTEN', 'Spelling list 12', 7, '18m ago', 2, 4],
+  ['Ruby Taylor', 'room', 'Seat 5', 'on_track', 'COMPUTER', 'Reading: main idea', 2, '9m ago', 4, 5],
+  ['Oliver Ahmed', 'online', 'Camera on', 'on_track', 'COMPUTER', 'Word problems: money', 8, '14m ago', 2, 5],
+  ['Grace Park', 'room', 'Seat 7', 'on_track', 'COMPUTER', 'Sight words set 4', 3, '6m ago', 3, 4],
+  ['Henry Jones', 'room', 'Seat 8', 'done', null, 'Plan finished \u2014 free reading', 0, '4m ago', 4, 4],
+  ['Chloe Smith', 'online', 'Camera on', 'done', null, 'Plan finished', 0, '11m ago', 5, 5],
+];
+const ini = (n) => n.split(' ').map((x) => x[0]).join('');
+class Component extends DCLogic {
+  state = { view: 'grid', focus: 'Aarav Patel' };
+  renderVals() {
+    const { view, focus } = this.state;
+    const open = (n) => () => this.setState({ focus: n });
+    const tiles = ST.map((r) => {
+      const s = S[r[3]], k = r[4] ? K[r[4]] : ['Free time', 'coffee'];
+      return {
+        name: r[0], ini: ini(r[0]), room: r[1] === 'room', loc: r[1] === 'room' ? 'In room · ' + r[2] : 'Online · ' + r[2],
+        locIcon: r[1] === 'room' ? 'armchair' : 'video', label: s.label, c: s.c, bg: s.bg, border: s.border,
+        ring: focus === r[0] ? '0 0 0 3px #2F62B8' : '0 1px 2px rgba(0,0,0,0.04)',
+        kind: k[0], kindIcon: k[1], item: r[5], mins: r[6], visit: 'visit ' + r[7],
+        dots: Array.from({ length: r[9] }, (_, i) => (i < r[8] ? '#2E7D4F' : '#E3E1DC')), open: open(r[0]), raw: r,
+      };
+    });
+    const queue = tiles.filter((t) => t.raw[10]).map((t) => ({
+      ...t, bg: S[t.raw[3]].bg === '#FFFFFF' ? '#F5F4F1' : S[t.raw[3]].bg, msg: t.raw[3] === 'help' ? '\u201C' + t.raw[10] + '\u201D' : t.raw[10],
+      wait: t.raw[11], action: t.raw[1] === 'online' ? 'Join video' : 'Go to seat',
+    }));
+    const hasFocus = !!focus;
+    const ft = tiles.find((t) => t.name === focus) || tiles[0];
+    const planTitles = [['Warm-up: number facts', 'COMPUTER'], ['Concept check with tutor', 'TUTOR_LED'], [ft.item, ft.raw[4] || 'COMPUTER'], ['Worksheet 4B', 'WRITTEN'], ['Exit quiz', 'COMPUTER']].slice(0, ft.raw[9]);
+    const f = {
+      name: ft.name, ini: ft.ini, meta: ft.loc + ' · Year 4 · Numeracy level 7', label: ft.label, c: ft.c, bg: ft.bg === '#FFFFFF' ? '#E9F5EE' : ft.bg,
+      reason: ft.raw[10] ? (ft.raw[3] === 'help' ? 'asked: \u201C' + ft.raw[10] + '\u201D' : ft.raw[10]) : 'working steadily, ' + ft.mins + ' min on current item',
+      plan: planTitles.map((p, i) => {
+        const done = i < ft.raw[8], cur = i === ft.raw[8];
+        return { title: p[0], kind: K[p[1]][0], icon: K[p[1]][1], c: done ? '#2E7D4F' : cur ? '#2F62B8' : '#D9D4CA', fill: done ? '#2E7D4F' : '#fff', bg: cur ? '#EAF0FA' : 'transparent' };
+      }),
+    };
+    const tab = (on) => ({ display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 14px', borderRadius: 9, border: 'none', fontSize: 13, cursor: 'pointer', background: on ? '#fff' : 'transparent', color: on ? '#1C2430' : '#4A5260', fontWeight: on ? 600 : 400, boxShadow: on ? '0 1px 2px rgba(0,0,0,0.08)' : 'none' });
+    const n = hasFocus ? 3 : 5;
+    const groups = view === 'grid'
+      ? [{ title: 'All students', sub: ' · sorted by need', icon: 'users', n, tiles }]
+      : [
+          { title: 'In the room', sub: ' · 8 students', icon: 'armchair', n: hasFocus ? 3 : 4, tiles: tiles.filter((t) => t.room) },
+          { title: 'Online', sub: ' · 6 students', icon: 'video', n: hasFocus ? 3 : 4, tiles: tiles.filter((t) => !t.room) },
+        ];
+    return {
+      queue, groups, hasFocus, f, cols: hasFocus ? 'minmax(0,1fr) 380px' : 'minmax(0,1fr)',
+      tabGrid: tab(view === 'grid'), tabSplit: tab(view === 'split'),
+      setGrid: () => this.setState({ view: 'grid' }), setSplit: () => this.setState({ view: 'split' }),
+      closeFocus: () => this.setState({ focus: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>

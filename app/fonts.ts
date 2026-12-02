@@ -1,4 +1,4 @@
-import { Lexend, Inter, Atkinson_Hyperlegible } from 'next/font/google';
+import { Lexend, Inter, Atkinson_Hyperlegible, JetBrains_Mono } from 'next/font/google';
 
 export const lexend = Lexend({
   subsets: ['latin'],
@@ -16,5 +16,13 @@ export const atkinson = Atkinson_Hyperlegible({
   weight: ['400', '700'],
   subsets: ['latin'],
   variable: '--font-atkinson',
+  display: 'swap',
+});
+
+// Times, counts, axis labels and uppercase eyebrows (redesign tokens).
+export const jetbrains = JetBrains_Mono({
+  weight: ['400', '500'],
+  subsets: ['latin'],
+  variable: '--font-jetbrains',
   display: 'swap',
 });
