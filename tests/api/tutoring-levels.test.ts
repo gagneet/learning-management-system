@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: lib/tutoring/levels.ts pure rules (global)
 // Related: lib/tutoring/levels.ts
-//          app/dashboard/parent/assessment/ParentAssessmentClient.tsx
+//          app/dashboard/parent/assessment/ParentAssessmentView.tsx
 import { audienceForRole, levelLabel, yearLevelRange } from "@/lib/tutoring/levels";
 
 const age = (displayLabel: string, australianYear: string | null) => ({ displayLabel, australianYear });

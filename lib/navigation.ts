@@ -120,6 +120,12 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/tutor/tickets": { label: "Support Tickets" },
   "/dashboard/tutor/tickets/[id]": { label: "Ticket" },
 
+  // Assessor (home: the marking queue)
+  "/dashboard/assessor/promotions": { label: "Promotion tests" },
+  "/dashboard/assessor/moderation": { label: "Moderation" },
+  "/dashboard/assessor/rubrics": { label: "Rubrics" },
+  "/dashboard/assessor/turnaround": { label: "My turnaround" },
+
   // Parent
   "/dashboard/parent/payments": { label: "Payments" },
   "/dashboard/parent/permissions": { label: "Permissions" },

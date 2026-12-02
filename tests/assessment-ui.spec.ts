@@ -74,9 +74,11 @@ test.describe("Tutor Assessment Grid", () => {
 
   test("renders summary stat cards (students, promote, below)", async ({ page }) => {
     await page.goto("/dashboard/tutor/assessment");
-    // At least one numeric stat card must be visible
-    const statCards = page.locator(".text-2xl.font-bold");
-    await expect(statCards.first()).toBeVisible();
+    // The KPI strip (template G) names each count
+    const kpis = page.getByRole("main").locator("dl").first();
+    for (const label of ["Students", "Ready to promote", "Below level"]) {
+      await expect(kpis.getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
   test("search input filters the student list", async ({ page }) => {
@@ -190,7 +192,7 @@ test.describe("Tutor Student Assessment Detail", () => {
       if (studentId) {
         await page.goto(`/dashboard/tutor/students/${studentId}/assessment`);
         // Summary cards: Active subjects, Ready to promote, Total lessons, Chrono age
-        const boldNums = page.locator(".text-2xl.font-bold");
+        const boldNums = page.getByRole("main").getByRole("definition"); // the summary strip (dl)
         await expect(boldNums.first()).toBeVisible();
       }
     }
@@ -233,16 +235,19 @@ test.describe("Student Assessment Progress", () => {
     ).toBeVisible();
   });
 
-  test("shows summary stat cards for active subjects etc.", async ({ page }) => {
+  test("each subject shows a lessons-mastered meter and never the assessment age", async ({ page }) => {
     await page.goto("/dashboard/student/assessment");
-    const statCards = page.locator(".text-2xl.font-bold");
-    await expect(statCards.first()).toBeVisible();
+    const meters = page.getByRole("meter", { name: /lessons mastered/ });
+    const none = page.getByText(/No placements yet/i);
+    expect((await meters.count()) > 0 || (await none.isVisible())).toBe(true);
+    // Families see Year levels only (lib/tutoring/levels.ts): no "7.01"-style assessment ages in subject titles.
+    await expect(page.getByRole("heading", { level: 2, name: /\b\d{1,2}\.\d{2}\b/ })).toHaveCount(0);
   });
 
   test("shows 'No placements yet' if student has none, or subject cards if placed", async ({ page }) => {
     await page.goto("/dashboard/student/assessment");
     const noPlacement = page.getByText(/No placements yet/i);
-    const subjectCard = page.getByText(/On Level|Above Level|Slightly Below|Below Level|Significantly Below/i);
+    const subjectCard = page.getByText(/lessons mastered/i);
     const eitherVisible =
       (await noPlacement.isVisible().catch(() => false)) ||
       (await subjectCard.first().isVisible().catch(() => false));

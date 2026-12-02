@@ -34,6 +34,8 @@ import {
   TrendingUp,
   LineChart,
   Gauge,
+  Scale,
+  Timer,
 } from "lucide-react";
 import { Role } from "@prisma/client";
 import { ActionCard } from "../ActionCardsSection";
@@ -451,6 +453,34 @@ export function getActionCardsForRole(
         },
       ];
 
+    case "ASSESSOR":
+      return [
+        {
+          title: "Promotion tests",
+          description: "Promotion tests waiting to be marked",
+          icon: createElement(TrendingUp, { className: "w-6 h-6" }),
+          href: "/dashboard/assessor/promotions",
+        },
+        {
+          title: "Moderation",
+          description: "Marks sent for a second marker",
+          icon: createElement(Scale, { className: "w-6 h-6" }),
+          href: "/dashboard/assessor/moderation",
+        },
+        {
+          title: "Rubrics",
+          description: "The criteria each subject is marked against",
+          icon: createElement(BookMarked, { className: "w-6 h-6" }),
+          href: "/dashboard/assessor/rubrics",
+        },
+        {
+          title: "My turnaround",
+          description: "Hand-in to release times and 48 h SLA",
+          icon: createElement(Timer, { className: "w-6 h-6" }),
+          href: "/dashboard/assessor/turnaround",
+        },
+      ];
+
     case "PARENT":
       return [
         {
@@ -493,6 +523,7 @@ const SHORTCUT_HREFS: Partial<Record<Role, string[]>> = {
   CENTER_SUPERVISOR: ["/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
   FINANCE_ADMIN: ["/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/approvals"],
   SUPER_ADMIN: ["/admin/users", "/admin/analytics", "/admin/classes", "/dashboard/supervisor/governance/approvals"],
+  ASSESSOR: ["/dashboard/assessor/promotions", "/dashboard/assessor/moderation", "/dashboard/assessor/rubrics", "/dashboard/assessor/turnaround"],
 };
 
 /** Shortcut links for the header, titled exactly like the role's action cards. */

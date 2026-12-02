@@ -1,9 +1,12 @@
 "use client";
+// @featuretrace:tickets — Manage (status, priority, assignee, resolution, escalate) and add-comment forms on the ticket detail.
+// Layer: frontend
+// Related: components/tickets/TicketDetailPage.tsx, components/tickets/ticketUi.ts
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { TicketPriority, TicketStatus } from "@prisma/client";
-import { TICKET_PRIORITIES, TICKET_STATUSES, button, card, input, label } from "./ticketUi";
+import { TICKET_PRIORITIES, TICKET_STATUSES, button, card, input, label, primaryFill, dangerFill } from "./ticketUi";
 
 type Props = {
   ticket: {
@@ -74,17 +77,17 @@ export default function TicketDetailControls({ ticket, canUpdate, canAssign, can
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-900/30 p-3 text-sm text-red-700 dark:text-red-300">
+        <p role="alert" className="rounded-xl border border-[#F4C7C2] bg-[#FDECEA] px-4 py-3 text-sm text-[#9B2A20] dark:border-red-800 dark:bg-red-950/40 dark:text-red-100">
           {error}
         </p>
       )}
 
       {canUpdate && (
-        <form onSubmit={saveTicket} className={`${card} p-6 space-y-3`} aria-label="Update ticket">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">Manage</h2>
-          <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+        <form onSubmit={saveTicket} className={`${card} flex flex-col gap-3 p-5`} aria-label="Update ticket">
+          <h2 className="text-base font-semibold text-ink dark:text-white">Manage</h2>
+          <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
             Status
             <select name="status" defaultValue={ticket.status} className={input}>
               {TICKET_STATUSES.filter((s) => s !== "CLOSED" || canClose || ticket.status === "CLOSED").map((s) => (
@@ -92,14 +95,14 @@ export default function TicketDetailControls({ ticket, canUpdate, canAssign, can
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+          <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
             Priority
             <select name="priority" defaultValue={ticket.priority} className={input}>
               {TICKET_PRIORITIES.map((p) => <option key={p} value={p}>{label(p)}</option>)}
             </select>
           </label>
           {canAssign && (
-            <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+            <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
               Assignee
               <select name="assignedToId" defaultValue={ticket.assignedToId ?? ""} className={input}>
                 <option value="" disabled>Select a staff member</option>
@@ -109,18 +112,18 @@ export default function TicketDetailControls({ ticket, canUpdate, canAssign, can
               </select>
             </label>
           )}
-          <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+          <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
             Resolution
             <textarea name="resolution" rows={3} defaultValue={ticket.resolution ?? ""} className={input} />
           </label>
           <div className="flex flex-wrap gap-3">
-            <button type="submit" disabled={busy} className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>Save</button>
+            <button type="submit" disabled={busy} className={`${button} ${primaryFill}`}>Save</button>
             {!terminal && ticket.status !== "ESCALATED" && (
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => run(() => send(`/api/tickets/${ticket.id}/escalate`, "POST"))}
-                className={`${button} bg-red-600 text-white hover:bg-red-700`}
+                className={`${button} ${dangerFill}`}
               >
                 Escalate
               </button>
@@ -129,16 +132,16 @@ export default function TicketDetailControls({ ticket, canUpdate, canAssign, can
         </form>
       )}
 
-      <form onSubmit={addComment} className={`${card} p-6 space-y-3`} aria-label="Add comment">
-        <h2 className="text-lg font-bold text-gray-900 dark:text-white">Add comment</h2>
+      <form onSubmit={addComment} className={`${card} flex flex-col gap-3 p-5`} aria-label="Add comment">
+        <h2 className="text-base font-semibold text-ink dark:text-white">Add comment</h2>
         <label className="sr-only" htmlFor="ticket-comment">Comment</label>
         <textarea id="ticket-comment" name="text" required rows={3} className={`${input} w-full`} />
         {canInternal && (
-          <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+          <label className="flex min-h-11 items-center gap-2 text-sm text-ink-2 dark:text-gray-200">
             <input type="checkbox" name="isInternal" /> Internal note (staff only)
           </label>
         )}
-        <button type="submit" disabled={busy} className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>Post comment</button>
+        <button type="submit" disabled={busy} className={`${button} ${primaryFill}`}>Post comment</button>
       </form>
     </div>
   );

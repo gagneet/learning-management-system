@@ -1,256 +1,93 @@
-import { auth } from "@/lib/auth";
+// @featuretrace:student-pages — /dashboard/student/sessions: the student's own upcoming (by day) and past sessions.
+// Layer: frontend
+// Data flow: auth() → studentContext (tier, zone) → prisma.session (own enrolments, centre-scoped) → lib/student-pages → SessionsView
+// Related: components/student-pages/SessionsView.tsx
+//          lib/student-pages.ts
 import { redirect } from "next/navigation";
+import type { Prisma } from "@prisma/client";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { studentContext } from "@/lib/student-context";
+import { JOIN_LEAD_MINUTES, joinOpen, placeOf, sessionDays } from "@/lib/student-pages";
+import { relativeDay, timeText } from "@/lib/student-home";
+import SessionsView, { type PastRow, type UpcomingRow } from "@/components/student-pages/SessionsView";
+
+const ATTENDANCE: Record<string, PastRow["attendance"]> = { PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused" };
+
+function select(studentId: string) {
+  return {
+    id: true, title: true, description: true, status: true, startTime: true, endTime: true, duration: true,
+    sessionMode: true, physicalLocation: true, meetingLink: true,
+    tutor: { select: { name: true } },
+    studentEnrollments: {
+      where: { studentId },
+      select: { planItems: { where: { ageLessonId: { not: null } }, take: 1, select: { ageLesson: { select: { title: true } } } } },
+    },
+    attendanceRecords: { where: { studentId }, select: { status: true } },
+  } satisfies Prisma.SessionSelect;
+}
 
 export default async function StudentSessionsPage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
-
-  if (user.role !== "STUDENT") {
-    redirect("/dashboard");
-  }
+  if (user.role !== "STUDENT") redirect("/dashboard");
 
   const now = new Date();
-
-  // Fetch all sessions where the student is enrolled
-  const [upcomingSessions, pastSessions] = await Promise.all([
+  const ctx = await studentContext(user, now);
+  const mine = { centreId: user.centerId ?? undefined, studentEnrollments: { some: { studentId: user.id } } } satisfies Prisma.SessionWhereInput;
+  const [upcoming, past] = await Promise.all([
+    // A live session stays under Upcoming (with its Join button) after its start time.
     prisma.session.findMany({
-      where: {
-        startTime: { gte: now },
-        studentEnrollments: {
-          some: { studentId: user.id },
-        },
-      },
-      include: {
-        studentEnrollments: {
-          where: { studentId: user.id },
-          include: {
-            planItems: { where: { ageLessonId: { not: null } }, take: 1, select: { ageLesson: { select: { title: true } } } },
-          },
-        },
-        tutor: {
-          select: {
-            name: true,
-            email: true,
-          },
-        },
-        attendanceRecords: {
-          where: { studentId: user.id },
-          select: { status: true },
-        },
-      },
+      where: { ...mine, status: { not: "CANCELLED" }, OR: [{ startTime: { gte: now } }, { status: "LIVE" }] },
+      select: select(user.id),
       orderBy: { startTime: "asc" },
     }),
     prisma.session.findMany({
-      where: {
-        startTime: { lt: now },
-        studentEnrollments: {
-          some: { studentId: user.id },
-        },
-      },
-      include: {
-        studentEnrollments: {
-          where: { studentId: user.id },
-          include: {
-            planItems: { where: { ageLessonId: { not: null } }, take: 1, select: { ageLesson: { select: { title: true } } } },
-          },
-        },
-        tutor: {
-          select: {
-            name: true,
-            email: true,
-          },
-        },
-        attendanceRecords: {
-          where: { studentId: user.id },
-          select: { status: true },
-        },
-      },
+      where: { ...mine, startTime: { lt: now }, status: { not: "LIVE" } },
+      select: select(user.id),
       orderBy: { startTime: "desc" },
       take: 20,
     }),
   ]);
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+  const subtitle = (s: (typeof upcoming)[number]) => s.studentEnrollments[0]?.planItems[0]?.ageLesson?.title ?? s.description ?? "Tutoring session";
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">My Sessions</h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            View your upcoming and past live learning sessions
-          </p>
-        </div>
+  const upcomingRows: (UpcomingRow & { startTime: Date })[] = upcoming.map((s) => {
+    const live = s.status === "LIVE";
+    const online = s.sessionMode !== "PHYSICAL";
+    const open = joinOpen(s, now);
+    const join = !open
+      ? null
+      : online
+        ? { href: `/dashboard/tutor/sessions/${s.id}/video`, external: false, label: live ? "Join live video" : "Join video" }
+        : s.meetingLink
+          ? { href: s.meetingLink, external: true, label: live ? "Join now" : "Join session" }
+          : null;
+    return {
+      id: s.id,
+      startTime: s.startTime,
+      title: s.title,
+      subtitle: subtitle(s),
+      tutorName: s.tutor.name ?? "Your tutor",
+      timeText: timeText(s.startTime, ctx.tz),
+      minutes: s.endTime ? Math.round((s.endTime.getTime() - s.startTime.getTime()) / 60_000) : s.duration,
+      place: placeOf(s.sessionMode),
+      location: s.physicalLocation,
+      live,
+      join,
+      joinOpensText: !open && online ? `Join opens at ${timeText(new Date(s.startTime.getTime() - JOIN_LEAD_MINUTES * 60_000), ctx.tz)}` : null,
+    };
+  });
 
-        {/* Upcoming Sessions */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Upcoming Sessions
-          </h2>
+  const pastRows: PastRow[] = past.map((s) => ({
+    id: s.id,
+    title: s.title,
+    subtitle: subtitle(s),
+    tutorName: s.tutor.name ?? "Your tutor",
+    whenText: `${relativeDay(s.startTime, now, ctx.tz)} · ${timeText(s.startTime, ctx.tz)}`.replace(/^./, (c) => c.toUpperCase()),
+    attendance: s.status === "CANCELLED" ? "Cancelled" : (ATTENDANCE[s.attendanceRecords[0]?.status ?? ""] ?? "Not marked"),
+  }));
 
-          {upcomingSessions.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">📅</div>
-              <p className="text-gray-500 dark:text-gray-400 text-lg">
-                No upcoming sessions scheduled
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {upcomingSessions.map((s) => (
-                <div
-                  key={s.id}
-                  className="relative has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <span
-                          className={`px-3 py-1 text-xs rounded-full ${
-                            s.status === "LIVE"
-                              ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                              : s.status === "SCHEDULED"
-                              ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                              : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                          }`}
-                        >
-                          {s.status}
-                        </span>
-                        {s.status === "LIVE" && (
-                          <span className="text-red-600 dark:text-red-400 animate-pulse">
-                            ● Live Now
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                        <Link href={`/dashboard/student/session/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">{s.title}</Link>
-                      </h3>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
-                        {s.studentEnrollments[0]?.planItems[0]?.ageLesson?.title ?? s.description ?? "Tutoring session"}
-                      </p>
-                      <div className="flex flex-wrap gap-4 text-sm text-gray-500 dark:text-gray-400">
-                        <span>👨‍🏫 {s.tutor.name}</span>
-                        <span>📅 {new Date(s.startTime).toLocaleDateString()}</span>
-                        <span>
-                          🕐 {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        </span>
-                        {s.endTime && (
-                          <span>⏱️ {Math.round((new Date(s.endTime).getTime() - new Date(s.startTime).getTime()) / (1000 * 60))} minutes</span>
-                        )}
-                        {s.sessionMode === "PHYSICAL" && s.physicalLocation && (
-                          <span>📍 {s.physicalLocation}</span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="relative z-10 flex gap-2 flex-wrap">
-                      <Link
-                        href={`/dashboard/student/session/${s.id}`}
-                        className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg font-semibold transition-colors ${
-                          s.status === "LIVE" ? "bg-green-600 text-white hover:bg-green-700" : "bg-white text-blue-700 border border-blue-600 hover:bg-blue-50 dark:bg-gray-800 dark:text-blue-300"
-                        }`}
-                      >
-                        {s.status === "LIVE" ? "Open my session" : "See my plan"}
-                      </Link>
-                      {(s.sessionMode === "ONLINE" || s.sessionMode === "HYBRID") ? (
-                        <Link
-                          href={`/dashboard/tutor/sessions/${s.id}/video`}
-                          className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg transition-colors ${
-                            s.status === "LIVE"
-                              ? "bg-purple-600 text-white hover:bg-purple-700 animate-pulse"
-                              : "bg-purple-600 text-white hover:bg-purple-700"
-                          }`}
-                        >
-                          {s.status === "LIVE" ? "📹 Join Live Video" : "📹 Join Video"}
-                        </Link>
-                      ) : s.meetingLink ? (
-                        <a
-                          href={s.meetingLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg transition-colors ${
-                            s.status === "LIVE"
-                              ? "bg-red-600 text-white hover:bg-red-700"
-                              : "bg-blue-600 text-white hover:bg-blue-700"
-                          }`}
-                        >
-                          {s.status === "LIVE" ? "Join Now" : "Join Session"}
-                        </a>
-                      ) : null}
-                    </div>
-                  </div>
-                  {s.description && (
-                    <p className="mt-3 text-gray-600 dark:text-gray-400 text-sm">
-                      {s.description}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Past Sessions */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Past Sessions</h2>
-
-          {pastSessions.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">📚</div>
-              <p className="text-gray-500 dark:text-gray-400 text-lg">No past sessions yet</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {pastSessions.map((s) => {
-                const attendance = s.attendanceRecords[0];
-                const present = !attendance || attendance.status === "PENDING" ? null : attendance.status === "PRESENT" || attendance.status === "LATE";
-                return (
-                  <div
-                    key={s.id}
-                    className="relative has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <span
-                            className={`px-3 py-1 text-xs rounded-full ${
-                              present === true
-                                ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                                : present === false
-                                ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                                : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                            }`}
-                          >
-                            {present === null ? "Not marked" : present ? "Present" : "Absent"}
-                          </span>
-                        </div>
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                          <Link href={`/dashboard/student/session/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">{s.title}</Link>
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
-                          {s.studentEnrollments[0]?.planItems[0]?.ageLesson?.title ?? s.description ?? "Tutoring session"}
-                        </p>
-                        <div className="flex flex-wrap gap-4 text-sm text-gray-500 dark:text-gray-400">
-                          <span>👨‍🏫 {s.tutor.name}</span>
-                          <span>📅 {new Date(s.startTime).toLocaleDateString()}</span>
-                          <span>
-                            🕐 {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          </span>
-                        </div>
-                      </div>
-                                          </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
-  );
+  return <SessionsView audience={ctx.audience} upcoming={sessionDays(upcomingRows, now, ctx.tz)} past={pastRows} />;
 }

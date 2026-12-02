@@ -1,35 +1,177 @@
-// @featuretrace:list-toolkit — Tutor sessions: upcoming list, and past sessions with search, mode filter, sort and pages (UX-2 pilot).
+// @featuretrace:list-toolkit — Tutor sessions (template B): List | Calendar in the URL. List = upcoming cards with a seat bar,
+//                            then past sessions with search, mode filter, sort and pages; Calendar = a month grid.
 // Layer: frontend
-// Data flow: searchParams → parseListParams(TUTOR_PAST_SESSIONS_SPEC) → Session (this tutor, started) → stretched-link cards
+// Data flow: searchParams → view/month + parseListParams(TUTOR_PAST_SESSIONS_SPEC) → Session (this tutor) → cards / table / month grid
 // Related: lib/list-specs.ts, components/list/ListToolbar.tsx
-import { auth } from "@/lib/auth";
+//          components/tutoring/SessionListParts.tsx
+//          lib/tutoring/session-views.ts (monthGrid, seatsLabel)
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
+import { CalendarDays, ChevronLeft, ChevronRight, Video } from "lucide-react";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { centreTimezone, zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
 import { escapeLike, listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { TUTOR_PAST_SESSIONS_SPEC } from "@/lib/list-specs";
+import { monthGrid, monthParam, shiftMonth } from "@/lib/tutoring/session-views";
 import ListToolbar from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
+import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { secondaryButton } from "@/components/templates/FormPage";
+import { Segmented } from "@/components/ui/Segmented";
+import { ModeChip, SessionCard, StatusChip, sessionMinutes, type SessionRow } from "@/components/tutoring/SessionListParts";
 
 const BASE = "/dashboard/tutor/sessions";
+const H2 = "text-lg font-semibold text-ink dark:text-white";
+
+const rowSelect = {
+  id: true,
+  title: true,
+  status: true,
+  sessionMode: true,
+  physicalLocation: true,
+  meetingLink: true,
+  startTime: true,
+  endTime: true,
+  duration: true,
+  maxStudents: true,
+  _count: { select: { studentEnrollments: true } },
+} satisfies Prisma.SessionSelect;
+const toRow = ({ _count, ...s }: Prisma.SessionGetPayload<{ select: typeof rowSelect }>): SessionRow => ({ ...s, studentCount: _count.studentEnrollments });
 
 export default async function TutorSessionsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
+  if (user.role !== "TEACHER") redirect("/dashboard");
 
-  if (user.role !== "TEACHER") {
-    redirect("/dashboard");
+  const sp = await searchParams;
+  const view = sp.view === "calendar" ? "calendar" : "list";
+  const timeZone = await centreTimezone(user.centerId);
+  const now = new Date();
+
+  const header = {
+    eyebrow: "Sessions",
+    title: "My Sessions",
+    description: "Your upcoming and past tutoring sessions.",
+    actions: (
+      <Link href="/dashboard/tutor/planner" className={secondaryButton}>
+        <CalendarDays className="h-4 w-4" aria-hidden="true" />
+        Session Planner
+      </Link>
+    ),
+  };
+  const viewSwitch = (month?: string) => (
+    <Segmented
+      label="View"
+      value={view}
+      options={[
+        { value: "list", label: "List", href: BASE },
+        { value: "calendar", label: "Calendar", href: `${BASE}?view=calendar${month ? `&month=${month}` : ""}` },
+      ]}
+    />
+  );
+
+  if (view === "calendar") {
+    const here = zonedParts(now, timeZone);
+    const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(typeof sp.month === "string" ? sp.month : "");
+    const year = m ? Number(m[1]) : here.year;
+    const month = m ? Number(m[2]) - 1 : here.month;
+    const from = zonedTimeToUtc(year, month, 1, 0, 0, timeZone);
+    const to = zonedTimeToUtc(year, month + 1, 1, 0, 0, timeZone);
+    const sessions = (
+      await prisma.session.findMany({
+        where: { tutorId: user.id, startTime: { gte: from, lt: to } },
+        select: rowSelect,
+        orderBy: { startTime: "asc" },
+      })
+    ).map(toRow);
+    const grid = monthGrid(year, month, sessions, timeZone, now);
+    const prev = shiftMonth(year, month, -1);
+    const next = shiftMonth(year, month, 1);
+    const monthHref = (y: number, mo: number) => `${BASE}?view=calendar&month=${monthParam(y, mo)}`;
+    const time = (d: Date) => d.toLocaleTimeString("en-AU", { timeZone, hour: "numeric", minute: "2-digit" });
+
+    return (
+      <ListPage
+        {...header}
+        toolbar={
+          <div className="flex flex-wrap items-center gap-3">
+            {viewSwitch(monthParam(year, month))}
+            <nav aria-label="Month" className="ml-auto flex items-center gap-1">
+              <Link href={monthHref(prev.year, prev.month)} className={`${secondaryButton} px-3`}>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                <span className="sr-only">Previous month</span>
+              </Link>
+              <h2 className="min-w-40 text-center text-base font-semibold text-ink dark:text-white" aria-live="polite">{grid.label}</h2>
+              <Link href={monthHref(next.year, next.month)} className={`${secondaryButton} px-3`}>
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                <span className="sr-only">Next month</span>
+              </Link>
+              <Link href={`${BASE}?view=calendar`} className={secondaryButton}>Today</Link>
+            </nav>
+          </div>
+        }
+      >
+        <div className="overflow-x-auto rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800" tabIndex={0} role="region" aria-label="Scrollable content">
+          <table className="w-full min-w-[760px] table-fixed border-collapse">
+            <caption className="sr-only">Sessions in {grid.label}, Monday to Sunday</caption>
+            <thead className="bg-[#F6F4EF] dark:bg-gray-900">
+              <tr>
+                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+                  <th key={d} scope="col" className={TH}>{d}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {grid.weeks.map((week) => (
+                <tr key={week[0].key} className="border-t border-line-soft dark:border-gray-700">
+                  {week.map((day) => (
+                    <td
+                      key={day.key}
+                      className={`h-28 border-l border-line-soft px-2 py-1.5 align-top first:border-l-0 dark:border-gray-700 ${day.inMonth ? "" : "bg-paper dark:bg-gray-900"}`}
+                    >
+                      <span
+                        className={`inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 font-mono text-xs ${
+                          day.isToday ? "bg-[var(--role-ink,#1C2430)] text-white dark:bg-white dark:text-ink" : day.inMonth ? "text-ink-2 dark:text-gray-300" : "text-ink-3 dark:text-gray-400"
+                        }`}
+                      >
+                        {day.day}
+                        {day.isToday && <span className="sr-only"> (today)</span>}
+                      </span>
+                      <ul className="mt-1 flex flex-col gap-1">
+                        {day.sessions.map((s) => (
+                          <li key={s.id}>
+                            <Link
+                              href={`${BASE}/${s.id}`}
+                              className={`block rounded-md border-l-[3px] bg-subtle px-1.5 py-1 text-[11px] leading-tight text-ink hover:bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700 dark:text-white ${
+                                s.status === "LIVE" ? "border-[#C2362B]" : s.status === "CANCELLED" ? "border-line-hover line-through" : "border-[var(--role,#0E7C86)]"
+                              }`}
+                            >
+                              <span className="font-mono">{time(s.startTime)}</span> {s.title}
+                              <span className="block text-ink-2 dark:text-gray-300">
+                                {s.studentCount} student{s.studentCount === 1 ? "" : "s"}
+                                {s.status !== "SCHEDULED" && ` · ${s.status === "LIVE" ? "live" : s.status.toLowerCase()}`}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {sessions.length === 0 && <p className="text-sm text-ink-2 dark:text-gray-300">No sessions in {grid.label}.</p>}
+      </ListPage>
+    );
   }
 
-  const now = new Date();
-  const p = parseListParams(await searchParams, TUTOR_PAST_SESSIONS_SPEC);
+  const p = parseListParams(sp, TUTOR_PAST_SESSIONS_SPEC);
   const { current, filtered, stateKey } = listState(p, TUTOR_PAST_SESSIONS_SPEC);
   const pastWhere: Prisma.SessionWhereInput = {
     tutorId: user.id,
@@ -38,259 +180,110 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
     ...(p.q && { title: { contains: escapeLike(p.q), mode: "insensitive" } }),
   };
 
-  // Fetch tutor's sessions
-  const [upcomingSessions, pastSessions, pastTotal] = await Promise.all([
-    prisma.session.findMany({
-      where: {
-        tutorId: user.id,
-        startTime: { gte: now },
-      },
-      include: {
-        studentEnrollments: {
-          include: {
-            student: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-            course: { select: { title: true } },
-            lesson: { select: { title: true } },
-          },
-        },
-        attendanceRecords: {
-          include: {
-            student: {
-              select: {
-                name: true,
-              },
-            },
-          },
-        },
-      },
-      orderBy: { startTime: "asc" },
-    }),
+  const [upcoming, past, pastTotal] = await Promise.all([
+    prisma.session.findMany({ where: { tutorId: user.id, startTime: { gte: now } }, select: rowSelect, orderBy: { startTime: "asc" } }),
     prisma.session.findMany({
       where: pastWhere,
-      include: {
-        studentEnrollments: {
-          include: {
-            course: { select: { title: true } },
-            lesson: { select: { title: true } },
-          },
-        },
-        attendanceRecords: true,
-      },
+      select: { ...rowSelect, videoRoomId: true, attendanceRecords: { select: { status: true } } },
       orderBy: p.sort === "title" ? [{ title: p.dir }, { startTime: "desc" }] : [{ startTime: p.dir }],
       skip: p.skip,
       take: p.take,
     }),
     prisma.session.count({ where: pastWhere }),
   ]);
+  const day = (d: Date) => d.toLocaleString("en-AU", { timeZone, day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <ListPage {...header} toolbar={viewSwitch()}>
+      <section aria-labelledby="upcoming-sessions" className="flex flex-col gap-3">
+        <h2 id="upcoming-sessions" className={H2}>Upcoming Sessions</h2>
+        {upcoming.length === 0 ? (
+          <EmptyState filtered={false} clearHref={BASE} none="No upcoming sessions scheduled." />
+        ) : (
+          <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+            {upcoming.map((s) => (
+              <li key={s.id}>
+                <SessionCard s={toRow(s)} timeZone={timeZone} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">My Sessions</h1>
-              <p className="text-gray-600 dark:text-gray-400">
-                Manage your upcoming and past live sessions
-              </p>
-            </div>
-            <Link
-              href="/dashboard/tutor/planner"
-              className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors flex items-center gap-2"
-            >
-              📅 Session Planner
-            </Link>
-          </div>
-        </div>
-
-        {/* Upcoming Sessions */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Upcoming Sessions
-          </h2>
-
-          {upcomingSessions.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="text-6xl mb-4">📅</div>
-              <p className="text-gray-500 dark:text-gray-400 text-lg">
-                No upcoming sessions scheduled
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {upcomingSessions.map((s) => (
-                <div
-                  key={s.id}
-                  className="relative has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <span
-                          className={`px-3 py-1 text-xs rounded-full ${
-                            s.status === "LIVE"
-                              ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                              : s.status === "SCHEDULED"
-                              ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                              : "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200"
-                          }`}
-                        >
-                          {s.status}
-                        </span>
-                        {s.status === "LIVE" && (
-                          <span className="text-red-600 dark:text-red-400 animate-pulse">
-                            ● Live Now
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                        <Link href={`/dashboard/tutor/sessions/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">{s.title}</Link>
-                      </h3>
-                      <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
-                        {s.studentEnrollments.length > 0 ? `${s.studentEnrollments.length} student(s) enrolled` : 'No enrollments yet'}
-                      </p>
-                      <div className="flex flex-wrap gap-4 text-sm text-gray-500 dark:text-gray-400">
-                        <span>📅 {new Date(s.startTime).toLocaleDateString()}</span>
-                        <span>
-                          🕐 {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        </span>
-                        <span>⏱️ {s.duration || (s.endTime ? Math.round((new Date(s.endTime).getTime() - new Date(s.startTime).getTime()) / (1000 * 60)) : 60)} minutes</span>
-                        <span>👥 {s.attendanceRecords.length} attendees</span>
-
-                        {s.sessionMode === "PHYSICAL" && s.physicalLocation && (
-                          <span>📍 {s.physicalLocation}</span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="relative z-10 flex gap-2 flex-wrap">
-                      {(s.sessionMode === "ONLINE" || s.sessionMode === "HYBRID") ? (
-                        <Link
-                          href={`/dashboard/tutor/sessions/${s.id}/video`}
-                          className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors ${
-                            s.status === "LIVE"
-                              ? "bg-purple-600 text-white hover:bg-purple-700 animate-pulse"
-                              : "bg-purple-600 text-white hover:bg-purple-700"
-                          }`}
-                        >
-                          {s.status === "LIVE" ? "📹 Live Video" : "📹 Start Video"}
-                        </Link>
-                      ) : (
-                        <Link
-                          href={`/dashboard/tutor/sessions/${s.id}/live`}
-                          className={`inline-flex min-h-11 items-center justify-center px-4 py-2 rounded-lg font-medium transition-colors ${
-                            s.status === "LIVE"
-                              ? "bg-green-600 text-white hover:bg-green-700 animate-pulse"
-                              : "bg-blue-600 text-white hover:bg-blue-700"
-                          }`}
-                        >
-                          {s.status === "LIVE" ? "🎯 Dashboard" : "▶ Go Live"}
-                        </Link>
-                      )}
-                      {s.sessionMode === "ONLINE" && s.meetingLink && (
-                        <a
-                          href={s.meetingLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
-                        >
-                          Meeting Link
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                  {s.description && (
-                    <p className="mt-3 text-gray-600 dark:text-gray-400 text-sm">
-                      {s.description}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Past Sessions */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-          <h2 id="past-sessions" className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Past Sessions</h2>
-
-          <div className="mb-4 space-y-3">
-            <ListToolbar
-              id="past"
-              label="Past sessions"
-              searchLabel="Search session title"
-              stateKey={stateKey}
-              clearHref={BASE}
-              filtered={filtered}
-              total={pastTotal}
-              noun={["past session", "past sessions"]}
-              selects={[
-                { name: "mode", label: "Mode", value: p.filters.mode, any: "Any", options: [["ONLINE", "Online"], ["PHYSICAL", "In person"], ["HYBRID", "Hybrid"]] },
-                { name: "sort", label: "Sort by", value: p.sort, options: [["date", "Date"], ["title", "Title"]] },
-                { name: "dir", label: "Order", value: p.dir, options: [["desc", "Newest / Z–A first"], ["asc", "Oldest / A–Z first"]] },
-              ]}
-            />
-          </div>
-
-          {pastSessions.length === 0 ? (
-            <EmptyState filtered={filtered} clearHref={BASE} none="No past sessions yet." />
-          ) : (
-            <div className="space-y-4">
-              {pastSessions.map((s) => {
-                const attendanceRate = s.attendanceRecords.length > 0
-                  ? (s.attendanceRecords.filter(a => a.status === "PRESENT").length / s.attendanceRecords.length) * 100
-                  : 0;
-
+      <section aria-labelledby="past-sessions" className="flex flex-col gap-3">
+        <h2 id="past-sessions" className={H2}>Past Sessions</h2>
+        <ListToolbar
+          id="past"
+          label="Past sessions"
+          searchLabel="Search session title"
+          stateKey={stateKey}
+          clearHref={BASE}
+          filtered={filtered}
+          total={pastTotal}
+          noun={["past session", "past sessions"]}
+          selects={[
+            { name: "mode", label: "Mode", value: p.filters.mode, any: "Any", options: [["ONLINE", "Online"], ["PHYSICAL", "In person"], ["HYBRID", "Hybrid"]] },
+            { name: "sort", label: "Sort by", value: p.sort, options: [["date", "Date"], ["title", "Title"]] },
+            { name: "dir", label: "Order", value: p.dir, options: [["desc", "Newest / Z–A first"], ["asc", "Oldest / A–Z first"]] },
+          ]}
+        />
+        {past.length === 0 ? (
+          <EmptyState filtered={filtered} clearHref={BASE} none="No past sessions yet." />
+        ) : (
+          <DataTable caption="Past sessions" minWidth={720}>
+            <thead>
+              <tr>
+                <th scope="col" className={TH}>Session</th>
+                <th scope="col" className={TH}>When</th>
+                <th scope="col" className={TH}>Mode</th>
+                <th scope="col" className={TH}>Attendance</th>
+                <th scope="col" className={TH}><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {past.map((s) => {
+                const present = s.attendanceRecords.filter((a) => a.status === "PRESENT").length;
+                const marked = s.attendanceRecords.length;
+                const mins = sessionMinutes(s);
                 return (
-                  <div
-                    key={s.id}
-                    className="relative has-[.card-link:focus-visible]:ring-4 has-[.card-link:focus-visible]:ring-blue-500 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                          <Link href={`/dashboard/tutor/sessions/${s.id}`} className="card-link focus:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']">{s.title}</Link>
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">
-                          {s.studentEnrollments.length > 0 ? `${s.studentEnrollments.length} student(s) enrolled` : 'No enrollments'}
-                        </p>
-                        <div className="flex flex-wrap gap-4 text-sm text-gray-500 dark:text-gray-400">
-                          <span>📅 {new Date(s.startTime).toLocaleDateString()}</span>
-                          <span>
-                            🕐 {new Date(s.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                          </span>
-                          <span>
-                            👥 {s.attendanceRecords.filter(a => a.status === "PRESENT").length}/{s.attendanceRecords.length} present
-                          </span>
-                          <span>📊 {Math.round(attendanceRate)}% attendance</span>
-                        </div>
-                      </div>
-                      <div className="relative z-10 flex gap-2 flex-wrap">
-                        {s.videoRoomId && (
-                          <Link
-                            href={`/dashboard/tutor/sessions/${s.id}/video`}
-                            className="inline-flex min-h-11 items-center justify-center px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-                          >
-                            📹 Video
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                  <tr key={s.id}>
+                    <td className={TD}>
+                      <Link href={`${BASE}/${s.id}`} className="inline-flex min-h-11 items-center font-medium text-ink underline-offset-4 hover:underline dark:text-white">
+                        {s.title}
+                      </Link>
+                      <div className="flex items-center gap-2"><StatusChip status={s.status} /></div>
+                    </td>
+                    <td className={`${TD} whitespace-nowrap font-mono text-xs`}>
+                      {day(s.startTime)}
+                      {mins ? <span className="block text-ink-2 dark:text-gray-300">{mins} min</span> : null}
+                    </td>
+                    <td className={TD}><ModeChip mode={s.sessionMode} physicalLocation={s.physicalLocation} /></td>
+                    <td className={TD}>
+                      {marked === 0 ? (
+                        <span className="text-ink-2 dark:text-gray-300">Not marked</span>
+                      ) : (
+                        <>
+                          <span className="font-mono">{present}/{marked}</span> present
+                          <span className="block text-xs text-ink-2 dark:text-gray-300">{Math.round((present / marked) * 100)}% attendance</span>
+                        </>
+                      )}
+                    </td>
+                    <td className={`${TD} text-right`}>
+                      {s.videoRoomId && (
+                        <Link href={`${BASE}/${s.id}/video`} className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-[var(--role-ink,#0E6E78)] underline underline-offset-4 dark:text-blue-300">
+                          <Video className="h-4 w-4" aria-hidden="true" />
+                          Video<span className="sr-only">: {s.title}</span>
+                        </Link>
+                      )}
+                    </td>
+                  </tr>
                 );
               })}
-            </div>
-          )}
-          <div className="mt-4">
-            <Pager base={BASE} current={current} page={p.page} total={pastTotal} pageSize={p.take} />
-          </div>
-        </div>
-      </main>
-    </div>
+            </tbody>
+          </DataTable>
+        )}
+        <Pager base={BASE} current={current} page={p.page} total={pastTotal} pageSize={p.take} />
+      </section>
+    </ListPage>
   );
 }

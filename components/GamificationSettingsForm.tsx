@@ -6,11 +6,17 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { GamificationSettings } from "@/lib/gamification-settings";
+import { SaveBar, primaryButton } from "@/components/templates";
+import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
+
+export const checkRow = "flex min-h-11 items-start gap-3 text-ink dark:text-white";
+export const checkBox = "mt-0.5 h-5 w-5 shrink-0 rounded border-line-hover accent-[var(--role,#0E7C86)]";
+export const checkHint = "block text-[13px] text-ink-2 dark:text-gray-300";
 
 export default function GamificationSettingsForm({ initial }: { initial: GamificationSettings }) {
   const router = useRouter();
   const [values, setValues] = useState<GamificationSettings>(initial);
-  const [status, setStatus] = useState<{ kind: "idle" | "saving" | "saved" | "error"; message?: string }>({ kind: "idle" });
+  const [status, setStatus] = useState<SaveState>({ kind: "idle" });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,53 +35,43 @@ export default function GamificationSettingsForm({ initial }: { initial: Gamific
     router.refresh();
   }
 
-  const box = "mt-1 h-5 w-5 shrink-0 rounded border-gray-400 text-blue-600 focus:ring-2 focus:ring-blue-500";
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
-      <label className="flex min-h-11 items-start gap-3 text-gray-900 dark:text-white">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <label className={checkRow}>
         <input
           type="checkbox"
-          className={box}
+          className={checkBox}
           checked={values.enabled}
           onChange={(e) => setValues((v) => ({ enabled: e.target.checked, prizeShop: e.target.checked && v.prizeShop }))}
         />
         <span>
-          <span className="block font-medium">Show rewards (XP, levels and badges)</span>
-          <span className="block text-sm text-gray-600 dark:text-gray-400">
+          <span className="block text-sm font-medium">Show rewards (XP, levels and badges)</span>
+          <span className={checkHint}>
             When off, students and parents see no XP, levels, badges or prizes, and staff cannot award them. XP is still
             recorded, so switching back on loses nothing.
           </span>
         </span>
       </label>
-      <label className="flex min-h-11 items-start gap-3 text-gray-900 dark:text-white">
+      <label className={checkRow}>
         <input
           type="checkbox"
-          className={box}
+          className={checkBox}
           checked={values.prizeShop}
           disabled={!values.enabled}
           onChange={(e) => setValues((v) => ({ ...v, prizeShop: e.target.checked }))}
         />
         <span>
-          <span className="block font-medium">Prize shop (students spend XP on prizes)</span>
-          <span className="block text-sm text-gray-600 dark:text-gray-400">
+          <span className="block text-sm font-medium">Prize shop (students spend XP on prizes)</span>
+          <span className={checkHint}>
             Off by default. Research suggests prizes work best when occasional and given by the tutor, not bought from a price list.
           </span>
         </span>
       </label>
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={status.kind === "saving"}
-          className="min-h-11 rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-        >
+      <SaveBar status={<SaveStatus state={status} />}>
+        <button type="submit" disabled={status.kind === "saving"} className={primaryButton}>
           {status.kind === "saving" ? "Saving…" : "Save rewards settings"}
         </button>
-        {status.message && (
-          <p role={status.kind === "error" ? "alert" : "status"} className={status.kind === "error" ? "text-red-700 dark:text-red-400" : "text-green-700 dark:text-green-400"}>
-            {status.message}
-          </p>
-        )}
-      </div>
+      </SaveBar>
     </form>
   );
 }

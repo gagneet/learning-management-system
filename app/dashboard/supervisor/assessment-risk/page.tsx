@@ -1,121 +1,62 @@
-import { auth } from "@/lib/auth";
+// @featuretrace:assessment-risk — Students at risk (template B): every flagged student, not just the overview's top 5, with an owner.
+// No follow-up record exists in the schema yet, so the row's next step is the student's assessment (or promotion) page.
+// Layer: frontend
+// Data flow: auth → loadRisk(centre) → mergeRiskKinds → attendanceWeeks/expectedYear → AssessmentRiskClient
+// Related: lib/supervisor/risk.ts
+//          app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx
+// Tests: tests/api/supervisor-risk.test.ts, tests/ux-lists.spec.ts, tests/assessment-phase7-8.spec.ts
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-import { AssessmentRiskClient } from "./AssessmentRiskClient";
+import { auth } from "@/lib/auth";
+import { attendanceWeeks, chronoAge, expectedYear } from "@/lib/supervisor-analytics";
+import { yearName } from "@/lib/parent-overview";
+import { loadRisk, mergeRiskKinds, riskCounts } from "@/lib/supervisor/risk";
+import { ListPage } from "@/components/templates";
+import { StatTile } from "@/components/ui/Card";
+import { AssessmentRiskClient, type RiskTableRow } from "./AssessmentRiskClient";
 
 export default async function AssessmentRiskPage() {
   const session = await auth();
   if (!session) redirect("/login");
 
   const { user } = session;
-  if (
-    user.role !== "CENTER_ADMIN" &&
-    user.role !== "CENTER_SUPERVISOR" &&
-    user.role !== "SUPER_ADMIN" &&
-    user.role !== "TEACHER"
-  ) {
+  if (user.role !== "CENTER_ADMIN" && user.role !== "CENTER_SUPERVISOR" && user.role !== "SUPER_ADMIN" && user.role !== "TEACHER") {
     redirect("/dashboard");
   }
 
-  const centreId = user.role !== "SUPER_ADMIN" ? user.centerId : undefined;
-  const cutoffDate = new Date(new Date().getTime() - 14 * 24 * 60 * 60 * 1000); // 14 days ago
+  const now = new Date();
+  const { signals, attendanceBy, latestTutor, dateOfBirth } = await loadRisk(user.role !== "SUPER_ADMIN" ? user.centerId : undefined, now);
+  const merged = mergeRiskKinds(signals);
+  const counts = riskCounts(merged);
+  const high = merged.filter((r) => r.severity === "high").length;
 
-  // Students with placements but NO lesson completions at all
-  const noProgressPlacements = await prisma.studentAgeAssessment.findMany({
-    where: {
-      centreId: centreId ?? undefined,
-      status: { in: ["ACTIVE", "PROMOTION_PENDING"] },
-      lessonsCompleted: 0,
-      placedAt: { lt: cutoffDate }, // placed more than 14 days ago
-    },
-    include: {
-      student: { select: { id: true, name: true, email: true, dateOfBirth: true } },
-      currentAge: { select: { displayLabel: true, australianYear: true, ageYear: true } },
-      placedBy: { select: { name: true } },
-    },
-    orderBy: { placedAt: "asc" },
-    take: 50,
+  const rows: RiskTableRow[] = merged.map((r) => {
+    const dob = dateOfBirth(r.studentId);
+    return {
+      ...r,
+      tutor: r.tutor ?? latestTutor(r.studentId),
+      year: dob ? yearName(expectedYear(chronoAge(dob, now))) : null,
+      weeks: attendanceWeeks(attendanceBy.get(r.studentId) ?? [], now),
+      action: r.promote
+        ? { href: `/dashboard/tutor/students/${r.studentId}/promote?subject=${encodeURIComponent(r.promote)}`, label: "Promote" }
+        : { href: `/dashboard/tutor/students/${r.studentId}/assessment`, label: "Open assessment" },
+    };
   });
-
-  // Students with NEEDS_REVISION lessons (awaiting resubmission)
-  const needsRevisionPlacements = await prisma.ageLessonCompletion.findMany({
-    where: {
-      status: "NEEDS_REVISION",
-      centreId: centreId ?? undefined,
-    },
-    include: {
-      student: { select: { id: true, name: true, email: true } },
-      lesson: { select: { lessonNumber: true, title: true, subject: true } },
-      placement: {
-        select: {
-          id: true,
-          subject: true,
-          currentAge: { select: { displayLabel: true, australianYear: true } },
-        },
-      },
-    },
-    orderBy: { gradedAt: "asc" },
-    take: 50,
-  });
-
-  // Students ready for promotion but not yet tested (readyForPromotion=true for >7 days)
-  const promotionOverdue = await prisma.studentAgeAssessment.findMany({
-    where: {
-      centreId: centreId ?? undefined,
-      readyForPromotion: true,
-      status: "PROMOTION_PENDING",
-      updatedAt: { lt: new Date(new Date().getTime() - 7 * 24 * 60 * 60 * 1000) },
-    },
-    include: {
-      student: { select: { id: true, name: true, email: true } },
-      currentAge: { select: { displayLabel: true, australianYear: true } },
-      placedBy: { select: { name: true } },
-    },
-    orderBy: { updatedAt: "asc" },
-    take: 50,
-  });
-
-  // Serialise dates for client components
-  const serialisedNoProgress = noProgressPlacements.map((p) => ({
-    id: p.id,
-    subject: p.subject,
-    placedAt: p.placedAt.toISOString(),
-    lessonsCompleted: p.lessonsCompleted,
-    status: p.status,
-    student: p.student,
-    currentAge: p.currentAge,
-    placedBy: p.placedBy,
-  }));
-
-  const serialisedNeedsRevision = needsRevisionPlacements.map((c) => ({
-    id: c.id,
-    status: c.status,
-    gradedAt: c.gradedAt ? c.gradedAt.toISOString() : null,
-    completedAt: c.completedAt ? c.completedAt.toISOString() : null,
-    student: c.student,
-    lesson: c.lesson,
-    placement: c.placement,
-  }));
-
-  const serialisedPromotionOverdue = promotionOverdue.map((p) => ({
-    id: p.id,
-    subject: p.subject,
-    updatedAt: p.updatedAt.toISOString(),
-    status: p.status,
-    student: p.student,
-    currentAge: p.currentAge,
-    placedBy: p.placedBy,
-  }));
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <main className="container mx-auto px-4 py-8">
-        <AssessmentRiskClient
-          noProgressPlacements={serialisedNoProgress}
-          needsRevisionPlacements={serialisedNeedsRevision}
-          promotionOverdue={serialisedPromotionOverdue}
-        />
-      </main>
-    </div>
+    <ListPage
+      eyebrow="Assessment"
+      title="Students at risk"
+      description="Students who need attention: behind their year, not progressing, waiting on revision or a level test, missing sessions or catch-ups."
+      toolbar={
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatTile label="Flagged students" value={counts.all} delta={high ? `${high} with two or more reasons` : undefined} tone={high ? "warning" : "default"} />
+          <StatTile label="No progress, 14+ days" value={counts["no-progress"]} />
+          <StatTile label="Needs revision" value={counts["needs-revision"]} />
+          <StatTile label="Promotion overdue, 7+ days" value={counts["promotion-overdue"]} />
+        </div>
+      }
+    >
+      <AssessmentRiskClient rows={rows} />
+    </ListPage>
   );
 }

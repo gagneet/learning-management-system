@@ -1,7 +1,14 @@
+// @featuretrace:assessment-grid — Assessment Grid (template G): KPI strip, then the heat grid of students × subjects.
+// Layer: frontend
+// Data flow: auth() → prisma (centre students + non-archived placements, active classes) → ageGap/ageBand/gridKpis → AssessmentGridClient
+// Related: app/dashboard/tutor/assessment/AssessmentGridClient.tsx
+//          lib/assessment-grid.ts
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { AssessmentGridClient } from "./AssessmentGridClient";
+import { AnalyticsPage } from "@/components/templates";
+import { ageBand as ageBandLabel, ageGap, gridKpis } from "@/lib/assessment-grid";
 
 export default async function TutorAssessmentGridPage() {
   const session = await auth();
@@ -62,19 +69,6 @@ export default async function TutorAssessmentGridPage() {
   const today = new Date();
   const SUBJECTS = ["ENGLISH", "MATHEMATICS", "SCIENCE", "STEM", "READING", "WRITING"] as const;
 
-  function ageGap(chronoAge: number, ageYear: number, ageMonth: number) {
-    const assessmentAge = ageYear + ageMonth / 12;
-    return Math.round((assessmentAge - chronoAge) * 10) / 10;
-  }
-
-  function ageBandLabel(gap: number) {
-    if (gap >= 0.5) return "ABOVE";
-    if (gap >= -0.5) return "ON_LEVEL";
-    if (gap >= -1.0) return "SLIGHTLY_BELOW";
-    if (gap >= -2.0) return "BELOW";
-    return "SIGNIFICANTLY_BELOW";
-  }
-
   const gridData = students.map((student) => {
     const dobMs = student.dateOfBirth ? new Date(student.dateOfBirth).getTime() : null;
     const chronoAge = dobMs
@@ -126,23 +120,20 @@ export default async function TutorAssessmentGridPage() {
     };
   });
 
+  const k = gridKpis(gridData, [...SUBJECTS]);
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Assessment Grid
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            All students × all subjects — current assessment age levels and progress at a glance
-          </p>
-        </div>
-        <AssessmentGridClient
-          initialData={gridData}
-          subjects={[...SUBJECTS]}
-          classes={classes}
-        />
-      </main>
-    </div>
+    <AnalyticsPage
+      eyebrow="Assessment"
+      title="Assessment Grid"
+      description="Every student against every subject: their current level, coloured by how far it sits from their age."
+      kpis={[
+        { label: "Students", value: k.students, delta: `${k.placed} placed in at least 1 subject`, trend: "none" },
+        { label: "Ready to promote", value: k.ready, delta: "Subject placements", trend: "none" },
+        { label: "Below level", value: k.below, delta: "Below or significantly below", trend: "none" },
+      ]}
+    >
+      <AssessmentGridClient initialData={gridData} subjects={[...SUBJECTS]} classes={classes} />
+    </AnalyticsPage>
   );
 }

@@ -1,176 +1,168 @@
-// @featuretrace:tutoring-levels — Parent assessment page: converts every level to a Year level on the server.
+// @featuretrace:parent-assessment — Year levels & progress for the selected child: converts every level to a Year level on the server.
 // Layer: frontend
-// Data flow: this page → prisma.user.findMany (children placements) → levelLabel(FAMILY) → ParentAssessmentClient (centre-scoped)
+// Data flow: auth (PARENT) → children → selectedChild(al_child cookie) → placements (levelLabel FAMILY) + starsForStudent → ParentAssessmentView
 // Related: lib/tutoring/levels.ts
-//          app/dashboard/parent/assessment/ParentAssessmentClient.tsx
-// Tests: tests/tutoring-levels.spec.ts
-import { auth } from "@/lib/auth";
+//          lib/parent-overview.ts
+//          lib/rewards/load.ts
+//          app/dashboard/parent/assessment/ParentAssessmentView.tsx
+// Tests: tests/api/parent-assessment-view.test.ts, tests/tutoring-levels.spec.ts
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { ParentAssessmentClient, type ChildData } from "./ParentAssessmentClient";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel, yearLevelRange, type LevelSource } from "@/lib/tutoring/levels";
+import { chronoAge, expectedYear, levelGap } from "@/lib/supervisor-analytics";
+import { LESSONS_PER_LEVEL, nextStep, progressTag, subjectName, yearName } from "@/lib/parent-overview";
+import { starsForStudent } from "@/lib/rewards/load";
+import { PageBody } from "@/components/templates";
+import { ParentAssessmentView, type ParentAssessmentData } from "./ParentAssessmentView";
+
+const CHANGE: Record<string, string> = {
+  INITIAL_PLACEMENT: "Placed",
+  PROMOTED: "Moved up",
+  LEVEL_SKIPPED: "Skipped a level",
+  REGRESSED: "Moved back",
+  MANUAL_OVERRIDE: "Changed by the centre",
+};
+const LESSON: Record<string, string> = {
+  NOT_STARTED: "Not started",
+  IN_PROGRESS: "In progress",
+  SUBMITTED: "Waiting for marking",
+  MARKED: "Marked",
+  NEEDS_REVISION: "Needs another go",
+};
+const words = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 
 export default async function ParentAssessmentPage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
+  if (user.role !== "PARENT") redirect("/dashboard");
 
-  if (user.role !== "PARENT") {
-    redirect("/dashboard");
+  const [children, jar, tz] = await Promise.all([
+    prisma.user.findMany({ where: { parentId: user.id, role: "STUDENT" }, select: { id: true, name: true, dateOfBirth: true }, orderBy: { name: "asc" } }),
+    cookies(),
+    centreTimezone(user.centerId),
+  ]);
+  const child = selectedChild(children.map((c) => ({ ...c, name: c.name ?? "Your child" })), jar.get(CHILD_COOKIE)?.value);
+
+  if (!child) {
+    return (
+      <PageBody audience="student">
+        <h1 className="text-[30px] font-semibold tracking-[-0.02em] text-ink dark:text-white">Assessment Progress</h1>
+        <p className="text-ink-2 dark:text-gray-300">No children found on your account.</p>
+      </PageBody>
+    );
   }
 
-  // Fetch the parent's children
-  const children = await prisma.user.findMany({
-    where: { parentId: user.id, role: "STUDENT" },
-    include: {
-      studentAgeAssessments: {
-        where: { status: { not: "ARCHIVED" } },
-        include: {
-          currentAge: {
-            select: {
-              id: true,
-              ageYear: true,
-              ageMonth: true,
-              displayLabel: true,
-              australianYear: true,
-            },
-          },
-          initialAge: {
-            select: {
-              id: true,
-              ageYear: true,
-              ageMonth: true,
-              displayLabel: true,
-              australianYear: true,
-            },
-          },
-          placedBy: {
-            select: { id: true, name: true, role: true },
-          },
-          lessonCompletions: {
-            include: {
-              lesson: {
-                select: {
-                  id: true,
-                  lessonNumber: true,
-                  title: true,
-                  difficultyScore: true,
-                  estimatedMinutes: true,
-                },
-              },
-            },
-            orderBy: { lesson: { lessonNumber: "asc" } },
-          },
-          historyLog: {
-            include: {
-              fromAge: { select: { displayLabel: true, australianYear: true } },
-              toAge: { select: { displayLabel: true, australianYear: true } },
-              changedBy: { select: { name: true, role: true } },
-            },
-            orderBy: { createdAt: "desc" },
-            take: 10,
-          },
-          promotionAttempts: {
-            include: {
-              promotionTest: {
-                select: { title: true, subject: true, totalMarks: true, passingScore: true },
-              },
-              promotedToAge: { select: { displayLabel: true, australianYear: true } },
-              gradedBy: { select: { name: true } },
-            },
-            orderBy: { startedAt: "desc" },
-            take: 3,
-          },
+  const [placements, stars] = await Promise.all([
+    prisma.studentAgeAssessment.findMany({
+      where: { studentId: child.id, status: { not: "ARCHIVED" } },
+      select: {
+        id: true,
+        subject: true,
+        lessonsCompleted: true,
+        readyForPromotion: true,
+        placedAt: true,
+        currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
+        initialAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
+        lessonCompletions: {
+          select: { id: true, status: true, percentageScore: true, completedAt: true, feedback: true, lesson: { select: { lessonNumber: true, title: true } } },
+          orderBy: { lesson: { lessonNumber: "asc" } },
         },
-        orderBy: { subject: "asc" },
+        historyLog: {
+          select: {
+            id: true,
+            changeType: true,
+            reason: true,
+            createdAt: true,
+            fromAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
+            toAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
+          },
+          orderBy: { createdAt: "desc" },
+          take: 5,
+        },
+        promotionAttempts: {
+          where: { submittedAt: { not: null } },
+          select: {
+            id: true,
+            outcome: true,
+            percentageScore: true,
+            startedAt: true,
+            promotionTest: { select: { title: true } },
+            promotedToAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
+          },
+          orderBy: { startedAt: "desc" },
+          take: 3,
+        },
       },
+      orderBy: { subject: "asc" },
+    }),
+    starsForStudent(child.id, 5),
+  ]);
+
+  const now = new Date();
+  const date = (d: Date) => d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: tz });
+  // Families see Year levels only: every level becomes a label here, so no assessment age reaches the browser.
+  const family = (age: LevelSource) => levelLabel(age, "FAMILY");
+  const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
+
+  const d: ParentAssessmentData = {
+    child: {
+      name: child.name,
+      meta: [age !== null ? `Age ${Math.floor(age)}` : null, placements.length ? yearLevelRange(placements.map((p) => p.currentAge.australianYear)) : null]
+        .filter(Boolean)
+        .join(" · "),
     },
-    orderBy: { name: "asc" },
-  });
+    subjects: placements.map((p) => {
+      const level = family(p.currentAge);
+      const gap = age === null ? null : levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth);
+      const done = Math.min(LESSONS_PER_LEVEL, p.lessonsCompleted);
+      return {
+        id: p.id,
+        subject: p.subject,
+        name: subjectName(p.subject),
+        level,
+        expected: age === null ? null : `Age-expected: ${yearName(expectedYear(age))}`,
+        tag: gap === null ? null : progressTag(gap),
+        done,
+        next: nextStep(done, p.readyForPromotion),
+        ready: p.readyForPromotion,
+        started: `Started at ${family(p.initialAge ?? p.currentAge)} on ${date(p.placedAt)}`,
+        lessons: p.lessonCompletions.map((c) => ({
+          id: c.id,
+          number: c.lesson.lessonNumber,
+          title: c.lesson.title,
+          status: LESSON[c.status] ?? words(c.status),
+          score: c.percentageScore === null ? null : Math.round(c.percentageScore),
+          when: c.completedAt ? date(c.completedAt) : null,
+          feedback: c.feedback,
+        })),
+        tests: p.promotionAttempts.map((a) => ({
+          id: a.id,
+          title: a.promotionTest.title,
+          score: a.percentageScore === null ? null : Math.round(a.percentageScore),
+          outcome: words(a.outcome),
+          promotedTo: a.promotedToAge ? family(a.promotedToAge) : null,
+          when: date(a.startedAt),
+        })),
+        history: p.historyLog.map((h) => ({
+          id: h.id,
+          change: CHANGE[h.changeType] ?? words(h.changeType),
+          from: h.fromAge ? family(h.fromAge) : null,
+          to: family(h.toAge),
+          when: date(h.createdAt),
+          reason: h.reason,
+        })),
+      };
+    }),
+    stars: {
+      total: stars.total,
+      recent: stars.recent.map((s) => ({ id: s.id, label: s.label, tutor: s.tutorName, when: date(s.createdAt), note: s.note })),
+    },
+  };
 
-  const today = new Date();
-
-  // Families see Year levels only: convert every level on the server so no assessment age
-  // (displayLabel / ageYear / ageMonth) is ever serialised to the browser (lib/tutoring/levels.ts).
-  const family = (age: LevelSource) => ({ label: levelLabel(age, "FAMILY") });
-
-  const childrenData: ChildData[] = children.map((child) => {
-    const chronoAge = child.dateOfBirth
-      ? Math.round(
-          ((today.getTime() - new Date(child.dateOfBirth).getTime()) /
-            (365.25 * 24 * 60 * 60 * 1000)) *
-            10
-        ) / 10
-      : null;
-
-    const placements = child.studentAgeAssessments.map((p) => ({
-      id: p.id,
-      subject: p.subject,
-      currentLessonNumber: p.currentLessonNumber,
-      lessonsCompleted: p.lessonsCompleted,
-      status: p.status,
-      readyForPromotion: p.readyForPromotion,
-      placedAt: p.placedAt.toISOString(),
-      currentAge: family(p.currentAge),
-      initialAge: p.initialAge ? family(p.initialAge) : null,
-      lessonCompletions: p.lessonCompletions.map((c) => ({ ...c, completedAt: c.completedAt?.toISOString() ?? null })),
-      historyLog: p.historyLog.map((h) => ({
-        id: h.id,
-        changeType: h.changeType,
-        reason: h.reason,
-        testScore: h.testScore,
-        createdAt: h.createdAt.toISOString(),
-        fromAge: h.fromAge ? family(h.fromAge) : null,
-        toAge: family(h.toAge),
-        changedBy: h.changedBy,
-      })),
-      promotionAttempts: p.promotionAttempts.map((a) => ({
-        id: a.id,
-        submitted: a.submittedAt !== null,
-        outcome: a.outcome,
-        percentageScore: a.percentageScore,
-        startedAt: a.startedAt.toISOString(),
-        promotionTest: a.promotionTest,
-        promotedTo: a.promotedToAge ? family(a.promotedToAge).label : null,
-      })),
-      placedBy: p.placedBy,
-      placementMethod: p.placementMethod,
-      placementNotes: p.placementNotes,
-    }));
-
-    return {
-      id: child.id,
-      name: child.name ?? "Child",
-      chronoAge,
-      overallLevel: yearLevelRange(child.studentAgeAssessments.map((p) => p.currentAge.australianYear)),
-      placements,
-    };
-  });
-
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Assessment Progress
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Track your {children.length > 1 ? "children's" : "child's"} Year level and lesson progress
-          </p>
-        </div>
-
-        {children.length === 0 ? (
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-12 border border-gray-200 dark:border-gray-700 text-center">
-            <p className="text-gray-500 dark:text-gray-400">No children found on your account.</p>
-          </div>
-        ) : (
-          <ParentAssessmentClient childrenData={childrenData} />
-        )}
-      </main>
-    </div>
-  );
+  return <ParentAssessmentView d={d} />;
 }

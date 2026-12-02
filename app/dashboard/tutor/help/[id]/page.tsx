@@ -1,9 +1,10 @@
-// @featuretrace:help-request — Tutor route for the shared help-request detail page.
+// @featuretrace:help-queue — One help request: the same tutor queue with this item selected (template D).
 // Layer: frontend
-// Related: components/help/HelpRequestDetailPage.tsx
-import HelpRequestDetailPage from "@/components/help/HelpRequestDetailPage";
+// Related: components/help/HelpQueue.tsx
+import HelpQueue from "@/components/help/HelpQueue";
+import type { SearchParams } from "@/lib/list-params";
 
-export default async function TutorHelpRequestPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TutorHelpRequestPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const { id } = await params;
-  return <HelpRequestDetailPage id={id} allowedRoles={["TEACHER"]} />;
+  return <HelpQueue basePath="/dashboard/tutor/help" allowedRoles={["TEACHER"]} searchParams={await searchParams} selectedId={id} />;
 }

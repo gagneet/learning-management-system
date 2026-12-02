@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { studentMayWriteFreeText } from "@/lib/profile-rules";
 
 const SAFE_AVATAR = /^(https?:\/\/[^\s]+|\/[^/\s][^\s]*)$/i;
 
@@ -49,6 +50,22 @@ export async function PATCH(request: Request) {
 
     const body = await request.json();
     const { name, bio, avatar, dateOfBirth, languagePreference, themePreference, ageTier } = body;
+
+    // A student's date of birth sets their age band (shell, free-text rules): staff change it, not the student.
+    // Same for the stored age tier (review on #91): staff set it, never the student.
+    if (session.user.role === "STUDENT" && ageTier !== undefined) {
+      return NextResponse.json({ error: "Ask your centre to change your age group" }, { status: 403 });
+    }
+    if (session.user.role === "STUDENT" && dateOfBirth !== undefined) {
+      return NextResponse.json({ error: "Ask your centre to change your date of birth" }, { status: 403 });
+    }
+    // Students under 15 write no free text (their name, an About me) (lib/profile-rules.ts); clearing the bio is always fine.
+    if (session.user.role === "STUDENT" && ((typeof bio === "string" && bio.trim()) || name !== undefined)) {
+      const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { dateOfBirth: true } });
+      if (!studentMayWriteFreeText("STUDENT", me?.dateOfBirth ?? null)) {
+        return NextResponse.json({ error: "Students under 15 ask their centre to change their name or About me" }, { status: 403 });
+      }
+    }
 
     const updateData: {
       name?: string;

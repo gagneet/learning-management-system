@@ -65,17 +65,19 @@ test("positive: tutor opens the request from My Day, says 'On my way' and replie
   await page.goto("/dashboard/tutor/my-day");
   await page.locator(`#help-requests a[href="/dashboard/tutor/help/${mine}"]`).click();
   await expect(page).toHaveURL(new RegExp(`/dashboard/tutor/help/${mine}$`));
-  await expect(page.getByText("e2e: fractions question 3")).toBeVisible();
+  // Template D: the queue on the left, this request selected in the middle, its steps on the right.
+  await expect(page.getByRole("region", { name: "Selected item" }).getByText("e2e: fractions question 3")).toBeVisible();
   await expect(page.getByRole("link", { name: /Open in console/ })).toHaveAttribute("href", /\/live\?focus=/);
 
+  const actions = page.getByRole("region", { name: "Actions" });
   await page.getByRole("button", { name: "On my way" }).click();
-  await expect(page.getByRole("status")).toContainText("Tutor on the way");
+  await expect(actions.getByRole("status")).toContainText("Tutor on the way");
   await expect(page.getByRole("button", { name: "On my way" })).toHaveCount(0);
   await expect.poll(async () => (await prisma.helpRequest.findUnique({ where: { id: mine! } }))?.acknowledgedAt).not.toBeNull();
 
   await page.getByLabel("Reply to the student").fill("Draw the pizza first");
   await page.getByRole("button", { name: "Send reply" }).click();
-  await expect(page.getByRole("status")).toContainText("Reply sent");
+  await expect(actions.getByRole("status")).toContainText("Reply sent");
   await expect(page.getByRole("list", { name: "Timeline" })).toContainText("Tutor on the way");
 });
 

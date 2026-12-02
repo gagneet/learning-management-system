@@ -1,8 +1,14 @@
+// @featuretrace:attendance-marking — Attendance for one of the tutor's sessions (template F).
+// Layer: frontend
+// Data flow: sessionId → Session (own sessions only) + enrolments + existing records → AttendanceMarkingClient
+// Related: app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx
+//          lib/attendance-marking.ts
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { AttendanceMarkingClient } from "./AttendanceMarkingClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { FormPage } from "@/components/templates";
 
 interface AttendancePageProps {
   params: Promise<{
@@ -77,13 +83,13 @@ export default async function AttendanceMarkingPage({ params }: AttendancePagePr
     redirect("/dashboard");
   }
 
+  const when = sessionData.startTime.toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+    <>
       <PageCrumb href={`/dashboard/tutor/sessions/${sessionId}`} label={sessionData.title} />
-
-      <main className="container mx-auto px-4 py-8 flex-1">
+      <FormPage eyebrow="Attendance" title={sessionData.title} description={`${when} · ${sessionData.tutor.name} · ${sessionData.studentEnrollments.length} students`}>
         <AttendanceMarkingClient sessionData={sessionData} />
-      </main>
-    </div>
+      </FormPage>
+    </>
   );
 }

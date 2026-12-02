@@ -4,13 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { money } from "./format";
 
+// Redesign tokens (template F field and button styles, compact for inline row actions).
 const input =
-  "w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-900 dark:text-white";
-const label = "block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1";
+  "min-h-11 w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink dark:border-gray-600 dark:bg-gray-900 dark:text-white";
+const label = "mb-1 block text-[13px] font-medium text-ink-2 dark:text-gray-200";
 const primary =
-  "rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded-[10px] bg-[var(--role-ink,#1C2430)] px-4 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60 dark:bg-white dark:text-ink";
 const secondary =
-  "rounded-lg border border-gray-300 dark:border-gray-600 px-3 py-1.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center rounded-[10px] border border-line-hover bg-white px-3 text-[13px] text-ink hover:border-ink-3 disabled:opacity-60 [@media(pointer:coarse)]:min-h-11 dark:border-gray-600 dark:bg-gray-800 dark:text-white";
 
 const FREQUENCIES = ["ONE_TIME", "WEEKLY", "MONTHLY", "TERM", "ANNUAL"] as const;
 const METHODS = ["CASH", "CARD", "BANK_TRANSFER", "CHECK", "OTHER"] as const;
@@ -50,7 +51,7 @@ function useSubmit() {
 
 function ErrorText({ error }: { error: string | null }) {
   return error ? (
-    <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+    <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">
       {error}
     </p>
   ) : null;
@@ -274,14 +275,14 @@ export function InvoiceForm({
           <label className={label} htmlFor="inv-notes">Notes</label>
           <input id="inv-notes" className={input} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+        <label className="flex items-center gap-2 text-sm text-ink-2 dark:text-gray-300">
           <input type="checkbox" checked={sendNow} onChange={(e) => setSendNow(e.target.checked)} />
           Send immediately (otherwise saved as draft)
         </label>
       </div>
 
       <div className="flex items-center gap-4">
-        <span className="text-sm text-gray-700 dark:text-gray-300">
+        <span className="text-sm text-ink-2 dark:text-gray-300">
           Total: <strong>{money(subtotal + (Number(tax) || 0))}</strong>
         </span>
         <button type="submit" className={primary} disabled={busy}>{busy ? "Creating…" : "Create invoice"}</button>

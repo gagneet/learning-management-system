@@ -1,0 +1,99 @@
+// @featuretrace:tutor-students — My Students rows: school year from age, average level gap across subjects, flags as words.
+// Layer: domain
+// Data flow: User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row
+// Related: app/dashboard/tutor/students/page.tsx
+//          lib/supervisor-analytics.ts (the same level-gap maths as the centre analytics)
+//          components/tutoring/LevelGapBar.tsx
+// Tests: tests/api/tutor-students.test.ts
+
+// The same maths as lib/supervisor-analytics.ts (chronoAge, levelGap, expectedYear), kept here because that module
+// imports the database helpers and this one is also used by client components.
+const YEAR_MS = 365.25 * 86_400_000;
+/** Age in years as a decimal. */
+export const chronoAge = (dob: Date, now: Date): number => (now.getTime() - dob.getTime()) / YEAR_MS;
+const levelGap = (age: number, ageYear: number, ageMonth: number) => Math.round((ageYear + ageMonth / 12 - age) * 10) / 10;
+const expectedYear = (age: number) => Math.max(0, Math.min(12, Math.floor(age) - 5));
+
+/** "Foundation", "Year 5" — the year a child of this age is usually in (no school year is stored). */
+export function schoolYearLabel(dob: Date | null, now: Date): string | null {
+  if (!dob) return null;
+  const age = chronoAge(dob, now);
+  if (age < 0) return null;
+  const y = expectedYear(age);
+  return y === 0 ? "Foundation" : `Year ${y}`;
+}
+
+/** Mean of (level − age) in years across the student's subjects; null without a birthday or a placement. */
+export function averageGap(dob: Date | null, levels: { ageYear: number; ageMonth: number }[], now: Date): number | null {
+  if (!dob || levels.length === 0) return null;
+  const age = chronoAge(dob, now);
+  return Math.round((levels.reduce((a, l) => a + levelGap(age, l.ageYear, l.ageMonth), 0) / levels.length) * 10) / 10;
+}
+
+export type FlagTone = "help" | "warn" | "info" | "good";
+export interface StudentFlag {
+  key: string;
+  label: string;
+  tone: FlagTone;
+}
+
+/** What needs the tutor's eye, most urgent first. Always words, so colour is never the only signal. */
+export function studentFlags(s: { openHelp: number; overdueHomework: number; openCatchUps: number; readyToPromote: boolean; absentLast: boolean }): StudentFlag[] {
+  const out: StudentFlag[] = [];
+  if (s.openHelp > 0) out.push({ key: "help", label: "Asking for help", tone: "help" });
+  if (s.overdueHomework > 0) out.push({ key: "homework", label: `${s.overdueHomework} homework overdue`, tone: "warn" });
+  if (s.absentLast) out.push({ key: "absent", label: "Absent last session", tone: "warn" });
+  if (s.openCatchUps > 0) out.push({ key: "catchup", label: `${s.openCatchUps} catch-up${s.openCatchUps === 1 ? "" : "s"} open`, tone: "info" });
+  if (s.readyToPromote) out.push({ key: "promote", label: "Ready to promote", tone: "good" });
+  return out;
+}
+
+const SHORT: Record<string, string> = { MATHEMATICS: "Maths" };
+/** MATHEMATICS → Maths, ENGLISH → English. */
+export const subjectShort = (s: string): string => SHORT[s] ?? s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
+
+/** Lessons in one level (lib/academic/lesson-progress.ts marks a placement ready at 25). */
+export const LESSONS_PER_LEVEL = 25;
+
+export interface LevelCard {
+  subject: string;
+  /** "9.3". */
+  level: string;
+  /** "Year 4" (the curriculum year of that level), when known. */
+  levelYear: string | null;
+  done: number;
+  total: number;
+  gap: number | null;
+  ready: boolean;
+  status: string;
+}
+
+/** One card per placed subject, in subject order, with lessons done and level minus age. */
+export function levelCards(
+  placements: { subject: string; lessonsCompleted: number; readyForPromotion: boolean; status: string; currentAge: { displayLabel: string; australianYear: string | null; ageYear: number; ageMonth: number } }[],
+  dob: Date | null,
+  now: Date,
+): LevelCard[] {
+  return [...placements]
+    .sort((a, b) => a.subject.localeCompare(b.subject))
+    .map((p) => ({
+      subject: subjectShort(p.subject),
+      level: p.currentAge.displayLabel,
+      levelYear: p.currentAge.australianYear,
+      done: Math.min(LESSONS_PER_LEVEL, p.lessonsCompleted),
+      total: LESSONS_PER_LEVEL,
+      gap: averageGap(dob, [p.currentAge], now),
+      ready: p.readyForPromotion,
+      status: p.status,
+    }));
+}
+
+/** The assessment page's words for level vs age (same cut-offs as before the redesign). */
+export function levelBand(gap: number | null): string | null {
+  if (gap === null) return null;
+  if (gap >= 0.5) return "Above level";
+  if (gap >= -0.5) return "On level";
+  if (gap >= -1) return "Slightly below";
+  if (gap >= -2) return "Below level";
+  return "Well below";
+}

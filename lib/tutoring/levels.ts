@@ -1,7 +1,7 @@
 // @featuretrace:tutoring-levels — Owner of level labels: Year level for families, assessment age + Year level for staff.
 // Layer: domain
 // Data flow: AssessmentAge {displayLabel, australianYear} + session role → levelLabel (global)
-// Related: app/dashboard/parent/assessment/ParentAssessmentClient.tsx
+// Related: app/dashboard/parent/assessment/ParentAssessmentView.tsx
 //          app/dashboard/parent/assessment/page.tsx
 // Table: AssessmentAge
 // Tests: tests/api/tutoring-levels.test.ts

@@ -1,59 +1,66 @@
-import { auth } from "@/lib/auth";
+// @featuretrace:tutor-resources — Lesson templates (template B): the tutor's recurring session structures.
+// Layer: frontend
+// Data flow: auth() → prisma.sessionTemplate (tutorId = me) → table
+// Related: app/dashboard/tutor/resources/page.tsx
 import { redirect } from "next/navigation";
+import type { DayOfWeek } from "@prisma/client";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { FileText } from "lucide-react";
+import EmptyState from "@/components/list/EmptyState";
+import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { Chip } from "@/components/ui/Chip";
+import { ModeChip } from "@/components/tutoring/SessionListParts";
+
+const DAY: Record<DayOfWeek, string> = {
+  MONDAY: "Monday", TUESDAY: "Tuesday", WEDNESDAY: "Wednesday", THURSDAY: "Thursday", FRIDAY: "Friday", SATURDAY: "Saturday", SUNDAY: "Sunday",
+};
 
 export default async function LessonTemplatesPage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
-
-  if (user.role !== "TEACHER" && user.role !== "CENTER_ADMIN" && user.role !== "SUPER_ADMIN") {
-    redirect("/dashboard");
-  }
+  if (user.role !== "TEACHER" && user.role !== "CENTER_ADMIN" && user.role !== "SUPER_ADMIN") redirect("/dashboard");
 
   // Bounded: one tutor's own templates (UX-7 rule: no list without take unless bounded and said so).
   const templates = await prisma.sessionTemplate.findMany({
     where: { tutorId: user.id },
-    orderBy: { createdAt: "desc" }
+    orderBy: { createdAt: "desc" },
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-
-      <main className="container mx-auto px-4 py-8 flex-1">
-        <div className="mb-8 flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Lesson Templates</h1>
-            <p className="text-gray-600 dark:text-gray-400">Manage your recurring session structures and templates</p>
-          </div>
-        </div>
-
-        {templates.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {templates.map((template) => (
-              <div key={template.id} className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-                <FileText className="text-blue-500 h-8 w-8 mb-4" />
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{template.title || 'Untitled Template'}</h2>
-                <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">{template.description || 'No description provided.'}</p>
-                <div className="flex justify-between items-center pt-4 border-t border-gray-50 dark:border-gray-700">
-                  <span className="text-xs font-semibold text-gray-400 uppercase">{template.dayOfWeek}</span>
-                </div>
-              </div>
+    <ListPage eyebrow="Resources" title="Lesson Templates" description="Your recurring session structures.">
+      {templates.length === 0 ? (
+        <EmptyState filtered={false} clearHref="/dashboard/tutor/resources/templates" none="No templates yet. They appear here once they are set up for your centre." />
+      ) : (
+        <DataTable caption="Your session templates" minWidth={680}>
+          <thead>
+            <tr>
+              <th scope="col" className={TH}>Template</th>
+              <th scope="col" className={TH}>When</th>
+              <th scope="col" className={TH}>Mode</th>
+              <th scope="col" className={`${TH} text-right`}>Capacity</th>
+              <th scope="col" className={TH}>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {templates.map((t) => (
+              <tr key={t.id}>
+                <td className={TD}>
+                  <span className="font-medium">{t.title || "Untitled template"}</span>
+                  {t.description && <p className="line-clamp-2 max-w-md text-xs text-ink-2 dark:text-gray-300">{t.description}</p>}
+                </td>
+                <td className={`${TD} whitespace-nowrap`}>
+                  {DAY[t.dayOfWeek]}
+                  <span className="block font-mono text-xs text-ink-2 dark:text-gray-300">{t.startTime}–{t.endTime}</span>
+                </td>
+                <td className={TD}><ModeChip mode={t.sessionMode} physicalLocation={null} /></td>
+                <td className={`${TD} text-right font-mono`}>{t.maxCapacity}</td>
+                <td className={TD}>{t.isActive ? <Chip bg="#E9F5EE" ink="#1F5C39">Active</Chip> : <Chip>Inactive</Chip>}</td>
+              </tr>
             ))}
-          </div>
-        ) : (
-          <div className="text-center py-20 bg-white dark:bg-gray-800 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-700">
-             <div className="text-5xl mb-4">📝</div>
-             <h2 className="text-xl font-bold text-gray-900 dark:text-white">No templates found</h2>
-             <p className="text-gray-500 mt-2">Templates will appear here once they are set up for your centre.</p>
-          </div>
-        )}
-      </main>
-    </div>
+          </tbody>
+        </DataTable>
+      )}
+    </ListPage>
   );
 }

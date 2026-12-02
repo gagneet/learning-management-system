@@ -1,10 +1,18 @@
+// @featuretrace:tutor-assessment — Tutor view of a student's tuition assessment (template C): header, level vs age chart, subject results.
+// Layer: frontend
+// Data flow: centre check → StudentAgeAssessment (+ lessons, attempts, history) → TutorAssessmentView
+// Related: app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx
+//          app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx
 import type { ComponentProps } from "react";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { StudentAssessmentClient } from "./StudentAssessmentClient";
+import { Printer } from "lucide-react";
+import type { StudentAssessmentClient } from "./StudentAssessmentClient";
+import { TutorAssessmentView } from "./TutorAssessmentView";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { PageBody, RecordHeader, secondaryButton } from "@/components/templates";
 
 interface Props {
   params: Promise<{ studentId: string }>;
@@ -111,13 +119,6 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
     orderBy: { subject: "asc" },
   });
 
-  // Fetch available assessment levels for placement creation
-  const assessmentAges = await prisma.assessmentAge.findMany({
-    where: { isActive: true },
-    select: { id: true, ageYear: true, ageMonth: true, displayLabel: true, australianYear: true },
-    orderBy: [{ ageYear: "asc" }, { ageMonth: "asc" }],
-  });
-
   const today = new Date();
   const chronoAge = student.dateOfBirth
     ? Math.round(
@@ -131,36 +132,21 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
   const clientPlacements: ComponentProps<typeof StudentAssessmentClient>["placements"] = JSON.parse(JSON.stringify(placements));
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <PageBody>
       <PageCrumb href={`/dashboard/tutor/students/${studentId}`} label={student.name} />
-      <main className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              {student.name}
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400 mt-1">
-              {student.email}
-              {chronoAge !== null && ` · Age ${chronoAge}`}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href={`/dashboard/tutor/students/${studentId}/assessment/report`}
-              className="px-3 py-1.5 text-sm bg-indigo-600 hover:bg-indigo-700 text-white rounded-md transition-colors"
-            >
-              Print Report
-            </Link>
-          </div>
-        </div>
-
-        <StudentAssessmentClient
-          student={{ id: student.id, name: student.name ?? "Student", chronoAge }}
-          placements={clientPlacements}
-          assessmentAges={assessmentAges}
-          canEdit
-        />
-      </main>
-    </div>
+      <RecordHeader
+        name={student.name ?? "Student"}
+        crumb={false}
+        eyebrow="Tuition assessment"
+        meta={[student.email, chronoAge !== null ? `age ${chronoAge}` : null].filter(Boolean).join(" · ")}
+        actions={
+          <Link href={`/dashboard/tutor/students/${studentId}/assessment/report`} className={secondaryButton}>
+            <Printer className="h-4 w-4" aria-hidden="true" />
+            Print Report
+          </Link>
+        }
+      />
+      <TutorAssessmentView student={{ id: student.id, name: student.name ?? "Student", chronoAge }} placements={clientPlacements} />
+    </PageBody>
   );
 }

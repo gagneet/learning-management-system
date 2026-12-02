@@ -1,39 +1,55 @@
-import { auth } from "@/lib/auth";
+// @featuretrace:assessment-analytics — Class detail (template C): the class header, the students' level-vs-age gap chart (as on
+// My Day) for the chosen subject (?subject=, URL-driven), and every student's level per subject with links to their assessment.
+// Layer: frontend
+// Data flow: auth → ClassCohort (centre-checked) + members' placements → studentGap → DivergingBars + DataTable
+// Related: lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/my-day/MyDayView.tsx (the same chart),
+//          app/dashboard/supervisor/class-assessment/page.tsx
+// Tests: tests/api/assessment-analytics.test.ts, tests/assessment-phase5-6.spec.ts
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Star, Users } from "lucide-react";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { ClassAssessmentClient } from "./ClassAssessmentClient";
-import PageCrumb from "@/components/navigation/PageCrumb";
+import { chronoAge } from "@/lib/supervisor-analytics";
+import { subjectName } from "@/lib/parent-overview";
+import { studentGap } from "@/lib/supervisor/assessment-analytics";
+import { DataTable, PageBody, RecordHeader, TD, TH } from "@/components/templates";
+import { DivergingBars } from "@/components/charts/DivergingBars";
+import { gapBucket, GAP_BUCKETS, signed } from "@/components/charts/scale";
+import { Segmented } from "@/components/ui/Segmented";
+import { listHref } from "@/lib/list-params";
 
-interface PageProps {
+const SUBJECTS = ["MATHEMATICS", "ENGLISH", "READING", "WRITING", "SCIENCE", "STEM"] as const;
+const GAP_INK: Record<string, string> = { behind2: "#C2362B", behind1: "#A8521A", within: "#276B43", ahead: "#1F5C39" };
+const LINK = "inline-flex min-h-11 items-center text-[13px] font-medium text-[var(--role-ink,#0E6E78)] underline-offset-4 hover:underline dark:text-blue-300";
+
+export default async function ClassAssessmentDetailPage({
+  params,
+  searchParams,
+}: {
   params: Promise<{ classId: string }>;
-}
-
-export default async function ClassAssessmentDetailPage({ params }: PageProps) {
+  searchParams: Promise<{ subject?: string }>;
+}) {
   const session = await auth();
   if (!session) redirect("/login");
 
   const { user } = session;
-
-  if (
-    user.role !== "TEACHER" &&
-    user.role !== "CENTER_ADMIN" &&
-    user.role !== "CENTER_SUPERVISOR" &&
-    user.role !== "SUPER_ADMIN"
-  ) {
+  if (user.role !== "TEACHER" && user.role !== "CENTER_ADMIN" && user.role !== "CENTER_SUPERVISOR" && user.role !== "SUPER_ADMIN") {
     redirect("/dashboard");
   }
 
-  const { classId } = await params;
-
+  const [{ classId }, sp] = await Promise.all([params, searchParams]);
   const classData = await prisma.classCohort.findUnique({
     where: { id: classId },
-    include: {
-      teacher: {
-        select: { id: true, name: true },
-      },
+    select: {
+      id: true,
+      name: true,
+      subject: true,
+      centreId: true,
+      teacher: { select: { name: true } },
       members: {
         where: { status: "ACTIVE" },
-        include: {
+        select: {
           student: {
             select: {
               id: true,
@@ -41,15 +57,12 @@ export default async function ClassAssessmentDetailPage({ params }: PageProps) {
               dateOfBirth: true,
               studentAgeAssessments: {
                 where: { status: { not: "ARCHIVED" } },
-                include: {
-                  currentAge: {
-                    select: {
-                      ageYear: true,
-                      ageMonth: true,
-                      displayLabel: true,
-                      australianYear: true,
-                    },
-                  },
+                select: {
+                  id: true,
+                  subject: true,
+                  lessonsCompleted: true,
+                  readyForPromotion: true,
+                  currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
                 },
               },
             },
@@ -60,81 +73,131 @@ export default async function ClassAssessmentDetailPage({ params }: PageProps) {
     },
   });
 
-  if (!classData) {
+  // Multi-tenancy: another centre's class looks like a missing one.
+  if (!classData || (user.role !== "SUPER_ADMIN" && classData.centreId !== user.centerId)) {
     redirect("/dashboard/supervisor/class-assessment");
   }
 
-  // Multi-tenancy check: ensure class belongs to user's centre
-  if (
-    user.role !== "SUPER_ADMIN" &&
-    classData.centreId !== user.centerId
-  ) {
-    redirect("/dashboard/supervisor/class-assessment");
-  }
+  const now = new Date();
+  const base = `/dashboard/supervisor/class-assessment/${classData.id}`;
+  const students = classData.members.map((m) => m.student);
+  const present = SUBJECTS.filter((s) => students.some((st) => st.studentAgeAssessments.some((p) => p.subject === s)));
+  const subject = present.find((s) => s === sp.subject) ?? null;
 
-  const canEdit =
-    user.role === "CENTER_ADMIN" ||
-    user.role === "SUPER_ADMIN" ||
-    user.role === "CENTER_SUPERVISOR" ||
-    user.role === "TEACHER";
-
-  // Compute chronological age for each student from dateOfBirth
-  const today = new Date();
-
-  const membershipsWithAge = classData.members.map((membership) => {
-    const dob = membership.student.dateOfBirth;
-    let chronologicalAge: number | null = null;
-    if (dob) {
-      chronologicalAge =
-        Math.round(
-          ((today.getTime() - new Date(dob).getTime()) /
-            (365.25 * 24 * 60 * 60 * 1000)) *
-            10
-        ) / 10;
-    }
-
-    return {
-      student: {
-        id: membership.student.id,
-        name: membership.student.name,
-        dateOfBirth: dob ? new Date(dob).toISOString() : null,
-        chronologicalAge,
-        studentAgeAssessments: membership.student.studentAgeAssessments.map(
-          (assessment) => ({
-            id: assessment.id,
-            subject: assessment.subject,
-            lessonsCompleted: assessment.lessonsCompleted,
-            readyForPromotion: assessment.readyForPromotion,
-            status: assessment.status,
-            currentAge: {
-              ageYear: assessment.currentAge.ageYear,
-              ageMonth: assessment.currentAge.ageMonth,
-              displayLabel: assessment.currentAge.displayLabel,
-              australianYear: assessment.currentAge.australianYear,
-            },
-          })
-        ),
-      },
-    };
-  });
-
-  const clientClassData = {
-    id: classData.id,
-    name: classData.name,
-    subject: classData.subject,
-    status: classData.status,
-    centreId: classData.centreId,
-    teacherName: classData.teacher.name,
-    memberships: membershipsWithAge,
-  };
+  const rows = students
+    .map((s) => ({
+      ...s,
+      age: s.dateOfBirth ? Math.floor(chronoAge(s.dateOfBirth, now)) : null,
+      gap: studentGap(s.dateOfBirth, s.studentAgeAssessments, now, subject),
+      bySubject: new Map(s.studentAgeAssessments.map((p) => [p.subject, p])),
+    }))
+    .sort((a, b) => (a.gap ?? Infinity) - (b.gap ?? Infinity) || (a.name ?? "").localeCompare(b.name ?? ""));
+  const charted = rows.filter((r) => r.gap !== null);
+  const behind2 = charted.filter((r) => (r.gap as number) <= -2).length;
+  const ready = students.reduce((a, s) => a + s.studentAgeAssessments.filter((p) => p.readyForPromotion).length, 0);
+  const shown = subject ? [subject] : present;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <PageCrumb label={classData.name} />
+    <PageBody>
+      <RecordHeader
+        name={classData.name}
+        eyebrow="Class"
+        icon={<Users className="h-6 w-6" />}
+        meta={[classData.subject ? subjectName(classData.subject.toUpperCase()) : null, classData.teacher.name, `${students.length} student${students.length === 1 ? "" : "s"}`].filter(Boolean).join(" · ")}
+        chips={
+          <>
+            {behind2 > 0 && <span className="inline-flex rounded-full bg-[#FDECEA] px-2.5 py-0.5 text-[11px] font-semibold text-[#9B2A20] dark:bg-red-950/60 dark:text-red-200">{behind2} behind 2+ yrs</span>}
+            {ready > 0 && <span className="inline-flex rounded-full bg-[#EEECFA] px-2.5 py-0.5 text-[11px] font-semibold text-[#4E43B8] dark:bg-indigo-950/60 dark:text-indigo-200">{ready} ready for a level test</span>}
+          </>
+        }
+      />
 
-      <main className="container mx-auto px-4 py-8">
-        <ClassAssessmentClient classData={clientClassData} canEdit={canEdit} />
-      </main>
-    </div>
+      {present.length > 1 && (
+        <nav aria-label="Subject">
+          <Segmented
+            label="Subject"
+            value={subject ?? "ALL"}
+            options={[{ value: "ALL", label: "All subjects", href: base }, ...present.map((s) => ({ value: s, label: subjectName(s), href: listHref(base, {}, { subject: s }) }))]}
+          />
+        </nav>
+      )}
+
+      {charted.length > 0 ? (
+        <DivergingBars
+          title={`Students: level vs age${subject ? ` · ${subjectName(subject)}` : ""}`}
+          note={subject ? "assessment age minus actual age, years" : "average across subjects, assessment age minus actual age, years"}
+          rows={charted.map((r) => ({ label: r.name ?? "Student", value: r.gap as number }))}
+        />
+      ) : (
+        <p className="rounded-card border border-line bg-white px-6 py-6 text-sm text-ink-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
+          No placed students with a date of birth{subject ? ` in ${subjectName(subject)}` : ""} yet.
+        </p>
+      )}
+
+      {students.length === 0 ? (
+        <p className="text-sm text-ink-2 dark:text-gray-300">No active students in this class.</p>
+      ) : (
+        <DataTable caption={`Students in ${classData.name}, furthest behind first`} minWidth={640 + shown.length * 110}>
+          <thead>
+            <tr>
+              <th scope="col" className={TH}>Student</th>
+              <th scope="col" className={`${TH} text-right`}>Age</th>
+              <th scope="col" className={`${TH} text-right`}>Gap</th>
+              {shown.map((s) => <th key={s} scope="col" className={TH}>{subjectName(s)}</th>)}
+              <th scope="col" className={TH}><span className="sr-only">Links</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const bucket = r.gap === null ? null : gapBucket(r.gap);
+              return (
+                <tr key={r.id}>
+                  <th scope="row" className={`${TD} text-left font-medium`}>{r.name ?? "Student"}</th>
+                  <td className={`${TD} text-right tabular-nums text-ink-2 dark:text-gray-300`}>{r.age ?? "—"}</td>
+                  <td className={`${TD} whitespace-nowrap text-right`}>
+                    {r.gap === null || !bucket ? (
+                      <span className="text-ink-3 dark:text-gray-400">—</span>
+                    ) : (
+                      <span className="font-mono text-xs font-semibold dark:!text-gray-100" style={{ color: GAP_INK[bucket] }}>
+                        {signed(r.gap)} yrs
+                        <span className="sr-only"> ({GAP_BUCKETS.find((b) => b.key === bucket)?.label})</span>
+                      </span>
+                    )}
+                  </td>
+                  {shown.map((s) => {
+                    const p = r.bySubject.get(s);
+                    return (
+                      <td key={s} className={TD}>
+                        {p ? (
+                          <span className="flex flex-col">
+                            <span className="font-medium">{p.currentAge.displayLabel}{p.currentAge.australianYear ? ` · ${p.currentAge.australianYear}` : ""}</span>
+                            <span className="flex items-center gap-1 text-xs text-ink-2 dark:text-gray-300">
+                              {p.lessonsCompleted}/25 lessons
+                              {p.readyForPromotion && (
+                                <>
+                                  <Star className="h-3 w-3 text-[#4E43B8] dark:text-indigo-300" aria-hidden="true" />
+                                  <span>ready</span>
+                                </>
+                              )}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="text-ink-3 dark:text-gray-400">Not placed</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                  <td className={`${TD} whitespace-nowrap`}>
+                    <Link href={`/dashboard/tutor/students/${r.id}/assessment`} aria-label={`Assessment for ${r.name ?? "student"}`} className={LINK}>Assessment</Link>
+                    <span className="mx-1.5 text-ink-3" aria-hidden="true">·</span>
+                    <Link href={`/dashboard/tutor/students/${r.id}/assessment/report`} aria-label={`Report for ${r.name ?? "student"}`} className={LINK}>Report</Link>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
+      )}
+    </PageBody>
   );
 }

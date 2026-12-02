@@ -1,7 +1,18 @@
 "use client";
+// @featuretrace:lesson-builder — Lesson Builder workspace (template E): scope + lessons (with each lesson's exercises) | the plan
+//                                editor | a live student preview.
+// Layer: frontend
+// Data flow: lessons page (courses → modules → lessons + plan + exercises) → this builder → POST /api/lesson-builder → router.refresh
+// Related: app/dashboard/tutor/lessons/page.tsx, components/lesson-plans/LessonPlanPreview.tsx, lib/lesson-plans.ts
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { FileText, Plus, Sigma, Trash2 } from "lucide-react";
+import { PageBody } from "@/components/templates/PageBody";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Banner } from "@/components/ui/Banner";
+import { Chip } from "@/components/ui/Chip";
+import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates/FormPage";
 import LessonPlanPreview from "@/components/lesson-plans/LessonPlanPreview";
 import {
   EMPTY_LESSON_PLAN_VALUES,
@@ -17,6 +28,8 @@ interface LessonRecord {
   description: string | null;
   order: number;
   plan: LessonPlanFormValues;
+  /** Course exercises attached to this lesson (add-on content), in order. */
+  exercises: { id: string; title: string; exerciseType: string }[];
 }
 
 interface ModuleRecord {
@@ -35,7 +48,6 @@ interface CourseRecord {
 
 interface LessonBuilderClientProps {
   initialCourses: CourseRecord[];
-  userRole: string;
 }
 
 interface BuilderFormState extends LessonPlanFormValues {
@@ -73,7 +85,6 @@ function createFormFromLesson(lesson: LessonRecord): BuilderFormState {
 
 export default function LessonBuilderClient({
   initialCourses,
-  userRole,
 }: LessonBuilderClientProps) {
   const router = useRouter();
   const [courses, setCourses] = useState(initialCourses);
@@ -290,420 +301,264 @@ export default function LessonBuilderClient({
 
   const previewModuleTitle = useNewModule ? newModuleTitle : currentModule?.title;
 
+  const editingLesson = currentLessons.find((lesson) => lesson.id === editingLessonId) ?? null;
+  const CARD = "rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800";
+  const COLUMN_TITLE = "text-[13px] font-semibold uppercase tracking-[0.06em] text-ink-2 dark:text-gray-300";
+  const words = (v: string) => v.replace(/_/g, " ").toLowerCase();
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Lesson Builder</h1>
-          <p className="mt-2 max-w-3xl text-sm text-gray-600 dark:text-gray-300">
-            Create full lesson plans for every lesson, then switch a lesson to{" "}
-            <span className="font-semibold text-emerald-600 dark:text-emerald-400">Mathematics</span>{" "}
-            whenever you need LaTeX formulas.
-          </p>
-        </div>
-        <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-100">
-          Signed in as <span className="font-semibold">{userRole}</span>
-        </div>
-      </div>
+    <PageBody width="full" gap="gap-5">
+      <PageHeader
+        eyebrow="Content"
+        title="Lesson Builder"
+        description="Write a full plan for each course lesson; switch a lesson to Mathematics when it needs LaTeX formulas. The preview shows what students see."
+      />
 
       {courses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-12 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">No courses available</h2>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-            Create a course first, then return here to add modules, lessons, and mathematics lesson plans.
-          </p>
+        <div className={`${CARD} px-6 py-10 text-center`}>
+          <h2 className="text-lg font-semibold text-ink dark:text-white">No courses available</h2>
+          <p className="mt-1 text-sm text-ink-2 dark:text-gray-300">Create a course first, then return here to add modules, lessons and lesson plans.</p>
         </div>
       ) : (
-        <div className="grid gap-8 xl:grid-cols-[360px_minmax(0,1fr)]">
-          <aside className="space-y-6">
-            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Choose your scope</h2>
-
-              <div className="mt-4 space-y-4">
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Course
-                  </label>
-                  <select
-                    value={selectedCourseId}
-                    onChange={(event) => handleCourseChange(event.target.value)}
-                    className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                  >
-                    {courses.map((course) => (
-                      <option key={course.id} value={course.id}>
-                        {course.title}
-                      </option>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)] 2xl:grid-cols-[280px_minmax(0,1fr)_minmax(0,0.85fr)]">
+          {/* 1 · Scope and lessons */}
+          <aside className="flex flex-col gap-4">
+            <section aria-labelledby="lb-scope" className={`${CARD} flex flex-col gap-3 px-4 py-4`}>
+              <h2 id="lb-scope" className={COLUMN_TITLE}>Scope</h2>
+              <div>
+                <label htmlFor="lb-course" className={labelClass}>Course</label>
+                <select id="lb-course" value={selectedCourseId} onChange={(event) => handleCourseChange(event.target.value)} className={`mt-1 ${inputClass}`}>
+                  {courses.map((course) => (
+                    <option key={course.id} value={course.id}>{course.title}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor={useNewModule ? "lb-new-module" : "lb-module"} className={labelClass}>Module</label>
+                {useNewModule ? (
+                  <input
+                    id="lb-new-module"
+                    type="text"
+                    value={newModuleTitle}
+                    onChange={(event) => setNewModuleTitle(event.target.value)}
+                    placeholder="e.g. Algebra Foundations"
+                    className={`mt-1 ${inputClass}`}
+                  />
+                ) : (
+                  <select id="lb-module" value={selectedModuleId} onChange={(event) => handleModuleChange(event.target.value)} className={`mt-1 ${inputClass}`}>
+                    {currentCourse?.modules.map((module) => (
+                      <option key={module.id} value={module.id}>{module.title}</option>
                     ))}
                   </select>
-                </div>
-
-                <div className="rounded-xl border border-gray-200 p-4 dark:border-gray-700">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">Module</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Use an existing module or create one on save.
-                      </p>
-                    </div>
-                    <label className="flex items-center gap-2 text-xs font-medium text-gray-600 dark:text-gray-300">
-                      <input
-                        type="checkbox"
-                        checked={useNewModule}
-                        onChange={(event) => {
-                          const checked = event.target.checked;
-                          setUseNewModule(checked);
-                          setEditingLessonId(null);
-                          setFeedback(null);
-                          setFormData(createBlankForm(checked ? undefined : currentModule || undefined));
-                        }}
-                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                      />
-                      Create new module
-                    </label>
-                  </div>
-
-                  {useNewModule ? (
-                    <input
-                      type="text"
-                      value={newModuleTitle}
-                      onChange={(event) => setNewModuleTitle(event.target.value)}
-                      placeholder="e.g. Algebra Foundations"
-                      className="mt-4 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                    />
-                  ) : (
-                    <select
-                      value={selectedModuleId}
-                      onChange={(event) => handleModuleChange(event.target.value)}
-                      className="mt-4 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                    >
-                      {currentCourse?.modules.map((module) => (
-                        <option key={module.id} value={module.id}>
-                          {module.title}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
+                )}
+                <label className="mt-2 flex min-h-11 items-center gap-2 text-[13px] text-ink-2 dark:text-gray-300">
+                  <input
+                    type="checkbox"
+                    checked={useNewModule}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setUseNewModule(checked);
+                      setEditingLessonId(null);
+                      setFeedback(null);
+                      setFormData(createBlankForm(checked ? undefined : currentModule || undefined));
+                    }}
+                    className="h-5 w-5 accent-[var(--role,#0E7C86)]"
+                  />
+                  Create a new module on save
+                </label>
               </div>
-            </div>
+            </section>
 
-            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Lessons in module</h2>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Pick a lesson to edit or start a new one.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleNewLesson}
-                  className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
-                >
+            <section aria-labelledby="lb-lessons" className={`${CARD} flex flex-col`}>
+              <div className="flex items-center gap-2 border-b border-line-soft px-4 py-3 dark:border-gray-700">
+                <h2 id="lb-lessons" className={COLUMN_TITLE}>Lessons</h2>
+                <button type="button" onClick={handleNewLesson} className={`${secondaryButton} ml-auto min-h-9 px-3 text-xs [@media(pointer:coarse)]:min-h-11`}>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   New lesson
                 </button>
               </div>
-
               {useNewModule ? (
-                <p className="mt-4 rounded-xl border border-dashed border-gray-300 p-4 text-sm text-gray-500 dark:border-gray-600 dark:text-gray-400">
-                  The new module will appear here after you save the first lesson.
-                </p>
+                <p className="px-4 py-4 text-sm text-ink-2 dark:text-gray-300">The new module appears here after you save its first lesson.</p>
               ) : currentLessons.length === 0 ? (
-                <p className="mt-4 rounded-xl border border-dashed border-gray-300 p-4 text-sm text-gray-500 dark:border-gray-600 dark:text-gray-400">
-                  No lessons in this module yet. Create the first one from the form.
-                </p>
+                <p className="px-4 py-4 text-sm text-ink-2 dark:text-gray-300">No lessons in this module yet. Create the first one with the editor.</p>
               ) : (
-                <div className="mt-4 space-y-3">
-                  {currentLessons.map((lesson) => (
-                    <button
-                      key={lesson.id}
-                      type="button"
-                      onClick={() => handleEditLesson(lesson)}
-                      className={`w-full rounded-xl border p-4 text-left transition ${
-                        editingLessonId === lesson.id
-                          ? "border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-950/30"
-                          : "border-gray-200 bg-gray-50 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-900 dark:hover:border-blue-700"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="font-semibold text-gray-900 dark:text-white">{lesson.title}</p>
-                        <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
-                          Lesson {lesson.order}
-                        </span>
-                      </div>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <span
-                          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                            lesson.plan.planType === "MATHEMATICS"
-                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
-                              : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
-                          }`}
+                <ul>
+                  {currentLessons.map((lesson) => {
+                    const on = editingLessonId === lesson.id;
+                    return (
+                      <li key={lesson.id} className="border-b border-line-soft last:border-b-0 dark:border-gray-700">
+                        <button
+                          type="button"
+                          onClick={() => handleEditLesson(lesson)}
+                          aria-pressed={on}
+                          className={`flex w-full flex-col gap-1 px-4 py-3 text-left ${on ? "bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700" : "hover:bg-paper dark:hover:bg-gray-700"}`}
                         >
-                          {lesson.plan.planType === "MATHEMATICS" ? "With formulas" : "Standard"}
-                        </span>
-                        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                          {lesson.plan.objectives.length} objectives
-                        </span>
-                        <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                          {lesson.plan.mathExpressions.length} formulas
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
+                          <span className="flex items-center gap-2">
+                            <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink dark:text-white">{lesson.title}</span>
+                            <span className="font-mono text-[11px] text-ink-3 dark:text-gray-400">L{lesson.order}</span>
+                          </span>
+                          <span className="flex flex-wrap gap-1.5">
+                            {lesson.plan.planType === "MATHEMATICS" && <Chip bg="#E9F5EE" ink="#2E7D4F">With formulas</Chip>}
+                            <Chip>{lesson.plan.objectives.length} objectives</Chip>
+                            <Chip>{lesson.exercises.length} exercises</Chip>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
-            </div>
+            </section>
           </aside>
 
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          {/* 2 · Plan editor */}
+          <section aria-labelledby="lb-editor" className={`${CARD} flex flex-col`}>
+            <div className="flex items-center gap-2 border-b border-line-soft px-5 py-3 dark:border-gray-700">
+              <h2 id="lb-editor" className="text-base font-semibold text-ink dark:text-white">{editingLessonId ? "Edit lesson plan" : "Create lesson plan"}</h2>
+            </div>
+            <div className="flex flex-col gap-4 px-5 py-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_120px]">
                 <div>
-                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-                    {editingLessonId ? "Edit lesson plan" : "Create lesson plan"}
-                  </h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Author a structured lesson flow and switch on mathematics mode when the lesson needs LaTeX formulas.
-                  </p>
+                  <label htmlFor="lb-title" className={labelClass}>Lesson title</label>
+                  <input id="lb-title" type="text" value={formData.lessonTitle} onChange={(event) => handleSectionChange("lessonTitle", event.target.value)} placeholder="e.g. Solving linear equations" className={`mt-1 ${inputClass}`} />
                 </div>
-                {feedback ? (
-                  <div
-                    className={`rounded-xl px-4 py-3 text-sm font-medium ${
-                      feedback.type === "success"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"
-                        : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-                    }`}
+                <div>
+                  <label htmlFor="lb-order" className={labelClass}>Lesson order</label>
+                  <input id="lb-order" type="number" min={1} value={formData.lessonOrder} onChange={(event) => handleSectionChange("lessonOrder", Number.parseInt(event.target.value, 10) || 1)} className={`mt-1 ${inputClass}`} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="lb-description" className={labelClass}>Lesson description</label>
+                <textarea id="lb-description" value={formData.lessonDescription} onChange={(event) => handleSectionChange("lessonDescription", event.target.value)} rows={2} placeholder="Brief summary of the lesson focus" className={`mt-1 ${inputClass}`} />
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="lb-type" className={labelClass}>Lesson type</label>
+                  <select
+                    id="lb-type"
+                    value={formData.planType}
+                    onChange={(event) => handleSectionChange("planType", event.target.value === "MATHEMATICS" ? "MATHEMATICS" : "STANDARD")}
+                    className={`mt-1 ${inputClass}`}
                   >
-                    {feedback.message}
-                  </div>
-                ) : null}
+                    <option value="STANDARD">Standard lesson</option>
+                    <option value="MATHEMATICS">Mathematics lesson</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="lb-duration" className={labelClass}>Duration (minutes)</label>
+                  <input id="lb-duration" type="number" min={1} value={formData.estimatedDuration ?? 60} onChange={(event) => handleSectionChange("estimatedDuration", Number.parseInt(event.target.value, 10) || 60)} className={`mt-1 ${inputClass}`} />
+                </div>
               </div>
 
-              <div className="mt-6 grid gap-6 lg:grid-cols-2">
-                <div className="space-y-4">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Lesson title
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.lessonTitle}
-                        onChange={(event) => handleSectionChange("lessonTitle", event.target.value)}
-                        placeholder="e.g. Solving linear equations"
-                        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Lesson order
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        value={formData.lessonOrder}
-                        onChange={(event) =>
-                          handleSectionChange("lessonOrder", Number.parseInt(event.target.value, 10) || 1)
-                        }
-                        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Lesson description
-                    </label>
-                    <textarea
-                      value={formData.lessonDescription}
-                      onChange={(event) => handleSectionChange("lessonDescription", event.target.value)}
-                      rows={3}
-                      placeholder="Brief summary of the lesson focus"
-                      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                    />
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Lesson type
-                      </label>
-                      <select
-                        value={formData.planType}
-                        onChange={(event) =>
-                          handleSectionChange(
-                            "planType",
-                            event.target.value === "MATHEMATICS" ? "MATHEMATICS" : "STANDARD"
-                          )
-                        }
-                        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                      >
-                        <option value="STANDARD">Standard lesson</option>
-                        <option value="MATHEMATICS">Mathematics lesson</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Duration (minutes)
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        value={formData.estimatedDuration ?? 60}
-                        onChange={(event) =>
-                          handleSectionChange(
-                            "estimatedDuration",
-                            Number.parseInt(event.target.value, 10) || 60
-                          )
-                        }
-                        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Learning objectives
-                    </label>
-                    <textarea
-                      value={formData.objectives.join("\n")}
-                      onChange={(event) =>
-                        setFormData((previous) => ({
-                          ...previous,
-                          objectives: event.target.value
-                            .split("\n")
-                            .map((entry) => entry.trim())
-                            .filter(Boolean),
-                        }))
-                      }
-                      rows={4}
-                      placeholder={"One objective per line\nIdentify equivalent fractions\nExplain why denominators matter"}
-                      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                    />
-                  </div>
-
-                  {LESSON_PLAN_SECTION_ORDER.map((sectionKey) => (
-                    <div key={sectionKey}>
-                      <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        {LESSON_PLAN_SECTION_LABELS[sectionKey]}
-                      </label>
-                      <textarea
-                        value={formData[sectionKey]}
-                        onChange={(event) => handleSectionChange(sectionKey, event.target.value)}
-                        rows={sectionKey === "overview" ? 4 : 5}
-                        placeholder={
-                          formData.planType === "MATHEMATICS"
-                            ? "You can type normal text and LaTeX, for example: Students simplify $\\frac{6}{8}$ to $\\frac{3}{4}$."
-                            : "Describe this section of the lesson plan..."
-                        }
-                        className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                      />
-                    </div>
-                  ))}
-
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Internal teacher notes
-                    </label>
-                    <textarea
-                      value={formData.teacherNotes}
-                      onChange={(event) => handleSectionChange("teacherNotes", event.target.value)}
-                      rows={4}
-                      placeholder="Private teaching notes, interventions, or extension ideas"
-                      className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-blue-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-                    />
-                  </div>
+              {editingLesson && (
+                <div className="rounded-xl bg-paper px-4 py-3 dark:bg-gray-900">
+                  <p className="text-[13px] font-semibold text-ink dark:text-white">Exercises in this lesson</p>
+                  {editingLesson.exercises.length === 0 ? (
+                    <p className="mt-1 text-[13px] text-ink-2 dark:text-gray-300">No exercises attached yet.</p>
+                  ) : (
+                    <ol className="mt-2 flex flex-col gap-1">
+                      {editingLesson.exercises.map((x, n) => (
+                        <li key={x.id} className="flex items-center gap-2 text-[13px] text-ink dark:text-gray-100">
+                          <span className="w-5 font-mono text-[11px] text-ink-3 dark:text-gray-400">{n + 1}</span>
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-ink-2 dark:text-gray-300" aria-hidden="true" />
+                          <span className="min-w-0 flex-1 truncate">{x.title}</span>
+                          <span className="text-xs text-ink-2 dark:text-gray-300">{words(x.exerciseType)}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
+              )}
 
-                <div className="space-y-4">
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 dark:border-emerald-800 dark:bg-emerald-950/20">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Mathematics formula bank</h3>
-                        <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
-                          Add reusable formulas for mathematics lessons. They preview here and appear on the lesson page.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={addMathExpression}
-                        className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                      >
-                        Add formula
+              <div>
+                <label htmlFor="lb-objectives" className={labelClass}>Learning objectives</label>
+                <textarea
+                  id="lb-objectives"
+                  value={formData.objectives.join("\n")}
+                  onChange={(event) =>
+                    setFormData((previous) => ({
+                      ...previous,
+                      objectives: event.target.value.split("\n").map((entry) => entry.trim()).filter(Boolean),
+                    }))
+                  }
+                  rows={4}
+                  placeholder={"One objective per line\nIdentify equivalent fractions\nExplain why denominators matter"}
+                  className={`mt-1 ${inputClass}`}
+                />
+              </div>
+
+              {LESSON_PLAN_SECTION_ORDER.map((sectionKey) => (
+                <div key={sectionKey}>
+                  <label htmlFor={`lb-${sectionKey}`} className={labelClass}>{LESSON_PLAN_SECTION_LABELS[sectionKey]}</label>
+                  <textarea
+                    id={`lb-${sectionKey}`}
+                    value={formData[sectionKey]}
+                    onChange={(event) => handleSectionChange(sectionKey, event.target.value)}
+                    rows={sectionKey === "overview" ? 4 : 5}
+                    placeholder={
+                      formData.planType === "MATHEMATICS"
+                        ? "You can type normal text and LaTeX, for example: Students simplify $\\frac{6}{8}$ to $\\frac{3}{4}$."
+                        : "Describe this section of the lesson plan..."
+                    }
+                    className={`mt-1 ${inputClass}`}
+                  />
+                </div>
+              ))}
+
+              <div>
+                <label htmlFor="lb-notes" className={labelClass}>Internal teacher notes</label>
+                <textarea id="lb-notes" value={formData.teacherNotes} onChange={(event) => handleSectionChange("teacherNotes", event.target.value)} rows={4} placeholder="Private teaching notes, interventions, or extension ideas" className={`mt-1 ${inputClass}`} />
+              </div>
+
+              <fieldset className="flex flex-col gap-3 rounded-xl border border-line px-4 py-4 dark:border-gray-700">
+                <legend className="px-1 text-[13px] font-semibold text-ink dark:text-white">
+                  <span className="inline-flex items-center gap-1.5"><Sigma className="h-4 w-4" aria-hidden="true" /> Formula bank</span>
+                </legend>
+                <p className="text-[13px] text-ink-2 dark:text-gray-300">Reusable formulas for mathematics lessons. They preview alongside and appear on the lesson page.</p>
+                {formData.mathExpressions.length === 0 ? (
+                  <p className="text-[13px] text-ink-2 dark:text-gray-300">
+                    No formulas yet. Use LaTeX such as <code className="font-mono">{"\\frac{a}{b}"}</code> or <code className="font-mono">{"x^2 + y^2 = r^2"}</code>.
+                  </p>
+                ) : (
+                  formData.mathExpressions.map((expression, index) => (
+                    <div key={expression.id} className="flex flex-col gap-2 rounded-lg bg-paper px-3 py-3 dark:bg-gray-900">
+                      <label className="sr-only" htmlFor={`lb-f-title-${index}`}>Formula {index + 1} title</label>
+                      <input id={`lb-f-title-${index}`} type="text" value={expression.title} onChange={(event) => updateMathExpression(index, "title", event.target.value)} placeholder="Formula title" className={inputClass} />
+                      <label className="sr-only" htmlFor={`lb-f-latex-${index}`}>Formula {index + 1} LaTeX</label>
+                      <textarea id={`lb-f-latex-${index}`} value={expression.latex} onChange={(event) => updateMathExpression(index, "latex", event.target.value)} rows={2} placeholder={"\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"} className={`${inputClass} font-mono`} />
+                      <label className="sr-only" htmlFor={`lb-f-notes-${index}`}>Formula {index + 1} notes</label>
+                      <textarea id={`lb-f-notes-${index}`} value={expression.notes || ""} onChange={(event) => updateMathExpression(index, "notes", event.target.value)} rows={2} placeholder="Optional: when to use this formula" className={inputClass} />
+                      <button type="button" onClick={() => removeMathExpression(index)} className={`${secondaryButton} self-end`}>
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        Remove formula
                       </button>
                     </div>
-
-                    {formData.mathExpressions.length === 0 ? (
-                      <p className="mt-4 rounded-xl border border-dashed border-emerald-300 p-4 text-sm text-emerald-900 dark:border-emerald-700 dark:text-emerald-200">
-                        No formulas added yet. Use LaTeX such as <code>{"\\frac{a}{b}"}</code>, <code>{"x^2 + y^2 = r^2"}</code>, or <code>{"\\int_0^1 x^2\\,dx"}</code>.
-                      </p>
-                    ) : (
-                      <div className="mt-4 space-y-4">
-                        {formData.mathExpressions.map((expression, index) => (
-                          <div
-                            key={expression.id}
-                            className="rounded-xl border border-emerald-200 bg-white p-4 dark:border-emerald-800 dark:bg-gray-900"
-                          >
-                            <div className="grid gap-3">
-                              <input
-                                type="text"
-                                value={expression.title}
-                                onChange={(event) => updateMathExpression(index, "title", event.target.value)}
-                                placeholder="Formula title"
-                                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-                              />
-                              <textarea
-                                value={expression.latex}
-                                onChange={(event) => updateMathExpression(index, "latex", event.target.value)}
-                                rows={3}
-                                placeholder={"\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"}
-                                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 font-mono text-sm text-gray-900 focus:border-emerald-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-                              />
-                              <textarea
-                                value={expression.notes || ""}
-                                onChange={(event) => updateMathExpression(index, "notes", event.target.value)}
-                                rows={2}
-                                placeholder="Optional explanation for when to use this formula"
-                                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 focus:border-emerald-500 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white"
-                              />
-                            </div>
-                            <div className="mt-3 flex justify-end">
-                              <button
-                                type="button"
-                                onClick={() => removeMathExpression(index)}
-                                className="text-xs font-semibold text-red-600 transition hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-                              >
-                                Remove formula
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-end">
-                    <button
-                      type="button"
-                      onClick={handleSubmit}
-                      disabled={isSaving}
-                      className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
-                    >
-                      {isSaving ? "Saving lesson plan..." : editingLessonId ? "Update lesson plan" : "Create lesson plan"}
-                    </button>
-                  </div>
-                </div>
-              </div>
+                  ))
+                )}
+                <button type="button" onClick={addMathExpression} className={`${secondaryButton} self-start`}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Add formula
+                </button>
+              </fieldset>
             </div>
-
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-              <div className="mb-5">
-                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Live preview</h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  This preview matches what students see on the lesson page.
-                </p>
+            <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-b-card border-t border-line bg-white/95 px-5 py-3 backdrop-blur dark:border-gray-700 dark:bg-gray-800/95">
+              <div className="min-w-0 flex-1" role="status">
+                {feedback && feedback.type === "success" && <span className="text-[13px] font-medium text-need-ok dark:text-green-300">{feedback.message}</span>}
               </div>
+              <button type="button" onClick={handleSubmit} disabled={isSaving} className={primaryButton}>
+                {isSaving ? "Saving lesson plan..." : editingLessonId ? "Update lesson plan" : "Create lesson plan"}
+              </button>
+            </div>
+            {feedback && feedback.type === "error" && <Banner tone="danger" className="mx-5 mb-4">{feedback.message}</Banner>}
+          </section>
 
+          {/* 3 · Live student preview */}
+          <section aria-labelledby="lb-preview" className={`${CARD} flex flex-col self-start lg:col-span-2 2xl:sticky 2xl:top-24 2xl:col-span-1 2xl:max-h-[calc(100vh-120px)]`}>
+            <div className="border-b border-line-soft px-5 py-3 dark:border-gray-700">
+              <h2 id="lb-preview" className="text-base font-semibold text-ink dark:text-white">Live preview</h2>
+              <p className="text-[13px] text-ink-2 dark:text-gray-300">What students see on the lesson page, as you type.</p>
+            </div>
+            <div className="min-h-0 overflow-y-auto px-5 py-5">
               <LessonPlanPreview
                 lessonTitle={formData.lessonTitle || "Untitled lesson"}
                 lessonDescription={formData.lessonDescription}
@@ -712,9 +567,9 @@ export default function LessonBuilderClient({
                 showTeacherNotes={true}
               />
             </div>
-          </div>
+          </section>
         </div>
       )}
-    </div>
+    </PageBody>
   );
 }

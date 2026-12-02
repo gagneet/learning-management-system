@@ -1,13 +1,17 @@
-// @featuretrace:tutoring-consent — Parent's permissions page: current consent per child, changed with ConsentSettings.
+// @featuretrace:tutoring-consent — Parent's permissions page (template F): the selected child's consents, changed with ConsentSettings.
 // Layer: frontend
-// Data flow: auth() (PARENT) → children + active GuardianConsent rows → ConsentSettings
+// Data flow: auth() (PARENT) → children → selectedChild(al_child cookie) → active GuardianConsent rows → ConsentSettings
 // Related: components/tutoring/ConsentSettings.tsx
 //          lib/tutoring/consent.ts
+//          lib/parent-child.ts
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import ConsentSettings from "@/components/tutoring/ConsentSettings";
 import { CONSENT_POLICY_VERSION } from "@/lib/tutoring/consent";
+import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
+import { FormPage } from "@/components/templates";
 
 export default async function ParentPermissionsPage() {
   const session = await auth();
@@ -15,44 +19,55 @@ export default async function ParentPermissionsPage() {
   const { user } = session;
   if (user.role !== "PARENT") redirect("/dashboard");
 
-  const children = await prisma.user.findMany({
-    where: { parentId: user.id, role: "STUDENT" },
-    select: {
-      id: true,
-      name: true,
-      consentsAsStudent: {
-        where: { granted: true, withdrawnAt: null, policyVersion: CONSENT_POLICY_VERSION },
-        select: { kind: true },
+  const [children, jar] = await Promise.all([
+    prisma.user.findMany({
+      where: { parentId: user.id, role: "STUDENT" },
+      select: {
+        id: true,
+        name: true,
+        // Every choice under the current policy, newest first: the first row per kind is the one in force.
+        consentsAsStudent: {
+          where: { policyVersion: CONSENT_POLICY_VERSION },
+          select: { kind: true, granted: true, withdrawnAt: true, recordedAt: true },
+          orderBy: { recordedAt: "desc" },
+        },
       },
-    },
-    orderBy: { name: "asc" },
-  });
+      orderBy: { name: "asc" },
+    }),
+    cookies(),
+  ]);
+  const child = selectedChild(children.map((c) => ({ ...c, name: c.name ?? "Your child" })), jar.get(CHILD_COOKIE)?.value);
+
+  const description = child
+    ? `Choose what the centre may do for ${child.name}. You can change these at any time; a change applies from the next session or photo.`
+    : undefined;
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900">
-      <main id="main-content" className="container mx-auto max-w-3xl flex-1 space-y-6 px-4 py-8">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Permissions</h1>
-          <p className="mt-1 text-gray-700 dark:text-gray-300">
-            Choose what the centre may do for each of your children. You can change these at any time; a change applies
-            from the next session or photo.
-          </p>
-        </div>
-        {children.length === 0 ? (
-          <p className="text-gray-700 dark:text-gray-300">No children are linked to your account.</p>
-        ) : (
-          <ConsentSettings
-            students={children.map((c) => ({
-              id: c.id,
-              name: c.name ?? "Your child",
+    <FormPage audience="student" eyebrow={child?.name} title="Permissions" description={description}>
+      {!child ? (
+        <p className="text-ink-2 dark:text-gray-300">No children are linked to your account.</p>
+      ) : (
+        <ConsentSettings
+          students={[
+            {
+              id: child.id,
+              name: child.name,
               consents: {
-                RECORDING: c.consentsAsStudent.some((k) => k.kind === "RECORDING"),
-                WORK_PHOTOS: c.consentsAsStudent.some((k) => k.kind === "WORK_PHOTOS"),
+                RECORDING: child.consentsAsStudent.some((k) => k.kind === "RECORDING" && k.granted && !k.withdrawnAt),
+                WORK_PHOTOS: child.consentsAsStudent.some((k) => k.kind === "WORK_PHOTOS" && k.granted && !k.withdrawnAt),
               },
-            }))}
-          />
-        )}
-      </main>
-    </div>
+              since: Object.fromEntries(
+                (["RECORDING", "WORK_PHOTOS"] as const).flatMap((kind) => {
+                  const latest = child.consentsAsStudent.find((k) => k.kind === kind);
+                  if (!latest) return [];
+                  const at = latest.withdrawnAt && latest.withdrawnAt > latest.recordedAt ? latest.withdrawnAt : latest.recordedAt;
+                  return [[kind, at.toISOString()]];
+                }),
+              ),
+            },
+          ]}
+        />
+      )}
+    </FormPage>
   );
 }

@@ -1,3 +1,8 @@
+// @featuretrace:tutor-promotion — Promotion wizard page (template F): centre check, placements, the centre's promotion tests.
+// Layer: frontend
+// Data flow: centre check → StudentAgeAssessment + resolvePromotionTests (centre curriculum) → PromoteStudentClient
+// Related: app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx
+//          lib/academic/curriculum.ts
 import type { ComponentProps } from "react";
 import { TuitionSubject } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -6,6 +11,8 @@ import { prisma } from "@/lib/prisma";
 import { resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 import { PromoteStudentClient } from "./PromoteStudentClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { FormPage } from "@/components/templates";
+import { Banner } from "@/components/ui/Banner";
 
 interface Props {
   params: Promise<{ studentId: string }>;
@@ -104,42 +111,19 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
   }));
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <>
       <PageCrumb href={`/dashboard/tutor/students/${studentId}`} label={student.name} />
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Promotion Assessment
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Record a promotion test result for{" "}
-            <span className="font-semibold text-gray-900 dark:text-white">
-              {student.name}
-            </span>
-            {chronoAge && (
-              <span className="ml-2 text-sm text-gray-500">
-                (chronological age: {chronoAge} yrs)
-              </span>
-            )}
-          </p>
-        </div>
-
+      <FormPage
+        eyebrow={student.name}
+        title="Promotion Assessment"
+        description={`Record a promotion test result for ${student.name}${chronoAge ? ` (age ${chronoAge})` : ""}.`}
+      >
         {placements.length === 0 ? (
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-12 border border-gray-200 dark:border-gray-700 text-center">
-            <p className="text-gray-500 dark:text-gray-400">
-              No active placements found for this student.
-            </p>
-          </div>
+          <Banner tone="info">No active placements found for this student.</Banner>
         ) : promotionTests.length === 0 ? (
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-xl p-8 text-center">
-            <p className="text-yellow-700 dark:text-yellow-300 font-medium mb-2">
-              No promotion tests available
-            </p>
-            <p className="text-yellow-600 dark:text-yellow-400 text-sm">
-              No active promotion tests exist for the student&apos;s current assessment levels.
-              Ask your administrator to create promotion tests first.
-            </p>
-          </div>
+          <Banner tone="warning" title="No promotion tests available.">
+            No active promotion tests exist for the student&apos;s current assessment levels. Ask your administrator to create promotion tests first.
+          </Banner>
         ) : (
           <PromoteStudentClient
             student={{ id: student.id, name: student.name ?? "Student", chronoAge }}
@@ -149,7 +133,7 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
             tutorId={user.id}
           />
         )}
-      </main>
-    </div>
+      </FormPage>
+    </>
   );
 }

@@ -164,6 +164,11 @@ describe("content library", () => {
     expect(cp({ view: "secret" }).filters.view).toBeUndefined();
     expect(cp({ course: "<script>" }).filters.course).toBeUndefined();
   });
+  it("positive: the exercise type filter narrows exercises; junk types are ignored", () => {
+    expect(contentExercisesWhere("c1", cp({ type: "WORKSHEET" })).exerciseType).toBe("WORKSHEET");
+    expect(cp({ type: "DROP TABLE" }).filters.type).toBeUndefined();
+    expect(contentExercisesWhere("c1", cp({})).exerciseType).toBeUndefined();
+  });
 });
 
 import { listHref, listState } from "@/lib/list-params";

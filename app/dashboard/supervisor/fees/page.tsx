@@ -1,7 +1,8 @@
-// @featuretrace:list-toolkit — Fees: invoice list with status chips, search, sortable Due/Balance and pages (UX-7b; replaces take 200).
+// @featuretrace:list-toolkit — Fees (template B): aging buckets of unpaid balances, then the invoice table with status chips,
+// search, sortable Due/Balance and pages (UX-7b), then fee plans and the new-invoice form for those allowed.
 // Layer: frontend
-// Data flow: searchParams → parseListParams(INVOICES_SPEC) → invoicesWhere (centre) → table
-// Related: lib/list-specs.ts, components/list/*
+// Data flow: searchParams → parseListParams(INVOICES_SPEC) → invoicesWhere (centre) → table; unpaid invoices → agingBuckets → BarChart
+// Related: lib/list-specs.ts, lib/finance/display.ts, components/list/*, components/charts/BarChart.tsx
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { InvoiceStatus } from "@prisma/client";
@@ -10,11 +11,14 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { listHref, listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { INVOICES_SPEC, invoicesWhere } from "@/lib/list-specs";
-import ListToolbar from "@/components/list/ListToolbar";
+import { agingBuckets } from "@/lib/finance/display";
+import ListToolbar, { textLink } from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
-import { card, money, shortDate, statusClass, td, th } from "@/components/finance/format";
+import { BarChart } from "@/components/charts/BarChart";
+import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { card, money, num, shortDate, statusClass, statusLabel } from "@/components/finance/format";
 import { ActionButton, EditFeePlan, FeePlanForm, InvoiceForm } from "@/components/finance/FinanceForms";
 
 const STATUSES = Object.values(InvoiceStatus);
@@ -24,6 +28,11 @@ const ORDER = {
   due: (d: "asc" | "desc") => [{ dueDate: d }],
   balance: (d: "asc" | "desc") => [{ balance: d }, { dueDate: "asc" as const }],
 };
+const H2 = "text-base font-semibold text-ink dark:text-white";
+const chip = (on: boolean) =>
+  `inline-flex min-h-9 items-center rounded-full border px-3 text-[13px] [@media(pointer:coarse)]:min-h-11 ${
+    on ? "border-ink bg-ink text-white dark:border-white dark:bg-white dark:text-ink" : "border-line bg-white text-ink-2 hover:border-line-hover dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
+  }`;
 
 export default async function FeesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
@@ -40,7 +49,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const statusFilter = p.filters.status as InvoiceStatus | undefined;
   const where = invoicesWhere(centreId, p);
 
-  const [feePlans, invoices, students, total] = await Promise.all([
+  const [feePlans, invoices, students, total, unpaid] = await Promise.all([
     prisma.feePlan.findMany({
       where: { centreId },
       include: { _count: { select: { invoices: true } } },
@@ -61,167 +70,168 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
         })
       : Promise.resolve([]),
     prisma.invoice.count({ where }),
+    prisma.invoice.findMany({
+      where: { centreId, status: { in: ["SENT", "PARTIAL", "OVERDUE"] } },
+      select: { dueDate: true, balance: true, status: true },
+    }),
   ]);
 
-  const planRows = feePlans.map((p) => ({
-    id: p.id,
-    name: p.name,
-    description: p.description,
-    amount: p.amount.toNumber(),
-    currency: p.currency,
-    frequency: p.frequency,
-    status: p.status,
-    invoiceCount: p._count.invoices,
+  const aging = agingBuckets(unpaid.map((i) => ({ dueDate: i.dueDate, balance: i.balance.toNumber(), status: i.status })), new Date());
+  const owed = aging.reduce((s, b) => s + b.amount, 0);
+  const late = aging.slice(1).reduce((s, b) => s + b.amount, 0);
+
+  const planRows = feePlans.map((fp) => ({
+    id: fp.id,
+    name: fp.name,
+    description: fp.description,
+    amount: fp.amount.toNumber(),
+    currency: fp.currency,
+    frequency: fp.frequency,
+    status: fp.status,
+    invoiceCount: fp._count.invoices,
   }));
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-
-      <main className="container mx-auto px-4 py-8 flex-1 space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Fees &amp; Invoices</h1>
-            <p className="text-gray-600 dark:text-gray-400">Fee plans, invoicing and balances for your centre</p>
-          </div>
-          <Link href="/dashboard/supervisor/transactions" className="inline-flex min-h-11 items-center text-blue-700 dark:text-blue-300 font-medium underline">
-            Payments &amp; refunds →
-          </Link>
+    <ListPage
+      eyebrow="Finance"
+      title="Fees & Invoices"
+      description="Fee plans, invoicing and balances for your centre."
+      actions={<Link href="/dashboard/supervisor/transactions" className={textLink}>Payments &amp; refunds</Link>}
+      toolbar={
+        <BarChart
+          title="How late are unpaid balances?"
+          note={`${money(owed)} owed · ${money(late)} past due`}
+          action={<Link href={listHref(BASE, {}, { status: "OVERDUE" })} className={textLink}>Overdue invoices</Link>}
+          data={aging.map((b) => ({ label: `${b.label} (${b.count})`, value: b.amount, color: b.color }))}
+          valueLabel="Unpaid balance"
+          format={(v) => money(v)}
+          height={180}
+        />
+      }
+    >
+      <section className="flex flex-col gap-4" aria-labelledby="invoices-heading">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="invoices-heading" className={`${H2} mr-auto`}>Invoices</h2>
+          <nav aria-label="Filter invoices by status" className="flex flex-wrap gap-1.5">
+            {[undefined, ...STATUSES].map((s) => (
+              <Link
+                key={s ?? "all"}
+                href={listHref(BASE, { ...current, status: undefined }, s ? { status: s } : {})}
+                aria-current={statusFilter === s ? "page" : undefined}
+                className={chip(statusFilter === s)}
+              >
+                {s ? statusLabel(s) : "All"}
+              </Link>
+            ))}
+          </nav>
         </div>
-
-        <section className={card} aria-labelledby="plans-heading">
-          <div className="p-6 border-b border-gray-100 dark:border-gray-700">
-            <h2 id="plans-heading" className="text-xl font-bold text-gray-900 dark:text-white">Fee plans</h2>
-          </div>
-          {planRows.length === 0 ? (
-            <p className="p-6 text-sm text-gray-500">No fee plans yet.</p>
-          ) : (
-            <ul className="divide-y divide-gray-100 dark:divide-gray-700">
-              {planRows.map((p) => (
-                <li key={p.id} className="p-4 flex flex-wrap items-center gap-4">
-                  <div className="flex-1 min-w-[12rem]">
-                    <div className="font-semibold text-gray-900 dark:text-white">{p.name}</div>
-                    <div className="text-sm text-gray-500">
-                      {money(p.amount, p.currency)} · {p.frequency.replace("_", " ")} · {p.invoiceCount} invoice(s)
-                      {p.description ? ` · ${p.description}` : ""}
-                    </div>
-                  </div>
-                  <span className={statusClass(p.status)}>{p.status}</span>
-                  {canManagePlans && (
-                    <>
-                      <EditFeePlan plan={p} />
-                      <ActionButton
-                        url={`/api/finance/fee-plans/${p.id}`}
-                        method="PUT"
-                        body={{ status: p.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE" }}
-                        confirmText={p.status === "ACTIVE" ? `Archive "${p.name}"? It can no longer be used for new invoices.` : undefined}
-                      >
-                        {p.status === "ACTIVE" ? "Archive" : "Reactivate"}
+        <ListToolbar
+          id="invoices"
+          label="Invoices"
+          searchLabel="Search invoice number or student"
+          stateKey={stateKey}
+          clearHref={BASE}
+          filtered={filtered}
+          total={total}
+          noun={["invoice", "invoices"]}
+          selects={[]}
+        >
+          {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
+          {current.sort && <input type="hidden" name="sort" value={current.sort} />}
+          {current.dir && <input type="hidden" name="dir" value={current.dir} />}
+        </ListToolbar>
+        {invoices.length === 0 ? (
+          <EmptyState filtered={filtered} clearHref={BASE} none="No invoices yet." />
+        ) : (
+          <DataTable caption="Invoices. Column headers with links sort the table." minWidth={760}>
+            <thead>
+              <tr>
+                <th scope="col" className={TH}>Invoice</th>
+                <th scope="col" className={TH}>Student</th>
+                <SortHeader label="Due" sortKey="due" sort={p.sort} dir={p.dir} base={BASE} current={current} className={TH} />
+                <th scope="col" className={`${TH} ${num}`}>Total</th>
+                <SortHeader label="Balance" sortKey="balance" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="desc" className={`${TH} ${num}`} />
+                <th scope="col" className={TH}>Status</th>
+                <th scope="col" className={TH}><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map((inv) => (
+                <tr key={inv.id}>
+                  <td className={TD}>
+                    <Link href={`${BASE}/invoices/${inv.id}`} className="inline-flex min-h-11 items-center font-mono font-semibold text-[var(--role-ink,#0E6E78)] underline-offset-4 hover:underline dark:text-blue-300">
+                      {inv.invoiceNumber}
+                    </Link>
+                  </td>
+                  <td className={TD}>{inv.studentAccount.student.name}</td>
+                  <td className={`${TD} font-mono text-xs`}>{shortDate(inv.dueDate)}</td>
+                  <td className={`${TD} ${num}`}>{money(inv.total.toNumber())}</td>
+                  <td className={`${TD} ${num} font-semibold`}>{money(inv.balance.toNumber())}</td>
+                  <td className={TD}><span className={statusClass(inv.status)}>{statusLabel(inv.status)}</span></td>
+                  <td className={TD}>
+                    {canInvoice && inv.status === "DRAFT" && (
+                      <ActionButton url={`/api/finance/invoices/${inv.id}`} method="PATCH" body={{ status: "SENT" }}>
+                        Send
                       </ActionButton>
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {canManagePlans && (
-            <div className="p-6 border-t border-gray-100 dark:border-gray-700">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-3">New fee plan</h3>
-              <FeePlanForm />
-            </div>
-          )}
-        </section>
-
-        {canInvoice && (
-          <section className={`${card} p-6`} aria-labelledby="new-invoice-heading">
-            <h2 id="new-invoice-heading" className="text-xl font-bold text-gray-900 dark:text-white mb-4">New invoice</h2>
-            <InvoiceForm students={students} feePlans={planRows} />
-          </section>
-        )}
-
-        <section className={card} aria-labelledby="invoices-heading">
-          <div className="p-6 border-b border-gray-100 dark:border-gray-700 flex flex-wrap items-center gap-3">
-            <h2 id="invoices-heading" className="text-xl font-bold text-gray-900 dark:text-white mr-auto">Invoices</h2>
-            <nav aria-label="Filter invoices by status" className="flex flex-wrap gap-2 text-sm">
-              {[undefined, ...STATUSES].map((s) => (
-                <Link
-                  key={s ?? "all"}
-                  href={listHref(BASE, { ...current, status: undefined }, s ? { status: s } : {})}
-                  aria-current={statusFilter === s ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center px-3 rounded-full border ${
-                    statusFilter === s
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300"
-                  }`}
-                >
-                  {s ?? "All"}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="p-6 pb-0">
-            <ListToolbar
-              id="invoices"
-              label="Invoices"
-              searchLabel="Search invoice number or student"
-              stateKey={stateKey}
-              clearHref={BASE}
-              filtered={filtered}
-              total={total}
-              noun={["invoice", "invoices"]}
-              selects={[]}
-            >
-              {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
-              {current.sort && <input type="hidden" name="sort" value={current.sort} />}
-              {current.dir && <input type="hidden" name="dir" value={current.dir} />}
-            </ListToolbar>
-          </div>
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
-            <table className="w-full text-left">
-              <caption className="sr-only">Invoices. Column headers with links sort the table.</caption>
-              <thead className="bg-gray-50 dark:bg-gray-900">
-                <tr>
-                  <th className={th}>Invoice</th>
-                  <th className={th}>Student</th>
-                  <SortHeader label="Due" sortKey="due" sort={p.sort} dir={p.dir} base={BASE} current={current} className={th} />
-                  <th className={th}>Total</th>
-                  <SortHeader label="Balance" sortKey="balance" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="desc" className={th} />
-                  <th className={th}>Status</th>
-                  <th className={th}><span className="sr-only">Actions</span></th>
+                    )}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {invoices.length === 0 && (
-                  <tr><td className={td} colSpan={7}><EmptyState filtered={filtered} clearHref={BASE} none="No invoices yet." /></td></tr>
-                )}
-                {invoices.map((inv) => (
-                  <tr key={inv.id}>
-                    <td className={td}>
-                      <Link href={`/dashboard/supervisor/fees/invoices/${inv.id}`} className="font-medium text-blue-600 dark:text-blue-400 hover:underline">
-                        {inv.invoiceNumber}
-                      </Link>
-                    </td>
-                    <td className={td}>{inv.studentAccount.student.name}</td>
-                    <td className={td}>{shortDate(inv.dueDate)}</td>
-                    <td className={td}>{money(inv.total.toNumber())}</td>
-                    <td className={td}>{money(inv.balance.toNumber())}</td>
-                    <td className={td}><span className={statusClass(inv.status)}>{inv.status}</span></td>
-                    <td className={td}>
-                      {canInvoice && inv.status === "DRAFT" && (
-                        <ActionButton url={`/api/finance/invoices/${inv.id}`} method="PATCH" body={{ status: "SENT" }}>
-                          Send
-                        </ActionButton>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="px-6 pb-6">
-            <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
-          </div>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
+        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
+      </section>
+
+      {canInvoice && (
+        <section className={`${card} p-5`} aria-labelledby="new-invoice-heading">
+          <h2 id="new-invoice-heading" className={`${H2} mb-4`}>New invoice</h2>
+          <InvoiceForm students={students} feePlans={planRows} />
         </section>
-      </main>
-    </div>
+      )}
+
+      <section className={card} aria-labelledby="plans-heading">
+        <div className="border-b border-line-soft px-5 py-4 dark:border-gray-700">
+          <h2 id="plans-heading" className={H2}>Fee plans</h2>
+        </div>
+        {planRows.length === 0 ? (
+          <p className="px-5 py-4 text-sm text-ink-2 dark:text-gray-300">No fee plans yet.</p>
+        ) : (
+          <ul className="divide-y divide-line-soft dark:divide-gray-700">
+            {planRows.map((fp) => (
+              <li key={fp.id} className="flex flex-wrap items-center gap-4 px-5 py-3.5">
+                <div className="min-w-[12rem] flex-1">
+                  <div className="text-sm font-semibold text-ink dark:text-white">{fp.name}</div>
+                  <div className="text-[13px] text-ink-2 dark:text-gray-300">
+                    {money(fp.amount, fp.currency)} · {statusLabel(fp.frequency)} · {fp.invoiceCount} invoice{fp.invoiceCount === 1 ? "" : "s"}
+                    {fp.description ? ` · ${fp.description}` : ""}
+                  </div>
+                </div>
+                <span className={statusClass(fp.status)}>{statusLabel(fp.status)}</span>
+                {canManagePlans && (
+                  <>
+                    <EditFeePlan plan={fp} />
+                    <ActionButton
+                      url={`/api/finance/fee-plans/${fp.id}`}
+                      method="PUT"
+                      body={{ status: fp.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE" }}
+                      confirmText={fp.status === "ACTIVE" ? `Archive "${fp.name}"? It can no longer be used for new invoices.` : undefined}
+                    >
+                      {fp.status === "ACTIVE" ? "Archive" : "Reactivate"}
+                    </ActionButton>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {canManagePlans && (
+          <div className="border-t border-line-soft px-5 py-4 dark:border-gray-700">
+            <h3 className="mb-3 text-sm font-semibold text-ink dark:text-white">New fee plan</h3>
+            <FeePlanForm />
+          </div>
+        )}
+      </section>
+    </ListPage>
   );
 }

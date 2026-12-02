@@ -1,9 +1,16 @@
+// @featuretrace:p7-admin — Course (template C): record header (tutor, modules, lessons, progress), then modules with their lessons.
+// Layer: router
+// Data flow: auth() → prisma.course by slug (centre-scoped; learners/parents: published only) → RecordHeader + module cards
+// Related: app/courses/page.tsx, app/courses/[slug]/lessons/[lessonId]/page.tsx, components/templates/RecordHeader.tsx
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { ProgressBar } from "@/components/ProgressBar";
 import Link from "next/link";
-import PageCrumb from "@/components/navigation/PageCrumb";
+import { BookOpen, CheckCircle2, Circle } from "lucide-react";
+import { PageBody, RecordHeader } from "@/components/templates";
+import { textLink } from "@/components/list/ListToolbar";
+import { Chip } from "@/components/ui/Chip";
 
 interface CoursePageProps {
   params: Promise<{
@@ -93,148 +100,88 @@ export default async function CoursePage({ params }: CoursePageProps) {
     0
   );
 
+  const learner = ["STUDENT", "PARENT"].includes(user.role);
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <PageBody audience={user.role === "STUDENT" ? "student" : "staff"}>
+      <RecordHeader
+        name={course.title}
+        eyebrow="Course"
+        icon={<BookOpen className="h-6 w-6" />}
+        meta={`${course.teacher.name} · ${course.modules.length} module${course.modules.length === 1 ? "" : "s"} · ${totalLessons} lesson${totalLessons === 1 ? "" : "s"}`}
+        chips={
+          <>
+            {course.status !== "PUBLISHED" && <Chip bg="#FCF5DD" ink="#6B4E05">{course.status.charAt(0) + course.status.slice(1).toLowerCase()}</Chip>}
+            {enrollment && <Chip bg="#E1F2F1" ink="#0E6E78">Enrolled</Chip>}
+          </>
+        }
+      />
 
-      <PageCrumb label={course.title} />
-      <main className="container mx-auto px-4 py-8">
-        {/* Course Header */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-3 mb-4">
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-                  {course.title}
-                </h1>
-                <span
-                  className={`px-3 py-1 text-sm rounded-full ${
-                    course.status === "PUBLISHED"
-                      ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                      : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                  }`}
-                >
-                  {course.status}
-                </span>
+      {course.description && <p className="max-w-[68ch] text-[15px] text-ink-2 dark:text-gray-300">{course.description}</p>}
+
+      {enrollment && (
+        <section aria-label="Your progress" className="rounded-card border border-line bg-white px-5 py-4 dark:border-gray-700 dark:bg-gray-800">
+          <p className="mb-2 flex justify-between text-sm text-ink-2 dark:text-gray-300">
+            <span>Your progress</span>
+            <span>
+              {completedLessons} / {totalLessons} lessons completed
+            </span>
+          </p>
+          <ProgressBar progress={enrollment.progress} showLabel={true} height="h-3" color="bg-[var(--role,#0E7C86)]" labelClassName="min-w-[40px] font-mono text-sm text-ink dark:text-white" />
+        </section>
+      )}
+
+      <section aria-labelledby="content-title" className="flex flex-col gap-4">
+        <h2 id="content-title" className="text-lg font-semibold text-ink dark:text-white">
+          Course content
+        </h2>
+        {course.modules.length === 0 ? (
+          <p className="rounded-card border border-line bg-white px-6 py-8 text-center text-sm text-ink-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">No modules yet. Check back later.</p>
+        ) : (
+          course.modules.map((module, moduleIndex) => (
+            <section key={module.id} aria-labelledby={`module-${module.id}`} className="overflow-hidden rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800">
+              <div className="border-b border-line-soft bg-[#F6F4EF] px-5 py-3 dark:border-gray-700 dark:bg-gray-900">
+                <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400">Module {moduleIndex + 1}</p>
+                <h3 id={`module-${module.id}`} className="text-base font-semibold text-ink dark:text-white">
+                  {module.title}
+                </h3>
+                {module.description && <p className="mt-0.5 text-[13px] text-ink-2 dark:text-gray-300">{module.description}</p>}
               </div>
-
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
-                {course.description || "No description available"}
-              </p>
-
-              <div className="flex items-center gap-6 text-sm text-gray-500 dark:text-gray-400">
-                <span>👨‍🏫 Instructor: {course.teacher.name}</span>
-                <span>📖 {course.modules.length} modules</span>
-                <span>📝 {totalLessons} lessons</span>
-              </div>
-
-              {enrollment && (
-                <div className="mt-6">
-                  <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
-                    <span>Your Progress</span>
-                    <span>
-                      {completedLessons} / {totalLessons} lessons completed
-                    </span>
-                  </div>
-                  <ProgressBar
-                    progress={enrollment.progress}
-                    showLabel={true}
-                    height="h-3"
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Course Content */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Course Content
-          </h3>
-
-          {course.modules.length === 0 ? (
-            <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-              No modules available yet. Check back later!
-            </p>
-          ) : (
-            <div className="space-y-6">
-              {course.modules.map((module, moduleIndex) => (
-                <div key={module.id} className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
-                  <div className="bg-gray-50 dark:bg-gray-700 p-4">
-                    <h4 className="text-lg font-semibold text-gray-900 dark:text-white">
-                      Module {moduleIndex + 1}: {module.title}
-                    </h4>
-                    {module.description && (
-                      <p className="text-gray-600 dark:text-gray-400 mt-1 text-sm">
-                        {module.description}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                    {module.lessons.map((lesson, lessonIndex) => {
-                      const isCompleted = lesson._count.progress > 0;
-
-                      return (
-                        <div key={lesson.id} className="p-4 hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                          <div className="flex items-center justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-3">
-                                <span className="text-2xl">
-                                  {isCompleted ? "✅" : "📝"}
-                                </span>
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white">
-                                    Lesson {lessonIndex + 1}: {lesson.title}
-                                  </h5>
-                                  {lesson.description && (
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                      {lesson.description}
-                                    </p>
-                                  )}
-                                  <div className="mt-2 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400">
-                                    <span>{lesson.contents.length} content items</span>
-                                    {lesson.plan?.estimatedDuration ? (
-                                      <span>{lesson.plan.estimatedDuration} min</span>
-                                    ) : null}
-                                    {lesson.plan ? (
-                                      <span
-                                        className={`rounded-full px-2 py-1 font-semibold ${
-                                          lesson.plan.planType === "MATHEMATICS"
-                                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
-                                            : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
-                                        }`}
-                                      >
-                                        {lesson.plan.planType === "MATHEMATICS"
-                                          ? "Mathematics lesson"
-                                          : "Lesson plan ready"}
-                                      </span>
-                                    ) : (
-                                      <span className="rounded-full bg-gray-100 px-2 py-1 font-semibold text-gray-600 dark:bg-gray-700 dark:text-gray-300">
-                                        Plan not authored
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            <Link
-                              href={`/courses/${course.slug}/lessons/${lesson.id}`}
-                              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-                            >
-                              Open Lesson
-                            </Link>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
+              <ol>
+                {module.lessons.map((lesson, lessonIndex) => {
+                  const isCompleted = lesson._count.progress > 0;
+                  const Mark = isCompleted ? CheckCircle2 : Circle;
+                  return (
+                    <li key={lesson.id} className="flex flex-col gap-2 border-t border-line-soft px-5 py-3.5 first:border-t-0 dark:border-gray-700 sm:flex-row sm:items-center">
+                      <Mark className={`h-5 w-5 shrink-0 ${isCompleted ? "text-need-ok dark:text-green-300" : "text-ink-3 dark:text-gray-500"}`} aria-hidden="true" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium text-ink dark:text-white">
+                          Lesson {lessonIndex + 1}: {lesson.title}
+                          {isCompleted && <span className="ml-2 text-xs font-normal text-need-ok dark:text-green-300">Completed</span>}
+                        </p>
+                        {lesson.description && <p className="mt-0.5 text-[13px] text-ink-2 dark:text-gray-300">{lesson.description}</p>}
+                        <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-2 dark:text-gray-300">
+                          <span>{lesson.contents.length} content item{lesson.contents.length === 1 ? "" : "s"}</span>
+                          {lesson.plan?.estimatedDuration ? <span>· {lesson.plan.estimatedDuration} min</span> : null}
+                          {!learner &&
+                            (lesson.plan ? (
+                              <Chip bg="#E9F5EE" ink="#1F5C39">{lesson.plan.planType === "MATHEMATICS" ? "Mathematics lesson" : "Lesson plan ready"}</Chip>
+                            ) : (
+                              <Chip>Plan not authored</Chip>
+                            ))}
+                        </p>
+                      </div>
+                      <Link href={`/courses/${course.slug}/lessons/${lesson.id}`} className={textLink} aria-label={`Open lesson ${lessonIndex + 1}: ${lesson.title}`}>
+                        Open lesson
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))
+        )}
+      </section>
+    </PageBody>
   );
 }

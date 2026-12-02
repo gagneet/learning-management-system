@@ -1,265 +1,137 @@
-import { Footer } from "@/components/Footer";
+// @featuretrace:marketing-site — /docs (template H): a guide to each role's pages, plus the API basics.
+// Layer: frontend
+// Related: lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)
+import type { Metadata } from "next";
 import Link from "next/link";
-import Header from "@/components/Header";
+import { DocPage } from "@/components/templates";
+import { MarketingShell } from "@/components/marketing/MarketingShell";
+import { Bullets, Callout, DocSection, SubHeading, Terms, proseLink } from "@/components/marketing/Prose";
 
-export const metadata = {
-  title: "Documentation | Learning Management System",
-  description: "Complete documentation and API reference",
+export const metadata: Metadata = {
+  title: "Documentation | AetherLearn",
+  description: "How to use AetherLearn: a guide for tutors, students, parents and centre staff, and the API basics.",
 };
+
+const CONTENTS = [
+  { id: "start", label: "Getting started" },
+  { id: "tutors", label: "For tutors" },
+  { id: "students", label: "For students" },
+  { id: "parents", label: "For parents" },
+  { id: "staff", label: "For centre staff" },
+  { id: "accessibility", label: "Accessibility" },
+  { id: "api", label: "API" },
+];
+
+const code = "rounded bg-subtle px-1.5 py-0.5 font-mono text-[13px] text-ink dark:bg-gray-900 dark:text-gray-100";
 
 export default function DocsPage() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <Header />
-
-      <main className="container mx-auto px-4 py-12 flex-1">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-5xl font-bold text-gray-900 dark:text-white mb-4 text-center">
-            Documentation
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-12 text-center">
-            Everything you need to know about using the Learning Management System
+    <MarketingShell>
+      <DocPage eyebrow="Documentation" title="Using AetherLearn" meta="A short guide to each role's pages. Page names match the menus you see after signing in." contents={CONTENTS}>
+        <DocSection id="start" title="Getting started">
+          <p>
+            <Link href="/login" className={proseLink}>Sign in</Link> with the email address and password your centre set up. You land on the home page for
+            your role; the menu on the left (or along the top for parents and younger students) lists everything else you can open. The back button at the
+            top of each page takes you one level up.
           </p>
+          <Callout title="Shared devices at the centre">
+            Staff can mark a centre tablet or computer as a shared device (in Settings, or from the sign-in page). Students who leave a shared device idle are
+            signed out after 4 minutes, or 12 minutes during a live session.
+          </Callout>
+        </DocSection>
 
-          <div className="grid md:grid-cols-2 gap-8 mb-12">
-            {/* Getting Started */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-              <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-                🚀 Getting Started
-              </h2>
-              <ul className="space-y-3">
-                <li>
-                  <a href="#introduction" className="text-blue-600 hover:underline">
-                    Introduction
-                  </a>
-                </li>
-                <li>
-                  <a href="#quick-start" className="text-blue-600 hover:underline">
-                    Quick Start Guide
-                  </a>
-                </li>
-                <li>
-                  <a href="#user-roles" className="text-blue-600 hover:underline">
-                    Understanding User Roles
-                  </a>
-                </li>
-                <li>
-                  <a href="#navigation" className="text-blue-600 hover:underline">
-                    Navigating the Platform
-                  </a>
-                </li>
-              </ul>
-            </div>
+        <DocSection id="tutors" title="For tutors">
+          <Terms
+            items={[
+              { term: "Today's Sessions (My Day)", detail: "Your sessions for today, each student's planned lesson, and what needs doing before and after." },
+              { term: "Plan Session", detail: "Choose each student's lesson and exercises before the session." },
+              { term: "Tutor console", detail: "Open it from a live session: students grouped by in the room and online, their progress, and who needs help, is stuck or is idle." },
+              { term: "Help Requests", detail: "Requests students send during a session; acknowledge, respond and resolve them." },
+              { term: "Marking Queue", detail: "Homework and written work waiting for marks, including paper work uploaded with printed labels." },
+              { term: "Catch-up Packages", detail: "Work for students who missed a session, due within 7 days of the session." },
+              { term: "My Students", detail: "Each student's levels, assessments and history; promote a student after a promotion test." },
+            ]}
+          />
+        </DocSection>
 
-            {/* For Teachers */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-              <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-                👨‍🏫 For Teachers
-              </h2>
-              <ul className="space-y-3">
-                <li>
-                  <a href="#create-course" className="text-blue-600 hover:underline">
-                    Creating a Course
-                  </a>
-                </li>
-                <li>
-                  <a href="#manage-modules" className="text-blue-600 hover:underline">
-                    Managing Modules & Lessons
-                  </a>
-                </li>
-                <li>
-                  <a href="#live-sessions" className="text-blue-600 hover:underline">
-                    Scheduling Live Sessions
-                  </a>
-                </li>
-                <li>
-                  <a href="#grade-students" className="text-blue-600 hover:underline">
-                    Tracking Student Progress
-                  </a>
-                </li>
-              </ul>
-            </div>
+        <DocSection id="students" title="For students">
+          <Terms
+            items={[
+              { term: "Home", detail: "Your next session, what to work on now and your progress. It looks different for ages 5–8, 9–13 and 14 and over." },
+              { term: "Homework", detail: "Exercises set by your tutor. Check each answer and see feedback straight away." },
+              { term: "Request Help", detail: "During a live session, ask your tutor for help without putting your hand up." },
+              { term: "My Goals", detail: "Goals you are working towards with your tutor." },
+              { term: "My Achievements", detail: "Your levels, mastery points, badges, stars from your tutor and the prize shelf (if your centre uses rewards)." },
+            ]}
+          />
+        </DocSection>
 
-            {/* For Students */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-              <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-                👨‍🎓 For Students
-              </h2>
-              <ul className="space-y-3">
-                <li>
-                  <a href="#enroll-course" className="text-blue-600 hover:underline">
-                    Enrolling in Courses
-                  </a>
-                </li>
-                <li>
-                  <a href="#complete-lessons" className="text-blue-600 hover:underline">
-                    Completing Lessons
-                  </a>
-                </li>
-                <li>
-                  <a href="#join-sessions" className="text-blue-600 hover:underline">
-                    Joining Live Sessions
-                  </a>
-                </li>
-                <li>
-                  <a href="#gamification" className="text-blue-600 hover:underline">
-                    Earning XP & Badges
-                  </a>
-                </li>
-              </ul>
-            </div>
+        <DocSection id="parents" title="For parents">
+          <Terms
+            items={[
+              { term: "Home", detail: "How each child is going: levels against their age-expected level, recent sessions and tutor notes, the next session. Switch child at the top." },
+              { term: "Payments", detail: "Your family's invoices, what is due and what has been paid." },
+              { term: "Permissions", detail: "Whether sessions may be recorded and worksheets photographed. You can change your mind at any time." },
+              { term: "Support Tickets", detail: "Ask your centre a question and follow the reply." },
+            ]}
+          />
+        </DocSection>
 
-            {/* For Administrators */}
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-              <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
-                🔧 For Administrators
-              </h2>
-              <ul className="space-y-3">
-                <li>
-                  <a href="#manage-users" className="text-blue-600 hover:underline">
-                    Managing Users
-                  </a>
-                </li>
-                <li>
-                  <a href="#center-management" className="text-blue-600 hover:underline">
-                    Center Management
-                  </a>
-                </li>
-                <li>
-                  <a href="#analytics" className="text-blue-600 hover:underline">
-                    Analytics & Reports
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
+        <DocSection id="staff" title="For centre staff">
+          <SubHeading>Centre admins</SubHeading>
+          <Bullets
+            items={[
+              "Users: add and manage staff, students and parents.",
+              "Classes and Courses: set up class groups and manage course content.",
+              "Settings: group size, lesson length, rewards and privacy options for your centre.",
+            ]}
+          />
+          <SubHeading>Supervisors</SubHeading>
+          <Bullets
+            items={[
+              "Centre overview and Assessment Analytics: how classes compare with their expected levels, and who is at risk.",
+              "Help Requests and Support Tickets across the centre.",
+              "Audit Log: who changed what, and when.",
+            ]}
+          />
+          <SubHeading>Finance admins</SubHeading>
+          <Bullets
+            items={[
+              "Fees & Invoices and Transactions: issue invoices, record payments and request refunds.",
+              "Approvals: refunds are approved or rejected here before they count.",
+            ]}
+          />
+        </DocSection>
 
-          {/* API Reference */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-              📡 API Reference
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Our API provides programmatic access to the Learning Management System. All API
-              endpoints require authentication and follow REST principles.
-            </p>
+        <DocSection id="accessibility" title="Accessibility">
+          <Bullets
+            items={[
+              "Choose the Light, Gray or Dark theme from your account menu; it is saved to your account.",
+              "Every page starts with a Skip to content link and can be used with a keyboard.",
+              "Status is always shown in words as well as colour.",
+              "Pages are tested against WCAG 2.2 AA with automated checks.",
+            ]}
+          />
+        </DocSection>
 
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  Authentication
-                </h3>
-                <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 font-mono text-sm">
-                  <p className="text-gray-800 dark:text-gray-200">
-                    POST /api/auth/signin
-                    <br />
-                    Content-Type: application/json
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  Core Endpoints
-                </h3>
-                <div className="space-y-2 text-gray-600 dark:text-gray-300">
-                  <p>
-                    <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      POST /api/academic/sessions/manage
-                    </code>{" "}
-                    - Plan a session and generate each student&apos;s plan
-                  </p>
-                  <p>
-                    <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      PATCH /api/academic/plan-items/:id
-                    </code>{" "}
-                    - Update a student&apos;s plan item
-                  </p>
-                  <p>
-                    <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      GET /api/v1/exercises/:id
-                    </code>{" "}
-                    - Get an exercise (answer keys hidden from students)
-                  </p>
-                  <p>
-                    <code className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
-                      GET /api/sessions/:id
-                    </code>{" "}
-                    - Get a live session
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-3">
-                  Rate Limits
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300">
-                  API requests are rate-limited to 100 requests per minute per user. Authentication
-                  endpoints are limited to 20 requests per minute.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Video Tutorials */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">
-              🎥 Video Tutorials
-            </h2>
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                <div className="bg-gray-100 dark:bg-gray-700 rounded-lg h-48 mb-4 flex items-center justify-center">
-                  <span className="text-4xl">▶️</span>
-                </div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-                  Getting Started with LMS
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300">
-                  Learn the basics of navigating the platform
-                </p>
-              </div>
-              <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
-                <div className="bg-gray-100 dark:bg-gray-700 rounded-lg h-48 mb-4 flex items-center justify-center">
-                  <span className="text-4xl">▶️</span>
-                </div>
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-                  Creating Your First Course
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300">
-                  Step-by-step guide for teachers
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Support */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-8 text-center">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-              Need More Help?
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Can&apos;t find what you&apos;re looking for? Visit our support center or contact us directly.
-            </p>
-            <div className="flex justify-center gap-4">
-              <Link
-                href="/support"
-                className="inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Visit Support
-              </Link>
-              <Link
-                href="/contact"
-                className="inline-block px-8 py-3 bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
-              >
-                Contact Us
-              </Link>
-            </div>
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+        <DocSection id="api" title="API">
+          <p>
+            The web app uses a JSON API under <code className={code}>/api</code>. Requests are authenticated with the signed-in session cookie, and every
+            endpoint checks the caller&apos;s role and centre. There are no public API keys.
+          </p>
+          <SubHeading>Examples</SubHeading>
+          <Bullets
+            items={[
+              <><code className={code}>POST /api/academic/sessions/manage</code> creates or updates a session (with the group-size check).</>,
+              <><code className={code}>PATCH /api/academic/plan-items/:id</code> updates one item of a student&apos;s session plan.</>,
+              <><code className={code}>GET /api/v1/exercises/:id</code> returns an exercise without its answer key.</>,
+              <><code className={code}>GET /api/sessions/:id</code> returns a live session.</>,
+            ]}
+          />
+          <SubHeading>Rate limits</SubHeading>
+          <p>Sign-in is limited to 20 requests a minute and the API to 100 requests a minute.</p>
+        </DocSection>
+      </DocPage>
+    </MarketingShell>
   );
 }

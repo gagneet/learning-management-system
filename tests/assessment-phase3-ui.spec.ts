@@ -139,7 +139,8 @@ test.describe("Promotion Workflow UI", () => {
       if (studentId) {
         await page.goto(`/dashboard/tutor/students/${studentId}/promote`);
         // Step 1 heading
-        const step1 = page.getByText(/Select Subject Placement/i);
+        // Template F wizard: the section title is shown once and also names its fieldset (sr-only legend).
+        const step1 = page.getByText(/Select Subject Placement/i).first();
         const noPlacement = page.getByText(/No active placements/i);
         const eitherVisible =
           (await step1.isVisible().catch(() => false)) ||
@@ -183,15 +184,15 @@ test.describe("Assessment Analytics — Supervisor", () => {
 
   test("shows KPI summary cards (placements, ready to promote, lessons)", async ({ page }) => {
     await page.goto("/dashboard/supervisor/assessment-analytics");
-    // KPI cards contain large numbers
-    const statCards = page.locator(".text-3xl.font-bold");
+    // KPI strip (template G): a definition list of label / value pairs
+    const statCards = page.locator("main dl dd");
     await expect(statCards.first()).toBeVisible();
   });
 
-  test("shows Age Band Distribution section", async ({ page }) => {
+  test("shows progress vs level by year group", async ({ page }) => {
     await page.goto("/dashboard/supervisor/assessment-analytics");
     await expect(
-      page.getByText(/Age Band Distribution/i)
+      page.getByRole("heading", { name: /Progress vs level by year group/i })
     ).toBeVisible();
   });
 
@@ -257,7 +258,7 @@ test.describe("Phase 3 Seed Data — UI Verification", () => {
         await page.goto(`/dashboard/tutor/students/${studentId}/assessment`);
         await expectNoServerError(page);
         // Summary stat cards should show values
-        const boldNums = page.locator(".text-2xl.font-bold");
+        const boldNums = page.getByRole("main").getByRole("definition"); // the summary strip (dl)
         await expect(boldNums.first()).toBeVisible();
       }
     }

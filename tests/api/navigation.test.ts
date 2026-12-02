@@ -87,6 +87,14 @@ describe("crumbsFor", () => {
     }
   });
 
+  it("names the assessor's pages under the marking queue home", () => {
+    const t = (p: string) => crumbsFor(p, "ASSESSOR", {}).map((c) => `${c.label}=${c.href}`);
+    expect(t("/dashboard/assessor/promotions")).toEqual(["Home=/dashboard/assessor", "Promotion tests=/dashboard/assessor/promotions"]);
+    expect(t("/dashboard/assessor/moderation").at(-1)).toBe("Moderation=/dashboard/assessor/moderation");
+    expect(t("/dashboard/assessor/rubrics").at(-1)).toBe("Rubrics=/dashboard/assessor/rubrics");
+    expect(t("/dashboard/assessor/turnaround").at(-1)).toBe("My turnaround=/dashboard/assessor/turnaround");
+  });
+
   it("guesses a readable label for a path it doesn't know", () => {
     const crumbs = crumbsFor("/dashboard/tutor/some-new-page", "TEACHER", {});
     expect(crumbs.at(-1)).toMatchObject({ label: "Some new page", guessed: true });
@@ -108,7 +116,7 @@ describe("backFor", () => {
 describe("header shortcuts", () => {
   it("every role gets 3–4 shortcuts, each one of its own cards, titled like the card", async () => {
     const { getActionCardsForRole, getShortcutsForRole } = await import("@/components/dashboard/config/dashboardActions");
-    for (const role of ["STUDENT", "TEACHER", "PARENT", "CENTER_ADMIN", "CENTER_SUPERVISOR", "FINANCE_ADMIN", "SUPER_ADMIN"] as const) {
+    for (const role of ["STUDENT", "TEACHER", "PARENT", "CENTER_ADMIN", "CENTER_SUPERVISOR", "FINANCE_ADMIN", "SUPER_ADMIN", "ASSESSOR"] as const) {
       const shortcuts = getShortcutsForRole(role);
       expect({ role, n: shortcuts.length >= 3 && shortcuts.length <= 4 }).toEqual({ role, n: true });
       const cards = getActionCardsForRole(role);

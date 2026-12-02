@@ -1,10 +1,26 @@
 'use client';
-
+// @featuretrace:marketing-site — /login (template F, split screen): brand panel | email + password form, young-learner help with the centre device switch, demo accounts.
+// Layer: frontend
+// Data flow: form → next-auth signIn("credentials", redirect: false) (CSRF token handled by next-auth/react) → /dashboard
+// Related: components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts
+// Tests: tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { AlertCircle, ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
+import CentreDeviceToggle from "@/components/CentreDeviceToggle";
+import { LoginAside } from "@/components/marketing/LoginAside";
+import { inputClass, labelClass, primaryButton } from "@/components/templates/FormPage";
+
+type DemoRole = "student" | "teacher" | "parent" | "supervisor" | "admin";
+
+const DEMO: { role: DemoRole; label: string; email: string; password: string }[] = [
+  { role: "student", label: "Student", email: "student@lms.com", password: "student123" },
+  { role: "teacher", label: "Teacher", email: "teacher@lms.com", password: "teacher123" },
+  { role: "parent", label: "Parent", email: "parent1@lms.com", password: "admin123" },
+  { role: "supervisor", label: "Supervisor", email: "supervisor@lms.com", password: "admin123" },
+  { role: "admin", label: "Admin", email: "admin@lms.com", password: "admin123" },
+];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -40,85 +56,63 @@ export default function LoginPage() {
     }
   };
 
-  const quickFill = (role: 'admin' | 'teacher' | 'student' | 'parent' | 'supervisor') => {
-    const credentials: Record<string, {email: string, password: string}> = {
-      admin: { email: 'admin@lms.com', password: 'admin123' },
-      teacher: { email: 'teacher@lms.com', password: 'teacher123' },
-      student: { email: 'student@lms.com', password: 'student123' },
-      parent: { email: 'parent1@lms.com', password: 'admin123' },
-      supervisor: { email: 'supervisor@lms.com', password: 'admin123' },
-    };
-    setEmail(credentials[role].email);
-    setPassword(credentials[role].password);
+  const quickFill = (role: DemoRole) => {
+    const d = DEMO.find((x) => x.role === role);
+    if (!d) return;
+    setEmail(d.email);
+    setPassword(d.password);
   };
 
   return (
-    <main id="main-content" className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-400 via-purple-500 to-pink-500 dark:from-gray-900 dark:via-purple-900 dark:to-gray-800 relative overflow-hidden scroll-mt-20">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-8 left-1/2 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
-      </div>
+    <div className="flex min-h-screen flex-col bg-paper lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] dark:bg-gray-900">
+      <LoginAside />
 
-      <div className="max-w-md w-full mx-4 relative z-10">
-        {/* Back to Home Link */}
-        <Link href="/" className="flex items-center justify-center text-white hover:text-yellow-300 mb-6 transition-colors">
-          <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          Back to Home
-        </Link>
+      <main id="main-content" className="flex flex-1 scroll-mt-20 items-start justify-center px-4 py-10 sm:px-8 lg:items-center lg:py-16">
+        <div className="flex w-full max-w-[420px] flex-col gap-7">
+          <header className="flex flex-col gap-1.5">
+            <p className="font-mono text-xs uppercase tracking-[0.06em] text-ink-2 dark:text-gray-300">Sign in</p>
+            <h1 className="text-[30px] font-semibold tracking-[-0.02em] text-ink dark:text-white">Welcome back</h1>
+            <p className="text-[15px] text-ink-2 dark:text-gray-300">Sign in with the email address your centre set up for you.</p>
+          </header>
 
-        <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-md rounded-2xl shadow-2xl p-8 border border-white/20">
-          {/* Fun Header */}
-          <div className="text-center mb-8">
-            <div className="text-6xl mb-4 animate-bounce"><span aria-hidden="true">🚀</span></div>
-            <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-              Welcome Back!
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              Ready to embark on your learning adventure?
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                <span aria-hidden="true">✉️</span> Email Address
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5 rounded-card border border-line bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="email" className={labelClass}>
+                Email Address
               </label>
               <input
                 id="email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-purple-300 focus:border-purple-500 dark:bg-gray-700 dark:text-white transition-all"
+                className={inputClass}
                 placeholder="you@example.com"
               />
             </div>
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                <span aria-hidden="true">🔒</span> Password
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="password" className={labelClass}>
+                Password
               </label>
               <div className="relative">
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-3 border-2 border-gray-300 dark:border-gray-600 rounded-xl focus:ring-4 focus:ring-purple-300 focus:border-purple-500 dark:bg-gray-700 dark:text-white transition-all pr-12"
-                  placeholder="••••••••"
+                  className={`${inputClass} pr-12`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-purple-500 rounded-lg p-1 transition-colors"
+                  className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-[10px] text-ink-2 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0E7C86] dark:text-gray-300 dark:hover:text-white"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
                 </button>
               </div>
             </div>
@@ -127,105 +121,59 @@ export default function LoginPage() {
               <div
                 role="alert"
                 aria-live="polite"
-                className="bg-red-50 dark:bg-red-900/30 border-2 border-red-300 dark:border-red-700 text-red-700 dark:text-red-400 p-3 rounded-xl text-sm flex items-center"
+                className="flex items-start gap-2 rounded-[10px] border border-[#F2C4BF] bg-[#FDECEA] px-3 py-2.5 text-sm text-[#9A2A21] dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
               >
-                <span className="text-xl mr-2"><span aria-hidden="true">⚠️</span></span>
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 {error}
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 text-white font-bold py-4 rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 shadow-lg"
-            >
+            <button type="submit" disabled={isLoading} className={`${primaryButton} w-full`}>
               {isLoading ? (
-                <span className="flex items-center justify-center">
-                  <svg className="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Signing in...
-                </span>
-              ) : (
                 <>
-                  <span aria-hidden="true">🎓</span> Sign In & Start Learning
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  Signing in…
                 </>
+              ) : (
+                "Sign In"
               )}
             </button>
           </form>
 
-          {/* Quick Access Demo Accounts */}
-          <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
-            <p className="text-center text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">
-              <span aria-hidden="true">🎮</span> Try Demo Accounts:
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => quickFill('student')}
-                className="px-3 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors text-xs font-medium"
-              >
-                <span aria-hidden="true">🎓</span> Student
-              </button>
-              <button
-                onClick={() => quickFill('teacher')}
-                className="px-3 py-2 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-lg hover:bg-purple-200 dark:hover:bg-purple-900/50 transition-colors text-xs font-medium"
-              >
-                👨‍🏫 Teacher
-              </button>
-              <button
-                onClick={() => quickFill('parent')}
-                className="px-3 py-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors text-xs font-medium"
-              >
-                👪 Parent
-              </button>
-              <button
-                onClick={() => quickFill('supervisor')}
-                className="px-3 py-2 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-lg hover:bg-orange-200 dark:hover:bg-orange-900/50 transition-colors text-xs font-medium"
-              >
-                👔 Supervisor
-              </button>
-              <button
-                onClick={() => quickFill('admin')}
-                className="col-span-2 px-3 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors text-xs font-medium"
-              >
-                🔑 Admin
-              </button>
+          <details className="group rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-5 text-[15px] font-medium text-ink dark:text-white [&::-webkit-details-marker]:hidden">
+              Signing in a young learner?
+              <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="flex flex-col gap-4 border-t border-line-soft px-5 pb-5 pt-4 text-sm text-ink-2 dark:border-gray-700 dark:text-gray-300">
+              <p>
+                Young learners sign in with the email and password their centre set up, usually with a staff member or parent beside them. Their
+                home screen then adapts to their age.
+              </p>
+              <CentreDeviceToggle bare />
             </div>
-          </div>
+          </details>
+
+          <section aria-labelledby="demo-title" className="flex flex-col gap-3">
+            <h2 id="demo-title" className="text-sm font-semibold text-ink dark:text-white">
+              Try a demo account
+            </h2>
+            <p className="-mt-2 text-[13px] text-ink-2 dark:text-gray-300">Fills in the form with a seeded account; then press Sign In.</p>
+            <div className="flex flex-wrap gap-2">
+              {DEMO.map((d) => (
+                <button
+                  key={d.role}
+                  type="button"
+                  onClick={() => quickFill(d.role)}
+                  className="inline-flex min-h-11 items-center rounded-full border border-line-hover bg-white px-4 text-sm text-ink hover:border-ink-3 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:hover:border-gray-400"
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+          </section>
         </div>
-
-        {/* Fun Footer Message */}
-        <p className="text-center text-white mt-6 text-sm drop-shadow-lg">
-          <span aria-hidden="true">✨</span> Every great learning journey begins with a single login <span aria-hidden="true">✨</span>
-        </p>
-      </div>
-
-      <style jsx>{`
-        @keyframes blob {
-          0% {
-            transform: translate(0px, 0px) scale(1);
-          }
-          33% {
-            transform: translate(30px, -50px) scale(1.1);
-          }
-          66% {
-            transform: translate(-20px, 20px) scale(0.9);
-          }
-          100% {
-            transform: translate(0px, 0px) scale(1);
-          }
-        }
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-      `}</style>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -192,7 +192,7 @@ test.describe("Student Help Request Page", () => {
   test("should display help request form", async ({ page }) => {
     await page.goto("/dashboard/student/help");
     await expect(page.getByRole("heading", { name: "Request Help" })).toBeVisible();
-    await expect(page.getByText("New Help Request")).toBeVisible();
+    await expect(page.getByRole("group", { name: "New Help Request" })).toBeVisible();
   });
 
   test("D1: students are not asked for a priority", async ({ page }) => {

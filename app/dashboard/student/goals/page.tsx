@@ -1,38 +1,37 @@
-import { auth } from "@/lib/auth";
+// @featuretrace:student-pages — /dashboard/student/goals: the student's own goals; ages 14+ can add one, younger see tutor-set goals.
+// Layer: frontend
+// Data flow: auth() → studentContext (tier, zone) → prisma.studentGoal (own) → goalRows → GoalsView (+ NewGoalForm for 14+)
+// Related: components/student-pages/GoalsView.tsx, app/dashboard/student/goals/NewGoalForm.tsx, lib/student-pages.ts
 import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { GoalsClient } from "./GoalsClient";
+import { studentContext } from "@/lib/student-context";
+import { canCreateGoals, goalRows } from "@/lib/student-pages";
+import GoalsView from "@/components/student-pages/GoalsView";
+import NewGoalForm from "./NewGoalForm";
 
 export default async function GoalsPage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
+  if (user.role !== "STUDENT") redirect("/dashboard");
 
-  if (user.role !== "STUDENT") {
-    redirect("/dashboard");
-  }
-
-  // Fetch all student goals
-  const goals = await prisma.studentGoal.findMany({
-    where: {
-      studentId: user.id,
-    },
-    orderBy: [
-      { isAchieved: "asc" },
-      { targetDate: "asc" },
-    ],
-  });
+  const now = new Date();
+  const [ctx, goals] = await Promise.all([
+    studentContext(user, now),
+    prisma.studentGoal.findMany({
+      where: { studentId: user.id },
+      select: { id: true, goalText: true, category: true, targetDate: true, isAchieved: true, achievedAt: true },
+    }),
+  ]);
+  const canCreate = canCreateGoals(ctx.tier);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 flex flex-col">
-
-      <main className="container mx-auto px-4 py-8 flex-1">
-        <GoalsClient goals={goals} studentId={user.id} />
-      </main>
-    </div>
+    <GoalsView
+      audience={ctx.audience}
+      canCreate={canCreate}
+      goals={goalRows(goals, now, ctx.tz)}
+      form={canCreate ? <NewGoalForm studentId={user.id} /> : undefined}
+    />
   );
 }

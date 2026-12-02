@@ -1,3 +1,7 @@
+// @featuretrace:lesson-builder — Lesson Builder: my (or my centre's) courses → modules → lessons with plans and exercises.
+// Layer: frontend
+// Data flow: auth() → prisma.course (TEACHER: own; centre staff: centre; SUPER_ADMIN: all) → LessonBuilderClient
+// Related: app/dashboard/tutor/lessons/LessonBuilderClient.tsx, app/api/lesson-builder/route.ts
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -46,6 +50,7 @@ export default async function TutorLessonsPage() {
               description: true,
               order: true,
               plan: true,
+              exercises: { where: { isActive: true }, orderBy: { sequenceOrder: "asc" }, select: { id: true, title: true, exerciseType: true } },
             },
           },
         },
@@ -67,15 +72,5 @@ export default async function TutorLessonsPage() {
     })),
   }));
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        <LessonBuilderClient
-          initialCourses={serializedCourses}
-          userRole={user.role}
-        />
-      </main>
-    </div>
-  );
+  return <LessonBuilderClient initialCourses={serializedCourses} />;
 }

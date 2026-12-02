@@ -1,39 +1,46 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+// @featuretrace:assessment-analytics — Class Assessment (template G): each active class with its students' level-gap distribution,
+// and the class list linking to the class detail.
+// Layer: frontend
+// Data flow: auth → active ClassCohorts (centre) + members' placements → studentGap → gapCounts → StackedBars + DataTable
+// Related: lib/supervisor/assessment-analytics.ts, app/dashboard/supervisor/class-assessment/[classId]/page.tsx
+// Tests: tests/api/assessment-analytics.test.ts, tests/assessment-phase5-6.spec.ts
 import Link from "next/link";
-import { Users, BookOpen, ChevronRight, GraduationCap } from "lucide-react";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { subjectName } from "@/lib/parent-overview";
+import { gapCounts, studentGap } from "@/lib/supervisor/assessment-analytics";
+import { AnalyticsPage, DataTable, TD, TH, type Kpi } from "@/components/templates";
+import { StackedBars } from "@/components/charts/StackedBars";
+import { GAP_BUCKETS } from "@/components/charts/scale";
+
+const BASE = "/dashboard/supervisor/class-assessment";
 
 export default async function ClassAssessmentIndexPage() {
   const session = await auth();
   if (!session) redirect("/login");
 
   const { user } = session;
-
-  if (
-    user.role !== "TEACHER" &&
-    user.role !== "CENTER_ADMIN" &&
-    user.role !== "CENTER_SUPERVISOR" &&
-    user.role !== "SUPER_ADMIN"
-  ) {
+  if (user.role !== "TEACHER" && user.role !== "CENTER_ADMIN" && user.role !== "CENTER_SUPERVISOR" && user.role !== "SUPER_ADMIN") {
     redirect("/dashboard");
   }
 
-  const centreId = user.role === "SUPER_ADMIN" ? undefined : user.centerId;
-
+  const centre = user.role === "SUPER_ADMIN" ? {} : { centreId: user.centerId };
   const classes = await prisma.classCohort.findMany({
-    where: {
-      ...(centreId ? { centreId } : {}),
-      status: "ACTIVE",
-    },
-    include: {
-      teacher: {
-        select: { id: true, name: true },
-      },
-      _count: {
+    where: { ...centre, status: "ACTIVE" },
+    select: {
+      id: true,
+      name: true,
+      subject: true,
+      teacher: { select: { name: true } },
+      members: {
+        where: { status: "ACTIVE" },
         select: {
-          members: {
-            where: { status: "ACTIVE" },
+          student: {
+            select: {
+              dateOfBirth: true,
+              studentAgeAssessments: { where: { status: { not: "ARCHIVED" } }, select: { subject: true, currentAge: { select: { ageYear: true, ageMonth: true } } } },
+            },
           },
         },
       },
@@ -41,197 +48,80 @@ export default async function ClassAssessmentIndexPage() {
     orderBy: [{ name: "asc" }],
   });
 
-  const SUBJECT_COLOURS: Record<string, string> = {
-    ENGLISH:     "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
-    MATHEMATICS: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
-    SCIENCE:     "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-    STEM:        "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
-    READING:     "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
-    WRITING:     "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300",
-  };
+  const now = new Date();
+  // The class's own subject when its students are placed in it, else every placement.
+  const rows = classes.map((c) => {
+    const subject = c.subject?.toUpperCase() ?? null;
+    const gaps = c.members.map(({ student: s }) => {
+      const own = subject ? studentGap(s.dateOfBirth, s.studentAgeAssessments, now, subject) : null;
+      return own ?? studentGap(s.dateOfBirth, s.studentAgeAssessments, now);
+    });
+    return { ...c, students: c.members.length, counts: gapCounts(gaps), placed: gaps.filter((g) => g !== null).length };
+  });
+  const totalStudents = rows.reduce((a, r) => a + r.students, 0);
+  const behind2 = rows.reduce((a, r) => a + r.counts.behind2, 0);
+
+  const kpis: Kpi[] = [
+    { label: "Active classes", value: rows.length, trend: "none" },
+    { label: "Students in classes", value: totalStudents, trend: "none" },
+    { label: "Subjects covered", value: new Set(rows.map((r) => r.subject).filter(Boolean)).size, trend: "none" },
+    { label: "Behind 2+ years", value: behind2, delta: "Students, across classes", trend: behind2 > 0 ? "bad" : "none" },
+  ];
+  const charted = rows.filter((r) => r.placed > 0);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        {/* Page heading */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Class Assessment Overview
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Select a class to view student assessment levels side-by-side across all subjects.
-          </p>
+    <AnalyticsPage
+      eyebrow="Assessment"
+      title="Class Assessment"
+      description="How far each class's students are from their age-expected level. Open a class to see every student."
+      kpis={kpis}
+    >
+      {rows.length === 0 ? (
+        <div className="rounded-card border border-line bg-white px-6 py-10 text-center dark:border-gray-700 dark:bg-gray-800">
+          <p className="text-base text-ink dark:text-white">No active classes yet.</p>
+          <p className="mt-1 text-sm text-ink-2 dark:text-gray-300">Classes appear here once they are created and set to active.</p>
         </div>
-
-        {/* Stats bar */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20">
-                <GraduationCap className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              </div>
-            </div>
-            <div className="text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">
-              {classes.length}
-            </div>
-            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Active Classes</div>
-            <div className="text-xs text-gray-400 mt-0.5">at this centre</div>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
-                <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              </div>
-            </div>
-            <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mb-1">
-              {classes.reduce((sum, c) => sum + c._count.members, 0)}
-            </div>
-            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Active Students</div>
-            <div className="text-xs text-gray-400 mt-0.5">across all classes</div>
-          </div>
-
-          <div className="col-span-2 md:col-span-1 bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
-            <div className="flex items-center justify-between mb-3">
-              <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-900/20">
-                <BookOpen className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-              </div>
-            </div>
-            <div className="text-3xl font-bold text-purple-600 dark:text-purple-400 mb-1">
-              {new Set(classes.map((c) => c.subject)).size}
-            </div>
-            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Subjects Covered</div>
-            <div className="text-xs text-gray-400 mt-0.5">across all active classes</div>
-          </div>
-        </div>
-
-        {/* Classes grid */}
-        {classes.length === 0 ? (
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-16 text-center">
-            <GraduationCap className="w-14 h-14 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              No active classes found
-            </h3>
-            <p className="text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
-              There are no active class cohorts at this centre yet. Classes will appear here once they are created and set to active.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {classes.map((cls) => {
-              const subjectColour =
-                SUBJECT_COLOURS[cls.subject?.toUpperCase() ?? ""] ??
-                "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300";
-
-              return (
-                <Link
-                  key={cls.id}
-                  href={`/dashboard/supervisor/class-assessment/${cls.id}`}
-                  className="group bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-200 overflow-hidden"
-                >
-                  {/* Card header */}
-                  <div className="px-5 pt-5 pb-4 border-b border-gray-100 dark:border-gray-700">
-                    <div className="flex items-start justify-between mb-3">
-                      {cls.subject ? (
-                        <span
-                          className={`text-xs font-semibold px-2.5 py-1 rounded-full ${subjectColour}`}
-                        >
-                          {cls.subject.charAt(0) + cls.subject.slice(1).toLowerCase()}
-                        </span>
-                      ) : (
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400">
-                          Multi-subject
-                        </span>
-                      )}
-                      <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors mt-0.5" />
-                    </div>
-                    <h3 className="text-base font-semibold text-gray-900 dark:text-white leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                      {cls.name}
-                    </h3>
-                    {cls.description && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
-                        {cls.description}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Card body */}
-                  <div className="px-5 py-4 space-y-2.5">
-                    {/* Student count */}
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                        <Users className="w-4 h-4" />
-                        Active students
-                      </span>
-                      <span className="font-semibold text-gray-900 dark:text-white">
-                        {cls._count.members}
-                        {cls.maxCapacity > 0 && (
-                          <span className="text-gray-400 font-normal text-xs ml-1">
-                            / {cls.maxCapacity}
-                          </span>
-                        )}
-                      </span>
-                    </div>
-
-                    {/* Teacher */}
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-gray-600 dark:text-gray-400">Teacher</span>
-                      <span className="font-medium text-gray-900 dark:text-white truncate max-w-[60%] text-right">
-                        {cls.teacher.name ?? "Unassigned"}
-                      </span>
-                    </div>
-
-                    {/* Grade range */}
-                    {(cls.gradeMin !== null || cls.gradeMax !== null) && (
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">Year range</span>
-                        <span className="font-medium text-gray-900 dark:text-white">
-                          {cls.gradeMin !== null && cls.gradeMax !== null
-                            ? `Year ${cls.gradeMin} – ${cls.gradeMax}`
-                            : cls.gradeMin !== null
-                            ? `Year ${cls.gradeMin}+`
-                            : `Up to Year ${cls.gradeMax}`}
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Capacity bar */}
-                    {cls.maxCapacity > 0 && (
-                      <div className="mt-1">
-                        <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1.5">
-                          <div
-                            className={`h-1.5 rounded-full transition-all ${
-                              cls._count.members / cls.maxCapacity >= 0.9
-                                ? "bg-red-500"
-                                : cls._count.members / cls.maxCapacity >= 0.7
-                                ? "bg-yellow-500"
-                                : "bg-emerald-500"
-                            }`}
-                            style={{
-                              width: `${Math.min(
-                                (cls._count.members / cls.maxCapacity) * 100,
-                                100
-                              )}%`,
-                            }}
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Card footer CTA */}
-                  <div className="px-5 pb-4">
-                    <div className="text-xs font-medium text-blue-600 dark:text-blue-400 group-hover:underline">
-                      View assessment grid
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        )}
-      </main>
-    </div>
+      ) : (
+        <>
+          {charted.length > 0 && (
+            <StackedBars
+              title="Level gap by class"
+              note="each placed student once · class subject where placed"
+              series={GAP_BUCKETS.map((b) => ({ key: b.key, label: b.label, color: b.color }))}
+              rows={charted.map((r) => ({ label: r.name, values: r.counts, aside: String(r.placed) }))}
+              mode="percent"
+            />
+          )}
+          <DataTable caption="Active classes" minWidth={720}>
+            <thead>
+              <tr>
+                <th scope="col" className={TH}>Class</th>
+                <th scope="col" className={TH}>Subject</th>
+                <th scope="col" className={TH}>Tutor</th>
+                <th scope="col" className={`${TH} text-right`}>Students</th>
+                <th scope="col" className={`${TH} text-right`}>Behind 2+ yrs</th>
+                <th scope="col" className={`${TH} text-right`}>Within 1 yr or ahead</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <th scope="row" className={`${TD} text-left`}>
+                    <Link href={`${BASE}/${r.id}`} className="inline-flex min-h-11 items-center font-semibold text-[var(--role-ink,#0E6E78)] underline-offset-4 hover:underline dark:text-blue-300">
+                      {r.name}
+                    </Link>
+                  </th>
+                  <td className={TD}>{r.subject ? subjectName(r.subject.toUpperCase()) : "—"}</td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{r.teacher.name ?? "—"}</td>
+                  <td className={`${TD} text-right tabular-nums`}>{r.students}</td>
+                  <td className={`${TD} text-right tabular-nums ${r.counts.behind2 ? "font-semibold text-[#C2362B] dark:text-red-300" : ""}`}>{r.counts.behind2}</td>
+                  <td className={`${TD} text-right tabular-nums`}>{r.counts.within + r.counts.ahead}</td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        </>
+      )}
+    </AnalyticsPage>
   );
 }

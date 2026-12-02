@@ -1,206 +1,156 @@
 "use client";
-// @featuretrace:help-request — Student's help page: ask during a live session; each request card opens its detail page.
+// @featuretrace:help-request — Student's Request Help (template F): one big button + pictures for ages 5–8, a short form with exercise context for 9+.
 // Layer: frontend
-// Related: app/dashboard/student/help/page.tsx, components/help/HelpRequestDetailPage.tsx
-
-import { useState } from "react";
+// Data flow: page props → POST /api/v1/help-requests (own live enrolment; exercise only if in its plan) → list updates in place
+// Related: app/dashboard/student/help/page.tsx, components/student-pages/HelpRequestRows.tsx, lib/student-pages.ts (HELP_PICTURES)
+import { useState, type FormEvent } from "react";
+import { BookOpen, CircleCheck, CircleHelp, Hand, MonitorX, type LucideIcon } from "lucide-react";
 import type { HelpRequestStatus } from "@prisma/client";
-import { LinkCard } from "@/components/ui/Card";
-import { HELP_STATUS_LABEL, OPEN_HELP_STATUSES } from "@/lib/help-requests";
+import { FormPage, FormSection, labelClass, inputClass } from "@/components/templates";
+import { Banner } from "@/components/ui/Banner";
+import HelpRequestRows, { type HelpRequestRow } from "@/components/student-pages/HelpRequestRows";
+import { HELP_PICTURES, type HelpPicture } from "@/lib/student-pages";
+import type { StudentTier } from "@/lib/student-band";
 
-type HelpRequest = {
-  id: string;
-  message: string | null;
-  status: HelpRequestStatus;
-  priority: string;
-  responseText: string | null;
-  createdAt: Date;
-  session: { id: string; title: string } | null;
-  exercise: { id: string; title: string } | null;
-};
+const PICTURE_ICON: Record<HelpPicture["id"], LucideIcon> = { stuck: CircleHelp, read: BookOpen, computer: MonitorX, finished: CircleCheck };
 
-interface StudentHelpClientProps {
-  helpRequests: HelpRequest[];
-  liveEnrollment: { id: string; sessionTitle: string } | null;
+interface Props {
+  tier: StudentTier;
+  helpRequests: HelpRequestRow[];
+  liveEnrollment: { id: string; sessionTitle: string; workingOn: string | null; exerciseId: string | null } | null;
 }
 
-export default function StudentHelpClient({ helpRequests, liveEnrollment }: StudentHelpClientProps) {
+export default function StudentHelpClient({ tier, helpRequests, liveEnrollment }: Props) {
+  const young = tier === "tier1";
   const [message, setMessage] = useState("");
+  const [picture, setPicture] = useState<HelpPicture["id"] | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [requests, setRequests] = useState(helpRequests);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function submit(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
     if (!liveEnrollment) return;
-
     setSubmitting(true);
     setError("");
     setSuccess("");
-
+    const helpText = young ? HELP_PICTURES.find((p) => p.id === picture)?.message : message.trim() || undefined;
     try {
       const res = await fetch("/api/v1/help-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionEnrollmentId: liveEnrollment.id, helpText: message.trim() || undefined }),
+        body: JSON.stringify({ sessionEnrollmentId: liveEnrollment.id, helpText, exerciseId: liveEnrollment.exerciseId ?? undefined }),
       });
-
-      if (res.ok) {
-        const data = await res.json();
-        setRequests([{ ...data.data, session: { id: data.data.sessionId, title: liveEnrollment.sessionTitle }, exercise: null }, ...requests]);
+      const data = (await res.json().catch(() => ({}))) as { error?: string; data?: { id: string; message: string | null; status: HelpRequestStatus; sessionId: string } };
+      if (res.ok && data.data) {
+        const created = data.data;
+        setRequests((prev) => [
+          {
+            id: created.id,
+            message: created.message,
+            status: created.status,
+            responseText: null,
+            whenText: "Just now",
+            session: { id: created.sessionId, title: liveEnrollment.sessionTitle },
+            exercise: null,
+          },
+          ...prev,
+        ]);
         setMessage("");
+        setPicture(null);
         setSuccess("Your tutor has been told you need help.");
       } else {
-        const data = await res.json().catch(() => ({}));
-        setError(data.error || "Failed to submit request. Please try again.");
+        setError(data.error || "That didn't work. Please try again, or put your hand up.");
       }
     } catch {
-      setError("Network error. Please check your connection and try again.");
+      setError("No connection. Please put your hand up so your tutor sees you.");
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const isOpen = (r: HelpRequest) => (OPEN_HELP_STATUSES as readonly HelpRequestStatus[]).includes(r.status);
-  const openRequests = requests.filter(isOpen);
-  const closedRequests = requests.filter((r) => !isOpen(r));
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <FormPage
+      audience={young ? "young" : "student"}
+      title="Request Help"
+      description={young ? "Tap the big button. Your tutor will come to you." : "Your tutor will come and help as soon as they can."}
+    >
+      <FormSection title="New Help Request" description={liveEnrollment ? `Live now: ${liveEnrollment.sessionTitle}` : undefined}>
+        {error && <Banner tone="danger">{error}</Banner>}
+        {success && <Banner tone="success">{success}</Banner>}
 
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Request Help
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Need assistance? Submit a help request and your tutor will respond as soon as possible.
+        {!liveEnrollment ? (
+          <p className="font-read text-[17px] text-ink-2 dark:text-gray-300">
+            You can ask for help here during a live session. Join your session and come back, or ask your tutor directly.
           </p>
-        </div>
-
-        {/* New Request Form */}
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-            New Help Request
-          </h2>
-
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300 text-sm">
-              {error}
-            </div>
-          )}
-          {success && (
-            <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-green-700 dark:text-green-300 text-sm">
-              {success}
-            </div>
-          )}
-
-          {!liveEnrollment ? (
-            <p className="text-gray-600 dark:text-gray-400">
-              Help requests are available during a live session. Join your session and come back here, or ask your tutor directly.
-            </p>
-          ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Live session: <span className="font-medium">{liveEnrollment.sessionTitle}</span>
-            </p>
-            <div className="young-hide">
-              <label htmlFor="help-message" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                What do you need help with? (optional)
-              </label>
-              <textarea
-                id="help-message"
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                rows={3}
-                maxLength={300}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-              />
-            </div>
+        ) : (
+          <form onSubmit={submit} className="flex flex-col gap-5">
+            {young ? (
+              <div role="group" aria-labelledby="help-pictures" className="flex flex-col gap-3">
+                <p id="help-pictures" className="font-read text-xl text-ink dark:text-white">
+                  Tap a picture <span className="text-ink-2 dark:text-gray-300">(you don&apos;t have to)</span>
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {HELP_PICTURES.map((p) => {
+                    const Icon = PICTURE_ICON[p.id];
+                    const on = picture === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setPicture(on ? null : p.id)}
+                        className={`flex min-h-[112px] flex-col items-center justify-center gap-2 rounded-card-young border-[3px] px-3 py-4 font-read text-lg font-bold transition-colors duration-150 ${
+                          on
+                            ? "border-role-student bg-[#F0F9F8] text-[#0E4F56] dark:border-teal-400 dark:bg-teal-900/40 dark:text-teal-100"
+                            : "border-[#E2E8E6] bg-white text-ink hover:border-[#D9D4CA] dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+                        }`}
+                      >
+                        <Icon className="h-10 w-10" aria-hidden="true" />
+                        {p.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <>
+                {liveEnrollment.workingOn && (
+                  <p className="rounded-xl bg-subtle px-4 py-3 text-[15px] text-ink-2 dark:bg-gray-700 dark:text-gray-200">
+                    You&apos;re working on: <strong className="font-semibold text-ink dark:text-white">{liveEnrollment.workingOn}</strong>
+                    {liveEnrollment.exerciseId && <span className="block text-[13px]">Your tutor will see which exercise it is.</span>}
+                  </p>
+                )}
+                <div className="young-hide flex flex-col gap-1.5">
+                  <label htmlFor="help-message" className={labelClass}>
+                    What do you need help with? (optional)
+                  </label>
+                  <textarea id="help-message" value={message} onChange={(e) => setMessage(e.target.value)} rows={3} maxLength={300} className={`${inputClass} font-read`} />
+                </div>
+              </>
+            )}
 
             <button
               type="submit"
               disabled={submitting}
               data-primary
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-orange-600 px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-orange-700 disabled:opacity-60 focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-300"
+              className={`inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#C2362B] px-6 font-semibold text-white transition-colors duration-150 hover:bg-[#A82E24] disabled:opacity-60 ${
+                young ? "min-h-[88px] w-full text-2xl" : "min-h-[56px] self-start text-lg"
+              }`}
             >
-              {submitting ? "Asking…" : "✋ I need help"}
+              <Hand className={young ? "h-8 w-8" : "h-5 w-5"} aria-hidden="true" />
+              {submitting ? "Asking…" : "I need help"}
             </button>
           </form>
-          )}
-        </div>
-
-        {/* Open Requests */}
-        {openRequests.length > 0 && (
-          <section aria-labelledby="open-requests" className="mb-8">
-            <h2 id="open-requests" className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Open Requests ({openRequests.length})
-            </h2>
-            <ul className="space-y-4">
-              {openRequests.map((req) => (
-                <li key={req.id}>
-                  <LinkCard
-                    href={`/dashboard/student/help/${req.id}`}
-                    title={req.message || "Asked for help"}
-                    titleClassName="text-gray-900 dark:text-white"
-                    className="p-5"
-                    badge={HELP_STATUS_LABEL[req.status]}
-                  >
-                    {req.responseText && (
-                      <div className="mt-3 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-lg">
-                        <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">Your tutor replied:</p>
-                        <p className="text-sm text-blue-900 dark:text-blue-200">{req.responseText}</p>
-                      </div>
-                    )}
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-2">
-                      {new Date(req.createdAt).toLocaleString()}
-                      {req.session && ` · Session: ${req.session.title}`}
-                      {req.exercise && ` · Exercise: ${req.exercise.title}`}
-                    </p>
-                  </LinkCard>
-                </li>
-              ))}
-            </ul>
-          </section>
         )}
+      </FormSection>
 
-        {/* Closed: helped or cancelled */}
-        {closedRequests.length > 0 && (
-          <section aria-labelledby="closed-requests">
-            <h2 id="closed-requests" className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-              Closed ({closedRequests.length})
-            </h2>
-            <ul className="space-y-3">
-              {closedRequests.map((req) => (
-                <li key={req.id}>
-                  <LinkCard
-                    href={`/dashboard/student/help/${req.id}`}
-                    title={req.message || "Asked for help"}
-                    titleClassName="text-sm text-gray-800 dark:text-gray-200"
-                    surface="bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700"
-                    badge={HELP_STATUS_LABEL[req.status]}
-                  >
-                    {req.responseText && (
-                      <p className="text-xs text-gray-600 dark:text-gray-400 italic">Reply: {req.responseText}</p>
-                    )}
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{new Date(req.createdAt).toLocaleString()}</p>
-                  </LinkCard>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {requests.length === 0 && (
-          <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-            <div className="text-5xl mb-4">🙋</div>
-            <p className="text-lg font-medium mb-2">No help requests yet</p>
-            <p className="text-sm">Use the form above to request assistance from your tutor.</p>
-          </div>
-        )}
-
-      </main>
-    </div>
+      {requests.length === 0 ? (
+        <p className="text-center font-read text-[17px] text-ink-2 dark:text-gray-300">No help requests yet.</p>
+      ) : (
+        <HelpRequestRows requests={requests} />
+      )}
+    </FormPage>
   );
 }

@@ -1,5 +1,12 @@
+// @featuretrace:p7-admin — Course lesson (template C): record header (course, module, tutor), the lesson plan, attached content.
+// Layer: router
+// Data flow: auth() → prisma.lesson (centre-scoped; students/parents: published + enrolled) → RecordHeader + LessonPlanPreview
+// Related: app/courses/[slug]/page.tsx, components/lesson-plans/LessonPlanPreview.tsx
 import Link from "next/link";
+import { FileText } from "lucide-react";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { PageBody, RecordHeader, secondaryButton } from "@/components/templates";
+import { Chip } from "@/components/ui/Chip";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notFound, redirect } from "next/navigation";
@@ -81,80 +88,42 @@ export default async function LessonDetailPage({ params }: LessonDetailPageProps
 
   const plan = lessonPlanFromSource(lesson.plan);
 
+  const staff = INTERNAL_PLAN_ROLES.includes(user.role);
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <PageBody audience={user.role === "STUDENT" ? "student" : "staff"}>
       <PageCrumb href={`/courses/${lesson.module.course.slug}`} label={lesson.module.course.title} />
-      <PageCrumb label={lesson.title} />
-      <div className="border-b border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
-        <div className="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-4">
-          <div>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{lesson.module.course.title}</p>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{lesson.title}</h1>
-          </div>
-          <div className="flex items-center gap-3">
-            {INTERNAL_PLAN_ROLES.includes(user.role) ? (
-              <Link
-                href="/dashboard/tutor/lessons"
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-              >
-                Open lesson builder
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      </div>
+      <RecordHeader
+        name={lesson.title}
+        eyebrow={lesson.module.course.title}
+        icon={<FileText className="h-6 w-6" />}
+        meta={`${lesson.module.title} · ${lesson.module.course.teacher.name} · ${lesson.contents.length} content item${lesson.contents.length === 1 ? "" : "s"}`}
+        actions={
+          staff ? (
+            <Link href="/dashboard/tutor/lessons" className={secondaryButton}>
+              Open lesson builder
+            </Link>
+          ) : undefined
+        }
+      />
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8 grid gap-4 lg:grid-cols-3">
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-              Module
-            </p>
-            <p className="mt-2 text-lg font-semibold text-gray-900 dark:text-white">{lesson.module.title}</p>
-          </div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-              Instructor
-            </p>
-            <p className="mt-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {lesson.module.course.teacher.name}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-              Content items
-            </p>
-            <p className="mt-2 text-lg font-semibold text-gray-900 dark:text-white">{lesson.contents.length}</p>
-          </div>
-        </div>
+      <LessonPlanPreview lessonTitle={lesson.title} lessonDescription={lesson.description} moduleTitle={lesson.module.title} plan={plan} showTeacherNotes={staff} />
 
-        <LessonPlanPreview
-          lessonTitle={lesson.title}
-          lessonDescription={lesson.description}
-          moduleTitle={lesson.module.title}
-          plan={plan}
-          showTeacherNotes={INTERNAL_PLAN_ROLES.includes(user.role)}
-        />
-
-        {lesson.contents.length > 0 ? (
-          <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Attached content</h2>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              {lesson.contents.map((content) => (
-                <div
-                  key={content.id}
-                  className="rounded-xl border border-gray-200 px-4 py-3 dark:border-gray-700"
-                >
-                  <p className="font-medium text-gray-900 dark:text-white">{content.title}</p>
-                  <p className="mt-1 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                    {content.type}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-      </main>
-    </div>
+      {lesson.contents.length > 0 ? (
+        <section aria-labelledby="content-title" className="rounded-card border border-line bg-white px-5 py-5 dark:border-gray-700 dark:bg-gray-800">
+          <h2 id="content-title" className="text-lg font-semibold text-ink dark:text-white">
+            Attached content
+          </h2>
+          <ul className="mt-3 grid gap-3 md:grid-cols-2">
+            {lesson.contents.map((content) => (
+              <li key={content.id} className="flex items-center justify-between gap-3 rounded-[12px] border border-line-soft px-4 py-3 dark:border-gray-700">
+                <span className="font-medium text-ink dark:text-white">{content.title}</span>
+                <Chip>{content.type.charAt(0) + content.type.slice(1).toLowerCase()}</Chip>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </PageBody>
   );
 }

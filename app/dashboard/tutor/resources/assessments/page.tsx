@@ -1,95 +1,79 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+// @featuretrace:tutor-resources — Assessment tools (template B): the centre's marking rubrics, and the ways to record an assessment.
+// Layer: frontend
+// Data flow: auth() → prisma.assessmentRubric (course in my centre) → table
+// Related: app/dashboard/tutor/resources/page.tsx, app/dashboard/tutor/assessments/create/page.tsx, app/dashboard/tutor/assessment/page.tsx
 import Link from "next/link";
-import { ClipboardCheck, Plus } from "lucide-react";
+import { redirect } from "next/navigation";
+import { Grid3x3, Plus } from "lucide-react";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import EmptyState from "@/components/list/EmptyState";
+import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { primaryButton, secondaryButton } from "@/components/templates/FormPage";
+import { Chip } from "@/components/ui/Chip";
+
+const word = (v: string) => v.replace(/_/g, " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
 
 export default async function AssessmentToolsPage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
-  if (!["TEACHER", "CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"].includes(user.role)) {
-    redirect("/dashboard");
-  }
+  if (!["TEACHER", "CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"].includes(user.role)) redirect("/dashboard");
 
+  // Bounded by the centre's courses.
   const rubrics = await prisma.assessmentRubric.findMany({
-    where: {
-       course: {
-         centerId: user.centerId
-       }
-    },
-    include: {
-      course: { select: { title: true } }
-    }
+    where: { course: { centerId: user.centerId } },
+    select: { id: true, name: true, maxScore: true, exerciseType: true, isActive: true, course: { select: { title: true } }, gradeLevel: { select: { label: true } } },
+    orderBy: [{ course: { title: "asc" } }, { name: "asc" }],
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-
-      <main className="container mx-auto px-4 py-8 flex-1">
-        <div className="mb-8 flex justify-between items-center">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Assessment Tools</h1>
-            <p className="text-gray-600 dark:text-gray-400">Rubrics, grading templates, and evaluation criteria</p>
-          </div>
-          <Link href="/dashboard/tutor/assessments/create" className="px-4 py-2 bg-blue-600 text-white rounded-lg flex items-center gap-2 hover:bg-blue-700">
-            <Plus className="h-4 w-4" /> New Assessment
+    <ListPage
+      eyebrow="Resources"
+      title="Assessment Tools"
+      description="Marking rubrics for your centre's courses. Apply a rubric the same way for every student and give feedback they can act on."
+      actions={
+        <>
+          <Link href="/dashboard/tutor/assessment" className={secondaryButton}>
+            <Grid3x3 className="h-4 w-4" aria-hidden="true" />
+            Assessment Grid
           </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-           {/* Rubrics Section */}
-           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
-             <div className="p-6 border-b border-gray-50 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-900/50">
-               <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                 <ClipboardCheck className="text-blue-500 h-5 w-5" /> Standard Rubrics
-               </h2>
-             </div>
-             <div className="divide-y divide-gray-50 dark:divide-gray-700">
-               {rubrics.map(rubric => (
-                 <div key={rubric.id} className="p-4 hover:bg-gray-50 dark:hover:bg-gray-900/50 transition-colors">
-                   <div className="flex justify-between items-start">
-                     <div>
-                       <h3 className="font-bold text-gray-900 dark:text-white">{rubric.name}</h3>
-                       <p className="text-xs text-gray-500 mt-1">{rubric.course.title} • Max Score: {rubric.maxScore}</p>
-                     </div>
-                   </div>
-                 </div>
-               ))}
-               {rubrics.length === 0 && <div className="p-10 text-center text-gray-500">No rubrics defined yet.</div>}
-             </div>
-           </div>
-
-           {/* Quick Resources */}
-           <div className="space-y-6">
-             <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-8 rounded-2xl text-white shadow-lg">
-               <h2 className="text-2xl font-bold mb-4">Grading Best Practices</h2>
-               <p className="opacity-90 mb-6 text-sm leading-relaxed">
-                 Consistently apply rubrics to ensure fair evaluation across all students.
-                 Provide actionable feedback that helps students understand their specific areas for improvement.
-               </p>
-             </div>
-
-             <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
-               <h3 className="font-bold text-gray-900 dark:text-white mb-4">Diagnostic Tools</h3>
-               <div className="space-y-3">
-                 <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-xl">
-                   <span className="text-sm font-medium">Initial Reading Level Test</span>
-                   <Link href="/dashboard/tutor/assessments/create" className="text-blue-600 text-xs font-bold hover:underline">Set up</Link>
-                 </div>
-                 <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-900 rounded-xl">
-                   <span className="text-sm font-medium">Numeracy Placement Exam</span>
-                   <Link href="/dashboard/tutor/assessments/create" className="text-blue-600 text-xs font-bold hover:underline">Set up</Link>
-                 </div>
-               </div>
-             </div>
-           </div>
-        </div>
-      </main>
-    </div>
+          <Link href="/dashboard/tutor/assessments/create" className={primaryButton}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New Assessment
+          </Link>
+        </>
+      }
+    >
+      {rubrics.length === 0 ? (
+        <EmptyState filtered={false} clearHref="/dashboard/tutor/resources/assessments" none="No rubrics defined yet." />
+      ) : (
+        <DataTable caption="Marking rubrics" minWidth={680}>
+          <thead>
+            <tr>
+              <th scope="col" className={TH}>Rubric</th>
+              <th scope="col" className={TH}>Course</th>
+              <th scope="col" className={TH}>Grade</th>
+              <th scope="col" className={TH}>Exercise type</th>
+              <th scope="col" className={`${TH} text-right`}>Max score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rubrics.map((r) => (
+              <tr key={r.id}>
+                <td className={TD}>
+                  <span className="font-medium">{r.name}</span>
+                  {!r.isActive && <Chip className="ml-2">Inactive</Chip>}
+                </td>
+                <td className={TD}>{r.course.title}</td>
+                <td className={TD}>{r.gradeLevel.label}</td>
+                <td className={TD}>{word(r.exerciseType)}</td>
+                <td className={`${TD} text-right font-mono`}>{r.maxScore}</td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
+    </ListPage>
   );
 }

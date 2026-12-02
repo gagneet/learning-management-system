@@ -1,9 +1,22 @@
+// @featuretrace:tutor-student-profile — A student's record (template C): header with levels and a star, subject level cards, notes timeline, plan and recognition history.
+// Layer: frontend
+// Data flow: tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL)
+// Related: app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx
+//          components/tutoring/GiveStar.tsx
+//          lib/tutor-students.ts
+//          lib/rewards/load.ts (starsForStudent)
+import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
+import { ClipboardCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
+import { starsForStudent } from "@/lib/rewards/load";
+import { chronoAge, levelCards, schoolYearLabel } from "@/lib/tutor-students";
+import { PageBody, RecordHeader, secondaryButton } from "@/components/templates";
+import { SubjectChip } from "@/components/ui/Chip";
+import GiveStar from "@/components/tutoring/GiveStar";
 import { StudentProfileClient } from "./StudentProfileClient";
-import PageCrumb from "@/components/navigation/PageCrumb";
 
 interface StudentProfilePageProps {
   params: Promise<{
@@ -50,6 +63,9 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
     homeworkAssignments,
     attendance,
     traits,
+    placements,
+    stars,
+    plans,
   ] = await Promise.all([
     // Basic student info
     prisma.user.findUnique({
@@ -262,6 +278,29 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
         createdAt: "desc",
       },
     }),
+
+    // Current level per subject (the subject level cards).
+    prisma.studentAgeAssessment.findMany({
+      where: { studentId },
+      select: {
+        subject: true, lessonsCompleted: true, readyForPromotion: true, status: true,
+        currentAge: { select: { displayLabel: true, australianYear: true, ageYear: true, ageMonth: true } },
+      },
+    }),
+
+    starsForStudent(studentId, 20),
+
+    // Plan history: the session plans built for this student, newest first.
+    prisma.studentSessionEnrollment.findMany({
+      where: { studentId, planItems: { some: {} } },
+      orderBy: { session: { startTime: "desc" } },
+      take: 8,
+      select: {
+        id: true,
+        session: { select: { title: true, startTime: true, tutor: { select: { name: true } } } },
+        planItems: { orderBy: { order: "asc" }, select: { id: true, kind: true, title: true, plannedMinutes: true, status: true } },
+      },
+    }),
   ]);
 
   if (!student) {
@@ -294,33 +333,52 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
 
   const completedHomework = homeworkAssignments.filter((h) => h.status === "GRADED").length;
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <PageCrumb label={student.name} />
+  const now = new Date();
+  const cards = levelCards(placements, student.dateOfBirth, now);
+  const year = schoolYearLabel(student.dateOfBirth, now);
+  const age = student.dateOfBirth ? Math.floor(chronoAge(student.dateOfBirth, now)) : null;
 
-      <main className="container mx-auto px-4 py-8 flex-1">
-        <StudentProfileClient
-          student={student}
-          academicProfile={academicProfile}
-          gamificationProfile={gamificationProfile && { ...gamificationProfile, badges: badgeAwards.map(toBadgeView) }}
-          enrollments={enrollments}
-          assessments={assessments}
-          goals={goals}
-          awards={awards}
-          notes={notes}
-          sessions={sessions}
-          homeworkAssignments={homeworkAssignments}
-          attendance={attendance}
-          traits={traits}
-          stats={{
-            totalSessions,
-            attendanceRate,
-            avgProgress,
-            pendingHomework,
-            completedHomework,
-          }}
-        />
-      </main>
-    </div>
+  return (
+    <PageBody>
+      <RecordHeader
+        name={student.name}
+        eyebrow="Student"
+        meta={[year, age !== null ? `age ${age}` : null, student.email, `joined ${student.createdAt.toLocaleDateString("en-AU", { month: "short", year: "numeric" })}`].filter(Boolean).join(" · ")}
+        chips={cards.length > 0 ? cards.map((c) => <SubjectChip key={c.subject} subject={`${c.subject} ${c.level}`} />) : undefined}
+        actions={
+          <>
+            <GiveStar studentId={student.id} studentName={student.name.split(" ")[0] || student.name} />
+            <Link href={`/dashboard/tutor/students/${student.id}/assessment`} className={secondaryButton}>
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              Tuition Assessment
+            </Link>
+          </>
+        }
+      />
+      <StudentProfileClient
+        student={student}
+        academicProfile={academicProfile}
+        gamificationProfile={gamificationProfile && { ...gamificationProfile, badges: badgeAwards.map(toBadgeView) }}
+        enrollments={enrollments}
+        assessments={assessments}
+        goals={goals}
+        awards={awards}
+        notes={notes}
+        sessions={sessions}
+        homeworkAssignments={homeworkAssignments}
+        attendance={attendance}
+        traits={traits}
+        levels={cards}
+        stars={stars}
+        plans={plans}
+        stats={{
+          totalSessions,
+          attendanceRate,
+          avgProgress,
+          pendingHomework,
+          completedHomework,
+        }}
+      />
+    </PageBody>
   );
 }

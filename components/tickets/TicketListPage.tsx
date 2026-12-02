@@ -1,3 +1,8 @@
+// @featuretrace:tickets — Ticket list (template B) shared by the supervisor, tutor and parent dashboards: filters/sort/pages in the
+// URL, status and priority chips in words, and an SLA escalation chip (Escalated / Past SLA / Due soon).
+// Layer: frontend
+// Related: components/tickets/ticketUi.ts, lib/list-specs.ts (TICKETS_SPEC), components/list/*
+// Tests: tests/api/ticket-ui.test.ts, tests/ux-lists.spec.ts
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Prisma, Role, TicketPriority, TicketStatus, TicketType } from "@prisma/client";
@@ -11,9 +16,10 @@ import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
 import TicketCreateForm from "./TicketCreateForm";
+import { DataTable, ListPage, TD, TH } from "@/components/templates";
 import {
   PRIORITY_BADGE, STATUS_BADGE, TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES,
-  badge, card, isTicketOverdue, label,
+  badge, label, slaChip,
 } from "./ticketUi";
 
 // Default (priority) keeps the old triage order: most urgent, then soonest SLA, then newest.
@@ -33,10 +39,13 @@ export default async function TicketListPage({
   basePath,
   allowedRoles,
   searchParams,
+  audience = "staff",
 }: {
   basePath: string;
   allowedRoles: Role[];
   searchParams: SearchParams;
+  /** Parents get the 32/40 page padding. */
+  audience?: "staff" | "student";
 }) {
   const session = await auth();
   if (!session) redirect("/login");
@@ -80,92 +89,88 @@ export default async function TicketListPage({
   const now = new Date();
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-      <main className="container mx-auto px-4 py-8 flex-1 space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Support Tickets</h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            {canViewAll ? "All tickets for your centre" : "Tickets you raised or that are assigned to you"}
-          </p>
-        </div>
-
-        {canCreate && <TicketCreateForm />}
-
-        <ListToolbar
-          id="tickets"
-          label="Tickets"
-          searchLabel="Search subject or ticket number"
-          stateKey={stateKey}
-          clearHref={basePath}
-          filtered={filtered}
-          total={total}
-          noun={["ticket", "tickets"]}
-          selects={([
-            ["status", "Status", TICKET_STATUSES, status],
-            ["priority", "Priority", TICKET_PRIORITIES, priority],
-            ["type", "Type", TICKET_TYPES, type],
-          ] as const).map(([name, text, options, value]) => ({
-            name, label: text, value, any: "All", options: options.map((o) => [o, label(o)] as const),
-          }))}
-        >
-          {/* Keep the column sort when filters are applied from the form. */}
-          {current.sort && <input type="hidden" name="sort" value={current.sort} />}
-          {current.dir && <input type="hidden" name="dir" value={current.dir} />}
-        </ListToolbar>
-
-        <div className={`${card} overflow-x-auto`}>
-          {tickets.length === 0 ? (
-            <EmptyState filtered={filtered} clearHref={basePath} none="No tickets yet." />
-          ) : (
-            <table className="w-full text-left">
-              <caption className="sr-only">Support tickets. Column headers with links sort the table.</caption>
-              <thead className="bg-gray-50 dark:bg-gray-900">
-                <tr>
-                  {([
-                    ["Ticket", "created"], ["Subject", "subject"], ["Type", null], ["Priority", "priority"], ["Status", null],
-                    ["SLA due", "sla"], ["Raised by", null], ["Assignee", null], ["Comments", null],
-                  ] as const).map(([h, key]) =>
-                    key ? (
-                      <SortHeader
-                        key={h} label={h} sortKey={key} sort={p.sort} dir={p.dir} base={basePath} current={current}
-                        defaultDir={key === "subject" || key === "sla" ? "asc" : "desc"}
-                        className="px-4 py-1 text-xs font-semibold uppercase text-gray-700 dark:text-gray-300"
-                      />
-                    ) : (
-                      <th key={h} scope="col" className="px-4 py-3 text-xs font-semibold uppercase text-gray-700 dark:text-gray-300">{h}</th>
-                    ),
-                  )}
+    <ListPage
+      audience={audience}
+      eyebrow="Support"
+      title="Support Tickets"
+      description={canViewAll ? "All tickets for your centre, most urgent first." : "Tickets you raised or that are assigned to you."}
+      toolbar={
+        <>
+          {canCreate && <TicketCreateForm />}
+          <ListToolbar
+            id="tickets"
+            label="Tickets"
+            searchLabel="Search subject or ticket number"
+            stateKey={stateKey}
+            clearHref={basePath}
+            filtered={filtered}
+            total={total}
+            noun={["ticket", "tickets"]}
+            selects={([
+              ["status", "Status", TICKET_STATUSES, status],
+              ["priority", "Priority", TICKET_PRIORITIES, priority],
+              ["type", "Type", TICKET_TYPES, type],
+            ] as const).map(([name, text, options, value]) => ({
+              name, label: text, value, any: "All", options: options.map((o) => [o, label(o)] as const),
+            }))}
+          >
+            {/* Keep the column sort when filters are applied from the form. */}
+            {current.sort && <input type="hidden" name="sort" value={current.sort} />}
+            {current.dir && <input type="hidden" name="dir" value={current.dir} />}
+          </ListToolbar>
+        </>
+      }
+      pager={<Pager base={basePath} current={current} page={p.page} total={total} pageSize={p.take} />}
+    >
+      {tickets.length === 0 ? (
+        <EmptyState filtered={filtered} clearHref={basePath} none="No tickets yet." />
+      ) : (
+        <DataTable caption="Support tickets. Column headers with links sort the table." minWidth={980}>
+          <thead>
+            <tr>
+              {([
+                ["Ticket", "created"], ["Subject", "subject"], ["Type", null], ["Priority", "priority"], ["Status", null],
+                ["SLA due", "sla"], ["Raised by", null], ["Assignee", null], ["Comments", null],
+              ] as const).map(([h, key]) =>
+                key ? (
+                  <SortHeader
+                    key={h} label={h} sortKey={key} sort={p.sort} dir={p.dir} base={basePath} current={current}
+                    defaultDir={key === "subject" || key === "sla" ? "asc" : "desc"}
+                    className={TH}
+                  />
+                ) : (
+                  <th key={h} scope="col" className={TH}>{h}</th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {tickets.map((t) => {
+              const sla = slaChip(t, now);
+              return (
+                <tr key={t.id} className="hover:bg-paper dark:hover:bg-gray-900/50">
+                  <td className={TD}>
+                    <Link href={`${basePath}/${t.id}`} className="inline-flex min-h-11 items-center font-mono font-semibold text-[var(--role-ink,#0E6E78)] underline underline-offset-4 dark:text-blue-300">
+                      {t.ticketNumber}
+                    </Link>
+                  </td>
+                  <td className={`${TD} font-medium`}>{t.subject}</td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{label(t.type)}</td>
+                  <td className={TD}><span className={`${badge} ${PRIORITY_BADGE[t.priority]}`}>{label(t.priority)}</span></td>
+                  <td className={TD}><span className={`${badge} ${STATUS_BADGE[t.status]}`}>{label(t.status)}</span></td>
+                  <td className={`${TD} whitespace-nowrap`}>
+                    <span className="font-mono text-xs text-ink-2 dark:text-gray-300">{t.slaDueAt.toLocaleString()}</span>
+                    {sla && <span data-testid="sla-chip" className={`${badge} ${sla.cls} ml-2`}>{sla.label}</span>}
+                  </td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{t.createdBy.name}</td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{t.assignedTo?.name ?? "Unassigned"}</td>
+                  <td className={`${TD} tabular-nums text-ink-2 dark:text-gray-300`}>{t._count.comments}</td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {tickets.map((t) => (
-                  <tr key={t.id} className="hover:bg-gray-50 dark:hover:bg-gray-900/50 text-sm">
-                    <td className="px-4 py-3 font-mono">
-                      <Link href={`${basePath}/${t.id}`} className="text-blue-600 dark:text-blue-400 underline">
-                        {t.ticketNumber}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 text-gray-900 dark:text-white">{t.subject}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{label(t.type)}</td>
-                    <td className="px-4 py-3"><span className={`${badge} ${PRIORITY_BADGE[t.priority]}`}>{label(t.priority)}</span></td>
-                    <td className="px-4 py-3"><span className={`${badge} ${STATUS_BADGE[t.status]}`}>{label(t.status)}</span></td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                      {t.slaDueAt.toLocaleString()}
-                      {isTicketOverdue(t, now) && (
-                        <span className={`${badge} ml-2 bg-red-600 text-white`}>Overdue</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{t.createdBy.name}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{t.assignedTo?.name ?? "Unassigned"}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-300">{t._count.comments}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-        <Pager base={basePath} current={current} page={p.page} total={total} pageSize={p.take} />
-      </main>
-    </div>
+              );
+            })}
+          </tbody>
+        </DataTable>
+      )}
+    </ListPage>
   );
 }

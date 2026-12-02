@@ -1,8 +1,16 @@
+// @featuretrace:p7-admin — Courses (template B, card rows): the centre's courses; students see published ones with their progress.
+// Layer: router
+// Data flow: auth() → prisma.course (centre-scoped; students: published + own enrolment) → LinkCard grid
+// Related: app/courses/[slug]/page.tsx, components/ui/Card.tsx
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { BookOpen } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { ListPage } from "@/components/templates";
+import { LinkCard } from "@/components/ui/Card";
+import { Chip } from "@/components/ui/Chip";
+import { ProgressBar } from "@/components/ProgressBar";
 
 export default async function CoursesPage() {
   const session = await auth();
@@ -12,153 +20,64 @@ export default async function CoursesPage() {
   }
 
   const { user } = session;
+  const isStudent = user.role === "STUDENT";
 
-  // Fetch courses based on user role
-  const where: Prisma.CourseWhereInput = {
-    centerId: user.centerId,
-  };
-
+  const where: Prisma.CourseWhereInput = { centerId: user.centerId };
   // Students only see published courses
-  if (user.role === "STUDENT") {
-    where.status = "PUBLISHED";
-  }
+  if (isStudent) where.status = "PUBLISHED";
 
   const courses = await prisma.course.findMany({
     where,
     include: {
-      teacher: {
-        select: {
-          id: true,
-          name: true,
-        },
-      },
-      _count: {
-        select: {
-          modules: true,
-          enrollments: true,
-        },
-      },
-      enrollments: user.role === "STUDENT" ? {
-        where: {
-          userId: user.id,
-        },
-        select: {
-          id: true,
-          progress: true,
-        },
-      } : undefined,
+      teacher: { select: { id: true, name: true } },
+      _count: { select: { modules: true, enrollments: true } },
+      enrollments: isStudent ? { where: { userId: user.id }, select: { id: true, progress: true } } : undefined,
     },
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: { createdAt: "desc" },
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            Available Courses
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            Explore and enroll in courses at {user.centerName}
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <ListPage audience={isStudent ? "student" : "staff"} eyebrow={user.centerName} title="Courses" description={isStudent ? "Courses you can join, and the ones you're in." : "Courses at your centre. Drafts are visible to staff only."}>
+      {courses.length === 0 ? (
+        <p className="rounded-card border border-line bg-white px-6 py-10 text-center text-sm text-ink-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">No courses available yet. Check back soon.</p>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {courses.map((course) => {
-            const isEnrolled = user.role === "STUDENT" && course.enrollments && course.enrollments.length > 0;
-            const enrollment = isEnrolled ? course.enrollments[0] : null;
-
+            const enrollment = isStudent ? course.enrollments?.[0] ?? null : null;
             return (
-              <div key={course.id} className="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition">
-                {/* Course Thumbnail */}
-                <div className="h-48 bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                  {course.thumbnail ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- user-supplied thumbnail URL; next/image needs a fixed remote host
-                    <img src={course.thumbnail} alt={course.title} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="text-white text-6xl">📚</div>
-                  )}
-                </div>
-
-                <div className="p-6">
-                  {/* Status Badge */}
-                  <div className="flex items-center gap-2 mb-3">
-                    <span
-                      className={`px-2 py-1 text-xs rounded-full ${
-                        course.status === "PUBLISHED"
-                          ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                          : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                      }`}
-                    >
-                      {course.status}
-                    </span>
-                    {isEnrolled && (
-                      <span className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                        Enrolled
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Course Title */}
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                    {course.title}
-                  </h3>
-
-                  {/* Course Description */}
-                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-3">
-                    {course.description || "No description available"}
+              <li key={course.id} className="flex">
+                <LinkCard
+                  className="flex w-full flex-col"
+                  href={`/courses/${course.slug}`}
+                  icon={<BookOpen className="h-5 w-5" />}
+                  title={course.title}
+                  badge={enrollment ? "Enrolled" : course.status !== "PUBLISHED" ? course.status.charAt(0) + course.status.slice(1).toLowerCase() : undefined}
+                  description={<span className="line-clamp-3">{course.description || "No description yet."}</span>}
+                >
+                  <p className="mt-3 flex flex-wrap gap-1.5 text-xs text-ink-2 dark:text-gray-300">
+                    <Chip>{course.teacher.name}</Chip>
+                    <Chip>
+                      {course._count.modules} module{course._count.modules === 1 ? "" : "s"}
+                    </Chip>
+                    <Chip>
+                      {course._count.enrollments} student{course._count.enrollments === 1 ? "" : "s"}
+                    </Chip>
                   </p>
-
-                  {/* Course Info */}
-                  <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 mb-4">
-                    <span>👨‍🏫 {course.teacher.name}</span>
-                  </div>
-
-                  <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-4">
-                    <span>📖 {course._count.modules} modules</span>
-                    <span>👥 {course._count.enrollments} students</span>
-                  </div>
-
-                  {/* Progress Bar for Enrolled Students */}
                   {enrollment && (
-                    <div className="mb-4">
-                      <div className="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-1">
+                    <div className="mt-3">
+                      <p className="mb-1 flex justify-between text-xs text-ink-2 dark:text-gray-300">
                         <span>Progress</span>
-                        <span>{enrollment.progress.toFixed(0)}%</span>
-                      </div>
-                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                        <div
-                          className="bg-blue-600 h-2 rounded-full"
-                          style={{ width: `${enrollment.progress}%` }}
-                        />
-                      </div>
+                        <span className="font-mono">{enrollment.progress.toFixed(0)}%</span>
+                      </p>
+                      <ProgressBar progress={enrollment.progress} color="bg-[var(--role,#0E7C86)]" />
                     </div>
                   )}
-
-                  {/* Action Button */}
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    className="block w-full text-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition"
-                  >
-                    {isEnrolled ? "Continue Learning" : "View Course"}
-                  </Link>
-                </div>
-              </div>
+                </LinkCard>
+              </li>
             );
           })}
-        </div>
-
-        {courses.length === 0 && (
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
-            <p className="text-gray-500 dark:text-gray-400 text-lg">
-              No courses available yet. Check back soon!
-            </p>
-          </div>
-        )}
-      </main>
-    </div>
+        </ul>
+      )}
+    </ListPage>
   );
 }

@@ -1,508 +1,110 @@
 "use client";
-
-import { useState } from "react";
+// @featuretrace:assessment-risk — The full at-risk table (template B): kind tabs in the URL (?show=, UX-7c), one row per student with
+// severity, why flagged, 8-week attendance, owner and the next step.
+// Layer: frontend
+// Data flow: page.tsx (loadRisk → mergeRiskKinds) → rows → filterRisk(show) → table
+// Related: lib/supervisor/risk.ts
+//          app/dashboard/supervisor/SupervisorAnalyticsView.tsx (the overview's top-5 card)
 import Link from "next/link";
 import { useUrlParam } from "@/components/list/useUrlParam";
+import { Segmented } from "@/components/ui/Segmented";
+import { AttendanceStrip } from "@/components/charts/AttendanceStrip";
+import { DataTable, TD, TH } from "@/components/templates";
+import { filterRisk, RISK_KIND_LABEL, RISK_KINDS, type FullRiskRow, type RiskKind } from "@/lib/supervisor/risk-view";
 
-// ── Types ────────────────────────────────────────────────────────────────────
-
-interface StudentRef {
-  id: string;
-  name: string | null;
-  email: string | null;
-  dateOfBirth?: Date | null;
+export interface RiskTableRow extends FullRiskRow {
+  year: string | null;
+  weeks: boolean[];
+  /** The student's assessment page (or the promotion page when a test is overdue). */
+  action: { href: string; label: string } | null;
 }
 
-interface AgeRef {
-  displayLabel: string;
-  australianYear: string | null;
-  ageYear?: number;
-}
+const TABS = ["all", ...RISK_KINDS] as const;
+type Tab = (typeof TABS)[number];
 
-interface NoProgressPlacement {
-  id: string;
-  subject: string;
-  placedAt: string;
-  lessonsCompleted: number;
-  status: string;
-  student: StudentRef;
-  currentAge: AgeRef;
-  placedBy: { name: string | null } | null;
-}
+const SEVERITY = {
+  high: { color: "#C2362B", word: "High risk" },
+  medium: { color: "#C0601A", word: "At risk" },
+} as const;
 
-interface NeedsRevisionCompletion {
-  id: string;
-  status: string;
-  gradedAt: string | null;
-  completedAt: string | null;
-  student: StudentRef;
-  lesson: {
-    lessonNumber: number;
-    title: string;
-    subject: string;
-  };
-  placement: {
-    id: string;
-    subject: string;
-    currentAge: { displayLabel: string; australianYear: string | null };
-  } | null;
-}
-
-interface PromotionOverduePlacement {
-  id: string;
-  subject: string;
-  updatedAt: string;
-  status: string;
-  student: StudentRef;
-  currentAge: AgeRef;
-  placedBy: { name: string | null } | null;
-}
-
-interface AssessmentRiskClientProps {
-  noProgressPlacements: NoProgressPlacement[];
-  needsRevisionPlacements: NeedsRevisionCompletion[];
-  promotionOverdue: PromotionOverduePlacement[];
-}
-
-const FILTER_TABS = ["all", "no-progress", "needs-revision", "promotion-overdue"] as const;
-type FilterTab = (typeof FILTER_TABS)[number];
-
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
-function daysSince(isoDate: string): number {
-  const ms = Date.now() - new Date(isoDate).getTime();
-  return Math.floor(ms / (1000 * 60 * 60 * 24));
-}
-
-function formatDate(isoDate: string): string {
-  return new Date(isoDate).toLocaleDateString("en-AU", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-function subjectBadgeClass(subject: string): string {
-  const map: Record<string, string> = {
-    ENGLISH: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
-    MATHEMATICS: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-    SCIENCE: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200",
-    READING: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
-    WRITING: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200",
-    STEM: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200",
-  };
-  return map[subject] ?? "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200";
-}
-
-
-// ── Collapsible Section ───────────────────────────────────────────────────────
-
-interface CollapsibleSectionProps {
-  title: string;
-  count: number;
-  colorScheme: "orange" | "red" | "purple";
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}
-
-function CollapsibleSection({
-  title,
-  count,
-  colorScheme,
-  defaultOpen = true,
-  children,
-}: CollapsibleSectionProps) {
-  const [open, setOpen] = useState(defaultOpen);
-
-  const headerColors = {
-    orange:
-      "bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800 text-orange-900 dark:text-orange-100",
-    red: "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-900 dark:text-red-100",
-    purple:
-      "bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-900 dark:text-purple-100",
-  };
-
-  const badgeColors = {
-    orange: "bg-orange-500 text-white",
-    red: "bg-red-500 text-white",
-    purple: "bg-purple-500 text-white",
-  };
+export function AssessmentRiskClient({ rows }: { rows: RiskTableRow[] }) {
+  const [show, setShow] = useUrlParam<Tab>("show", TABS, "all"); // in the URL so Back works (UX-7c)
+  const visible = filterRisk(rows, show);
+  const count = (k: Tab) => (k === "all" ? rows.length : rows.filter((r) => r.kinds.includes(k as RiskKind)).length);
 
   return (
-    <div className="rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className={`w-full flex items-center justify-between px-6 py-4 border-b ${headerColors[colorScheme]} transition-colors`}
-      >
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <span
-            className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-sm font-bold ${badgeColors[colorScheme]}`}
-          >
-            {count}
-          </span>
-        </div>
-        <span className="text-xl select-none">{open ? "▲" : "▼"}</span>
-      </button>
-
-      {open && (
-        <div className="bg-white dark:bg-gray-800 p-6">
-          {count === 0 ? (
-            <p className="text-center text-gray-500 dark:text-gray-400 py-6">
-              No students in this category. All clear!
-            </p>
-          ) : (
-            children
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ── Main Component ────────────────────────────────────────────────────────────
-
-export function AssessmentRiskClient({
-  noProgressPlacements,
-  needsRevisionPlacements,
-  promotionOverdue,
-}: AssessmentRiskClientProps) {
-  const [activeFilter, setActiveFilter] = useUrlParam("show", FILTER_TABS, "all"); // in the URL so Back works (UX-7c)
-
-  const totalAtRisk =
-    noProgressPlacements.length + needsRevisionPlacements.length + promotionOverdue.length;
-
-  const filterTabs: { key: FilterTab; label: string; count: number }[] = [
-    { key: "all", label: "All", count: totalAtRisk },
-    { key: "no-progress", label: "No Progress", count: noProgressPlacements.length },
-    { key: "needs-revision", label: "Needs Revision", count: needsRevisionPlacements.length },
-    {
-      key: "promotion-overdue",
-      label: "Promotion Overdue",
-      count: promotionOverdue.length,
-    },
-  ];
-
-  const showNoProgress = activeFilter === "all" || activeFilter === "no-progress";
-  const showNeedsRevision = activeFilter === "all" || activeFilter === "needs-revision";
-  const showPromotionOverdue = activeFilter === "all" || activeFilter === "promotion-overdue";
-
-  return (
-    <div className="space-y-6">
-      {/* Page header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-          Assessment Risk Monitor
-        </h1>
-        <p className="text-gray-600 dark:text-gray-400">
-          Students requiring attention based on placement activity and lesson progress.
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <Segmented
+          label="Show students"
+          value={show}
+          onChange={setShow}
+          options={TABS.map((k) => ({
+            value: k,
+            label: `${k === "all" ? "All" : RISK_KIND_LABEL[k]} (${count(k)})`,
+          }))}
+        />
+        <p role="status" className="ml-auto text-[13px] font-medium text-ink-2 dark:text-gray-200">
+          {visible.length} student{visible.length === 1 ? "" : "s"}
         </p>
       </div>
 
-      {/* Summary stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-5">
-          <div className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-            {totalAtRisk}
-          </div>
-          <div className="text-sm text-gray-500 dark:text-gray-400">Total At-Risk Students</div>
+      {visible.length === 0 ? (
+        <div className="rounded-card border border-line bg-white px-6 py-10 text-center dark:border-gray-700 dark:bg-gray-800">
+          <p className="text-base text-ink dark:text-white">{rows.length === 0 ? "No students are flagged right now." : "No students in this group."}</p>
         </div>
-        <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg shadow-sm border border-orange-200 dark:border-orange-800 p-5">
-          <div className="text-3xl font-bold text-orange-700 dark:text-orange-300 mb-1">
-            {noProgressPlacements.length}
-          </div>
-          <div className="text-sm text-orange-600 dark:text-orange-400">No Progress (14+ days)</div>
-        </div>
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-lg shadow-sm border border-red-200 dark:border-red-800 p-5">
-          <div className="text-3xl font-bold text-red-700 dark:text-red-300 mb-1">
-            {needsRevisionPlacements.length}
-          </div>
-          <div className="text-sm text-red-600 dark:text-red-400">Needs Revision</div>
-        </div>
-        <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg shadow-sm border border-purple-200 dark:border-purple-800 p-5">
-          <div className="text-3xl font-bold text-purple-700 dark:text-purple-300 mb-1">
-            {promotionOverdue.length}
-          </div>
-          <div className="text-sm text-purple-600 dark:text-purple-400">Promotion Overdue (7+ days)</div>
-        </div>
-      </div>
-
-      {/* Filter tabs */}
-      <div className="flex flex-wrap gap-2">
-        {filterTabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setActiveFilter(tab.key)}
-            aria-pressed={activeFilter === tab.key}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-              activeFilter === tab.key
-                ? "bg-blue-600 text-white shadow"
-                : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:border-blue-400"
-            }`}
-          >
-            {tab.label}
-            {tab.count > 0 && (
-              <span
-                className={`ml-2 inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold ${
-                  activeFilter === tab.key
-                    ? "bg-white text-blue-600"
-                    : "bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200"
-                }`}
-              >
-                {tab.count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {/* Empty state (all filters) */}
-      {totalAtRisk === 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-16 text-center shadow-sm">
-          <div className="text-5xl mb-4">✅</div>
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-            No at-risk students found
-          </h3>
-          <p className="text-gray-500 dark:text-gray-400">
-            All students are progressing well. Check back later for updates.
-          </p>
-        </div>
-      )}
-
-      {/* ── Section 1: No Progress ─────────────────────────────────────────── */}
-      {showNoProgress && (
-        <CollapsibleSection
-          title="No Progress — Placed 14+ Days Ago"
-          count={noProgressPlacements.length}
-          colorScheme="orange"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {noProgressPlacements.map((p) => {
-              const days = daysSince(p.placedAt);
-              return (
-                <div
-                  key={p.id}
-                  className="border border-orange-200 dark:border-orange-800 rounded-lg p-4 bg-orange-50/50 dark:bg-orange-900/10 flex flex-col gap-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-semibold text-gray-900 dark:text-white">
-                        {p.student.name ?? "Unknown"}
-                      </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
-                        {p.student.email}
-                      </div>
-                    </div>
-                    <span
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${subjectBadgeClass(
-                        p.subject
-                      )}`}
-                    >
-                      {p.subject}
+      ) : (
+        <DataTable caption="Students at risk, highest risk first" minWidth={920}>
+          <thead>
+            <tr>
+              <th scope="col" className={`${TH} w-[220px]`}>Student</th>
+              <th scope="col" className={`${TH} w-[90px]`}>Year</th>
+              <th scope="col" className={TH}>Why flagged</th>
+              <th scope="col" className={`${TH} w-[150px]`}>Attendance, 8 wks</th>
+              <th scope="col" className={`${TH} w-[150px]`}>Owner</th>
+              <th scope="col" className={`${TH} w-[150px]`}><span className="sr-only">Next step</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((r) => (
+              <tr key={r.studentId}>
+                <th scope="row" className={`${TD} text-left font-medium`}>
+                  <span className="flex items-center gap-2.5">
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: SEVERITY[r.severity].color }} aria-hidden="true" />
+                    <span>
+                      {r.name}
+                      <span className="block text-xs font-normal text-ink-2 dark:text-gray-300">{SEVERITY[r.severity].word}</span>
                     </span>
-                  </div>
-
-                  <div className="text-sm text-gray-700 dark:text-gray-300 space-y-1">
-                    <div>
-                      <span className="text-gray-500 dark:text-gray-400">Level: </span>
-                      {p.currentAge.displayLabel}
-                      {p.currentAge.australianYear && (
-                        <span className="ml-1 text-gray-400">
-                          (Yr {p.currentAge.australianYear})
-                        </span>
-                      )}
-                    </div>
-                    <div>
-                      <span className="text-gray-500 dark:text-gray-400">Placed: </span>
-                      {formatDate(p.placedAt)}
-                    </div>
-                    <div>
-                      <span className="font-medium text-orange-700 dark:text-orange-400">
-                        {days} days since placement
-                      </span>
-                    </div>
-                    {p.placedBy && (
-                      <div>
-                        <span className="text-gray-500 dark:text-gray-400">Tutor: </span>
-                        {p.placedBy.name}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-1">
+                  </span>
+                </th>
+                <td className={`${TD} text-ink-2 dark:text-gray-300`}>{r.year ?? "—"}</td>
+                <td className={TD}>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {r.reasons.map((w) => (
+                      <li key={w} className="rounded-[10px] bg-subtle px-2 py-0.5 text-xs text-ink dark:bg-gray-700 dark:text-gray-100">{w}</li>
+                    ))}
+                  </ul>
+                </td>
+                <td className={TD}>
+                  {r.weeks.length ? <AttendanceStrip weeks={r.weeks} /> : <span className="text-xs text-ink-3 dark:text-gray-400">None marked</span>}
+                </td>
+                <td className={`${TD} text-ink-2 dark:text-gray-300`}>{r.tutor ?? "Unassigned"}</td>
+                <td className={TD}>
+                  {r.action && (
                     <Link
-                      href={`/dashboard/tutor/students/${p.student.id}/assessment`}
-                      className="flex-1 text-center text-xs font-medium px-3 py-2 rounded-md bg-orange-600 text-white hover:bg-orange-700 transition-colors"
+                      href={r.action.href}
+                      aria-label={`${r.action.label} for ${r.name}`}
+                      className="flex h-[34px] items-center justify-center rounded-[9px] border border-[#E8D3C2] px-2 text-xs font-medium text-[#A8531A] hover:border-[#C0601A] hover:text-[#7E3D12] dark:border-gray-600 dark:text-orange-300 [@media(pointer:coarse)]:h-11"
                     >
-                      View Assessment
+                      {r.action.label}
                     </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </CollapsibleSection>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
       )}
-
-      {/* ── Section 2: Needs Revision ──────────────────────────────────────── */}
-      {showNeedsRevision && (
-        <CollapsibleSection
-          title="Needs Revision — Awaiting Resubmission"
-          count={needsRevisionPlacements.length}
-          colorScheme="red"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {needsRevisionPlacements.map((c) => {
-              const refDate = c.gradedAt ?? c.completedAt;
-              const days = refDate ? daysSince(refDate) : null;
-              const subject =
-                c.placement?.subject ?? c.lesson.subject;
-
-              return (
-                <div
-                  key={c.id}
-                  className="border border-red-200 dark:border-red-800 rounded-lg p-4 bg-red-50/50 dark:bg-red-900/10 flex flex-col gap-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-semibold text-gray-900 dark:text-white">
-                        {c.student.name ?? "Unknown"}
-                      </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
-                        {c.student.email}
-                      </div>
-                    </div>
-                    <span
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${subjectBadgeClass(
-                        subject
-                      )}`}
-                    >
-                      {subject}
-                    </span>
-                  </div>
-
-                  <div className="text-sm text-gray-700 dark:text-gray-300 space-y-1">
-                    <div>
-                      <span className="text-gray-500 dark:text-gray-400">Lesson: </span>
-                      #{c.lesson.lessonNumber} — {c.lesson.title}
-                    </div>
-                    {c.placement?.currentAge && (
-                      <div>
-                        <span className="text-gray-500 dark:text-gray-400">Level: </span>
-                        {c.placement.currentAge.displayLabel}
-                        {c.placement.currentAge.australianYear && (
-                          <span className="ml-1 text-gray-400">
-                            (Yr {c.placement.currentAge.australianYear})
-                          </span>
-                        )}
-                      </div>
-                    )}
-                    {days !== null && (
-                      <div>
-                        <span className="font-medium text-red-700 dark:text-red-400">
-                          {days} day{days !== 1 ? "s" : ""} since revision requested
-                        </span>
-                      </div>
-                    )}
-                    {refDate && (
-                      <div>
-                        <span className="text-gray-500 dark:text-gray-400">Graded: </span>
-                        {formatDate(refDate)}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-1">
-                    <Link
-                      href={`/dashboard/tutor/students/${c.student.id}/assessment`}
-                      className="block text-center text-xs font-medium px-3 py-2 rounded-md bg-red-600 text-white hover:bg-red-700 transition-colors"
-                    >
-                      View Assessment
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </CollapsibleSection>
-      )}
-
-      {/* ── Section 3: Promotion Overdue ───────────────────────────────────── */}
-      {showPromotionOverdue && (
-        <CollapsibleSection
-          title="Promotion Overdue — Ready 7+ Days"
-          count={promotionOverdue.length}
-          colorScheme="purple"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {promotionOverdue.map((p) => {
-              const days = daysSince(p.updatedAt);
-              return (
-                <div
-                  key={p.id}
-                  className="border border-purple-200 dark:border-purple-800 rounded-lg p-4 bg-purple-50/50 dark:bg-purple-900/10 flex flex-col gap-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-semibold text-gray-900 dark:text-white">
-                        {p.student.name ?? "Unknown"}
-                      </div>
-                      <div className="text-xs text-gray-500 dark:text-gray-400">
-                        {p.student.email}
-                      </div>
-                    </div>
-                    <span
-                      className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${subjectBadgeClass(
-                        p.subject
-                      )}`}
-                    >
-                      {p.subject}
-                    </span>
-                  </div>
-
-                  <div className="text-sm text-gray-700 dark:text-gray-300 space-y-1">
-                    <div>
-                      <span className="text-gray-500 dark:text-gray-400">Level: </span>
-                      {p.currentAge.displayLabel}
-                      {p.currentAge.australianYear && (
-                        <span className="ml-1 text-gray-400">
-                          (Yr {p.currentAge.australianYear})
-                        </span>
-                      )}
-                    </div>
-                    <div>
-                      <span className="text-gray-500 dark:text-gray-400">Ready since: </span>
-                      {formatDate(p.updatedAt)}
-                    </div>
-                    <div>
-                      <span className="font-medium text-purple-700 dark:text-purple-400">
-                        {days} day{days !== 1 ? "s" : ""} since ready for promotion
-                      </span>
-                    </div>
-                    {p.placedBy && (
-                      <div>
-                        <span className="text-gray-500 dark:text-gray-400">Tutor: </span>
-                        {p.placedBy.name}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-1">
-                    <Link
-                      href={`/dashboard/tutor/students/${p.student.id}/promote?subject=${encodeURIComponent(p.subject)}`}
-                      className="block text-center text-xs font-medium px-3 py-2 rounded-md bg-purple-600 text-white hover:bg-purple-700 transition-colors"
-                    >
-                      Promote Student
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </CollapsibleSection>
-      )}
-    </div>
+    </>
   );
 }

@@ -1,69 +1,52 @@
-import { auth } from "@/lib/auth";
+// @featuretrace:tutor-resources — Teaching resources hub (template B): Lesson Templates and Assessment Tools, with their counts.
+// Layer: frontend
+// Data flow: auth() → prisma counts (my session templates, centre rubrics) → two link cards
+// Related: app/dashboard/tutor/resources/templates/page.tsx
+//          app/dashboard/tutor/resources/assessments/page.tsx
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import { ClipboardCheck, FileText } from "lucide-react";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { ListPage } from "@/components/templates";
+import { LinkCard } from "@/components/ui/Card";
 
 export default async function TutorResourcesPage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
+  if (user.role !== "TEACHER") redirect("/dashboard");
 
-  if (user.role !== "TEACHER") {
-    redirect("/dashboard");
-  }
+  const [templates, rubrics] = await Promise.all([
+    prisma.sessionTemplate.count({ where: { tutorId: user.id } }),
+    prisma.assessmentRubric.count({ where: { course: { centerId: user.centerId } } }),
+  ]);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-
-      <main className="container mx-auto px-4 py-8 flex-1">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">Teaching Resources</h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Access teaching materials, templates, and helpful resources
-          </p>
-        </div>
-
-        {/* Resource Categories */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Lesson Templates */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
-            <div className="text-4xl mb-4">📝</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Lesson Templates</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Pre-built lesson structures and activity templates to speed up course creation
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="/dashboard/tutor/resources/templates"
-                className="block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-center transition-colors"
-              >
-                Browse Templates
-              </Link>
-            </div>
-          </div>
-
-          {/* Assessment Tools */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
-            <div className="text-4xl mb-4">📊</div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Assessment Tools</h2>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
-              Quiz builders, rubrics, and grading templates for evaluating student performance
-            </p>
-            <div className="space-y-2">
-              <Link
-                href="/dashboard/tutor/resources/assessments"
-                className="block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-center transition-colors"
-              >
-                View Tools
-              </Link>
-            </div>
-          </div>
-        </div>
-
-      </main>
-    </div>
+    <ListPage eyebrow="Content" title="Teaching Resources" description="Templates for recurring sessions, and the rubrics and tools you assess with.">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <li>
+          <LinkCard
+            href="/dashboard/tutor/resources/templates"
+            title="Lesson Templates"
+            as="h2"
+            icon={<FileText className="h-5 w-5" />}
+            badge={`${templates} template${templates === 1 ? "" : "s"}`}
+            description="Your recurring session structures: day, time, mode and capacity."
+            className="h-full"
+          />
+        </li>
+        <li>
+          <LinkCard
+            href="/dashboard/tutor/resources/assessments"
+            title="Assessment Tools"
+            as="h2"
+            icon={<ClipboardCheck className="h-5 w-5" />}
+            badge={`${rubrics} rubric${rubrics === 1 ? "" : "s"}`}
+            description="Your centre's marking rubrics, and recording a subject assessment."
+            className="h-full"
+          />
+        </li>
+      </ul>
+    </ListPage>
   );
 }
