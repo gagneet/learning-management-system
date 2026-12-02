@@ -1,3 +1,9 @@
+// @featuretrace:exercise-item-check — Level lesson in the lesson-player frame: the lesson, its practice exercises, its status flow.
+// Layer: frontend
+// Data flow: placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient
+// Related: components/exercises/player/PlayerHeader.tsx
+//          app/api/v1/student-placements/[id]/lesson-completions/route.ts
+// Tests: tests/api/lesson-player.test.ts
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -62,12 +68,28 @@ export default async function LessonDetailPage({
       orderBy: { lessonNumber: "asc" },
     })
   );
+  // Practice attached to this lesson (an effective lesson's exercises are usable by the centre). Never send questions.
+  const exercises = await prisma.exercise.findMany({
+    where: { ageLessonId: lesson.id, isActive: true },
+    select: { id: true, title: true, questions: true },
+    orderBy: [{ sequenceOrder: "asc" }, { createdAt: "asc" }],
+  });
+  const handedIn = new Set(
+    (
+      await prisma.exerciseAttempt.findMany({
+        where: { studentId: user.id, exerciseId: { in: exercises.map((e) => e.id) }, status: { not: "IN_PROGRESS" } },
+        select: { exerciseId: true },
+        distinct: ["exerciseId"],
+      })
+    ).map((a) => a.exerciseId),
+  );
+
   const currentIdx = allLessons.findIndex((l) => l.id === lessonId);
   const prevLesson = currentIdx > 0 ? allLessons[currentIdx - 1] : null;
   const nextLesson = currentIdx < allLessons.length - 1 ? allLessons[currentIdx + 1] : null;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <>
       <PageCrumb label={lesson.title} />
       <LessonDetailClient
         placementId={placementId}
@@ -113,7 +135,13 @@ export default async function LessonDetailPage({
         prevLesson={prevLesson}
         nextLesson={nextLesson}
         totalLessons={allLessons.length}
+        exercises={exercises.map((e) => ({
+          id: e.id,
+          title: e.title,
+          questionCount: Array.isArray(e.questions) ? e.questions.length : 0,
+          done: handedIn.has(e.id),
+        }))}
       />
-    </div>
+    </>
   );
 }

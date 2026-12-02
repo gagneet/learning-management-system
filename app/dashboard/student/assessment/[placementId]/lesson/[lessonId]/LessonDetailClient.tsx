@@ -1,17 +1,18 @@
 "use client";
-
+// @featuretrace:exercise-item-check — Level lesson in the lesson-player frame (design: Student Lesson Player).
+// Layer: frontend
+// Data flow: page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id]
+// Related: components/exercises/player/PlayerHeader.tsx
+//          components/exercises/player/parts.tsx
+// Tests: tests/api/lesson-player.test.ts
 import { useState } from "react";
 import Link from "next/link";
-import {
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Star,
-  CheckCircle,
-  AlertCircle,
-  Send,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Send } from "lucide-react";
+import { lessonPath, progressSegments, subjectName } from "@/lib/exercise-player";
+import { PlayerHeader } from "@/components/exercises/player/PlayerHeader";
+import { GoalsCard, PanelCard, type Goal } from "@/components/exercises/player/parts";
+import { ToolsCard } from "@/components/exercises/player/ToolsCard";
+import { BreakPrompt } from "@/components/exercises/player/BreakPrompt";
 
 interface Props {
   placementId: string;
@@ -51,103 +52,29 @@ interface Props {
   prevLesson: { id: string; lessonNumber: number; title: string } | null;
   nextLesson: { id: string; lessonNumber: number; title: string } | null;
   totalLessons: number;
+  /** The lesson's practice exercises (no questions, only how many) and whether each has been handed in. */
+  exercises?: { id: string; title: string; questionCount: number; done: boolean }[];
 }
 
-const STATUS_CONFIG: Record<
-  string,
-  { label: string; bgClass: string; textClass: string; borderClass: string }
-> = {
-  NOT_STARTED: {
-    label: "Not Started",
-    bgClass: "bg-gray-100 dark:bg-gray-700",
-    textClass: "text-gray-600 dark:text-gray-300",
-    borderClass: "border-gray-200 dark:border-gray-600",
-  },
-  IN_PROGRESS: {
-    label: "In Progress",
-    bgClass: "bg-blue-100 dark:bg-blue-900/40",
-    textClass: "text-blue-700 dark:text-blue-300",
-    borderClass: "border-blue-200 dark:border-blue-700",
-  },
-  SUBMITTED: {
-    label: "Submitted",
-    bgClass: "bg-yellow-100 dark:bg-yellow-900/40",
-    textClass: "text-yellow-700 dark:text-yellow-300",
-    borderClass: "border-yellow-200 dark:border-yellow-700",
-  },
-  MARKED: {
-    label: "Marked",
-    bgClass: "bg-green-100 dark:bg-green-900/40",
-    textClass: "text-green-700 dark:text-green-300",
-    borderClass: "border-green-200 dark:border-green-700",
-  },
-  NEEDS_REVISION: {
-    label: "Needs Revision",
-    bgClass: "bg-red-100 dark:bg-red-900/40",
-    textClass: "text-red-700 dark:text-red-300",
-    borderClass: "border-red-200 dark:border-red-700",
-  },
+/** Status always shows as a word; colour only supports it. */
+const STATUS: Record<string, { label: string; className: string }> = {
+  NOT_STARTED: { label: "Not started", className: "bg-[#F3F1EC] text-ink-2 dark:bg-gray-700 dark:text-gray-200" },
+  IN_PROGRESS: { label: "In progress", className: "bg-[#E1F2F1] text-[#0E6E78] dark:bg-teal-900/40 dark:text-teal-200" },
+  SUBMITTED: { label: "Waiting for marking", className: "bg-[#FCF5DD] text-[#8A6408] dark:bg-yellow-900/40 dark:text-yellow-200" },
+  MARKED: { label: "Marked", className: "bg-[#E9F5EE] text-[#1F5C39] dark:bg-green-900/40 dark:text-green-200" },
+  COMPLETED: { label: "Completed", className: "bg-[#E9F5EE] text-[#1F5C39] dark:bg-green-900/40 dark:text-green-200" },
+  NEEDS_REVISION: { label: "Needs another try", className: "bg-[#FDF1E6] text-[#9A4A12] dark:bg-orange-900/40 dark:text-orange-200" },
 };
 
-function StatusBadge({ status }: { status: string }) {
-  const config = STATUS_CONFIG[status] ?? STATUS_CONFIG.NOT_STARTED;
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium border ${config.bgClass} ${config.textClass} ${config.borderClass}`}
-    >
-      {config.label}
-    </span>
-  );
-}
+const primary =
+  "inline-flex h-[60px] items-center gap-2.5 rounded-2xl bg-[#0E7C86] px-9 text-[19px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-[#0B6A73] disabled:cursor-not-allowed disabled:bg-[#E2E8E6] disabled:text-ink-3 dark:disabled:bg-gray-700 dark:disabled:text-gray-300";
+const secondary =
+  "inline-flex h-11 items-center gap-2 rounded-xl border border-[#E2E8E6] bg-white px-4 text-[15px] text-ink hover:border-[#D9D4CA] dark:border-gray-600 dark:bg-gray-800 dark:text-white";
+const info = "flex items-center justify-between gap-3 text-sm";
+const infoLabel = "text-ink-2 dark:text-gray-300";
+const infoValue = "font-medium text-ink dark:text-white";
 
-function ScoreDisplay({ percentageScore }: { percentageScore: number }) {
-  const colorClass =
-    percentageScore >= 75
-      ? "text-green-600 dark:text-green-400"
-      : percentageScore >= 50
-      ? "text-yellow-600 dark:text-yellow-400"
-      : "text-red-600 dark:text-red-400";
-
-  const bgClass =
-    percentageScore >= 75
-      ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800"
-      : percentageScore >= 50
-      ? "bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800"
-      : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800";
-
-  return (
-    <div className={`rounded-xl border p-4 ${bgClass}`}>
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
-          <Star className="w-4 h-4" />
-          Your Score
-        </span>
-        <span className={`text-2xl font-bold ${colorClass}`}>
-          {Math.round(percentageScore)}%
-        </span>
-      </div>
-      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-        <div
-          className={`h-2 rounded-full transition-all duration-500 ${
-            percentageScore >= 75
-              ? "bg-green-500"
-              : percentageScore >= 50
-              ? "bg-yellow-500"
-              : "bg-red-500"
-          }`}
-          style={{ width: `${Math.min(percentageScore, 100)}%` }}
-        />
-      </div>
-      <p className={`text-xs mt-1.5 ${colorClass}`}>
-        {percentageScore >= 75
-          ? "Excellent work!"
-          : percentageScore >= 50
-          ? "Good effort — review feedback"
-          : "Review the material and resubmit"}
-      </p>
-    </div>
-  );
-}
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 
 export function LessonDetailClient({
   placementId,
@@ -157,17 +84,16 @@ export function LessonDetailClient({
   prevLesson,
   nextLesson,
   totalLessons,
+  exercises = [],
 }: Props) {
-  const initialStatus = completion?.status ?? "NOT_STARTED";
-  const [currentStatus, setCurrentStatus] = useState(initialStatus);
+  const [currentStatus, setCurrentStatus] = useState(completion?.status ?? "NOT_STARTED");
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [showSubmitForm, setShowSubmitForm] = useState(false);
-  const [timeSpent, setTimeSpent] = useState<string>(
-    String(lesson.estimatedMinutes)
-  );
+  const [timeSpent, setTimeSpent] = useState<string>(String(lesson.estimatedMinutes));
 
   const lessonBasePath = `/dashboard/student/assessment/${placementId}/lesson`;
+  const lessonHref = `${lessonBasePath}/${lesson.id}`;
 
   const showToast = (message: string, type: "success" | "error") => {
     setToast({ message, type });
@@ -177,33 +103,26 @@ export function LessonDetailClient({
   const updateStatus = async (newStatus: string, timeSpentMinutes?: number) => {
     setLoading(true);
     try {
-      const res = await fetch(
-        `/api/v1/student-placements/${placementId}/lesson-completions`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            lessonId: lesson.id,
-            status: newStatus,
-            timeSpentMinutes,
-          }),
-        }
-      );
+      const res = await fetch(`/api/v1/student-placements/${placementId}/lesson-completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonId: lesson.id, status: newStatus, timeSpentMinutes }),
+      });
       if (res.ok) {
         const data = await res.json();
         setCurrentStatus(data.data.status);
         setShowSubmitForm(false);
         showToast(
           newStatus === "IN_PROGRESS"
-            ? "Lesson started! Good luck."
+            ? "Lesson started."
             : newStatus === "SUBMITTED"
-            ? "Lesson submitted for marking."
-            : "Status updated successfully.",
-          "success"
+              ? "Lesson handed in for marking."
+              : "Status updated.",
+          "success",
         );
       } else {
         const err = await res.json().catch(() => ({}));
-        showToast(err.error ?? "Failed to update status. Please try again.", "error");
+        showToast(err.error ?? "Couldn't update the lesson. Please try again.", "error");
       }
     } catch {
       showToast("Network error. Please try again.", "error");
@@ -217,581 +136,310 @@ export function LessonDetailClient({
     updateStatus("SUBMITTED", isNaN(minutes) || minutes <= 0 ? undefined : minutes);
   };
 
-  const difficultyPercent = Math.min(Math.max(lesson.difficultyScore, 0), 100);
+  const status = STATUS[currentStatus] ?? STATUS.NOT_STARTED;
+  const started = currentStatus !== "NOT_STARTED";
+  const handedIn = ["SUBMITTED", "MARKED", "COMPLETED"].includes(currentStatus);
+  const practised = exercises.filter((e) => e.done).length;
+  const difficulty = Math.min(Math.max(lesson.difficultyScore, 0), 100);
+  const levelName = placement.currentAge.australianYear ?? `Level ${placement.currentAge.displayLabel}`;
+  const path = lessonPath([subjectName(lesson.subject), `Level ${placement.currentAge.displayLabel}`, lesson.title]);
+  const readText = [
+    lesson.title + ".",
+    lesson.description,
+    ...(lesson.learningObjectives ?? []).map((o) => o.objective),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  const bloomsColors: Record<string, string> = {
-    Remember: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
-    Understand: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-    Apply: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300",
-    Analyze: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
-    Evaluate: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
-    Create: "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300",
-  };
+  const goals: Goal[] = [
+    { label: "Start the lesson", state: started ? "done" : "current" },
+    ...(exercises.length > 0
+      ? [
+          {
+            label: `Practise (${exercises.length} set${exercises.length === 1 ? "" : "s"})`,
+            state: practised >= exercises.length ? ("done" as const) : started ? ("current" as const) : ("todo" as const),
+            message: started && practised < exercises.length ? `${practised} of ${exercises.length} done so far.` : undefined,
+          },
+        ]
+      : []),
+    {
+      label: "Hand it in for marking",
+      state: handedIn ? "done" : started && practised >= exercises.length ? "current" : "todo",
+    },
+  ];
+
+  const timeField = (id: string, label: string) => (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink-2 dark:text-gray-300">
+        {label}
+      </label>
+      <input
+        id={id}
+        type="number"
+        min="1"
+        max="600"
+        value={timeSpent}
+        onChange={(e) => setTimeSpent(e.target.value)}
+        placeholder={String(lesson.estimatedMinutes)}
+        className="h-11 w-32 rounded-xl border border-[#E2E8E6] bg-white px-3 text-base text-ink focus:border-[#0E7C86] dark:border-gray-600 dark:bg-gray-900 dark:text-white"
+      />
+      <p className="mt-1 text-xs text-ink-3 dark:text-gray-400">Suggested: {lesson.estimatedMinutes} min</p>
+    </div>
+  );
+
+  const submitForm = (revision: boolean) => (
+    <div className="flex flex-col gap-4 rounded-[18px] border border-[#E2E8E6] bg-[#F6F8F7] p-5 dark:border-gray-600 dark:bg-gray-700/50">
+      <h3 className="text-base font-semibold text-ink dark:text-white">{revision ? "Hand in again" : "Hand in for marking"}</h3>
+      {timeField(revision ? "time-spent-revision" : "time-spent", revision ? "Extra time spent (minutes), optional" : "Time spent (minutes), optional")}
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="button" onClick={handleSubmit} disabled={loading} data-primary className={primary}>
+          <Send aria-hidden className="h-5 w-5" />
+          {loading ? "Handing in…" : revision ? "Confirm and hand in again" : "Confirm and hand in"}
+        </button>
+        <button type="button" onClick={() => setShowSubmitForm(false)} disabled={loading} className={secondary}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
 
   return (
-    <main className="container mx-auto px-4 py-8 max-w-6xl">
-      {/* Toast Notification */}
+    <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-7 px-4 pb-12 pt-8 sm:px-10">
       {toast && (
         <div
-          className={`fixed top-20 right-4 z-50 flex items-center gap-2 px-4 py-3 rounded-lg shadow-lg text-sm font-medium transition-all duration-300 ${
-            toast.type === "success"
-              ? "bg-green-600 text-white"
-              : "bg-red-600 text-white"
+          role={toast.type === "error" ? "alert" : "status"}
+          className={`fixed right-4 top-20 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-popover ${
+            toast.type === "success" ? "bg-[#1F5C39]" : "bg-[#8A2F28]"
           }`}
         >
-          {toast.type === "success" ? (
-            <CheckCircle className="w-4 h-4 flex-shrink-0" />
-          ) : (
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          )}
           {toast.message}
         </div>
       )}
 
-      {/* Breadcrumb + Navigation Row */}
-      <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400 flex-wrap">
-          <Link
-            href="/dashboard/student/assessment"
-            className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-          >
-            Assessment
-          </Link>
-          <span className="text-gray-300 dark:text-gray-600">/</span>
-          <Link
-            href="/dashboard/student/assessment"
-            className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-          >
-            {placement.subject} Level {placement.currentAge.displayLabel}
-          </Link>
-          <span className="text-gray-300 dark:text-gray-600">/</span>
-          <span className="text-gray-700 dark:text-gray-300 font-medium">
-            Lesson {lesson.lessonNumber}
-          </span>
-        </nav>
+      <PlayerHeader
+        exitHref="/dashboard/student/assessment"
+        path={path}
+        segments={exercises.length > 0 ? progressSegments(exercises.length, practised, exercises.map((e) => e.done)) : undefined}
+        current={Math.min(practised, Math.max(exercises.length - 1, 0))}
+        readText={readText}
+      />
 
-        {/* Prev / Next navigation */}
-        <div className="flex items-center gap-2">
-          {prevLesson ? (
-            <Link
-              href={`${lessonBasePath}/${prevLesson.id}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-              title={`Lesson ${prevLesson.lessonNumber}: ${prevLesson.title}`}
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">
-                Lesson {prevLesson.lessonNumber}
-              </span>
-            </Link>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-sm text-gray-300 dark:text-gray-600 cursor-not-allowed">
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">First</span>
-            </span>
-          )}
-
-          <span className="text-xs text-gray-400 dark:text-gray-500 px-1">
-            {lesson.lessonNumber} / {totalLessons}
-          </span>
-
-          {nextLesson ? (
-            <Link
-              href={`${lessonBasePath}/${nextLesson.id}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-              title={`Lesson ${nextLesson.lessonNumber}: ${nextLesson.title}`}
-            >
-              <span className="hidden sm:inline">
-                Lesson {nextLesson.lessonNumber}
-              </span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-sm text-gray-300 dark:text-gray-600 cursor-not-allowed">
-              <span className="hidden sm:inline">Last</span>
-              <ChevronRight className="w-4 h-4" />
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Main two-column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT COLUMN — 2/3 */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Title card */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
-            <div className="flex items-start justify-between gap-4 flex-wrap">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">
-                    Lesson {lesson.lessonNumber}
-                  </p>
-                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white leading-tight">
-                    {lesson.title}
-                  </h1>
-                </div>
+      <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="flex flex-col gap-5">
+          <section className="flex flex-col gap-8 rounded-[24px] border border-[#E2E8E6] bg-white px-5 py-7 dark:border-gray-700 dark:bg-gray-800 sm:px-12 sm:py-10">
+            <div className="flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="font-mono text-[13px] text-ink-2 dark:text-gray-300">
+                  LESSON {lesson.lessonNumber} OF {totalLessons}
+                </span>
+                <span className={`rounded-full px-3 py-1 text-sm font-medium ${status.className}`}>{status.label}</span>
               </div>
-              <StatusBadge status={currentStatus} />
+              <h1 className="font-read text-[26px] font-medium leading-[1.3] text-ink dark:text-white sm:text-[34px]">{lesson.title}</h1>
             </div>
-          </div>
 
-          {/* Description */}
-          {lesson.description && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
-              <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-3">
-                Overview
-              </h2>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
-                {lesson.description}
-              </p>
-            </div>
-          )}
+            {lesson.description && (
+              <p className="whitespace-pre-wrap font-read text-lg leading-relaxed text-ink dark:text-gray-100 sm:text-[19px]">{lesson.description}</p>
+            )}
 
-          {/* Learning Objectives */}
-          {lesson.learningObjectives && lesson.learningObjectives.length > 0 && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
-              <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
-                Learning Objectives
-              </h2>
-              <ul className="space-y-3">
-                {lesson.learningObjectives.map((obj, idx) => (
-                  <li key={idx} className="flex items-start gap-3">
-                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">
-                      {idx + 1}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-gray-700 dark:text-gray-200 text-sm leading-relaxed">
+            {lesson.learningObjectives && lesson.learningObjectives.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <h2 className="text-lg font-semibold text-ink dark:text-white">What you will learn</h2>
+                <ol className="flex flex-col gap-3">
+                  {lesson.learningObjectives.map((obj, idx) => (
+                    <li key={idx} className="flex items-start gap-3">
+                      <span aria-hidden className="mt-0.5 flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#0E7C86] text-[13px] font-semibold text-white">
+                        {idx + 1}
+                      </span>
+                      <span className="font-read text-lg leading-relaxed text-ink dark:text-gray-100">
                         {obj.objective}
-                      </p>
-                      {obj.bloomsLevel && (
-                        <span
-                          className={`inline-block mt-1 px-2 py-0.5 rounded text-xs font-medium ${
-                            bloomsColors[obj.bloomsLevel] ??
-                            "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300"
-                          }`}
-                        >
-                          {obj.bloomsLevel}
+                        {obj.bloomsLevel && <span className="ml-2 font-mono text-xs uppercase text-ink-3 dark:text-gray-400">{obj.bloomsLevel}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {exercises.length > 0 && (
+              <div className="flex flex-col gap-3">
+                <h2 className="text-lg font-semibold text-ink dark:text-white">Practice</h2>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {exercises.map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        href={`/dashboard/student/exercises/${e.id}?back=${encodeURIComponent(lessonHref)}`}
+                        className={`flex min-h-[88px] items-center gap-4 rounded-[18px] border-[3px] px-5 py-3 transition-colors duration-150 ease-out ${
+                          e.done
+                            ? "border-[#CFE6D8] bg-[#E9F5EE] dark:border-green-800 dark:bg-green-900/30"
+                            : "border-[#E2E8E6] bg-white hover:border-[#0E7C86] dark:border-gray-600 dark:bg-gray-800"
+                        }`}
+                      >
+                        <span className="flex flex-1 flex-col">
+                          <span className="font-read text-xl font-bold text-ink dark:text-white">{e.title}</span>
+                          <span className="text-sm text-ink-2 dark:text-gray-300">
+                            {e.questionCount} question{e.questionCount === 1 ? "" : "s"}
+                            {e.done && " · Done"}
+                          </span>
                         </span>
-                      )}
-                    </div>
-                  </li>
+                        {e.done ? (
+                          <Check aria-hidden className="h-6 w-6 text-[#2E7D4F] dark:text-green-300" />
+                        ) : (
+                          <ArrowRight aria-hidden className="h-6 w-6 text-[#0E7C86] dark:text-teal-300" />
+                        )}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Status flow */}
+            <div className="flex flex-col gap-4 border-t border-[#E2E8E6] pt-6 dark:border-gray-700">
+              {currentStatus === "NOT_STARTED" && (
+                <div className="flex flex-wrap items-center gap-4">
+                  <p className="text-[15px] text-ink-2 dark:text-gray-300">About {lesson.estimatedMinutes} minutes.</p>
+                  <button type="button" onClick={() => updateStatus("IN_PROGRESS")} disabled={loading} data-primary className={`${primary} ml-auto`}>
+                    {loading ? "Starting…" : "Start lesson"}
+                    <ArrowRight aria-hidden className="h-5 w-5" />
+                  </button>
+                </div>
+              )}
+
+              {currentStatus === "IN_PROGRESS" &&
+                (showSubmitForm ? (
+                  submitForm(false)
+                ) : (
+                  <div className="flex flex-wrap items-center gap-4">
+                    <p className="text-[15px] text-ink-2 dark:text-gray-300">When the work is finished, hand it in for your tutor to mark.</p>
+                    <button type="button" onClick={() => setShowSubmitForm(true)} disabled={loading} data-primary className={`${primary} ml-auto`}>
+                      <Send aria-hidden className="h-5 w-5" />
+                      Hand in for marking
+                    </button>
+                  </div>
                 ))}
-              </ul>
-            </div>
-          )}
 
-          {/* Curriculum Alignment */}
-          {(lesson.curriculumCode || lesson.strandArea) && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
-              <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
-                Curriculum Alignment
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {lesson.curriculumCode && (
-                  <div>
-                    <p className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">
-                      Curriculum Code
-                    </p>
-                    <p className="text-sm font-mono font-medium text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded-lg">
-                      {lesson.curriculumCode}
-                    </p>
-                  </div>
-                )}
-                {lesson.strandArea && (
-                  <div>
-                    <p className="text-xs text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">
-                      Strand / Area
-                    </p>
-                    <p className="text-sm font-medium text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-700 px-3 py-2 rounded-lg">
-                      {lesson.strandArea}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+              {currentStatus === "SUBMITTED" && (
+                <p role="status" className="flex items-center gap-3 rounded-[18px] border-2 border-[#F0DFA6] bg-[#FCF5DD] px-5 py-4 text-[15px] text-[#6B4E06] dark:border-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200">
+                  <Clock aria-hidden className="h-5 w-5 flex-none" />
+                  Waiting for marking. Your tutor will look at this lesson soon.
+                </p>
+              )}
 
-          {/* Action Section */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6 shadow-sm">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-4">
-              Actions
-            </h2>
+              {(currentStatus === "MARKED" || currentStatus === "COMPLETED") && (
+                <p className="flex items-center gap-3 rounded-[18px] border-2 border-[#BFE3CD] bg-[#E9F5EE] px-5 py-4 text-[15px] text-[#1F5C39] dark:border-green-800 dark:bg-green-900/30 dark:text-green-200">
+                  <Check aria-hidden className="h-5 w-5 flex-none" />
+                  This lesson has been marked{completion?.gradedBy ? ` by ${completion.gradedBy.name ?? "your tutor"}` : ""}.
+                </p>
+              )}
 
-            {/* NOT_STARTED */}
-            {(currentStatus === "NOT_STARTED") && (
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                <button
-                  onClick={() => updateStatus("IN_PROGRESS")}
-                  disabled={loading}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium text-sm transition-colors"
-                >
-                  {loading ? (
-                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
+              {currentStatus === "NEEDS_REVISION" && (
+                <>
+                  <p className="rounded-[18px] border-2 border-[#F2D3AE] bg-[#FDF1E6] px-5 py-4 text-[15px] text-[#7A3F0B] dark:border-orange-800 dark:bg-orange-900/30 dark:text-orange-200">
+                    This lesson needs another try. Read your tutor&apos;s notes, make the changes, then hand it in again.
+                  </p>
+                  {showSubmitForm ? (
+                    submitForm(true)
                   ) : (
-                    <BookOpen className="w-4 h-4" />
+                    <button type="button" onClick={() => setShowSubmitForm(true)} disabled={loading} data-primary className={`${primary} ml-auto`}>
+                      <Send aria-hidden className="h-5 w-5" />
+                      Hand in again
+                    </button>
                   )}
-                  Start Lesson
-                </button>
-                <p className="text-xs text-gray-400 dark:text-gray-500">
-                  You haven&apos;t started this lesson yet. Click to begin.
-                </p>
-              </div>
-            )}
-
-            {/* IN_PROGRESS */}
-            {currentStatus === "IN_PROGRESS" && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                  <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse flex-shrink-0" />
-                  <p className="text-sm text-blue-700 dark:text-blue-300">
-                    This lesson is in progress. Complete your work, then submit for marking.
-                  </p>
-                </div>
-
-                {!showSubmitForm ? (
-                  <button
-                    onClick={() => setShowSubmitForm(true)}
-                    disabled={loading}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-medium text-sm transition-colors"
-                  >
-                    <Send className="w-4 h-4" />
-                    Submit for Marking
-                  </button>
-                ) : (
-                  <div className="border border-gray-200 dark:border-gray-600 rounded-xl p-4 bg-gray-50 dark:bg-gray-700/50 space-y-4">
-                    <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                      Submit for Marking
-                    </h3>
-                    <div>
-                      <label
-                        htmlFor="time-spent"
-                        className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5"
-                      >
-                        Time spent (minutes) — optional
-                      </label>
-                      <input
-                        id="time-spent"
-                        type="number"
-                        min="1"
-                        max="600"
-                        value={timeSpent}
-                        onChange={(e) => setTimeSpent(e.target.value)}
-                        className="w-32 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                        placeholder={String(lesson.estimatedMinutes)}
-                      />
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                        Suggested: {lesson.estimatedMinutes} min
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={handleSubmit}
-                        disabled={loading}
-                        className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-medium text-sm transition-colors"
-                      >
-                        {loading ? (
-                          <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                          </svg>
-                        ) : (
-                          <Send className="w-4 h-4" />
-                        )}
-                        Confirm Submission
-                      </button>
-                      <button
-                        onClick={() => setShowSubmitForm(false)}
-                        disabled={loading}
-                        className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* SUBMITTED */}
-            {currentStatus === "SUBMITTED" && (
-              <div className="flex items-center gap-3 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-yellow-100 dark:bg-yellow-900/40 flex items-center justify-center">
-                  <Clock className="w-4 h-4 text-yellow-600 dark:text-yellow-400" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-yellow-800 dark:text-yellow-300">
-                    Awaiting marking...
-                  </p>
-                  <p className="text-xs text-yellow-600 dark:text-yellow-400 mt-0.5">
-                    Your teacher will review and mark this lesson soon.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* MARKED */}
-            {currentStatus === "MARKED" && (
-              <div className="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0" />
-                <div>
-                  <p className="text-sm font-medium text-green-800 dark:text-green-300">
-                    This lesson has been marked.
-                  </p>
-                  {completion?.gradedBy && (
-                    <p className="text-xs text-green-600 dark:text-green-400 mt-0.5">
-                      Graded by {completion.gradedBy.name ?? "your teacher"}
-                    </p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* NEEDS_REVISION */}
-            {currentStatus === "NEEDS_REVISION" && (
-              <div className="space-y-4">
-                <div className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
-                  <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-medium text-red-800 dark:text-red-300">
-                      Revision required
-                    </p>
-                    <p className="text-xs text-red-600 dark:text-red-400 mt-0.5">
-                      Please review the feedback below, make corrections, and resubmit.
-                    </p>
-                  </div>
-                </div>
-
-                {!showSubmitForm ? (
-                  <button
-                    onClick={() => setShowSubmitForm(true)}
-                    disabled={loading}
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white font-medium text-sm transition-colors"
-                  >
-                    <Send className="w-4 h-4" />
-                    Resubmit
-                  </button>
-                ) : (
-                  <div className="border border-gray-200 dark:border-gray-600 rounded-xl p-4 bg-gray-50 dark:bg-gray-700/50 space-y-4">
-                    <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                      Resubmit for Marking
-                    </h3>
-                    <div>
-                      <label
-                        htmlFor="time-spent-revision"
-                        className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5"
-                      >
-                        Additional time spent (minutes) — optional
-                      </label>
-                      <input
-                        id="time-spent-revision"
-                        type="number"
-                        min="1"
-                        max="600"
-                        value={timeSpent}
-                        onChange={(e) => setTimeSpent(e.target.value)}
-                        className="w-32 px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
-                      />
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={handleSubmit}
-                        disabled={loading}
-                        className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white font-medium text-sm transition-colors"
-                      >
-                        {loading ? (
-                          <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                          </svg>
-                        ) : (
-                          <Send className="w-4 h-4" />
-                        )}
-                        Confirm Resubmission
-                      </button>
-                      <button
-                        onClick={() => setShowSubmitForm(false)}
-                        disabled={loading}
-                        className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN — 1/3 */}
-        <div className="space-y-4">
-          {/* Lesson Info Card */}
-          <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-            <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-4 uppercase tracking-wide">
-              Lesson Info
-            </h2>
-            <div className="space-y-4">
-              {/* Difficulty */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-gray-500 dark:text-gray-400">Difficulty</span>
-                  <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                    {difficultyPercent}%
-                  </span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      difficultyPercent >= 75
-                        ? "bg-red-500"
-                        : difficultyPercent >= 50
-                        ? "bg-yellow-500"
-                        : "bg-green-500"
-                    }`}
-                    style={{ width: `${difficultyPercent}%` }}
-                  />
-                </div>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                  {difficultyPercent >= 75
-                    ? "Challenging"
-                    : difficultyPercent >= 50
-                    ? "Moderate"
-                    : "Foundational"}
-                </p>
-              </div>
-
-              {/* Estimated time */}
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                  <Clock className="w-3.5 h-3.5" />
-                  Estimated Time
-                </span>
-                <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                  {lesson.estimatedMinutes} min
-                </span>
-              </div>
-
-              {/* Subject badge */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-500 dark:text-gray-400">Subject</span>
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
-                  {lesson.subject}
-                </span>
-              </div>
-
-              {/* Level badge */}
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-gray-500 dark:text-gray-400">Level</span>
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">
-                  {placement.currentAge.australianYear
-                    ? placement.currentAge.australianYear
-                    : `Level ${placement.currentAge.displayLabel}`}
-                </span>
-              </div>
-
-              {/* Progress in placement */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-gray-500 dark:text-gray-400">Overall Progress</span>
-                  <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-                    {placement.lessonsCompleted} / 25
-                  </span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
-                  <div
-                    className="h-1.5 rounded-full bg-blue-500 transition-all duration-300"
-                    style={{ width: `${Math.min((placement.lessonsCompleted / 25) * 100, 100)}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Promotion badge */}
-              {placement.readyForPromotion && (
-                <div className="flex items-center gap-2 p-2.5 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-                  <Star className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" />
-                  <p className="text-xs font-medium text-green-700 dark:text-green-300">
-                    Ready for promotion!
-                  </p>
-                </div>
+                </>
               )}
             </div>
-          </div>
+          </section>
 
-          {/* Score Card (shown if marked) */}
-          {(currentStatus === "MARKED" || currentStatus === "NEEDS_REVISION") &&
-            completion?.percentageScore != null && (
-              <ScoreDisplay percentageScore={completion.percentageScore} />
+          <nav aria-label="Other lessons" className="flex items-center justify-between gap-3">
+            {prevLesson ? (
+              <Link href={`${lessonBasePath}/${prevLesson.id}`} className={secondary} title={prevLesson.title}>
+                <ChevronLeft aria-hidden className="h-4 w-4" />
+                Lesson {prevLesson.lessonNumber}
+              </Link>
+            ) : (
+              <span />
             )}
+            {nextLesson && (
+              <Link href={`${lessonBasePath}/${nextLesson.id}`} className={secondary} title={nextLesson.title}>
+                Lesson {nextLesson.lessonNumber}
+                <ChevronRight aria-hidden className="h-4 w-4" />
+              </Link>
+            )}
+          </nav>
+        </div>
 
-          {/* Feedback Card */}
+        <aside className="flex flex-col gap-5" aria-label="Goals, tools and lesson details">
+          <GoalsCard goals={goals} />
+          <ToolsCard fractionStrips={lesson.subject === "MATHEMATICS"} />
+          {currentStatus === "IN_PROGRESS" && <BreakPrompt />}
+
+          {(currentStatus === "MARKED" || currentStatus === "NEEDS_REVISION") && completion?.percentageScore != null && (
+            <PanelCard title="Your score">
+              <p className="text-3xl font-semibold text-ink dark:text-white">{Math.round(completion.percentageScore)}%</p>
+            </PanelCard>
+          )}
+
           {completion?.feedback && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                Teacher Feedback
-              </h2>
-              <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
-                {completion.feedback}
-              </p>
-              {completion.gradedBy && (
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
-                  — {completion.gradedBy.name ?? "Teacher"}
-                </p>
-              )}
-            </div>
+            <PanelCard title="Notes from your tutor">
+              <p className="whitespace-pre-wrap font-read text-base leading-relaxed text-ink dark:text-gray-100">{completion.feedback}</p>
+              {completion.gradedBy && <p className="text-sm text-ink-2 dark:text-gray-300">{completion.gradedBy.name ?? "Your tutor"}</p>}
+            </PanelCard>
           )}
 
-          {/* Timing details (if started) */}
-          {(completion?.startedAt || completion?.completedAt || completion?.timeSpentMinutes) && (
-            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-gray-400 dark:text-gray-500" />
-                Timing
-              </h2>
-              <div className="space-y-2 text-xs">
-                {completion.startedAt && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-400 dark:text-gray-500">Started</span>
-                    <span className="text-gray-700 dark:text-gray-300 font-medium">
-                      {new Date(completion.startedAt).toLocaleDateString("en-AU", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </span>
-                  </div>
-                )}
-                {completion.completedAt && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-400 dark:text-gray-500">Submitted</span>
-                    <span className="text-gray-700 dark:text-gray-300 font-medium">
-                      {new Date(completion.completedAt).toLocaleDateString("en-AU", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                    </span>
-                  </div>
-                )}
-                {completion.timeSpentMinutes != null && (
-                  <div className="flex justify-between">
-                    <span className="text-gray-400 dark:text-gray-500">Time spent</span>
-                    <span className="text-gray-700 dark:text-gray-300 font-medium">
-                      {completion.timeSpentMinutes} min
-                    </span>
-                  </div>
-                )}
+          <PanelCard title="About this lesson">
+            <dl className="flex flex-col gap-2.5">
+              <div className={info}>
+                <dt className={infoLabel}>Level</dt>
+                <dd className={infoValue}>{levelName}</dd>
               </div>
-            </div>
-          )}
-        </div>
+              <div className={info}>
+                <dt className={infoLabel}>Time</dt>
+                <dd className={infoValue}>About {lesson.estimatedMinutes} min</dd>
+              </div>
+              <div className={info}>
+                <dt className={infoLabel}>Difficulty</dt>
+                <dd className={infoValue}>{difficulty >= 75 ? "Challenging" : difficulty >= 50 ? "Moderate" : "Foundational"}</dd>
+              </div>
+              <div className={info}>
+                <dt className={infoLabel}>Lessons done at this level</dt>
+                <dd className={infoValue}>{placement.lessonsCompleted} of 25</dd>
+              </div>
+              {lesson.strandArea && (
+                <div className={info}>
+                  <dt className={infoLabel}>Strand</dt>
+                  <dd className={infoValue}>{lesson.strandArea}</dd>
+                </div>
+              )}
+              {lesson.curriculumCode && (
+                <div className={info}>
+                  <dt className={infoLabel}>Curriculum code</dt>
+                  <dd className={`${infoValue} font-mono`}>{lesson.curriculumCode}</dd>
+                </div>
+              )}
+              {completion?.startedAt && (
+                <div className={info}>
+                  <dt className={infoLabel}>Started</dt>
+                  <dd className={infoValue}>{shortDate(completion.startedAt)}</dd>
+                </div>
+              )}
+              {completion?.completedAt && (
+                <div className={info}>
+                  <dt className={infoLabel}>Handed in</dt>
+                  <dd className={infoValue}>{shortDate(completion.completedAt)}</dd>
+                </div>
+              )}
+              {completion?.timeSpentMinutes != null && (
+                <div className={info}>
+                  <dt className={infoLabel}>Time spent</dt>
+                  <dd className={infoValue}>{completion.timeSpentMinutes} min</dd>
+                </div>
+              )}
+            </dl>
+            {placement.readyForPromotion && (
+              <p className="rounded-xl bg-[#E9F5EE] px-3.5 py-3 text-sm text-[#1F5C39] dark:bg-green-900/30 dark:text-green-200">Ready for promotion.</p>
+            )}
+          </PanelCard>
+        </aside>
       </div>
     </main>
   );
