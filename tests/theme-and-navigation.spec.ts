@@ -49,16 +49,19 @@ test.describe("Dashboard Card Navigation - Student", () => {
     await login(page, "student");
   });
 
-  test("Today's Lessons card links to sessions", async ({ page }) => {
-    await expectCardLink(page, "Today's Lessons", "/dashboard/student/sessions");
+  // Redesign (Student Home - Middle): no stat tiles and no XP total for children; the home's links go to the detail pages.
+  test("Homework 'See all' links to homework", async ({ page }) => {
+    await expectCardLink(page, "See all homework", "/dashboard/student/homework");
   });
 
-  test("Total XP card links to gamification", async ({ page }) => {
-    await expectCardLink(page, "Total XP", "/dashboard/student/gamification");
+  test("the level card links to the levels page", async ({ page }) => {
+    await expectCardLink(page, "See my levels", "/dashboard/student/assessment");
   });
 
-  test("Badges Earned card links to gamification", async ({ page }) => {
-    await expectCardLink(page, "Badges Earned", "/dashboard/student/gamification");
+  test("awards are a tab, not an XP card", async ({ page }) => {
+    const tabs = page.getByRole("navigation", { name: "Main" });
+    await expect(tabs.locator("a[href='/dashboard/student/gamification']")).toHaveCount(1);
+    await expect(page.locator("main").getByText(/Total XP|Badges Earned/)).toHaveCount(0);
   });
 });
 

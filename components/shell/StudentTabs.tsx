@@ -8,17 +8,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { Hand, MoreHorizontal } from "lucide-react";
 import { getNavForRole, type NavItem } from "@/components/dashboard/config/dashboardActions";
-import AccountMenu, { type ShellUser } from "./AccountMenu";
+import AccountMenu, { AWARDS_HREF, showsNavItem, type ShellUser } from "./AccountMenu";
 import Wayfinding, { useTrail } from "./Breadcrumbs";
 import { activeHref } from "./SideNav";
 
 const HELP = "/dashboard/student/help";
-const AWARDS = "/dashboard/student/gamification";
 
 /** Tabs: Today (Home), the student's shortcuts and awards; the rest under More. Help is its own red button. */
-export function studentTabs(): { tabs: NavItem[]; more: NavItem[] } {
-  const all = getNavForRole("STUDENT").filter((n) => n.href !== HELP);
-  const isTab = (n: NavItem) => n.primary || n.href === AWARDS;
+export function studentTabs(user: Pick<ShellUser, "rewards"> = {}): { tabs: NavItem[]; more: NavItem[] } {
+  const all = getNavForRole("STUDENT").filter((n) => n.href !== HELP && showsNavItem(user, n.href));
+  const isTab = (n: NavItem) => n.primary || n.href === AWARDS_HREF;
   return {
     tabs: all.filter(isTab).map((n) => (n.title === "Home" ? { ...n, title: "Today" } : n)),
     more: all.filter((n) => !isTab(n)),
@@ -38,7 +37,7 @@ export function HelpButton({ className = "" }: { className?: string }) {
 }
 
 export default function StudentTabs({ user }: { user: ShellUser }) {
-  const { tabs, more } = studentTabs();
+  const { tabs, more } = studentTabs(user);
   const { crumbs, back } = useTrail(user.role);
   const current = activeHref([...tabs, ...more], crumbs.map((c) => c.href));
   const tab = (n: NavItem) => {

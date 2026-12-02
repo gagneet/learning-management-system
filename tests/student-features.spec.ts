@@ -96,7 +96,7 @@ test.describe("Student Achievements (one page, no leaderboard)", () => {
     const res = await page.goto("/dashboard/student/achievements");
     expect(res?.status()).toBe(404);
     await page.goto("/dashboard/student/gamification");
-    await expect(page.getByRole("heading", { name: /My Badges/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Badges", exact: true })).toBeVisible();
   });
 
   test("no ranked list of children is shown", async ({ page }) => {
@@ -122,17 +122,19 @@ test.describe("Student Sessions Page", () => {
   });
 });
 
+// Redesign: the home has no Quick Actions grid; the 9–13 shell's tabs (and its More menu) carry these links.
 test.describe("Student Dashboard Quick Actions", () => {
   test.beforeEach(async ({ page }) => {
     await loginAsStudent(page);
     await page.goto("/dashboard/student");
   });
 
-  test("should display Quick Actions section", async ({ page }) => {
-    await expect(page.getByText("Quick Actions")).toBeVisible();
+  test("the old Quick Actions section is gone", async ({ page }) => {
+    await expect(page.getByText("Quick Actions")).toHaveCount(0);
   });
 
   test("should show Browse Courses action", async ({ page }) => {
+    await page.getByRole("navigation", { name: "Main" }).getByText("More", { exact: true }).click();
     await expect(page.getByRole("link", { name: /Browse Courses/i }).first()).toBeVisible();
   });
 

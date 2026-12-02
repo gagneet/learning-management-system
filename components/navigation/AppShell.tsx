@@ -17,6 +17,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { shellFor } from "@/lib/navigation";
 import { studentTier, type StudentTier } from "@/lib/student-band";
+import { gamificationFor } from "@/lib/gamification-settings";
 import { CHILD_COOKIE, selectedChild, type ChildRef } from "@/lib/parent-child";
 import { Footer } from "@/components/Footer";
 import { NavigationProvider } from "./NavigationProvider";
@@ -40,9 +41,13 @@ export default async function AppShell({ children }: { children: ReactNode }) {
   let kids: ChildRef[] = [];
   let selectedId: string | null = null;
   if (u.role === "STUDENT") {
-    const me = await prisma.user.findUnique({ where: { id: u.id }, select: { dateOfBirth: true, avatar: true } });
+    const [me, settings] = await Promise.all([
+      prisma.user.findUnique({ where: { id: u.id }, select: { dateOfBirth: true, avatar: true } }),
+      gamificationFor(u.centerId),
+    ]);
     tier = studentTier(me?.dateOfBirth);
     user.avatar = me?.avatar;
+    user.rewards = settings.enabled;
   } else if (u.role === "PARENT") {
     const [rows, jar] = await Promise.all([
       prisma.user.findMany({ where: { parentId: u.id }, select: { id: true, name: true }, orderBy: { name: "asc" } }),

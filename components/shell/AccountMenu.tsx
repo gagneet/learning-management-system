@@ -18,7 +18,13 @@ export interface ShellUser {
   avatar?: string | null;
   /** Not shown for SUPER_ADMIN, who works across centres. */
   centreName?: string | null;
+  /** Students: the centre's rewards switch (lib/gamification-settings.ts). false hides the awards link; default shown. */
+  rewards?: boolean;
 }
+
+/** The student's awards page; hidden from the shell while the centre's rewards are switched off. */
+export const AWARDS_HREF = "/dashboard/student/gamification";
+export const showsNavItem = (user: Pick<ShellUser, "rewards">, href: string): boolean => user.rewards !== false || href !== AWARDS_HREF;
 
 export const initials = (name: string): string =>
   name

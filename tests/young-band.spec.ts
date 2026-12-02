@@ -86,3 +86,13 @@ test("D6 positive: staff can mark this device from Settings", async ({ page }) =
   await page.getByRole("button", { name: /Stop treating/ }).click();
   expect((await page.context().cookies()).some((c) => c.name === "centre_device" && c.value === "1")).toBe(false);
 });
+
+test("positive: the 5–8 home says hi in big type and shows My stars (design: Student Home - Young)", async ({ page }) => {
+  await login(page, "student4");
+  await page.goto("/dashboard/student");
+  await expect(page.getByRole("heading", { level: 1, name: /^Hi .+!$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /My stars/ })).toHaveAttribute("href", "/dashboard/student/gamification");
+  const start = page.locator("main [data-primary]");
+  if ((await start.count()) > 0) expect((await start.first().boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(64);
+  await expect(page.locator("main")).not.toContainText(/\bXP\b|Leaderboard|Streak/i);
+});

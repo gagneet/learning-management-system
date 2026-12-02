@@ -66,36 +66,28 @@ test.describe("Student Dashboard", () => {
     await login(page, "student");
   });
 
-  test("should display the welcome heading", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1, name: /Welcome back,/ })).toBeVisible();
+  // student@lms.com is 10: the 9–13 home (design: Student Home - Middle).
+  test("greets the student by first name in the one h1", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: /^Hey .+, ready for today\?$/ })).toBeVisible();
   });
 
-  test("should display welcome message with student name", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: /Welcome back,/ })).toBeVisible(); // not the route announcer
+  test("shows today's plan and homework", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Today's plan", level: 2 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Homework", level: 2 })).toBeVisible();
   });
 
-  test("should display Today's Lessons stat", async ({ page }) => {
-    await expect(page.getByText("Today's Lessons")).toBeVisible();
+  test("shows the level card in Year levels with a lessons meter", async ({ page }) => {
+    await expect(page.getByRole("meter").first()).toBeVisible();
+    await expect(page.locator("main")).toContainText(/Year \d+|Year level pending/);
   });
 
-  test("should display Total XP stat", async ({ page }) => {
-    await expect(page.getByText("Total XP")).toBeVisible();
+  test("shows the tutor's shared note", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "From your tutor" })).toBeVisible();
   });
 
-  test("should display Reading Age stat", async ({ page }) => {
-    await expect(page.getByRole("link", { name: "Reading Age", exact: true })).toBeVisible();
-  });
-
-  test("should display Level stat", async ({ page }) => {
-    await expect(page.getByRole("link", { name: "Level", exact: true })).toBeVisible();
-  });
-
-  test("shows no loss-framed streak (removed in GAM-1)", async ({ page }) => {
-    await expect(page.getByText("Activity Streak")).toHaveCount(0);
-  });
-
-  test("should display Badges Earned section", async ({ page }) => {
-    await expect(page.getByText("Badges Earned")).toBeVisible();
+  test("no XP totals, XP levels, leaderboards or streaks (gamification research §3)", async ({ page }) => {
+    const main = page.locator("main");
+    await expect(main).not.toContainText(/Total XP|\bXP\b|Leaderboard|Streak|Badges Earned/i);
   });
 
   test("should display Upcoming Sessions section", async ({ page }) => {
@@ -199,25 +191,18 @@ test.describe("Supervisor Dashboard", () => {
 });
 
 test.describe("Dashboard with Seed Data", () => {
-  test("student dashboard should show today's sessions", async ({ page }) => {
+  test("student dashboard should show today's plan (or say there is no lesson)", async ({ page }) => {
     await login(page, "student");
-    
-    // Check Today's Lessons stat
-    await expect(page.getByText("Today's Lessons")).toBeVisible();
-    
-    // Check Upcoming Sessions section exists
-    await expect(
-      page.getByRole("heading", { name: "Upcoming Sessions" })
-    ).toBeVisible();
+    const plan = page.locator("section").filter({ has: page.getByRole("heading", { name: "Today's plan" }) });
+    await expect(plan).toBeVisible();
+    // Either the plan's steps with a Continue, or the "no lesson" line with a link to the sessions list.
+    await expect(plan.getByRole("link", { name: /^Continue: |See my sessions/ }).first()).toBeVisible();
   });
 
-  test("student dashboard should show assignments due", async ({ page }) => {
+  test("student dashboard should show homework due", async ({ page }) => {
     await login(page, "student");
-    
-    // Check Assignments Due section exists
-    await expect(
-      page.getByRole("heading", { name: "Assignments Due" })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Homework", level: 2 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See all homework" })).toHaveAttribute("href", "/dashboard/student/homework");
   });
 
   test("tutor dashboard should show marking queue", async ({ page }) => {
