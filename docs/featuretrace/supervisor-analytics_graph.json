@@ -1,7 +1,7 @@
 {
   "tag": "supervisor-analytics",
   "generated_by": "repolens featuretrace map",
-  "node_count": 5,
+  "node_count": 6,
   "nodes": [
     {
       "file": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
@@ -27,11 +27,26 @@
       "tag": "supervisor-analytics",
       "layer": "frontend",
       "description": "Centre overview for supervisors, centre admins and finance (finance sees revenue first).",
-      "data_flow": "?period= → periodRanges (centre timezone) → Prisma (centre-scoped) → lib/supervisor-analytics → SupervisorAnalyticsView",
+      "data_flow": "?period= → loadSupervisorOverview (lib/supervisor/overview.ts) → SupervisorAnalyticsView",
       "related": [
-        "lib/supervisor-analytics.ts",
+        "lib/supervisor/overview.ts",
         "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
-        "app/dashboard/supervisor/assessment-risk/page.tsx"
+        "app/dashboard/supervisor/export/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/supervisor/overview.ts",
+      "tag": "supervisor-analytics",
+      "layer": "service",
+      "description": "Loads the centre overview (KPIs, progress, revenue, tutors, backlog, risk) for one",
+      "data_flow": "session + period → periodRanges (centre timezone) → Prisma (centre-scoped) → lib/supervisor-analytics → SupervisorView",
+      "related": [
+        "app/dashboard/supervisor/page.tsx, app/dashboard/supervisor/export/route.ts, lib/supervisor/export.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -130,31 +145,19 @@
     },
     {
       "from": "app/dashboard/supervisor/page.tsx",
-      "to": "periodRanges (centre timezone)",
+      "to": "loadSupervisorOverview (lib/supervisor/overview.ts)",
       "type": "data_flow",
-      "label": "?period= → periodRanges (centre timezone)"
-    },
-    {
-      "from": "app/dashboard/supervisor/page.tsx",
-      "to": "Prisma (centre-scoped)",
-      "type": "data_flow",
-      "label": "periodRanges (centre timezone) → Prisma (centre-scoped)"
-    },
-    {
-      "from": "app/dashboard/supervisor/page.tsx",
-      "to": "lib/supervisor-analytics",
-      "type": "data_flow",
-      "label": "Prisma (centre-scoped) → lib/supervisor-analytics"
+      "label": "?period= → loadSupervisorOverview (lib/supervisor/overview.ts)"
     },
     {
       "from": "app/dashboard/supervisor/page.tsx",
       "to": "SupervisorAnalyticsView",
       "type": "data_flow",
-      "label": "lib/supervisor-analytics → SupervisorAnalyticsView"
+      "label": "loadSupervisorOverview (lib/supervisor/overview.ts) → SupervisorAnalyticsView"
     },
     {
       "from": "app/dashboard/supervisor/page.tsx",
-      "to": "lib/supervisor-analytics.ts",
+      "to": "lib/supervisor/overview.ts",
       "type": "related",
       "label": ""
     },
@@ -166,7 +169,37 @@
     },
     {
       "from": "app/dashboard/supervisor/page.tsx",
-      "to": "app/dashboard/supervisor/assessment-risk/page.tsx",
+      "to": "app/dashboard/supervisor/export/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor/overview.ts",
+      "to": "periodRanges (centre timezone)",
+      "type": "data_flow",
+      "label": "session + period → periodRanges (centre timezone)"
+    },
+    {
+      "from": "lib/supervisor/overview.ts",
+      "to": "Prisma (centre-scoped)",
+      "type": "data_flow",
+      "label": "periodRanges (centre timezone) → Prisma (centre-scoped)"
+    },
+    {
+      "from": "lib/supervisor/overview.ts",
+      "to": "lib/supervisor-analytics",
+      "type": "data_flow",
+      "label": "Prisma (centre-scoped) → lib/supervisor-analytics"
+    },
+    {
+      "from": "lib/supervisor/overview.ts",
+      "to": "SupervisorView",
+      "type": "data_flow",
+      "label": "lib/supervisor-analytics → SupervisorView"
+    },
+    {
+      "from": "lib/supervisor/overview.ts",
+      "to": "app/dashboard/supervisor/page.tsx, app/dashboard/supervisor/export/route.ts, lib/supervisor/export.ts",
       "type": "related",
       "label": ""
     },

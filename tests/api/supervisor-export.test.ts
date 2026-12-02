@@ -1,5 +1,6 @@
 // @featuretrace:supervisor-export — "Export report" on the centre overview: a CSV of what the screen shows, under the same rules.
 // Layer: test
+// Data flow: GET export (mocked Prisma/auth) → loadSupervisorOverview → overviewCsv → CSV sections, D5 money rule, formula guard (centre-scoped)
 // Related: lib/supervisor/export.ts, app/api/v1/supervisor-overview/export/route.ts, lib/supervisor/overview.ts
 import type { Mock } from "vitest";
 import { NextRequest } from "next/server";

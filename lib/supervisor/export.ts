@@ -1,6 +1,6 @@
 // @featuretrace:supervisor-export — "Export report": the centre overview as a CSV, section by section, as the screen shows it.
-// Layer: service (pure)
-// Data flow: SupervisorView (lib/supervisor/overview.ts) → overviewCsv → GET /api/v1/supervisor-overview/export
+// Layer: service
+// Data flow: SupervisorView (lib/supervisor/overview.ts) → overviewCsv → GET /api/v1/supervisor-overview/export (centre-scoped)
 // Related: app/dashboard/supervisor/SupervisorAnalyticsView.tsx
 // Tests: tests/api/supervisor-export.test.ts
 import type { SupervisorView } from "@/app/dashboard/supervisor/SupervisorAnalyticsView";

@@ -1,0 +1,135 @@
+{
+  "tag": "supervisor-export",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/api/v1/supervisor-overview/export/route.ts",
+      "tag": "supervisor-export",
+      "layer": "router",
+      "description": "GET the centre overview as CSV for ?period= (week | term | year).",
+      "data_flow": "session → OVERVIEW_ROLES → loadSupervisorOverview (centre-scoped, D5 money rules) → overviewCsv → download (centre-scoped)",
+      "related": [
+        "lib/supervisor/overview.ts, lib/supervisor/export.ts, app/dashboard/supervisor/SupervisorAnalyticsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/supervisor-export.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/supervisor/export.ts",
+      "tag": "supervisor-export",
+      "layer": "service",
+      "description": "\"Export report\": the centre overview as a CSV, section by section, as the screen shows it.",
+      "data_flow": "SupervisorView (lib/supervisor/overview.ts) → overviewCsv → GET /api/v1/supervisor-overview/export (centre-scoped)",
+      "related": [
+        "app/dashboard/supervisor/SupervisorAnalyticsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/supervisor-export.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/supervisor-export.test.ts",
+      "tag": "supervisor-export",
+      "layer": "test",
+      "description": "\"Export report\" on the centre overview: a CSV of what the screen shows, under the same rules.",
+      "data_flow": "GET export (mocked Prisma/auth) → loadSupervisorOverview → overviewCsv → CSV sections, D5 money rule, formula guard (centre-scoped)",
+      "related": [
+        "lib/supervisor/export.ts, app/api/v1/supervisor-overview/export/route.ts, lib/supervisor/overview.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/supervisor-overview/export/route.ts",
+      "to": "OVERVIEW_ROLES",
+      "type": "data_flow",
+      "label": "session → OVERVIEW_ROLES"
+    },
+    {
+      "from": "app/api/v1/supervisor-overview/export/route.ts",
+      "to": "loadSupervisorOverview (centre-scoped, D5 money rules)",
+      "type": "data_flow",
+      "label": "OVERVIEW_ROLES → loadSupervisorOverview (centre-scoped, D5 money rules)"
+    },
+    {
+      "from": "app/api/v1/supervisor-overview/export/route.ts",
+      "to": "overviewCsv",
+      "type": "data_flow",
+      "label": "loadSupervisorOverview (centre-scoped, D5 money rules) → overviewCsv"
+    },
+    {
+      "from": "app/api/v1/supervisor-overview/export/route.ts",
+      "to": "download (centre-scoped)",
+      "type": "data_flow",
+      "label": "overviewCsv → download (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/supervisor-overview/export/route.ts",
+      "to": "lib/supervisor/overview.ts, lib/supervisor/export.ts, app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/supervisor/export.ts",
+      "to": "overviewCsv",
+      "type": "data_flow",
+      "label": "SupervisorView (lib/supervisor/overview.ts) → overviewCsv"
+    },
+    {
+      "from": "lib/supervisor/export.ts",
+      "to": "GET /api/v1/supervisor-overview/export (centre-scoped)",
+      "type": "data_flow",
+      "label": "overviewCsv → GET /api/v1/supervisor-overview/export (centre-scoped)"
+    },
+    {
+      "from": "lib/supervisor/export.ts",
+      "to": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/supervisor-export.test.ts",
+      "to": "loadSupervisorOverview",
+      "type": "data_flow",
+      "label": "GET export (mocked Prisma/auth) → loadSupervisorOverview"
+    },
+    {
+      "from": "tests/api/supervisor-export.test.ts",
+      "to": "overviewCsv",
+      "type": "data_flow",
+      "label": "loadSupervisorOverview → overviewCsv"
+    },
+    {
+      "from": "tests/api/supervisor-export.test.ts",
+      "to": "CSV sections, D5 money rule, formula guard (centre-scoped)",
+      "type": "data_flow",
+      "label": "overviewCsv → CSV sections, D5 money rule, formula guard (centre-scoped)"
+    },
+    {
+      "from": "tests/api/supervisor-export.test.ts",
+      "to": "lib/supervisor/export.ts, app/api/v1/supervisor-overview/export/route.ts, lib/supervisor/overview.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

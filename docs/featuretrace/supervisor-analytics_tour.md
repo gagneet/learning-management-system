@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/supervisor-analytics-view.test.ts`, `tests/api/supervisor-analytics.test.ts` |
-| Files in chain | 5 |
+| Files in chain | 6 |
 
 ---
 
@@ -35,18 +35,31 @@
 
 > Centre overview for supervisors, centre admins and finance (finance sees revenue first).
 
-**Data flow:** ?period= → periodRanges (centre timezone) → Prisma (centre-scoped) → lib/supervisor-analytics → SupervisorAnalyticsView
+**Data flow:** ?period= → loadSupervisorOverview (lib/supervisor/overview.ts) → SupervisorAnalyticsView
 
 **Related files:**
-- `lib/supervisor-analytics.ts`
+- `lib/supervisor/overview.ts`
 - `app/dashboard/supervisor/SupervisorAnalyticsView.tsx`
-- `app/dashboard/supervisor/assessment-risk/page.tsx`
+- `app/dashboard/supervisor/export/route.ts`
+
+---
+
+### ⚙️ Service Layer
+
+**Step 3** — `lib/supervisor/overview.ts`
+
+> Loads the centre overview (KPIs, progress, revenue, tutors, backlog, risk) for one
+
+**Data flow:** session + period → periodRanges (centre timezone) → Prisma (centre-scoped) → lib/supervisor-analytics → SupervisorView
+
+**Related files:**
+- `app/dashboard/supervisor/page.tsx, app/dashboard/supervisor/export/route.ts, lib/supervisor/export.ts`
 
 ---
 
 ### 🏛 Domain Layer
 
-**Step 3** — `lib/supervisor-analytics.ts`
+**Step 4** — `lib/supervisor-analytics.ts`
 
 > Pure shaping for the centre overview: period ranges, KPI deltas, chart rows, backlog, at-risk merge.
 
@@ -61,7 +74,7 @@
 
 ### 🧪 Test Layer
 
-**Step 4** — `tests/api/supervisor-analytics-view.test.ts`
+**Step 5** — `tests/api/supervisor-analytics-view.test.ts`
 
 > The centre overview view: period links, KPI strip, money only when given (D5), tables.
 
@@ -71,7 +84,7 @@
 
 ---
 
-**Step 5** — `tests/api/supervisor-analytics.test.ts`
+**Step 6** — `tests/api/supervisor-analytics.test.ts`
 
 > Centre overview shaping: period ranges, deltas, chart rows, backlog, at-risk.
 

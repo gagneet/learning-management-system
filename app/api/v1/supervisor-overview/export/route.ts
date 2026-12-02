@@ -1,6 +1,6 @@
 // @featuretrace:supervisor-export — GET the centre overview as CSV for ?period= (week | term | year).
 // Layer: router
-// Data flow: session → OVERVIEW_ROLES → loadSupervisorOverview (centre-scoped, D5 money rules) → overviewCsv → download
+// Data flow: session → OVERVIEW_ROLES → loadSupervisorOverview (centre-scoped, D5 money rules) → overviewCsv → download (centre-scoped)
 // Related: lib/supervisor/overview.ts, lib/supervisor/export.ts, app/dashboard/supervisor/SupervisorAnalyticsView.tsx
 // Tests: tests/api/supervisor-export.test.ts
 import { NextRequest, NextResponse } from "next/server";
