@@ -6,7 +6,7 @@
 //          app/dashboard/tutor/my-day/MyDayClient.tsx
 // Tests: tests/api/tutor-my-day.test.ts
 import type { SessionMode, SessionStatus, TuitionSubject } from "@prisma/client";
-import { zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
+import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
