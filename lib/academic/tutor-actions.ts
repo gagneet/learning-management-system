@@ -1,5 +1,13 @@
+// @featuretrace:tutor-my-day — Loads the tutor's day: sessions, help, marking, attention, plus level-vs-age and this week's group sizes.
+// Layer: service
+// Data flow: My Day page + GET /api/academic/tutor/my-day → getTutorMyDayData → MyDayClient/MyDayView (centre-scoped)
+// Related: lib/tutoring/my-day.ts
+//          app/dashboard/tutor/my-day/MyDayPage.tsx
+//          app/api/academic/tutor/my-day/route.ts
+// Tests: tests/api/help-requests.test.ts
 import { prisma } from '@/lib/prisma';
 import { centreTimezone, dayRangeInZone } from '@/lib/academic/route-helpers';
+import { levelGapRows, weekLoad, weekRangeInZone } from '@/lib/tutoring/my-day';
 
 /**
  * Fetches comprehensive daily overview data for a tutor.
@@ -10,7 +18,10 @@ import { centreTimezone, dayRangeInZone } from '@/lib/academic/route-helpers';
  */
 export async function getTutorMyDayData(tutorId: string, centreId: string) {
   // Today's range in the centre timezone (not the server's)
-  const { start: today, end: tomorrow } = dayRangeInZone(new Date(), await centreTimezone(centreId));
+  const now = new Date();
+  const timeZone = await centreTimezone(centreId);
+  const { start: today, end: tomorrow } = dayRangeInZone(now, timeZone);
+  const week = weekRangeInZone(now, timeZone);
 
   // Stage 1: Fetch base data in parallel.
   const [
@@ -18,6 +29,7 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
     helpRequests,
     pendingMarking,
     activeEnrollments,
+    weekSessions,
   ] = await Promise.all([
     // 1. Today's sessions
     prisma.session.findMany({
@@ -160,6 +172,18 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
       },
       take: 100,
     }),
+
+    // 5. This week's sessions (students per session chart)
+    prisma.session.findMany({
+      where: {
+        tutorId,
+        centreId,
+        startTime: { gte: week.start, lt: week.end },
+        status: { not: 'CANCELLED' },
+      },
+      select: { startTime: true, studentEnrollments: { select: { studentId: true } } },
+      orderBy: { startTime: 'asc' },
+    }),
   ]);
 
   // Stage 2: Extract unique student IDs and fetch recent activity specifically for them.
@@ -227,6 +251,22 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
     .sort((a, b) => a.averageProgress - b.averageProgress)
     .slice(0, 10);
 
+  // Level vs age: numeracy placements of the tutor's students (course enrolments + this week's sessions).
+  const myStudentIds = new Set([...studentIds, ...weekSessions.flatMap((ws) => ws.studentEnrollments.map((e) => e.studentId))]);
+  const numeracy = myStudentIds.size
+    ? await prisma.studentAgeAssessment.findMany({
+        where: { centreId, subject: 'MATHEMATICS', studentId: { in: [...myStudentIds] } },
+        select: {
+          student: { select: { name: true, dateOfBirth: true } },
+          currentAge: { select: { ageYear: true, ageMonth: true } },
+        },
+      })
+    : [];
+  const levelGaps = levelGapRows(
+    numeracy.map((n) => ({ name: n.student.name, dateOfBirth: n.student.dateOfBirth, ageYear: n.currentAge.ageYear, ageMonth: n.currentAge.ageMonth })),
+    now,
+  );
+
   // Calculate stats
   const stats = {
     sessionsToday: todaySessions.length,
@@ -246,5 +286,8 @@ export async function getTutorMyDayData(tutorId: string, centreId: string) {
     pendingMarking,
     studentsNeedingAttention,
     stats,
+    timeZone,
+    levelGaps,
+    weekLoad: weekLoad(weekSessions.map((ws) => ({ startTime: ws.startTime, students: ws.studentEnrollments.length })), timeZone),
   };
 }

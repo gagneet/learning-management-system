@@ -35,13 +35,13 @@ export function BarChart({
         {reference && (
           <>
             <span className="absolute left-7 right-0 border-t-[1.5px] border-dashed" style={{ bottom: `${pct(reference.value, top)}%`, borderColor: refColor }} />
-            <span className="absolute right-0 -translate-y-full pb-0.5 text-[11px]" style={{ bottom: `${pct(reference.value, top)}%`, color: refColor }}>
+            <span className="absolute right-0 -translate-y-full pb-0.5 text-[11px] dark:!text-green-300" style={{ bottom: `${pct(reference.value, top)}%`, color: refColor }}>
               {reference.label}
             </span>
           </>
         )}
-        <span className="absolute bottom-0 left-0 font-mono text-[10px] text-ink-3">0</span>
-        <span className="absolute left-0 top-0 font-mono text-[10px] text-ink-3">{format(top)}</span>
+        <span className="absolute bottom-0 left-0 font-mono text-[10px] text-ink-3 dark:text-gray-400">0</span>
+        <span className="absolute left-0 top-0 font-mono text-[10px] text-ink-3 dark:text-gray-400">{format(top)}</span>
         {data.map((d, i) => (
           <div key={`${d.label}-${i}`} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
             <span className="font-mono text-[11px] text-ink-2 dark:text-gray-300">{format(d.value)}</span>

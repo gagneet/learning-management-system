@@ -208,18 +208,18 @@ test.describe("Dashboard with Seed Data", () => {
   test("tutor dashboard should show marking queue", async ({ page }) => {
     await login(page, "teacher");
     
-    // Check Marking Queue section exists
+    // Home is My Day: lessons to mark
     await expect(
-      page.getByRole("heading", { name: "Marking Queue", level: 2 })
+      page.getByRole("heading", { name: "Lessons to mark", level: 2 })
     ).toBeVisible();
   });
 
   test("tutor dashboard should show classes today", async ({ page }) => {
     await login(page, "teacher");
     
-    // Check Classes Today section exists
+    // Home is My Day: today's sessions
     await expect(
-      page.getByRole("heading", { name: "Classes Today" })
+      page.getByRole("heading", { name: "Today's sessions", level: 2 })
     ).toBeVisible();
   });
 });

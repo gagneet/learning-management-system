@@ -85,6 +85,20 @@ describe("NeedChip", () => {
     expect(text(renderToStaticMarkup(h(NeedChip, { state: "help" })))).toBe("Needs help");
     expect(text(renderToStaticMarkup(h(NeedChip, { state: "on_track" })))).toBe("On track");
   });
+  it("chip text keeps 4.5:1 contrast for every state (11 px text)", () => {
+    const lum = (hex: string) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    for (const variant of ["solid", "tint"] as const) {
+      for (const state of ["help", "idle", "stuck", "on_track", "done"] as const) {
+        const html = renderToStaticMarkup(h(NeedChip, { state, variant }));
+        const [, bg, fg] = /background:(#[0-9A-Fa-f]{6});color:(#[0-9A-Fa-f]{6})/.exec(html.replace(/\s/g, "")) ?? [];
+        expect(ratio(bg, fg), `${variant} ${state}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 });
 
 describe("SubjectChip", () => {

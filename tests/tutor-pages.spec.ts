@@ -196,8 +196,9 @@ test.describe("Tutor Action Cards Navigation", () => {
     await page.goto("/dashboard/tutor");
   });
 
-  test("should display Quick Actions section", async ({ page }) => {
-    await expect(page.getByText("Quick Actions")).toBeVisible();
+  // The tutor Home is merged with My Day; the action cards live in the sidebar (same titles and hrefs).
+  test("Home shows My Day", async ({ page }) => {
+    await expect(page.getByRole("region", { name: "Today at a glance" })).toBeVisible();
   });
 
   test("should show the Today's Sessions (My Day) action card", async ({ page }) => {

@@ -31,14 +31,14 @@ export function DivergingBars({
                 <span className="absolute -bottom-[3px] -top-[3px] left-1/2 w-px bg-mute" />
                 <span className="absolute top-[3px] h-3 rounded-[3px]" style={{ left: `${g.left}%`, width: `${g.width}%`, background: c }} />
               </div>
-              <span className="text-right font-mono text-xs" style={{ color: c }}>
+              <span className="text-right font-mono text-xs dark:!text-gray-100" style={{ color: c }}>
                 {fmt(r.value)}
               </span>
             </div>
           );
         })}
       </div>
-      <div className="flex justify-between pl-[132px] pr-[66px] font-mono text-[11px] text-ink-3">
+      <div className="flex justify-between pl-[132px] pr-[66px] font-mono text-[11px] text-ink-3 dark:text-gray-400">
         {axis.map((a) => <span key={a}>{a}</span>)}
       </div>
     </ChartFrame>

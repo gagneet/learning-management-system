@@ -1,15 +1,19 @@
 // @featuretrace:tutoring-console — Live tutor console: loads every enrolled student's state; ?focus= opens one student.
 // Layer: frontend
-// Data flow: auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog → studentState/sortByNeed → TutorConsole (centre-scoped)
+// Data flow: auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins
+//            → studentState/sortByNeed/studentLocation/waitMinutes → TutorConsole (centre-scoped)
 // Related: lib/tutoring/console.ts
 //          components/tutoring/TutorConsole.tsx
+//          components/tutoring/ConsoleParts.tsx
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import TutorConsole, { type ConsoleFocus, type ConsoleTile } from "@/components/tutoring/TutorConsole";
+import { sessionTimesLabel } from "@/components/tutoring/ConsoleParts";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
-import { canRunConsole, minutesSince, sortByNeed, studentState } from "@/lib/tutoring/console";
+import { canRunConsole, minutesSince, sortByNeed, studentLocation, studentState, waitMinutes } from "@/lib/tutoring/console";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 import PageCrumb from "@/components/navigation/PageCrumb";
 
 
@@ -33,6 +37,11 @@ export default async function TutorConsolePage({
       title: true,
       status: true,
       startTime: true,
+      endTime: true,
+      sessionMode: true,
+      physicalLocation: true,
+      meetingLink: true,
+      videoRoomId: true,
       tutorId: true,
       centreId: true,
       studentEnrollments: {
@@ -57,7 +66,7 @@ export default async function TutorConsolePage({
           },
           helpRequests: {
             where: { status: { in: [...OPEN_HELP_STATUSES] } },
-            select: { id: true, status: true, priority: true, message: true },
+            select: { id: true, status: true, priority: true, message: true, createdAt: true },
             orderBy: { createdAt: "asc" },
             take: 1,
           },
@@ -69,7 +78,7 @@ export default async function TutorConsolePage({
 
   const enrollmentIds = s.studentEnrollments.map((e) => e.id);
   const focusId = focusParam && enrollmentIds.includes(focusParam) ? focusParam : null;
-  const [visits, workRecord, paper] = await Promise.all([
+  const [visits, workRecord, paper, inCall, timeZone] = await Promise.all([
     prisma.activityLog.findMany({
       where: { enrollmentId: { in: enrollmentIds }, activityType: "TUTOR_VISIT" },
       select: { enrollmentId: true, timestamp: true },
@@ -91,7 +100,13 @@ export default async function TutorConsolePage({
           orderBy: { createdAt: "desc" },
         })
       : Promise.resolve([]),
+    // Hybrid sessions: a student with an open video-call join is online (studentLocation).
+    s.sessionMode === "HYBRID"
+      ? prisma.videoParticipant.findMany({ where: { sessionId: s.id, leftAt: null }, select: { userId: true } })
+      : Promise.resolve([]),
+    centreTimezone(s.centreId),
   ]);
+  const inVideoCall = new Set(inCall.map((v) => v.userId));
   const lastVisit = new Map(visits.map((v) => [v.enrollmentId, v.timestamp]));
 
   const now = new Date();
@@ -104,6 +119,7 @@ export default async function TutorConsolePage({
         now,
       );
       const lastVisitAt = lastVisit.get(e.id) ?? null;
+      const planned = e.planItems.filter((i) => i.status !== "SKIPPED");
       return {
         enrollmentId: e.id,
         studentId: e.student.id,
@@ -115,7 +131,14 @@ export default async function TutorConsolePage({
         minutesOnItem: current?.status === "IN_PROGRESS" ? minutesSince(current.startedAt, now) : null,
         activeMinutes: Math.floor(e.activeMs / 60_000),
         minutesSinceVisit: minutesSince(lastVisitAt, now),
-        help,
+        help: help && { id: help.id, status: help.status, priority: help.priority, message: help.message },
+        location: studentLocation(s.sessionMode, inVideoCall.has(e.student.id)),
+        waitMinutes: waitMinutes(
+          { state, helpCreatedAt: help?.createdAt ?? null, lastActiveAt: e.lastActiveAt, startedAt: current?.startedAt ?? null },
+          now,
+        ),
+        planDone: planned.filter((i) => i.status === "DONE").length,
+        planTotal: planned.length,
         lastVisitAt,
         helpPriority: help?.priority ?? null,
       };
@@ -153,16 +176,23 @@ export default async function TutorConsolePage({
     : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900">
+    <>
       <PageCrumb href={`/dashboard/tutor/sessions/${s.id}`} label={s.title} />
-      <main id="main-content" className="container mx-auto flex-1 px-4 py-6">
+      <main id="main-content" className="flex-1 bg-paper dark:bg-gray-900">
         <TutorConsole
-          session={{ id: s.id, title: s.title, status: s.status }}
+          session={{
+            id: s.id,
+            title: s.title,
+            status: s.status,
+            timesLabel: sessionTimesLabel(s, timeZone),
+            liveMinutes: s.status === "LIVE" ? Math.max(0, minutesSince(s.startTime, now) ?? 0) : null,
+            videoHref: s.videoRoomId ? `/dashboard/tutor/sessions/${s.id}/video` : s.meetingLink,
+          }}
           tiles={tiles.map(({ lastVisitAt: _v, helpPriority: _p, ...t }): ConsoleTile => t)}
           focusId={focusId}
           focus={focus}
         />
       </main>
-    </div>
+    </>
   );
 }

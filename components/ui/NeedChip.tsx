@@ -4,10 +4,17 @@
 // Tests: tests/api/ui-primitives.test.ts
 import { NEED_STATES, type NeedStateId } from "@/lib/design/tokens";
 
-/** Solid chip (white text) or tinted chip (state colour text). Stuck uses a darker gold for text contrast. */
+/**
+ * Chip fills / tint text one step darker than the state colour where it would fall under 4.5:1 with 11 px text
+ * (idle orange, stuck gold and done grey are fine for bars and borders, not for small text).
+ */
+const SOLID_FILL: Record<NeedStateId, string> = { help: "#C2362B", idle: "#A8521A", stuck: "#8A6408", on_track: "#2E7D4F", done: "#5F6673" };
+const TINT_INK: Record<NeedStateId, string> = { help: "#C2362B", idle: "#A8521A", stuck: "#6B4E05", on_track: "#276B43", done: "#4A5260" };
+
+/** Solid chip (white text) or tinted chip (state colour text). */
 export function NeedChip({ state, variant = "solid", className = "" }: { state: NeedStateId; variant?: "solid" | "tint"; className?: string }) {
   const s = NEED_STATES[state];
-  const style = variant === "solid" ? { background: s.solid, color: "#fff" } : { background: s.tint, color: state === "stuck" ? "#6B4E05" : s.solid };
+  const style = variant === "solid" ? { background: SOLID_FILL[state], color: "#FFFFFF" } : { background: s.tint, color: TINT_INK[state] };
   return (
     <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${className}`} style={style}>
       {s.label}

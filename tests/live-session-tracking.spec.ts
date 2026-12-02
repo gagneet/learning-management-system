@@ -10,7 +10,7 @@ test.describe("Live Session Tracking", () => {
 
   test("Teacher sees My Day and a session's tutor console", async ({ page }) => {
     await page.goto("/dashboard/tutor/my-day");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Good day");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Good (morning|afternoon|evening)/);
 
     const s = await prisma.session.findFirstOrThrow({
       where: { tutor: { email: "teacher@lms.com" }, studentEnrollments: { some: {} } },

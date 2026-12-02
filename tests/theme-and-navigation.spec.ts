@@ -70,16 +70,21 @@ test.describe("Dashboard Card Navigation - Tutor", () => {
     await login(page, "teacher");
   });
 
-  test("My Courses card links to courses", async ({ page }) => {
-    await expectCardLink(page, "My Courses", "/dashboard/tutor/courses");
+  // Home is My Day: its four stat tiles lead to their lists.
+  test("Sessions today card links to today's sessions", async ({ page }) => {
+    await expectCardLink(page, "Sessions today", "#todays-sessions");
   });
 
-  test("Total Students card links to students", async ({ page }) => {
-    await expectCardLink(page, "Total Students", "/dashboard/tutor/students");
+  test("Help requests card links to the help inbox", async ({ page }) => {
+    await expectCardLink(page, "Help requests", "/dashboard/tutor/help");
   });
 
-  test("Upcoming Sessions card links to sessions", async ({ page }) => {
-    await expectCardLink(page, "Upcoming Sessions", "/dashboard/tutor/sessions");
+  test("To mark card links to marking", async ({ page }) => {
+    await expectCardLink(page, "To mark", "/dashboard/tutor/marking");
+  });
+
+  test("Need attention card links to students", async ({ page }) => {
+    await expectCardLink(page, "Need attention", "/dashboard/tutor/students");
   });
 });
 
