@@ -84,7 +84,7 @@ test("tutor catch-ups: the Overdue tile opens the overdue list and the count mat
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/catchups");
   const tile = page.locator("article").filter({ has: page.getByRole("link", { name: "Overdue", exact: true }) });
-  const n = (await tile.locator("span.text-3xl").textContent())?.trim();
+  const n = (await tile.locator("span.leading-tight").textContent())?.trim(); // StatTile value
   await tile.getByRole("link", { name: "Overdue", exact: true }).click();
   await expect(page).toHaveURL(/status=overdue/);
   await expect(page.getByLabel("Status")).toHaveValue("overdue");
