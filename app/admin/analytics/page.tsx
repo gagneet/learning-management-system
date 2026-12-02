@@ -1,6 +1,13 @@
+// @featuretrace:p7-admin — System analytics (template G): KPIs, users by role and courses by status, and (Super Admin) a per-centre table.
+// Layer: router
+// Data flow: auth() (admins; centre-scoped unless SUPER_ADMIN) → counts + groupBy → roleBars / statusBars → AnalyticsPage
+// Related: lib/admin/system-analytics.ts, components/templates/AnalyticsPage.tsx, components/charts/BarChart.tsx
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { AnalyticsPage, DataTable, TD, TH, type Kpi } from "@/components/templates";
+import { BarChart } from "@/components/charts/BarChart";
+import { roleBars, statusBars } from "@/lib/admin/system-analytics";
 
 export default async function AdminAnalyticsPage() {
   const session = await auth();
@@ -16,131 +23,69 @@ export default async function AdminAnalyticsPage() {
     redirect("/dashboard");
   }
 
-  // Fetch analytics data
-  const where: { centerId?: string } = {};
-  if (user.role !== "SUPER_ADMIN") {
-    where.centerId = user.centerId as string;
-  }
+  const superAdmin = user.role === "SUPER_ADMIN";
+  const where: { centerId?: string } = superAdmin ? {} : { centerId: user.centerId as string };
 
-  const [totalUsers, totalCourses, totalEnrollments] = await Promise.all([
+  const [totalUsers, totalCourses, totalEnrollments, usersByRole, coursesByStatus, centres] = await Promise.all([
     prisma.user.count({ where }),
     prisma.course.count({ where }),
-    prisma.enrollment.count({
-      where: user.role === "SUPER_ADMIN" ? {} : { course: { centerId: user.centerId } },
-    }),
+    prisma.enrollment.count({ where: superAdmin ? {} : { course: { centerId: user.centerId } } }),
+    prisma.user.groupBy({ by: ["role"], where, _count: true }),
+    prisma.course.groupBy({ by: ["status"], where, _count: true }),
+    superAdmin
+      ? prisma.center.findMany({ select: { id: true, name: true, _count: { select: { users: true, courses: true } } }, orderBy: { name: "asc" } })
+      : Promise.resolve([]),
   ]);
+  const centreEnrolments = await Promise.all(centres.map((c) => prisma.enrollment.count({ where: { course: { centerId: c.id } } })));
 
-  const usersByRole = await prisma.user.groupBy({
-    by: ["role"],
-    where,
-    _count: true,
-  });
-
-  const coursesByStatus = await prisma.course.groupBy({
-    by: ["status"],
-    where,
-    _count: true,
-  });
+  const kpis: Kpi[] = [
+    { label: "Users", value: totalUsers, delta: "All roles", trend: "none" },
+    { label: "Courses", value: totalCourses, delta: "Any status", trend: "none" },
+    { label: "Enrolments", value: totalEnrollments, delta: "Student enrolments", trend: "none" },
+    { label: "Enrolments per course", value: totalCourses > 0 ? (totalEnrollments / totalCourses).toFixed(1) : "0", trend: "none" },
+    { label: "Enrolments per user", value: `${totalUsers > 0 ? ((totalEnrollments / totalUsers) * 100).toFixed(1) : 0}%`, delta: "Enrolments ÷ users, all roles", trend: "none" },
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-            System Overview
+    <AnalyticsPage
+      eyebrow={superAdmin ? "All centres" : user.centerName}
+      title="System Analytics"
+      description="Who uses the platform and what they are enrolled in."
+      kpis={kpis}
+      charts={
+        <>
+          <BarChart title="Users by role" data={roleBars(usersByRole)} colorFor={(b) => b.color ?? "#2F62B8"} valueLabel="Users" />
+          <BarChart title="Courses by status" data={statusBars(coursesByStatus)} colorFor={(b) => b.color ?? "#2F62B8"} valueLabel="Courses" />
+        </>
+      }
+    >
+      {superAdmin && centres.length > 0 && (
+        <section aria-labelledby="centres-title" className="flex flex-col gap-3">
+          <h2 id="centres-title" className="text-lg font-semibold text-ink dark:text-white">
+            By centre
           </h2>
-          <p className="text-gray-600 dark:text-gray-400">
-            Analytics for {user.role === "SUPER_ADMIN" ? "all centers" : user.centerName}
-          </p>
-        </div>
-
-        {/* Key Metrics */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Total Users
-            </h3>
-            <p className="text-4xl font-bold text-blue-600 dark:text-blue-400">{totalUsers}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-              Across all roles
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Total Courses
-            </h3>
-            <p className="text-4xl font-bold text-green-600 dark:text-green-400">{totalCourses}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-              All status types
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              Total Enrollments
-            </h3>
-            <p className="text-4xl font-bold text-purple-600 dark:text-purple-400">{totalEnrollments}</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-              Active student enrollments
-            </p>
-          </div>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Users by Role */}
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-              Users by Role
-            </h3>
-            <div className="space-y-3">
-              {usersByRole.map((item) => (
-                <div key={item.role} className="flex justify-between items-center">
-                  <span className="text-gray-700 dark:text-gray-300">{item.role}</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">{item._count}</span>
-                </div>
+          <DataTable caption="Users, courses and enrolments by centre" minWidth={520}>
+            <thead>
+              <tr>
+                <th scope="col" className={TH}>Centre</th>
+                <th scope="col" className={`${TH} text-right`}>Users</th>
+                <th scope="col" className={`${TH} text-right`}>Courses</th>
+                <th scope="col" className={`${TH} text-right`}>Enrolments</th>
+              </tr>
+            </thead>
+            <tbody>
+              {centres.map((c, i) => (
+                <tr key={c.id}>
+                  <th scope="row" className={`${TD} text-left font-medium`}>{c.name}</th>
+                  <td className={`${TD} text-right font-mono`}>{c._count.users}</td>
+                  <td className={`${TD} text-right font-mono`}>{c._count.courses}</td>
+                  <td className={`${TD} text-right font-mono`}>{centreEnrolments[i]}</td>
+                </tr>
               ))}
-            </div>
-          </div>
-
-          {/* Courses by Status */}
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-            <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-              Courses by Status
-            </h3>
-            <div className="space-y-3">
-              {coursesByStatus.map((item) => (
-                <div key={item.status} className="flex justify-between items-center">
-                  <span className="text-gray-700 dark:text-gray-300">{item.status}</span>
-                  <span className="font-semibold text-gray-900 dark:text-white">{item._count}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Additional Analytics */}
-        <div className="mt-8 bg-white dark:bg-gray-800 p-6 rounded-lg shadow">
-          <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-            Quick Insights
-          </h3>
-          <div className="grid md:grid-cols-2 gap-4 text-sm">
-            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded">
-              <p className="text-gray-600 dark:text-gray-400">Average Enrollments per Course</p>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-1">
-                {totalCourses > 0 ? (totalEnrollments / totalCourses).toFixed(1) : 0}
-              </p>
-            </div>
-            <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded">
-              <p className="text-gray-600 dark:text-gray-400">User Engagement Rate</p>
-              <p className="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">
-                {totalUsers > 0 ? ((totalEnrollments / totalUsers) * 100).toFixed(1) : 0}%
-              </p>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
+            </tbody>
+          </DataTable>
+        </section>
+      )}
+    </AnalyticsPage>
   );
 }

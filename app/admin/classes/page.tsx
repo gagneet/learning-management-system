@@ -1,20 +1,25 @@
 // @featuretrace:list-toolkit — Admin classes: search name/teacher, sortable Class name, pages (UX-7c; was uncapped).
+// @featuretrace:p7-admin — Template B: a seat bar per class (one tick per student, amber above 6) and a worded warning above 6.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table
-// Related: lib/list-specs.ts, components/list/*
+// Related: lib/list-specs.ts, components/list/*, components/ui/SeatBar.tsx, lib/tutoring/capacity.ts
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { ADMIN_CLASSES_SPEC, adminClassesWhere } from "@/lib/list-specs";
-import ListToolbar from "@/components/list/ListToolbar";
+import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
+import ListToolbar, { textLink } from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
+import { DataTable, ListPage, TD, TH, primaryButton } from "@/components/templates";
+import { SeatBar } from "@/components/ui/SeatBar";
+import { SubjectChip } from "@/components/ui/Chip";
 
 const BASE = "/admin/classes";
-const th = "px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300";
 
 export default async function AdminClassesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
@@ -33,140 +38,111 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
   const p = parseListParams(await searchParams, ADMIN_CLASSES_SPEC);
   const { current, filtered, stateKey } = listState(p, ADMIN_CLASSES_SPEC);
   const where = adminClassesWhere(user, p);
-  const [total, classes] = await Promise.all([prisma.classCohort.count({ where }), prisma.classCohort.findMany({
-    where,
-    include: {
-      teacher: {
-        select: {
-          id: true,
-          name: true,
-        },
+  const [total, classes] = await Promise.all([
+    prisma.classCohort.count({ where }),
+    prisma.classCohort.findMany({
+      where,
+      include: {
+        teacher: { select: { id: true, name: true } },
+        centre: { select: { id: true, name: true } },
+        _count: { select: { members: true, sessions: true } },
       },
-      centre: {
-        select: {
-          id: true,
-          name: true,
-        },
-      },
-      _count: {
-        select: {
-          members: true,
-          sessions: true,
-        },
-      },
-    },
-    orderBy: p.sort === "created" ? [{ createdAt: p.dir }] : [{ name: p.dir }],
-    skip: p.skip,
-    take: p.take,
-  })]);
+      orderBy: p.sort === "created" ? [{ createdAt: p.dir }] : [{ name: p.dir }],
+      skip: p.skip,
+      take: p.take,
+    }),
+  ]);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              All Classes
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
-              Manage class cohorts in {user.role === "SUPER_ADMIN" ? "all centers" : user.centerName}
-            </p>
-          </div>
-
-          <div className="px-6 pt-6">
-            <ListToolbar
-              id="classes"
-              label="Classes"
-              searchLabel="Search class or teacher"
-              stateKey={stateKey}
-              clearHref={BASE}
-              filtered={filtered}
-              total={total}
-              noun={["class", "classes"]}
-              selects={[]}
-            >
-              {current.sort && <input type="hidden" name="sort" value={current.sort} />}
-              {current.dir && <input type="hidden" name="dir" value={current.dir} />}
-            </ListToolbar>
-          </div>
-
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
-            <table className="w-full">
-              <caption className="sr-only">Classes. The Class name header sorts the table.</caption>
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <SortHeader label="Class name" sortKey="name" sort={p.sort} dir={p.dir} base={BASE} current={current} className={`${th} py-1`} />
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Subject
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Teacher
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Students
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Sessions
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {classes.map((cls) => (
-                  <tr key={cls.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900 dark:text-white">
-                        {cls.name}
-                      </div>
-                      {user.role === "SUPER_ADMIN" && (
-                        <div className="text-xs text-gray-500 dark:text-gray-400">
-                          {cls.centre.name}
-                        </div>
+    <ListPage
+      eyebrow={user.role === "SUPER_ADMIN" ? "All centres" : user.centerName}
+      title="Classes"
+      description={`Class cohorts, their tutor and how full they are. Small-group tuition works best at ${EFFECTIVE_GROUP_SIZE} students or fewer.`}
+      actions={
+        <Link href="/admin/classes/create" className={primaryButton}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          New class
+        </Link>
+      }
+      toolbar={
+        <ListToolbar
+          id="classes"
+          label="Classes"
+          searchLabel="Search class or teacher"
+          stateKey={stateKey}
+          clearHref={BASE}
+          filtered={filtered}
+          total={total}
+          noun={["class", "classes"]}
+          selects={[]}
+        >
+          {current.sort && <input type="hidden" name="sort" value={current.sort} />}
+          {current.dir && <input type="hidden" name="dir" value={current.dir} />}
+        </ListToolbar>
+      }
+      pager={<Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />}
+    >
+      {classes.length === 0 ? (
+        <EmptyState filtered={filtered} clearHref={BASE} none="No classes yet." />
+      ) : (
+        <DataTable caption="Classes. The Class name header sorts the table." minWidth={820}>
+          <thead>
+            <tr>
+              <SortHeader label="Class name" sortKey="name" sort={p.sort} dir={p.dir} base={BASE} current={current} className={TH} />
+              <th scope="col" className={TH}>Subject</th>
+              <th scope="col" className={TH}>Tutor</th>
+              <th scope="col" className={TH}>Students</th>
+              <th scope="col" className={TH}>Sessions</th>
+              <th scope="col" className={`${TH} text-right`}>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {classes.map((cls) => {
+              const n = cls._count.members;
+              const over = n > EFFECTIVE_GROUP_SIZE;
+              const capOver = cls.maxCapacity > EFFECTIVE_GROUP_SIZE;
+              return (
+                <tr key={cls.id} className="hover:bg-paper dark:hover:bg-gray-700/50">
+                  <td className={TD}>
+                    <span className="font-medium">{cls.name}</span>
+                    {user.role === "SUPER_ADMIN" && <span className="block text-xs text-ink-3 dark:text-gray-400">{cls.centre.name}</span>}
+                  </td>
+                  <td className={TD}>
+                    <SubjectChip subject={cls.subject} />
+                  </td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{cls.teacher.name}</td>
+                  <td className={TD}>
+                    <span className="flex flex-col gap-1">
+                      <span className="flex items-center gap-2">
+                        <SeatBar count={n} recommended={EFFECTIVE_GROUP_SIZE} />
+                        <span className="font-mono text-xs text-ink-2 dark:text-gray-300">
+                          {n} / {cls.maxCapacity}
+                        </span>
+                      </span>
+                      {(over || capOver) && (
+                        <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
+                          {over ? `${n - EFFECTIVE_GROUP_SIZE} above ${EFFECTIVE_GROUP_SIZE}` : `Room for ${cls.maxCapacity}, above ${EFFECTIVE_GROUP_SIZE}`}
+                        </span>
                       )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 dark:text-gray-300">{cls.subject}</div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {cls.teacher.name}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {cls._count.members} / {cls.maxCapacity}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {cls._count.sessions}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-                      <Link
-                        href={`/admin/classes/${cls.id}/edit`}
-                        className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
-                      >
+                    </span>
+                  </td>
+                  <td className={`${TD} font-mono text-xs text-ink-2 dark:text-gray-300`}>{cls._count.sessions}</td>
+                  <td className={`${TD} text-right`}>
+                    <span className="inline-flex gap-4">
+                      <Link href={`/admin/classes/${cls.id}/edit`} className={textLink} aria-label={`Edit ${cls.name}`}>
                         Edit
                       </Link>
-                      <Link
-                        href={`/admin/classes/${cls.id}/schedule`}
-                        className="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
-                      >
+                      <Link href={`/admin/classes/${cls.id}/schedule`} className={textLink} aria-label={`Schedule for ${cls.name}`}>
                         Schedule
                       </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {classes.length === 0 && (
-            <div className="p-6">
-              <EmptyState filtered={filtered} clearHref={BASE} none="No classes yet." />
-            </div>
-          )}
-        </div>
-        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
-      </main>
-    </div>
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
+      )}
+    </ListPage>
   );
 }

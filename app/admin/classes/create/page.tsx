@@ -1,7 +1,12 @@
+// @featuretrace:p7-admin — New class (template F): the create form with the group-size warning inline next to the field.
+// Layer: router
+// Data flow: auth() (admins) → tutors in the centre → CreateClassForm → POST /api/academic/classes
+// Related: app/admin/classes/create/CreateClassForm.tsx, components/tutoring/GroupSizeWarning.tsx
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { FormPage } from "@/components/templates";
+import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
 import { CreateClassForm } from "./CreateClassForm";
 
 export default async function CreateClassPage() {
@@ -19,27 +24,14 @@ export default async function CreateClassPage() {
 
   // Fetch teachers for the center
   const teachers = await prisma.user.findMany({
-    where: {
-      centerId: user.centerId,
-      role: "TEACHER",
-    },
-    select: {
-      id: true,
-      name: true,
-    },
-    orderBy: {
-      name: "asc",
-    },
+    where: { centerId: user.centerId, role: "TEACHER" },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        <div className="max-w-2xl mx-auto bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-          <CreateClassForm teachers={teachers} />
-        </div>
-      </main>
-    </div>
+    <FormPage eyebrow={user.centerName} title="New class" description={`A class cohort with its tutor, dates and group size. Keep groups at ${EFFECTIVE_GROUP_SIZE} or fewer.`}>
+      <CreateClassForm teachers={teachers} />
+    </FormPage>
   );
 }

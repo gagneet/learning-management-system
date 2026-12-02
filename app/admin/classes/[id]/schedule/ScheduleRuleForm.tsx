@@ -1,7 +1,11 @@
 "use client";
-
+// @featuretrace:p7-admin — Add a weekly schedule rule (days, time, length, dates); the API generates the class's sessions.
+// Layer: frontend
+// Data flow: fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render)
+// Related: app/admin/classes/[id]/schedule/page.tsx
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { inputClass, labelClass, primaryButton } from "@/components/templates";
 
 interface ScheduleRuleFormProps {
   classId: string;
@@ -51,7 +55,7 @@ export function ScheduleRuleForm({ classId }: ScheduleRuleFormProps) {
       });
 
       if (!response.ok) {
-        const data = await response.json();
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error || "Failed to add schedule rule");
       }
 
@@ -62,8 +66,8 @@ export function ScheduleRuleForm({ classId }: ScheduleRuleFormProps) {
         endDate: "",
         daysOfWeek: [],
       });
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add schedule rule");
     } finally {
       setIsLoading(false);
     }
@@ -79,95 +83,58 @@ export function ScheduleRuleForm({ classId }: ScheduleRuleFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+        <p role="alert" className="rounded-[10px] border border-[#F4C7C2] bg-[#FDECEA] px-3 py-2 text-sm text-[#9B2A20] dark:border-red-800 dark:bg-red-950/40 dark:text-red-100">
           {error}
-        </div>
+        </p>
       )}
 
-      <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Days of Week
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {days.map((day) => (
-            <button
-              key={day.value}
-              type="button"
-              onClick={() => handleDayToggle(day.value)}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                formData.daysOfWeek.includes(day.value)
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200"
-              }`}
-            >
-              {day.label}
-            </button>
-          ))}
+      <fieldset>
+        <legend className={labelClass}>Days of the week</legend>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {days.map((day) => {
+            const on = formData.daysOfWeek.includes(day.value);
+            return (
+              <button
+                key={day.value}
+                type="button"
+                aria-pressed={on}
+                onClick={() => handleDayToggle(day.value)}
+                className={`h-9 min-w-11 rounded-full px-3 text-xs font-medium [@media(pointer:coarse)]:h-11 ${
+                  on ? "bg-ink text-white dark:bg-white dark:text-ink" : "border border-line text-ink hover:border-line-hover dark:border-gray-600 dark:text-gray-200"
+                }`}
+              >
+                {day.label}
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Start Time
-          </label>
-          <input
-            type="time"
-            required
-            value={formData.startTime}
-            onChange={(e) => setFormData({ ...formData, startTime: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Duration (min)
-          </label>
-          <input
-            type="number"
-            required
-            min="15"
-            step="15"
-            value={formData.durationMin}
-            onChange={(e) => setFormData({ ...formData, durationMin: parseInt(e.target.value) })}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          Start Date
+      <div className="grid grid-cols-2 gap-3">
+        <label className={labelClass}>
+          Start time
+          <input type="time" required value={formData.startTime} onChange={(e) => setFormData({ ...formData, startTime: e.target.value })} className={`${inputClass} mt-1`} />
         </label>
-        <input
-          type="date"
-          required
-          value={formData.startDate}
-          onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-          End Date (Optional)
+        <label className={labelClass}>
+          Length (min)
+          <input type="number" required min="15" step="15" value={formData.durationMin} onChange={(e) => setFormData({ ...formData, durationMin: parseInt(e.target.value) })} className={`${inputClass} mt-1`} />
         </label>
-        <input
-          type="date"
-          value={formData.endDate}
-          onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
-        />
       </div>
 
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="w-full py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-      >
-        {isLoading ? "Saving..." : "Add Rule & Generate Sessions"}
+      <label className={labelClass}>
+        Start date
+        <input type="date" required value={formData.startDate} onChange={(e) => setFormData({ ...formData, startDate: e.target.value })} className={`${inputClass} mt-1`} />
+      </label>
+
+      <label className={labelClass}>
+        End date (optional)
+        <input type="date" value={formData.endDate} onChange={(e) => setFormData({ ...formData, endDate: e.target.value })} className={`${inputClass} mt-1`} />
+      </label>
+
+      <button type="submit" disabled={isLoading} className={primaryButton}>
+        {isLoading ? "Saving…" : "Add rule & generate sessions"}
       </button>
     </form>
   );

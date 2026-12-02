@@ -72,7 +72,8 @@ test("admin users: search + role filter; a centre admin never sees another centr
   await expect(count).toHaveText(/^\d+ users?$/);
   const roles = await page.locator("tbody tr td:nth-child(3)").allTextContents();
   expect(roles.length).toBeGreaterThan(0);
-  expect(roles.every((r) => r.trim() === "TEACHER")).toBe(true);
+  // The role column is a tinted chip that names the role as people say it (TEACHER → "Tutor").
+  expect(roles.every((r) => r.trim() === "Tutor")).toBe(true);
   const centres = new Set((await page.locator("tbody tr td:nth-child(4)").allTextContents()).map((c) => c.trim()));
   expect(centres.size).toBe(1);
   await page.getByLabel("Search name or email").pressSequentially("teacher2", { delay: 30 });

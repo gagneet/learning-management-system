@@ -1,197 +1,74 @@
 "use client";
-
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+// @featuretrace:p7-admin — Settings (template F): theme, reading mode (easy-read font / calm via data-mode), read aloud, this device.
+// Layer: frontend
+// Data flow: choice → ThemeContext.setThemeMode (<html> class + PATCH /api/users/theme) · setAccessibilityMode (<html data-mode> + localStorage)
+// Related: contexts/ThemeContext.tsx, app/globals.css ([data-mode]), components/shell/AccountMenu.tsx (links to #reading),
+//          components/settings/ChoiceGroup.tsx, components/CentreDeviceToggle.tsx, app/dashboard/profile/page.tsx (name and details)
+import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { Moon, Sun, CloudSun } from "lucide-react";
+import { useTheme, type AccessibilityMode, type ThemeMode } from "@/contexts/ThemeContext";
 import CentreDeviceToggle from "@/components/CentreDeviceToggle";
+import { ReadAloudButton } from "@/components/exercises/player/ReadAloudButton";
+import { ChoiceGroup, type Choice } from "@/components/settings/ChoiceGroup";
+import { FormPage, FormSection } from "@/components/templates";
+import { textLink } from "@/components/list/ListToolbar";
+
+const THEMES: Choice<ThemeMode>[] = [
+  { value: "LIGHT", label: "Light", hint: "Warm white pages", icon: <Sun className="h-4 w-4" /> },
+  { value: "GRAY", label: "Gray", hint: "Softer, less glare", icon: <CloudSun className="h-4 w-4" /> },
+  { value: "DARK", label: "Dark", hint: "Light text on dark", icon: <Moon className="h-4 w-4" /> },
+];
+
+type ReadingMode = Extract<AccessibilityMode, "default" | "dyslexia" | "calm">;
+const READING: Choice<ReadingMode>[] = [
+  { value: "default", label: "Standard", hint: "The usual fonts and colours" },
+  { value: "dyslexia", label: "Easy-read font", hint: "Atkinson font, wider spacing, cream page" },
+  { value: "calm", label: "Calm", hint: "Softer colours, no movement" },
+];
+const SAMPLE = "This is how read aloud sounds. Look for the Read aloud button on questions and lessons.";
 
 export default function SettingsPage() {
-  const { data: session, update } = useSession();
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-
-  const [formData, setFormData] = useState({
-    name: "",
-    bio: "",
-    avatar: "",
-    dateOfBirth: "",
-    languagePreference: "en",
-    themePreference: "LIGHT",
-    ageTier: "TIER3",
-  });
-
-  useEffect(() => {
-    if (session?.user) {
-      // Fetch user data
-      fetch("/api/users/me")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.user) {
-            setFormData({
-              name: data.user.name || "",
-              bio: data.user.bio || "",
-              avatar: data.user.avatar || "",
-              dateOfBirth: data.user.dateOfBirth
-                ? new Date(data.user.dateOfBirth).toISOString().split("T")[0]
-                : "",
-              languagePreference: data.user.languagePreference || "en",
-              themePreference: data.user.themePreference || "LIGHT",
-              ageTier: data.user.ageTier || "TIER3",
-            });
-          }
-        });
-    }
-  }, [session]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage(null);
-
-    try {
-      const res = await fetch("/api/users/me", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        setMessage({ type: "success", text: "Settings updated successfully!" });
-        // Update session
-        await update();
-        // Refresh after a delay
-        setTimeout(() => router.refresh(), 1000);
-      } else {
-        setMessage({ type: "error", text: data.error || "Failed to update settings" });
-      }
-    } catch (error) {
-      setMessage({ type: "error", text: "An error occurred" });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (!session) {
-    return <div>Loading...</div>;
-  }
+  const { data: session } = useSession();
+  const { themeMode, setThemeMode, accessibilityMode, setAccessibilityMode } = useTheme();
+  const role = session?.user?.role;
+  const reading: ReadingMode = READING.some((r) => r.value === accessibilityMode) ? (accessibilityMode as ReadingMode) : "default";
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
-      <div className="container mx-auto px-4">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Settings</h1>
-          </div>
+    <FormPage
+      audience={role === "STUDENT" ? "student" : "staff"}
+      title="Settings"
+      description="These apply straight away. Your theme follows you to any device; the reading mode is kept on this device."
+    >
+      <FormSection as="section" id="appearance" title="Appearance">
+        <ChoiceGroup name="theme" legend="Theme" choices={THEMES} value={themeMode} onChange={(v) => void setThemeMode(v)} />
+      </FormSection>
 
-          {message && (
-            <div
-              className={`mb-6 p-4 rounded-lg ${
-                message.type === "success"
-                  ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                  : "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-              }`}
-            >
-              {message.text}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Name
-              </label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Bio
-              </label>
-              <textarea
-                value={formData.bio}
-                onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                rows={4}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Avatar URL
-              </label>
-              <input
-                type="url"
-                value={formData.avatar}
-                onChange={(e) => setFormData({ ...formData, avatar: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Date of Birth
-              </label>
-              <input
-                type="date"
-                value={formData.dateOfBirth}
-                onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Language
-              </label>
-              <select
-                value={formData.languagePreference}
-                onChange={(e) => setFormData({ ...formData, languagePreference: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              >
-                <option value="en">English</option>
-                <option value="es">Spanish</option>
-                <option value="fr">French</option>
-                <option value="de">German</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                Theme Preference
-              </label>
-              <select
-                value={formData.themePreference}
-                onChange={(e) => setFormData({ ...formData, themePreference: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              >
-                <option value="LIGHT">☀️ Light Mode</option>
-                <option value="GRAY">🌥️ Gray Mode</option>
-                <option value="DARK">🌙 Dark Mode</option>
-              </select>
-            </div>
-
-            <div className="pt-4">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
-              >
-                {loading ? "Saving..." : "Save Settings"}
-              </button>
-            </div>
-          </form>
+      <FormSection as="section" id="reading" title="Reading & accessibility" description="Make text easier to read, or turn motion and strong colour down.">
+        <ChoiceGroup name="reading-mode" legend="Reading mode" choices={READING} value={reading} onChange={setAccessibilityMode} />
+        <div className="flex flex-col gap-2 border-t border-line-soft pt-4 dark:border-gray-700">
+          <p className="text-sm font-medium text-ink dark:text-white">Read aloud</p>
+          <p className="text-[13px] text-ink-2 dark:text-gray-300">
+            Questions, lessons and the 5–8 home have a Read aloud button that uses this device&apos;s own voice. Nothing is recorded or sent anywhere.
+          </p>
+          <ReadAloudButton text={SAMPLE} />
         </div>
-        {!["STUDENT", "PARENT"].includes(session.user.role) && <CentreDeviceToggle />}
-      </div>
-    </div>
+      </FormSection>
+
+      {role && !["STUDENT", "PARENT"].includes(role) && (
+        <FormSection as="section" id="device" title="This device">
+          <CentreDeviceToggle />
+        </FormSection>
+      )}
+
+      <FormSection as="section" id="account" title="Your details">
+        <p className="text-[13px] text-ink-2 dark:text-gray-300">
+          Your name, date of birth and language are on your profile.{" "}
+          <Link href="/dashboard/profile" className={textLink}>
+            Open My profile
+          </Link>
+        </p>
+      </FormSection>
+    </FormPage>
   );
 }

@@ -34,3 +34,29 @@ test("negative: a tutor can't open the assessor queue", async ({ page }) => {
   await expect(page).not.toHaveURL(/\/dashboard\/assessor/);
   expect((await page.request.get("/api/v1/marking-queue")).status()).toBe(403);
 });
+
+test("positive: the assessor's sub-pages are in the sidebar and each opens with its heading", async ({ page }) => {
+  await login(page, "assessor");
+  for (const [href, h1] of [
+    ["/dashboard/assessor/promotions", "Promotion tests"],
+    ["/dashboard/assessor/moderation", "Moderation"],
+    ["/dashboard/assessor/rubrics", "Rubrics"],
+    ["/dashboard/assessor/turnaround", "My turnaround"],
+  ] as const) {
+    await page.goto("/dashboard/assessor");
+    await expect(page.getByRole("complementary", { name: "Sidebar" }).locator(`a[href='${href}']`)).toHaveCount(1);
+    await page.goto(href);
+    await expect(page.getByRole("heading", { level: 1, name: h1 })).toBeVisible();
+  }
+  // Promotion tests is a filtered queue: no type pills.
+  await page.goto("/dashboard/assessor/promotions");
+  await expect(page.getByRole("navigation", { name: "Filter by type" })).toHaveCount(0);
+});
+
+test("negative: a tutor can't open the assessor's sub-pages", async ({ page }) => {
+  await login(page, "teacher");
+  for (const href of ["/dashboard/assessor/promotions", "/dashboard/assessor/moderation", "/dashboard/assessor/rubrics", "/dashboard/assessor/turnaround"]) {
+    await page.goto(href);
+    await expect(page).not.toHaveURL(new RegExp(href));
+  }
+});

@@ -1,22 +1,30 @@
+// @featuretrace:p7-admin — My profile (template F), the same page for every role: who you are, your details form, and role facts.
+// Layer: router
+// Data flow: auth() → prisma.user (own record + role relations) → ProfileForm (PATCH /api/users/me) + read-only sections
+// Related: app/dashboard/profile/ProfileForm.tsx, lib/profile-rules.ts, components/ui/RoleChip.tsx
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getXpForNextLevel } from "@/lib/config/gamification";
 import { gamificationFor } from "@/lib/gamification-settings";
-import Link from "next/link";
+import { ageInYears, studentMayWriteFreeText } from "@/lib/profile-rules";
+import { ROLE_TINTS } from "@/lib/design/tokens";
+import { FormPage, FormSection } from "@/components/templates";
+import { RoleChip } from "@/components/ui/RoleChip";
+import { Chip } from "@/components/ui/Chip";
+import ProfileForm from "./ProfileForm";
+
+const dateText = (d: Date | null | undefined) => (d ? d.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "Not set");
+const initials = (name: string) => name.split(" ").filter(Boolean).map((n) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
+const dt = "text-[13px] text-ink-2 dark:text-gray-300";
+const dd = "text-sm font-medium text-ink dark:text-white";
 
 export default async function ProfilePage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user: sessionUser } = session;
-
   const { enabled: rewards } = await gamificationFor(sessionUser.centerId);
 
-  // Fetch full user details with relations
   const user = await prisma.user.findUnique({
     where: { id: sessionUser.id },
     include: {
@@ -26,255 +34,141 @@ export default async function ProfilePage() {
       parent: { select: { id: true, name: true, email: true } },
       children: { select: { id: true, name: true, email: true, role: true } },
       taughtCourses: { select: { id: true, title: true, status: true }, take: 10 },
-      enrollments: {
-        include: {
-          course: { select: { id: true, title: true, slug: true } },
-        },
-        take: 5,
-        orderBy: { enrolledAt: "desc" },
-      },
+      enrollments: { include: { course: { select: { id: true, title: true, slug: true } } }, take: 5, orderBy: { enrolledAt: "desc" } },
     },
   });
+  if (!user) redirect("/login");
 
-  if (!user) {
-    redirect("/login");
-  }
-
-  // Format date
-  const formatDate = (date: Date | null | undefined) => {
-    if (!date) return "Not set";
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
-
-  // Calculate age
-  const calculateAge = (dob: Date | null | undefined) => {
-    if (!dob) return null;
-    const today = new Date();
-    const birthDate = new Date(dob);
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const monthDiff = today.getMonth() - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age;
-  };
-
-  const age = calculateAge(user.dateOfBirth);
+  const isStudent = user.role === "STUDENT";
+  const age = ageInYears(user.dateOfBirth);
+  const tint = ROLE_TINTS[user.role];
+  // Students get the initials placeholder, never an uploaded picture (and no avatar URL field).
+  const photo = !isStudent && user.avatar ? user.avatar : null;
+  const facts: [string, string][] = [
+    ["Date of birth", `${dateText(user.dateOfBirth)}${age !== null ? ` (${age})` : ""}`],
+    ["Member since", dateText(user.createdAt)],
+    ...(user.parent ? ([["Parent", user.parent.name ?? user.parent.email]] as [string, string][]) : []),
+  ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        {/* Profile Header Card */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
-          <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-            {/* Avatar */}
-            <div className="relative">
-              <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg">
-                {user.avatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL; next/image needs a fixed remote host
-                  <img
-                    src={user.avatar}
-                    alt={user.name}
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                ) : (
-                  user.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase()
-                    .slice(0, 2)
-                )}
-              </div>
-              <div className="absolute bottom-2 right-2 w-6 h-6 bg-green-500 rounded-full border-4 border-white dark:border-gray-800"></div>
-            </div>
-
-            {/* User Info */}
-            <div className="flex-1">
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-                {user.name}
-              </h1>
-              <p className="text-lg text-gray-600 dark:text-gray-400 mb-3">{user.email}</p>
-              <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-sm font-medium">
-                  {user.role.replace(/_/g, " ")}
-                </span>
-                <span className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-full text-sm font-medium">
-                  {user.center.name}
-                </span>
-              </div>
-            </div>
-
-            {/* Edit Button */}
-            <Link
-              href="/dashboard/settings"
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
-            >
-              Edit Profile
-            </Link>
-          </div>
-
-          {/* Bio */}
-          {user.bio && (
-            <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-              <h3 className="text-sm font-semibold text-gray-600 dark:text-gray-400 uppercase mb-2">
-                About
-              </h3>
-              <p className="text-gray-900 dark:text-white">{user.bio}</p>
-            </div>
-          )}
-        </div>
-
-        {/* Information Grid */}
-        <div className="grid md:grid-cols-2 gap-8 mb-8">
-          {/* Personal Information */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-              Personal Information
-            </h2>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Date of Birth
-                </label>
-                <p className="text-lg text-gray-900 dark:text-white mt-1">
-                  {formatDate(user.dateOfBirth)}
-                  {age && <span className="text-gray-500 dark:text-gray-400 ml-2">({age} years old)</span>}
-                </p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Language
-                </label>
-                <p className="text-lg text-gray-900 dark:text-white mt-1">
-                  {user.languagePreference.toUpperCase()}
-                </p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Theme
-                </label>
-                <p className="text-lg text-gray-900 dark:text-white mt-1">
-                  {user.themePreference === "LIGHT" ? "☀️ Light" :
-                   user.themePreference === "GRAY" ? "🌥️ Gray" : "🌙 Dark"}
-                </p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                  Member Since
-                </label>
-                <p className="text-lg text-gray-900 dark:text-white mt-1">
-                  {formatDate(user.createdAt)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Role-specific Information */}
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-              {user.role === "STUDENT" ? "Academic Profile" : "Professional Information"}
-            </h2>
-
-            {/* For Students */}
-            {user.role === "STUDENT" && user.academicProfile && (
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Reading Age
-                  </label>
-                  <p className="text-lg text-gray-900 dark:text-white mt-1">
-                    {user.academicProfile.readingAge ? `${user.academicProfile.readingAge} years` : "Not assessed"}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Numeracy Age
-                  </label>
-                  <p className="text-lg text-gray-900 dark:text-white mt-1">
-                    {user.academicProfile.numeracyAge ? `${user.academicProfile.numeracyAge} years` : "Not assessed"}
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-600 dark:text-gray-400">
-                    Spelling Age
-                  </label>
-                  <p className="text-lg text-gray-900 dark:text-white mt-1">
-                    {user.academicProfile.spellingAge ? `${user.academicProfile.spellingAge} years` : "Not assessed"}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* For Teachers */}
-            {user.role === "TEACHER" && (
-              <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2 block">
-                  Courses ({user.taughtCourses.length})
-                </label>
-                {user.taughtCourses.length > 0 ? (
-                  <div className="space-y-2">
-                    {user.taughtCourses.map((course) => (
-                      <div key={course.id} className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                        <span className="text-gray-900 dark:text-white">{course.title}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 dark:text-gray-400">No courses yet</p>
-                )}
-              </div>
-            )}
-
-            {/* For Parents */}
-            {user.role === "PARENT" && (
-              <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2 block">
-                  Children ({user.children.length})
-                </label>
-                {user.children.length > 0 ? (
-                  <div className="space-y-2">
-                    {user.children.map((child) => (
-                      <div key={child.id} className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                        <p className="text-gray-900 dark:text-white font-medium">{child.name}</p>
-                        <p className="text-sm text-gray-600 dark:text-gray-400">{child.email}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 dark:text-gray-400">No children linked</p>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Gamification Stats (students only) */}
-        {user.role === "STUDENT" && rewards && user.gamificationProfile && (
-          <div className="bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg shadow-lg p-8 mb-8 text-white">
-            <h2 className="text-2xl font-bold mb-6">🎮 Gamification Stats</h2>
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
-                <div className="text-3xl font-bold mb-1">{user.gamificationProfile.level}</div>
-                <div className="text-sm opacity-90">Level</div>
-              </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
-                <div className="text-3xl font-bold mb-1">{user.gamificationProfile.xp}</div>
-                <div className="text-sm opacity-90">XP Points</div>
-              </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-lg p-4">
-                <div className="text-3xl font-bold mb-1">{getXpForNextLevel(user.gamificationProfile.xp)}</div>
-                <div className="text-sm opacity-90">XP to Next Level</div>
-              </div>
-            </div>
-          </div>
+    <FormPage audience={isStudent ? "student" : "staff"} eyebrow={user.center.name} title="My profile">
+      <section aria-label="You" className="flex flex-col gap-4 rounded-card border border-line bg-white px-5 py-5 dark:border-gray-700 dark:bg-gray-800 sm:flex-row sm:items-center">
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL; next/image needs a fixed remote host
+          <img src={photo} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span aria-hidden="true" className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-xl font-semibold" style={{ background: tint?.pill ?? "#F3F1EC", color: tint?.ink ?? "#4A5260" }}>
+            {initials(user.name)}
+          </span>
         )}
-      </main>
-    </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-lg font-semibold text-ink dark:text-white">{user.name}</p>
+          <p className="truncate text-[13px] text-ink-2 dark:text-gray-300">{user.email}</p>
+          <p className="mt-2 flex flex-wrap gap-1.5">
+            <RoleChip role={user.role} />
+            <Chip>{user.center.name}</Chip>
+          </p>
+        </div>
+      </section>
+
+      {user.bio && studentMayWriteFreeText(user.role, user.dateOfBirth) && (
+        <FormSection as="section" id="about" title="About me">
+          <p className="whitespace-pre-line text-sm text-ink dark:text-gray-100">{user.bio}</p>
+        </FormSection>
+      )}
+
+      <ProfileForm
+        initial={{
+          name: user.name,
+          bio: user.bio ?? "",
+          avatar: user.avatar ?? "",
+          dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString().slice(0, 10) : "",
+          languagePreference: user.languagePreference,
+        }}
+        freeText={studentMayWriteFreeText(user.role, user.dateOfBirth)}
+        ownAvatar={!isStudent}
+        ownBirthDate={!isStudent}
+        birthDateText={dateText(user.dateOfBirth)}
+      />
+
+      <FormSection as="section" id="account" title="Account">
+        <dl className="grid gap-3 sm:grid-cols-2">
+          {facts.map(([k, v]) => (
+            <div key={k}>
+              <dt className={dt}>{k}</dt>
+              <dd className={dd}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </FormSection>
+
+      {isStudent && user.academicProfile && (
+        <FormSection as="section" id="learning" title="Learning ages" description="From your latest assessments">
+          <dl className="grid gap-3 sm:grid-cols-3">
+            {([
+              ["Reading age", user.academicProfile.readingAge],
+              ["Numeracy age", user.academicProfile.numeracyAge],
+              ["Spelling age", user.academicProfile.spellingAge],
+            ] as const).map(([k, v]) => (
+              <div key={k}>
+                <dt className={dt}>{k}</dt>
+                <dd className={dd}>{v ? `${v} years` : "Not assessed"}</dd>
+              </div>
+            ))}
+          </dl>
+        </FormSection>
+      )}
+
+      {isStudent && rewards && user.gamificationProfile && (
+        <FormSection as="section" id="rewards" title="Rewards">
+          <dl className="grid gap-3 sm:grid-cols-3">
+            {([
+              ["Level", user.gamificationProfile.level],
+              ["XP", user.gamificationProfile.xp],
+              ["XP to next level", getXpForNextLevel(user.gamificationProfile.xp)],
+            ] as const).map(([k, v]) => (
+              <div key={k}>
+                <dt className={dt}>{k}</dt>
+                <dd className="font-mono text-xl font-semibold text-ink dark:text-white">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </FormSection>
+      )}
+
+      {user.role === "TEACHER" && (
+        <FormSection as="section" id="courses" title={`Courses (${user.taughtCourses.length})`}>
+          {user.taughtCourses.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-line-soft dark:divide-gray-700">
+              {user.taughtCourses.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 py-2 text-sm text-ink dark:text-gray-100">
+                  {c.title}
+                  <Chip>{c.status.charAt(0) + c.status.slice(1).toLowerCase()}</Chip>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-ink-2 dark:text-gray-300">No courses yet.</p>
+          )}
+        </FormSection>
+      )}
+
+      {user.role === "PARENT" && (
+        <FormSection as="section" id="children" title={`Children (${user.children.length})`}>
+          {user.children.length > 0 ? (
+            <ul className="flex flex-col divide-y divide-line-soft dark:divide-gray-700">
+              {user.children.map((c) => (
+                <li key={c.id} className="py-2">
+                  <p className="text-sm font-medium text-ink dark:text-white">{c.name}</p>
+                  <p className="text-xs text-ink-2 dark:text-gray-300">{c.email}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-ink-2 dark:text-gray-300">No children linked.</p>
+          )}
+        </FormSection>
+      )}
+    </FormPage>
   );
 }

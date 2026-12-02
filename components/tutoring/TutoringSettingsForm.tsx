@@ -9,6 +9,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import GroupSizeWarning from "@/components/tutoring/GroupSizeWarning";
 import type { TutoringSettings } from "@/lib/tutoring/capacity";
+import { SaveBar, inputClass, labelClass, primaryButton } from "@/components/templates";
+import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
 
 interface Props {
   initial: TutoringSettings;
@@ -20,13 +22,10 @@ interface SaveResponse {
   warningText?: string[];
 }
 
-const field =
-  "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white";
-
 export default function TutoringSettingsForm({ initial, ceiling }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<TutoringSettings>(initial);
-  const [status, setStatus] = useState<{ kind: "idle" | "saving" | "saved" | "error"; message?: string }>({ kind: "idle" });
+  const [status, setStatus] = useState<SaveState>({ kind: "idle" });
 
   const set = (key: keyof TutoringSettings) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setValues((v) => ({ ...v, [key]: Number(e.target.value) }));
@@ -49,43 +48,34 @@ export default function TutoringSettingsForm({ initial, ceiling }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6" aria-describedby="settings-help">
-      <p id="settings-help" className="text-sm text-gray-600 dark:text-gray-400">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4" aria-describedby="settings-help">
+      <p id="settings-help" className="text-[13px] text-ink-2 dark:text-gray-300">
         Group sizes apply to every new session and class. A session can override the default up to the maximum.
         The platform limit is {ceiling} students.
       </p>
 
-      <div className="grid gap-6 sm:grid-cols-3">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className={labelClass}>
           Default group size
-          <input type="number" min={1} max={values.maxGroupSize} required value={values.defaultGroupSize} onChange={set("defaultGroupSize")} className={field} />
+          <input type="number" min={1} max={values.maxGroupSize} required value={values.defaultGroupSize} onChange={set("defaultGroupSize")} className={`${inputClass} mt-1`} />
         </label>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className={labelClass}>
           Maximum group size
-          <input type="number" min={1} max={ceiling} required value={values.maxGroupSize} onChange={set("maxGroupSize")} className={field} />
+          <input type="number" min={1} max={ceiling} required value={values.maxGroupSize} onChange={set("maxGroupSize")} className={`${inputClass} mt-1`} />
         </label>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+        <label className={labelClass}>
           Lesson length (minutes)
-          <input type="number" min={15} max={240} step={5} required value={values.lessonMinutes} onChange={set("lessonMinutes")} className={field} />
+          <input type="number" min={15} max={240} step={5} required value={values.lessonMinutes} onChange={set("lessonMinutes")} className={`${inputClass} mt-1`} />
         </label>
       </div>
 
       <GroupSizeWarning size={Math.max(values.defaultGroupSize, values.maxGroupSize)} />
 
-      <div className="flex items-center gap-4">
-        <button
-          type="submit"
-          disabled={status.kind === "saving"}
-          className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-        >
+      <SaveBar status={<SaveStatus state={status} />}>
+        <button type="submit" disabled={status.kind === "saving"} className={primaryButton}>
           {status.kind === "saving" ? "Saving…" : "Save settings"}
         </button>
-        {status.message && (
-          <p role={status.kind === "error" ? "alert" : "status"} className={status.kind === "error" ? "text-red-600" : "text-green-700 dark:text-green-400"}>
-            {status.message}
-          </p>
-        )}
-      </div>
+      </SaveBar>
     </form>
   );
 }

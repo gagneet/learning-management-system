@@ -3,7 +3,7 @@
 // Related: lib/marking/queue.ts
 //          app/api/v1/marking-queue/marks/route.ts
 // Tests: tests/api/marking-queue.test.ts
-// ponytail: fixed rubrics per subject; the Rubrics library/editor page (page plan: /dashboard/assessor/rubrics) will store centre rubrics.
+// Fixed rubrics per subject, shown read-only at /dashboard/assessor/rubrics. An editor needs a stored (centre) rubric model.
 
 export interface Criterion {
   name: string;
@@ -39,6 +39,14 @@ const RUBRICS: Record<string, Criterion[]> = {
     { name: "Communication", hint: "clear and organised" },
   ],
 };
+
+/** The built-in library, for the read-only Rubrics page: each rubric and example subjects that use it. */
+export const RUBRIC_LIBRARY: { name: string; subjects: string[]; criteria: Criterion[] }[] = [
+  { name: "Writing", subjects: ["WRITING", "ENGLISH", "SPELLING"], criteria: RUBRICS.WRITING },
+  { name: "Reading", subjects: ["READING"], criteria: RUBRICS.READING },
+  { name: "Mathematics", subjects: ["MATHEMATICS", "NUMERACY"], criteria: RUBRICS.MATHEMATICS },
+  { name: "General", subjects: ["SCIENCE", "STEM"], criteria: RUBRICS.GENERAL },
+];
 
 /** Subject (enum or label, any case) → its rubric. English and spelling use Writing; numeracy uses Mathematics. */
 export function rubricFor(subject: string | null | undefined): Criterion[] {

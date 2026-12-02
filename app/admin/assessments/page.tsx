@@ -1,8 +1,14 @@
+// @featuretrace:p7-admin — Assessment levels (template B): curriculum levels with lesson counts, owner (platform or centre), activate switch.
+// Layer: router
+// Data flow: auth() (admins) → assessmentAge + visible curriculum (platform + this centre) → resolve → AssessmentAdminClient
+// Related: lib/academic/curriculum.ts, lib/admin/curriculum-owner.ts, app/admin/assessments/AssessmentAdminClient.tsx
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { AssessmentAdminClient } from "./AssessmentAdminClient";
 import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
+import { ownershipCounts } from "@/lib/admin/curriculum-owner";
+import { ListPage } from "@/components/templates";
 
 export default async function AdminAssessmentsPage() {
   const session = await auth();
@@ -57,6 +63,7 @@ export default async function AdminAssessmentsPage() {
       totalPromotionTests: promotionTests.length,
       totalPlacements: level._count.currentPlacements,
       subjectLessonCounts: subjectCounts,
+      ownership: ownershipCounts([...lessons, ...promotionTests]),
       promotionTests: promotionTests.map(({ id, subject, title, passingScore }) => ({ id, subject, title, passingScore })),
     };
   });
@@ -66,26 +73,20 @@ export default async function AdminAssessmentsPage() {
   const activeLevels = levelsWithStats.filter((l) => l.isActive).length;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-            Assessment Level Management
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Manage assessment age levels, lesson plans, and promotion tests across all subjects
-          </p>
-        </div>
-        <AssessmentAdminClient
-          levels={levelsWithStats}
-          stats={{
-            totalLevels: levelsWithStats.length,
-            activeLevels,
-            totalLessons,
-            totalPlacements,
-          }}
-        />
-      </main>
-    </div>
+    <ListPage
+      eyebrow="Curriculum"
+      title="Assessment Levels"
+      description="Age-band levels with their lessons and promotion tests. Platform curriculum applies everywhere; a centre's own lessons replace the platform ones for that centre."
+    >
+      <AssessmentAdminClient
+        levels={levelsWithStats}
+        stats={{
+          totalLevels: levelsWithStats.length,
+          activeLevels,
+          totalLessons,
+          totalPlacements,
+        }}
+      />
+    </ListPage>
   );
 }

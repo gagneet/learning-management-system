@@ -17,10 +17,26 @@ export function FormPage({ eyebrow, title, description, steps, children, audienc
   );
 }
 
-/** A group of related fields, in a card, with a legend. */
-export function FormSection({ title, description, children, id }: { title: string; description?: ReactNode; children: ReactNode; id?: string }) {
+/**
+ * A group of related fields, in a card, with a legend. `as="section"` (settings pages, where each card holds its own
+ * form) renders a region named by a visible h2 instead of a fieldset; its heading id is `${id}-title`.
+ */
+export function FormSection({ title, description, children, id, as = "fieldset" }: { title: string; description?: ReactNode; children: ReactNode; id?: string; as?: "fieldset" | "section" }) {
+  const box = "flex scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-white px-5 py-5 dark:border-gray-700 dark:bg-gray-800";
+  if (as === "section") {
+    const hid = `${id ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-title`;
+    return (
+      <section id={id} aria-labelledby={hid} className={box}>
+        <div>
+          <h2 id={hid} className="text-base font-semibold text-ink dark:text-white">{title}</h2>
+          {description && <p className="mt-0.5 text-[13px] text-ink-2 dark:text-gray-300">{description}</p>}
+        </div>
+        {children}
+      </section>
+    );
+  }
   return (
-    <fieldset id={id} className="flex scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-white px-5 py-5 dark:border-gray-700 dark:bg-gray-800">
+    <fieldset id={id} className={box}>
       <legend className="sr-only">{title}</legend>
       <div aria-hidden="true">
         <p className="text-base font-semibold text-ink dark:text-white">{title}</p>

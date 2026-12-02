@@ -25,8 +25,12 @@ const PROMPTS = [
 const hours = (h: number | null) => (h === null ? "—" : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} d`);
 
 export default function AssessorQueue({
-  rows, counts, kpis, type, initialId, canModerate,
+  rows, counts, kpis, type, initialId, canModerate, title = "Marking queue", showFilters = true, emptyText = "Nothing waiting. New work appears here as students hand it in.",
 }: {
+  /** A filtered view (e.g. Promotion tests) names itself and hides the type pills. */
+  title?: string;
+  showFilters?: boolean;
+  emptyText?: string;
   rows: QueueRowView[];
   counts: Record<"All" | QueueType, number>;
   kpis: QueueKpis;
@@ -42,7 +46,7 @@ export default function AssessorQueue({
   return (
     <div className="flex min-h-[calc(100vh-64px-48px)] flex-col">
       <header className="flex flex-wrap items-center gap-5 border-b border-line bg-white px-7 py-[18px] dark:border-gray-700 dark:bg-gray-800">
-        <h1 className="flex-1 text-[22px] font-semibold text-ink dark:text-white">Marking queue</h1>
+        <h1 className="flex-1 text-[22px] font-semibold text-ink dark:text-white">{title}</h1>
         <dl className="flex flex-wrap gap-7 text-[13px] text-ink-2 dark:text-gray-300">
           {[
             [String(kpis.waiting), "waiting", false],
@@ -60,7 +64,7 @@ export default function AssessorQueue({
 
       <div className="grid flex-1 grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_380px]">
         <section aria-label="Queue" className="border-r border-line bg-white dark:border-gray-700 dark:bg-gray-800">
-          <nav aria-label="Filter by type" className="flex flex-wrap gap-1.5 border-b border-line-soft px-4 py-3.5 dark:border-gray-700">
+          {showFilters && <nav aria-label="Filter by type" className="flex flex-wrap gap-1.5 border-b border-line-soft px-4 py-3.5 dark:border-gray-700">
             {(["All", "Paper", "Online", "Test"] as const).map((t) => {
               const on = (type ?? "All") === t;
               const Icon = t === "All" ? null : TYPE_ICON[t];
@@ -78,9 +82,9 @@ export default function AssessorQueue({
                 </Link>
               );
             })}
-          </nav>
+          </nav>}
           {rows.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-ink-2 dark:text-gray-300">Nothing waiting. New work appears here as students hand it in.</p>
+            <p className="px-4 py-8 text-center text-sm text-ink-2 dark:text-gray-300">{emptyText}</p>
           ) : (
             <ul>
               {rows.map((r) => {

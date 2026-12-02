@@ -1,9 +1,14 @@
 "use client";
-
+// @featuretrace:p7-admin — New class form: class, tutor, dates, group size (GroupSizeWarning inline above 6), grade range; Create / Cancel.
+// Layer: frontend
+// Data flow: fields → POST /api/academic/classes (centre from the session) → /admin/classes
+// Related: app/admin/classes/create/page.tsx, components/tutoring/GroupSizeWarning.tsx, lib/tutoring/capacity.ts
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import GroupSizeWarning from "@/components/tutoring/GroupSizeWarning";
 import { GROUP_SIZE_CEILING } from "@/lib/tutoring/capacity";
+import { FormSection, SaveBar, inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
+import { SaveStatus } from "@/components/templates/SaveStatus";
 
 interface Teacher {
   id: string;
@@ -38,9 +43,7 @@ export function CreateClassForm({ teachers }: CreateClassFormProps) {
     try {
       const response = await fetch("/api/academic/classes", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
           maxCapacity: parseInt(formData.maxCapacity.toString()),
@@ -50,14 +53,14 @@ export function CreateClassForm({ teachers }: CreateClassFormProps) {
       });
 
       if (!response.ok) {
-        const data = await response.json();
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error || "Failed to create class");
       }
 
       router.push("/admin/classes");
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create class");
     } finally {
       setIsLoading(false);
     }
@@ -69,156 +72,72 @@ export function CreateClassForm({ teachers }: CreateClassFormProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
-          {error}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="md:col-span-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Class Name *
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <FormSection title="Class">
+        <label className={labelClass}>
+          Class name (required)
+          <input type="text" name="name" required value={formData.name} onChange={handleChange} placeholder="e.g. Maths Year 5 – Term 1" className={`${inputClass} mt-1`} />
+        </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={labelClass}>
+            Subject (required)
+            <input type="text" name="subject" required value={formData.subject} onChange={handleChange} placeholder="e.g. Mathematics" className={`${inputClass} mt-1`} />
           </label>
-          <input
-            type="text"
-            name="name"
-            required
-            value={formData.name}
-            onChange={handleChange}
-            placeholder="e.g. Math Grade 5 - Spring 2026"
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Subject *
+          <label className={labelClass}>
+            Tutor (required)
+            <select name="teacherId" required value={formData.teacherId} onChange={handleChange} className={`${inputClass} mt-1`}>
+              <option value="">Select a tutor</option>
+              {teachers.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
           </label>
-          <input
-            type="text"
-            name="subject"
-            required
-            value={formData.subject}
-            onChange={handleChange}
-            placeholder="e.g. Mathematics"
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-          />
         </div>
+      </FormSection>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Teacher *
+      <FormSection title="Dates">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={labelClass}>
+            Start date (required)
+            <input type="date" name="startDate" required value={formData.startDate} onChange={handleChange} className={`${inputClass} mt-1`} />
           </label>
-          <select
-            name="teacherId"
-            required
-            value={formData.teacherId}
-            onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-          >
-            <option value="">Select a teacher</option>
-            {teachers.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Start Date *
+          <label className={labelClass}>
+            End date (optional)
+            <input type="date" name="endDate" value={formData.endDate} onChange={handleChange} className={`${inputClass} mt-1`} />
           </label>
-          <input
-            type="date"
-            name="startDate"
-            required
-            value={formData.startDate}
-            onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-          />
         </div>
+      </FormSection>
 
+      <FormSection title="Group" description="Group size and the year levels this class is for">
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            End Date (Optional)
-          </label>
-          <input
-            type="date"
-            name="endDate"
-            value={formData.endDate}
-            onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="maxCapacity" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label htmlFor="maxCapacity" className={labelClass}>
             Group size (max {GROUP_SIZE_CEILING})
           </label>
-          <input
-            id="maxCapacity"
-            type="number"
-            name="maxCapacity"
-            min="1"
-            max={GROUP_SIZE_CEILING}
-            value={formData.maxCapacity}
-            onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-          />
+          <input id="maxCapacity" type="number" name="maxCapacity" min="1" max={GROUP_SIZE_CEILING} value={formData.maxCapacity} onChange={handleChange} className={`${inputClass} mt-1 sm:max-w-[200px]`} />
           <GroupSizeWarning size={Number(formData.maxCapacity)} />
         </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Min Grade
-            </label>
-            <input
-              type="number"
-              name="gradeMin"
-              min="1"
-              max="13"
-              value={formData.gradeMin}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Max Grade
-            </label>
-            <input
-              type="number"
-              name="gradeMax"
-              min="1"
-              max="13"
-              value={formData.gradeMax}
-              onChange={handleChange}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-            />
-          </div>
+        <div className="grid grid-cols-2 gap-4 sm:max-w-[420px]">
+          <label className={labelClass}>
+            Min grade
+            <input type="number" name="gradeMin" min="1" max="13" value={formData.gradeMin} onChange={handleChange} className={`${inputClass} mt-1`} />
+          </label>
+          <label className={labelClass}>
+            Max grade
+            <input type="number" name="gradeMax" min="1" max="13" value={formData.gradeMax} onChange={handleChange} className={`${inputClass} mt-1`} />
+          </label>
         </div>
-      </div>
+      </FormSection>
 
-      <div className="flex justify-end gap-4 border-t border-gray-200 dark:border-gray-700 pt-6">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="px-6 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 dark:text-white"
-        >
+      <SaveBar status={<SaveStatus state={error ? { kind: "error", message: error } : { kind: "idle" }} />}>
+        <button type="submit" disabled={isLoading} className={primaryButton}>
+          {isLoading ? "Creating…" : "Create class"}
+        </button>
+        <button type="button" onClick={() => router.back()} className={secondaryButton}>
           Cancel
         </button>
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-        >
-          {isLoading ? "Creating..." : "Create Class"}
-        </button>
-      </div>
+      </SaveBar>
     </form>
   );
 }

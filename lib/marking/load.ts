@@ -243,3 +243,64 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
 
   return { ok: true, markId: mark.id, released: input.release };
 }
+
+// @featuretrace:assessor-moderation — Marks flagged for moderation (draft or released), newest first, with the student, marker and item title.
+export interface ModerationRow {
+  id: string;
+  kind: MarkKind;
+  itemId: string;
+  studentName: string;
+  markerName: string;
+  title: string;
+  rubric: Prisma.JsonValue;
+  total: number | null;
+  maxTotal: number | null;
+  feedback: string | null;
+  status: "DRAFT" | "RELEASED";
+  submittedAt: Date | null;
+  releasedAt: Date | null;
+  updatedAt: Date;
+}
+
+const KIND_NOUN: Record<MarkKind, string> = { PAPER: "Paper work", HOMEWORK: "Homework", LESSON: "Level lesson", PROMOTION: "Promotion test" };
+
+export async function loadModeration(centreId: string): Promise<ModerationRow[]> {
+  const marks = await prisma.workMark.findMany({
+    where: { centreId, moderation: true },
+    orderBy: { updatedAt: "desc" },
+    take: 100,
+    select: {
+      id: true, kind: true, itemId: true, studentId: true, rubric: true, total: true, maxTotal: true, feedback: true,
+      status: true, submittedAt: true, releasedAt: true, updatedAt: true, marker: { select: { name: true } },
+    },
+  });
+  const ids = (k: MarkKind) => marks.filter((m) => m.kind === k).map((m) => m.itemId);
+  const [students, papers, homework, lessons, tests] = await Promise.all([
+    prisma.user.findMany({ where: { id: { in: [...new Set(marks.map((m) => m.studentId))] }, centerId: centreId }, select: { id: true, name: true } }),
+    prisma.paperWork.findMany({ where: { id: { in: ids("PAPER") }, centreId }, select: { id: true, exercise: { select: { title: true } }, planItem: { select: { title: true } } } }),
+    prisma.homeworkAssignment.findMany({ where: { id: { in: ids("HOMEWORK") }, centreId }, select: { id: true, exercise: { select: { title: true } } } }),
+    prisma.ageLessonCompletion.findMany({ where: { id: { in: ids("LESSON") }, centreId }, select: { id: true, lesson: { select: { title: true } } } }),
+    prisma.agePromotionAttempt.findMany({ where: { id: { in: ids("PROMOTION") }, centreId }, select: { id: true, promotionTest: { select: { title: true } } } }),
+  ]);
+  const title = new Map<string, string>([
+    ...papers.map((p) => [p.id, p.exercise?.title ?? p.planItem?.title ?? "Paper work"] as [string, string]),
+    ...homework.map((h) => [h.id, h.exercise.title] as [string, string]),
+    ...lessons.map((l) => [l.id, l.lesson.title] as [string, string]),
+    ...tests.map((t) => [t.id, `Promotion test: ${t.promotionTest.title}`] as [string, string]),
+  ]);
+  const student = new Map(students.map((s) => [s.id, s.name ?? "Student"]));
+  return marks.map((m) => ({
+    id: m.id, kind: m.kind, itemId: m.itemId, rubric: m.rubric, total: m.total, maxTotal: m.maxTotal, feedback: m.feedback,
+    status: m.status, submittedAt: m.submittedAt, releasedAt: m.releasedAt, updatedAt: m.updatedAt,
+    studentName: student.get(m.studentId) ?? "Student", markerName: m.marker.name ?? "Marker",
+    title: title.get(m.itemId) ?? KIND_NOUN[m.kind],
+  }));
+}
+
+// @featuretrace:assessor-turnaround — Released marks for the centre over the last 8 weeks (turnaroundSummary shapes them).
+export async function loadReleasedMarks(centreId: string, now: Date = new Date()) {
+  return prisma.workMark.findMany({
+    where: { centreId, status: "RELEASED", releasedAt: { gte: new Date(now.getTime() - 63 * 86_400_000) } },
+    select: { submittedAt: true, releasedAt: true, markerId: true },
+  });
+}

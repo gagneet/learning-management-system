@@ -59,8 +59,17 @@ describe("getNavForRole", () => {
     const primary = getNavForRole("TEACHER").filter((n) => n.primary).map((n) => n.title);
     expect(primary).toEqual(["Home", "Today's Sessions", "My Students", "Marking Queue", "All Sessions"]);
   });
+  it("the assessor's sidebar: the queue (Home), then promotion tests, moderation, rubrics and turnaround", () => {
+    expect(getNavForRole("ASSESSOR").map((n) => `${n.title}=${n.href}`)).toEqual([
+      "Home=/dashboard/assessor",
+      "Promotion tests=/dashboard/assessor/promotions",
+      "Moderation=/dashboard/assessor/moderation",
+      "Rubrics=/dashboard/assessor/rubrics",
+      "My turnaround=/dashboard/assessor/turnaround",
+    ]);
+  });
   it("every item has an icon component", () => {
-    for (const r of ["STUDENT", "TEACHER", "PARENT", "CENTER_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN"] as const) {
+    for (const r of ["STUDENT", "TEACHER", "PARENT", "CENTER_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN", "ASSESSOR"] as const) {
       for (const n of getNavForRole(r)) expect(typeof n.Icon === "function" || typeof n.Icon === "object", `${r} ${n.title}`).toBe(true);
     }
   });

@@ -1,17 +1,22 @@
 // @featuretrace:list-toolkit — Admin users: search name/email, role filter, sortable columns, pages (UX-7a; was uncapped).
+// @featuretrace:p7-admin — Template B: role chips in their role tints (ASSESSOR included); the role filter lists every Role.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(ADMIN_USERS_SPEC) → adminUsersWhere (centre-scoped) → table
-// Related: lib/list-specs.ts, components/list/*
+// Related: lib/list-specs.ts, components/list/*, components/ui/RoleChip.tsx, components/templates/ListPage.tsx
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { ADMIN_USERS_SPEC, adminUsersWhere } from "@/lib/list-specs";
+import { roleLabel } from "@/lib/navigation";
 import ListToolbar from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
+import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { RoleChip } from "@/components/ui/RoleChip";
+import { ROLE_TINTS } from "@/lib/design/tokens";
 
 const BASE = "/admin/users";
 const ORDER = {
@@ -19,7 +24,7 @@ const ORDER = {
   joined: (d: "asc" | "desc") => [{ createdAt: d }],
   role: (d: "asc" | "desc") => [{ role: d }, { name: "asc" as const }],
 };
-const th = "px-6 py-1 text-left text-xs font-medium uppercase tracking-wider text-gray-700 dark:text-gray-300";
+const initials = (name: string) => name.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "?";
 
 export default async function AdminUsersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
@@ -46,93 +51,70 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   ]);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-
-      <main className="container mx-auto px-4 py-8">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
-          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
-              All Users
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
-              Manage users in {user.role === "SUPER_ADMIN" ? "all centers" : user.centerName}
-            </p>
-          </div>
-
-          <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-            <ListToolbar
-              id="users"
-              label="Users"
-              searchLabel="Search name or email"
-              stateKey={stateKey}
-              clearHref={BASE}
-              filtered={filtered}
-              total={total}
-              noun={["user", "users"]}
-              selects={[{ name: "role", label: "Role", value: p.filters.role, any: "All roles", options: Object.values(Role).map((r) => [r, r.replace(/_/g, " ").toLowerCase()] as const) }]}
-            >
-              {current.sort && <input type="hidden" name="sort" value={current.sort} />}
-              {current.dir && <input type="hidden" name="dir" value={current.dir} />}
-            </ListToolbar>
-          </div>
-
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
-            <table className="w-full">
-              <caption className="sr-only">Users. Column headers with links sort the table.</caption>
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <SortHeader label="User" sortKey="name" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="asc" className={th} />
-                  <th scope="col" className={`${th} py-3`}>Email</th>
-                  <SortHeader label="Role" sortKey="role" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="asc" className={th} />
-                  <th scope="col" className={`${th} py-3`}>Center</th>
-                  <SortHeader label="Joined" sortKey="joined" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="desc" className={th} />
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="h-10 w-10 flex-shrink-0">
-                          <div className="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                            {u.name.charAt(0).toUpperCase()}
-                          </div>
-                        </div>
-                        <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900 dark:text-white">
-                            {u.name}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 dark:text-gray-300">{u.email}</div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                        {u.role}
+    <ListPage
+      eyebrow={user.role === "SUPER_ADMIN" ? "All centres" : user.centerName}
+      title="Users"
+      description="Everyone with a sign-in, by role. Search, filter by role, or sort a column."
+      toolbar={
+        <ListToolbar
+          id="users"
+          label="Users"
+          searchLabel="Search name or email"
+          stateKey={stateKey}
+          clearHref={BASE}
+          filtered={filtered}
+          total={total}
+          noun={["user", "users"]}
+          selects={[{ name: "role", label: "Role", value: p.filters.role, any: "All roles", options: Object.values(Role).map((r) => [r, roleLabel(r)] as const) }]}
+        >
+          {current.sort && <input type="hidden" name="sort" value={current.sort} />}
+          {current.dir && <input type="hidden" name="dir" value={current.dir} />}
+        </ListToolbar>
+      }
+      pager={<Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />}
+    >
+      {users.length === 0 ? (
+        <EmptyState filtered={filtered} clearHref={BASE} none="No users yet." />
+      ) : (
+        <DataTable caption="Users. Column headers with links sort the table." minWidth={720}>
+          <thead>
+            <tr>
+              <SortHeader label="User" sortKey="name" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="asc" className={TH} />
+              <th scope="col" className={TH}>Email</th>
+              <SortHeader label="Role" sortKey="role" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="asc" className={TH} />
+              <th scope="col" className={TH}>Centre</th>
+              <SortHeader label="Joined" sortKey="joined" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="desc" className={TH} />
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((u) => {
+              const tint = ROLE_TINTS[u.role];
+              return (
+                <tr key={u.id} className="hover:bg-paper dark:hover:bg-gray-700/50">
+                  <td className={TD}>
+                    <span className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                        style={{ background: tint?.pill ?? "#F3F1EC", color: tint?.ink ?? "#4A5260" }}
+                      >
+                        {initials(u.name)}
                       </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {u.center.name}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {u.createdAt.toLocaleDateString("en-AU")}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {users.length === 0 && (
-            <div className="p-6">
-              <EmptyState filtered={filtered} clearHref={BASE} none="No users yet." />
-            </div>
-          )}
-        </div>
-        <Pager base={BASE} current={current} page={p.page} total={total} pageSize={p.take} />
-      </main>
-    </div>
+                      <span className="font-medium">{u.name}</span>
+                    </span>
+                  </td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{u.email}</td>
+                  <td className={TD}>
+                    <RoleChip role={u.role} />
+                  </td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{u.center.name}</td>
+                  <td className={`${TD} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{u.createdAt.toLocaleDateString("en-AU")}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
+      )}
+    </ListPage>
   );
 }
