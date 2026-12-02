@@ -4,7 +4,7 @@
 // Tests: tests/api/page-templates.test.ts
 import type { ReactNode } from "react";
 
-export const TH = "px-4 py-2.5 text-left font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400";
+export const TH = "px-4 py-2.5 text-left font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-ink-2 dark:text-gray-300"; // ink-3 is 4.39:1 on the #F6F4EF header
 export const TD = "px-4 py-3 align-top text-[13px] text-ink dark:text-gray-100";
 
 /** A card holding a real <table>; pass <thead>/<tbody> as children, using TH / TD class strings. */

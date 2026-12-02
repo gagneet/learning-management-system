@@ -41,5 +41,6 @@ export function QueueLayout({
 /** A queue row: tinted when selected; name + wait on the first line, task, chips. */
 export const queueRowClass = (selected: boolean) =>
   `flex w-full flex-col gap-1.5 border-b border-[#F3F0EA] px-4 py-3.5 text-left dark:border-gray-700 ${
-    selected ? "bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700" : "hover:bg-paper dark:hover:bg-gray-700"
+    // On the tinted selected row ink-3 drops below 4.5:1, so its tertiary text steps up to ink-2.
+    selected ? "bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700 [&_.text-ink-3]:text-ink-2" : "hover:bg-paper dark:hover:bg-gray-700"
   }`;

@@ -197,15 +197,16 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
               const on = s.id in picked;
               return (
                 <li key={s.id} className={`flex flex-col gap-1.5 border-b border-line-soft px-4 py-2.5 last:border-b-0 dark:border-gray-700 ${on ? "bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700" : ""}`}>
-                  <div className="flex items-start gap-3">
+                  {/* The whole row is the label, so the touch target is ≥ 44 px (touch-targets.spec). */}
+                  <label htmlFor={`st-${s.id}`} className="flex min-h-11 cursor-pointer items-start gap-3">
                     <input id={`st-${s.id}`} type="checkbox" checked={on} onChange={() => toggle(s.id)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--role,#0E7C86)]" />
-                    <label htmlFor={`st-${s.id}`} className="min-w-0 flex-1 cursor-pointer text-sm font-medium text-ink dark:text-white">
+                    <span className="min-w-0 flex-1 text-sm font-medium text-ink dark:text-white">
                       {s.name}
                       <span className="mt-0.5 block text-xs font-normal text-ink-2 dark:text-gray-300">
                         {s.placements.length ? s.placements.map((p) => `${subjectName(p.subject)} ${p.level}`).join(" · ") : "Not placed yet"}
                       </span>
-                    </label>
-                  </div>
+                    </span>
+                  </label>
                   {on && s.placements.length > 1 && (
                     <select
                       aria-label={`Subject for ${s.name}`}

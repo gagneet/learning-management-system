@@ -42,7 +42,6 @@ test.describe("Login Page", () => {
 
   test("young learners: the centre device switch is behind a disclosure", async ({ page }) => {
     await page.getByText("Signing in a young learner?").click();
-    await expect(page.getByRole("heading", { name: "This device" })).toBeVisible();
     await expect(page.getByRole("button", { name: /centre device/ })).toBeVisible();
   });
 

@@ -401,7 +401,7 @@ export function AssessmentGridClient({ initialData, subjects }: Props) {
                     {allSelected ? <CheckSquare className="h-4 w-4" aria-hidden="true" /> : <Square className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </th>
-                <th scope="col" className="sticky left-12 z-10 min-w-44 bg-[#F6F4EF] px-3 py-2.5 text-left font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-ink-3 dark:bg-gray-900 dark:text-gray-400">
+                <th scope="col" className="sticky left-12 z-10 min-w-44 bg-[#F6F4EF] px-3 py-2.5 text-left font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-ink-2 dark:bg-gray-900 dark:text-gray-300">
                   Student
                 </th>
                 {visibleSubjects.map((subject) => (
