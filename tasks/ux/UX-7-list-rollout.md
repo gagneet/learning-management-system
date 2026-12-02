@@ -46,8 +46,16 @@ Where-builders live in `lib/list-specs.ts` (tests in `tests/api/list-rollout.tes
 - **Approvals:** the status tabs keep the search and type filter. Adds a type filter, search on requester, approver or resource, and pages. Replaces `take: 100`.
 - **Fees invoices:** the status chips keep the search. Adds search on invoice number or student, sortable Due and Balance headers, and pages. Replaces `take: 200`.
 
-**UX-7c, still to do:**
-- `admin/courses`, `admin/classes`, login logs;
-- assessment-risk tabs → URL;
-- student awards and catch-ups;
-- tutor marking queues and content library.
+## UX-7c done: admin lists and URL-backed client filters
+- **`/admin/courses`:** was uncapped. Adds title search, a status filter, a sort select and pages.
+- **`/admin/classes`:** was uncapped. Adds search on class name or teacher, a sortable Class name header and pages (active classes only, as before).
+- **`/admin/login-logs`:** replaces `take: 100` ("latest 100"). Adds search on email, name or IP, a Success/Failed filter, an order select and pages.
+- **`components/list/useUrlParam`:** bounded client-side lists keep their filter in the URL (`router.push`, so Back works). Used by the assessment-risk tabs (`?show=`) and the student awards type/status filters (`?type=`, `?status=`); their buttons now carry `aria-pressed`.
+
+**UX-7d, still to do:**
+- tutor marking queues (search student, type);
+- content library (move the client filters to the URL; add `take`);
+- templates;
+- the student profile activity tabs.
+
+Student catch-ups stay as they are because they're bounded to one student.

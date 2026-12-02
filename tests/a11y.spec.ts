@@ -14,7 +14,7 @@ const PAGES: Record<string, string[]> = {
   teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/help", "/dashboard/tutor/help?status=RESOLVED", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/planner", "/dashboard/tutor/students", "/dashboard/tutor/students?q=zz-none", "/dashboard/tutor/history?sort=title&dir=asc", "/dashboard/tutor/tickets", "/dashboard/tutor/catchups?status=overdue"],
   supervisor: ["/dashboard", "/dashboard/supervisor/help", "/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/audit", "/dashboard/supervisor/tickets?sort=subject&dir=asc"],
   parent1: ["/dashboard", "/dashboard/parent/payments", "/dashboard/parent/payments?show=paid"],
-  centreAdmin: ["/admin/settings", "/admin/users", "/admin/users?role=TEACHER&sort=name&dir=asc", "/dashboard/supervisor/transactions?view=payments&sort=amount", "/dashboard/supervisor/fees?status=PAID&q=INV", "/dashboard/supervisor/governance/approvals?status=APPROVED"],
+  centreAdmin: ["/admin/settings", "/admin/users", "/admin/users?role=TEACHER&sort=name&dir=asc", "/dashboard/supervisor/transactions?view=payments&sort=amount", "/dashboard/supervisor/fees?status=PAID&q=INV", "/dashboard/supervisor/governance/approvals?status=APPROVED", "/admin/courses?status=PUBLISHED", "/admin/classes", "/admin/login-logs?result=failed"],
 };
 const THEMES = ["LIGHT", "GRAY", "DARK"] as const;
 

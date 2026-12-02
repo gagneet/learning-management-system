@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useUrlParam } from "@/components/list/useUrlParam";
 import Link from "next/link";
 import type { Award, AwardRedemption } from "@prisma/client";
 
@@ -16,8 +17,8 @@ interface AwardsRedemptionClientProps {
   studentId: string;
 }
 
-type AwardTypeFilter = "ALL" | "GIFT" | "STICKER" | "COURSE_UNLOCK" | "CUSTOM";
-type RedemptionStatusFilter = "ALL" | "PENDING" | "FULFILLED" | "REJECTED";
+const AWARD_TYPES = ["ALL", "GIFT", "STICKER", "COURSE_UNLOCK", "CUSTOM"] as const;
+const REDEMPTION_STATUSES = ["ALL", "PENDING", "FULFILLED", "REJECTED"] as const;
 
 export function AwardsRedemptionClient({
   currentXP,
@@ -27,8 +28,9 @@ export function AwardsRedemptionClient({
 }: AwardsRedemptionClientProps) {
   const router = useRouter();
   const [redeemingId, setRedeemingId] = useState<string | null>(null);
-  const [awardTypeFilter, setAwardTypeFilter] = useState<AwardTypeFilter>("ALL");
-  const [statusFilter, setStatusFilter] = useState<RedemptionStatusFilter>("ALL");
+  // In the URL so Back and reload keep them (UX-7c).
+  const [awardTypeFilter, setAwardTypeFilter] = useUrlParam("type", AWARD_TYPES, "ALL");
+  const [statusFilter, setStatusFilter] = useUrlParam("status", REDEMPTION_STATUSES, "ALL");
 
   // Filter awards by type
   const filteredAwards = awardTypeFilter === "ALL"
@@ -132,6 +134,7 @@ export function AwardsRedemptionClient({
         <div className="flex flex-wrap gap-2 mb-6">
           <button
             onClick={() => setAwardTypeFilter("ALL")}
+            aria-pressed={awardTypeFilter === "ALL"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               awardTypeFilter === "ALL"
                 ? "bg-blue-600 text-white"
@@ -142,6 +145,7 @@ export function AwardsRedemptionClient({
           </button>
           <button
             onClick={() => setAwardTypeFilter("GIFT")}
+            aria-pressed={awardTypeFilter === "GIFT"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               awardTypeFilter === "GIFT"
                 ? "bg-blue-600 text-white"
@@ -152,6 +156,7 @@ export function AwardsRedemptionClient({
           </button>
           <button
             onClick={() => setAwardTypeFilter("STICKER")}
+            aria-pressed={awardTypeFilter === "STICKER"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               awardTypeFilter === "STICKER"
                 ? "bg-blue-600 text-white"
@@ -162,6 +167,7 @@ export function AwardsRedemptionClient({
           </button>
           <button
             onClick={() => setAwardTypeFilter("COURSE_UNLOCK")}
+            aria-pressed={awardTypeFilter === "COURSE_UNLOCK"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               awardTypeFilter === "COURSE_UNLOCK"
                 ? "bg-blue-600 text-white"
@@ -172,6 +178,7 @@ export function AwardsRedemptionClient({
           </button>
           <button
             onClick={() => setAwardTypeFilter("CUSTOM")}
+            aria-pressed={awardTypeFilter === "CUSTOM"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               awardTypeFilter === "CUSTOM"
                 ? "bg-blue-600 text-white"
@@ -259,6 +266,7 @@ export function AwardsRedemptionClient({
         <div className="flex flex-wrap gap-2 mb-6">
           <button
             onClick={() => setStatusFilter("ALL")}
+            aria-pressed={statusFilter === "ALL"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               statusFilter === "ALL"
                 ? "bg-blue-600 text-white"
@@ -269,6 +277,7 @@ export function AwardsRedemptionClient({
           </button>
           <button
             onClick={() => setStatusFilter("PENDING")}
+            aria-pressed={statusFilter === "PENDING"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               statusFilter === "PENDING"
                 ? "bg-blue-600 text-white"
@@ -279,6 +288,7 @@ export function AwardsRedemptionClient({
           </button>
           <button
             onClick={() => setStatusFilter("FULFILLED")}
+            aria-pressed={statusFilter === "FULFILLED"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               statusFilter === "FULFILLED"
                 ? "bg-blue-600 text-white"
@@ -289,6 +299,7 @@ export function AwardsRedemptionClient({
           </button>
           <button
             onClick={() => setStatusFilter("REJECTED")}
+            aria-pressed={statusFilter === "REJECTED"}
             className={`px-4 py-2 rounded-lg font-medium transition ${
               statusFilter === "REJECTED"
                 ? "bg-blue-600 text-white"

@@ -105,3 +105,43 @@ describe("invoicesWhere", () => {
     expect(JSON.stringify(x.OR)).toContain("studentAccount");
   });
 });
+
+import { ADMIN_COURSES_SPEC, ADMIN_CLASSES_SPEC, adminCoursesWhere, adminClassesWhere } from "@/lib/list-specs";
+
+describe("admin courses / classes", () => {
+  const ca = { role: "CENTER_ADMIN", centerId: "c1" };
+  const sa = { role: "SUPER_ADMIN", centerId: "c1" };
+  it("negative: centre admins stay in their centre; junk status ignored", () => {
+    const w = adminCoursesWhere(ca, parseListParams({ status: "GONE", centerId: "c2" }, ADMIN_COURSES_SPEC));
+    expect(w).toEqual({ centerId: "c1" });
+    expect(adminClassesWhere(ca, parseListParams({}, ADMIN_CLASSES_SPEC))).toEqual({ isActive: true, centreId: "c1" });
+  });
+  it("positive: status + escaped title search; class name or teacher search", () => {
+    const w = adminCoursesWhere(ca, parseListParams({ status: "DRAFT", q: "100%" }, ADMIN_COURSES_SPEC));
+    expect(w.status).toBe("DRAFT");
+    expect(JSON.stringify(w.title)).toContain("100\\\\%");
+    expect(JSON.stringify(adminClassesWhere(ca, parseListParams({ q: "Ann" }, ADMIN_CLASSES_SPEC)).OR)).toContain("teacher");
+  });
+  it("edge: SUPER_ADMIN is not centre-scoped", () => {
+    expect(adminCoursesWhere(sa, parseListParams({}, ADMIN_COURSES_SPEC)).centerId).toBeUndefined();
+    expect(adminClassesWhere(sa, parseListParams({}, ADMIN_CLASSES_SPEC)).centreId).toBeUndefined();
+  });
+});
+
+import { LOGIN_LOGS_SPEC, loginLogsWhere } from "@/lib/list-specs";
+
+describe("loginLogsWhere", () => {
+  const w = (v: { role: string; centerId: string }, sp: Record<string, string>) => loginLogsWhere(v, parseListParams(sp, LOGIN_LOGS_SPEC));
+  it("negative: centre admin scoped; junk result ignored", () => {
+    expect(w({ role: "CENTER_ADMIN", centerId: "c1" }, { result: "maybe" })).toEqual({ centreId: "c1" });
+  });
+  it("positive: failed only + escaped search on email, name or IP", () => {
+    const x = w({ role: "CENTER_ADMIN", centerId: "c1" }, { result: "failed", q: "10.0.0_" });
+    expect(x.success).toBe(false);
+    expect(JSON.stringify(x.OR)).toContain("ipAddress");
+    expect(JSON.stringify(x.OR)).toContain("10.0.0\\\\_");
+  });
+  it("edge: SUPER_ADMIN unscoped", () => {
+    expect(w({ role: "SUPER_ADMIN", centerId: "c1" }, { result: "success" })).toEqual({ success: true });
+  });
+});

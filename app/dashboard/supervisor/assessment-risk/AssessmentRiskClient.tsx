@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useUrlParam } from "@/components/list/useUrlParam";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -63,7 +64,8 @@ interface AssessmentRiskClientProps {
   promotionOverdue: PromotionOverduePlacement[];
 }
 
-type FilterTab = "all" | "no-progress" | "needs-revision" | "promotion-overdue";
+const FILTER_TABS = ["all", "no-progress", "needs-revision", "promotion-overdue"] as const;
+type FilterTab = (typeof FILTER_TABS)[number];
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -166,7 +168,7 @@ export function AssessmentRiskClient({
   needsRevisionPlacements,
   promotionOverdue,
 }: AssessmentRiskClientProps) {
-  const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
+  const [activeFilter, setActiveFilter] = useUrlParam("show", FILTER_TABS, "all"); // in the URL so Back works (UX-7c)
 
   const totalAtRisk =
     noProgressPlacements.length + needsRevisionPlacements.length + promotionOverdue.length;
@@ -233,6 +235,7 @@ export function AssessmentRiskClient({
             key={tab.key}
             type="button"
             onClick={() => setActiveFilter(tab.key)}
+            aria-pressed={activeFilter === tab.key}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
               activeFilter === tab.key
                 ? "bg-blue-600 text-white shadow"

@@ -4,7 +4,7 @@
 //          components/tickets/TicketListPage.tsx
 // Tests: tests/api/list-params.test.ts, tests/api/list-rollout.test.ts
 import type { Prisma } from "@prisma/client";
-import { ApprovalStatus, ApprovalType, InvoiceStatus, PaymentMethod, RefundStatus, Role } from "@prisma/client";
+import { ApprovalStatus, ApprovalType, CourseStatus, InvoiceStatus, PaymentMethod, RefundStatus, Role } from "@prisma/client";
 import { DAY, dayStart } from "@/lib/help-inbox";
 import { escapeLike, type ListParams, type ListSpec } from "@/lib/list-params";
 import { TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES } from "@/components/tickets/ticketUi";
@@ -136,5 +136,46 @@ export function invoicesWhere(centreId: string, p: ListParams<"created" | "due" 
     centreId,
     ...(p.filters.status && { status: p.filters.status as InvoiceStatus }),
     ...(p.q && { OR: [{ invoiceNumber: like(p.q) }, studentOf(p.q)] }),
+  };
+}
+
+type Viewer = { role: string; centerId: string };
+
+export const ADMIN_COURSES_SPEC: ListSpec<"created" | "title", "status"> = {
+  sorts: ["created", "title"], defaultSort: "created", defaultDir: "desc",
+  filters: { status: { allowed: Object.values(CourseStatus) } },
+};
+
+export function adminCoursesWhere(viewer: Viewer, p: ListParams<"created" | "title", "status">): Prisma.CourseWhereInput {
+  return {
+    ...(viewer.role !== "SUPER_ADMIN" && { centerId: viewer.centerId }),
+    ...(p.filters.status && { status: p.filters.status as CourseStatus }),
+    ...(p.q && { title: like(p.q) }),
+  };
+}
+
+export const ADMIN_CLASSES_SPEC: ListSpec<"name" | "created", never> = {
+  sorts: ["name", "created"], defaultSort: "name", defaultDir: "asc", filters: {},
+};
+
+/** Active classes only (archived ones are soft-deleted). */
+export function adminClassesWhere(viewer: Viewer, p: ListParams<"name" | "created", never>): Prisma.ClassCohortWhereInput {
+  return {
+    isActive: true,
+    ...(viewer.role !== "SUPER_ADMIN" && { centreId: viewer.centerId }),
+    ...(p.q && { OR: [{ name: like(p.q) }, { teacher: { name: like(p.q) } }] }),
+  };
+}
+
+export const LOGIN_LOGS_SPEC: ListSpec<"created", "result"> = {
+  sorts: ["created"], defaultSort: "created", defaultDir: "desc",
+  filters: { result: { allowed: ["success", "failed"] } },
+};
+
+export function loginLogsWhere(viewer: Viewer, p: ListParams<"created", "result">): Prisma.AdminLoginLogWhereInput {
+  return {
+    ...(viewer.role !== "SUPER_ADMIN" && { centreId: viewer.centerId }),
+    ...(p.filters.result && { success: p.filters.result === "success" }),
+    ...(p.q && { OR: [{ email: like(p.q) }, { userName: like(p.q) }, { ipAddress: like(p.q) }] }),
   };
 }
