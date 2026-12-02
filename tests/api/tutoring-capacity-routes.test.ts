@@ -5,6 +5,7 @@
 //          app/api/academic/sessions/manage/route.ts
 //          app/api/academic/centre-settings/route.ts
 //          lib/tutoring/session-capacity.ts
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -13,33 +14,33 @@ import { POST as addStudent } from "@/app/api/academic/sessions/[sessionId]/stud
 import { POST as createSession } from "@/app/api/academic/sessions/manage/route";
 import { GET as getSettings, PUT as putSettings } from "@/app/api/academic/centre-settings/route";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ auditCreate: jest.fn(), auditUpdate: jest.fn() }));
-jest.mock("@/lib/prisma", () => {
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn() }));
+vi.mock("@/lib/prisma", () => {
   const client = {
-    session: { findUnique: jest.fn(), create: jest.fn() },
-    user: { findUnique: jest.fn() },
-    center: { findUnique: jest.fn(), update: jest.fn() },
-    course: { findUnique: jest.fn() },
-    lesson: { findFirst: jest.fn() },
-    classCohort: { findUnique: jest.fn() },
-    studentSessionEnrollment: { findUnique: jest.fn(), count: jest.fn(), create: jest.fn(), createMany: jest.fn() },
-    $executeRaw: jest.fn(),
-    $transaction: jest.fn(),
+    session: { findUnique: vi.fn(), create: vi.fn() },
+    user: { findUnique: vi.fn() },
+    center: { findUnique: vi.fn(), update: vi.fn() },
+    course: { findUnique: vi.fn() },
+    lesson: { findFirst: vi.fn() },
+    classCohort: { findUnique: vi.fn() },
+    studentSessionEnrollment: { findUnique: vi.fn(), count: vi.fn(), create: vi.fn(), createMany: vi.fn() },
+    $executeRaw: vi.fn(),
+    $transaction: vi.fn(),
   };
   client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
   return { prisma: client };
 });
 
-type Mocked<T> = { [K in keyof T]: T[K] extends object ? { [M in keyof T[K]]: jest.Mock } : jest.Mock };
+type Mocked<T> = { [K in keyof T]: T[K] extends object ? { [M in keyof T[K]]: Mock } : Mock };
 const db = prisma as unknown as Mocked<{
   session: { findUnique: unknown; create: unknown };
   user: { findUnique: unknown };
   center: { findUnique: unknown; update: unknown };
   classCohort: { findUnique: unknown };
   studentSessionEnrollment: { findUnique: unknown; count: unknown; create: unknown; createMany: unknown };
-}> & { $executeRaw: jest.Mock };
-const mockAuth = auth as unknown as jest.Mock;
+}> & { $executeRaw: Mock };
+const mockAuth = auth as unknown as Mock;
 
 const asUser = (role: string, id = "u1", centerId = "c1") =>
   mockAuth.mockResolvedValue({ user: { id, role, centerId, name: "Test User" } });
@@ -48,7 +49,7 @@ const req = (url: string, method: string, body?: unknown): NextRequest =>
 const ctx = (sessionId: string) => ({ params: Promise.resolve({ sessionId }) });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe("POST /api/academic/sessions/[sessionId]/students — capacity", () => {

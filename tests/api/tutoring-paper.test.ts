@@ -5,6 +5,7 @@
 //          app/api/academic/paper-work/route.ts
 //          app/api/academic/paper-work/[id]/route.ts
 //          app/api/academic/paper-work/[id]/file/route.ts
+import type { Mock } from "vitest";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -101,10 +102,10 @@ describe("paperActor", () => {
 });
 
 // ── Routes ──────────────────────────────────────────────────────────────────────────────────
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn() }));
-jest.mock("@/lib/prisma", () => {
-  const m = () => ({ findUnique: jest.fn(), findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn(), update: jest.fn(), createMany: jest.fn() });
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn() }));
+vi.mock("@/lib/prisma", () => {
+  const m = () => ({ findUnique: vi.fn(), findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), update: vi.fn(), createMany: vi.fn() });
   return { prisma: { studentSessionEnrollment: m(), sessionPlanItem: m(), paperWork: m(), activityLog: m(), guardianConsent: m() } };
 });
 import { auth } from "@/lib/auth";
@@ -114,9 +115,9 @@ import { POST as upload } from "@/app/api/academic/paper-work/route";
 import { PATCH as mark } from "@/app/api/academic/paper-work/[id]/route";
 import { GET as download } from "@/app/api/academic/paper-work/[id]/file/route";
 
-type M = Record<"findUnique" | "findFirst" | "findMany" | "create" | "update" | "createMany", jest.Mock>;
+type M = Record<"findUnique" | "findFirst" | "findMany" | "create" | "update" | "createMany", Mock>;
 const db = prisma as unknown as Record<"studentSessionEnrollment" | "sessionPlanItem" | "paperWork" | "activityLog" | "guardianConsent", M>;
-const as = (role: string, id: string, centerId = "c1") => (auth as jest.Mock).mockResolvedValue({ user: { id, role, centerId, name: "U" } });
+const as = (role: string, id: string, centerId = "c1") => (auth as Mock).mockResolvedValue({ user: { id, role, centerId, name: "U" } });
 
 const ENROLMENT = {
   id: "e1",
@@ -135,7 +136,7 @@ const form = (file: Buffer | null, fields: Record<string, string>) => {
 
 let dir = "";
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   dir = mkdtempSync(path.join(tmpdir(), "paper-"));
   process.env.UPLOAD_DIR = dir;
   db.studentSessionEnrollment.findUnique.mockResolvedValue(ENROLMENT);

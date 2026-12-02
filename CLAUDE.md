@@ -10,7 +10,7 @@ This is a **Learning Management System (LMS)** built with Next.js 16, React 19, 
 
 ## Engineering Workflow (required)
 
-- **TDD**: write the failing test first. Jest unit/API tests in `tests/api/` or `tests/db/` (`npx jest`), Playwright E2E in `tests/*.spec.ts`. All tests live under `tests/`.
+- **TDD**: write the failing test first. Vitest unit/API tests in `tests/api/` or `tests/db/` (`npx vitest run`; `vi.fn`/`vi.mock`, globals on), Playwright E2E in `tests/*.spec.ts`. All tests live under `tests/`.
 - **Strict TypeScript**: `strict: true`; no `any` (`@typescript-eslint/no-explicit-any` is an error in tutoring-core paths, a warning elsewhere — fix warnings in files you touch). Type every exported value; derive types from Prisma (`Prisma.XGetPayload`, `Prisma.XWhereInput`).
 - **Function lens** before writing a helper or editing a function you didn't write: `.venv-repolens/bin/repolens lens --lookup <name>` (skill: `function-lens`).
 - **FeatureTrace** markers on every file of a 3+ file feature chain; read `repolens featuretrace map <tag> --format tour` before editing (skill: `featuretrace`).
@@ -496,7 +496,7 @@ If deployment fails or issues occur:
 - Path alias `@/` for root directory
 - JSX: `react-jsx` (new JSX transform)
 - Target: ES2017
-- TypeScript pinned to 6.0.x: typescript-eslint requires `<6.1` and ts-jest `<7`
+- TypeScript pinned to 6.0.x: typescript-eslint requires `<6.1`
 
 ### ESLint Configuration
 - **Version**: ESLint v9 with flat config (`eslint.config.mjs`)

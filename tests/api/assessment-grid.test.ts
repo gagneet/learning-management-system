@@ -13,26 +13,27 @@
  * Both must be mocked for tests that exercise the happy path.
  */
 
+import type { Mock } from "vitest";
 import { GET } from "@/app/api/v1/assessment-grid/route";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
     user: {
-      findMany: jest.fn(),
+      findMany: vi.fn(),
     },
     studentAgeAssessment: {
-      findMany: jest.fn(),
+      findMany: vi.fn(),
     },
     classCohort: {
-      findFirst: jest.fn(),
+      findFirst: vi.fn(),
     },
   },
 }));
 
-jest.mock("@/lib/auth", () => ({
-  auth: jest.fn(),
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(),
 }));
 
 function makeRequest(url: string) {
@@ -78,32 +79,32 @@ const MOCK_PLACEMENTS = [
 ];
 
 describe("GET /api/v1/assessment-grid", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it("returns 401 when unauthenticated", async () => {
-    (auth as jest.Mock).mockResolvedValue(null);
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    (auth as Mock).mockResolvedValue(null);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     expect(res.status).toBe(401);
   });
 
   it("returns 403 for STUDENT (lacks ASSESSMENT_GRID_VIEW permission)", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "s1", role: "STUDENT", centerId: "c1" } });
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    (auth as Mock).mockResolvedValue({ user: { id: "s1", role: "STUDENT", centerId: "c1" } });
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     expect(res.status).toBe(403);
   });
 
   it("returns 403 for PARENT", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "p1", role: "PARENT", centerId: "c1" } });
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    (auth as Mock).mockResolvedValue({ user: { id: "p1", role: "PARENT", centerId: "c1" } });
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     expect(res.status).toBe(403);
   });
 
   it("returns 200 with students array for TEACHER", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue(MOCK_PLACEMENTS);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
 
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toHaveProperty("students");
@@ -111,11 +112,11 @@ describe("GET /api/v1/assessment-grid", () => {
   });
 
   it("returns 200 with students array for CENTER_ADMIN", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
+    (auth as Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
+    (prisma.user.findMany as Mock).mockResolvedValue([]);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
 
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.students).toEqual([]);
@@ -123,32 +124,32 @@ describe("GET /api/v1/assessment-grid", () => {
   });
 
   it("scopes user query to centreId for non-SUPER_ADMIN", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "centre-abc" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "centre-abc" } });
+    (prisma.user.findMany as Mock).mockResolvedValue([]);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
 
-    await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     expect(prisma.user.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: expect.objectContaining({ centerId: "centre-abc" }) })
     );
   });
 
   it("does NOT scope centreId for SUPER_ADMIN", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "sa", role: "SUPER_ADMIN", centerId: null } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
+    (auth as Mock).mockResolvedValue({ user: { id: "sa", role: "SUPER_ADMIN", centerId: null } });
+    (prisma.user.findMany as Mock).mockResolvedValue([]);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
 
-    await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
-    const arg = (prisma.user.findMany as jest.Mock).mock.calls[0][0];
+    await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
+    const arg = (prisma.user.findMany as Mock).mock.calls[0][0];
     expect(arg.where?.centerId).toBeUndefined();
   });
 
   it("student row shape includes id, name, placements, chronologicalAge", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue(MOCK_PLACEMENTS);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
 
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     const body = await res.json();
     const row = body.students[0];
 
@@ -159,11 +160,11 @@ describe("GET /api/v1/assessment-grid", () => {
   });
 
   it("ENGLISH placement is ON_LEVEL when student and level are both ~8y", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue(MOCK_PLACEMENTS);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
 
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     const body = await res.json();
     const eng = body.students[0]?.placements?.ENGLISH;
 
@@ -174,11 +175,11 @@ describe("GET /api/v1/assessment-grid", () => {
   });
 
   it("MATHEMATICS placement is BELOW when level is 6y for 8y student", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue(MOCK_PLACEMENTS);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
 
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     const body = await res.json();
     const math = body.students[0]?.placements?.MATHEMATICS;
 
@@ -189,11 +190,11 @@ describe("GET /api/v1/assessment-grid", () => {
   });
 
   it("readyForPromotion is correctly propagated in grid row", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue(MOCK_PLACEMENTS);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
 
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     const body = await res.json();
     const math = body.students[0]?.placements?.MATHEMATICS;
 
@@ -207,23 +208,23 @@ describe("GET /api/v1/assessment-grid", () => {
   });
 
   it("returns 400 for invalid subject filter", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid?subject=INVALID") as any);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid?subject=INVALID") as never);
     expect(res.status).toBe(400);
   });
 
   it("returns 400 for invalid ageBand filter", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid?ageBand=WRONG") as any);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid?ageBand=WRONG") as never);
     expect(res.status).toBe(400);
   });
 
   it("response includes subjects array and lastUpdated timestamp", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    (prisma.user.findMany as Mock).mockResolvedValue([]);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
 
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     const body = await res.json();
     expect(Array.isArray(body.subjects)).toBe(true);
     expect(body.subjects.length).toBeGreaterThan(0);
@@ -231,11 +232,11 @@ describe("GET /api/v1/assessment-grid", () => {
   });
 
   it("name search filter is passed to user.findMany query", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
+    (prisma.user.findMany as Mock).mockResolvedValue([]);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
 
-    await GET(makeRequest("http://localhost/api/v1/assessment-grid?search=alice") as any);
+    await GET(makeRequest("http://localhost/api/v1/assessment-grid?search=alice") as never);
     expect(prisma.user.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({
@@ -246,11 +247,11 @@ describe("GET /api/v1/assessment-grid", () => {
   });
 
   it("returns empty students array for centre with no students", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "empty-centre" } });
-    (prisma.user.findMany as jest.Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
+    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "empty-centre" } });
+    (prisma.user.findMany as Mock).mockResolvedValue([]);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
 
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as any);
+    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
     const body = await res.json();
     expect(body.students).toHaveLength(0);
     expect(body.totalStudents).toBe(0);

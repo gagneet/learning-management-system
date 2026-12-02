@@ -1,5 +1,5 @@
 // Audit IP: only the proxy-appended (rightmost) X-Forwarded-For entry is trusted, and only if it is an IP.
-jest.mock("@/lib/prisma", () => ({ prisma: {} }));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 import { auditIp } from "@/lib/audit";
 
 describe("auditIp", () => {

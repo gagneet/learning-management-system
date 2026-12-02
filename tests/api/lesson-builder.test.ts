@@ -1,41 +1,42 @@
+import type { Mock } from "vitest";
 import { POST } from "@/app/api/lesson-builder/route";
 import { createMocks } from "node-mocks-http";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
 const transactionModule = {
-  findFirst: jest.fn(),
-  create: jest.fn(),
+  findFirst: vi.fn(),
+  create: vi.fn(),
 };
 
 const transactionLesson = {
-  create: jest.fn(),
-  findFirst: jest.fn(),
-  update: jest.fn(),
+  create: vi.fn(),
+  findFirst: vi.fn(),
+  update: vi.fn(),
 };
 
 const transactionLessonPlan = {
-  upsert: jest.fn(),
+  upsert: vi.fn(),
 };
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
     course: {
-      findFirst: jest.fn(),
+      findFirst: vi.fn(),
     },
-    $transaction: jest.fn(),
+    $transaction: vi.fn(),
   },
 }));
 
-jest.mock("@/lib/auth", () => ({
-  auth: jest.fn(),
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(),
 }));
 
 describe("/api/lesson-builder", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
-    (prisma.$transaction as jest.Mock).mockImplementation(async (callback: any) =>
+    (prisma.$transaction as Mock).mockImplementation(async (callback: (tx: unknown) => unknown) =>
       callback({
         module: transactionModule,
         lesson: transactionLesson,
@@ -45,21 +46,21 @@ describe("/api/lesson-builder", () => {
   });
 
   it("should return 401 if unauthorized", async () => {
-    (auth as jest.Mock).mockResolvedValue(null);
+    (auth as Mock).mockResolvedValue(null);
 
     const { req } = createMocks({ method: "POST" });
-    req.json = jest.fn().mockResolvedValue({});
+    req.json = vi.fn().mockResolvedValue({});
 
-    const response = await POST(req as any);
+    const response = await POST(req as never);
     expect(response.status).toBe(401);
   });
 
   it("should create a mathematics lesson plan with a new module", async () => {
-    (auth as jest.Mock).mockResolvedValue({
+    (auth as Mock).mockResolvedValue({
       user: { id: "teacher-1", role: "TEACHER", centerId: "center-1" },
     });
 
-    (prisma.course.findFirst as jest.Mock).mockResolvedValue({
+    (prisma.course.findFirst as Mock).mockResolvedValue({
       id: "course-1",
       slug: "advanced-mathematics",
     });
@@ -113,9 +114,9 @@ describe("/api/lesson-builder", () => {
       method: "POST",
       body: payload,
     });
-    req.json = jest.fn().mockResolvedValue(payload);
+    req.json = vi.fn().mockResolvedValue(payload);
 
-    const response = await POST(req as any);
+    const response = await POST(req as never);
     const data = await response.json();
 
     expect(response.status).toBe(201);

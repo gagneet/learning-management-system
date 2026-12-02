@@ -1,20 +1,21 @@
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { GET, PATCH } from "@/app/api/academic/homework/[id]/route";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/prisma", () => ({
-  prisma: { homeworkAssignment: { findUnique: jest.fn(), update: jest.fn() }, $transaction: jest.fn() },
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { homeworkAssignment: { findUnique: vi.fn(), update: vi.fn() }, $transaction: vi.fn() },
 }));
 
-const findUnique = (prisma.homeworkAssignment.findUnique as unknown) as jest.Mock;
-const mockAuth = auth as unknown as jest.Mock;
+const findUnique = (prisma.homeworkAssignment.findUnique as unknown) as Mock;
+const mockAuth = auth as unknown as Mock;
 const ctx = { params: Promise.resolve({ id: "hw1" }) };
 const req = (method: string, body?: unknown): NextRequest =>
   new NextRequest("http://localhost/api/academic/homework/hw1", { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe("homework [id] — staff without a centre fail closed", () => {
   beforeEach(() => {

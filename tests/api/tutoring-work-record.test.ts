@@ -6,6 +6,7 @@
 //          app/api/v1/exercises/[id]/submit/route.ts
 //          app/api/academic/help-requests/route.ts
 //          app/api/v1/tutor-notes/route.ts
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -17,18 +18,18 @@ import { POST as createNote } from "@/app/api/v1/tutor-notes/route";
 import { PATCH as patchHelp } from "@/app/api/academic/help-requests/[id]/route";
 import { auditCreate, auditUpdate } from "@/lib/audit";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/gamification-utils", () => ({ awardXP: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn(), auditCreate: jest.fn(), auditUpdate: jest.fn(), auditDelete: jest.fn() }));
-jest.mock("@/lib/prisma", () => {
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/gamification-utils", () => ({ awardXP: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn(), auditCreate: vi.fn(), auditUpdate: vi.fn(), auditDelete: vi.fn() }));
+vi.mock("@/lib/prisma", () => {
   const m = () => ({
-    findUnique: jest.fn(),
-    findFirst: jest.fn(),
-    create: jest.fn(),
-    createMany: jest.fn(),
-    update: jest.fn(),
-    updateMany: jest.fn(),
-    count: jest.fn(),
+    findUnique: vi.fn(),
+    findFirst: vi.fn(),
+    create: vi.fn(),
+    createMany: vi.fn(),
+    update: vi.fn(),
+    updateMany: vi.fn(),
+    count: vi.fn(),
   });
   const client = {
     studentSessionEnrollment: m(),
@@ -42,13 +43,13 @@ jest.mock("@/lib/prisma", () => {
     tutorNote: m(),
     user: m(),
     notification: m(),
-    $transaction: jest.fn(),
+    $transaction: vi.fn(),
   };
   client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
   return { prisma: client };
 });
 
-type Model = Record<"findUnique" | "findFirst" | "create" | "createMany" | "updateMany" | "count", jest.Mock>;
+type Model = Record<"findUnique" | "findFirst" | "create" | "createMany" | "updateMany" | "count", Mock>;
 const db = prisma as unknown as Record<
   | "studentSessionEnrollment"
   | "activityLog"
@@ -60,7 +61,7 @@ const db = prisma as unknown as Record<
   | "sessionPlanItem",
   Model
 >;
-const mockAuth = auth as unknown as jest.Mock;
+const mockAuth = auth as unknown as Mock;
 const asUser = (role: string, id: string, centerId = "c1") =>
   mockAuth.mockResolvedValue({ user: { id, role, centerId, name: "Test User" } });
 const req = (url: string, body: unknown): NextRequest =>
@@ -75,7 +76,7 @@ const lastRow = (): Record<string, unknown> => {
 };
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   db.studentSessionEnrollment.findUnique.mockResolvedValue({ id: "e1", studentId: "st1", centreId: "c1" });
   db.activityLog.createMany.mockResolvedValue({ count: 1 });
 });
@@ -212,7 +213,7 @@ describe("TC-10 audit entries for tutoring actions", () => {
     db.tutorNote.create.mockResolvedValue({ id: "n1" });
     await createNote(req("/api/v1/tutor-notes", { studentId: "st1", enrollmentId: "e1", content: "private words" }));
     expect(auditCreate).toHaveBeenCalledWith("t1", expect.any(String), "TEACHER", "TutorNote", "n1", expect.any(Object), "c1", undefined);
-    expect(JSON.stringify((auditCreate as jest.Mock).mock.calls[0])).not.toContain("private words");
+    expect(JSON.stringify((auditCreate as Mock).mock.calls[0])).not.toContain("private words");
   });
 
   it("a help request is audited as HelpRequest in the student's centre", async () => {

@@ -14,24 +14,25 @@
  *   • 422 when every item fails
  */
 
+import type { Mock } from "vitest";
 import { POST } from "@/app/api/v1/student-placements/bulk/route";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 
-const mockTxStudentCreate = jest.fn();
-const mockTxHistoryCreate = jest.fn();
-const mockTxStudentUpdate = jest.fn();
+const mockTxStudentCreate = vi.fn();
+const mockTxHistoryCreate = vi.fn();
+const mockTxStudentUpdate = vi.fn();
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findFirst: jest.fn(), findUnique: jest.fn() },
-    assessmentAge: { findFirst: jest.fn() },
-    studentAgeAssessment: { findUnique: jest.fn() },
-    $transaction: jest.fn(async (cb: any) =>
+    user: { findFirst: vi.fn(), findUnique: vi.fn() },
+    assessmentAge: { findFirst: vi.fn() },
+    studentAgeAssessment: { findUnique: vi.fn() },
+    $transaction: vi.fn(async (cb: (tx: unknown) => unknown) =>
       cb({
         studentAgeAssessment: {
           create: mockTxStudentCreate,
@@ -83,7 +84,7 @@ const NEW_PLACEMENT = { id: "placement-new" };
 
 describe("POST /api/v1/student-placements/bulk", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     // Reset tx mocks to always resolve successfully by default
     mockTxStudentCreate.mockResolvedValue({ id: "placement-new" });
     mockTxStudentUpdate.mockResolvedValue({ id: "existing-placement" });
@@ -91,31 +92,31 @@ describe("POST /api/v1/student-placements/bulk", () => {
   });
 
   test("returns 401 when unauthenticated", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(null);
+    (auth as Mock).mockResolvedValueOnce(null);
     const res = await POST(makeRequest({ placements: [] }));
     expect(res.status).toBe(401);
   });
 
   test("returns 403 when STUDENT role", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
     const res = await POST(makeRequest({ placements: [] }));
     expect(res.status).toBe(403);
   });
 
   test("returns 400 when placements is missing", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
     const res = await POST(makeRequest({}));
     expect(res.status).toBe(400);
   });
 
   test("returns 400 when placements is empty array", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
     const res = await POST(makeRequest({ placements: [] }));
     expect(res.status).toBe(400);
   });
 
   test("returns 400 when item is missing required fields", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
     const res = await POST(
       makeRequest({
         placements: [{ studentId: "s1", subject: "ENGLISH" }], // missing ageYear/ageMonth
@@ -125,7 +126,7 @@ describe("POST /api/v1/student-placements/bulk", () => {
   });
 
   test("returns 400 when more than 50 items", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
     const placements = Array.from({ length: 51 }, (_, i) => ({
       studentId: `s${i}`,
       subject: "ENGLISH",
@@ -137,10 +138,10 @@ describe("POST /api/v1/student-placements/bulk", () => {
   });
 
   test("creates a new placement successfully", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValueOnce(VALID_STUDENT);
-    (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValueOnce(ASSESSMENT_AGE);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(null); // no existing
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (prisma.user.findUnique as Mock).mockResolvedValueOnce(VALID_STUDENT);
+    (prisma.assessmentAge.findFirst as Mock).mockResolvedValueOnce(ASSESSMENT_AGE);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(null); // no existing
     mockTxStudentCreate.mockResolvedValueOnce(NEW_PLACEMENT);
     mockTxHistoryCreate.mockResolvedValueOnce({});
 
@@ -160,10 +161,10 @@ describe("POST /api/v1/student-placements/bulk", () => {
   });
 
   test("updates an existing placement (MANUAL_OVERRIDE)", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValueOnce(VALID_STUDENT);
-    (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValueOnce(ASSESSMENT_AGE);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce({
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (prisma.user.findUnique as Mock).mockResolvedValueOnce(VALID_STUDENT);
+    (prisma.assessmentAge.findFirst as Mock).mockResolvedValueOnce(ASSESSMENT_AGE);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce({
       id: "existing-placement",
       currentAgeId: "age-8-1",
     });
@@ -185,9 +186,9 @@ describe("POST /api/v1/student-placements/bulk", () => {
   });
 
   test("isolates per-item errors — error captured, does not throw 500", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
     // Both students not found — errors collected per-item, no throw
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+    (prisma.user.findUnique as Mock).mockResolvedValue(null);
 
     const res = await POST(
       makeRequest({
@@ -200,12 +201,12 @@ describe("POST /api/v1/student-placements/bulk", () => {
     // All fail → 422 (expected per route logic)
     const body = await res.json();
     expect(body.errors.length).toBe(2);
-    expect(body.errors.map((e: any) => e.studentId)).toContain("bad-id-1");
+    expect(body.errors.map((e: { studentId: string }) => e.studentId)).toContain("bad-id-1");
   });
 
   test("returns 422 when ALL items fail", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null); // all not found
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (prisma.user.findUnique as Mock).mockResolvedValue(null); // all not found
 
     const res = await POST(
       makeRequest({

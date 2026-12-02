@@ -48,9 +48,9 @@ npx playwright test --grep "Tutor"
 npx playwright show-report
 ```
 
-### Jest API Tests
+### Vitest API Tests
 ```bash
-# Run all Jest tests (api/ + db/)
+# Run all Vitest tests (api/ + db/)
 npm run test:api
 
 # Run Phase 2 assessment API unit tests only
@@ -63,10 +63,10 @@ npm run test:db
 npm run test:assessment
 
 # Run a specific API test
-npx jest tests/api/classes.test.ts
+npx vitest run tests/api/classes.test.ts
 
 # Run with coverage
-npx jest --coverage tests/api/ tests/db/
+npx vitest run tests/api/ tests/db/   # coverage needs @vitest/coverage-v8 (not installed)
 ```
 
 ### Phase 2 Assessment E2E (Playwright)
@@ -101,7 +101,7 @@ npx playwright test tests/assessment-api.spec.ts   # API integration tests
 | `assessment-api.spec.ts` | **Phase 2** All assessment API endpoints: levels, placements, lesson-completions, promotion tests, grid — auth, RBAC, validation, response shapes |
 | `assessment-phase3-ui.spec.ts` | **Phase 3** Promotion Workflow UI, Assessment Analytics page, CSV Export button, seed data verification, RBAC guards |
 
-### API Tests (Jest - `tests/api/`)
+### API Tests (Vitest - `tests/api/`)
 
 | File | Coverage |
 |------|----------|
@@ -113,7 +113,7 @@ npx playwright test tests/assessment-api.spec.ts   # API integration tests
 | `api/assessment-grid.test.ts` | **Phase 2** Assessment grid: auth, RBAC, multi-tenancy, age-gap/band calculation, row shape, filters |
 | `api/student-placements.test.ts` | **Phase 2** Student placements: auth, RBAC, multi-tenancy scoping, 409 duplicate, 201 creation via transaction |
 
-### Database / Schema Tests (Jest - `tests/db/`)
+### Database / Schema Tests (Vitest - `tests/db/`)
 
 | File | Coverage |
 |------|----------|

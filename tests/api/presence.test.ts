@@ -1,31 +1,32 @@
+import type { Mock } from "vitest";
 import { POST } from "@/app/api/academic/sessions/presence/route";
 import { createMocks } from "node-mocks-http";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
     studentSessionEnrollment: {
-      findUnique: jest.fn(),
-      updateMany: jest.fn(),
+      findUnique: vi.fn(),
+      updateMany: vi.fn(),
     },
     sessionPresenceLog: {
-      create: jest.fn(),
+      create: vi.fn(),
     },
   },
 }));
 
-jest.mock("@/lib/auth", () => ({
-  auth: jest.fn(),
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(),
 }));
 
 describe("/api/academic/sessions/presence", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should update activeMs on heartbeat", async () => {
-    (auth as jest.Mock).mockResolvedValue({
+    (auth as Mock).mockResolvedValue({
       user: { id: "student-1", role: "STUDENT", centerId: "center-1" },
     });
 
@@ -39,8 +40,8 @@ describe("/api/academic/sessions/presence", () => {
       activeMs: 1000,
     };
 
-    (prisma.studentSessionEnrollment.findUnique as jest.Mock).mockResolvedValue(mockEnrollment);
-    (prisma.studentSessionEnrollment.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
+    (prisma.studentSessionEnrollment.findUnique as Mock).mockResolvedValue(mockEnrollment);
+    (prisma.studentSessionEnrollment.updateMany as Mock).mockResolvedValue({ count: 1 });
 
     const { req } = createMocks({
       method: "POST",
@@ -50,9 +51,9 @@ describe("/api/academic/sessions/presence", () => {
         event: "HEARTBEAT",
       },
     });
-    req.json = jest.fn().mockResolvedValue(req.body);
+    req.json = vi.fn().mockResolvedValue(req.body);
 
-    const response = await POST(req as any);
+    const response = await POST(req as never);
     const data = await response.json();
 
     expect(response.status).toBe(200);

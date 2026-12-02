@@ -1,36 +1,37 @@
+import type { Mock } from "vitest";
 import { GET as getHelpRequests } from "@/app/api/academic/help-requests/route";
 import { GET as getHomework } from "@/app/api/academic/homework/route";
 import { createMocks } from "node-mocks-http";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
     helpRequest: {
-      findMany: jest.fn().mockResolvedValue([]),
+      findMany: vi.fn().mockResolvedValue([]),
     },
     homeworkAssignment: {
-      findMany: jest.fn().mockResolvedValue([]),
+      findMany: vi.fn().mockResolvedValue([]),
     },
     user: {
-      findMany: jest.fn().mockResolvedValue([]),
-      findUnique: jest.fn(),
+      findMany: vi.fn().mockResolvedValue([]),
+      findUnique: vi.fn(),
     },
   },
 }));
 
-jest.mock("@/lib/auth", () => ({
-  auth: jest.fn(),
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(),
 }));
 
 describe("Bolt Optimizations Verification", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   describe("Help Requests API Optimization", () => {
     it("should use direct centreId filter for staff users instead of relation join", async () => {
-      (auth as jest.Mock).mockResolvedValue({
+      (auth as Mock).mockResolvedValue({
         user: { id: "tutor-1", role: "TEACHER", centerId: "center-1" },
       });
 
@@ -39,7 +40,7 @@ describe("Bolt Optimizations Verification", () => {
         url: "http://localhost/api/academic/help-requests",
       });
 
-      await getHelpRequests(req as any);
+      await getHelpRequests(req as never);
 
       expect(prisma.helpRequest.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -50,14 +51,14 @@ describe("Bolt Optimizations Verification", () => {
       );
 
       // Verify no student join is used for center filtering
-      const call = (prisma.helpRequest.findMany as jest.Mock).mock.calls[0][0];
+      const call = (prisma.helpRequest.findMany as Mock).mock.calls[0][0];
       expect(call.where.student).toBeUndefined();
     });
   });
 
   describe("Homework API Optimization and Fix", () => {
     it("should apply centreId filter for staff users", async () => {
-      (auth as jest.Mock).mockResolvedValue({
+      (auth as Mock).mockResolvedValue({
         user: { id: "tutor-1", role: "TEACHER", centerId: "center-1" },
       });
 
@@ -66,7 +67,7 @@ describe("Bolt Optimizations Verification", () => {
         url: "http://localhost/api/academic/homework",
       });
 
-      await getHomework(req as any);
+      await getHomework(req as never);
 
       expect(prisma.homeworkAssignment.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -78,7 +79,7 @@ describe("Bolt Optimizations Verification", () => {
     });
 
     it("should not call findUnique for student center verification when studentId is not provided", async () => {
-        (auth as jest.Mock).mockResolvedValue({
+        (auth as Mock).mockResolvedValue({
           user: { id: "tutor-1", role: "TEACHER", centerId: "center-1" },
         });
 
@@ -87,7 +88,7 @@ describe("Bolt Optimizations Verification", () => {
           url: "http://localhost/api/academic/homework",
         });
 
-        await getHomework(req as any);
+        await getHomework(req as never);
 
         expect(prisma.user.findUnique).not.toHaveBeenCalled();
       });

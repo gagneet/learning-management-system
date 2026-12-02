@@ -24,7 +24,7 @@ describe("currentPlanItem", () => {
 });
 
 describe("loadStudentWorkspace", () => {
-  const findFirst = jest.fn();
+  const findFirst = vi.fn();
   const db = { studentSessionEnrollment: { findFirst } } as unknown as PrismaClient;
   const student = { id: "s1", centerId: "c1" };
 

@@ -1,6 +1,7 @@
 // @featuretrace:gamification — Route rules: one XP write path, badge awards by definition, manual XP source.
 // Layer: test
 // Related: lib/gamification-utils.ts, app/api/gamification/award-badge/route.ts, app/api/gamification/award-xp/route.ts
+import type { Mock } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { NextRequest } from "next/server";
@@ -11,26 +12,26 @@ import { awardXP } from "@/lib/gamification-utils";
 import { POST as awardBadge } from "@/app/api/gamification/award-badge/route";
 import { POST as awardXp } from "@/app/api/gamification/award-xp/route";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ auditCreate: jest.fn() }));
-jest.mock("@/lib/gamification-utils", () => ({ awardXP: jest.fn() }));
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn() }));
+vi.mock("@/lib/gamification-utils", () => ({ awardXP: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findUnique: jest.fn() },
-    badgeDefinition: { findUnique: jest.fn() },
-    badgeAward: { createMany: jest.fn(), findUnique: jest.fn(), findUniqueOrThrow: jest.fn() },
-    gamificationProfile: { findUnique: jest.fn() },
-    center: { findUnique: jest.fn() },
+    user: { findUnique: vi.fn() },
+    badgeDefinition: { findUnique: vi.fn() },
+    badgeAward: { createMany: vi.fn(), findUnique: vi.fn(), findUniqueOrThrow: vi.fn() },
+    gamificationProfile: { findUnique: vi.fn() },
+    center: { findUnique: vi.fn() },
   },
 }));
 
-const m = <T>(fn: T) => fn as unknown as jest.Mock;
+const m = <T>(fn: T) => fn as unknown as Mock;
 const tutor = { user: { id: "t1", name: "Tutor", role: "TEACHER", centerId: "c1" } };
 const post = (url: string, body: unknown) => new NextRequest(`http://localhost${url}`, { method: "POST", body: JSON.stringify(body) });
 const badge = (body: unknown) => awardBadge(post("/api/gamification/award-badge", body));
 
 beforeEach(() => {
-  jest.resetAllMocks();
+  vi.resetAllMocks();
   m(auth).mockResolvedValue(tutor);
   m(prisma.user.findUnique).mockResolvedValue({ id: "s1", centerId: "c1", role: "STUDENT" });
   m(prisma.badgeDefinition.findUnique).mockResolvedValue({ id: "b1", name: "First Steps", isActive: true });
