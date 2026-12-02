@@ -16,6 +16,16 @@ const PAGES: Record<keyof typeof USERS & string, { home: string; pages: string[]
   superAdmin: { home: "/dashboard", pages: ["/admin/users", "/admin/analytics", "/admin/courses", "/admin/login-logs", "/admin/assessments"] },
 };
 
+/** Ages 9–13 (student@lms.com is 10): the trail row is just the back pill and the page name. */
+async function expectShortTrail(page: Page): Promise<void> {
+  await expect(page.getByRole("banner")).toHaveCount(1);
+  const trail = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(trail).toHaveCount(1);
+  await expect(trail.getByTestId("wayfinding-back")).toHaveCount(1);
+  await expect(trail.locator('[aria-current="page"]')).not.toBeEmpty();
+  await expect(page.locator("main").getByRole("link", { name: /^←|Back to Dashboard/ })).toHaveCount(0);
+}
+
 async function expectWayfinding(page: Page, home: string): Promise<void> {
   await expect(page.getByRole("banner")).toHaveCount(1);
   const trail = page.getByRole("navigation", { name: "Breadcrumb" });
@@ -42,7 +52,8 @@ for (const [who, { home, pages }] of Object.entries(PAGES)) {
       await expect(page.getByTestId("wayfinding-back")).toHaveCount(0);
       for (const path of pages) {
         await page.goto(path);
-        await expectWayfinding(page, home);
+        if (who === "student") await expectShortTrail(page);
+        else await expectWayfinding(page, home);
       }
     });
   });
@@ -64,14 +75,58 @@ test("a record page shows the record's name and the back pill climbs one level",
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
 
-test("header shortcuts are the role's own and mark where you are", async ({ page }) => {
+test("staff sidebar lists the role's pages (same titles as the cards) and marks where you are", async ({ page }) => {
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/marking");
-  const shortcuts = page.getByRole("banner").getByRole("navigation", { name: "Shortcuts" });
-  await expect(shortcuts.getByRole("link")).toHaveText(["Today's Sessions", "My Students", "Marking Queue", "All Sessions"]);
-  await expect(shortcuts.getByRole("link", { name: "Marking Queue" })).toHaveAttribute("aria-current", "page");
-  await shortcuts.getByRole("link", { name: "My Students" }).click();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link").first()).toHaveText("Home");
+  for (const t of ["Today's Sessions", "My Students", "Marking Queue", "All Sessions", "Help Requests"]) {
+    await expect(nav.getByRole("link", { name: t, exact: true })).toBeVisible();
+  }
+  await expect(nav.getByRole("link", { name: "Marking Queue" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "My Students", exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard\/tutor\/students$/);
+  await expect(page.getByRole("contentinfo")).toContainText("Changes you make are recorded in the audit log.");
+});
+
+test("ages 5–8: icon rail with Help, one big Back on sub-pages, no trail, no footer", async ({ page }) => {
+  await login(page, "student4");
+  await page.goto("/dashboard/student");
+  const rail = page.getByRole("navigation", { name: "Main" });
+  await expect(rail.getByRole("link")).toHaveText(["Home", "Learn", "Stars", "Map"]);
+  await expect(page.getByRole("link", { name: "Help", exact: true })).toBeVisible();
+  await expect(page.getByTestId("wayfinding-back")).toHaveCount(0);
+  await page.goto("/dashboard/student/goals");
+  const back = page.getByTestId("wayfinding-back");
+  await expect(back).toHaveText(/Back/);
+  expect((await back.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(56);
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  await back.click();
+  await expect(page).toHaveURL(/\/dashboard\/student$/);
+});
+
+test("ages 9–13: top tabs, Ask for help, and a footer that says who sees their work", async ({ page }) => {
+  await login(page, "student");
+  await page.goto("/dashboard/student/homework");
+  const tabs = page.getByRole("navigation", { name: "Main" });
+  await expect(tabs.getByRole("link", { name: "Today" })).toHaveAttribute("href", "/dashboard/student");
+  await expect(tabs.getByRole("link", { name: "Homework", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Ask for help" })).toHaveAttribute("href", "/dashboard/student/help");
+  await expect(page.getByRole("contentinfo")).toContainText("Your tutor and parent can see your progress.");
+});
+
+test("parent: top nav and a child switcher that keeps you on the same page", async ({ page }) => {
+  await login(page, "parent1");
+  await page.goto("/dashboard/parent/payments");
+  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/dashboard/parent");
+  const switcher = page.getByRole("button", { name: /^Child:/ });
+  await expect(switcher).toBeVisible();
+  const before = (await switcher.innerText()).trim();
+  await switcher.click();
+  await page.getByRole("listitem").getByRole("button", { pressed: false }).first().click();
+  await expect(page).toHaveURL(/\/dashboard\/parent\/payments$/);
+  await expect(page.getByRole("button", { name: /^Child:/ })).not.toHaveText(before);
 });
 
 test("public pages: signed out shows Sign In; signed in shows the account but no breadcrumbs", async ({ page }) => {

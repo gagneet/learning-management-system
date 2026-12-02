@@ -14,7 +14,7 @@ import { test, expect, Page } from "@playwright/test";
 
 import { login } from "./helpers/login";
 
-/** Sign Out lives in the account menu in the header. */
+/** Sign out lives in the account menu (sidebar, top bar or rail). */
 async function expectSignOut(page: Page) {
   await page.getByRole("button", { name: /User menu|account menu/ }).click();
   await expect(page.getByRole("button", { name: "Sign Out" })).toBeVisible();

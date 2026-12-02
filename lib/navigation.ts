@@ -225,3 +225,19 @@ export function backFor(crumbs: Crumb[]): { label: string; href: string } | null
   const { label, href } = crumbs[crumbs.length - 2];
   return { label, href };
 }
+
+// @featuretrace:app-shell — Which frame wraps a signed-in page, and how a long trail folds up.
+export type ShellKind = "staff" | "parent" | "young" | "middle" | "teen";
+
+/** Staff (incl. Assessor) get sidebar + top bar; parents a top nav; students the shell of their age tier. */
+export function shellFor(role: string | undefined, tier?: "tier1" | "tier2" | "tier3"): ShellKind {
+  if (role === "PARENT") return "parent";
+  if (role === "STUDENT") return tier === "tier1" ? "young" : tier === "tier2" ? "middle" : "teen";
+  return "staff";
+}
+
+/** With 5+ crumbs, keep Home, the parent and the current page; the middle goes into a "…" menu. */
+export function collapseCrumbs(crumbs: Crumb[]): { head: Crumb[]; hidden: Crumb[]; tail: Crumb[] } {
+  if (crumbs.length < 5) return { head: crumbs, hidden: [], tail: [] };
+  return { head: crumbs.slice(0, 1), hidden: crumbs.slice(1, -2), tail: crumbs.slice(-2) };
+}

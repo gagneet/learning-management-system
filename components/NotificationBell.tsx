@@ -60,7 +60,7 @@ export default function NotificationBell() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900"
+        className="relative flex h-[38px] w-[38px] items-center justify-center rounded-[10px] border border-line bg-white text-ink-2 transition-colors hover:text-ink dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:text-white"
         aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -68,7 +68,7 @@ export default function NotificationBell() {
       >
         <svg
           aria-hidden="true"
-          className="w-6 h-6 text-gray-700 dark:text-gray-300"
+          className="h-[18px] w-[18px]"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
