@@ -69,6 +69,11 @@ describe("overviewCsv", () => {
     expect(csv).toContain('"Nov",1600,950');
     expect(csv).toContain('"Overdue invoices",2');
   });
+  it("lists every unplaced student, not just the ten the screen shows", () => {
+    const students = Array.from({ length: 13 }, (_, i) => ({ id: `s${i}`, name: `Student ${i}`, email: `s${i}@x` }));
+    const csv = overviewCsv(view({ unplaced: { students, canPlace: true } }), at);
+    expect(csv).toContain('"Student 12","s12@x"');
+  });
   it("finance: no at-risk or placement sections when the screen has none", () => {
     const csv = overviewCsv(view({ risk: null, unplaced: { students: [], canPlace: false } }), at);
     expect(csv).not.toContain("At-risk students");
