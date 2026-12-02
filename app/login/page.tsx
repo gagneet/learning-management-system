@@ -1,6 +1,6 @@
 // @featuretrace:demo-logins — /login: a server page so the demo credentials are rendered only when DEMO_LOGINS allows.
 // Layer: frontend
-// Data flow: request → demoAccounts(process.env) → LoginForm (client)
+// Data flow: request → demoAccounts(process.env) → LoginForm (client) (global)
 // Related: lib/demo-accounts.ts, app/login/LoginForm.tsx
 // Tests: tests/login.spec.ts, tests/api/demo-accounts.test.ts
 import LoginForm from "./LoginForm";

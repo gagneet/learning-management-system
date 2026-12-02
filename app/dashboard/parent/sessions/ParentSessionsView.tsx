@@ -1,7 +1,7 @@
 // @featuretrace:parent-sessions — Parent Sessions page (template B, card rows grouped by day): upcoming with Report absence, past four weeks with attendance.
 // Pure view: no data fetching.
 // Layer: frontend
-// Data flow: page.tsx (Prisma → lib/parent-sessions) → ParentSessionsData props → this view
+// Data flow: page.tsx (Prisma → lib/parent-sessions) → ParentSessionsData props → this view (centre-scoped)
 // Related: app/dashboard/parent/sessions/page.tsx
 //          lib/parent-sessions.ts
 //          components/parent/ReportAbsenceButton.tsx

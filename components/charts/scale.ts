@@ -1,5 +1,5 @@
 // @featuretrace:charts — Pure scale maths for the plain SVG/flex charts: axis tops, linear maps, diverging bars, stacks, seat ticks.
-// Layer: shared
+// Layer: domain
 // Data flow: page data → these helpers → BarChart / DivergingBars / StackedBars / LineChart / SeatBar
 // Related: components/charts/BarChart.tsx
 //          components/charts/DivergingBars.tsx

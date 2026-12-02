@@ -1,6 +1,6 @@
 // @featuretrace:finance-display — Aging buckets, status words and outstanding totals for the fees, transactions and parent payments pages.
 // Pure functions over plain numbers (callers convert Decimal with .toNumber() first).
-// Layer: shared
+// Layer: domain
 // Related: app/dashboard/supervisor/fees/page.tsx, app/dashboard/parent/payments/page.tsx, components/finance/format.ts
 // Tests: tests/api/finance-display.test.ts
 

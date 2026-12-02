@@ -79,7 +79,8 @@ concepts:
     rule: Write to ActivityLog only through recordWork; it derives student and centre from the enrolment.
     why: The work record is the audit trail of what each student did in a session; it must be append-only and correctly attributed.
     detect: 'activityLog\.(create|createMany|update|updateMany|upsert)\('
-    allow: [lib/tutoring/work-record.ts, tests/db/work-record-append-only.test.ts]
+    # prisma/seed-demo-extras.ts: demo seed writes a backdated TUTOR_VISIT (not a work event, and recordWork takes no timestamp).
+    allow: [lib/tutoring/work-record.ts, tests/db/work-record-append-only.test.ts, prisma/seed-demo-extras.ts]
     known_violations: []
     tests: [tests/api/tutoring-work-record.test.ts, tests/db/work-record-append-only.test.ts]
     consumers: []
@@ -129,3 +130,14 @@ concepts:
     allow: [lib/tutoring/consent.ts, app/api/v1/consents/route.ts, app/dashboard/parent/permissions/page.tsx, tests/tutoring-paper.spec.ts]
     tests: [tests/api/tutoring-consent.test.ts, tests/api/tutoring-paper.test.ts]
     known_violations: []
+  - concept: client-ip
+    language: javascript
+    owner: lib/request-ip.ts
+    symbols: [clientIp]
+    rule: A request's client IP (for audit logs) comes only from clientIp(request), which reads the proxy-set X-Real-IP (or CLIENT_IP_HEADER) and validates it.
+    why: 64 routes logged the first X-Forwarded-For entry, which the client controls (PR #93).
+    detect: '[xX]-[fF]orwarded-[fF]or'
+    allow: [lib/request-ip.ts, lib/admin-login-log.ts]
+    known_violations: []
+    tests: [tests/api/request-ip.test.ts]
+    consumers: []

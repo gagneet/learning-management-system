@@ -1,6 +1,6 @@
 // @featuretrace:parent-sessions — Pure shaping for the parent Sessions page: rows in centre time, place and attendance in words, day groups.
 // Layer: domain
-// Data flow: app/dashboard/parent/sessions/page.tsx (Prisma rows) → sessionRows → groupByDay → ParentSessionsView
+// Data flow: app/dashboard/parent/sessions/page.tsx (Prisma rows) → sessionRows → groupByDay → ParentSessionsView (centre-scoped)
 // Related: app/dashboard/parent/sessions/page.tsx
 //          app/dashboard/parent/sessions/ParentSessionsView.tsx
 //          lib/parent-overview.ts (dayLabel, whenLabel)

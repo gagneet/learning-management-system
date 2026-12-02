@@ -1,5 +1,6 @@
 // @featuretrace:audit-ip — The audit log's client IP comes only from the header our own proxy sets, never X-Forwarded-For.
 // Layer: test
+// Data flow: request headers → clientIp → audit ipAddress; source sweep: no X-Forwarded-For reads (global)
 // Related: lib/request-ip.ts, config/nginx/lms (real_ip_header CF-Connecting-IP; proxy_set_header X-Real-IP $remote_addr)
 import { clientIp } from "@/lib/request-ip";
 

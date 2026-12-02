@@ -1,6 +1,6 @@
 // @featuretrace:parent-absence — A parent reports their child absent from an upcoming session (dashboard Next session card, Sessions page).
 // Layer: domain
-// Data flow: ReportAbsenceButton → POST /api/v1/absences → validateAbsence → AttendanceRecord ABSENT (absenceNote) → ensureCatchUpForAbsence → tutor notification + audit
+// Data flow: ReportAbsenceButton → POST /api/v1/absences → validateAbsence → AttendanceRecord ABSENT (absenceNote) → ensureCatchUpForAbsence → tutor notification + audit (centre-scoped)
 // Related: app/api/v1/absences/route.ts
 //          components/parent/ReportAbsenceButton.tsx
 // Tests: tests/api/parent-absences.test.ts

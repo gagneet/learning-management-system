@@ -2,7 +2,7 @@
 // @featuretrace:parent-absence — "Report absence": a small confirm dialog (optional reason) → POST /api/v1/absences → "Absence reported".
 // Accessible: role=dialog + aria-modal, focus moves in and is kept inside, Escape or Cancel closes and focus returns to the button.
 // Layer: frontend
-// Data flow: Next session card (ParentDashboardView) / Sessions page rows → this → POST /api/v1/absences → router.refresh()
+// Data flow: Next session card (ParentDashboardView) / Sessions page rows → this → POST /api/v1/absences → router.refresh() (centre-scoped)
 // Related: app/api/v1/absences/route.ts
 //          lib/absences.ts
 //          app/dashboard/parent/ParentDashboardView.tsx

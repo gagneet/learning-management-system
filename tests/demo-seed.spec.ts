@@ -1,6 +1,8 @@
 // @featuretrace:demo-seed — The demo data reaches the designed screens: a live room, one student per age band, tutor stars,
 // and the parent's recognition card.
-// Layer: test (E2E; needs a freshly seeded database — the live session starts 25 minutes before the seed runs)
+// Layer: test
+// Data flow: seeded DB → login as demo accounts → live room, age-band homes, stars, parent card (centre-scoped)
+// E2E; needs a freshly seeded database: the live session starts 25 minutes before the seed runs.
 // Related: prisma/seed-demo-extras.ts, components/shell/nav-items.ts, lib/demo-accounts.ts
 import { test, expect } from "@playwright/test";
 import { login } from "./helpers/login";
