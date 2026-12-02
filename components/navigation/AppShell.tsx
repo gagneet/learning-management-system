@@ -1,25 +1,103 @@
-// @featuretrace:wayfinding — Signed-in page frame: the one header (with wayfinding), the page, the footer.
+// @featuretrace:wayfinding — Signed-in page frame: picks the shell for the role (and a student's age tier), then page + footer.
+// @featuretrace:app-shell — staff: sidebar + top bar · parent: top nav + child switcher · students: rail (5–8), tabs (9–13), dark sidebar (14+).
 // Layer: frontend
-// Data flow: auth() session → Header user → Wayfinding; NavigationProvider wraps pages so <PageCrumb> can name records (global)
-// Related: components/Header.tsx
+// Data flow: auth() session → (STUDENT: dateOfBirth → studentTier) (PARENT: children + al_child cookie) → shellFor → frame (global)
+// Related: lib/navigation.ts
+//          lib/student-band.ts
+//          components/shell/SideNav.tsx
+//          components/shell/TopBar.tsx
+//          components/shell/StudentTabs.tsx
+//          components/shell/YoungRail.tsx
+//          components/shell/ParentNav.tsx
 //          app/dashboard/layout.tsx
 //          app/admin/layout.tsx
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
-import Header from "@/components/Header";
+import { prisma } from "@/lib/prisma";
+import { shellFor } from "@/lib/navigation";
+import { studentTier, type StudentTier } from "@/lib/student-band";
+import { CHILD_COOKIE, selectedChild, type ChildRef } from "@/lib/parent-child";
 import { Footer } from "@/components/Footer";
 import { NavigationProvider } from "./NavigationProvider";
+import { roleTintVars } from "./roleTint";
+import { ShellUIProvider } from "@/components/shell/ShellUI";
+import SideNav from "@/components/shell/SideNav";
+import TopBar from "@/components/shell/TopBar";
+import StudentTabs from "@/components/shell/StudentTabs";
+import YoungRail from "@/components/shell/YoungRail";
+import YoungBackRow from "@/components/shell/YoungBackRow";
+import ParentNav from "@/components/shell/ParentNav";
+import type { ShellUser } from "@/components/shell/AccountMenu";
 
 export default async function AppShell({ children }: { children: ReactNode }) {
   const session = await auth();
   const u = session?.user;
-  return (
-    <NavigationProvider>
-      <div className="flex min-h-screen flex-col">
-        <Header user={u ? { name: u.name ?? "", email: u.email ?? "", role: u.role, centreName: u.centerName } : undefined} />
+  if (!u) return <NavigationProvider>{children}</NavigationProvider>; // pages redirect to /login themselves
+
+  const user: ShellUser = { name: u.name ?? "", email: u.email ?? "", role: u.role, centreName: u.centerName };
+  let tier: StudentTier | undefined;
+  let kids: ChildRef[] = [];
+  let selectedId: string | null = null;
+  if (u.role === "STUDENT") {
+    const me = await prisma.user.findUnique({ where: { id: u.id }, select: { dateOfBirth: true, avatar: true } });
+    tier = studentTier(me?.dateOfBirth);
+    user.avatar = me?.avatar;
+  } else if (u.role === "PARENT") {
+    const [rows, jar] = await Promise.all([
+      prisma.user.findMany({ where: { parentId: u.id }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+      cookies(),
+    ]);
+    kids = rows.map((r) => ({ id: r.id, name: r.name ?? "Child" }));
+    selectedId = selectedChild(kids, jar.get(CHILD_COOKIE)?.value)?.id ?? null;
+  }
+  const shell = shellFor(u.role, tier);
+  const frame = { "data-shell": shell, "data-tier": tier, style: roleTintVars(u.role) };
+
+  let body: ReactNode;
+  if (shell === "staff" || shell === "teen") {
+    body = (
+      <div {...frame} className="flex min-h-screen">
+        <SideNav user={user} dark={shell === "teen"} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar role={u.role} />
+          <div className="flex-1">{children}</div>
+          <Footer variant={shell === "teen" ? "teen" : "app"} />
+        </div>
+      </div>
+    );
+  } else if (shell === "parent") {
+    body = (
+      <div {...frame} className="flex min-h-screen flex-col">
+        <ParentNav user={user} kids={kids} selectedId={selectedId} />
         <div className="flex-1">{children}</div>
         <Footer variant="app" />
       </div>
+    );
+  } else if (shell === "middle") {
+    body = (
+      <div {...frame} className="flex min-h-screen flex-col">
+        <StudentTabs user={user} />
+        <div className="flex-1">{children}</div>
+        <Footer variant="student" />
+      </div>
+    );
+  } else {
+    // Ages 5–8: rail (bottom bar on phones), one big Back on sub-pages, no footer.
+    body = (
+      <div {...frame} className="flex min-h-screen flex-col-reverse md:flex-row">
+        <YoungRail user={user} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <YoungBackRow role={u.role} />
+          <div className="flex-1">{children}</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <NavigationProvider>
+      <ShellUIProvider>{body}</ShellUIProvider>
     </NavigationProvider>
   );
 }

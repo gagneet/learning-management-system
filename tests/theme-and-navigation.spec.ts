@@ -15,6 +15,7 @@ import { test, expect, Page } from "@playwright/test";
  */
 
 import { login } from "./helpers/login";
+import { chooseTheme, openAccountMenu } from "./helpers/shell";
 
 /** A dashboard stat card is a link (keyboard reachable) to the page with the detail. */
 async function expectCardLink(page: Page, heading: string, href: string) {
@@ -24,45 +25,21 @@ async function expectCardLink(page: Page, heading: string, href: string) {
 }
 
 test.describe("Theme Toggle Functionality", () => {
-  test("should display theme toggle button in student dashboard", async ({ page }) => {
-    await login(page, "student");
-
-    // Look for theme toggle button (it should have Moon or Sun icon)
-    const themeToggle = page.locator('button').filter({ hasText: /theme/i }).or(
-      page.locator('button[aria-label*="theme"]')
-    ).or(
-      page.locator('button:has(svg)').filter({ has: page.locator('[class*="sun"]').or(page.locator('[class*="moon"]')) })
-    );
-
-    await expect(themeToggle.first()).toBeVisible();
-  });
-
-  test("should display theme toggle button in tutor dashboard", async ({ page }) => {
-    await login(page, "teacher");
-
-    const themeToggle = page.locator('button').filter({ hasText: /theme/i }).or(
-      page.locator('button[aria-label*="theme"]')
-    );
-
-    await expect(themeToggle.first()).toBeVisible();
-  });
-
-  test("should display theme toggle button in supervisor dashboard", async ({ page }) => {
-    await login(page, "supervisor");
-
-    const themeToggle = page.locator('button').filter({ hasText: /theme/i }).or(
-      page.locator('button[aria-label*="theme"]')
-    );
-
-    await expect(themeToggle.first()).toBeVisible();
-  });
+  // The theme switch lives in the account menu on every shell (staff sidebar, student tabs/rail, parent nav).
+  for (const who of ["student", "student4", "teacher", "supervisor", "parent1"] as const) {
+    test(`${who}: the account menu holds the Light / Gray / Dark switch`, async ({ page }) => {
+      await login(page, who);
+      await openAccountMenu(page);
+      await expect(page.getByRole("button", { name: "Dark theme", exact: true })).toBeVisible();
+    });
+  }
 
   test("should toggle between themes when clicked", async ({ page }) => {
     await login(page, "student");
     const html = page.locator("html");
-    await page.getByRole("button", { name: "Dark theme", exact: true }).click();
+    await chooseTheme(page, "Dark");
     await expect.poll(() => html.evaluate((el) => el.classList.contains("dark"))).toBe(true);
-    await page.getByRole("button", { name: "Light theme", exact: true }).click();
+    await chooseTheme(page, "Light");
     await expect.poll(() => html.evaluate((el) => el.classList.contains("dark"))).toBe(false);
   });
 });
@@ -146,9 +123,16 @@ test.describe("Dashboard Footer", () => {
   }
 
   test("footer links should be functional", async ({ page }) => {
-    await login(page, "student");
+    await login(page, "teacher");
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
     await expect(footer.getByRole("link", { name: "Terms", exact: true })).toHaveAttribute("href", "/terms");
+  });
+
+  test("ages 9–13: the student footer keeps Help and Privacy and says who sees their work", async ({ page }) => {
+    await login(page, "student");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Privacy", exact: true })).toHaveAttribute("href", "/privacy");
+    await expect(footer).toContainText("Your tutor and parent can see your progress.");
   });
 });

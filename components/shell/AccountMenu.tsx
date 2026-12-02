@@ -1,0 +1,152 @@
+"use client";
+// @featuretrace:app-shell — Account button + 260 px popover: profile, settings, theme, reading & accessibility, sign out.
+// Layer: frontend
+// Data flow: shell user → AccountMenu → ThemeToggle (ThemeContext) · signOut (next-auth)
+// Related: components/shell/SideNav.tsx
+//          components/ThemeToggle.tsx
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { signOut } from "next-auth/react";
+import { Accessibility, ChevronDown, ChevronsUpDown, Loader2, LogOut, Settings, SunMoon, User } from "lucide-react";
+import ThemeToggle from "@/components/ThemeToggle";
+import { roleLabel } from "@/lib/navigation";
+
+export interface ShellUser {
+  name: string;
+  email: string;
+  role: string;
+  avatar?: string | null;
+  /** Not shown for SUPER_ADMIN, who works across centres. */
+  centreName?: string | null;
+}
+
+export const initials = (name: string): string =>
+  name
+    .split(" ")
+    .filter(Boolean)
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2) || "?";
+
+const safeAvatar = (src?: string | null) => (src && /^(https?:\/\/|\/[^/])/i.test(src) ? src : null);
+
+export function Avatar({ user, size = 34 }: { user: ShellUser; size?: number }) {
+  const src = safeAvatar(user.avatar);
+  return (
+    <span
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--role-ink)] text-[13px] font-semibold text-white"
+      style={{ width: size, height: size }}
+    >
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element -- user-supplied avatar URL; next/image needs a fixed remote host
+        <img src={src} alt="" className="h-full w-full object-cover" />
+      ) : (
+        initials(user.name)
+      )}
+    </span>
+  );
+}
+
+const item =
+  "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm text-ink hover:bg-subtle focus-visible:bg-subtle dark:text-gray-100 dark:hover:bg-gray-700";
+
+/**
+ * `sidebar`: full-width button with name and role (staff and teen sidebars); opens upwards.
+ * `compact`: avatar only (top bars); opens downwards, right-aligned. `rail`: avatar in the young rail; opens to the right.
+ */
+export default function AccountMenu({ user, variant = "compact", dark = false }: { user: ShellUser; variant?: "sidebar" | "compact" | "rail"; dark?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const handleSignOut = async () => {
+    try {
+      setSigningOut(true);
+      await signOut({ callbackUrl: "/login" });
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      setSigningOut(false);
+    }
+  };
+
+  const close = () => setOpen(false);
+  const place =
+    variant === "sidebar" ? "bottom-full left-0 mb-2" : variant === "rail" ? "bottom-0 left-full ml-3" : "right-0 top-full mt-2";
+
+  return (
+    <div ref={ref} className={`relative ${variant === "sidebar" ? "w-full" : ""}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className={
+          variant === "sidebar"
+            ? `flex min-h-[58px] w-full items-center gap-2.5 rounded-lg px-2 py-3 text-left ${dark ? "text-white hover:bg-[#2A313C]" : "hover:bg-subtle dark:hover:bg-gray-700"}`
+            : "flex min-h-11 items-center gap-1.5 rounded-full p-0.5 hover:bg-subtle dark:hover:bg-gray-700"
+        }
+      >
+        <Avatar user={user} size={variant === "rail" ? 52 : variant === "sidebar" ? 34 : 38} />
+        {variant === "sidebar" ? (
+          <>
+            <span className="flex min-w-0 flex-1 flex-col text-[13px] leading-tight">
+              <strong className={`truncate font-semibold ${dark ? "text-white" : "text-ink dark:text-white"}`}>{user.name}</strong>
+              <span className={`truncate text-xs ${dark ? "text-[#C9CED6]" : "text-ink-3 dark:text-gray-400"}`}>{roleLabel(user.role)}</span>
+            </span>
+            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-70" aria-hidden="true" />
+          </>
+        ) : (
+          <span className="sr-only">{user.name}</span>
+        )}
+        <span className="sr-only">, account menu</span>
+        {variant === "compact" && <ChevronDown className={`h-4 w-4 text-ink-3 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />}
+      </button>
+
+      {open && (
+        <div className={`absolute ${place} z-50 w-[260px] rounded-[14px] border border-line bg-white p-2 shadow-popover dark:border-gray-700 dark:bg-gray-800`}>
+          <div className="mb-1 flex flex-col gap-0.5 border-b border-line-soft px-3 py-2.5 dark:border-gray-700">
+            <strong className="truncate text-sm font-semibold text-ink dark:text-white">{user.name}</strong>
+            <span className="truncate text-xs text-ink-3 dark:text-gray-400">{user.email}</span>
+            {user.centreName && user.role !== "SUPER_ADMIN" && <span className="truncate text-xs text-ink-3 dark:text-gray-400">{user.centreName}</span>}
+          </div>
+          <Link href="/dashboard/profile" className={item} onClick={close}>
+            <User className="h-4 w-4" aria-hidden="true" /> My profile
+          </Link>
+          <Link href="/dashboard/settings" className={item} onClick={close}>
+            <Settings className="h-4 w-4" aria-hidden="true" /> Settings
+          </Link>
+          <div className="flex min-h-11 items-center gap-2.5 px-3 text-sm text-ink dark:text-gray-100">
+            <SunMoon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="flex-1">Theme</span>
+            <ThemeToggle />
+          </div>
+          <Link href="/dashboard/settings#reading" className={item} onClick={close}>
+            <Accessibility className="h-4 w-4" aria-hidden="true" /> Reading &amp; accessibility
+          </Link>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className={`${item} mt-1 border-t border-line-soft text-[#B3261E] disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-red-400`}
+          >
+            {signingOut ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LogOut className="h-4 w-4" aria-hidden="true" />}
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -128,10 +128,7 @@ test.describe("Tutor Assessment Grid", () => {
 
   test("action card 'Assessment Grid' links to tutor assessment page", async ({ page }) => {
     await page.goto("/dashboard/tutor");
-    const card = page.getByRole("link", { name: /Assessment Grid/i });
-    if (await card.isVisible()) {
-      await expect(card).toHaveAttribute("href", "/dashboard/tutor/assessment");
-    }
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Assessment Grid" })).toHaveAttribute("href", "/dashboard/tutor/assessment");
   });
 
   test("RBAC: student redirected away from tutor assessment grid", async ({ page }) => {
@@ -254,10 +251,8 @@ test.describe("Student Assessment Progress", () => {
 
   test("action card 'My Assessment' links to student assessment page", async ({ page }) => {
     await page.goto("/dashboard/student");
-    const card = page.getByRole("link", { name: /My Assessment/i });
-    if (await card.isVisible()) {
-      await expect(card).toHaveAttribute("href", "/dashboard/student/assessment");
-    }
+    // Ages 9–13 keep it under the tabs' "More" menu, so check the link, not its visibility.
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "My Assessment", includeHidden: true })).toHaveAttribute("href", "/dashboard/student/assessment");
   });
 
   test("RBAC: teacher redirected away from student assessment page", async ({ page }) => {
@@ -311,10 +306,7 @@ test.describe("Parent Assessment Progress", () => {
 
   test("action card 'Assessment Progress' links to parent assessment page", async ({ page }) => {
     await page.goto("/dashboard/parent");
-    const card = page.getByRole("link", { name: /Assessment Progress/i });
-    if (await card.isVisible()) {
-      await expect(card).toHaveAttribute("href", "/dashboard/parent/assessment");
-    }
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Year Levels & Progress" })).toHaveAttribute("href", "/dashboard/parent/assessment");
   });
 
   test("RBAC: student redirected away from parent assessment page", async ({ page }) => {

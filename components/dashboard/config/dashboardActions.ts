@@ -37,7 +37,9 @@ import {
 } from "lucide-react";
 import { Role } from "@prisma/client";
 import { ActionCard } from "../ActionCardsSection";
-import { createElement } from "react";
+import { createElement, isValidElement, type ComponentType } from "react";
+import { Home } from "lucide-react";
+import { roleHome } from "@/lib/navigation";
 
 interface ActionContext {
   todaySessionsCount?: number;
@@ -500,4 +502,35 @@ export function getShortcutsForRole(role: Role): { title: string; href: string }
     const card = cards.find((c) => c.href === href);
     return card ? [{ title: card.title, href }] : [];
   });
+}
+
+// @featuretrace:app-shell — Sidebar / tabs / rail items: Home, then the role's cards (same titles), shortcuts first.
+export interface NavItem {
+  title: string;
+  href: string;
+  Icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  /** One of the role's most-used destinations (listed first, never folded away). */
+  primary: boolean;
+}
+
+/** Every destination for a role, in nav order: Home, the shortcuts, then the rest of its action cards. */
+export function getNavForRole(role: Role): NavItem[] {
+  const cards = getActionCardsForRole(role);
+  const shortcuts = SHORTCUT_HREFS[role] ?? [];
+  const iconOf = (node: unknown): NavItem["Icon"] =>
+    isValidElement(node) && typeof node.type !== "string" ? (node.type as NavItem["Icon"]) : Home;
+  const home: NavItem = { title: "Home", href: roleHome(role), Icon: Home, primary: true };
+  const ordered = [
+    ...shortcuts.flatMap((href) => cards.filter((c) => c.href === href)),
+    ...cards.filter((c) => !shortcuts.includes(c.href)),
+  ];
+  const seen = new Set([home.href]);
+  return [
+    home,
+    ...ordered.flatMap((c) => {
+      if (seen.has(c.href)) return [];
+      seen.add(c.href);
+      return [{ title: c.title, href: c.href, Icon: iconOf(c.icon), primary: shortcuts.includes(c.href) }];
+    }),
+  ];
 }

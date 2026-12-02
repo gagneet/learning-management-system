@@ -11,3 +11,21 @@ export function studentBand(dob: Date | null | undefined, now: Date = new Date()
   const ninth = new Date(Date.UTC(dob.getUTCFullYear() + 9, dob.getUTCMonth(), dob.getUTCDate()));
   return now < ninth ? "young" : "standard";
 }
+
+// @featuretrace:app-shell — Age tier picks the student shell: icon rail (5–8), top tabs (9–13), dark sidebar (14+).
+export type StudentTier = "tier1" | "tier2" | "tier3";
+
+/** Whole years on `now` (UTC). */
+function ageOn(dob: Date, now: Date): number {
+  let years = now.getUTCFullYear() - dob.getUTCFullYear();
+  const m = now.getUTCMonth() - dob.getUTCMonth();
+  if (m < 0 || (m === 0 && now.getUTCDate() < dob.getUTCDate())) years -= 1;
+  return years;
+}
+
+/** 5–8 → tier1, 9–13 → tier2, 14+ → tier3. Missing, invalid or future DOB → tier3 (never guess a child is younger). */
+export function studentTier(dob: Date | null | undefined, now: Date = new Date()): StudentTier {
+  if (!dob || Number.isNaN(dob.getTime()) || dob > now) return "tier3";
+  if (studentBand(dob, now) === "young") return "tier1";
+  return ageOn(dob, now) < 14 ? "tier2" : "tier3";
+}

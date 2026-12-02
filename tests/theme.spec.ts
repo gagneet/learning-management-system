@@ -7,6 +7,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
+import { openAccountMenu } from "./helpers/shell";
 
 const htmlHas = (page: Page, cls: string) => page.evaluate((c) => document.documentElement.classList.contains(c), cls);
 
@@ -40,6 +41,7 @@ test.describe("Theme modes", () => {
   test("Dark turns the page dark, is announced as pressed, and survives a reload", async ({ page }) => {
     await login(page, "student");
     const light = await surfaceLuminance(page);
+    await openAccountMenu(page);
     await page.getByRole("button", { name: "Dark theme", exact: true }).click();
     await expect.poll(() => htmlHas(page, "dark")).toBe(true);
     await expect(page.getByRole("button", { name: "Dark theme", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -52,12 +54,14 @@ test.describe("Theme modes", () => {
 
   test("Gray is a softer light theme, and Light restores the default", async ({ page }) => {
     await login(page, "student");
+    await openAccountMenu(page);
     await page.getByRole("button", { name: "Gray theme", exact: true }).click();
     await expect.poll(() => htmlHas(page, "theme-gray")).toBe(true);
     expect(await htmlHas(page, "dark")).toBe(false);
     // Between white and dark: a softer surface (polled: colours transition over 0.3 s).
     await expect.poll(async () => { const l = await surfaceLuminance(page); return l > 0.4 && l < 0.85; }).toBe(true);
 
+    await openAccountMenu(page);
     await page.getByRole("button", { name: "Light theme", exact: true }).click();
     await expect.poll(() => htmlHas(page, "theme-light")).toBe(true);
     await expect.poll(() => surfaceLuminance(page)).toBeGreaterThan(0.85);

@@ -85,10 +85,13 @@ body {
   --font-jetbrains: 'JetBrains Mono', monospace;
 }
 
-/* Age-tier page surfaces (redesign). */
-[data-tier="tier1"] { background-color: #FFF6E5; }
-[data-tier="tier2"] { background-color: #F6F8F7; }
-html.dark [data-tier] { background-color: transparent; }
+/* Shell page surfaces (redesign): staff/parent paper, 9–13 mint-grey, 5–8 warm cream, 14+ stone. */
+[data-shell] { background-color: #FBFAF7; }
+[data-shell="middle"] { background-color: #F6F8F7; }
+[data-shell="young"] { background-color: #FFF6E5; }
+[data-shell="teen"] { background-color: #F7F7F5; }
+html.theme-gray [data-shell] { background-color: #d9dce1; }
+html.dark [data-shell] { background-color: var(--background); }
 
 /* Age Tier Adaptations (opt-in via data attribute) */
 [data-tier="tier1"] {
@@ -96,19 +99,9 @@ html.dark [data-tier] { background-color: transparent; }
   line-height: 1.75;
 }
 
-[data-tier="tier1"] h1,
-[data-tier="tier1"] h2 {
-  font-size: 32px;
-}
-
 [data-tier="tier2"] {
-  font-size: 18px;
+  font-size: 17px;
   line-height: 1.6;
-}
-
-[data-tier="tier2"] h1,
-[data-tier="tier2"] h2 {
-  font-size: 28px;
 }
 
 /* Accessibility Modes (opt-in) */
@@ -189,6 +182,7 @@ html.theme-gray:not(.dark) .text-gray-400,
 html.theme-gray:not(.dark) .text-gray-500,
 html.theme-gray:not(.dark) .text-gray-600 { color: #374151; }   /* ≥ 7:1 on the Gray theme's surfaces */
 /* Coloured 600 text on the Gray theme's darker surfaces: one step darker keeps ≥ 4.5:1. */
+html.theme-gray:not(.dark) .text-ink-3 { color: #4A5260; }       /* redesign ink-3 is 4.15:1 on Gray surfaces */
 html.theme-gray:not(.dark) .text-blue-600 { color: #1d4ed8; }
 html.theme-gray:not(.dark) .text-green-600 { color: #166534; }
 html.theme-gray:not(.dark) .text-orange-600 { color: #9a3412; }
