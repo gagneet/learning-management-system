@@ -214,7 +214,7 @@ test("marking: a student search narrows every section and the totals", async ({ 
 test("content library: Exercises view, course filter and search stay in the URL", async ({ page }) => {
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/content-library");
-  await expect(page.getByRole("link", { name: "Courses", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("group", { name: "Show" }).getByRole("link", { name: "Courses", exact: true })).toHaveAttribute("aria-current", "true"); // Segmented view switch
   await page.getByRole("link", { name: "All Exercises" }).click();
   await expect(page).toHaveURL(/view=exercises/);
   await expect(page.getByRole("status").filter({ hasText: /exercises?$/ })).toHaveText(/^\d+ exercises?$/);

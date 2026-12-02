@@ -4,7 +4,7 @@
 //          components/tickets/TicketListPage.tsx
 // Tests: tests/api/list-params.test.ts, tests/api/list-rollout.test.ts
 import type { Prisma } from "@prisma/client";
-import { ApprovalStatus, ApprovalType, CourseStatus, InvoiceStatus, PaymentMethod, RefundStatus, Role } from "@prisma/client";
+import { ApprovalStatus, ApprovalType, CourseStatus, ExerciseType, InvoiceStatus, PaymentMethod, RefundStatus, Role } from "@prisma/client";
 import { DAY, dayStart } from "@/lib/help-inbox";
 import { escapeLike, type ListParams, type ListSpec } from "@/lib/list-params";
 import { TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES } from "@/components/tickets/ticketUi";
@@ -180,11 +180,11 @@ export function loginLogsWhere(viewer: Viewer, p: ListParams<"created", "result"
   };
 }
 
-export const CONTENT_SPEC: ListSpec<"title", "view" | "course"> = {
+export const CONTENT_SPEC: ListSpec<"title", "view" | "course" | "type"> = {
   sorts: ["title"], defaultSort: "title", defaultDir: "asc",
-  filters: { view: { allowed: ["courses", "exercises"] }, course: { allowed: ID } },
+  filters: { view: { allowed: ["courses", "exercises"] }, course: { allowed: ID }, type: { allowed: Object.values(ExerciseType) } },
 };
-type ContentParams = ListParams<"title", "view" | "course">;
+type ContentParams = ListParams<"title", "view" | "course" | "type">;
 
 export function contentCoursesWhere(centreId: string, p: ContentParams): Prisma.CourseWhereInput {
   return { centerId: centreId, ...(p.q && { title: like(p.q) }) };
@@ -194,6 +194,7 @@ export function contentCoursesWhere(centreId: string, p: ContentParams): Prisma.
 export function contentExercisesWhere(centreId: string, p: ContentParams): Prisma.ExerciseWhereInput {
   return {
     lesson: { module: { course: { centerId: centreId, ...(p.filters.course && { id: p.filters.course }) } } },
+    ...(p.filters.type && { exerciseType: p.filters.type as ExerciseType }),
     ...(p.q && { title: like(p.q) }),
   };
 }

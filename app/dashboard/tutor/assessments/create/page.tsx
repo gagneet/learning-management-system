@@ -1,7 +1,12 @@
+// @featuretrace:tutor-assessment-create — Record a subject assessment (template F): my course students and courses → wizard.
+// Layer: frontend
+// Data flow: auth() → prisma (centre students enrolled in my courses, my courses) → AssessmentWizard → POST /api/v1/assessments
+// Related: components/dashboard/tutor/AssessmentWizard.tsx
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import AssessmentWizard from "@/components/dashboard/tutor/AssessmentWizard";
+import { FormPage } from "@/components/templates";
 
 export default async function CreateAssessmentPage() {
   const session = await auth();
@@ -47,16 +52,8 @@ export default async function CreateAssessmentPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-
-      <main className="container mx-auto px-4 py-12 flex-1">
-        <div className="mb-10 text-center">
-          <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white mb-2">Record Subject Assessment</h1>
-          <p className="text-gray-600 dark:text-gray-400">Update a student&apos;s academic progress and grade level</p>
-        </div>
-
-        <AssessmentWizard students={students} courses={courses} />
-      </main>
-    </div>
+    <FormPage eyebrow="Assessment" title="Record Subject Assessment" description="Update a student's academic progress and grade level.">
+      <AssessmentWizard students={students} courses={courses} />
+    </FormPage>
   );
 }

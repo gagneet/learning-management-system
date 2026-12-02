@@ -74,9 +74,11 @@ test.describe("Tutor Assessment Grid", () => {
 
   test("renders summary stat cards (students, promote, below)", async ({ page }) => {
     await page.goto("/dashboard/tutor/assessment");
-    // At least one numeric stat card must be visible
-    const statCards = page.locator(".text-2xl.font-bold");
-    await expect(statCards.first()).toBeVisible();
+    // The KPI strip (template G) names each count
+    const kpis = page.getByRole("main").locator("dl").first();
+    for (const label of ["Students", "Ready to promote", "Below level"]) {
+      await expect(kpis.getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
   test("search input filters the student list", async ({ page }) => {

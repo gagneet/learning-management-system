@@ -1,4 +1,5 @@
-// @featuretrace:tutoring-paper — Printable worksheet labels (QR + text tag) per student written item, and upload-by-tag.
+// @featuretrace:tutoring-paper — Printable worksheet labels (template H: a print sheet of QR + text tags, one per student
+//                                 written item), and upload-by-tag.
 // Layer: frontend
 // Data flow: auth() → canRunConsole → enrolments + WRITTEN plan items → paperTag → QR SVG; PaperUpload(tag) → POST paper-work (centre-scoped)
 // Related: lib/tutoring/paper.ts
@@ -11,6 +12,9 @@ import PaperUpload from "@/components/tutoring/PaperUpload";
 import { canRunConsole } from "@/lib/tutoring/console";
 import { paperTag } from "@/lib/tutoring/paper";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { DocPage } from "@/components/templates";
+import { PrintButton } from "@/components/ui/PrintButton";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 export default async function PaperLabelsPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -47,36 +51,47 @@ export default async function PaperLabelsPage({ params }: { params: Promise<{ id
     ),
   );
 
+  const timeZone = await centreTimezone(s.centreId);
+  const when = s.startTime.toLocaleString("en-AU", { timeZone, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+  const students = new Set(labels.map((l) => l.student)).size;
+
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 dark:bg-gray-900 print:bg-white">
+    <>
       <PageCrumb href={`/dashboard/tutor/sessions/${s.id}`} label={s.title} />
-      <div className="print:hidden">
-      </div>
-      <main id="main-content" className="container mx-auto flex-1 space-y-6 px-4 py-6">
-        <section className="rounded-2xl bg-white p-4 shadow print:hidden dark:bg-gray-800">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Paper labels — {s.title}</h1>
-          <p className="mt-1 text-gray-700 dark:text-gray-200">
-            Print and stick one on each worksheet. When you photograph a sheet away from the console, scan its code below so
+      <DocPage
+        eyebrow="Paper labels"
+        title={s.title}
+        meta={`${when} · ${labels.length} label${labels.length === 1 ? "" : "s"} for ${students} student${students === 1 ? "" : "s"}`}
+        actions={<PrintButton label="Print labels" />}
+      >
+        <section aria-labelledby="scan" className="flex flex-col gap-3 rounded-xl bg-paper px-5 py-4 print:hidden dark:bg-gray-900">
+          <h2 id="scan" className="!mt-0">Photograph a sheet</h2>
+          <p className="text-sm text-ink-2 dark:text-gray-300">
+            Print and stick one label on each worksheet. When you photograph a sheet away from the console, scan its code here so
             the photo goes to the right student.
           </p>
-          <div className="mt-4 max-w-md">
+          <div className="max-w-md">
             <PaperUpload label="Photo of the sheet" />
           </div>
         </section>
 
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 print:gap-2">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3 print:gap-2">
           {labels.map((l) => (
-            <li key={l.key} data-testid="paper-label" className="flex items-center gap-3 rounded-lg border border-gray-300 bg-white p-3 text-gray-900 break-inside-avoid">
+            <li
+              key={l.key}
+              data-testid="paper-label"
+              className="flex break-inside-avoid items-center gap-3 rounded-xl border border-dashed border-line-hover bg-white p-3 text-ink print:rounded-none print:border-solid print:border-black"
+            >
               <span aria-hidden="true" className="shrink-0" dangerouslySetInnerHTML={{ __html: l.qr }} />
-              <span className="min-w-0">
-                <span className="block font-semibold">{l.student}</span>
-                <span className="block text-sm">{l.title}</span>
-                <span className="block break-all font-mono text-xs">{l.tag}</span>
+              <span className="min-w-0 leading-snug">
+                <span className="block text-sm font-semibold">{l.student}</span>
+                <span className="block text-xs">{l.title}</span>
+                <span className="mt-0.5 block break-all font-mono text-[11px]">{l.tag}</span>
               </span>
             </li>
           ))}
         </ul>
-      </main>
-    </div>
+      </DocPage>
+    </>
   );
 }

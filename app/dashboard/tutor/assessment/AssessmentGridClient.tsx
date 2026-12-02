@@ -1,11 +1,16 @@
 "use client";
-
-import { useState, useMemo, useCallback } from "react";
+// @featuretrace:assessment-grid — Heat grid of students × subjects (template G drill-down): filters, CSV export, bulk placement.
+// Layer: frontend
+// Data flow: assessment page rows (centre students + placements) → filters → heat cells; Bulk place → POST /api/v1/student-placements/bulk
+// Related: app/dashboard/tutor/assessment/page.tsx
+//          lib/assessment-grid.ts (AGE_BANDS heat scale)
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Search, Download, ChevronRight, CheckSquare, Square, Users, X } from "lucide-react";
-
-type Subject = "ENGLISH" | "MATHEMATICS" | "SCIENCE" | "STEM" | "READING" | "WRITING";
+import { CheckSquare, ChevronRight, Download, Search, Square, Star, Users, X } from "lucide-react";
+import { AGE_BANDS } from "@/lib/assessment-grid";
+import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates/FormPage";
+import { Banner } from "@/components/ui/Banner";
 
 type PlacementData = {
   ageYear: number;
@@ -42,84 +47,38 @@ const PLACEMENT_METHODS = [
 ];
 
 const ALL_SUBJECTS_VALUE = "__ALL__";
-
-const AGE_BAND_STYLES: Record<string, string> = {
-  ABOVE: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300",
-  ON_LEVEL: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-  SLIGHTLY_BELOW: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-  BELOW: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
-  SIGNIFICANTLY_BELOW: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
-};
-
-const AGE_BAND_LABELS: Record<string, string> = {
-  ABOVE: "Above",
-  ON_LEVEL: "On Level",
-  SLIGHTLY_BELOW: "Slightly Below",
-  BELOW: "Below",
-  SIGNIFICANTLY_BELOW: "Sig. Below",
-};
-
-const SUBJECT_SHORT: Record<string, string> = {
-  ENGLISH: "ENG",
-  MATHEMATICS: "MATH",
-  SCIENCE: "SCI",
-  STEM: "STEM",
-  READING: "READ",
-  WRITING: "WRITE",
-};
-
-const AGE_BAND_FILTER_OPTIONS = [
-  { value: "", label: "All bands" },
-  { value: "ABOVE", label: "Above level" },
-  { value: "ON_LEVEL", label: "On level" },
-  { value: "SLIGHTLY_BELOW", label: "Slightly below" },
-  { value: "BELOW", label: "Below" },
-  { value: "SIGNIFICANTLY_BELOW", label: "Significantly below" },
-];
-
-function LessonProgressBar({ completed, total = 25 }: { completed: number; total?: number }) {
-  const pct = Math.min((completed / total) * 100, 100);
-  return (
-    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 mt-1">
-      <div
-        className="bg-blue-500 h-1.5 rounded-full transition-all"
-        style={{ width: `${pct}%` }}
-      />
-    </div>
-  );
-}
+const BAND = Object.fromEntries(AGE_BANDS.map((b) => [b.key, b]));
+const SUBJECT_SHORT: Record<string, string> = { ENGLISH: "English", MATHEMATICS: "Maths", SCIENCE: "Science", STEM: "STEM", READING: "Reading", WRITING: "Writing" };
+const subjectLabel = (s: string) => SUBJECT_SHORT[s] ?? s.charAt(0) + s.slice(1).toLowerCase();
+const CONTROL = "inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border px-3 text-sm font-medium";
 
 function PlacementCell({ placement, subject }: { placement: PlacementData; subject: string }) {
   if (!placement) {
     return (
-      <div className="text-center text-gray-400 dark:text-gray-600 text-xs py-2">—</div>
+      <div className="flex h-full min-h-[72px] items-center justify-center rounded-lg bg-paper text-xs text-ink-3 dark:bg-gray-900 dark:text-gray-400">
+        <span aria-hidden="true">—</span>
+        <span className="sr-only">Not placed in {subjectLabel(subject)}</span>
+      </div>
     );
   }
-
-  const bandStyle = placement.ageBand ? AGE_BAND_STYLES[placement.ageBand] : "";
-
+  const band = placement.ageBand ? BAND[placement.ageBand] : null;
   return (
-    <div className="space-y-1">
-      <div className={`text-xs font-semibold rounded px-1.5 py-0.5 inline-block ${bandStyle}`}>
-        {placement.displayLabel}
-      </div>
-      {placement.australianYear && (
-        <div className="text-xs text-gray-500 dark:text-gray-400">{placement.australianYear}</div>
-      )}
-      <div className="text-xs text-gray-600 dark:text-gray-400">
-        Lesson {placement.currentLessonNumber}/25
-      </div>
-      <LessonProgressBar completed={placement.lessonsCompleted} />
+    <div
+      className="flex min-h-[72px] flex-col gap-0.5 rounded-lg border-l-[3px] bg-[var(--cell)] px-2.5 py-2 text-ink dark:bg-gray-900 dark:text-gray-100"
+      style={{ "--cell": band?.cell ?? "#F3F1EC", borderLeftColor: band?.swatch ?? "#D9D4CA" } as CSSProperties}
+    >
+      <span className="text-[13px] font-semibold">{placement.displayLabel}</span>
+      <span className="text-[11px]">
+        {band ? band.label : "Age unknown"}
+        {placement.ageGap !== null && ` · ${placement.ageGap >= 0 ? "+" : ""}${placement.ageGap} yr`}
+      </span>
+      <span className="font-mono text-[11px] text-ink-2 dark:text-gray-300">
+        L{placement.currentLessonNumber}/25{placement.australianYear ? ` · ${placement.australianYear}` : ""}
+      </span>
       {placement.readyForPromotion && (
-        <span className="text-xs text-purple-600 dark:text-purple-400 font-medium">
-          ★ Ready to promote
+        <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B2D8A] dark:text-purple-300">
+          <Star className="h-3 w-3" aria-hidden="true" /> Ready to promote
         </span>
-      )}
-      {placement.ageGap !== null && (
-        <div className="text-xs text-gray-500">
-          {placement.ageGap >= 0 ? "+" : ""}
-          {placement.ageGap}yr gap
-        </div>
       )}
     </div>
   );
@@ -155,7 +114,7 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
         ageMonth,
         placementMethod,
         placementNotes: notes || undefined,
-      }))
+      })),
     );
 
     try {
@@ -164,28 +123,19 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ placements }),
       });
-
       const data = await res.json();
-
       if (!res.ok) {
         setToast({ type: "error", message: data.error ?? "Bulk placement failed." });
         setIsSubmitting(false);
         return;
       }
-
       const { created, updated, errors } = data;
       const successCount = created + updated;
       let message = `Placed ${successCount} record${successCount !== 1 ? "s" : ""} (${created} new, ${updated} updated).`;
-      if (errors && errors.length > 0) {
-        message += ` ${errors.length} error${errors.length !== 1 ? "s" : ""} occurred.`;
-      }
-
+      if (errors && errors.length > 0) message += ` ${errors.length} error${errors.length !== 1 ? "s" : ""} occurred.`;
       setToast({ type: errors?.length > 0 ? "error" : "success", message });
       setIsSubmitting(false);
-
-      if (successCount > 0) {
-        onSuccess();
-      }
+      if (successCount > 0) onSuccess();
     } catch {
       setToast({ type: "error", message: "Network error. Please try again." });
       setIsSubmitting(false);
@@ -195,172 +145,72 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
   const totalPlacements = selectedStudents.length * subjectsToPlace.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-              Bulk Placement
-            </h2>
-          </div>
-          <button
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors disabled:opacity-50"
-            aria-label="Close modal"
-          >
-            <X className="w-5 h-5" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="bulk-title" className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-card bg-white shadow-popover dark:bg-gray-800">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4 dark:border-gray-700">
+          <h2 id="bulk-title" className="flex items-center gap-2 text-lg font-semibold text-ink dark:text-white">
+            <Users className="h-5 w-5" aria-hidden="true" />
+            Bulk Placement
+          </h2>
+          <button type="button" onClick={onClose} disabled={isSubmitting} aria-label="Close modal" className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 hover:bg-subtle disabled:opacity-50 dark:text-gray-300 dark:hover:bg-gray-700">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="px-6 py-4 space-y-5">
-          {/* Toast */}
-          {toast && (
-            <div
-              className={`rounded-lg px-4 py-3 text-sm font-medium ${
-                toast.type === "success"
-                  ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300"
-                  : "bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-              }`}
-            >
-              {toast.message}
-            </div>
-          )}
+        <div className="flex flex-col gap-4 px-6 py-4">
+          {toast && <Banner tone={toast.type === "success" ? "success" : "danger"}>{toast.message}</Banner>}
 
-          {/* Selected students list */}
           <div>
-            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-              Selected students ({selectedStudents.length})
-            </p>
-            <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg px-3 py-2 max-h-32 overflow-y-auto space-y-1">
-              {selectedStudents.map((s) => (
-                <div key={s.id} className="text-sm text-gray-800 dark:text-gray-200">
-                  {s.name}
-                </div>
-              ))}
-            </div>
+            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400">Selected students ({selectedStudents.length})</p>
+            <ul className="max-h-32 overflow-y-auto rounded-lg bg-paper px-3 py-2 text-sm text-ink dark:bg-gray-900 dark:text-gray-100">
+              {selectedStudents.map((s) => <li key={s.id}>{s.name}</li>)}
+            </ul>
           </div>
 
-          {/* Subject selector */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Subject
-            </label>
-            <select
-              value={selectedSubject}
-              onChange={(e) => setSelectedSubject(e.target.value)}
-              className="w-full py-2 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-            >
-              <option value={ALL_SUBJECTS_VALUE}>All 6 subjects</option>
-              {subjects.map((s) => (
-                <option key={s} value={s}>
-                  {s.charAt(0) + s.slice(1).toLowerCase()}
-                </option>
-              ))}
+            <label htmlFor="bulk-subject" className={labelClass}>Subject</label>
+            <select id="bulk-subject" value={selectedSubject} onChange={(e) => setSelectedSubject(e.target.value)} className={`mt-1 ${inputClass}`}>
+              <option value={ALL_SUBJECTS_VALUE}>All {subjects.length} subjects</option>
+              {subjects.map((s) => <option key={s} value={s}>{subjectLabel(s)}</option>)}
             </select>
           </div>
 
-          {/* Age level inputs */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Age Year
-              </label>
-              <input
-                type="number"
-                min={5}
-                max={18}
-                value={ageYear}
-                onChange={(e) => setAgeYear(Number(e.target.value))}
-                className="w-full py-2 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-              />
-              <p className="text-xs text-gray-400 mt-0.5">Range: 5–18</p>
+              <label htmlFor="bulk-year" className={labelClass}>Age year</label>
+              <input id="bulk-year" type="number" min={5} max={18} value={ageYear} onChange={(e) => setAgeYear(Number(e.target.value))} className={`mt-1 ${inputClass}`} aria-describedby="bulk-year-hint" />
+              <p id="bulk-year-hint" className="mt-0.5 text-xs text-ink-2 dark:text-gray-300">Range: 5–18</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Age Month
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={12}
-                value={ageMonth}
-                onChange={(e) => setAgeMonth(Number(e.target.value))}
-                className="w-full py-2 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-              />
-              <p className="text-xs text-gray-400 mt-0.5">Range: 1–12</p>
+              <label htmlFor="bulk-month" className={labelClass}>Age month</label>
+              <input id="bulk-month" type="number" min={1} max={12} value={ageMonth} onChange={(e) => setAgeMonth(Number(e.target.value))} className={`mt-1 ${inputClass}`} aria-describedby="bulk-month-hint" />
+              <p id="bulk-month-hint" className="mt-0.5 text-xs text-ink-2 dark:text-gray-300">Range: 1–12</p>
             </div>
           </div>
 
-          {/* Placement method */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Placement Method
-            </label>
-            <select
-              value={placementMethod}
-              onChange={(e) => setPlacementMethod(e.target.value)}
-              className="w-full py-2 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-            >
-              {PLACEMENT_METHODS.map((m) => (
-                <option key={m.value} value={m.value}>
-                  {m.label}
-                </option>
-              ))}
+            <label htmlFor="bulk-method" className={labelClass}>Placement method</label>
+            <select id="bulk-method" value={placementMethod} onChange={(e) => setPlacementMethod(e.target.value)} className={`mt-1 ${inputClass}`}>
+              {PLACEMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
             </select>
           </div>
 
-          {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Notes <span className="text-gray-400 font-normal">(optional)</span>
-            </label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={3}
-              placeholder="e.g. Placed based on end-of-term diagnostic results..."
-              className="w-full py-2 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white resize-none"
-            />
+            <label htmlFor="bulk-notes" className={labelClass}>Notes (optional)</label>
+            <textarea id="bulk-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="e.g. Placed from end-of-term diagnostic results" className={`mt-1 resize-none ${inputClass}`} />
           </div>
 
-          {/* Summary */}
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            This will place{" "}
-            <span className="font-semibold text-gray-700 dark:text-gray-200">
-              {selectedStudents.length} student{selectedStudents.length !== 1 ? "s" : ""}
-            </span>{" "}
-            across{" "}
-            <span className="font-semibold text-gray-700 dark:text-gray-200">
-              {subjectsToPlace.length} subject{subjectsToPlace.length !== 1 ? "s" : ""}
-            </span>{" "}
-            — totalling{" "}
-            <span className="font-semibold text-gray-700 dark:text-gray-200">
-              {totalPlacements} placement{totalPlacements !== 1 ? "s" : ""}
-            </span>
-            . Existing placements will be updated (MANUAL_OVERRIDE).
+          <p className="text-xs text-ink-2 dark:text-gray-300">
+            This will place <strong className="font-semibold text-ink dark:text-white">{selectedStudents.length} student{selectedStudents.length !== 1 ? "s" : ""}</strong> across{" "}
+            <strong className="font-semibold text-ink dark:text-white">{subjectsToPlace.length} subject{subjectsToPlace.length !== 1 ? "s" : ""}</strong>, totalling{" "}
+            <strong className="font-semibold text-ink dark:text-white">{totalPlacements} placement{totalPlacements !== 1 ? "s" : ""}</strong>. Existing placements will be updated (MANUAL_OVERRIDE).
           </p>
         </div>
 
-        {/* Footer buttons */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-200 dark:border-gray-700">
-          <button
-            onClick={onClose}
-            disabled={isSubmitting}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            {isSubmitting
-              ? "Placing..."
-              : `Place ${selectedStudents.length} Student${selectedStudents.length !== 1 ? "s" : ""}`}
+        <div className="flex items-center justify-end gap-3 border-t border-line px-6 py-4 dark:border-gray-700">
+          <button type="button" onClick={onClose} disabled={isSubmitting} className={secondaryButton}>Cancel</button>
+          <button type="button" onClick={handleSubmit} disabled={isSubmitting} className={primaryButton}>
+            {isSubmitting ? "Placing…" : `Place ${selectedStudents.length} Student${selectedStudents.length !== 1 ? "s" : ""}`}
           </button>
         </div>
       </div>
@@ -368,75 +218,38 @@ function BulkPlaceModal({ selectedStudents, subjects, onClose, onSuccess }: Bulk
   );
 }
 
-export function AssessmentGridClient({ initialData, subjects, classes }: Props) {
+export function AssessmentGridClient({ initialData, subjects }: Props) {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [ageBandFilter, setAgeBandFilter] = useState("");
   const [subjectFilter, setSubjectFilter] = useState("");
   const [readyForPromotionFilter, setReadyForPromotionFilter] = useState(false);
-
-  // Bulk selection state
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showBulkModal, setShowBulkModal] = useState(false);
 
   const visibleSubjects = subjectFilter ? [subjectFilter] : subjects;
 
-  const filtered = useMemo(() => {
-    return initialData.filter((student) => {
-      if (search && !student.name.toLowerCase().includes(search.toLowerCase())) return false;
-      if (ageBandFilter) {
-        const hasMatch = subjects.some((s) => {
-          const p = student.placements[s];
-          return p?.ageBand === ageBandFilter;
-        });
-        if (!hasMatch) return false;
-      }
-      if (subjectFilter) {
-        if (!student.placements[subjectFilter]) return false;
-      }
-      if (readyForPromotionFilter) {
-        const hasReady = subjects.some((s) => student.placements[s]?.readyForPromotion === true);
-        if (!hasReady) return false;
-      }
-      return true;
-    });
-  }, [initialData, search, ageBandFilter, subjectFilter, subjects, readyForPromotionFilter]);
-
-  // Summary counts
-  const totalPlaced = initialData.filter((s) =>
-    subjects.some((sub) => s.placements[sub] !== null)
-  ).length;
-  const readyForPromotion = initialData.reduce((acc, s) => {
-    return acc + subjects.filter((sub) => s.placements[sub]?.readyForPromotion).length;
-  }, 0);
-  const belowLevel = initialData.reduce((acc, s) => {
-    return (
-      acc +
-      subjects.filter((sub) => {
-        const b = s.placements[sub]?.ageBand;
-        return b === "BELOW" || b === "SIGNIFICANTLY_BELOW";
-      }).length
-    );
-  }, 0);
+  const filtered = useMemo(
+    () =>
+      initialData.filter((student) => {
+        if (search && !student.name.toLowerCase().includes(search.toLowerCase())) return false;
+        if (ageBandFilter && !subjects.some((s) => student.placements[s]?.ageBand === ageBandFilter)) return false;
+        if (subjectFilter && !student.placements[subjectFilter]) return false;
+        if (readyForPromotionFilter && !subjects.some((s) => student.placements[s]?.readyForPromotion === true)) return false;
+        return true;
+      }),
+    [initialData, search, ageBandFilter, subjectFilter, subjects, readyForPromotionFilter],
+  );
 
   const exportToCsv = useCallback(() => {
     const rows: string[] = [];
-
-    // Header row
     const header = [
       "Student Name",
       "Chronological Age",
-      ...subjects.flatMap((s) => [
-        `${s} Level`,
-        `${s} Age Gap`,
-        `${s} Band`,
-        `${s} Lessons Done`,
-        `${s} Ready`,
-      ]),
+      ...subjects.flatMap((s) => [`${s} Level`, `${s} Age Gap`, `${s} Band`, `${s} Lessons Done`, `${s} Ready`]),
     ];
     rows.push(header.map((h) => `"${h}"`).join(","));
-
-    // Data rows (use filtered for "what you see is what you export")
+    // "What you see is what you export"
     for (const student of filtered) {
       const cells = [
         student.name,
@@ -444,22 +257,15 @@ export function AssessmentGridClient({ initialData, subjects, classes }: Props) 
         ...subjects.flatMap((s) => {
           const p = student.placements[s];
           if (!p) return ["—", "", "", "", ""];
-          return [
-            p.displayLabel,
-            p.ageGap !== null ? p.ageGap : "",
-            AGE_BAND_LABELS[p.ageBand ?? ""] ?? p.ageBand ?? "",
-            p.lessonsCompleted,
-            p.readyForPromotion ? "Yes" : "No",
-          ];
+          return [p.displayLabel, p.ageGap !== null ? p.ageGap : "", BAND[p.ageBand ?? ""]?.label ?? p.ageBand ?? "", p.lessonsCompleted, p.readyForPromotion ? "Yes" : "No"];
         }),
       ];
       rows.push(cells.map((c) => `"${c}"`).join(","));
     }
-
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url  = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.href  = url;
+    link.href = url;
     link.download = `assessment-grid-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
@@ -467,262 +273,177 @@ export function AssessmentGridClient({ initialData, subjects, classes }: Props) 
     URL.revokeObjectURL(url);
   }, [filtered, subjects]);
 
-  // Selection helpers
   const allFilteredIds = useMemo(() => filtered.map((s) => s.id), [filtered]);
   const allSelected = allFilteredIds.length > 0 && allFilteredIds.every((id) => selectedIds.has(id));
-  const someSelected = allFilteredIds.some((id) => selectedIds.has(id));
 
-  const toggleSelectAll = () => {
-    if (allSelected) {
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        allFilteredIds.forEach((id) => next.delete(id));
-        return next;
-      });
-    } else {
-      setSelectedIds((prev) => {
-        const next = new Set(prev);
-        allFilteredIds.forEach((id) => next.add(id));
-        return next;
-      });
-    }
-  };
-
-  const toggleSelectOne = (id: string) => {
+  const toggleSelectAll = () =>
     setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
+      allFilteredIds.forEach((id) => (allSelected ? next.delete(id) : next.add(id)));
       return next;
     });
-  };
-
+  const toggleSelectOne = (id: string) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const clearSelection = () => setSelectedIds(new Set());
-
-  const selectedStudents = useMemo(
-    () => initialData.filter((s) => selectedIds.has(s.id)),
-    [initialData, selectedIds]
-  );
+  const selectedStudents = useMemo(() => initialData.filter((s) => selectedIds.has(s.id)), [initialData, selectedIds]);
 
   const handleBulkSuccess = () => {
     setShowBulkModal(false);
     clearSelection();
-    setTimeout(() => {
-      router.refresh();
-    }, 1500);
+    setTimeout(() => router.refresh(), 1500);
   };
 
   return (
-    <div className="space-y-6">
-      {/* Bulk Place Modal */}
+    <section aria-labelledby="grid-title" className="flex flex-col gap-4">
       {showBulkModal && (
-        <BulkPlaceModal
-          selectedStudents={selectedStudents}
-          subjects={subjects}
-          onClose={() => setShowBulkModal(false)}
-          onSuccess={handleBulkSuccess}
-        />
+        <BulkPlaceModal selectedStudents={selectedStudents} subjects={subjects} onClose={() => setShowBulkModal(false)} onSuccess={handleBulkSuccess} />
       )}
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
-          <div className="text-2xl font-bold text-gray-900 dark:text-white">{initialData.length}</div>
-          <div className="text-sm text-gray-500">Total students</div>
-          <div className="text-xs text-gray-400 mt-1">{totalPlaced} placed in at least 1 subject</div>
+      <h2 id="grid-title" className="sr-only">Students by subject</h2>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-end gap-3 rounded-card border border-line bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+        <div className="min-w-48 flex-1">
+          <label htmlFor="grid-search" className={labelClass}>Search</label>
+          <div className="relative mt-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+            <input id="grid-search" type="text" placeholder="Search students..." value={search} onChange={(e) => setSearch(e.target.value)} className={`${inputClass} pl-9`} />
+          </div>
         </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
-          <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{readyForPromotion}</div>
-          <div className="text-sm text-gray-500">Ready to promote</div>
-          <div className="text-xs text-gray-400 mt-1">Across all subjects</div>
+        <div>
+          <label htmlFor="grid-subject" className={labelClass}>Subject</label>
+          <select id="grid-subject" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)} className={`mt-1 ${inputClass}`}>
+            <option value="">All subjects</option>
+            {subjects.map((s) => <option key={s} value={s}>{subjectLabel(s)}</option>)}
+          </select>
         </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
-          <div className="text-2xl font-bold text-red-500 dark:text-red-400">{belowLevel}</div>
-          <div className="text-sm text-gray-500">Below level (subject instances)</div>
-          <div className="text-xs text-gray-400 mt-1">Below or significantly below</div>
+        <div>
+          <label htmlFor="grid-band" className={labelClass}>Band</label>
+          <select id="grid-band" value={ageBandFilter} onChange={(e) => setAgeBandFilter(e.target.value)} className={`mt-1 ${inputClass}`}>
+            <option value="">All bands</option>
+            {AGE_BANDS.map((b) => <option key={b.key} value={b.key}>{b.filter}</option>)}
+          </select>
         </div>
+        <button
+          type="button"
+          onClick={() => setReadyForPromotionFilter((v) => !v)}
+          aria-pressed={readyForPromotionFilter}
+          title="Show only students with at least one subject ready for promotion"
+          className={`${CONTROL} ${
+            readyForPromotionFilter
+              ? "border-[var(--role-ink,#1C2430)] bg-[var(--role-ink,#1C2430)] text-white dark:border-white dark:bg-white dark:text-ink"
+              : "border-line-hover bg-white text-ink hover:border-ink-3 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+          }`}
+        >
+          <Star className="h-4 w-4" aria-hidden="true" />
+          Ready for Promotion
+        </button>
+        <button type="button" onClick={exportToCsv} title="Export current view as CSV" className={secondaryButton}>
+          <Download className="h-4 w-4" aria-hidden="true" />
+          Export CSV
+        </button>
+        <p className="w-full text-[13px] text-ink-2 dark:text-gray-300" role="status">
+          {filtered.length} of {initialData.length} students
+        </p>
       </div>
 
-      {/* Bulk actions bar */}
+      {/* Heat legend: colour plus the band word */}
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-2 dark:text-gray-300" aria-label="Band colours">
+        {AGE_BANDS.map((b) => (
+          <li key={b.key} className="flex items-center gap-1.5">
+            <span className="h-3 w-5 rounded-sm border-l-[3px]" style={{ background: b.cell, borderLeftColor: b.swatch }} aria-hidden="true" />
+            {b.label}
+          </li>
+        ))}
+      </ul>
+
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl px-4 py-3">
-          <Users className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0" />
-          <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-[var(--role-pill,#F3F1EC)] px-4 py-3 dark:border-gray-700 dark:bg-gray-700">
+          <Users className="h-4 w-4 shrink-0 text-ink dark:text-white" aria-hidden="true" />
+          <span className="text-sm font-medium text-ink dark:text-white">
             {selectedIds.size} student{selectedIds.size !== 1 ? "s" : ""} selected
           </span>
-          <div className="flex items-center gap-2 ml-auto">
-            <button
-              onClick={() => setShowBulkModal(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition-colors"
-            >
-              <CheckSquare className="w-4 h-4" />
+          <div className="ml-auto flex items-center gap-2">
+            <button type="button" onClick={() => setShowBulkModal(true)} className={primaryButton}>
+              <CheckSquare className="h-4 w-4" aria-hidden="true" />
               Bulk Place...
             </button>
-            <button
-              onClick={clearSelection}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white dark:bg-gray-700 border border-blue-200 dark:border-blue-600 text-blue-700 dark:text-blue-300 text-sm hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
-            >
-              <X className="w-3.5 h-3.5" />
+            <button type="button" onClick={clearSelection} className={secondaryButton}>
+              <X className="h-4 w-4" aria-hidden="true" />
               Clear selection
             </button>
           </div>
         </div>
       )}
 
-      {/* Filters */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-4 border border-gray-200 dark:border-gray-700 shadow-sm">
-        <div className="flex flex-wrap gap-4 items-center">
-          <div className="relative flex-1 min-w-48">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search students..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm w-full focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-            />
-          </div>
-          <select
-            value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value)}
-            className="py-2 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-          >
-            <option value="">All subjects</option>
-            {subjects.map((s) => (
-              <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>
-            ))}
-          </select>
-          <select
-            value={ageBandFilter}
-            onChange={(e) => setAgeBandFilter(e.target.value)}
-            className="py-2 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
-          >
-            {AGE_BAND_FILTER_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-          {/* Ready for Promotion filter button */}
-          <button
-            onClick={() => setReadyForPromotionFilter((v) => !v)}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
-              readyForPromotionFilter
-                ? "bg-purple-600 border-purple-600 text-white hover:bg-purple-700"
-                : "bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600"
-            }`}
-            title="Show only students with at least one subject ready for promotion"
-          >
-            ★ Ready for Promotion
-          </button>
-          <div className="text-sm text-gray-500 dark:text-gray-400">
-            {filtered.length} of {initialData.length} students
-          </div>
-          <button
-            onClick={exportToCsv}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
-            title="Export current view as CSV"
-          >
-            <Download className="w-4 h-4" />
-            Export CSV
-          </button>
-        </div>
-
-        {/* Age band legend */}
-        <div className="flex flex-wrap gap-2 mt-3">
-          {Object.entries(AGE_BAND_LABELS).map(([band, label]) => (
-            <span key={band} className={`text-xs px-2 py-0.5 rounded font-medium ${AGE_BAND_STYLES[band]}`}>
-              {label}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Grid table */}
       {filtered.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-12 border border-gray-200 dark:border-gray-700 text-center text-gray-500">
+        <div className="rounded-card border border-line bg-white px-6 py-10 text-center text-sm text-ink-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
           No students match the current filters.
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead>
-              <tr className="bg-gray-50 dark:bg-gray-750">
-                {/* Select All checkbox column */}
-                <th className="sticky left-0 z-10 bg-gray-50 dark:bg-gray-800 px-3 py-3 w-10">
+        <div className="overflow-x-auto rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800">
+          <table className="min-w-full border-collapse">
+            <caption className="sr-only">Assessment grid: each student&apos;s level in each subject, coloured by how far it is from their age</caption>
+            <thead className="bg-[#F6F4EF] dark:bg-gray-900">
+              <tr>
+                <th scope="col" className="sticky left-0 z-10 w-12 bg-[#F6F4EF] px-2 py-2 dark:bg-gray-900">
                   <button
+                    type="button"
                     onClick={toggleSelectAll}
                     aria-label={allSelected ? "Deselect all students" : "Select all students"}
-                    className="flex items-center justify-center text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 hover:bg-white dark:text-gray-300 dark:hover:bg-gray-800"
                   >
-                    {allSelected ? (
-                      <CheckSquare className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                    ) : someSelected ? (
-                      <Square className="w-4 h-4 text-blue-400" />
-                    ) : (
-                      <Square className="w-4 h-4" />
-                    )}
+                    {allSelected ? <CheckSquare className="h-4 w-4" aria-hidden="true" /> : <Square className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </th>
-                <th className="sticky left-10 z-10 bg-gray-50 dark:bg-gray-800 px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider min-w-48">
+                <th scope="col" className="sticky left-12 z-10 min-w-44 bg-[#F6F4EF] px-3 py-2.5 text-left font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-ink-3 dark:bg-gray-900 dark:text-gray-400">
                   Student
                 </th>
                 {visibleSubjects.map((subject) => (
-                  <th key={subject} className="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider min-w-36">
-                    {SUBJECT_SHORT[subject] || subject}
+                  <th key={subject} scope="col" className="min-w-36 px-1.5 py-2.5 text-left font-mono text-[11px] font-normal uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400">
+                    {subjectLabel(subject)}
                   </th>
                 ))}
-                <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
-                  Actions
-                </th>
+                <th scope="col" className="px-3 py-2.5"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+            <tbody>
               {filtered.map((student) => {
                 const isSelected = selectedIds.has(student.id);
+                const rowBg = isSelected ? "bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700" : "bg-white dark:bg-gray-800";
                 return (
-                  <tr
-                    key={student.id}
-                    className={`hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors ${
-                      isSelected ? "bg-blue-50/60 dark:bg-blue-900/10" : ""
-                    }`}
-                  >
-                    {/* Row checkbox */}
-                    <td className="sticky left-0 z-10 bg-white dark:bg-gray-800 px-3 py-3 w-10">
+                  <tr key={student.id} className="border-t border-line-soft dark:border-gray-700">
+                    <td className={`sticky left-0 z-10 px-2 py-1.5 ${rowBg}`}>
                       <button
+                        type="button"
                         onClick={() => toggleSelectOne(student.id)}
                         aria-label={isSelected ? `Deselect ${student.name}` : `Select ${student.name}`}
-                        className="flex items-center justify-center text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        aria-pressed={isSelected}
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-2 hover:bg-subtle dark:text-gray-300 dark:hover:bg-gray-700"
                       >
-                        {isSelected ? (
-                          <CheckSquare className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                        ) : (
-                          <Square className="w-4 h-4" />
-                        )}
+                        {isSelected ? <CheckSquare className="h-4 w-4" aria-hidden="true" /> : <Square className="h-4 w-4" aria-hidden="true" />}
                       </button>
                     </td>
-                    <td className="sticky left-10 z-10 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-750 px-4 py-3 min-w-48">
-                      <div>
-                        <div className="font-medium text-gray-900 dark:text-white text-sm">{student.name}</div>
-                        {student.chronologicalAge !== null && (
-                          <div className="text-xs text-gray-500 dark:text-gray-400">
-                            Age {student.chronologicalAge}
-                          </div>
-                        )}
-                      </div>
-                    </td>
+                    <th scope="row" className={`sticky left-12 z-10 px-3 py-1.5 text-left font-normal ${rowBg}`}>
+                      <span className="block text-sm font-medium text-ink dark:text-white">{student.name}</span>
+                      {student.chronologicalAge !== null && <span className="block text-xs text-ink-2 dark:text-gray-300">Age {student.chronologicalAge}</span>}
+                    </th>
                     {visibleSubjects.map((subject) => (
-                      <td key={subject} className="px-4 py-3 align-top">
+                      <td key={subject} className="px-1.5 py-1.5 align-top">
                         <PlacementCell placement={student.placements[subject]} subject={subject} />
                       </td>
                     ))}
-                    <td className="px-4 py-3 text-center align-top">
+                    <td className="px-3 py-1.5 text-right">
                       <Link
                         href={`/dashboard/tutor/students/${student.id}`}
-                        className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                        className="inline-flex min-h-11 items-center gap-1 text-[13px] font-medium text-[var(--role-ink,#0E6E78)] underline underline-offset-4 dark:text-blue-300"
                       >
-                        Profile <ChevronRight className="w-3 h-3" />
+                        Profile<span className="sr-only">: {student.name}</span> <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </Link>
                     </td>
                   </tr>
@@ -732,6 +453,6 @@ export function AssessmentGridClient({ initialData, subjects, classes }: Props) 
           </table>
         </div>
       )}
-    </div>
+    </section>
   );
 }

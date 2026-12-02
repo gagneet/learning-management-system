@@ -1,259 +1,28 @@
-/**
- * Jest unit tests for GET /api/v1/assessment-grid
- *
- * Route response shape (confirmed from route.ts):
- *   { students: [...], subjects: [...], totalStudents: N, lastUpdated: ISO }
- *
- * Each student row: { id, name, dateOfBirth, chronologicalAge, placements: { ENGLISH: {...}|null, ... } }
- *
- * The route makes TWO Prisma queries:
- *   1. prisma.user.findMany    — to get students
- *   2. prisma.studentAgeAssessment.findMany — to get their placements
- *
- * Both must be mocked for tests that exercise the happy path.
- */
+// @featuretrace:assessment-grid — Heat grid shaping: age gap, band, the band's heat colour and the KPI strip counts.
+// Layer: test
+// Data flow: tests → lib/assessment-grid.ts (global)
+// Related: lib/assessment-grid.ts
+//          app/dashboard/tutor/assessment/page.tsx
+import { AGE_BANDS, ageBand, ageGap, gridKpis } from "@/lib/assessment-grid";
 
-import type { Mock } from "vitest";
-import { GET } from "@/app/api/v1/assessment-grid/route";
-import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
-
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
-    user: {
-      findMany: vi.fn(),
-    },
-    studentAgeAssessment: {
-      findMany: vi.fn(),
-    },
-    classCohort: {
-      findFirst: vi.fn(),
-    },
-  },
-}));
-
-vi.mock("@/lib/auth", () => ({
-  auth: vi.fn(),
-}));
-
-function makeRequest(url: string) {
-  return new Request(url, { method: "GET" });
-}
-
-// Shared DOB for "exactly 8 years old" (approx)
-const DOB_8Y = new Date(
-  new Date().getFullYear() - 8,
-  new Date().getMonth(),
-  new Date().getDate()
-);
-
-const MOCK_STUDENTS = [
-  {
-    id: "student-1",
-    name: "Alice",
-    dateOfBirth: DOB_8Y,
-  },
-];
-
-const MOCK_PLACEMENTS = [
-  {
-    id: "p1",
-    studentId: "student-1",
-    subject: "ENGLISH",
-    currentLessonNumber: 10,
-    lessonsCompleted: 9,
-    status: "ACTIVE",
-    readyForPromotion: false,
-    currentAge: { id: "a1", ageYear: 8, ageMonth: 1, displayLabel: "8.1", australianYear: "Year 3" },
-  },
-  {
-    id: "p2",
-    studentId: "student-1",
-    subject: "MATHEMATICS",
-    currentLessonNumber: 5,
-    lessonsCompleted: 4,
-    status: "ACTIVE",
-    readyForPromotion: true,
-    currentAge: { id: "a2", ageYear: 6, ageMonth: 1, displayLabel: "6.1", australianYear: "Year 1" },
-  },
-];
-
-describe("GET /api/v1/assessment-grid", () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it("returns 401 when unauthenticated", async () => {
-    (auth as Mock).mockResolvedValue(null);
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    expect(res.status).toBe(401);
+describe("assessment grid", () => {
+  it("age gap is the level age minus the student's age, to one decimal", () => {
+    expect(ageGap(9.5, 8, 6)).toBe(-1);
+    expect(ageGap(8, 8, 9)).toBe(0.8);
   });
-
-  it("returns 403 for STUDENT (lacks ASSESSMENT_GRID_VIEW permission)", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "s1", role: "STUDENT", centerId: "c1" } });
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    expect(res.status).toBe(403);
+  it("bands the gap the same way as before", () => {
+    expect([0.5, 0, -0.6, -1.5, -2.5].map(ageBand)).toEqual(["ABOVE", "ON_LEVEL", "SLIGHTLY_BELOW", "BELOW", "SIGNIFICANTLY_BELOW"]);
   });
-
-  it("returns 403 for PARENT", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "p1", role: "PARENT", centerId: "c1" } });
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    expect(res.status).toBe(403);
+  it("every band has a word and a heat colour (cool above, hot far below)", () => {
+    expect(AGE_BANDS.map((b) => b.label)).toEqual(["Above", "On Level", "Slightly Below", "Below", "Sig. Below"]);
+    for (const b of AGE_BANDS) expect(b.cell).toMatch(/^#/);
   });
-
-  it("returns 200 with students array for TEACHER", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
-
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body).toHaveProperty("students");
-    expect(Array.isArray(body.students)).toBe(true);
-  });
-
-  it("returns 200 with students array for CENTER_ADMIN", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "a1", role: "CENTER_ADMIN", centerId: "c1" } });
-    (prisma.user.findMany as Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
-
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.students).toEqual([]);
-    expect(body.totalStudents).toBe(0);
-  });
-
-  it("scopes user query to centreId for non-SUPER_ADMIN", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "centre-abc" } });
-    (prisma.user.findMany as Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
-
-    await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    expect(prisma.user.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: expect.objectContaining({ centerId: "centre-abc" }) })
-    );
-  });
-
-  it("does NOT scope centreId for SUPER_ADMIN", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "sa", role: "SUPER_ADMIN", centerId: null } });
-    (prisma.user.findMany as Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
-
-    await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    const arg = (prisma.user.findMany as Mock).mock.calls[0][0];
-    expect(arg.where?.centerId).toBeUndefined();
-  });
-
-  it("student row shape includes id, name, placements, chronologicalAge", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
-
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    const body = await res.json();
-    const row = body.students[0];
-
-    expect(row).toHaveProperty("id", "student-1");
-    expect(row).toHaveProperty("name", "Alice");
-    expect(row).toHaveProperty("placements");
-    expect(row).toHaveProperty("chronologicalAge");
-  });
-
-  it("ENGLISH placement is ON_LEVEL when student and level are both ~8y", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
-
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    const body = await res.json();
-    const eng = body.students[0]?.placements?.ENGLISH;
-
-    if (eng) {
-      // 8y chronoAge, 8y1m level → gap ≈ +0.08 → ON_LEVEL
-      expect(["ON_LEVEL", "ABOVE"]).toContain(eng.ageBand);
-    }
-  });
-
-  it("MATHEMATICS placement is BELOW when level is 6y for 8y student", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
-
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    const body = await res.json();
-    const math = body.students[0]?.placements?.MATHEMATICS;
-
-    if (math) {
-      // 8y chronoAge, 6y1m level → gap ≈ -1.9 → BELOW
-      expect(["BELOW", "SIGNIFICANTLY_BELOW"]).toContain(math.ageBand);
-    }
-  });
-
-  it("readyForPromotion is correctly propagated in grid row", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as Mock).mockResolvedValue(MOCK_STUDENTS);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue(MOCK_PLACEMENTS);
-
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    const body = await res.json();
-    const math = body.students[0]?.placements?.MATHEMATICS;
-
-    if (math) {
-      expect(math.readyForPromotion).toBe(true);
-    }
-    const eng = body.students[0]?.placements?.ENGLISH;
-    if (eng) {
-      expect(eng.readyForPromotion).toBe(false);
-    }
-  });
-
-  it("returns 400 for invalid subject filter", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid?subject=INVALID") as never);
-    expect(res.status).toBe(400);
-  });
-
-  it("returns 400 for invalid ageBand filter", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid?ageBand=WRONG") as never);
-    expect(res.status).toBe(400);
-  });
-
-  it("response includes subjects array and lastUpdated timestamp", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
-
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    const body = await res.json();
-    expect(Array.isArray(body.subjects)).toBe(true);
-    expect(body.subjects.length).toBeGreaterThan(0);
-    expect(body.lastUpdated).toBeDefined();
-  });
-
-  it("name search filter is passed to user.findMany query", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "c1" } });
-    (prisma.user.findMany as Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
-
-    await GET(makeRequest("http://localhost/api/v1/assessment-grid?search=alice") as never);
-    expect(prisma.user.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          name: expect.objectContaining({ contains: "alice" }),
-        }),
-      })
-    );
-  });
-
-  it("returns empty students array for centre with no students", async () => {
-    (auth as Mock).mockResolvedValue({ user: { id: "t1", role: "TEACHER", centerId: "empty-centre" } });
-    (prisma.user.findMany as Mock).mockResolvedValue([]);
-    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
-
-    const res = await GET(makeRequest("http://localhost/api/v1/assessment-grid") as never);
-    const body = await res.json();
-    expect(body.students).toHaveLength(0);
-    expect(body.totalStudents).toBe(0);
+  it("KPIs: students, placed in at least one subject, ready to promote and below level (subject placements)", () => {
+    const rows = [
+      { placements: { MATHEMATICS: { readyForPromotion: true, ageBand: "BELOW" }, ENGLISH: null } },
+      { placements: { MATHEMATICS: null, ENGLISH: { readyForPromotion: false, ageBand: "SIGNIFICANTLY_BELOW" } } },
+      { placements: { MATHEMATICS: null, ENGLISH: null } },
+    ];
+    expect(gridKpis(rows, ["MATHEMATICS", "ENGLISH"])).toEqual({ students: 3, placed: 2, ready: 1, below: 2 });
   });
 });
