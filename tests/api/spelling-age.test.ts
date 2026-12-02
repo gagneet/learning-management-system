@@ -1,26 +1,27 @@
 // Spelling Age: recorded alongside Reading and Numeracy Age on a subject assessment (NAPLAN reports Spelling separately).
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { POST as recordAssessment } from "@/app/api/v1/assessments/route";
 import { POST as createAssessment, PATCH as updateAssessment } from "@/app/api/v1/students/[id]/assessments/route";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findUnique: jest.fn() },
-    course: { findUnique: jest.fn() },
-    subjectAssessment: { findUnique: jest.fn(), upsert: jest.fn(), create: jest.fn(), update: jest.fn() },
-    academicProfileLog: { create: jest.fn() },
+    user: { findUnique: vi.fn() },
+    course: { findUnique: vi.fn() },
+    subjectAssessment: { findUnique: vi.fn(), upsert: vi.fn(), create: vi.fn(), update: vi.fn() },
+    academicProfileLog: { create: vi.fn() },
   },
 }));
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ auditCreate: jest.fn(), auditUpdate: jest.fn() }));
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn() }));
 
 const db = prisma as unknown as {
-  user: { findUnique: jest.Mock };
-  course: { findUnique: jest.Mock };
-  subjectAssessment: { findUnique: jest.Mock; upsert: jest.Mock; create: jest.Mock; update: jest.Mock };
-  academicProfileLog: { create: jest.Mock };
+  user: { findUnique: Mock };
+  course: { findUnique: Mock };
+  subjectAssessment: { findUnique: Mock; upsert: Mock; create: Mock; update: Mock };
+  academicProfileLog: { create: Mock };
 };
 
 const post = (url: string, body: object, method = "POST") =>
@@ -28,8 +29,8 @@ const post = (url: string, body: object, method = "POST") =>
 const params = { params: Promise.resolve({ id: "s1" }) };
 
 beforeEach(() => {
-  jest.clearAllMocks();
-  (auth as jest.Mock).mockResolvedValue({ user: { id: "t1", name: "Tutor", role: "TEACHER", centerId: "c1" } });
+  vi.clearAllMocks();
+  (auth as Mock).mockResolvedValue({ user: { id: "t1", name: "Tutor", role: "TEACHER", centerId: "c1" } });
   db.user.findUnique.mockResolvedValue({ role: "STUDENT", centerId: "c1" });
   db.course.findUnique.mockResolvedValue({ centerId: "c1" });
   const saved = { id: "a1", assessedGradeLevel: 4, spellingAge: 8.5, course: { centerId: "c1" } };

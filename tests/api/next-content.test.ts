@@ -1,30 +1,31 @@
+import type { Mock } from "vitest";
 import { GET } from "@/app/api/v1/students/[id]/next-content/route";
 import { createMocks } from "node-mocks-http";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
     user: {
-      findUnique: jest.fn(),
+      findUnique: vi.fn(),
     },
     subjectAssessment: {
-      findUnique: jest.fn(),
+      findUnique: vi.fn(),
     },
     gradeLevel: {
-      findMany: jest.fn(),
+      findMany: vi.fn(),
     },
     contentUnit: {
-      findMany: jest.fn(),
+      findMany: vi.fn(),
     },
     exerciseAttempt: {
-      findMany: jest.fn(),
+      findMany: vi.fn(),
     },
   },
 }));
 
-jest.mock("@/lib/auth", () => ({
-  auth: jest.fn(),
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(),
 }));
 
 describe("/api/v1/students/[id]/next-content", () => {
@@ -32,29 +33,29 @@ describe("/api/v1/students/[id]/next-content", () => {
   const courseId = "course-1";
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it("should return 401 if unauthorized", async () => {
-    (auth as jest.Mock).mockResolvedValue(null);
+    (auth as Mock).mockResolvedValue(null);
     const { req } = createMocks({
       method: "GET",
       url: `http://localhost/api/v1/students/${studentId}/next-content?courseId=${courseId}`
     });
-    const response = await GET(req as any, { params: Promise.resolve({ id: studentId }) });
+    const response = await GET(req as never, { params: Promise.resolve({ id: studentId }) });
     expect(response.status).toBe(401);
   });
 
   it("should return recommended next content", async () => {
-    (auth as jest.Mock).mockResolvedValue({
+    (auth as Mock).mockResolvedValue({
       user: { id: studentId, role: "STUDENT" },
     });
 
-    (prisma.subjectAssessment.findUnique as jest.Mock).mockResolvedValue({
+    (prisma.subjectAssessment.findUnique as Mock).mockResolvedValue({
       assessedGradeLevel: 5,
     });
 
-    (prisma.gradeLevel.findMany as jest.Mock).mockResolvedValue([
+    (prisma.gradeLevel.findMany as Mock).mockResolvedValue([
       { id: "grade-5-id" }
     ]);
 
@@ -63,7 +64,7 @@ describe("/api/v1/students/[id]/next-content", () => {
       { id: "ex-2", title: "Exercise 2", exerciseType: "FILL_IN_BLANK", maxScore: 10, isActive: true },
     ];
 
-    (prisma.contentUnit.findMany as jest.Mock).mockResolvedValue([
+    (prisma.contentUnit.findMany as Mock).mockResolvedValue([
       {
         id: "unit-1",
         title: "Unit 1",
@@ -81,7 +82,7 @@ describe("/api/v1/students/[id]/next-content", () => {
     ]);
 
     // ex-1 is completed
-    (prisma.exerciseAttempt.findMany as jest.Mock)
+    (prisma.exerciseAttempt.findMany as Mock)
       .mockResolvedValue([
         { exerciseId: "ex-1", status: "GRADED", score: 10, exercise: { maxScore: 10 }, submittedAt: new Date() }
       ]);
@@ -91,7 +92,7 @@ describe("/api/v1/students/[id]/next-content", () => {
       url: `http://localhost/api/v1/students/${studentId}/next-content?courseId=${courseId}`
     });
 
-    const response = await GET(req as any, { params: Promise.resolve({ id: studentId }) });
+    const response = await GET(req as never, { params: Promise.resolve({ id: studentId }) });
     const data = await response.json();
 
     expect(response.status).toBe(200);
@@ -102,17 +103,17 @@ describe("/api/v1/students/[id]/next-content", () => {
   });
 
   it("should return resumeAttempt when exercise is in progress", async () => {
-    (auth as jest.Mock).mockResolvedValue({
+    (auth as Mock).mockResolvedValue({
       user: { id: studentId, role: "STUDENT" },
     });
 
-    (prisma.subjectAssessment.findUnique as jest.Mock).mockResolvedValue({
+    (prisma.subjectAssessment.findUnique as Mock).mockResolvedValue({
       assessedGradeLevel: 5,
     });
 
-    (prisma.gradeLevel.findMany as jest.Mock).mockResolvedValue([{ id: "grade-5-id" }]);
+    (prisma.gradeLevel.findMany as Mock).mockResolvedValue([{ id: "grade-5-id" }]);
 
-    (prisma.contentUnit.findMany as jest.Mock).mockResolvedValue([
+    (prisma.contentUnit.findMany as Mock).mockResolvedValue([
       {
         id: "unit-1",
         title: "Unit 1",
@@ -129,7 +130,7 @@ describe("/api/v1/students/[id]/next-content", () => {
       }
     ]);
 
-    (prisma.exerciseAttempt.findMany as jest.Mock)
+    (prisma.exerciseAttempt.findMany as Mock)
       .mockResolvedValue([{ id: "attempt-123", exerciseId: "ex-1", status: "IN_PROGRESS", startedAt: new Date() }]);
 
     const { req } = createMocks({
@@ -137,7 +138,7 @@ describe("/api/v1/students/[id]/next-content", () => {
       url: `http://localhost/api/v1/students/${studentId}/next-content?courseId=${courseId}`
     });
 
-    const response = await GET(req as any, { params: Promise.resolve({ id: studentId }) });
+    const response = await GET(req as never, { params: Promise.resolve({ id: studentId }) });
     const data = await response.json();
 
     expect(response.status).toBe(200);

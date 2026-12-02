@@ -1,23 +1,24 @@
 // The attendance screen lists the absent students who got a catch-up package from details.catchUpsGenerated.
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { ensureCatchUpForAbsence } from "@/lib/catchups";
 import { POST } from "@/app/api/academic/attendance/bulk/route";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn() }));
-jest.mock("@/lib/catchups", () => ({ ensureCatchUpForAbsence: jest.fn() }));
-jest.mock("@/lib/prisma", () => ({
-  prisma: { session: { findUnique: jest.fn() }, attendanceRecord: { upsert: jest.fn() } },
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn() }));
+vi.mock("@/lib/catchups", () => ({ ensureCatchUpForAbsence: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { session: { findUnique: vi.fn() }, attendanceRecord: { upsert: vi.fn() } },
 }));
 
-const mock = (f: unknown): jest.Mock => f as jest.Mock;
+const mock = (f: unknown): Mock => f as Mock;
 const post = (body: unknown): NextRequest =>
   new NextRequest("http://localhost/api/academic/attendance/bulk", { method: "POST", body: JSON.stringify(body) });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   mock(auth).mockResolvedValue({ user: { id: "t1", name: "Tutor", role: "TEACHER", centerId: "c1" } });
   mock(prisma.session.findUnique).mockResolvedValue({
     id: "s1", tutorId: "t1", centreId: "c1",

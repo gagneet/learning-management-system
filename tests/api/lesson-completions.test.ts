@@ -15,38 +15,39 @@
  *   • MARKED status triggers readyForPromotion when 25 lessons complete
  */
 
+import type { Mock } from "vitest";
 import { POST, GET } from "@/app/api/v1/student-placements/[id]/lesson-completions/route";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
     studentAgeAssessment: {
-      findUnique: jest.fn(),
-      update: jest.fn(),
+      findUnique: vi.fn(),
+      update: vi.fn(),
     },
     ageAssessmentLesson: {
-      findUnique: jest.fn(),
-      count: jest.fn().mockResolvedValue(0), // no centre override of the platform lesson
+      findUnique: vi.fn(),
+      count: vi.fn().mockResolvedValue(0), // no centre override of the platform lesson
     },
     ageLessonCompletion: {
-      upsert: jest.fn(),
-      count: jest.fn(),
-      findMany: jest.fn(),
+      upsert: vi.fn(),
+      count: vi.fn(),
+      findMany: vi.fn(),
     },
     notification: {
-      create: jest.fn().mockResolvedValue({}),
+      create: vi.fn().mockResolvedValue({}),
     },
     user: {
-      findUnique: jest.fn(),
+      findUnique: vi.fn(),
     },
   },
 }));
 
-jest.mock("@/lib/auth", () => ({
-  auth: jest.fn(),
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(),
 }));
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -114,11 +115,11 @@ const COMPLETION_RECORD = {
 
 describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("returns 401 when unauthenticated", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(null);
+    (auth as Mock).mockResolvedValueOnce(null);
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "IN_PROGRESS" }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -126,8 +127,8 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("returns 404 when placement not found", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(null);
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(null);
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "IN_PROGRESS" }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -135,8 +136,8 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("returns 403 when student accesses another student's placement", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce({
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce({
       ...PLACEMENT,
       studentId: "other-student",
     });
@@ -147,8 +148,8 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("returns 400 when lessonId missing", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
     const res = await POST(makeRequest({ status: "IN_PROGRESS" }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -156,8 +157,8 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("returns 400 when status missing", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
     const res = await POST(makeRequest({ lessonId: "lesson-1" }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -165,9 +166,9 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("returns 404 when lesson not found", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
-    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce(null);
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce(null);
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "IN_PROGRESS" }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -175,9 +176,9 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("returns 400 when lesson subject does not match placement subject", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
-    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce({
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce({
       ...LESSON,
       subject: "ENGLISH", // mismatch
     });
@@ -190,9 +191,9 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("returns 400 when lesson is not at the placement's current level", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
-    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce({ ...LESSON, assessmentAgeId: "age-2" });
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce({ ...LESSON, assessmentAgeId: "age-2" });
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "IN_PROGRESS" }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -201,8 +202,8 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("student cannot mark their own lesson as MARKED (no self-promotion)", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "MARKED", score: 100 }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -211,10 +212,10 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("student can update their own lesson to IN_PROGRESS (201)", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
-    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce(LESSON);
-    (prisma.ageLessonCompletion.upsert as jest.Mock).mockResolvedValueOnce(COMPLETION_RECORD);
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce(LESSON);
+    (prisma.ageLessonCompletion.upsert as Mock).mockResolvedValueOnce(COMPLETION_RECORD);
 
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "IN_PROGRESS" }), {
       params: Promise.resolve({ id: "placement-1" }),
@@ -226,18 +227,18 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("student submitting SUBMITTED notifies tutor (non-blocking)", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock)
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock)
       .mockResolvedValueOnce(PLACEMENT) // initial placement fetch
       .mockResolvedValueOnce({ placedById: "teacher-1" }); // for notification
-    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce(LESSON);
-    (prisma.ageLessonCompletion.upsert as jest.Mock).mockResolvedValueOnce({
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce(LESSON);
+    (prisma.ageLessonCompletion.upsert as Mock).mockResolvedValueOnce({
       ...COMPLETION_RECORD,
       status: "SUBMITTED",
       completedAt: new Date().toISOString(),
     });
-    (prisma.user.findUnique as jest.Mock).mockResolvedValueOnce({ name: "Test Student" });
-    (prisma.notification.create as jest.Mock).mockResolvedValueOnce({});
+    (prisma.user.findUnique as Mock).mockResolvedValueOnce({ name: "Test Student" });
+    (prisma.notification.create as Mock).mockResolvedValueOnce({});
 
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "SUBMITTED" }), {
       params: Promise.resolve({ id: "placement-1" }),
@@ -253,10 +254,10 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("rejects a platform lesson the placement's centre has superseded (400)", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
-    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce(LESSON);
-    (prisma.ageAssessmentLesson.count as jest.Mock).mockResolvedValueOnce(1); // centre override exists
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce(LESSON);
+    (prisma.ageAssessmentLesson.count as Mock).mockResolvedValueOnce(1); // centre override exists
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "IN_PROGRESS" }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -265,9 +266,9 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("rejects another centre's lesson (400)", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(PLACEMENT);
-    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce({ ...LESSON, centreId: "centre-2" });
+    (auth as Mock).mockResolvedValueOnce(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce({ ...LESSON, centreId: "centre-2" });
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "IN_PROGRESS" }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
@@ -275,22 +276,22 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
   });
 
   test("MARKED status with 25 completions sets readyForPromotion", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock)
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock)
       .mockResolvedValueOnce({ ...PLACEMENT, lessonsCompleted: 24, readyForPromotion: false }) // initial
       .mockResolvedValueOnce({ placedById: "teacher-1", currentAge: { displayLabel: "Year 5", australianYear: "Year 5" } }); // for notification
-    (prisma.ageAssessmentLesson.findUnique as jest.Mock).mockResolvedValueOnce(LESSON);
-    (prisma.ageLessonCompletion.upsert as jest.Mock).mockResolvedValueOnce({
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce(LESSON);
+    (prisma.ageLessonCompletion.upsert as Mock).mockResolvedValueOnce({
       ...COMPLETION_RECORD,
       status: "MARKED",
     });
     // exactly 25 distinct lesson numbers completed
-    (prisma.ageLessonCompletion.findMany as jest.Mock).mockResolvedValueOnce(
+    (prisma.ageLessonCompletion.findMany as Mock).mockResolvedValueOnce(
       Array.from({ length: 25 }, (_, i) => ({ lesson: { lessonNumber: i + 1 } }))
     );
-    (prisma.studentAgeAssessment.update as jest.Mock).mockResolvedValueOnce({});
-    (prisma.user.findUnique as jest.Mock).mockResolvedValueOnce({ name: "Test Student" });
-    (prisma.notification.create as jest.Mock).mockResolvedValueOnce({});
+    (prisma.studentAgeAssessment.update as Mock).mockResolvedValueOnce({});
+    (prisma.user.findUnique as Mock).mockResolvedValueOnce({ name: "Test Student" });
+    (prisma.notification.create as Mock).mockResolvedValueOnce({});
 
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "MARKED", score: 85 }), {
       params: Promise.resolve({ id: "placement-1" }),
@@ -310,36 +311,36 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
 
 describe("GET /api/v1/student-placements/[id]/lesson-completions", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   test("returns 401 unauthenticated", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(null);
-    const res = await GET(makeGetRequest() as any, {
+    (auth as Mock).mockResolvedValueOnce(null);
+    const res = await GET(makeGetRequest() as never, {
       params: Promise.resolve({ id: "placement-1" }),
     });
     expect(res.status).toBe(401);
   });
 
   test("returns 404 when placement not found", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce(null);
-    const res = await GET(makeGetRequest() as any, {
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(null);
+    const res = await GET(makeGetRequest() as never, {
       params: Promise.resolve({ id: "placement-1" }),
     });
     expect(res.status).toBe(404);
   });
 
   test("teacher can list completions for a placement", async () => {
-    (auth as jest.Mock).mockResolvedValueOnce(TEACHER_SESSION);
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValueOnce({
+    (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce({
       ...PLACEMENT,
       student: { parentId: null },
     });
-    (prisma.ageLessonCompletion.findMany as jest.Mock).mockResolvedValueOnce([
+    (prisma.ageLessonCompletion.findMany as Mock).mockResolvedValueOnce([
       COMPLETION_RECORD,
     ]);
-    const res = await GET(makeGetRequest() as any, {
+    const res = await GET(makeGetRequest() as never, {
       params: Promise.resolve({ id: "placement-1" }),
     });
     expect(res.status).toBe(200);

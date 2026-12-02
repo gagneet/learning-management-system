@@ -7,14 +7,14 @@ import { generateSessionPlans } from "@/lib/tutoring/session-plan";
 import type { Prisma } from "@prisma/client";
 
 const tx = {
-  studentAgeAssessment: { findMany: jest.fn() },
-  ageAssessmentLesson: { findMany: jest.fn() },
-  sessionPlanItem: { createMany: jest.fn() },
+  studentAgeAssessment: { findMany: vi.fn() },
+  ageAssessmentLesson: { findMany: vi.fn() },
+  sessionPlanItem: { createMany: vi.fn() },
 };
 const db = tx as unknown as Prisma.TransactionClient;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   tx.sessionPlanItem.createMany.mockResolvedValue({ count: 0 });
   tx.studentAgeAssessment.findMany.mockResolvedValue([
     { studentId: "s1", subject: "MATHEMATICS", currentAgeId: "age8", currentLessonNumber: 7, updatedAt: new Date(2) },

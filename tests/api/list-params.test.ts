@@ -9,6 +9,10 @@ const SPEC: ListSpec<"name" | "enrolled", "course"> = {
   filters: { course: { allowed: /^[\w-]{1,40}$/ } },
 };
 
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import Pager from "@/components/list/Pager";
+
 describe("parseListParams (UX-2)", () => {
   it("negative: sort=password, dir=sideways, page=-1 / abc fall back", () => {
     expect(parseListParams({ sort: "password", dir: "sideways", page: "-1" }, SPEC)).toMatchObject({ sort: "name", dir: "asc", page: 1, skip: 0 });
@@ -56,9 +60,6 @@ describe("listState", () => {
 });
 
 describe("Pager", () => {
-  const { renderToStaticMarkup } = require("react-dom/server") as typeof import("react-dom/server");
-  const { createElement } = require("react") as typeof import("react");
-  const Pager = require("@/components/list/Pager").default;
   const html = (total: number, page = 1) => renderToStaticMarkup(createElement(Pager, { base: "/l", current: { q: "a" }, page, total, pageSize: 25 }));
   it("edge: exactly one page of results shows no pager (no Next)", () => {
     expect(html(25)).toBe("");

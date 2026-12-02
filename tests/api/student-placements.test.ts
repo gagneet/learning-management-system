@@ -10,33 +10,34 @@
  *   and tx.ageAssessmentHistory.create must be mocked.
  */
 
+import type { Mock } from "vitest";
 import { GET, POST } from "@/app/api/v1/student-placements/route";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
-const mockTxCreate = jest.fn();
-const mockTxHistoryCreate = jest.fn();
+const mockTxCreate = vi.fn();
+const mockTxHistoryCreate = vi.fn();
 
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
     studentAgeAssessment: {
-      findMany: jest.fn(),
-      findFirst: jest.fn(),
-      findUnique: jest.fn(),
-      create: jest.fn(),
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
     },
     user: {
-      findUnique: jest.fn(),
-      findMany: jest.fn(),
+      findUnique: vi.fn(),
+      findMany: vi.fn(),
     },
     assessmentAge: {
-      findFirst: jest.fn(),
+      findFirst: vi.fn(),
     },
     ageAssessmentHistory: {
-      create: jest.fn(),
+      create: vi.fn(),
     },
     // Transaction mock: executes the callback with a mock tx object
-    $transaction: jest.fn(async (cb: any) => {
+    $transaction: vi.fn(async (cb: (tx: unknown) => unknown) => {
       const tx = {
         studentAgeAssessment: { upsert: mockTxCreate },
         ageAssessmentHistory: { create: mockTxHistoryCreate },
@@ -46,8 +47,8 @@ jest.mock("@/lib/prisma", () => ({
   },
 }));
 
-jest.mock("@/lib/auth", () => ({
-  auth: jest.fn(),
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(),
 }));
 
 function makeRequest(method: string, url: string, body?: unknown) {
@@ -64,29 +65,29 @@ const PARENT_SESSION  = { user: { id: "parent-1",  role: "PARENT",  centerId: "c
 
 // GET tests
 describe("GET /api/v1/student-placements", () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => vi.clearAllMocks());
 
   it("returns 401 when unauthenticated", async () => {
-    (auth as jest.Mock).mockResolvedValue(null);
-    const res = await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as any);
+    (auth as Mock).mockResolvedValue(null);
+    const res = await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as never);
     expect(res.status).toBe(401);
   });
 
   it("returns 403 for FINANCE_ADMIN", async () => {
-    (auth as jest.Mock).mockResolvedValue({ user: { id: "f1", role: "FINANCE_ADMIN", centerId: "c1" } });
-    const res = await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as any);
+    (auth as Mock).mockResolvedValue({ user: { id: "f1", role: "FINANCE_ADMIN", centerId: "c1" } });
+    const res = await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as never);
     expect(res.status).toBe(403);
   });
 
   it("returns 200 with data and total for TEACHER", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([
       { id: "p1", studentId: "s1", subject: "ENGLISH", centreId: "centre-1",
         student: { id: "s1", name: "Alice", email: "a@t.com", role: "STUDENT" },
         currentAge: { id: "a1", ageYear: 7, ageMonth: 1, displayLabel: "7.1", australianYear: null },
         placedBy: { id: "t1", name: "Teacher", role: "TEACHER" } },
     ]);
-    const res = await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as any);
+    const res = await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as never);
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
@@ -95,35 +96,35 @@ describe("GET /api/v1/student-placements", () => {
   });
 
   it("scopes STUDENT to only their own placements", async () => {
-    (auth as jest.Mock).mockResolvedValue(STUDENT_SESSION);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
-    await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as any);
+    (auth as Mock).mockResolvedValue(STUDENT_SESSION);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
+    await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as never);
     expect(prisma.studentAgeAssessment.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: expect.objectContaining({ studentId: "student-1" }) })
     );
   });
 
   it("scopes PARENT to their children's placements", async () => {
-    (auth as jest.Mock).mockResolvedValue(PARENT_SESSION);
-    (prisma.user.findMany as jest.Mock).mockResolvedValue([{ id: "c1" }, { id: "c2" }]);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
-    await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as any);
+    (auth as Mock).mockResolvedValue(PARENT_SESSION);
+    (prisma.user.findMany as Mock).mockResolvedValue([{ id: "c1" }, { id: "c2" }]);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
+    await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as never);
     expect(prisma.studentAgeAssessment.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: expect.objectContaining({ studentId: { in: ["c1", "c2"] } }) })
     );
   });
 
   it("returns 403 when PARENT requests a non-child student", async () => {
-    (auth as jest.Mock).mockResolvedValue(PARENT_SESSION);
-    (prisma.user.findMany as jest.Mock).mockResolvedValue([{ id: "c1" }]);
-    const res = await GET(makeRequest("GET", "http://localhost/api/v1/student-placements?studentId=other") as any);
+    (auth as Mock).mockResolvedValue(PARENT_SESSION);
+    (prisma.user.findMany as Mock).mockResolvedValue([{ id: "c1" }]);
+    const res = await GET(makeRequest("GET", "http://localhost/api/v1/student-placements?studentId=other") as never);
     expect(res.status).toBe(403);
   });
 
   it("scopes non-SUPER_ADMIN queries by centreId", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
-    (prisma.studentAgeAssessment.findMany as jest.Mock).mockResolvedValue([]);
-    await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as any);
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
+    (prisma.studentAgeAssessment.findMany as Mock).mockResolvedValue([]);
+    await GET(makeRequest("GET", "http://localhost/api/v1/student-placements") as never);
     expect(prisma.studentAgeAssessment.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: expect.objectContaining({ centreId: "centre-1" }) })
     );
@@ -133,61 +134,61 @@ describe("GET /api/v1/student-placements", () => {
 // POST tests
 describe("POST /api/v1/student-placements", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockTxCreate.mockReset();
     mockTxHistoryCreate.mockReset();
   });
 
   it("returns 401 when unauthenticated", async () => {
-    (auth as jest.Mock).mockResolvedValue(null);
+    (auth as Mock).mockResolvedValue(null);
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as any);
+      { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as never);
     expect(res.status).toBe(401);
   });
 
   it("returns 403 for STUDENT", async () => {
-    (auth as jest.Mock).mockResolvedValue(STUDENT_SESSION);
+    (auth as Mock).mockResolvedValue(STUDENT_SESSION);
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as any);
+      { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as never);
     expect(res.status).toBe(403);
   });
 
   it("returns 400 when subject is missing", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "s1", ageYear: 7, ageMonth: 1 }) as any);
+      { studentId: "s1", ageYear: 7, ageMonth: 1 }) as never);
     expect(res.status).toBe(400);
   });
 
   it("returns 400 when ageYear is missing", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "s1", subject: "ENGLISH", ageMonth: 1 }) as any);
+      { studentId: "s1", subject: "ENGLISH", ageMonth: 1 }) as never);
     expect(res.status).toBe(400);
   });
 
   it("returns 404 when student does not exist", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
+    (prisma.user.findUnique as Mock).mockResolvedValue(null);
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "nonexistent", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as any);
+      { studentId: "nonexistent", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as never);
     expect(res.status).toBe(404);
   });
 
   it("returns 404 when assessment age level not found for ageYear+ageMonth", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
-    (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue(null);
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
+    (prisma.user.findUnique as Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
+    (prisma.assessmentAge.findFirst as Mock).mockResolvedValue(null);
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "s1", subject: "ENGLISH", ageYear: 99, ageMonth: 1 }) as any);
+      { studentId: "s1", subject: "ENGLISH", ageYear: 99, ageMonth: 1 }) as never);
     expect(res.status).toBe(404);
   });
 
   it("creates placement via transaction and returns 201", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
-    (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue({ id: "a1", ageYear: 7, ageMonth: 1, displayLabel: "7.1" });
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValue(null); // no duplicate
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
+    (prisma.user.findUnique as Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
+    (prisma.assessmentAge.findFirst as Mock).mockResolvedValue({ id: "a1", ageYear: 7, ageMonth: 1, displayLabel: "7.1" });
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValue(null); // no duplicate
 
     const createdPlacement = {
       id: "p-new", studentId: "s1", subject: "ENGLISH", centreId: "centre-1",
@@ -200,7 +201,7 @@ describe("POST /api/v1/student-placements", () => {
     mockTxHistoryCreate.mockResolvedValue({});
 
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as any);
+      { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as never);
     expect(res.status).toBe(201);
     const body = await res.json();
     expect(body.success).toBe(true);
@@ -208,26 +209,26 @@ describe("POST /api/v1/student-placements", () => {
   });
 
   it("returns 409 for duplicate active placement in same subject", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
-    (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue({ id: "a1", ageYear: 7, ageMonth: 1 });
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValue({ id: "existing-p", status: "ACTIVE" });
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
+    (prisma.user.findUnique as Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
+    (prisma.assessmentAge.findFirst as Mock).mockResolvedValue({ id: "a1", ageYear: 7, ageMonth: 1 });
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValue({ id: "existing-p", status: "ACTIVE" });
 
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as any);
+      { studentId: "s1", subject: "ENGLISH", ageYear: 7, ageMonth: 1 }) as never);
     expect(res.status).toBe(409);
   });
 
   it("re-activates an ARCHIVED placement instead of hitting the unique key", async () => {
-    (auth as jest.Mock).mockResolvedValue(TEACHER_SESSION);
-    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
-    (prisma.assessmentAge.findFirst as jest.Mock).mockResolvedValue({ id: "a2", ageYear: 8, ageMonth: 1 });
-    (prisma.studentAgeAssessment.findUnique as jest.Mock).mockResolvedValue({ id: "old-p", status: "ARCHIVED", currentAgeId: "a1" });
+    (auth as Mock).mockResolvedValue(TEACHER_SESSION);
+    (prisma.user.findUnique as Mock).mockResolvedValue({ id: "s1", role: "STUDENT", centerId: "centre-1", name: "Alice" });
+    (prisma.assessmentAge.findFirst as Mock).mockResolvedValue({ id: "a2", ageYear: 8, ageMonth: 1 });
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValue({ id: "old-p", status: "ARCHIVED", currentAgeId: "a1" });
     mockTxCreate.mockResolvedValue({ id: "old-p", studentId: "s1", subject: "ENGLISH", status: "ACTIVE" });
     mockTxHistoryCreate.mockResolvedValue({});
 
     const res = await POST(makeRequest("POST", "http://localhost/api/v1/student-placements",
-      { studentId: "s1", subject: "ENGLISH", ageYear: 8, ageMonth: 1 }) as any);
+      { studentId: "s1", subject: "ENGLISH", ageYear: 8, ageMonth: 1 }) as never);
     expect(res.status).toBe(201);
     expect(mockTxHistoryCreate).toHaveBeenCalledWith(
       expect.objectContaining({

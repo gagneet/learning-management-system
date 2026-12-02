@@ -2,6 +2,7 @@
 // Layer: test
 // Related: lib/centre-privacy.ts, app/api/academic/help-requests/route.ts, app/api/academic/help-requests/[id]/route.ts,
 //          app/api/academic/centre-settings/privacy/route.ts
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -11,17 +12,17 @@ import { GET as list } from "@/app/api/academic/help-requests/route";
 import { GET as one } from "@/app/api/academic/help-requests/[id]/route";
 import { GET as getPrivacy, PUT as putPrivacy } from "@/app/api/academic/centre-settings/privacy/route";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ auditUpdate: jest.fn(), auditCreate: jest.fn() }));
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn(), auditCreate: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findMany: jest.fn(), findUnique: jest.fn() },
-    helpRequest: { findMany: jest.fn(), findUnique: jest.fn(), count: jest.fn() },
-    center: { findUnique: jest.fn(), update: jest.fn() },
+    user: { findMany: vi.fn(), findUnique: vi.fn() },
+    helpRequest: { findMany: vi.fn(), findUnique: vi.fn(), count: vi.fn() },
+    center: { findUnique: vi.fn(), update: vi.fn() },
   },
 }));
 
-const m = <T>(fn: T) => fn as unknown as jest.Mock;
+const m = <T>(fn: T) => fn as unknown as Mock;
 const parent = { user: { id: "p1", name: "Pat", role: "PARENT", centerId: "c1" } };
 const admin = { user: { id: "a1", name: "Admin", role: "CENTER_ADMIN", centerId: "c1" } };
 const req = (url: string, init?: { method: string; body: string }) => new NextRequest(`http://localhost${url}`, init);
@@ -29,7 +30,7 @@ const getOne = () => one(req("/api/v1/help-requests/h1"), { params: Promise.reso
 const shareWithParents = (on: boolean) => m(prisma.center.findUnique).mockResolvedValue({ settings: { privacy: { parentsSeeHelpRequests: on } } });
 
 beforeEach(() => {
-  jest.resetAllMocks();
+  vi.resetAllMocks();
   m(auth).mockResolvedValue(parent);
   m(prisma.center.findUnique).mockResolvedValue({ settings: null });
   m(prisma.user.findMany).mockResolvedValue([{ id: "s1" }]);

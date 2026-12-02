@@ -5,24 +5,25 @@
 //          app/api/v1/consents/route.ts
 //          app/api/sessions/[id]/video/create/route.ts
 //          app/api/academic/paper-work/route.ts
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ createAuditLog: jest.fn(), auditCreate: jest.fn(), auditUpdate: jest.fn(), auditDelete: jest.fn() }));
-jest.mock("@/lib/video-service", () => ({
-  videoService: { createRoom: jest.fn(), generateToken: jest.fn() },
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn(), auditCreate: vi.fn(), auditUpdate: vi.fn(), auditDelete: vi.fn() }));
+vi.mock("@/lib/video-service", () => ({
+  videoService: { createRoom: vi.fn(), generateToken: vi.fn() },
 }));
-jest.mock("@/lib/prisma", () => {
+vi.mock("@/lib/prisma", () => {
   const m = () => ({
-    findUnique: jest.fn(),
-    findFirst: jest.fn(),
-    findMany: jest.fn(),
-    create: jest.fn(),
-    update: jest.fn(),
-    updateMany: jest.fn(),
-    createMany: jest.fn(),
+    findUnique: vi.fn(),
+    findFirst: vi.fn(),
+    findMany: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    updateMany: vi.fn(),
+    createMany: vi.fn(),
   });
-  const client = { guardianConsent: m(), user: m(), session: m(), studentSessionEnrollment: m(), $transaction: jest.fn() };
+  const client = { guardianConsent: m(), user: m(), session: m(), studentSessionEnrollment: m(), $transaction: vi.fn() };
   client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
   return { prisma: client };
 });
@@ -35,13 +36,13 @@ import { CONSENT_POLICY_VERSION, activeConsentWhere, studentsWithoutConsent, rec
 import { GET as listConsents, POST as setConsent } from "@/app/api/v1/consents/route";
 import { POST as createRoom } from "@/app/api/sessions/[id]/video/create/route";
 
-type M = Record<"findUnique" | "findFirst" | "findMany" | "create" | "update" | "updateMany" | "createMany", jest.Mock>;
+type M = Record<"findUnique" | "findFirst" | "findMany" | "create" | "update" | "updateMany" | "createMany", Mock>;
 const db = prisma as unknown as Record<"guardianConsent" | "user" | "session" | "studentSessionEnrollment", M>;
-const as = (role: string, id: string, centerId = "c1") => (auth as jest.Mock).mockResolvedValue({ user: { id, role, centerId, name: "U" } });
+const as = (role: string, id: string, centerId = "c1") => (auth as Mock).mockResolvedValue({ user: { id, role, centerId, name: "U" } });
 const post = (body: object) => setConsent(new NextRequest("http://x/api/v1/consents", { method: "POST", body: JSON.stringify(body) }));
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   db.user.findUnique.mockResolvedValue({ id: "s1", name: "Sam", role: "STUDENT", parentId: "p1", centerId: "c1" });
   db.guardianConsent.findMany.mockResolvedValue([]);
   db.guardianConsent.create.mockImplementation(({ data }) => Promise.resolve({ id: "gc1", ...data }));
@@ -155,7 +156,7 @@ describe("recording gate on video rooms", () => {
       studentEnrollments: [{ student: { id: "s1", name: "Sam" } }, { student: { id: "s2", name: "Ana" } }],
     });
     db.session.update.mockResolvedValue({ id: "sess1", videoRoomId: "r", videoRoomUrl: "u" });
-    (videoService.createRoom as jest.Mock).mockResolvedValue({ name: "r", url: "u" });
+    (videoService.createRoom as Mock).mockResolvedValue({ name: "r", url: "u" });
     db.guardianConsent.findMany.mockResolvedValue([{ studentId: "s1" }]);
   });
 
@@ -171,7 +172,7 @@ describe("recording gate on video rooms", () => {
     as("TEACHER", "t1");
     const res = await createRoom(req({}), ctx);
     expect(res.status).toBe(200);
-    expect((videoService.createRoom as jest.Mock).mock.calls[0][0]).toMatchObject({ enableRecording: false });
+    expect((videoService.createRoom as Mock).mock.calls[0][0]).toMatchObject({ enableRecording: false });
     expect(await res.json()).toMatchObject({ recording: { enabled: false, missingConsent: [{ id: "s2", name: "Ana" }] } });
   });
 
@@ -179,6 +180,6 @@ describe("recording gate on video rooms", () => {
     as("TEACHER", "t1");
     db.guardianConsent.findMany.mockResolvedValue([{ studentId: "s1" }, { studentId: "s2" }]);
     expect((await createRoom(req({ enableRecording: true }), ctx)).status).toBe(200);
-    expect((videoService.createRoom as jest.Mock).mock.calls[0][0]).toMatchObject({ enableRecording: true });
+    expect((videoService.createRoom as Mock).mock.calls[0][0]).toMatchObject({ enableRecording: true });
   });
 });

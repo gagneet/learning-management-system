@@ -4,6 +4,7 @@
 // Related: app/api/academic/plan-items/[id]/route.ts
 //          app/api/academic/sessions/manage/route.ts
 //          lib/tutoring/session-plan.ts
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -13,33 +14,33 @@ import { generateSessionPlans } from "@/lib/tutoring/session-plan";
 import { POST as createSession } from "@/app/api/academic/sessions/manage/route";
 import { PATCH as patchItem } from "@/app/api/academic/plan-items/[id]/route";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ auditCreate: jest.fn(), auditUpdate: jest.fn() }));
-jest.mock("@/lib/tutoring/work-record", () => ({ recordWork: jest.fn() }));
-jest.mock("@/lib/tutoring/session-plan", () => ({ generateSessionPlans: jest.fn().mockResolvedValue({ warnings: [] }) }));
-jest.mock("@/lib/prisma", () => {
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn() }));
+vi.mock("@/lib/tutoring/work-record", () => ({ recordWork: vi.fn() }));
+vi.mock("@/lib/tutoring/session-plan", () => ({ generateSessionPlans: vi.fn().mockResolvedValue({ warnings: [] }) }));
+vi.mock("@/lib/prisma", () => {
   const client = {
-    session: { findUnique: jest.fn(), create: jest.fn() },
-    user: { findUnique: jest.fn() },
-    center: { findUnique: jest.fn() },
-    studentSessionEnrollment: { createManyAndReturn: jest.fn() },
-    sessionPlanItem: { findUnique: jest.fn(), findMany: jest.fn(), updateMany: jest.fn(), update: jest.fn() },
-    $transaction: jest.fn(),
+    session: { findUnique: vi.fn(), create: vi.fn() },
+    user: { findUnique: vi.fn() },
+    center: { findUnique: vi.fn() },
+    studentSessionEnrollment: { createManyAndReturn: vi.fn() },
+    sessionPlanItem: { findUnique: vi.fn(), findMany: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
+    $transaction: vi.fn(),
   };
   client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
   return { prisma: client };
 });
 
-type Model = Record<string, jest.Mock>;
+type Model = Record<string, Mock>;
 const db = prisma as unknown as Record<"session" | "user" | "center" | "studentSessionEnrollment" | "sessionPlanItem", Model>;
-const mockAuth = auth as unknown as jest.Mock;
+const mockAuth = auth as unknown as Mock;
 const asUser = (role: string, id: string, centerId = "c1") =>
   mockAuth.mockResolvedValue({ user: { id, role, centerId, name: "Test User" } });
 const req = (url: string, method: string, body: unknown): NextRequest =>
   new NextRequest(`http://localhost${url}`, { method, body: JSON.stringify(body) });
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
 describe("POST /api/academic/sessions/manage — plans", () => {
   beforeEach(() => {

@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { awardXP, deductXP, refundXP } from "@/lib/gamification-utils";
 import { calculateLevel, XP_AWARDS, homeworkXp, promotionXp } from "@/lib/config/gamification";
 
-jest.mock("@/lib/prisma", () => ({ prisma: { $transaction: jest.fn() } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { $transaction: vi.fn() } }));
 
 type Profile = { userId: string; xp: number; totalXP: number; level: number };
 
@@ -19,7 +19,7 @@ function fakeDb(start?: Partial<Profile>) {
       return profile;
     },
     xPTransaction: {
-      createMany: jest.fn(async ({ data }: { data: Array<(typeof ledger)[number]> }) => {
+      createMany: vi.fn(async ({ data }: { data: Array<(typeof ledger)[number]> }) => {
         let count = 0;
         for (const row of data) {
           const dup = row.sourceId != null && ledger.some((l) => l.userId === row.userId && l.source === row.source && l.sourceId === row.sourceId);
@@ -32,13 +32,13 @@ function fakeDb(start?: Partial<Profile>) {
       }),
     },
     gamificationProfile: {
-      upsert: jest.fn(async ({ create, update }: { create: Profile; update: { xp?: { increment: number }; totalXP: { increment: number } } }) => {
+      upsert: vi.fn(async ({ create, update }: { create: Profile; update: { xp?: { increment: number }; totalXP: { increment: number } } }) => {
         profile = profile
           ? { ...profile, xp: profile.xp + (update.xp?.increment ?? 0), totalXP: profile.totalXP + update.totalXP.increment }
           : { level: 1, ...create, xp: create.xp ?? 0 };
         return profile;
       }),
-      update: jest.fn(async ({ data }: { data: Partial<Profile> }) => {
+      update: vi.fn(async ({ data }: { data: Partial<Profile> }) => {
         profile = { ...(profile as Profile), ...data };
         return profile;
       }),

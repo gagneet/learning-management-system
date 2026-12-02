@@ -2,6 +2,7 @@
 // Layer: test
 // Related: lib/help-requests.ts, app/api/academic/help-requests/route.ts, app/api/academic/help-requests/[id]/route.ts,
 //          lib/academic/tutor-actions.ts
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import type { HelpRequestStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -12,26 +13,26 @@ import { POST } from "@/app/api/academic/help-requests/route";
 import { ALLOWED_TRANSITIONS, helpActions, helpTimeline } from "@/lib/help-requests";
 import { getTutorMyDayData } from "@/lib/academic/tutor-actions";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ auditUpdate: jest.fn(), auditCreate: jest.fn() }));
-jest.mock("@/lib/tutoring/work-record", () => ({ recordWork: jest.fn() }));
-jest.mock("@/lib/academic/route-helpers", () => ({
-  ...jest.requireActual("@/lib/academic/route-helpers"),
-  centreTimezone: jest.fn().mockResolvedValue("Australia/Sydney"),
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn(), auditCreate: vi.fn() }));
+vi.mock("@/lib/tutoring/work-record", () => ({ recordWork: vi.fn() }));
+vi.mock("@/lib/academic/route-helpers", async () => ({
+  ...(await vi.importActual<object>("@/lib/academic/route-helpers")),
+  centreTimezone: vi.fn().mockResolvedValue("Australia/Sydney"),
 }));
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/prisma", () => ({
   prisma: {
-    helpRequest: { findUnique: jest.fn(), update: jest.fn(), findFirst: jest.fn(), create: jest.fn(), findMany: jest.fn() },
-    studentSessionEnrollment: { findUnique: jest.fn() },
-    notification: { create: jest.fn() },
-    session: { findMany: jest.fn() },
-    homeworkAssignment: { findMany: jest.fn() },
-    enrollment: { findMany: jest.fn() },
-    exerciseAttempt: { findMany: jest.fn() },
+    helpRequest: { findUnique: vi.fn(), update: vi.fn(), findFirst: vi.fn(), create: vi.fn(), findMany: vi.fn() },
+    studentSessionEnrollment: { findUnique: vi.fn() },
+    notification: { create: vi.fn() },
+    session: { findMany: vi.fn() },
+    homeworkAssignment: { findMany: vi.fn() },
+    enrollment: { findMany: vi.fn() },
+    exerciseAttempt: { findMany: vi.fn() },
   },
 }));
 
-const m = <T>(fn: T) => fn as unknown as jest.Mock;
+const m = <T>(fn: T) => fn as unknown as Mock;
 const as = (role: string, centerId = "c1", id = `${role}-1`) => m(auth).mockResolvedValue({ user: { id, name: role, role, centerId } });
 const patch = (body: object) =>
   PATCH(new NextRequest("http://localhost/api/v1/help-requests/h1", { method: "PATCH", body: JSON.stringify(body) }), {
@@ -47,7 +48,7 @@ const existing = (status: HelpRequestStatus, extra: object = {}) =>
 const updateData = () => m(prisma.helpRequest.update).mock.calls[0][0].data;
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
   existing("PENDING");
   m(prisma.helpRequest.update).mockImplementation(({ data }: { data: object }) => Promise.resolve({ id: "h1", ...data }));
 });
@@ -174,7 +175,7 @@ describe("POST — tutor is notified", () => {
 
   it("a failed notification does not fail the request", async () => {
     m(prisma.notification.create).mockRejectedValue(new Error("down"));
-    jest.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     expect((await post({ sessionEnrollmentId: "e1" })).status).toBe(201);
   });
 

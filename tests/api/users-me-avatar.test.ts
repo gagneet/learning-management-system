@@ -1,17 +1,18 @@
 // Avatar is a free-text URL a user sets on their own profile; only web image URLs are stored.
+import type { Mock } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { PATCH } from "@/app/api/users/me/route";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/prisma", () => ({ prisma: { user: { update: jest.fn() } } }));
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: { user: { update: vi.fn() } } }));
 
-const update = prisma.user.update as unknown as jest.Mock;
+const update = prisma.user.update as unknown as Mock;
 const req = (body: unknown): Request => new Request("http://localhost/api/users/me", { method: "PATCH", body: JSON.stringify(body) });
 
 beforeEach(() => {
-  jest.clearAllMocks();
-  (auth as unknown as jest.Mock).mockResolvedValue({ user: { id: "u1", role: "STUDENT" } });
+  vi.clearAllMocks();
+  (auth as unknown as Mock).mockResolvedValue({ user: { id: "u1", role: "STUDENT" } });
   update.mockResolvedValue({ id: "u1" });
 });
 

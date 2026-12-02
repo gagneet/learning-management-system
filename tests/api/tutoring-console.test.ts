@@ -3,6 +3,7 @@
 // Data flow: tests → lib/tutoring/console.ts, POST /api/academic/sessions/[sessionId]/visits (centre-scoped)
 // Related: lib/tutoring/console.ts
 //          app/api/academic/sessions/[sessionId]/visits/route.ts
+import type { Mock } from "vitest";
 import { minutesSince, sortByNeed, studentState, type StateInput } from "@/lib/tutoring/console";
 
 const start = new Date("2026-12-01T05:00:00Z");
@@ -86,12 +87,12 @@ it("minutesSince rounds down and is null without a time", () => {
 });
 
 // ── Console loader and visit route ─────────────────────────────────────────────────────────
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/prisma", () => ({
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
   prisma: {
-    session: { findUnique: jest.fn() },
-    studentSessionEnrollment: { findUnique: jest.fn() },
-    activityLog: { createMany: jest.fn() },
+    session: { findUnique: vi.fn() },
+    studentSessionEnrollment: { findUnique: vi.fn() },
+    activityLog: { createMany: vi.fn() },
   },
 }));
 import { auth } from "@/lib/auth";
@@ -101,11 +102,11 @@ import { POST as recordVisit } from "@/app/api/academic/sessions/[sessionId]/vis
 import { NextRequest } from "next/server";
 
 const db = prisma as unknown as {
-  session: { findUnique: jest.Mock };
-  studentSessionEnrollment: { findUnique: jest.Mock };
-  activityLog: { createMany: jest.Mock };
+  session: { findUnique: Mock };
+  studentSessionEnrollment: { findUnique: Mock };
+  activityLog: { createMany: Mock };
 };
-const as = (role: string, id = "t1", centerId = "c1") => (auth as jest.Mock).mockResolvedValue({ user: { id, role, centerId, name: "T" } });
+const as = (role: string, id = "t1", centerId = "c1") => (auth as Mock).mockResolvedValue({ user: { id, role, centerId, name: "T" } });
 const visit = (body: object) =>
   recordVisit(new NextRequest("http://x/api/academic/sessions/sess1/visits", { method: "POST", body: JSON.stringify(body) }), {
     params: Promise.resolve({ sessionId: "sess1" }),
@@ -125,7 +126,7 @@ describe("canRunConsole", () => {
 
 describe("POST /api/academic/sessions/[sessionId]/visits", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     db.session.findUnique.mockResolvedValue({ id: "sess1", tutorId: "t1", centreId: "c1" });
     db.studentSessionEnrollment.findUnique.mockResolvedValue({ id: "e1", sessionId: "sess1", studentId: "s1", centreId: "c1" });
     db.activityLog.createMany.mockResolvedValue({ count: 1 });

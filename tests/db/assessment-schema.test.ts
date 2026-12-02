@@ -68,7 +68,7 @@ describe("Prisma schema – Phase 2 Assessment models", () => {
       const lesson: Omit<AgeAssessmentLesson, never> = {
         id: "l1",
         assessmentAgeId: "a1",
-        subject: "ENGLISH" as any,
+        subject: "ENGLISH" as never,
         lessonNumber: 1,
         title: "Reading Comprehension A",
         description: null,
@@ -100,7 +100,7 @@ describe("Prisma schema – Phase 2 Assessment models", () => {
       const placement: Omit<StudentAgeAssessment, never> = {
         id: "p1",
         studentId: "s1",
-        subject: "MATHEMATICS" as any,
+        subject: "MATHEMATICS" as never,
         currentAgeId: "a1",
         initialAgeId: "a1",
         placedById: "t1",
@@ -204,7 +204,7 @@ describe("Prisma schema – Phase 2 Assessment models", () => {
         id: "pt1",
         targetAgeId: "a2",
         createdById: "t1",
-        subject: "SCIENCE" as any,
+        subject: "SCIENCE" as never,
         title: "Science Promotion Test",
         description: null,
         instructions: null,

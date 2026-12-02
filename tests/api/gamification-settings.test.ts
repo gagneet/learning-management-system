@@ -1,6 +1,7 @@
 // @featuretrace:gamification — Centre switch: rewards on/off and prize shop on/off (GAM-3a, for evaluation with and without gamification).
 // Layer: test
 // Related: lib/gamification-settings.ts, app/api/academic/centre-settings/gamification/route.ts
+import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -12,17 +13,17 @@ import {
 } from "@/lib/gamification-settings";
 import { GET, PUT } from "@/app/api/academic/centre-settings/gamification/route";
 
-jest.mock("@/lib/auth", () => ({ auth: jest.fn() }));
-jest.mock("@/lib/audit", () => ({ auditUpdate: jest.fn() }));
-jest.mock("@/lib/prisma", () => ({ prisma: { center: { findUnique: jest.fn(), update: jest.fn() } } }));
+vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: { center: { findUnique: vi.fn(), update: vi.fn() } } }));
 
-const m = <T>(fn: T) => fn as unknown as jest.Mock;
+const m = <T>(fn: T) => fn as unknown as Mock;
 const admin = { user: { id: "a1", name: "Admin", role: "CENTER_ADMIN", centerId: "c1" } };
 const put = (body: unknown) =>
   PUT(new NextRequest("http://localhost/api/academic/centre-settings/gamification", { method: "PUT", body: JSON.stringify(body) }));
 
 beforeEach(() => {
-  jest.resetAllMocks();
+  vi.resetAllMocks();
   m(auth).mockResolvedValue(admin);
   m(prisma.center.findUnique).mockResolvedValue({ settings: { tutoring: { maxGroupSize: 6 } } });
   m(prisma.center.update).mockResolvedValue({});
@@ -95,12 +96,12 @@ describe("prize shop switch on redeem", () => {
     import("@/app/api/v1/awards/[id]/redeem/route").then(({ POST }) =>
       POST(new NextRequest(`http://localhost/api/v1/awards/${id}/redeem`, { method: "POST" }), { params: Promise.resolve({ id }) }),
     );
-  const db = prisma as unknown as { award: { findUnique: jest.Mock }; $transaction: jest.Mock };
+  const db = prisma as unknown as { award: { findUnique: Mock }; $transaction: Mock };
 
   beforeEach(() => {
     m(auth).mockResolvedValue({ user: { id: "s1", name: "Ava", role: "STUDENT", centerId: "c1" } });
-    db.award = { findUnique: jest.fn().mockResolvedValue({ id: "w1", name: "Sticker", xpCost: 50, isActive: true, stockQuantity: null, centreId: "c1" }) };
-    db.$transaction = jest.fn();
+    db.award = { findUnique: vi.fn().mockResolvedValue({ id: "w1", name: "Sticker", xpCost: 50, isActive: true, stockQuantity: null, centreId: "c1" }) };
+    db.$transaction = vi.fn();
   });
 
   it("404 and no XP spent while the shop is off (the default)", async () => {
