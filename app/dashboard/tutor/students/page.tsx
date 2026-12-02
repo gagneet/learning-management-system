@@ -65,13 +65,14 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
           select: { subject: true, readyForPromotion: true, currentAge: { select: { displayLabel: true, ageYear: true, ageMonth: true } } },
           orderBy: { subject: "asc" },
         },
+        // Last session and absence are about this tutor's own sessions, not another tutor's.
         studentSessionEnrollments: {
-          where: { session: { startTime: { lte: now } } },
+          where: { session: { tutorId: user.id, startTime: { lte: now } } },
           orderBy: { session: { startTime: "desc" } },
           take: 1,
           select: { session: { select: { title: true, startTime: true } } },
         },
-        attendanceRecords: { orderBy: { session: { startTime: "desc" } }, take: 1, select: { status: true } },
+        attendanceRecords: { where: { session: { tutorId: user.id } }, orderBy: { session: { startTime: "desc" } }, take: 1, select: { status: true } },
         _count: {
           select: {
             studentHelpRequests: { where: { status: { in: [...OPEN_HELP_STATUSES] } } },

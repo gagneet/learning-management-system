@@ -40,6 +40,12 @@ describe("demo term timetable", () => {
     expect(r.every((g) => g.length >= 3 && g.length <= 8)).toBe(true);
   });
 
+  it("skips a tutor with no classes in a custom timetable instead of crashing", () => {
+    const onlyTutor0 = TIMETABLE.filter((t) => t.tutor === 0);
+    const r = rosters([["a", "b"], ["c"]], onlyTutor0);
+    expect(r.flat().sort()).toEqual(["a", "a", "b", "b"]);
+  });
+
   it("marks mostly present, deterministically, with more absences for a struggling student", () => {
     const all = Array.from({ length: 400 }, (_, i) => attendanceFor(i, false));
     expect(attendanceFor(7, false)).toBe(attendanceFor(7, false));

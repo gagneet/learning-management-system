@@ -75,6 +75,7 @@ export function rosters(byTutor: string[][], slots: Slot[] = TIMETABLE): string[
   const groups: string[][] = slots.map(() => []);
   byTutor.forEach((students, tutor) => {
     const mine = slots.map((s, i) => (s.tutor === tutor ? i : -1)).filter((i) => i >= 0);
+    if (mine.length === 0) return; // a tutor with no classes in this timetable books no one
     students.forEach((id, j) => {
       groups[mine[j % mine.length]].push(id);
       groups[mine[(j + 1) % mine.length]].push(id);
@@ -248,11 +249,18 @@ async function lessonQueues(db: Db, centreId: string, studentIds: string[]) {
 async function syncPlacementCounts(db: Db, centreId: string) {
   const placements = await db.studentAgeAssessment.findMany({
     where: { centreId },
-    select: { id: true, _count: { select: { lessonCompletions: { where: { status: 'MARKED' } } } } },
+    select: { id: true, subject: true, currentAgeId: true, _count: { select: { lessonCompletions: { where: { status: 'MARKED' } } } } },
   });
-  const last = (await db.ageAssessmentLesson.aggregate({ _max: { lessonNumber: true } }))._max.lessonNumber ?? 1;
+  // The last lesson of each level and subject this centre can see (platform or its own), so a placement never points past its level.
+  const levels = await db.ageAssessmentLesson.groupBy({
+    by: ['assessmentAgeId', 'subject'],
+    where: { isActive: true, ...visibleCurriculum(centreId) },
+    _max: { lessonNumber: true },
+  });
+  const lastOf = new Map(levels.map((l) => [`${l.assessmentAgeId}|${l.subject}`, l._max.lessonNumber ?? 1]));
   for (const p of placements) {
     const done = p._count.lessonCompletions;
+    const last = lastOf.get(`${p.currentAgeId}|${p.subject}`) ?? 1;
     await db.studentAgeAssessment.update({ where: { id: p.id }, data: { lessonsCompleted: done, currentLessonNumber: Math.min(done + 1, last) } });
   }
 }
