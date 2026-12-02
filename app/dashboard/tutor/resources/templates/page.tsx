@@ -16,6 +16,7 @@ export default async function LessonTemplatesPage() {
     redirect("/dashboard");
   }
 
+  // Bounded: one tutor's own templates (UX-7 rule: no list without take unless bounded and said so).
   const templates = await prisma.sessionTemplate.findMany({
     where: { tutorId: user.id },
     orderBy: { createdAt: "desc" }

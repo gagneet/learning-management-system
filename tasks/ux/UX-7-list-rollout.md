@@ -52,10 +52,10 @@ Where-builders live in `lib/list-specs.ts` (tests in `tests/api/list-rollout.tes
 - **`/admin/login-logs`:** replaces `take: 100` ("latest 100"). Adds search on email, name or IP, a Success/Failed filter, an order select and pages.
 - **`components/list/useUrlParam`:** bounded client-side lists keep their filter in the URL (`router.push`, so Back works). Used by the assessment-risk tabs (`?show=`) and the student awards type/status filters (`?type=`, `?status=`); their buttons now carry `aria-pressed`.
 
-**UX-7d, still to do:**
-- tutor marking queues (search student, type);
-- content library (move the client filters to the URL; add `take`);
-- templates;
-- the student profile activity tabs.
-
-Student catch-ups stay as they are because they're bounded to one student.
+## UX-7d done: tutor lists (UX-7 complete)
+- **Marking queue:** a student search (`?q=`) across all five sections. Tiles and headings show true totals from `count()`. Every section is oldest-first and capped at 50, with "Showing the oldest 50 of N" when cut. Before, two sections were silently capped and three were uncapped.
+- **Content library:**
+  - now a server page: Courses / All Exercises views, title search, a course filter for exercises, an order select and pages;
+  - the old client loaded every course with nested lessons and exercises and filtered in the browser. It also had a "level" select that did nothing and difficulty stars that never lit (`difficulty` is a string). It's been deleted.
+- **Student profile:** the tab is in the URL (`?tab=`, `aria-pressed`).
+- **Templates:** left as is because they're bounded to one tutor, and a comment now says so. Student catch-ups are likewise bounded to one student.

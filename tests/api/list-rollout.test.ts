@@ -145,3 +145,23 @@ describe("loginLogsWhere", () => {
     expect(w({ role: "SUPER_ADMIN", centerId: "c1" }, { result: "success" })).toEqual({ success: true });
   });
 });
+
+import { CONTENT_SPEC, contentCoursesWhere, contentExercisesWhere } from "@/lib/list-specs";
+
+describe("content library", () => {
+  const cp = (sp: Record<string, string>) => parseListParams(sp, CONTENT_SPEC);
+  it("negative: always the viewer's centre (courses and course exercises)", () => {
+    expect(contentCoursesWhere("c1", cp({ q: "x" })).centerId).toBe("c1");
+    expect(contentExercisesWhere("c1", cp({ centerId: "c2" })).lesson).toEqual({ module: { course: { centerId: "c1" } } });
+  });
+  it("positive: escaped title search; course filter narrows exercises", () => {
+    expect(JSON.stringify(contentCoursesWhere("c1", cp({ q: "a_b" })).title)).toContain("a\\\\_b");
+    const w = contentExercisesWhere("c1", cp({ course: "k1", q: "frac" }));
+    expect(w.lesson).toEqual({ module: { course: { centerId: "c1", id: "k1" } } });
+    expect(JSON.stringify(w.title)).toContain("frac");
+  });
+  it("edge: junk view → courses; junk course id ignored", () => {
+    expect(cp({ view: "secret" }).filters.view).toBeUndefined();
+    expect(cp({ course: "<script>" }).filters.course).toBeUndefined();
+  });
+});

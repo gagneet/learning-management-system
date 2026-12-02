@@ -4,6 +4,7 @@ import type { BadgeView } from "@/lib/gamification-utils";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useUrlParam } from "@/components/list/useUrlParam";
 
 // Type definitions based on Prisma schema
 type Student = {
@@ -257,7 +258,8 @@ interface StudentProfileClientProps {
   stats: Stats;
 }
 
-type TabType = "overview" | "assessments" | "goals" | "strengths" | "awards" | "notes" | "activity";
+const TABS = ["overview", "assessments", "goals", "strengths", "awards", "notes", "activity"] as const;
+type TabType = (typeof TABS)[number];
 
 export function StudentProfileClient({
   student,
@@ -275,7 +277,7 @@ export function StudentProfileClient({
   stats,
 }: StudentProfileClientProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<TabType>("overview");
+  const [activeTab, setActiveTab] = useUrlParam("tab", TABS, "overview"); // in the URL so Back and links keep the tab (UX-7d)
   const [noteContent, setNoteContent] = useState("");
   const [isVisibleToParent, setIsVisibleToParent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -480,9 +482,11 @@ export function StudentProfileClient({
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id)}
+                aria-pressed={activeTab === tab.id}
                 className={`
-                  px-4 py-4 text-sm font-medium border-b-2 transition-colors
+                  min-h-11 px-4 py-4 text-sm font-medium border-b-2 transition-colors
                   ${
                     activeTab === tab.id
                       ? "border-blue-500 text-blue-600 dark:text-blue-400"
