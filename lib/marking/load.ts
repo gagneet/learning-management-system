@@ -11,6 +11,7 @@ import type { MarkKind, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
+import { payLessonMastery } from "@/lib/rewards/mastery";
 import { rubricFor, RUBRIC_MAX, validateRubricMark } from "./rubrics";
 import { persistMark, type MarkDb } from "./claim";
 import { sortQueue, type QueueItem, type Turnaround } from "./queue";
@@ -224,9 +225,10 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
         const l = await prisma.ageLessonCompletion.update({
           where: { id: input.itemId },
           data: { status: "MARKED", score: input.total, maxScore: input.max, percentageScore: pct, feedback: input.feedback, gradedById: input.markerId, gradedAt: now },
-          select: { placement: { select: { id: true, studentId: true, subject: true, readyForPromotion: true, currentAgeId: true } } },
+          select: { lesson: { select: { title: true } }, placement: { select: { id: true, studentId: true, subject: true, readyForPromotion: true, currentAgeId: true } } },
         });
         await refreshLessonProgress(l.placement);
+        await payLessonMastery({ studentId: l.placement.studentId, centreId: input.centreId, completionId: input.itemId, percentage: pct, title: l.lesson.title });
         break;
       }
       case "PROMOTION":

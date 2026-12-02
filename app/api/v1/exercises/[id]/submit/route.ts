@@ -8,7 +8,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { recordWork } from "@/lib/tutoring/work-record";
-import { awardXP } from "@/lib/gamification-utils";
 import { AUTO_GRADABLE_TYPES, gradeAnswers } from "@/lib/exercises";
 
 // POST /api/v1/exercises/:id/submit - Submit an exercise attempt
@@ -108,8 +107,8 @@ export async function POST(
 
     const percentageScore =
       isAutoGradable && attempt.exercise.maxScore > 0 ? (score / attempt.exercise.maxScore) * 100 : null;
-    const xpToAward =
-      percentageScore === null ? 0 : percentageScore >= 90 ? 50 : percentageScore >= 70 ? 30 : percentageScore >= 50 ? 15 : 0;
+    // No XP per exercise attempt (Phase 6 rewards): XP comes from mastery events only (lesson marked ≥ 80 %,
+    // homework set to standard, goal reached, promotion passed). Re-attempts are welcome practice.
 
     await prisma.$transaction(async (tx) => {
       // Conditional flip: a concurrent submit of the same attempt matches 0 rows.
@@ -163,17 +162,6 @@ export async function POST(
             data: { status: "SUBMITTED", submittedAt: new Date() },
           });
         }
-      }
-
-      if (xpToAward > 0) {
-        await awardXP(
-          attempt.studentId,
-          xpToAward,
-          `Completed exercise: ${attempt.exercise.title}`,
-          "EXERCISE_COMPLETE",
-          tx,
-          attemptId
-        );
       }
     });
 

@@ -8,8 +8,10 @@ import { auth } from "@/lib/auth";
 import { awardXP } from "@/lib/gamification-utils";
 import { auditCreate } from "@/lib/audit";
 import { gamificationFor } from "@/lib/gamification-settings";
+import { XP_AWARDS } from "@/lib/config/gamification";
 
-const MAX_MANUAL_XP = 1000;
+// Recognition never pays more than one lesson mastered (research rule 4).
+const MAX_MANUAL_XP = XP_AWARDS.TUTOR_STAR;
 
 // POST /api/gamification/award-xp - Staff award XP to a student
 export async function POST(request: NextRequest) {
