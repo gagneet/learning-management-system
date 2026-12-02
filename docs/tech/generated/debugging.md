@@ -30,7 +30,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | consents | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/consents.md#debugging-plan) | `repolens analyze --query consents` |
 | contact | 0 | none found | [open](features/contact.md#debugging-plan) | `repolens analyze --query contact` |
 | courses | 0 | none found | [open](features/courses.md#debugging-plan) | `repolens analyze --query courses` |
-| dashboard | 31 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
+| dashboard | 32 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
 | docs | 0 | none found | [open](features/docs.md#debugging-plan) | `repolens analyze --query docs` |
 | exercises | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/exercises.md#debugging-plan) | `repolens analyze --query exercises` |
 | features | 0 | none found | [open](features/features.md#debugging-plan) | `repolens analyze --query features` |
@@ -58,6 +58,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | student-placements | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-placements.md#debugging-plan) | `repolens analyze --query student-placements` |
 | student-traits | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-traits.md#debugging-plan) | `repolens analyze --query student-traits` |
 | students | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/students.md#debugging-plan) | `repolens analyze --query students` |
+| supervisor-overview | 1 | none found | [open](features/supervisor-overview.md#debugging-plan) | `repolens analyze --query supervisor-overview` |
 | support | 0 | none found | [open](features/support.md#debugging-plan) | `repolens analyze --query support` |
 | terms | 0 | none found | [open](features/terms.md#debugging-plan) | `repolens analyze --query terms` |
 | tickets | 8 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/tickets.md#debugging-plan) | `repolens analyze --query tickets` |

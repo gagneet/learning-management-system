@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.0.0-beta.1",
+    "version": "2.0.0-beta.2",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -7078,6 +7078,92 @@
         ]
       }
     },
+    "/api/v1/supervisor-overview/export": {
+      "get": {
+        "operationId": "get_api_v1_supervisor_overview_export",
+        "summary": "Handled by GET (app/api/v1/supervisor-overview/export/route.ts)",
+        "tags": [
+          "supervisor-overview"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/supervisor-overview/export/route.ts",
+          "line": 12
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeLessonCompletion",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AttendanceRecord",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "CatchUpPackage",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invoice",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PaperWork",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Payment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Refund",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "supervisor-overview",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      }
+    },
     "/api/v1/tutor-notes": {
       "get": {
         "operationId": "get_api_v1_tutor_notes",
@@ -7497,6 +7583,9 @@
     },
     {
       "name": "students"
+    },
+    {
+      "name": "supervisor-overview"
     },
     {
       "name": "tickets"

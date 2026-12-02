@@ -12,6 +12,11 @@ flowchart LR
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
+    subgraph n_service["⚙️ Service"]
+        n_lib_supervisor_overview_ts("overview.ts<br/><small>Loads the centre overview (KPIs, progress, revenue…</small>")
+    end
+    style n_service fill:#fed7aa,color:#7c2d12
+
     subgraph n_domain["🏛 Domain"]
         n_lib_supervisor_analytics_ts{{"supervisor-analytics.ts<br/><small>Pure shaping for the centre overview: period range…</small>"}}
     end
@@ -31,14 +36,18 @@ flowchart LR
     n_flow_n_app_dashboard_supervisor_SupervisorAnalytics_019a4f7b["this view"]
     n_flow_n_app_dashboard_supervisor_SupervisorAnalytics_4316743a --> n_flow_n_app_dashboard_supervisor_SupervisorAnalytics_019a4f7b
     n_flow_n_app_dashboard_supervisor_page_tsx_0["?period="]
-    n_flow_n_app_dashboard_supervisor_page_tsx_1["periodRanges (centre timezone)"]
-    n_flow_n_app_dashboard_supervisor_page_tsx_0 --> n_flow_n_app_dashboard_supervisor_page_tsx_1
-    n_flow_n_app_dashboard_supervisor_page_tsx_2["Prisma (centre-scoped)"]
-    n_flow_n_app_dashboard_supervisor_page_tsx_1 --> n_flow_n_app_dashboard_supervisor_page_tsx_2
-    n_flow_n_app_dashboard_supervisor_page_tsx_3["lib/supervisor-analytics"]
-    n_flow_n_app_dashboard_supervisor_page_tsx_2 --> n_flow_n_app_dashboard_supervisor_page_tsx_3
-    n_flow_n_app_dashboard_supervisor_page_tsx_4["SupervisorAnalyticsView"]
-    n_flow_n_app_dashboard_supervisor_page_tsx_3 --> n_flow_n_app_dashboard_supervisor_page_tsx_4
+    n_flow_n_app_dashboard_supervisor_page_tsx_0 --> n_lib_supervisor_overview_ts
+    n_flow_n_app_dashboard_supervisor_page_tsx_2["SupervisorAnalyticsView"]
+    n_lib_supervisor_overview_ts --> n_flow_n_app_dashboard_supervisor_page_tsx_2
+    n_flow_n_lib_supervisor_overview_ts_0["session + period"]
+    n_flow_n_lib_supervisor_overview_ts_1["periodRanges (centre timezone)"]
+    n_flow_n_lib_supervisor_overview_ts_0 --> n_flow_n_lib_supervisor_overview_ts_1
+    n_flow_n_lib_supervisor_overview_ts_2["Prisma (centre-scoped)"]
+    n_flow_n_lib_supervisor_overview_ts_1 --> n_flow_n_lib_supervisor_overview_ts_2
+    n_flow_n_lib_supervisor_overview_ts_3["lib/supervisor-analytics"]
+    n_flow_n_lib_supervisor_overview_ts_2 --> n_flow_n_lib_supervisor_overview_ts_3
+    n_flow_n_lib_supervisor_overview_ts_4["SupervisorView"]
+    n_flow_n_lib_supervisor_overview_ts_3 --> n_flow_n_lib_supervisor_overview_ts_4
     n_flow_n_lib_supervisor_analytics_ts_1["these helpers"]
     n_app_dashboard_supervisor_page_tsx --> n_flow_n_lib_supervisor_analytics_ts_1
     n_flow_n_lib_supervisor_analytics_ts_2["SupervisorAnalyticsView props (global)"]
@@ -47,7 +56,8 @@ flowchart LR
     %% ── Related (weak) edges ─────────────────────────
     n_app_dashboard_supervisor_SupervisorAnalyticsView_tsx -.- n_app_dashboard_supervisor_page_tsx
     n_app_dashboard_supervisor_SupervisorAnalyticsView_tsx -.- n_lib_supervisor_analytics_ts
-    n_app_dashboard_supervisor_page_tsx -.- n_lib_supervisor_analytics_ts
+    n_app_dashboard_supervisor_page_tsx -.- n_lib_supervisor_overview_ts
+    n_lib_supervisor_analytics_ts -.- n_app_dashboard_supervisor_page_tsx
     n_tests_api_supervisor_analytics_view_test_ts -.- n_app_dashboard_supervisor_SupervisorAnalyticsView_tsx
     n_tests_api_supervisor_analytics_view_test_ts -.- n_lib_supervisor_analytics_ts
     n_tests_api_supervisor_analytics_test_ts -.- n_lib_supervisor_analytics_ts
@@ -56,6 +66,8 @@ flowchart LR
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_dashboard_supervisor_SupervisorAnalyticsView_tsx,n_app_dashboard_supervisor_page_tsx frontendClass
+    classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
+    class n_lib_supervisor_overview_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_supervisor_analytics_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
