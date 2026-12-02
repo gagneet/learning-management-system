@@ -65,7 +65,7 @@ export default async function AdminLoginLogsPage({ searchParams }: { searchParam
             />
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
             <table className="w-full">
               <thead className="bg-gray-50 dark:bg-gray-700">
                 <tr>

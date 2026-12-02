@@ -278,7 +278,7 @@ export function AttendanceMarkingClient({ sessionData }: AttendanceMarkingClient
 
       {/* Student List */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
           <table className="w-full">
             <thead className="bg-gray-50 dark:bg-gray-900">
               <tr>

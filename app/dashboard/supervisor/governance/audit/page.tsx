@@ -120,7 +120,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
                     <span className="font-mono text-xs text-gray-500">{e.resourceId}</span>
                     <span className="text-gray-700 dark:text-gray-300">by {e.userName} ({label(e.userRole)})</span>
                   </summary>
-                  <div className="px-4 pb-4 overflow-x-auto">
+                  <div className="px-4 pb-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
                     {keys.length === 0 ? (
                       <p className="text-sm text-gray-500">No state recorded.</p>
                     ) : (

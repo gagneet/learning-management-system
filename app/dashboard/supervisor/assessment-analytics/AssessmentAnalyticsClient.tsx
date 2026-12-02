@@ -155,7 +155,7 @@ export function AssessmentAnalyticsClient({ data }: Props) {
         <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-5">
           Subject Breakdown
         </h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
           <table className="min-w-full text-sm">
             <thead>
               <tr className="border-b border-gray-200 dark:border-gray-700">

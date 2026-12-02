@@ -145,7 +145,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         {view === "refunds" && (
           <section className={card} aria-labelledby="refunds-heading">
             <h2 id="refunds-heading" className="p-6 pb-3 text-xl font-bold text-gray-900 dark:text-white">Refunds</h2>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
               <table className="w-full text-left">
                 <thead className="bg-gray-50 dark:bg-gray-900">
                   <tr>
@@ -198,7 +198,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         {view === "payments" && (
           <section className={card} aria-labelledby="payments-heading">
             <h2 id="payments-heading" className="p-6 pb-3 text-xl font-bold text-gray-900 dark:text-white">Payments</h2>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
               <table className="w-full text-left">
                 <thead className="bg-gray-50 dark:bg-gray-900">
                   <tr>

@@ -166,7 +166,7 @@ export default function MultiStudentSessionPage({
             <h2 className="text-lg font-semibold mb-4 text-gray-800">
               Student Information
             </h2>
-            <div className="flex-1 overflow-x-auto">
+            <div className="flex-1 overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
               <div className="flex gap-4 min-w-max pb-4">
                 {students.map((student) => (
                   <div

@@ -70,3 +70,12 @@ describe("client components never reach server-only code", () => {
     expect(chain?.map((c) => path.relative(ROOT, c)).join(" → ") ?? null).toBeNull();
   });
 });
+
+// WCAG 2.1.1 / axe scrollable-region-focusable: a table that scrolls sideways must be reachable by keyboard.
+describe("horizontal scroll regions are keyboard focusable", () => {
+  const files = ["app", "components"].flatMap((d) => walk(path.join(ROOT, d))).filter((f) => f.endsWith(".tsx"));
+  it.each(files.map((f) => [path.relative(ROOT, f), f]))("%s", (_rel, file) => {
+    const bad = (readFileSync(file, "utf8").match(/<div className="[^"]*\boverflow-x-auto\b[^"]*"(?![^>]*tabIndex)[^>]*>/g) ?? []).filter((t) => !/aria-hidden/.test(t));
+    expect(bad).toEqual([]);
+  });
+});

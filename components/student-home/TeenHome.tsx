@@ -103,7 +103,7 @@ export default function TeenHome({ view }: { view: StudentHomeView }) {
             {levels.length === 0 ? (
               <p className="text-sm text-ink-2 dark:text-gray-300">Your tutor sets your levels after your first assessment.</p>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
                 <table className="w-full min-w-[520px] text-sm">
                   <caption className="sr-only">Assessed level in each subject, against the level expected for your age</caption>
                   <thead>

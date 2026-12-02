@@ -656,7 +656,7 @@ export function StudentProfileClient({
                 </select>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
                 <table className="w-full">
                   <thead className="bg-gray-50 dark:bg-gray-900">
                     <tr>
@@ -1026,7 +1026,7 @@ export function StudentProfileClient({
               {/* Award Redemptions */}
               <div>
                 <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Award Redemptions</h4>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
                   <table className="w-full">
                     <thead className="bg-gray-50 dark:bg-gray-900">
                       <tr>
@@ -1237,7 +1237,7 @@ export function StudentProfileClient({
               {(activityFilter === "all" || activityFilter === "sessions") && (
                 <div>
                   <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Session History</h4>
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
                     <table className="w-full">
                       <thead className="bg-gray-50 dark:bg-gray-900">
                         <tr>
@@ -1300,7 +1300,7 @@ export function StudentProfileClient({
               {(activityFilter === "all" || activityFilter === "homework") && (
                 <div>
                   <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Homework History</h4>
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
                     <table className="w-full">
                       <thead className="bg-gray-50 dark:bg-gray-900">
                         <tr>
@@ -1363,7 +1363,7 @@ export function StudentProfileClient({
               {(activityFilter === "all" || activityFilter === "attendance") && (
                 <div>
                   <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Attendance Records</h4>
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
                     <table className="w-full">
                       <thead className="bg-gray-50 dark:bg-gray-900">
                         <tr>

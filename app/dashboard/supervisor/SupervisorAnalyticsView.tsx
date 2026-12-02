@@ -171,7 +171,7 @@ function TutorCard({ tutors, href }: { tutors: TutorRow[]; href: string | null }
       {tutors.length === 0 ? (
         <p className="text-sm text-ink-2 dark:text-gray-300">No tutors in this centre yet.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
           <table className="w-full min-w-[520px] border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-line-soft dark:border-gray-700">
@@ -272,7 +272,7 @@ function RiskCard({ risk }: { risk: NonNullable<SupervisorView["risk"]> }) {
       {risk.rows.length === 0 ? (
         <p className="py-2 text-sm text-ink-2 dark:text-gray-300">No students are flagged right now.</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
           <table className="w-full min-w-[760px] border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-line-soft dark:border-gray-700">

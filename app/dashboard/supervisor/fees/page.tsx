@@ -175,7 +175,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
               {current.dir && <input type="hidden" name="dir" value={current.dir} />}
             </ListToolbar>
           </div>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
             <table className="w-full text-left">
               <caption className="sr-only">Invoices. Column headers with links sort the table.</caption>
               <thead className="bg-gray-50 dark:bg-gray-900">

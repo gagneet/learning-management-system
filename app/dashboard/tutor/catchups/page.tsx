@@ -83,7 +83,7 @@ export default async function TutorCatchupsPage({ searchParams }: { searchParams
           {catchups.length === 0 ? (
             <EmptyState filtered={filtered} clearHref={BASE} none="No catch-up packages yet — they appear when a student misses a session." />
           ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-x-auto">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
               <table className="w-full">
                 <caption className="sr-only">Catch-up packages. Column headers with links sort the table.</caption>
                 <thead className="bg-gray-50 dark:bg-gray-700">

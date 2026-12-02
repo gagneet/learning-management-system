@@ -76,7 +76,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
             </ListToolbar>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable content">
             <table className="w-full">
               <caption className="sr-only">Users. Column headers with links sort the table.</caption>
               <thead className="bg-gray-50 dark:bg-gray-700">
