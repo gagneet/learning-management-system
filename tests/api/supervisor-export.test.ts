@@ -46,6 +46,8 @@ describe("csvCell", () => {
     expect(csvCell("=HYPERLINK(\"x\")")).toBe('"\'=HYPERLINK(""x"")"');
     expect(csvCell("@SUM(A1)")).toBe('"\'@SUM(A1)"');
     expect(csvCell("+12 vs Term 3")).toBe('"\'+12 vs Term 3"');
+    // A leading line break is guarded too; it stays inside the quotes, so the row never splits.
+    expect(csvCell("\n=1+1")).toBe('"\'\n=1+1"');
   });
 });
 
@@ -67,6 +69,11 @@ describe("overviewCsv", () => {
     expect(csv).toContain("Revenue & outstanding fees");
     expect(csv).toContain('"Nov",1600,950');
     expect(csv).toContain('"Overdue invoices",2');
+  });
+  it("lists every unplaced student, not just the ten the screen shows", () => {
+    const students = Array.from({ length: 13 }, (_, i) => ({ id: `s${i}`, name: `Student ${i}`, email: `s${i}@x` }));
+    const csv = overviewCsv(view({ unplaced: { students, canPlace: true } }), at);
+    expect(csv).toContain('"Student 12","s12@x"');
   });
   it("finance: no at-risk or placement sections when the screen has none", () => {
     const csv = overviewCsv(view({ risk: null, unplaced: { students: [], canPlace: false } }), at);

@@ -8,7 +8,6 @@
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import type { Prisma } from "@prisma/client";
 import type { Session } from "next-auth";
-import { hasPermission, Permissions } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
@@ -99,7 +98,6 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
       where: { ...userCentre, role: "STUDENT", studentAgeAssessments: { none: { status: "ACTIVE" } } },
       select: { id: true, name: true, email: true },
       orderBy: { name: "asc" },
-      take: 10,
     }),
     // Marking backlog: the same three kinds of work as the tutor marking queue
     prisma.ageLessonCompletion.findMany({

@@ -67,6 +67,14 @@ describe("SupervisorAnalyticsView", () => {
     expect(text(html)).toContain("Unpaid invoices");
   });
 
+  it("unplaced students: the card shows the first 10 and says how many there are", () => {
+    const students = Array.from({ length: 13 }, (_, i) => ({ id: `s${i}`, name: `Student ${String(i).padStart(2, "0")}`, email: `s${i}@x` }));
+    const html = renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view({ unplaced: { students, canPlace: false } }) }));
+    expect(text(html)).toContain("10 of 13 shown");
+    expect(text(html)).toContain("Student 09");
+    expect(text(html)).not.toContain("Student 10");
+  });
+
   it("Export report downloads the CSV for the selected period", () => {
     const html = renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view({ period: "week" }) }));
     expect(html).toMatch(/<a href="\/api\/v1\/supervisor-overview\/export\?period=week" download=""[^>]*>.*Export report<\/a>/);
