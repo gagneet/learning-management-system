@@ -12,14 +12,21 @@ test.describe("TC-3 presence", () => {
   let previousStatus: "SCHEDULED" | "COMPLETED" | "CANCELLED" | "LIVE" = "SCHEDULED";
 
   test.beforeAll(async () => {
-    const enrolment = await prisma.studentSessionEnrollment.findFirst({
-      where: { student: { email: "student@lms.com" }, session: { status: "SCHEDULED" } },
-      select: { session: { select: { id: true, status: true } } },
-    });
+    // The seed already has student@lms.com in a live session (prisma/seed-demo-extras.ts); use it, else make one live.
+    const enrolment =
+      (await prisma.studentSessionEnrollment.findFirst({
+        where: { student: { email: "student@lms.com" }, session: { status: "LIVE" } },
+        select: { session: { select: { id: true, status: true } } },
+        orderBy: { session: { startTime: "desc" } },
+      })) ??
+      (await prisma.studentSessionEnrollment.findFirst({
+        where: { student: { email: "student@lms.com" }, session: { status: "SCHEDULED" } },
+        select: { session: { select: { id: true, status: true } } },
+      }));
     if (!enrolment) return;
     sessionId = enrolment.session.id;
     previousStatus = enrolment.session.status;
-    await prisma.session.update({ where: { id: sessionId }, data: { status: "LIVE" } });
+    if (previousStatus !== "LIVE") await prisma.session.update({ where: { id: sessionId }, data: { status: "LIVE" } });
   });
 
   test.afterAll(async () => {

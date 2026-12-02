@@ -3,6 +3,7 @@
 // Data flow: seeded DOB (student4 = 8, student = 10) → data-band; centre_device cookie → IdleSignOut (fake clock)
 // Related: lib/student-band.ts, components/IdleSignOut.tsx, app/dashboard/student/layout.tsx
 import { test, expect, type Page } from "@playwright/test";
+import { prisma } from "@/lib/prisma";
 import { login } from "./helpers/login";
 
 test.describe.configure({ timeout: 60_000 });
@@ -44,17 +45,21 @@ test("D1 negative: no student sees a priority picker", async ({ page }) => {
 test("D6 positive: idle on a centre device → warning (alertdialog, focus on I'm here) → one tap extends → later signs out", async ({ page, baseURL }) => {
   await login(page, "student");
   await centreDevice(page, baseURL);
+  // Same times as app/dashboard/student/layout.tsx: longer while the student is in a live session (the seed puts them in one).
+  const live = await prisma.studentSessionEnrollment.count({ where: { student: { email: "student@lms.com" }, session: { status: "LIVE" } } });
+  const idleMs = live ? 12 * 60_000 : 4 * 60_000;
+  const warnMs = live ? 60_000 : 30_000;
   await page.clock.install();
   await page.goto("/dashboard/student/goals");
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
-  await page.clock.runFor(4 * 60_000 + 2_000);
+  await page.clock.runFor(idleMs + 2_000);
   const dialog = page.getByRole("alertdialog", { name: /Are you still there/ });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("Your work is saved");
   await expect(page.getByRole("button", { name: "I'm here" })).toBeFocused();
   await page.getByRole("button", { name: "I'm here" }).click();
   await expect(dialog).toBeHidden();
-  await page.clock.runFor(4 * 60_000 + 31_000);
+  await page.clock.runFor(idleMs + warnMs + 1_000);
   await expect(page).toHaveURL(/\/login/, { timeout: 15_000 });
 });
 

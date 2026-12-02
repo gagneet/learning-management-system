@@ -16,7 +16,8 @@ async function openRequest(email: string, message: string): Promise<string | nul
   const e = await prisma.studentSessionEnrollment.findFirst({
     where: {
       student: { email },
-      session: { tutor: { email: USERS.teacher[0] } },
+      // The unique index is per student and session, and some seeded requests have no enrolment: check the session too.
+      session: { tutor: { email: USERS.teacher[0] }, helpRequests: { none: { status: { in: [...OPEN] }, student: { email } } } },
       helpRequests: { none: { status: { in: [...OPEN] } } },
     },
     select: { id: true, studentId: true, sessionId: true, session: { select: { centreId: true } } },
