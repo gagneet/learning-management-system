@@ -13,13 +13,13 @@ test("tutor: the sidebar's Live session opens the console with a room that needs
   await expect(page).toHaveURL(/\/dashboard\/tutor\/sessions\/[^/]+\/live/);
   const needs = page.getByRole("region", { name: "Needs you now" });
   await expect(needs).toBeVisible();
-  await expect(needs.getByText(/Asked for help/).first()).toBeVisible();
+  await expect(needs.getByText(/Needs help/).first()).toBeVisible();
 });
 
 for (const [who, tier] of [["studentYoung", "tier1"], ["studentMiddle", "tier2"], ["studentTeen", "tier3"]] as const) {
   test(`${who} lands in the ${tier} shell`, async ({ page }) => {
     await login(page, who);
-    await expect(page.locator(`[data-tier='${tier}']`)).toHaveCount(1);
+    await expect(page.locator(`[data-shell][data-tier='${tier}']`)).toHaveCount(1);
   });
 }
 

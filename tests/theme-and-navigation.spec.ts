@@ -93,9 +93,10 @@ test.describe("Dashboard Card Navigation - Supervisor", () => {
     await login(page, "supervisor");
   });
 
-  test("Active students and Tutors KPI tiles link to user management", async ({ page }) => {
+  test("Active students tile and the tutor table link to user management", async ({ page }) => {
     await expectCardLink(page, "Active students", "/admin/users?role=STUDENT");
-    await expectCardLink(page, "Tutors", "/admin/users?role=TEACHER");
+    // With the D5 money switch on (seed), the Tutors tile gives way to Revenue/Outstanding; the tutor table links instead.
+    await expect(page.getByRole("link", { name: "All tutors" })).toHaveAttribute("href", "/admin/users?role=TEACHER");
   });
 
   test("money cards link to pages the supervisor can open (D5 switch on in the seed)", async ({ page }) => {
