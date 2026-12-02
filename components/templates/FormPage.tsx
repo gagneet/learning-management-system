@@ -7,10 +7,10 @@ import { Check } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageBody } from "./PageBody";
 
-export function FormPage({ eyebrow, title, description, steps, children, audience = "staff" }: { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; steps?: ReactNode; children: ReactNode; audience?: "staff" | "student" }) {
+export function FormPage({ eyebrow, title, description, steps, children, audience = "staff" }: { eyebrow?: ReactNode; title: ReactNode; description?: ReactNode; steps?: ReactNode; children: ReactNode; audience?: "staff" | "student" | "young" }) {
   return (
     <PageBody audience={audience} width="form">
-      <PageHeader eyebrow={eyebrow} title={title} description={description} size={audience === "student" ? "tier2" : "staff"} />
+      <PageHeader eyebrow={eyebrow} title={title} description={description} size={audience === "young" ? "tier1" : audience === "student" ? "tier2" : "staff"} />
       {steps}
       {children}
     </PageBody>

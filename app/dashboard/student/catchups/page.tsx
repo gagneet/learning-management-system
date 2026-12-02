@@ -1,122 +1,45 @@
-import { auth } from "@/lib/auth";
+// @featuretrace:student-pages — /dashboard/student/catchups: the student's own catch-ups; ages 9+ see them as "repair your week".
+// Layer: frontend
+// Data flow: auth() → studentContext (tier, zone) → CatchUpPackage + AttendanceRecord (own, centre-scoped)
+//            → catchUpRows / weeklyRun → CatchUpsView
+// Related: components/student-pages/CatchUpsView.tsx, lib/student-pages.ts, lib/student-home.ts (weeklyRun)
 import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+import { studentContext } from "@/lib/student-context";
+import { catchUpRows } from "@/lib/student-pages";
+import { weeklyRun } from "@/lib/student-home";
+import CatchUpsView from "@/components/student-pages/CatchUpsView";
+
+const WEEKS = 6;
 
 export default async function StudentCatchupsPage() {
   const session = await auth();
-
-  if (!session) {
-    redirect("/login");
-  }
-
+  if (!session) redirect("/login");
   const { user } = session;
+  if (user.role !== "STUDENT") redirect("/dashboard");
 
-  if (user.role !== "STUDENT") {
-    redirect("/dashboard");
-  }
+  const now = new Date();
+  const centreId = user.centerId ?? undefined;
+  const ctx = await studentContext(user, now);
+  const [catchups, attendance] = await Promise.all([
+    prisma.catchUpPackage.findMany({
+      where: { studentId: user.id, centreId },
+      select: { id: true, status: true, dueDate: true, completedAt: true, session: { select: { title: true, startTime: true } } },
+      orderBy: { dueDate: "asc" },
+    }),
+    ctx.tier === "tier1"
+      ? Promise.resolve([])
+      : prisma.attendanceRecord.findMany({
+          where: { studentId: user.id, centreId, session: { startTime: { gte: new Date(now.getTime() - WEEKS * 7 * 86_400_000), lte: now } } },
+          select: { status: true, session: { select: { startTime: true } }, catchUpPackage: { select: { status: true } } },
+        }),
+  ]);
 
-  // Fetch catch-ups for the student
-  const catchups = await prisma.catchUpPackage.findMany({
-    where: {
-      studentId: user.id,
-    },
-    include: {
-      session: {
-        select: {
-          id: true,
-          title: true,
-          startTime: true,
-        },
-      },
-    },
-    orderBy: {
-      dueDate: "asc",
-    },
-  });
+  const run =
+    ctx.tier === "tier1"
+      ? null
+      : weeklyRun(attendance.map((a) => ({ status: a.status, sessionStart: a.session.startTime, catchUpStatus: a.catchUpPackage?.status ?? null })), now, WEEKS);
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
-
-      <main className="container mx-auto px-4 py-8 flex-1">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Catch-Up Work</h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-2">
-              Complete the work for sessions you missed to stay on track with your learning.
-            </p>
-          </div>
-
-          {catchups.length === 0 ? (
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-12 text-center">
-              <div className="text-5xl mb-4">🎉</div>
-              <h2 className="text-xl font-semibold text-gray-900 dark:text-white">All caught up!</h2>
-              <p className="text-gray-600 dark:text-gray-400 mt-2">
-                You don&apos;t have any pending catch-up tasks. Great job!
-              </p>
-              <Link
-                href="/dashboard"
-                className="mt-6 inline-block bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
-              >
-                Go to Dashboard
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {catchups.map((cp) => (
-                <div
-                  key={cp.id}
-                  className={`bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden border-l-4 ${
-                    cp.status === "COMPLETED"
-                      ? "border-green-500"
-                      : new Date(cp.dueDate) < new Date()
-                      ? "border-red-500"
-                      : "border-blue-500"
-                  }`}
-                >
-                  <div className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full uppercase ${
-                          cp.status === "COMPLETED"
-                            ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-                            : cp.status === "OVERDUE" || new Date(cp.dueDate) < new Date()
-                            ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-                            : "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"
-                        }`}>
-                          {cp.status}
-                        </span>
-                        <span className="text-sm text-gray-500 dark:text-gray-500">
-                          Missed: {new Date(cp.session.startTime).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                        {cp.session.title}
-                      </h2>
-                      <p className="text-gray-600 dark:text-gray-400 mt-1">
-                        Due: {new Date(cp.dueDate).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div className="flex flex-col items-start md:items-end gap-2">
-                      {cp.status === "COMPLETED" && cp.completedAt && (
-                        <span className="text-green-600 dark:text-green-400 font-medium">
-                          Completed on {new Date(cp.completedAt).toLocaleDateString()}
-                        </span>
-                      )}
-                      <Link
-                        href={`/dashboard/student/catchups/${cp.id}`}
-                        className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium"
-                      >
-                        {cp.status === "COMPLETED" ? "View" : "Open catch-up"}
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-    </div>
-  );
+  return <CatchUpsView audience={ctx.audience} rows={catchUpRows(catchups, now, ctx.tz)} run={run} />;
 }

@@ -27,12 +27,12 @@ export const SUBJECT_NAME: Record<TuitionSubject, string> = {
 // ── Dates in the centre's zone ────────────────────────────────────────────────
 
 /** "2026-12-02" for an instant as seen in `tz`. */
-function dayKey(d: Date, tz: string): string {
+export function dayKey(d: Date, tz: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 }
 
 /** Whole calendar days from `now` to `d` in `tz` (0 = same day, 1 = tomorrow, -1 = yesterday). */
-function dayDiff(d: Date, now: Date, tz: string): number {
+export function dayDiff(d: Date, now: Date, tz: string): number {
   return Math.round((Date.parse(dayKey(d, tz)) - Date.parse(dayKey(now, tz))) / DAY);
 }
 
@@ -164,7 +164,7 @@ export interface HomeworkRow {
 
 const HANDED_IN: HomeworkStatus[] = ["SUBMITTED", "GRADED", "RETURNED"];
 
-function dueWords(due: Date, now: Date, tz: string): { text: string; soon: boolean } {
+export function dueWords(due: Date, now: Date, tz: string): { text: string; soon: boolean } {
   const diff = dayDiff(due, now, tz);
   if (diff < 0) return { text: "Overdue", soon: true };
   if (diff === 0) return { text: "Due today", soon: true };

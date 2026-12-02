@@ -224,9 +224,9 @@ test.describe("Student Sessions Page - Video Join", () => {
 
   test("should show video join button for ONLINE sessions", async ({ page }) => {
     await page.goto("/dashboard/student/sessions");
-    // After fix, button shows for ALL ONLINE sessions (not just those with videoRoomId)
+    // Redesign: Join shows for every ONLINE/HYBRID session, but only from 5 minutes before the start (or when live).
     const videoJoinButton = page
-      .getByRole("link", { name: /📹 Join Video|📹 Join Live Video/i })
+      .getByRole("link", { name: /^Join (live )?video$/i })
       .first();
     const hasVideoButton = await videoJoinButton
       .isVisible({ timeout: 5000 })

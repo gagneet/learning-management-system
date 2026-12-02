@@ -189,6 +189,22 @@ describe("POST — tutor is notified", () => {
     expect((await post({ sessionEnrollmentId: "e1", priority: "NOPE" })).status).toBe(201);
   });
 
+  it("positive: exercise context is saved when the exercise is in this enrolment's plan", async () => {
+    m(prisma.studentSessionEnrollment.findUnique).mockResolvedValue({
+      studentId: "s1", centreId: "c1", session: { id: "sess1", title: "Maths", status: "LIVE", tutorId: "t1" }, planItems: [{ exerciseId: "ex1" }],
+    });
+    expect((await post({ sessionEnrollmentId: "e1", exerciseId: "ex1" })).status).toBe(201);
+    expect(m(prisma.helpRequest.create).mock.calls[0][0].data.exerciseId).toBe("ex1");
+  });
+
+  it("negative: an exercise outside the plan is ignored, not saved", async () => {
+    m(prisma.studentSessionEnrollment.findUnique).mockResolvedValue({
+      studentId: "s1", centreId: "c1", session: { id: "sess1", title: "Maths", status: "LIVE", tutorId: "t1" }, planItems: [{ exerciseId: "ex1" }],
+    });
+    expect((await post({ sessionEnrollmentId: "e1", exerciseId: "someone-elses" })).status).toBe(201);
+    expect(m(prisma.helpRequest.create).mock.calls[0][0].data.exerciseId).toBeUndefined();
+  });
+
   it("no notification when the request is refused (already one open)", async () => {
     m(prisma.helpRequest.findFirst).mockResolvedValue({ id: "h1" });
     expect((await post({ sessionEnrollmentId: "e1" })).status).toBe(409);

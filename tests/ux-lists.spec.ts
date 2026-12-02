@@ -91,22 +91,22 @@ test("tutor catch-ups: the Overdue tile opens the overdue list and the count mat
   await expect(page.getByRole("status").filter({ hasText: /catch-ups?$/ })).toHaveText(new RegExp(`^${n} catch-ups?$`));
 });
 
-test("student homework: status chips live in the URL; Back returns to All", async ({ page }) => {
+test("student homework: To do / Marked tabs live in the URL; Back returns to To do", async ({ page }) => {
   await login(page, "student");
   await page.goto("/dashboard/student/homework");
-  await page.getByRole("link", { name: /^Graded \(/ }).click();
+  await page.getByRole("link", { name: /^Marked \(/ }).click();
   await expect(page).toHaveURL(/status=GRADED/);
-  await expect(page.getByRole("link", { name: /^Graded \(/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: /^Marked \(/ })).toHaveAttribute("aria-current", "true");
   await page.reload();
-  await expect(page.getByRole("link", { name: /^Graded \(/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: /^Marked \(/ })).toHaveAttribute("aria-current", "true");
   await page.goBack();
-  await expect(page.getByRole("link", { name: /^All \(/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: /^To do \(/ })).toHaveAttribute("aria-current", "true");
 });
 
-test("negative: junk homework status falls back to All", async ({ page }) => {
+test("negative: junk homework status falls back to To do", async ({ page }) => {
   await login(page, "student");
   await page.goto("/dashboard/student/homework?status=DROP");
-  await expect(page.getByRole("link", { name: /^All \(/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: /^To do \(/ })).toHaveAttribute("aria-current", "true");
 });
 
 test("parent payments: 'Paid' shows only paid invoices and keeps the outstanding total", async ({ page }) => {

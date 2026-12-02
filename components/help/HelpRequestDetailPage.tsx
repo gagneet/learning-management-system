@@ -2,7 +2,7 @@
 // Layer: frontend
 // Data flow: auth() → HelpRequest + AuditEvent (UPDATE rows) → helpTimeline / helpActions → HelpRequestActions (centre-scoped)
 // Related: lib/help-requests.ts, components/help/HelpRequestActions.tsx,
-//          app/dashboard/{tutor,supervisor,student}/help/[id]/page.tsx
+//          app/dashboard/{tutor,supervisor}/help/[id]/page.tsx (students have their own: app/dashboard/student/help/[id]/page.tsx)
 // Tests: tests/help-requests.spec.ts
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";

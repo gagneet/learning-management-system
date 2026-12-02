@@ -18,11 +18,12 @@ export function ListPage({
   /** <DataTable> rows, card rows or <EmptyState>. */
   children: ReactNode;
   pager?: ReactNode;
-  audience?: "staff" | "student";
+  /** "young" (ages 5–8): 36/48 padding and the 48 px title. */
+  audience?: "staff" | "student" | "young";
 }) {
   return (
     <PageBody audience={audience}>
-      <PageHeader eyebrow={eyebrow} title={title} description={description} actions={actions} size={audience === "student" ? "tier2" : "staff"} />
+      <PageHeader eyebrow={eyebrow} title={title} description={description} actions={actions} size={audience === "young" ? "tier1" : audience === "student" ? "tier2" : "staff"} />
       {toolbar}
       {children}
       {pager}

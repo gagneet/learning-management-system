@@ -191,6 +191,7 @@ export async function POST(request: NextRequest) {
             tutorId: true,
           },
         },
+        planItems: { where: { exerciseId: { not: null } }, select: { exerciseId: true } },
       },
     });
 
@@ -253,6 +254,11 @@ export async function POST(request: NextRequest) {
           sessionId: enrollment.session.id,
           enrollmentId: sessionEnrollmentId,
           message: helpText,
+          // Exercise context only when it is part of this enrolment's plan; anything else is ignored.
+          exerciseId:
+            typeof body.exerciseId === "string" && (enrollment.planItems ?? []).some((p) => p.exerciseId === body.exerciseId)
+              ? body.exerciseId
+              : undefined,
           priority,
           status: "PENDING",
           centreId: enrollment.centreId,

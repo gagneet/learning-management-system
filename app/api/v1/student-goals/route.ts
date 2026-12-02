@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import type { Role } from "@prisma/client";
+import type { Prisma, Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
+import { studentTier } from "@/lib/student-band";
+import { canCreateGoals } from "@/lib/student-pages";
 
 // GET /api/v1/student-goals - List student goals
 export async function GET(request: NextRequest) {
@@ -21,7 +23,8 @@ export async function GET(request: NextRequest) {
 
   try {
     // Build where clause based on role and filters
-    const where: any = {};
+    const where: Prisma.StudentGoalWhereInput = {};
+    let childIds: string[] = [];
 
     // Authorization
     if (user.role === "STUDENT") {
@@ -33,9 +36,8 @@ export async function GET(request: NextRequest) {
         select: { id: true },
       });
 
-      where.studentId = {
-        in: children.map((child) => child.id),
-      };
+      childIds = children.map((child) => child.id);
+      where.studentId = { in: childIds };
     } else if (user.role !== "SUPER_ADMIN") {
       // Staff: always confined to their own centre
       where.student = { centerId: user.centerId };
@@ -45,7 +47,7 @@ export async function GET(request: NextRequest) {
       if (user.role === "STUDENT" && studentId !== user.id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
-      if (user.role === "PARENT" && !(where.studentId.in as string[]).includes(studentId)) {
+      if (user.role === "PARENT" && !childIds.includes(studentId)) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
       where.studentId = studentId;
@@ -130,7 +132,7 @@ export async function POST(request: NextRequest) {
     // Verify student exists and access
     const student = await prisma.user.findUnique({
       where: { id: studentId },
-      select: { centerId: true, role: true },
+      select: { centerId: true, role: true, dateOfBirth: true },
     });
 
     if (!student) {
@@ -153,6 +155,11 @@ export async function POST(request: NextRequest) {
         { error: "Students can only set goals for themselves" },
         { status: 403 }
       );
+    }
+
+    // Ages 14+ set their own goals; younger students' goals are set with their tutor (page plan: My Goals).
+    if (user.role === "STUDENT" && !canCreateGoals(studentTier(student.dateOfBirth))) {
+      return NextResponse.json({ error: "Your tutor sets your goals with you." }, { status: 403 });
     }
 
     // Others must have center access
