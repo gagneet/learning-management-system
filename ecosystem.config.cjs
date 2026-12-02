@@ -36,6 +36,7 @@ module.exports = {
         NEXTAUTH_URL: prodEnv.NEXTAUTH_URL,
         NEXTAUTH_SECRET: prodEnv.NEXTAUTH_SECRET,
         AUTH_TRUST_HOST: 'true',
+        DEMO_LOGINS: 'true', // show the demo accounts on /login (lib/demo-accounts.ts); set 'false' before a real launch
       },
       error_file: './logs/pm2-error.log',
       out_file: './logs/pm2-out.log',
