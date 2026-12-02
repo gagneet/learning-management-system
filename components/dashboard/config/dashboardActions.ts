@@ -484,6 +484,12 @@ export function getActionCardsForRole(
     case "PARENT":
       return [
         {
+          title: "Sessions",
+          description: "Upcoming and recent sessions; report an absence",
+          icon: createElement(CalendarDays, { className: "w-6 h-6" }),
+          href: "/dashboard/parent/sessions",
+        },
+        {
           title: "Payments",
           description: "View payment history",
           icon: createElement(DollarSign, { className: "w-6 h-6" }),
@@ -518,7 +524,7 @@ export function getActionCardsForRole(
 const SHORTCUT_HREFS: Partial<Record<Role, string[]>> = {
   STUDENT: ["/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/goals", "/dashboard/student/help"],
   TEACHER: ["/dashboard/tutor/my-day", "/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/sessions"],
-  PARENT: ["/dashboard/parent/assessment", "/dashboard/parent/payments", "/dashboard/parent/tickets"],
+  PARENT: ["/dashboard/parent/sessions", "/dashboard/parent/assessment", "/dashboard/parent/payments", "/dashboard/parent/tickets"],
   CENTER_ADMIN: ["/admin/classes", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
   CENTER_SUPERVISOR: ["/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
   FINANCE_ADMIN: ["/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/approvals"],

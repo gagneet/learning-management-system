@@ -27,7 +27,16 @@ function view(over: Partial<ParentView> = {}): ParentView {
       { id: "e1", day: "Today", mode: "In room", title: "Maths · fractions", note: { text: "Aarav got 4 in a row on his own.", by: "Priya Sharma" }, tutor: "Priya Sharma" },
       { id: "e2", day: "Mon 30 Nov", mode: "Online", title: "Reading · inference", note: null, tutor: "Marcus Lee" },
     ],
-    next: { when: "Mon 7 Dec · 4:00 PM", where: "Maths & Reading · Room 2 · Priya Sharma", mode: "In room" },
+    next: {
+      when: "Mon 7 Dec · 4:00 PM",
+      where: "Maths & Reading · Room 2 · Priya Sharma",
+      mode: "In room",
+      sessionId: "se1",
+      canReport: true,
+      reported: false,
+      label: "Mon 7 Dec · 4:00 PM · Maths & Reading",
+    },
+    recognition: { label: "Great strategy", note: "Drew it out first and caught his own mistake.", by: "Priya Sharma", when: "Tuesday", term: "3 stars this term" },
     term: { attended: "11 / 12", homework: "7 / 8", catchup: "Catch-up for 18 Nov is ready, due 9 Dec." },
     payments: { amount: "$480.00", due: "Due Tue 9 Dec", what: "2 unpaid invoices · 2 children" },
     ...over,
@@ -78,16 +87,45 @@ describe("ParentDashboardView", () => {
     expect(html).toContain('href="/dashboard/parent/assessment"');
   });
 
-  it("never shows XP, levels-as-ranks or report-absence controls without an endpoint", () => {
+  it("never shows XP or ranks; no Switch to online (attendance mode is per session, not per child)", () => {
     const t = text(renderToStaticMarkup(h(ParentDashboardView, { v: view() })));
     expect(t).not.toMatch(/\bXP\b|rank|leaderboard/i);
-    expect(t).not.toContain("Report absence");
     expect(t).not.toContain("Switch to online");
+  });
+
+  it("next session: Report absence opens a dialog; once reported it says so in words instead", () => {
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
+    expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>Report absence<\/button>/);
+    const done = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ next: { ...view().next!, reported: true } }) })));
+    expect(done).toContain("Absence reported");
+    expect(done).not.toContain("Report absence");
+    const live = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ next: { ...view().next!, canReport: false } }) })));
+    expect(live).not.toContain("Report absence");
+  });
+
+  it("tutor recognition: reason, the note as an Atkinson quote, who and when, stars this term; hidden with none", () => {
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
+    const t = text(html);
+    expect(t).toContain("Tutor recognition");
+    expect(t).toContain("Great strategy");
+    expect(html).toMatch(/<blockquote class="font-read[^"]*">[\s\S]*Drew it out first and caught his own mistake\.[\s\S]*<\/blockquote>/);
+    expect(t).toContain("Priya Sharma · Tuesday");
+    expect(t).toContain("3 stars this term");
+    const none = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ recognition: null }) })));
+    expect(none).not.toContain("Tutor recognition");
+    const noNote = renderToStaticMarkup(h(ParentDashboardView, { v: view({ recognition: { ...view().recognition!, note: null, term: null } }) }));
+    expect(noNote).not.toContain("<blockquote");
+    expect(text(noNote)).not.toContain("stars this term");
+  });
+
+  it("recent sessions link to the Sessions page", () => {
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
+    expect(html).toMatch(/href="\/dashboard\/parent\/sessions"[^>]*>All sessions</);
   });
 
   it("empty states", () => {
     const t = text(
-      renderToStaticMarkup(h(ParentDashboardView, { v: view({ subjects: [], chart: null, sessions: [], next: null, payments: null, term: { attended: "—", homework: "—", catchup: null } }) })),
+      renderToStaticMarkup(h(ParentDashboardView, { v: view({ subjects: [], chart: null, sessions: [], next: null, recognition: null, payments: null, term: { attended: "—", homework: "—", catchup: null } }) })),
     );
     expect(t).toContain("hasn't been placed at a level yet");
     expect(t).toContain("No sessions booked yet.");

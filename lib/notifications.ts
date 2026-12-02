@@ -24,7 +24,9 @@ export type NotificationType =
   // Phase 4 — Assessment Engine
   | 'ASSESSMENT_READY_FOR_PROMOTION'
   | 'ASSESSMENT_LESSON_SUBMITTED'
-  | 'ASSESSMENT_PROMOTED';
+  | 'ASSESSMENT_PROMOTED'
+  // Parent reports an absence (tutor is told)
+  | 'ABSENCE_REPORTED';
 
 export interface Notification {
   id: string;
@@ -153,6 +155,14 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getLink: () => `/dashboard/student/assessment`,
     priority: 'HIGH',
   },
+  ABSENCE_REPORTED: {
+    type: 'ABSENCE_REPORTED',
+    title: '📅 Absence Reported',
+    getMessage: (data) =>
+      `${data.studentName}'s parent reported them absent from "${data.sessionTitle}" on ${data.sessionDate}${data.reason ? `: ${data.reason}` : "."}`,
+    getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}`,
+    priority: 'MEDIUM',
+  },
 };
 
 /**
@@ -196,6 +206,7 @@ export function getNotificationIcon(type: NotificationType): string {
     ASSESSMENT_READY_FOR_PROMOTION: '🎯',
     ASSESSMENT_LESSON_SUBMITTED: '📖',
     ASSESSMENT_PROMOTED: '🏆',
+    ABSENCE_REPORTED: '📅',
   };
 
   return icons[type];

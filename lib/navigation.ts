@@ -127,6 +127,7 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/assessor/turnaround": { label: "My turnaround" },
 
   // Parent
+  "/dashboard/parent/sessions": { label: "Sessions" },
   "/dashboard/parent/payments": { label: "Payments" },
   "/dashboard/parent/permissions": { label: "Permissions" },
   "/dashboard/parent/assessment": { label: "Year Levels & Progress" },

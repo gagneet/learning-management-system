@@ -1,7 +1,7 @@
 // @featuretrace:parent-overview — Parent dashboard for the selected child (header switcher / in-page pills, al_child cookie).
 // Levels are turned into Year levels here (levelLabel FAMILY), so no assessment age is serialised; no XP or ranks.
 // Layer: frontend
-// Data flow: auth → parent's children → selectedChild(cookie) → Prisma (that child only) → lib/parent-overview → ParentDashboardView
+// Data flow: auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview → ParentDashboardView
 // Related: lib/parent-overview.ts
 //          lib/parent-child.ts
 //          app/dashboard/parent/ParentDashboardView.tsx
@@ -13,6 +13,8 @@ import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel } from "@/lib/tutoring/levels";
+import { starsForStudent } from "@/lib/rewards/load";
+import { isAbsent } from "@/lib/absences";
 import { chronoAge, expectedYear, levelGap, periodRanges } from "@/lib/supervisor-analytics";
 import {
   dayLabel,
@@ -23,6 +25,7 @@ import {
   modeLabel,
   nextStep,
   progressTag,
+  relativeDay,
   subjectName,
   termPoints,
   whenLabel,
@@ -72,7 +75,7 @@ export default async function ParentDashboardPage() {
   const term = periodRanges("term", now, tz).current;
   const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
 
-  const [placements, recent, next, attendance, homework, catchup, unpaid] = await Promise.all([
+  const [placements, recent, next, attendance, homework, catchup, unpaid, stars, termStars] = await Promise.all([
     prisma.studentAgeAssessment.findMany({
       where: { studentId: child.id, status: { not: "ARCHIVED" } },
       select: {
@@ -105,7 +108,18 @@ export default async function ParentDashboardPage() {
     prisma.studentSessionEnrollment.findFirst({
       where: { studentId: child.id, session: { OR: [{ status: "LIVE" }, { status: "SCHEDULED", startTime: { gte: now } }] } },
       select: {
-        session: { select: { title: true, startTime: true, sessionMode: true, physicalLocation: true, tutor: { select: { name: true } } } },
+        session: {
+          select: {
+            id: true,
+            title: true,
+            status: true,
+            startTime: true,
+            sessionMode: true,
+            physicalLocation: true,
+            tutor: { select: { name: true } },
+            attendanceRecords: { where: { studentId: child.id }, select: { status: true } },
+          },
+        },
       },
       orderBy: { session: { startTime: "asc" } },
     }),
@@ -128,6 +142,9 @@ export default async function ParentDashboardPage() {
       select: { balance: true, dueDate: true, studentId: true },
       orderBy: { dueDate: "asc" },
     }),
+    // Tutor recognition: the latest star and how many this term (no XP, no ranks)
+    starsForStudent(child.id, 1),
+    prisma.tutorStar.count({ where: { studentId: child.id, createdAt: { gte: term.start } } }),
   ]);
 
   // ── How {child} is going ───────────────────────────────────────────────────
@@ -177,7 +194,26 @@ export default async function ParentDashboardPage() {
   const place =
     s?.sessionMode === "ONLINE" ? "Online" : s?.sessionMode === "HYBRID" ? (s.physicalLocation ? `${s.physicalLocation} or online` : "In room or online") : (s?.physicalLocation ?? "In room");
   const nextView: ParentView["next"] = s
-    ? { when: whenLabel(s.startTime, tz), where: [s.title, place, s.tutor.name].filter(Boolean).join(" · "), mode: modeLabel(s.sessionMode) }
+    ? {
+        when: whenLabel(s.startTime, tz),
+        where: [s.title, place, s.tutor.name].filter(Boolean).join(" · "),
+        mode: modeLabel(s.sessionMode),
+        sessionId: s.id,
+        canReport: s.status === "SCHEDULED" && s.startTime > now,
+        reported: isAbsent(s.attendanceRecords[0]?.status),
+        label: `${whenLabel(s.startTime, tz)} · ${s.title}`,
+      }
+    : null;
+
+  const star = stars.recent[0];
+  const recognition: ParentView["recognition"] = star
+    ? {
+        label: star.label,
+        note: star.note,
+        by: star.tutorName,
+        when: relativeDay(star.createdAt, now, tz),
+        term: termStars > 0 ? `${termStars} star${termStars === 1 ? "" : "s"} this term` : null,
+      }
     : null;
 
   // ── This term ──────────────────────────────────────────────────────────────
@@ -216,6 +252,7 @@ export default async function ParentDashboardPage() {
     chart,
     sessions,
     next: nextView,
+    recognition,
     term: { attended: fraction(attended, attendance.length), homework: fraction(hwDone, homework.length), catchup: catchupText },
     payments,
   };
