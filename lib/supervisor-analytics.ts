@@ -1,0 +1,372 @@
+// @featuretrace:supervisor-analytics — Pure shaping for the centre overview: period ranges, KPI deltas, chart rows, backlog, at-risk merge.
+// Layer: domain
+// Data flow: app/dashboard/supervisor/page.tsx (Prisma rows) → these helpers → SupervisorAnalyticsView props (global)
+// Related: app/dashboard/supervisor/page.tsx
+//          app/dashboard/supervisor/SupervisorAnalyticsView.tsx
+//          components/charts/scale.ts (gapBucket, GAP_BUCKETS)
+// Tests: tests/api/supervisor-analytics.test.ts
+import { zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
+import { gapBucket, type GapBucket } from "@/components/charts/scale";
+
+export type Period = "week" | "term" | "year";
+
+export const PERIODS: { value: Period; label: string }[] = [
+  { value: "week", label: "Week" },
+  { value: "term", label: "Term" },
+  { value: "year", label: "Year" },
+];
+
+/** `?period=` → a known period; anything else is the default (term). */
+export function parsePeriod(raw: unknown): Period {
+  return raw === "week" || raw === "year" || raw === "term" ? raw : "term";
+}
+
+export interface Range {
+  start: Date;
+  end: Date;
+}
+
+export interface PeriodRanges {
+  /** Start of the period → now. */
+  current: Range;
+  /** The same elapsed time into the previous period, so partial periods compare fairly. */
+  previous: Range;
+  /** "Term 4", "Week of 30 Nov", "2026". */
+  label: string;
+  /** "vs Term 3", "vs last week", "vs 2025". */
+  vsLabel: string;
+  /** "this term" / "this week" / "this year" (KPI labels). */
+  thisLabel: string;
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Monday 00:00 (centre time) of the week containing `now`, as calendar parts. */
+function mondayParts(now: Date, tz: string): { year: number; month: number; day: number } {
+  const p = zonedParts(now, tz);
+  const weekday = new Date(Date.UTC(p.year, p.month, p.day)).getUTCDay(); // 0 = Sunday
+  const back = (weekday + 6) % 7;
+  const d = new Date(Date.UTC(p.year, p.month, p.day - back));
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth(), day: d.getUTCDate() };
+}
+
+/**
+ * Date ranges for the period switch, in the centre's timezone. Terms follow calendar quarters
+ * (Term 1 = Jan–Mar … Term 4 = Oct–Dec), which is close to the Australian school terms.
+ */
+export function periodRanges(period: Period, now: Date, tz: string): PeriodRanges {
+  const p = zonedParts(now, tz);
+  let start: Date;
+  let prevStart: Date;
+  let label: string;
+  let vsLabel: string;
+  let thisLabel: string;
+  if (period === "week") {
+    const m = mondayParts(now, tz);
+    start = zonedTimeToUtc(m.year, m.month, m.day, 0, 0, tz);
+    prevStart = zonedTimeToUtc(m.year, m.month, m.day - 7, 0, 0, tz);
+    label = `Week of ${m.day} ${MONTHS[m.month]}`;
+    vsLabel = "vs last week";
+    thisLabel = "this week";
+  } else if (period === "year") {
+    start = zonedTimeToUtc(p.year, 0, 1, 0, 0, tz);
+    prevStart = zonedTimeToUtc(p.year - 1, 0, 1, 0, 0, tz);
+    label = String(p.year);
+    vsLabel = `vs ${p.year - 1}`;
+    thisLabel = "this year";
+  } else {
+    const q = Math.floor(p.month / 3);
+    start = zonedTimeToUtc(p.year, q * 3, 1, 0, 0, tz);
+    prevStart = zonedTimeToUtc(p.year, q * 3 - 3, 1, 0, 0, tz);
+    label = `Term ${q + 1}`;
+    vsLabel = `vs Term ${q === 0 ? 4 : q}`;
+    thisLabel = "this term";
+  }
+  const elapsed = Math.max(0, now.getTime() - start.getTime());
+  const prevEnd = new Date(Math.min(start.getTime(), prevStart.getTime() + elapsed));
+  return { current: { start, end: now }, previous: { start: prevStart, end: prevEnd }, label, vsLabel, thisLabel };
+}
+
+export interface Bucket extends Range {
+  label: string;
+}
+
+/** Revenue chart columns: 6 weeks (week), 6 months (term) or 12 months (year), oldest first, ending with the current one. */
+export function revenueBuckets(period: Period, now: Date, tz: string): Bucket[] {
+  if (period === "week") {
+    const m = mondayParts(now, tz);
+    return Array.from({ length: 6 }, (_, i) => {
+      const off = (i - 5) * 7;
+      const s = new Date(Date.UTC(m.year, m.month, m.day + off));
+      return {
+        label: `${s.getUTCDate()} ${MONTHS[s.getUTCMonth()]}`,
+        start: zonedTimeToUtc(m.year, m.month, m.day + off, 0, 0, tz),
+        end: zonedTimeToUtc(m.year, m.month, m.day + off + 7, 0, 0, tz),
+      };
+    });
+  }
+  const p = zonedParts(now, tz);
+  const n = period === "year" ? 12 : 6;
+  return Array.from({ length: n }, (_, i) => {
+    const month = p.month - (n - 1) + i;
+    const label = MONTHS[((month % 12) + 12) % 12];
+    return { label, start: zonedTimeToUtc(p.year, month, 1, 0, 0, tz), end: zonedTimeToUtc(p.year, month + 1, 1, 0, 0, tz) };
+  });
+}
+
+/** Sums amounts into buckets by date. `clamp` puts dates before the first / after the last bucket into the edge buckets. */
+export function sumIntoBuckets(buckets: Range[], items: { at: Date; amount: number }[], clamp = false): number[] {
+  const out = buckets.map(() => 0);
+  if (buckets.length === 0) return out;
+  for (const it of items) {
+    const t = it.at.getTime();
+    let i = buckets.findIndex((b) => t >= b.start.getTime() && t < b.end.getTime());
+    if (i === -1 && clamp) i = t < buckets[0].start.getTime() ? 0 : buckets.length - 1;
+    if (i >= 0) out[i] += it.amount;
+  }
+  return out.map((v) => Math.round(v * 100) / 100);
+}
+
+/** Whole years of age as a decimal (365.25-day years). */
+export function chronoAge(dob: Date, now: Date): number {
+  return (now.getTime() - dob.getTime()) / (365.25 * DAY);
+}
+
+/** Level minus age in years (the same formula as the assessment analytics page). */
+export function levelGap(age: number, ageYear: number, ageMonth: number): number {
+  return Math.round((ageYear + ageMonth / 12 - age) * 10) / 10;
+}
+
+/** The school year a child of this age is usually in: 5 → Foundation (0), 10 → Year 5, capped to Foundation–Year 12. */
+export function expectedYear(age: number): number {
+  return Math.max(0, Math.min(12, Math.floor(age) - 5));
+}
+
+export const YEAR_GROUPS: { label: string; lo: number; hi: number }[] = [
+  { label: "F–Year 2", lo: 0, hi: 2 },
+  { label: "Year 3–4", lo: 3, hi: 4 },
+  { label: "Year 5–6", lo: 5, hi: 6 },
+  { label: "Year 7–8", lo: 7, hi: 8 },
+  { label: "Year 9–10", lo: 9, hi: 10 },
+  { label: "Year 11–12", lo: 11, hi: 12 },
+];
+
+export interface ProgressStudent {
+  dob: Date | null;
+  /** Current level of each placement. */
+  levels: { ageYear: number; ageMonth: number }[];
+}
+
+export interface ProgressRow {
+  label: string;
+  values: Record<GapBucket, number>;
+  n: number;
+}
+
+/**
+ * Student progress vs level by year group: each placed student with a date of birth counts once,
+ * in the bucket of their average gap across subjects. Empty year groups are left out.
+ */
+export function progressByYear(students: ProgressStudent[], now: Date): { rows: ProgressRow[]; counted: number } {
+  const rows: ProgressRow[] = YEAR_GROUPS.map((g) => ({ label: g.label, values: { behind2: 0, behind1: 0, within: 0, ahead: 0 }, n: 0 }));
+  let counted = 0;
+  for (const s of students) {
+    if (!s.dob || s.levels.length === 0) continue;
+    const age = chronoAge(s.dob, now);
+    if (age < 0) continue;
+    const gap = s.levels.reduce((a, l) => a + levelGap(age, l.ageYear, l.ageMonth), 0) / s.levels.length;
+    const year = expectedYear(age);
+    const gi = YEAR_GROUPS.findIndex((g) => year >= g.lo && year <= g.hi);
+    if (gi === -1) continue;
+    rows[gi].values[gapBucket(gap)] += 1;
+    rows[gi].n += 1;
+    counted += 1;
+  }
+  return { rows: rows.filter((r) => r.n > 0), counted };
+}
+
+export interface BacklogItem {
+  submittedAt: Date;
+  tutorId: string | null;
+}
+
+export const SLA_HOURS = 48;
+
+export const BACKLOG_BUCKETS: { label: string; maxHours: number; color: string }[] = [
+  { label: "< 24 h", maxHours: 24, color: "#8CC3A2" },
+  { label: "24–48 h", maxHours: 48, color: "#E3C46B" },
+  { label: "2–5 days", maxHours: 120, color: "#E3A26B" },
+  { label: "> 5 days", maxHours: Infinity, color: "#C2362B" },
+];
+
+/** Marking backlog by age, the count past the 48 h SLA, and the most of those waiting on one tutor. */
+export function markingBacklog(items: BacklogItem[], now: Date): {
+  buckets: { label: string; count: number; color: string }[];
+  total: number;
+  pastSla: number;
+  pastSlaOneTutor: number;
+} {
+  const counts = BACKLOG_BUCKETS.map(() => 0);
+  const late = new Map<string, number>();
+  let pastSla = 0;
+  for (const it of items) {
+    const hours = (now.getTime() - it.submittedAt.getTime()) / 3_600_000;
+    counts[BACKLOG_BUCKETS.findIndex((b) => hours < b.maxHours)] += 1;
+    if (hours >= SLA_HOURS) {
+      pastSla += 1;
+      if (it.tutorId) late.set(it.tutorId, (late.get(it.tutorId) ?? 0) + 1);
+    }
+  }
+  return {
+    buckets: BACKLOG_BUCKETS.map((b, i) => ({ label: b.label, count: counts[i], color: b.color })),
+    total: items.length,
+    pastSla,
+    pastSlaOneTutor: Math.max(0, ...late.values()),
+  };
+}
+
+export interface TutorInput {
+  id: string;
+  name: string;
+  /** One entry per session in the period. */
+  sessions: { students: number; minutes: number }[];
+  toMark: number;
+}
+
+export interface TutorRow {
+  id: string;
+  name: string;
+  /** Average students per session, null with no sessions. */
+  avg: number | null;
+  sessions: number;
+  hours: number;
+  toMark: number;
+}
+
+/** Tutor utilisation rows: busiest first, then by name. */
+export function tutorUtilisation(tutors: TutorInput[]): TutorRow[] {
+  return tutors
+    .map((t) => {
+      const seats = t.sessions.reduce((a, s) => a + s.students, 0);
+      const minutes = t.sessions.reduce((a, s) => a + s.minutes, 0);
+      return {
+        id: t.id,
+        name: t.name,
+        avg: t.sessions.length ? Math.round((seats / t.sessions.length) * 10) / 10 : null,
+        sessions: t.sessions.length,
+        hours: Math.round((minutes / 60) * 10) / 10,
+        toMark: t.toMark,
+      };
+    })
+    .sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name));
+}
+
+export type DeltaTone = "up" | "warn" | "neutral";
+export interface Delta {
+  text: string;
+  tone: DeltaTone;
+}
+
+/** "+14% vs Term 3" (green when up, amber when down). Null when there is nothing to compare with. */
+export function percentDelta(current: number, previous: number, vs: string, higherIsBetter = true): Delta | null {
+  if (!(previous > 0)) return null;
+  const change = Math.round(((current - previous) / previous) * 100);
+  if (change === 0) return { text: `No change ${vs}`, tone: "neutral" };
+  const better = change > 0 === higherIsBetter;
+  return { text: `${change > 0 ? "+" : "−"}${Math.abs(change)}% ${vs}`, tone: better ? "up" : "warn" };
+}
+
+/** "+9 vs Term 3" for counts (green when up). Null when both are zero. */
+export function countDelta(current: number, previous: number, vs: string): Delta | null {
+  if (current === 0 && previous === 0) return null;
+  const d = current - previous;
+  if (d === 0) return { text: `No change ${vs}`, tone: "neutral" };
+  return { text: `${d > 0 ? "+" : "−"}${Math.abs(d)} ${vs}`, tone: d > 0 ? "up" : "warn" };
+}
+
+/** "−1.5 pts vs Term 3" for rates already in percent. */
+export function pointsDelta(current: number | null, previous: number | null, vs: string): Delta | null {
+  if (current === null || previous === null) return null;
+  const d = Math.round((current - previous) * 10) / 10;
+  if (d === 0) return { text: `No change ${vs}`, tone: "neutral" };
+  return { text: `${d > 0 ? "+" : "−"}${Math.abs(d)} pts ${vs}`, tone: d > 0 ? "up" : "warn" };
+}
+
+const PRESENT = new Set(["PRESENT", "LATE"]);
+const MARKED = new Set(["PRESENT", "LATE", "ABSENT", "EXCUSED"]);
+
+/** Share of marked attendance records that were present or late, in percent (one decimal). Null when none are marked. */
+export function attendanceRate(statuses: string[]): number | null {
+  const marked = statuses.filter((s) => MARKED.has(s));
+  if (marked.length === 0) return null;
+  return Math.round((marked.filter((s) => PRESENT.has(s)).length / marked.length) * 1000) / 10;
+}
+
+/**
+ * Attendance over the last `weeks` weeks, oldest first: attended when the student was present in any
+ * session that week, missed when they were only marked absent/excused. Weeks with nothing marked are left out.
+ */
+export function attendanceWeeks(records: { at: Date; status: string }[], now: Date, weeks = 8): boolean[] {
+  const slots: (boolean | null)[] = Array.from({ length: weeks }, () => null);
+  for (const r of records) {
+    if (!MARKED.has(r.status)) continue;
+    const ago = Math.floor((now.getTime() - r.at.getTime()) / (7 * DAY));
+    if (ago < 0 || ago >= weeks) continue;
+    const i = weeks - 1 - ago;
+    slots[i] = slots[i] === true || PRESENT.has(r.status);
+  }
+  return slots.filter((s): s is boolean => s !== null);
+}
+
+export interface RiskSignal {
+  studentId: string;
+  name: string;
+  reason: string;
+  tutor: string | null;
+}
+
+export interface RiskRow {
+  studentId: string;
+  name: string;
+  reasons: string[];
+  tutor: string | null;
+  severity: "high" | "medium";
+}
+
+/** One row per student, reasons de-duplicated; two or more reasons is high risk. Highest risk first. */
+export function mergeRisk(signals: RiskSignal[]): RiskRow[] {
+  const byStudent = new Map<string, RiskRow>();
+  for (const s of signals) {
+    const row = byStudent.get(s.studentId) ?? { studentId: s.studentId, name: s.name, reasons: [], tutor: null, severity: "medium" as const };
+    if (!row.reasons.includes(s.reason)) row.reasons.push(s.reason);
+    row.tutor = row.tutor ?? s.tutor;
+    byStudent.set(s.studentId, row);
+  }
+  return [...byStudent.values()]
+    .map((r) => ({ ...r, severity: r.reasons.length >= 2 ? ("high" as const) : ("medium" as const) }))
+    .sort((a, b) => b.reasons.length - a.reasons.length || a.name.localeCompare(b.name));
+}
+
+const SUBJECT_WORDS: Record<string, string> = {
+  MATHEMATICS: "numeracy",
+  ENGLISH: "English",
+  SCIENCE: "science",
+  STEM: "STEM",
+  READING: "reading",
+  WRITING: "writing",
+};
+
+/** TuitionSubject → the word used in sentences ("MATHEMATICS" → "numeracy", "ENGLISH" → "English"). */
+export function subjectWord(subject: string): string {
+  return SUBJECT_WORDS[subject.toUpperCase()] ?? subject.toLowerCase();
+}
+
+/** "$68.4k", "$950", "$1.2m": compact AUD for chart labels and KPI values. */
+export function compactAud(v: number): string {
+  const a = Math.abs(v);
+  const sign = v < 0 ? "−" : "";
+  if (a >= 1_000_000) return `${sign}$${(a / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`;
+  if (a >= 1000) return `${sign}$${(a / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  return `${sign}$${Math.round(a)}`;
+}

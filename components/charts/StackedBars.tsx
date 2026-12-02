@@ -16,13 +16,15 @@ export interface StackSeries {
 export interface StackRow {
   label: string;
   values: Record<string, number>;
+  /** Short text at the end of a horizontal row (e.g. the number of students). */
+  aside?: string;
 }
 
 const fill = (s: StackSeries) =>
   s.hatch ? `repeating-linear-gradient(135deg, ${s.color} 0 4px, ${s.hatch} 4px 8px)` : s.color;
 
 export function StackedBars({
-  title, note, action, series, rows, mode = "percent", format = String, orientation = "horizontal", height = 200,
+  title, note, action, series, rows, mode = "percent", format = String, orientation = "horizontal", height = 200, inlineLabels = true,
 }: {
   title: ReactNode;
   note?: ReactNode;
@@ -34,6 +36,8 @@ export function StackedBars({
   /** vertical: monthly columns (revenue). */
   orientation?: "horizontal" | "vertical";
   height?: number;
+  /** Percent labels inside wide horizontal segments (white text; off for light series colours). */
+  inlineLabels?: boolean;
 }) {
   const totals = rows.map((r) => series.reduce((a, s) => a + (r.values[s.key] ?? 0), 0));
   const top = niceMax(Math.max(0, ...totals));
@@ -60,8 +64,8 @@ export function StackedBars({
       <ChartFrame title={title} note={note} action={action} table={table}>
         {legend}
         <div className="relative mt-3 flex items-end gap-3 border-b border-line pl-9 dark:border-gray-600" style={{ height }}>
-          <span className="absolute bottom-0 left-0 font-mono text-[10px] text-ink-3">0</span>
-          <span className="absolute left-0 top-0 font-mono text-[10px] text-ink-3">{format(top)}</span>
+          <span className="absolute bottom-0 left-0 font-mono text-[10px] text-ink-3 dark:text-gray-400">0</span>
+          <span className="absolute left-0 top-0 font-mono text-[10px] text-ink-3 dark:text-gray-400">{format(top)}</span>
           {rows.map((r, i) => (
             <div key={r.label} className="flex h-full flex-1 flex-col-reverse items-center">
               {series.map((s, j) => (
@@ -79,12 +83,13 @@ export function StackedBars({
     );
   }
 
+  const asides = rows.some((r) => r.aside !== undefined);
   return (
     <ChartFrame title={title} note={note} action={action} table={table}>
       {legend}
       <div className="mt-3 flex flex-col gap-2.5">
         {rows.map((r, i) => (
-          <div key={r.label} className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-3 text-[13px]">
+          <div key={r.label} className={`grid ${asides ? "grid-cols-[72px_minmax(0,1fr)_36px]" : "grid-cols-[72px_minmax(0,1fr)]"} items-center gap-3 text-[13px]`}>
             <span className="truncate text-ink dark:text-gray-100">{r.label}</span>
             <div className="flex h-5 overflow-hidden rounded-md bg-subtle dark:bg-gray-700">
               {series.map((s, j) =>
@@ -94,11 +99,12 @@ export function StackedBars({
                     className="flex items-center justify-center font-mono text-[10px] text-white"
                     style={{ width: `${cells[i][j]}%`, background: fill(s) }}
                   >
-                    {mode === "percent" && cells[i][j] >= 12 ? `${cells[i][j]}%` : ""}
+                    {inlineLabels && mode === "percent" && cells[i][j] >= 12 ? `${cells[i][j]}%` : ""}
                   </span>
                 ) : null,
               )}
             </div>
+            {asides && <span className="text-right font-mono text-xs text-ink-3 dark:text-gray-400">{r.aside}</span>}
           </div>
         ))}
       </div>

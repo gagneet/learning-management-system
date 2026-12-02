@@ -129,6 +129,20 @@ test("parent: top nav and a child switcher that keeps you on the same page", asy
   await expect(page.getByRole("button", { name: /^Child:/ })).not.toHaveText(before);
 });
 
+test("parent dashboard: the in-page child pills switch the child, like the header switcher", async ({ page }) => {
+  await login(page, "parent1");
+  await page.goto("/dashboard/parent");
+  const pills = page.getByRole("group", { name: "Choose a child" });
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(/^How .+ is going$/);
+  const before = await heading.innerText();
+  await pills.getByRole("button", { pressed: false }).first().click();
+  await expect(heading).not.toHaveText(before);
+  await expect(page).toHaveURL(/\/dashboard\/parent$/);
+  const first = (await heading.innerText()).replace(/^How (.+) is going$/, "$1");
+  await expect(page.getByRole("button", { name: /^Child:/ })).toContainText(first);
+});
+
 test("public pages: signed out shows Sign In; signed in shows the account but no breadcrumbs", async ({ page }) => {
   await page.goto("/support");
   await expect(page.getByRole("banner").getByRole("link", { name: "Sign In" })).toBeVisible();

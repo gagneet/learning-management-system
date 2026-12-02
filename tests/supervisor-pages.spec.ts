@@ -48,26 +48,44 @@ test.describe("Supervisor Main Dashboard", () => {
     await expect(page.locator("body")).not.toContainText("404");
   });
 
-  test("should show Quick Actions section", async ({ page }) => {
+  test("shows the analytics sections (the sidebar holds the old quick actions)", async ({ page }) => {
     await page.goto("/dashboard/supervisor");
-    await expect(page.getByText("Quick Actions")).toBeVisible();
+    for (const name of ["Student progress vs. level", "Tutor utilisation", "Marking backlog", "At-risk students"]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Manage Users" })).toBeVisible();
   });
 
   test("centre overview shows an unpaid-invoice count, no dollar figures (D5)", async ({ page }) => {
     await page.goto("/dashboard/supervisor");
-    await expect(page.getByText("Centre at a glance")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Key figures" })).toBeVisible();
     await expect(page.getByText("Unpaid invoices")).toBeVisible();
-    await expect(page.getByText(/Outstanding \(\d+ invoices\)/)).toHaveCount(0);
-    await expect(page.getByText("Paid this month")).toHaveCount(0);
+    await expect(page.getByText(/^Outstanding/)).toHaveCount(0);
+    await expect(page.getByText("Revenue & outstanding fees")).toHaveCount(0);
+    await expect(page.getByText(/\$\d/)).toHaveCount(0);
+  });
+
+  test("the Week / Term / Year switch is in the URL and changes the range", async ({ page }) => {
+    await page.goto("/dashboard/supervisor");
+    const period = page.getByRole("group", { name: "Period" });
+    await expect(period.getByRole("link", { name: "Term" })).toHaveAttribute("aria-current", "true");
+    await expect(page.getByText(/· Term [1-4]$/)).toBeVisible();
+    await period.getByRole("link", { name: "Week" }).click();
+    await expect(page).toHaveURL(/\/dashboard\/supervisor\?period=week$/);
+    await expect(period.getByRole("link", { name: "Week" })).toHaveAttribute("aria-current", "true");
+    await expect(page.getByText(/· Week of \d{1,2} [A-Z][a-z]{2}$/)).toBeVisible();
+    await period.getByRole("link", { name: "Year" }).click();
+    await expect(page.getByText(/· \d{4}$/)).toBeVisible();
   });
 });
 
 test.describe("Centre admin overview", () => {
-  test("shows outstanding and paid totals from invoices and payments", async ({ page }) => {
+  test("shows outstanding and revenue totals from invoices and payments", async ({ page }) => {
     await loginAsCenterAdmin(page);
     await page.goto("/dashboard/supervisor");
-    await expect(page.getByText(/Outstanding \(\d+ invoices\)/)).toBeVisible();
-    await expect(page.getByText("Paid this month")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Outstanding", exact: true })).toHaveAttribute("href", "/dashboard/supervisor/fees");
+    await expect(page.getByRole("link", { name: "Revenue, this term" })).toHaveAttribute("href", "/dashboard/supervisor/transactions");
+    await expect(page.getByRole("heading", { name: "Revenue & outstanding fees" })).toBeVisible();
   });
 
 });
@@ -91,7 +109,7 @@ test.describe("Supervisor sub-pages", () => {
   });
 });
 
-// ─── Supervisor Action Cards Navigation ──────────────────────────────────────
+// ─── Supervisor destinations (the sidebar replaced the action-card grid) ─────
 
 test.describe("Supervisor Action Cards", () => {
   test.beforeEach(async ({ page }) => {
@@ -100,17 +118,17 @@ test.describe("Supervisor Action Cards", () => {
   });
 
   test("should show Manage Users action card", async ({ page }) => {
-    const card = page.getByRole("link", { name: /Manage Users/i }).first();
+    const card = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Manage Users/i });
     await expect(card).toBeVisible();
   });
 
   test("should show Class Assessment action card", async ({ page }) => {
-    const card = page.getByRole("link", { name: /Class Assessment/i }).first(); // /admin/classes is centre-admin only
+    const card = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Class Assessment/i }); // /admin/classes is centre-admin only
     await expect(card).toBeVisible();
   });
 
   test("should show Support Tickets action card", async ({ page }) => {
-    const card = page.getByRole("link", { name: /Support Tickets/i }).first();
+    const card = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: /Support Tickets/i });
     await expect(card).toBeVisible();
   });
 });

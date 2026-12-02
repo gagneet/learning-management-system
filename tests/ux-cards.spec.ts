@@ -49,16 +49,16 @@ test("negative: a supervisor gets no card for a page their role can't open", asy
   await expect(page.locator('a[href="/admin/classes"]')).toHaveCount(0);
 });
 
-test("parent dashboard: progress tiles lead to Year levels & progress", async ({ page }) => {
+test("parent dashboard: the progress card leads to Year levels & progress", async ({ page }) => {
   await login(page, "parent1");
   await page.goto("/dashboard");
-  await page.getByRole("link", { name: "Avg Progress" }).click();
+  await page.getByRole("link", { name: "Year levels & progress" }).click();
   await expect(page).toHaveURL(/\/dashboard\/parent\/assessment$/);
 });
 
-test("edge: a static stat tile is not a link", async ({ page }) => {
+test("edge: a static figure is not a link", async ({ page }) => {
   await login(page, "parent1");
   await page.goto("/dashboard");
-  await expect(page.getByText("Pending Homework", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Pending Homework" })).toHaveCount(0);
+  await expect(page.getByText("homework done", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /homework done/ })).toHaveCount(0);
 });

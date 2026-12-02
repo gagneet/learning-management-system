@@ -171,17 +171,16 @@ test.describe("Supervisor Dashboard", () => {
   });
 
   test("should display centre metrics from invoices and payments", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Centre at a glance" })).toBeVisible();
-    await expect(page.getByText("Students", { exact: true })).toBeVisible();
-    await expect(page.getByText("Tutors", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Outstanding \(\d+ invoices\)/)).toBeVisible();
-    await expect(page.getByText("Paid this month")).toBeVisible();
+    const kpis = page.getByRole("region", { name: "Key figures" });
+    for (const label of ["Active students", "Attendance", "Avg group size", "Lessons mastered", "Revenue, this term", "Outstanding"]) {
+      await expect(kpis.getByText(label, { exact: true })).toBeVisible();
+    }
   });
 
-  test("should display attendance, tutor and payment sections", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Attendance" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Tutors this month" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Recent payments" })).toBeVisible();
+  test("should display progress, revenue, tutor, backlog and risk sections", async ({ page }) => {
+    for (const name of ["Student progress vs. level", "Revenue & outstanding fees", "Tutor utilisation", "Marking backlog", "At-risk students"]) {
+      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+    }
   });
 
 

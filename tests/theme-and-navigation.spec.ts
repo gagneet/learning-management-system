@@ -93,9 +93,9 @@ test.describe("Dashboard Card Navigation - Supervisor", () => {
     await login(page, "supervisor");
   });
 
-  test("Students and Tutors cards link to user management", async ({ page }) => {
-    await expectCardLink(page, "Students", "/admin/users");
-    await expectCardLink(page, "Tutors", "/admin/users");
+  test("Active students and Tutors KPI tiles link to user management", async ({ page }) => {
+    await expectCardLink(page, "Active students", "/admin/users?role=STUDENT");
+    await expectCardLink(page, "Tutors", "/admin/users?role=TEACHER");
   });
 
   test("no money cards (D5)", async ({ page }) => {
@@ -114,8 +114,9 @@ test.describe("Dashboard Card Navigation - Centre Admin", () => {
     await expect(card).toHaveAttribute("href", "/dashboard/supervisor/fees");
   });
 
-  test("Paid this month card links to transactions", async ({ page }) => {
-    await expectCardLink(page, "Paid this month", "/dashboard/supervisor/transactions");
+  test("Revenue card links to transactions", async ({ page }) => {
+    const card = page.getByRole("link", { name: /^Revenue, this term$/ });
+    await expect(card).toHaveAttribute("href", "/dashboard/supervisor/transactions");
   });
 });
 
