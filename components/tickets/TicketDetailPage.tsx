@@ -1,11 +1,16 @@
-import Link from "next/link";
+// @featuretrace:tickets — Ticket detail (template C): record header with status, priority and SLA escalation chips, description,
+// comments, details and the manage / comment forms.
+// Layer: frontend
+// Related: components/tickets/TicketDetailControls.tsx, components/tickets/ticketUi.ts
+import { LifeBuoy } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import TicketDetailControls from "./TicketDetailControls";
-import { PRIORITY_BADGE, STATUS_BADGE, badge, card, isTicketOverdue, label } from "./ticketUi";
+import { PRIORITY_BADGE, STATUS_BADGE, badge, card, isTicketOverdue, label, slaChip } from "./ticketUi";
+import { PageBody, RecordHeader } from "@/components/templates";
 import PageCrumb from "@/components/navigation/PageCrumb";
 
 /**
@@ -16,10 +21,13 @@ export default async function TicketDetailPage({
   id,
   basePath,
   allowedRoles,
+  audience = "staff",
 }: {
   id: string;
   basePath: string;
   allowedRoles: Role[];
+  /** Parents get the 32/40 page padding. */
+  audience?: "staff" | "student";
 }) {
   const session = await auth();
   if (!session) redirect("/login");
@@ -57,62 +65,74 @@ export default async function TicketDetailPage({
     : [];
   const overdue = isTicketOverdue(ticket);
 
+  const sla = slaChip(ticket);
+  const DT = "font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400";
+  const DD = "text-[13px] text-ink dark:text-gray-100";
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+    <PageBody audience={audience}>
       <PageCrumb label={ticket.ticketNumber} />
-      <main className="container mx-auto px-4 py-8 flex-1 grid gap-6 lg:grid-cols-3">
-        <section className="lg:col-span-2 space-y-6">
-          <div className={`${card} p-6 space-y-3`}>
-            <p className="font-mono text-sm text-gray-500">{ticket.ticketNumber}</p>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{ticket.subject}</h1>
-            <div className="flex flex-wrap gap-2">
-              <span className={`${badge} ${STATUS_BADGE[ticket.status]}`}>{label(ticket.status)}</span>
-              <span className={`${badge} ${PRIORITY_BADGE[ticket.priority]}`}>{label(ticket.priority)}</span>
-              <span className={`${badge} bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200`}>{label(ticket.type)}</span>
-              {overdue && <span className={`${badge} bg-red-600 text-white`}>Overdue</span>}
-            </div>
-            <p className="whitespace-pre-wrap text-gray-800 dark:text-gray-200">{ticket.description}</p>
+      <RecordHeader
+        name={ticket.subject}
+        crumb={false}
+        icon={<LifeBuoy className="h-6 w-6" />}
+        eyebrow={ticket.ticketNumber}
+        meta={`Raised by ${ticket.createdBy.name ?? "Unknown"} · ${ticket.createdAt.toLocaleString()}`}
+        chips={
+          <>
+            <span className={`${badge} ${STATUS_BADGE[ticket.status]}`}>{label(ticket.status)}</span>
+            <span className={`${badge} ${PRIORITY_BADGE[ticket.priority]}`}>{label(ticket.priority)} priority</span>
+            <span className={`${badge} bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200`}>{label(ticket.type)}</span>
+            {sla && <span data-testid="sla-chip" className={`${badge} ${sla.cls}`}>{sla.label}</span>}
+          </>
+        }
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="flex flex-col gap-5" aria-label="Ticket">
+          <div className={`${card} flex flex-col gap-4 p-5`}>
+            <h2 className="text-base font-semibold text-ink dark:text-white">Description</h2>
+            <p className="whitespace-pre-wrap text-sm text-ink dark:text-gray-100">{ticket.description}</p>
             {ticket.resolution && (
-              <div className="rounded-lg bg-green-50 dark:bg-green-900/20 p-3">
-                <p className="text-sm font-semibold text-green-800 dark:text-green-300">Resolution</p>
-                <p className="whitespace-pre-wrap text-sm text-gray-800 dark:text-gray-200">{ticket.resolution}</p>
+              <div className="rounded-xl border border-[#CFE6D8] bg-[#E9F5EE] px-4 py-3 dark:border-green-800 dark:bg-green-950/40">
+                <p className="text-sm font-semibold text-[#1F5C39] dark:text-green-200">Resolution</p>
+                <p className="whitespace-pre-wrap text-sm text-ink dark:text-gray-100">{ticket.resolution}</p>
               </div>
             )}
           </div>
 
-          <div className={`${card} p-6`}>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Comments ({ticket.comments.length})</h2>
-            {ticket.comments.length === 0 && <p className="text-gray-600 dark:text-gray-400 text-sm">No comments yet.</p>}
-            <ol className="space-y-4">
+          <div className={`${card} p-5`}>
+            <h2 className="mb-3 text-base font-semibold text-ink dark:text-white">Comments ({ticket.comments.length})</h2>
+            {ticket.comments.length === 0 && <p className="text-sm text-ink-2 dark:text-gray-300">No comments yet.</p>}
+            <ol className="flex flex-col gap-3">
               {ticket.comments.map((c) => (
                 <li
                   key={c.id}
-                  className={`rounded-lg p-3 ${c.isInternal ? "bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800" : "bg-gray-50 dark:bg-gray-900"}`}
+                  className={`rounded-xl px-4 py-3 ${c.isInternal ? "border border-[#EBD9A4] bg-[#FCF5DD] dark:border-amber-800 dark:bg-amber-950/40" : "bg-paper dark:bg-gray-900"}`}
                 >
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    <span className="font-semibold text-gray-700 dark:text-gray-200">{c.userName}</span>
-                    {" · "}
-                    {c.createdAt.toLocaleString()}
-                    {c.isInternal && <span className={`${badge} ml-2 bg-amber-200 text-amber-900`}>Internal</span>}
+                  <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink-2 dark:text-gray-300">
+                    <span className="font-semibold text-ink dark:text-white">{c.userName}</span>
+                    <span className="font-mono">{c.createdAt.toLocaleString()}</span>
+                    {c.isInternal && <span className={`${badge} bg-[#6B4E05] text-white`}>Internal</span>}
                   </p>
-                  <p className="whitespace-pre-wrap text-sm text-gray-800 dark:text-gray-200 mt-1">{c.text}</p>
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-ink dark:text-gray-100">{c.text}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        <aside className="space-y-6">
-          <dl className={`${card} p-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm`}>
-            <dt className="text-gray-500">Raised by</dt>
-            <dd className="text-gray-900 dark:text-white">{ticket.createdBy.name}</dd>
-            <dt className="text-gray-500">Assignee</dt>
-            <dd className="text-gray-900 dark:text-white">{ticket.assignedTo?.name ?? "Unassigned"}</dd>
-            <dt className="text-gray-500">Created</dt>
-            <dd className="text-gray-900 dark:text-white">{ticket.createdAt.toLocaleString()}</dd>
-            <dt className="text-gray-500">SLA due</dt>
-            <dd className={overdue ? "text-red-600 font-semibold" : "text-gray-900 dark:text-white"}>
+        <aside className="flex flex-col gap-5" aria-label="Details and actions">
+          <dl className={`${card} grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-2.5 p-5`}>
+            <dt className={DT}>Raised by</dt>
+            <dd className={DD}>{ticket.createdBy.name}</dd>
+            <dt className={DT}>Assignee</dt>
+            <dd className={DD}>{ticket.assignedTo?.name ?? "Unassigned"}</dd>
+            <dt className={DT}>Created</dt>
+            <dd className={`${DD} font-mono text-xs`}>{ticket.createdAt.toLocaleString()}</dd>
+            <dt className={DT}>SLA due</dt>
+            <dd className={`${DD} font-mono text-xs ${overdue ? "font-semibold text-[#9B2A20] dark:text-red-300" : ""}`}>
               {ticket.slaDueAt.toLocaleString()}
+              {overdue && <span className="sr-only"> (past SLA)</span>}
             </dd>
           </dl>
           <TicketDetailControls
@@ -130,7 +150,7 @@ export default async function TicketDetailPage({
             assignees={assignees}
           />
         </aside>
-      </main>
-    </div>
+      </div>
+    </PageBody>
   );
 }

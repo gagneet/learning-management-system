@@ -1,8 +1,11 @@
 "use client";
+// @featuretrace:governance — Approve / reject one request (a reason is required to reject); POST → router.refresh.
+// Layer: frontend
+// Related: app/dashboard/supervisor/governance/approvals/page.tsx
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { button, input } from "@/components/tickets/ticketUi";
+import { button, dangerFill, input, primaryFill } from "@/components/tickets/ticketUi";
 
 export default function ApprovalActions({ id, canApprove, canReject }: { id: string; canApprove: boolean; canReject: boolean }) {
   const router = useRouter();
@@ -34,20 +37,20 @@ export default function ApprovalActions({ id, canApprove, canReject }: { id: str
   }
 
   return (
-    <div className="space-y-2">
-      <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+    <div className="flex flex-col gap-3">
+      <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
         Comment {canReject && "(required to reject)"}
-        <textarea value={comments} onChange={(e) => setComments(e.target.value)} rows={2} className={input} />
+        <textarea value={comments} onChange={(e) => setComments(e.target.value)} rows={3} className={input} />
       </label>
-      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-      <div className="flex gap-3">
+      {error && <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">{error}</p>}
+      <div className="flex flex-wrap gap-3">
         {canApprove && (
-          <button type="button" disabled={busy} onClick={() => decide("approve")} className={`${button} bg-green-600 text-white hover:bg-green-700`}>
+          <button type="button" disabled={busy} onClick={() => decide("approve")} className={`${button} ${primaryFill}`}>
             Approve
           </button>
         )}
         {canReject && (
-          <button type="button" disabled={busy} onClick={() => decide("reject")} className={`${button} bg-red-600 text-white hover:bg-red-700`}>
+          <button type="button" disabled={busy} onClick={() => decide("reject")} className={`${button} ${dangerFill}`}>
             Reject
           </button>
         )}

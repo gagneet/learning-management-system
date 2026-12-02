@@ -1,8 +1,11 @@
 "use client";
+// @featuretrace:tickets — New-ticket form (opens from the list header); POST /api/tickets → router.refresh.
+// Layer: frontend
+// Related: components/tickets/TicketListPage.tsx, components/tickets/ticketUi.ts
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { TICKET_PRIORITIES, TICKET_TYPES, button, card, input, label } from "./ticketUi";
+import { TICKET_PRIORITIES, TICKET_TYPES, button, card, input, label, primaryFill, secondaryFill } from "./ticketUi";
 
 export default function TicketCreateForm() {
   const router = useRouter();
@@ -36,43 +39,43 @@ export default function TicketCreateForm() {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>
+      <button type="button" onClick={() => setOpen(true)} className={`${button} ${primaryFill}`}>
         New ticket
       </button>
     );
   }
 
   return (
-    <form onSubmit={submit} className={`${card} p-6 space-y-4`} aria-label="Create ticket">
-      <h2 className="text-lg font-bold text-gray-900 dark:text-white">New ticket</h2>
-      <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+    <form onSubmit={submit} className={`${card} flex flex-col gap-4 p-5`} aria-label="Create ticket">
+      <h2 className="text-base font-semibold text-ink dark:text-white">New ticket</h2>
+      <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
         Subject
         <input name="subject" required minLength={5} maxLength={200} className={input} />
       </label>
-      <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+      <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
         Description
         <textarea name="description" required minLength={10} maxLength={2000} rows={4} className={input} />
       </label>
       <div className="flex flex-wrap gap-4">
-        <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+        <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
           Type
           <select name="type" defaultValue="GENERAL" className={input}>
             {TICKET_TYPES.map((t) => <option key={t} value={t}>{label(t)}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm text-gray-700 dark:text-gray-300">
+        <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
           Priority
           <select name="priority" defaultValue="MEDIUM" className={input}>
             {TICKET_PRIORITIES.map((p) => <option key={p} value={p}>{label(p)}</option>)}
           </select>
         </label>
       </div>
-      {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">{error}</p>}
       <div className="flex gap-3">
-        <button type="submit" disabled={saving} className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>
+        <button type="submit" disabled={saving} className={`${button} ${primaryFill}`}>
           {saving ? "Creating…" : "Create ticket"}
         </button>
-        <button type="button" onClick={() => setOpen(false)} className={`${button} bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100`}>
+        <button type="button" onClick={() => setOpen(false)} className={`${button} ${secondaryFill}`}>
           Cancel
         </button>
       </div>
