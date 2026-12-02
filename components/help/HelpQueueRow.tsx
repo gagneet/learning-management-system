@@ -40,13 +40,13 @@ export default function HelpQueueRow({ r, href, selected, now, tz }: { r: HelpQu
       <span className="flex w-full items-center gap-2">
         <strong className="flex-1 text-sm font-semibold text-ink dark:text-white">{r.student.name}</strong>
         {open ? (
-          <span className={`font-mono text-[11px] ${long ? "text-amber-700 dark:text-amber-300" : "text-ink-3 dark:text-gray-400"}`}>
+          <span className={`font-mono text-[11px] ${long ? "text-amber-800 dark:text-amber-300" : "text-ink-2 dark:text-gray-300"}`}>
             <span className="sr-only">waiting </span>
             {formatDuration(wait)}
             {long && <span className="sr-only"> (long wait)</span>}
           </span>
         ) : (
-          <time dateTime={r.createdAt.toISOString()} className="font-mono text-[11px] text-ink-3 dark:text-gray-400">
+          <time dateTime={r.createdAt.toISOString()} className="font-mono text-[11px] text-ink-2 dark:text-gray-300">
             {r.createdAt.toLocaleString("en-AU", { timeZone: tz, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
           </time>
         )}
@@ -54,7 +54,7 @@ export default function HelpQueueRow({ r, href, selected, now, tz }: { r: HelpQu
       <span className="line-clamp-2 text-[13px] text-ink-2 dark:text-gray-300">{r.message || "No message — just asked for help."}</span>
       <span className="flex flex-wrap items-center gap-1.5">
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_CLS[r.status]}`}>{HELP_STATUS_LABEL[r.status]}</span>
-        <span className="text-[11px] text-ink-3 dark:text-gray-400">
+        <span className="text-[11px] text-ink-2 dark:text-gray-300">
           {r.priority.toLowerCase()} priority · {r.session.title}
           {r.exercise && ` · ${r.exercise.title}`}
         </span>

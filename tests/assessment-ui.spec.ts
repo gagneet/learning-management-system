@@ -190,7 +190,7 @@ test.describe("Tutor Student Assessment Detail", () => {
       if (studentId) {
         await page.goto(`/dashboard/tutor/students/${studentId}/assessment`);
         // Summary cards: Active subjects, Ready to promote, Total lessons, Chrono age
-        const boldNums = page.locator(".text-2xl.font-bold");
+        const boldNums = page.getByRole("main").getByRole("definition"); // the summary strip (dl)
         await expect(boldNums.first()).toBeVisible();
       }
     }

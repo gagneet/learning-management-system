@@ -1,3 +1,7 @@
+// @featuretrace:tutor-assessment — Printable assessment report (template H): staff in the student's centre, or the student's parent.
+// Layer: frontend
+// Data flow: RBAC + centre / parent check → StudentAgeAssessment (+ lessons, attempts, history) → AssessmentReportClient
+// Related: app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -166,6 +170,7 @@ export default async function AssessmentReportPage({ params }: Props) {
         }))}
         reportGeneratedBy={{ name: user.name ?? null, role: user.role }}
         reportDate={reportDate}
+        canShare={user.role !== "PARENT" && student.parentId !== null}
       />
     </>
   );

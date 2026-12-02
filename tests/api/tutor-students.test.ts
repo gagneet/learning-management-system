@@ -3,7 +3,7 @@
 // Related: lib/tutor-students.ts, components/tutoring/LevelGapBar.tsx
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { averageGap, levelCards, schoolYearLabel, studentFlags, subjectShort } from "@/lib/tutor-students";
+import { averageGap, levelBand, levelCards, schoolYearLabel, studentFlags, subjectShort } from "@/lib/tutor-students";
 import { LevelGapBar } from "@/components/tutoring/LevelGapBar";
 
 const NOW = new Date("2026-12-02T00:00:00Z");
@@ -60,5 +60,14 @@ describe("tutor students", () => {
     expect(cards[1]).toMatchObject({ level: "9.6", done: 25, total: 25, ready: true, levelYear: "Year 4" });
     expect(cards[0].gap).toBeCloseTo(0, 1);
     expect(cards[1].gap).toBeCloseTo(-1, 1);
+  });
+
+  it("names the level band in words", () => {
+    expect(levelBand(0.6)).toBe("Above level");
+    expect(levelBand(0)).toBe("On level");
+    expect(levelBand(-0.8)).toBe("Slightly below");
+    expect(levelBand(-1.5)).toBe("Below level");
+    expect(levelBand(-2.5)).toBe("Well below");
+    expect(levelBand(null)).toBeNull();
   });
 });

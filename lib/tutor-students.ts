@@ -80,3 +80,13 @@ export function levelCards(
       status: p.status,
     }));
 }
+
+/** The assessment page's words for level vs age (same cut-offs as before the redesign). */
+export function levelBand(gap: number | null): string | null {
+  if (gap === null) return null;
+  if (gap >= 0.5) return "Above level";
+  if (gap >= -0.5) return "On level";
+  if (gap >= -1) return "Slightly below";
+  if (gap >= -2) return "Below level";
+  return "Well below";
+}

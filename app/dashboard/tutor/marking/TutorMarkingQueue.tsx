@@ -99,7 +99,7 @@ export default function TutorMarkingQueue({
                   <span className="flex w-full items-center gap-2">
                     <strong className="flex-1 text-sm font-semibold text-ink dark:text-white">{r.studentName}</strong>
                     {at && (
-                      <span className={`font-mono text-[11px] ${late ? "text-amber-700 dark:text-amber-300" : "text-ink-3 dark:text-gray-400"}`}>
+                      <span className={`font-mono text-[11px] ${late ? "text-amber-800 dark:text-amber-300" : "text-ink-2 dark:text-gray-300"}`}>
                         {ageLabel(at, now)}
                         {late && <span className="sr-only"> (past the 48 hour SLA)</span>}
                       </span>
@@ -111,7 +111,7 @@ export default function TutorMarkingQueue({
                       <Icon className="h-[11px] w-[11px]" aria-hidden="true" />
                       {KIND_LABEL[r.kind]}
                     </span>
-                    <span className="truncate text-[11px] text-ink-3 dark:text-gray-400">{r.meta}</span>
+                    <span className="truncate text-[11px] text-ink-2 dark:text-gray-300">{r.meta}</span>
                   </span>
                 </button>
               </li>

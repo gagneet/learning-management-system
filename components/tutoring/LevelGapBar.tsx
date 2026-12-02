@@ -16,7 +16,8 @@ export function LevelGapBar({ gap, limit = 3 }: { gap: number | null; limit?: nu
         <span className="absolute -bottom-0.5 -top-0.5 left-1/2 w-px bg-line-hover dark:bg-gray-500" />
         <span className="absolute top-0.5 h-2 rounded-sm" style={{ left: `${g.left}%`, width: `${Math.max(g.width, 1)}%`, background: c }} />
       </span>
-      <span className="font-mono text-xs dark:!text-gray-100" style={{ color: c }} aria-hidden="true">
+      {/* The number stays ink: orange text on white is under 4.5:1; the bar carries the colour. */}
+      <span className="font-mono text-xs text-ink dark:text-gray-100" aria-hidden="true">
         {signed(gap)} yrs
       </span>
     </span>
