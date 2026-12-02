@@ -329,3 +329,16 @@ Turns the switch on or off for the caller's centre (from the session). Audited.
 **Response (200):** the saved value. **Errors:** 400 (not a boolean, or `centreId` in the body), 401, 403
 
 ---
+
+## v2 Endpoints (2.0.0-beta.3)
+
+### Supervisor overview export
+
+#### GET /api/v1/supervisor-overview/export?period=week|term|year
+The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): key figures, revenue and outstanding fees by month (only for roles that can see money, D5), progress vs expected level, tutor utilisation, marking backlog, every at-risk student and every unplaced student. Uses the same loader as `/dashboard/supervisor`, so the centre scope and money rules match the screen. Text cells that a spreadsheet could run as a formula are prefixed with `'`.
+
+**Authorization:** `CENTER_SUPERVISOR`, `CENTER_ADMIN`, `FINANCE_ADMIN`, `SUPER_ADMIN` (own centre; SUPER_ADMIN all centres)
+
+**Response (200):** `text/csv; charset=utf-8`. **Errors:** 401, 403, 500
+
+---

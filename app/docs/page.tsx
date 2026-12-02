@@ -90,7 +90,7 @@ export default function DocsPage() {
           <SubHeading>Supervisors</SubHeading>
           <Bullets
             items={[
-              "Centre overview and Assessment Analytics: how classes compare with their expected levels, and who is at risk.",
+              "Centre overview and Assessment Analytics: how classes compare with their expected levels, and who is at risk. Export report downloads the overview for the chosen week, term or year as a CSV.",
               "Help Requests and Support Tickets across the centre.",
               "Audit Log: who changed what, and when.",
               "Revenue, Fees & Invoices and Transactions (read only), when the centre admin turns on Staff access.",

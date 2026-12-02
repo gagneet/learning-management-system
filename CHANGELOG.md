@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.3] - 2026-12-02
+
+Third pre-release of the AetherLearn redesign.
+
 ### Added
 - **Export report** on the supervisor centre overview: a CSV for the selected period (`GET /api/v1/supervisor-overview/export?period=`) with key figures, revenue (only where the screen shows money, D5), progress vs expected level, tutor utilisation, marking backlog, every at-risk student and unplaced students. Text cells are guarded against spreadsheet formula injection (PR #96)
 
@@ -14,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The overview's data loading moved to `lib/supervisor/overview.ts`, shared by the page and the export (PR #96)
 - Production shows the demo logins again: `ecosystem.config.cjs` defaults `DEMO_LOGINS` to `'true'`, and a value in `.env.production` overrides it. `CLIENT_IP_HEADER` is passed through when set (PR #95, #96)
 - nginx: the strict 20/min sign-in limit now applies only to password attempts (`/api/auth/callback/credentials`); the rest of NextAuth uses the general API limit (PR #96)
+
+### Security
+- Removed the production `NEXTAUTH_SECRET` from `.env.production.template` and deleted `.env.sample`, which also held the production `DATABASE_URL`. Both credentials were rotated on the server (PR #96)
 
 ## [2.0.0-beta.2] - 2026-12-02
 
@@ -653,7 +660,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.2...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.3...HEAD
+[2.0.0-beta.3]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.2...v2.0.0-beta.3
 [2.0.0-beta.2]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.1...v2.0.0-beta.2
 [2.0.0-beta.1]: https://github.com/gagneet/learning-management-system/compare/v1.18.1...v2.0.0-beta.1
 [1.18.1]: https://github.com/gagneet/learning-management-system/compare/v1.18.0...v1.18.1

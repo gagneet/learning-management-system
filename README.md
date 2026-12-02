@@ -4,15 +4,21 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.0.0-beta.2`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.0.0-beta.3`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x (beta) | `v2.0.0-beta.1`, `v2.0.0-beta.2` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data) |
+| 2.x (beta) | `v2.0.0-beta.1` – `v2.0.0-beta.3` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 `2.0.0` is tagged once the redesign issues are closed; until then fixes ship as `2.0.0-beta.N`.
+
+### New in 2.0.0-beta.3
+- **Export report** on the supervisor centre overview: the selected period as a CSV (key figures, revenue where allowed, progress, tutor utilisation, marking backlog, every at-risk and unplaced student)
+- **Demo logins** on by default for this pre-launch server (`DEMO_LOGINS` in `ecosystem.config.cjs`; `.env.production` can override it)
+- **Sign-in rate limit** applies only to password attempts, so session checks and account switching no longer hit it
+- **Security:** production credentials removed from the committed env templates, and rotated
 
 ### New in 2.0.0-beta.2
 - **Parents** can report an absence from an upcoming session (the tutor is told and a catch-up is set), and have a **Sessions** page and a tutor recognition card
