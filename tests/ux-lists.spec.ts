@@ -208,7 +208,7 @@ test("marking: a student search narrows every section and the totals", async ({ 
   await page.getByLabel("Search student").pressSequentially("zz-nobody", { delay: 30 });
   await expect(page).toHaveURL(/q=zz-nobody/);
   await expect(page.getByRole("status").filter({ hasText: /to mark$/ })).toHaveText("0 items to mark");
-  await expect(page.getByText(/^Homework to Grade \(0\)/)).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Filter by type" }).getByRole("link", { name: "Homework 0" })).toHaveAttribute("href", /q=zz-nobody&type=homework/);
 });
 
 test("content library: Exercises view, course filter and search stay in the URL", async ({ page }) => {
@@ -226,7 +226,7 @@ test("content library: Exercises view, course filter and search stay in the URL"
 test("student profile: the tab is in the URL, so reload and Back keep it", async ({ page }) => {
   await login(page, "teacher");
   await page.goto("/dashboard/tutor/students");
-  await page.locator("a.card-link").first().click();
+  await page.getByRole("main").getByRole("table").getByRole("link").first().click(); // the student's name opens the profile
   await page.waitForURL(/\/dashboard\/tutor\/students\/[^/?]+$/);
   await page.getByRole("button", { name: /Goals/ }).click();
   await expect(page).toHaveURL(/tab=goals/);

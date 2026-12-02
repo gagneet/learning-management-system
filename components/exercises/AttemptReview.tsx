@@ -16,30 +16,30 @@ export interface AttemptWork {
 }
 
 const VERDICT = {
-  true: { mark: "✓", label: "Correct", cls: "text-green-700 dark:text-green-400" },
-  false: { mark: "✗", label: "Incorrect", cls: "text-red-700 dark:text-red-400" },
+  true: { mark: "✓", label: "Correct", cls: "text-need-ok dark:text-green-400" },
+  false: { mark: "✗", label: "Incorrect", cls: "text-need-help dark:text-red-400" },
   null: { mark: "?", label: "Needs your judgement", cls: "text-amber-700 dark:text-amber-400" },
 } as const;
 
 /** Staff only: includes the answer key. */
 export default function AttemptReview({ attempts, emptyText }: { attempts: AttemptWork[]; emptyText: string }) {
-  if (attempts.length === 0) return <p className="text-sm text-gray-500 dark:text-gray-400">{emptyText}</p>;
+  if (attempts.length === 0) return <p className="text-sm text-ink-2 dark:text-gray-300">{emptyText}</p>;
   return (
     <div className="space-y-4">
       {attempts.map((a) => (
-        <section key={a.id} aria-label={`Answers for ${a.exerciseTitle}`} className="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800">
-          <h4 className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+        <section key={a.id} aria-label={`Answers for ${a.exerciseTitle}`} className="rounded-[14px] border border-line bg-white p-3.5 dark:border-gray-700 dark:bg-gray-800">
+          <h4 className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold text-ink dark:text-white">
             <span>{a.exerciseTitle}</span>
-            <span className="font-normal text-gray-600 dark:text-gray-300">
+            <span className="font-mono text-xs font-normal text-ink-2 dark:text-gray-300">
               {a.score !== null ? `Auto score ${a.score}/${a.maxScore}` : "Not auto-scored"}
               {a.submittedAt && ` · ${new Date(a.submittedAt).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}`}
             </span>
           </h4>
           {a.review.length === 0 ? (
-            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">This exercise has no questions recorded.</p>
+            <p className="mt-2 text-sm text-ink-2 dark:text-gray-300">This exercise has no questions recorded.</p>
           ) : (
             <table className="mt-2 w-full text-left text-sm">
-              <thead className="text-xs text-gray-500 dark:text-gray-400">
+              <thead className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400">
                 <tr>
                   <th scope="col" className="py-1 pr-2">Question</th>
                   <th scope="col" className="py-1 pr-2">Student answered</th>
@@ -47,13 +47,13 @@ export default function AttemptReview({ attempts, emptyText }: { attempts: Attem
                   <th scope="col" className="py-1"><span className="sr-only">Result</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 text-gray-800 dark:divide-gray-700 dark:text-gray-200">
+              <tbody className="divide-y divide-line-soft text-ink dark:divide-gray-700 dark:text-gray-200">
                 {a.review.map((r, i) => {
                   const v = VERDICT[String(r.correct) as keyof typeof VERDICT];
                   return (
                     <tr key={i}>
                       <td className="py-1 pr-2">{r.question}</td>
-                      <td className="py-1 pr-2 font-medium">{r.given || <span className="italic text-gray-400">no answer</span>}</td>
+                      <td className="py-1 pr-2 font-medium">{r.given || <span className="italic text-ink-3 dark:text-gray-400">no answer</span>}</td>
                       <td className="py-1 pr-2">{r.expected || "—"}</td>
                       <td className={`py-1 font-bold ${v.cls}`}>
                         <span aria-hidden="true">{v.mark}</span>

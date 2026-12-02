@@ -59,7 +59,8 @@ test("negative: a tutor sees only their own sessions' requests", async ({ page }
   test.skip(!ids.mine || !ids.otherTutor, "needs enrolments in both teachers' sessions");
   await login(page, "teacher");
   await page.goto(search("/dashboard/tutor/help"));
-  await expect(page.getByText(`${TAG} fractions`)).toBeVisible();
+  const queue = page.getByRole("region", { name: "Help queue" }); // template D: the selected request also shows on the right
+  await expect(queue.getByText(`${TAG} fractions`)).toBeVisible();
   await expect(page.getByText(`${TAG} other tutor`)).toHaveCount(0);
 });
 
@@ -84,8 +85,11 @@ test("positive: default view is open requests, waited longest first; a row opens
   await page.goto(`/dashboard/tutor/help?q=${TAG}`);
   await expect(page.getByRole("status").filter({ hasText: "request" })).toHaveText("1 request");
   await expect(page.getByText(`${TAG} resolved`)).toHaveCount(0);
-  await page.getByRole("listitem").filter({ hasText: `${TAG} fractions` }).getByRole("link").click(); // card link = student name
+  // The longest wait is selected on the right straight away; the row (one link) opens its own page.
+  await expect(page.getByRole("region", { name: "Selected item" })).toContainText(`${TAG} fractions`);
+  await page.getByRole("listitem").filter({ hasText: `${TAG} fractions` }).getByRole("link").click();
   await expect(page).toHaveURL(new RegExp(`/dashboard/tutor/help/${ids.mine}$`));
+  await expect(page.getByRole("region", { name: "Selected item" })).toContainText(`${TAG} fractions`);
   await page.getByRole("link", { name: "Help Requests" }).first().click(); // crumb back to the inbox
   await expect(page).toHaveURL(/\/dashboard\/tutor\/help$/);
 });

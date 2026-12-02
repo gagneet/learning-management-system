@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 
 export function QueueLayout({
-  header, list, preview, panel, listLabel = "Queue",
+  header, list, preview, panel, listLabel = "Queue", footer,
 }: {
   /** Title + KPIs strip (white bar). */
   header: ReactNode;
@@ -14,6 +14,8 @@ export function QueueLayout({
   /** Actions for the selected item; omit for a two-pane queue. */
   panel?: ReactNode;
   listLabel?: string;
+  /** Optional full-width content under the panes (secondary lists that aren't queue items). */
+  footer?: ReactNode;
 }) {
   return (
     <main id="main-content" className="flex min-h-[calc(100vh-112px)] flex-1 flex-col">
@@ -31,6 +33,7 @@ export function QueueLayout({
           </section>
         )}
       </div>
+      {footer && <div className="border-t border-line bg-paper px-7 py-6 dark:border-gray-700 dark:bg-gray-900">{footer}</div>}
     </main>
   );
 }

@@ -1,4 +1,4 @@
-// @featuretrace:marking-review — E2E: the marking queue shows the lesson and the student's answers, and its student links work.
+// @featuretrace:marking-review — E2E: the marking queue (template D) shows the lesson and the student's answers, and its student links work.
 // Layer: test
 // Data flow: tutor browser → /dashboard/tutor/marking, /dashboard/tutor/homework/[id] (centre-scoped)
 // Related: app/dashboard/tutor/marking/page.tsx
@@ -11,9 +11,12 @@ test.describe("Marking queue", () => {
   test("a submitted lesson opens with the lesson and what the student did", async ({ page }) => {
     await login(page, "teacher");
     await page.goto("/dashboard/tutor/marking");
-    const mark = page.getByRole("button", { name: "Mark", exact: true }).first();
+    // Queue (template D): a lesson row selects it; the work shows in the middle pane, the mark panel on the right.
+    await page.goto("/dashboard/tutor/marking?type=lesson");
+    const mark = page.getByTestId("queue-row").first();
     test.skip((await mark.count()) === 0, "no submitted lessons in the seed for teacher@lms.com");
     await mark.click();
+    await expect(mark).toHaveAttribute("aria-current", "true");
     await expect(page.getByText("The lesson", { exact: true })).toBeVisible();
     await expect(page.getByText(/^What .* did$/)).toBeVisible();
     // Either the answer table or the explicit "no answers" note — never just a title.
@@ -37,5 +40,23 @@ test.describe("Marking queue", () => {
     await login(page, "teacher");
     await page.goto(`/dashboard/tutor/homework/${hw!.id}`);
     await expect(page.getByRole("heading", { name: "What the student answered" })).toBeVisible();
+    // The detail pane of the same queue: this item is selected and the mark panel offers the grade.
+    await expect(page.getByRole("region", { name: "Actions" }).getByRole("button", { name: /Save grade|Update grade/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Work to mark" })).toBeVisible();
+  });
+
+  test("an auto-marked item has the score filled in and the rubric is optional", async ({ page }) => {
+    await login(page, "teacher");
+    await page.goto("/dashboard/tutor/marking");
+    const rows = page.getByTestId("queue-row");
+    test.skip((await rows.count()) === 0, "nothing to mark for teacher@lms.com");
+    await rows.first().click();
+    const panel = page.getByRole("region", { name: "Actions" });
+    await expect(panel.getByRole("heading", { name: "Mark" })).toBeVisible();
+    const rubric = panel.getByRole("button", { name: /^Rubric/ });
+    if ((await rubric.getAttribute("aria-expanded")) === "false") {
+      await expect(rubric).toContainText("optional");
+      await expect(panel.getByLabel(/^Score/)).not.toHaveValue("");
+    }
   });
 });

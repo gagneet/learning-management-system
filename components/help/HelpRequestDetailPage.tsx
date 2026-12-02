@@ -1,14 +1,14 @@
 // @featuretrace:help-request — One help request: who, where, what, its timeline, and the steps this viewer can take.
 // Layer: frontend
 // Data flow: auth() → HelpRequest + AuditEvent (UPDATE rows) → helpTimeline / helpActions → HelpRequestActions (centre-scoped)
-// Related: lib/help-requests.ts, components/help/HelpRequestActions.tsx,
+// Related: lib/help-requests.ts, lib/help-detail.ts, components/help/HelpRequestActions.tsx,
 //          app/dashboard/{tutor,supervisor}/help/[id]/page.tsx (students have their own: app/dashboard/student/help/[id]/page.tsx)
 // Tests: tests/help-requests.spec.ts
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { loadHelpRequest } from "@/lib/help-detail";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { canRunConsole } from "@/lib/tutoring/console";
 import { HELP_STAFF_ROLES, HELP_STATUS_LABEL, helpActions, helpTimeline } from "@/lib/help-requests";
@@ -27,22 +27,11 @@ export default async function HelpRequestDetailPage({ id, allowedRoles }: { id: 
   const { user } = session;
   if (!allowedRoles.includes(user.role as Role)) redirect("/dashboard");
 
-  const req = await prisma.helpRequest.findUnique({
-    where: { id },
-    include: {
-      student: { select: { name: true } },
-      session: { select: { id: true, title: true, startTime: true, tutorId: true, centreId: true } },
-      exercise: { select: { title: true } },
-    },
-  });
-  if (!req || (user.role !== "SUPER_ADMIN" && req.centreId !== user.centerId)) notFound();
+  const loaded = await loadHelpRequest(id);
+  const req = loaded?.req;
+  if (!loaded || !req || (user.role !== "SUPER_ADMIN" && req.centreId !== user.centerId)) notFound();
   if (user.role === "STUDENT" && req.studentId !== user.id) redirect("/dashboard/student/help");
-
-  const events = await prisma.auditEvent.findMany({
-    where: { resourceType: "HelpRequest", resourceId: id, action: "UPDATE" },
-    select: { userName: true, createdAt: true, afterState: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const { events } = loaded;
   const steps = helpTimeline(req, events);
   const staff = HELP_STAFF_ROLES.includes(user.role);
   const consoleHref =
