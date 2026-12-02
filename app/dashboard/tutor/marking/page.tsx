@@ -1,4 +1,11 @@
+// @featuretrace:list-toolkit — Marking queue: student search across every section, true totals, oldest-first lists capped at 50 (UX-7d).
+// Layer: frontend
+// Data flow: ?q= → markingWhere-style student filters → counts + oldest 50 per section
+// Related: lib/list-params.ts, components/list/ListToolbar.tsx
+import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
+import { escapeLike, parseListParams, type ListSpec, type SearchParams } from "@/lib/list-params";
+import ListToolbar from "@/components/list/ListToolbar";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
@@ -16,7 +23,17 @@ function lessonObjectives(v: unknown): string[] {
     .filter(Boolean);
 }
 
-export default async function TutorMarkingPage() {
+const BASE = "/dashboard/tutor/marking";
+const CAP = 50; // a work queue: oldest first; the totals say how much more is waiting
+const SPEC: ListSpec<"oldest", never> = { sorts: ["oldest"], defaultSort: "oldest", defaultDir: "asc", filters: {} };
+
+function Capped({ shown, total }: { shown: number; total: number }) {
+  return shown < total ? (
+    <p className="mb-3 text-sm text-gray-700 dark:text-gray-300">Showing the oldest {shown} of {total}. Mark these first, or search for a student.</p>
+  ) : null;
+}
+
+export default async function TutorMarkingPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
 
   if (!session) {
@@ -34,17 +51,42 @@ export default async function TutorMarkingPage() {
     redirect("/dashboard");
   }
 
+  const { q } = parseListParams(await searchParams, SPEC);
+  const named = q ? { name: { contains: escapeLike(q), mode: "insensitive" as const } } : undefined;
+
+  const attentionWhere: Prisma.EnrollmentWhereInput = {
+    course: { teacherId: user.id },
+    progress: { lt: 50, gt: 0 }, // started, but under half way
+    ...(named && { user: named }),
+  };
+  const notStartedWhere: Prisma.EnrollmentWhereInput = { course: { teacherId: user.id }, progress: 0, ...(named && { user: named }) };
+  const lessonsWhere: Prisma.AgeLessonCompletionWhereInput = {
+    status: "SUBMITTED",
+    placement: { placedById: user.id, centreId },
+    ...(named && { student: named }),
+  };
+  const paperWhere: Prisma.PaperWorkWhereInput = {
+    centreId, markedAt: null, enrollment: { session: { tutorId: user.id } }, ...(named && { student: named }),
+  };
+  // Homework this tutor set (most has no course), or set on a course they teach.
+  const homeworkWhere: Prisma.HomeworkAssignmentWhereInput = {
+    centreId,
+    status: "SUBMITTED",
+    OR: [{ assignedById: user.id }, { course: { teacherId: user.id } }],
+    ...(named && { student: named }),
+  };
+  const [attentionTotal, notStartedTotal, lessonsTotal, paperTotal, homeworkTotal] = await Promise.all([
+    prisma.enrollment.count({ where: attentionWhere }),
+    prisma.enrollment.count({ where: notStartedWhere }),
+    prisma.ageLessonCompletion.count({ where: lessonsWhere }),
+    prisma.paperWork.count({ where: paperWhere }),
+    prisma.homeworkAssignment.count({ where: homeworkWhere }),
+  ]);
+
   // Fetch students with low progress that need attention
   const enrollmentsNeedingReview = await prisma.enrollment.findMany({
-    where: {
-      course: {
-        teacherId: user.id,
-      },
-      progress: {
-        lt: 50, // Less than 50% progress
-        gt: 0,  // But has started
-      },
-    },
+    where: attentionWhere,
+    take: CAP,
     include: {
       user: {
         select: {
@@ -67,12 +109,8 @@ export default async function TutorMarkingPage() {
 
   // Fetch students who haven't started
   const notStarted = await prisma.enrollment.findMany({
-    where: {
-      course: {
-        teacherId: user.id,
-      },
-      progress: 0,
-    },
+    where: notStartedWhere,
+    take: CAP,
     include: {
       user: {
         select: {
@@ -95,13 +133,7 @@ export default async function TutorMarkingPage() {
 
   // Fetch submitted assessment lesson completions from this teacher's placements
   const submittedLessonsRaw = await prisma.ageLessonCompletion.findMany({
-    where: {
-      status: "SUBMITTED",
-      placement: {
-        placedById: user.id,
-        centreId,
-      },
-    },
+    where: lessonsWhere,
     include: {
       student: { select: { id: true, name: true, email: true } },
       lesson: {
@@ -125,7 +157,7 @@ export default async function TutorMarkingPage() {
       },
     },
     orderBy: { completedAt: "asc" }, // oldest submissions first
-    take: 50,
+    take: CAP,
   });
 
   // What each student actually did on the submitted lessons: their latest answers to the lesson's exercises.
@@ -174,7 +206,7 @@ export default async function TutorMarkingPage() {
 
   // Paper work photographed in this tutor's sessions, not yet marked (TC-8).
   const paperToMark = await prisma.paperWork.findMany({
-    where: { centreId, markedAt: null, enrollment: { session: { tutorId: user.id } } },
+    where: paperWhere,
     select: {
       id: true,
       mimeType: true,
@@ -186,17 +218,13 @@ export default async function TutorMarkingPage() {
       planItem: { select: { title: true } },
     },
     orderBy: { createdAt: "asc" },
-    take: 50,
+    take: CAP,
   });
 
-  // Fetch homework assignments that need grading (Phase 1 feature)
-  // Homework this tutor set (most has no course), or set on a course they teach.
+  // Homework submitted but not yet graded.
   const homeworkToGrade = await prisma.homeworkAssignment.findMany({
-    where: {
-      centreId,
-      status: "SUBMITTED", // Submitted but not yet graded
-      OR: [{ assignedById: user.id }, { course: { teacherId: user.id } }],
-    },
+    where: homeworkWhere,
+    take: CAP,
     include: {
       student: {
         select: {
@@ -236,19 +264,34 @@ export default async function TutorMarkingPage() {
 
         {/* Summary Cards */}
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-          <StatTile href="#lessons" icon="📚" value={submittedLessons.length} label="Lessons to Mark" valueClassName="text-indigo-700 dark:text-indigo-300" />
-          <StatTile href="#homework" icon="📝" value={homeworkToGrade.length} label="Homework to Grade" valueClassName="text-orange-700 dark:text-orange-300" />
-          <StatTile href="#attention" icon="⚠️" value={enrollmentsNeedingReview.length} label="Need Attention" valueClassName="text-yellow-700 dark:text-yellow-300" />
-          <StatTile href={notStarted.length ? "#not-started" : undefined} icon="🚫" value={notStarted.length} label="Not Started" valueClassName="text-red-700 dark:text-red-300" />
+          <StatTile href="#lessons" icon="📚" value={lessonsTotal} label="Lessons to Mark" valueClassName="text-indigo-700 dark:text-indigo-300" />
+          <StatTile href="#homework" icon="📝" value={homeworkTotal} label="Homework to Grade" valueClassName="text-orange-700 dark:text-orange-300" />
+          <StatTile href="#attention" icon="⚠️" value={attentionTotal} label="Need Attention" valueClassName="text-yellow-700 dark:text-yellow-300" />
+          <StatTile href={notStartedTotal ? "#not-started" : undefined} icon="🚫" value={notStartedTotal} label="Not Started" valueClassName="text-red-700 dark:text-red-300" />
+        </div>
+
+        <div className="mb-8">
+          <ListToolbar
+            id="marking"
+            label="Marking queue"
+            searchLabel="Search student"
+            stateKey=""
+            clearHref={BASE}
+            filtered={q !== ""}
+            total={lessonsTotal + paperTotal + homeworkTotal}
+            noun={["item to mark", "items to mark"]}
+          />
         </div>
 
         {/* Assessment Lessons — rendered above homework (highest priority) */}
         <div id="lessons" className="scroll-mt-24">
+          <Capped shown={submittedLessons.length} total={lessonsTotal} />
           <LessonMarkingQueue submittedLessons={submittedLessons} />
         </div>
 
         <section aria-labelledby="paper-title" className="mb-8 rounded-lg bg-white p-6 shadow-lg dark:bg-gray-800">
-          <h2 id="paper-title" className="mb-4 text-2xl font-bold text-gray-900 dark:text-white">Paper work to mark ({paperToMark.length})</h2>
+          <h2 id="paper-title" className="mb-4 text-2xl font-bold text-gray-900 dark:text-white">Paper work to mark ({paperTotal})</h2>
+          <Capped shown={paperToMark.length} total={paperTotal} />
           {paperToMark.length === 0 ? (
             <p className="text-gray-600 dark:text-gray-300">No paper work waiting. Photos taken in your sessions appear here.</p>
           ) : (
@@ -275,8 +318,9 @@ export default async function TutorMarkingPage() {
         {/* Homework to Grade */}
         <div id="homework" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Homework to Grade ({homeworkToGrade.length})
+            Homework to Grade ({homeworkTotal})
           </h2>
+          <Capped shown={homeworkToGrade.length} total={homeworkTotal} />
 
           {homeworkToGrade.length === 0 ? (
             <div className="text-center py-12">
@@ -344,8 +388,9 @@ export default async function TutorMarkingPage() {
         {/* Students Needing Attention */}
         <div id="attention" className="scroll-mt-24 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 mb-8">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-            Students Needing Attention ({enrollmentsNeedingReview.length})
+            Students Needing Attention ({attentionTotal})
           </h2>
+          <Capped shown={enrollmentsNeedingReview.length} total={attentionTotal} />
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
             Students with less than 50% progress who need support
           </p>
@@ -429,8 +474,9 @@ export default async function TutorMarkingPage() {
         {notStarted.length > 0 && (
           <div id="not-started" className="scroll-mt-24 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-6">
             <h3 className="text-xl font-bold text-yellow-900 dark:text-yellow-100 mb-4">
-              Students Who Haven&apos;t Started ({notStarted.length})
+              Students Who Haven&apos;t Started ({notStartedTotal})
             </h3>
+            <Capped shown={notStarted.length} total={notStartedTotal} />
             <div className="space-y-2">
               {notStarted.map((enrollment) => (
                 <div

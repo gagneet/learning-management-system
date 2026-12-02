@@ -198,3 +198,38 @@ test("assessment risk: the tab lives in the URL; Back returns to All", async ({ 
   await page.goBack();
   await expect(tab(/^All/)).toHaveAttribute("aria-pressed", "true");
 });
+
+// UX-7d — tutor marking, content library, student profile tabs.
+test("marking: a student search narrows every section and the totals", async ({ page }) => {
+  await login(page, "teacher");
+  await page.goto("/dashboard/tutor/marking");
+  await page.getByLabel("Search student").pressSequentially("zz-nobody", { delay: 30 });
+  await expect(page).toHaveURL(/q=zz-nobody/);
+  await expect(page.getByRole("status").filter({ hasText: /to mark$/ })).toHaveText("0 items to mark");
+  await expect(page.getByText(/^Homework to Grade \(0\)/)).toBeVisible();
+});
+
+test("content library: Exercises view, course filter and search stay in the URL", async ({ page }) => {
+  await login(page, "teacher");
+  await page.goto("/dashboard/tutor/content-library");
+  await expect(page.getByRole("link", { name: "Courses", exact: true })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "All Exercises" }).click();
+  await expect(page).toHaveURL(/view=exercises/);
+  await expect(page.getByRole("status").filter({ hasText: /exercises?$/ })).toHaveText(/^\d+ exercises?$/);
+  await page.getByLabel("Search exercise title").pressSequentially("zz-nobody", { delay: 30 });
+  await expect(page).toHaveURL(/view=exercises.*q=zz-nobody|q=zz-nobody.*view=exercises/);
+  await expect(page.getByText("No matches.")).toBeVisible();
+});
+
+test("student profile: the tab is in the URL, so reload and Back keep it", async ({ page }) => {
+  await login(page, "teacher");
+  await page.goto("/dashboard/tutor/students");
+  await page.locator("a.card-link").first().click();
+  await page.waitForURL(/\/dashboard\/tutor\/students\/[^/?]+$/);
+  await page.getByRole("button", { name: /Goals/ }).click();
+  await expect(page).toHaveURL(/tab=goals/);
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Goals/ })).toHaveAttribute("aria-pressed", "true");
+  await page.goBack();
+  await expect(page.getByRole("button", { name: /Overview/ })).toHaveAttribute("aria-pressed", "true");
+});

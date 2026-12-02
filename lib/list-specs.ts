@@ -179,3 +179,21 @@ export function loginLogsWhere(viewer: Viewer, p: ListParams<"created", "result"
     ...(p.q && { OR: [{ email: like(p.q) }, { userName: like(p.q) }, { ipAddress: like(p.q) }] }),
   };
 }
+
+export const CONTENT_SPEC: ListSpec<"title", "view" | "course"> = {
+  sorts: ["title"], defaultSort: "title", defaultDir: "asc",
+  filters: { view: { allowed: ["courses", "exercises"] }, course: { allowed: ID } },
+};
+type ContentParams = ListParams<"title", "view" | "course">;
+
+export function contentCoursesWhere(centreId: string, p: ContentParams): Prisma.CourseWhereInput {
+  return { centerId: centreId, ...(p.q && { title: like(p.q) }) };
+}
+
+/** Course (add-on) exercises in this centre; level-lesson exercises live in the curriculum screens. */
+export function contentExercisesWhere(centreId: string, p: ContentParams): Prisma.ExerciseWhereInput {
+  return {
+    lesson: { module: { course: { centerId: centreId, ...(p.filters.course && { id: p.filters.course }) } } },
+    ...(p.q && { title: like(p.q) }),
+  };
+}
