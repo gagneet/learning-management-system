@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#F6F8F7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#0E6E78;text-decoration:none}a:hover{color:#09545C}button{font-family:inherit}</style>
+</helmet>
+<div style="width:1440px;min-height:100vh;background:#F6F8F7;display:flex;flex-direction:column">
+  <header style="display:flex;align-items:center;gap:8px;padding:0 40px;height:76px;background:#FFFFFF;border-bottom:1px solid #E2E8E6">
+    <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:40px;width:auto;margin-right:28px"></img>
+    <a href="Student Home - Middle (9-13).dc.html" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;color:#4A5260;font-size:15px"><l-i n="home" s="18"></l-i>Today</a>
+    <a href="Student Lesson Player.dc.html" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;color:#4A5260;font-size:15px"><l-i n="book-open" s="18"></l-i>My lessons</a>
+    <a href="#" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;color:#4A5260;font-size:15px"><l-i n="file-check" s="18"></l-i>Homework</a>
+    <a href="#" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;background:#E1F2F1;color:#0E6E78;font-size:15px;font-weight:600"><l-i n="award" s="18"></l-i>Awards</a>
+    <a href="#" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;color:#4A5260;font-size:15px"><l-i n="target" s="18"></l-i>Goals</a>
+    <span style="margin-left:auto;width:44px;height:44px;border-radius:22px;background:#0E7C86;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">AP</span>
+  </header>
+
+  <main style="padding:32px 40px 48px;display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;align-items:flex-end;gap:20px">
+      <div style="flex:1"><h1 style="margin:0;font-size:34px;font-weight:600;letter-spacing:-0.02em">My awards</h1><p style="margin:6px 0 0;font-size:17px;color:#4A5260;font-family:'Atkinson Hyperlegible',sans-serif">You earn points by mastering lessons and reaching goals, not by doing more questions.</p></div>
+    </div>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,0.9fr);gap:20px">
+      <sc-for list="{{ levels }}" as="l" hint-placeholder-count="2">
+        <div style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;border-radius:12px;background:#E1F2F1;color:#0E6E78;display:flex;align-items:center;justify-content:center"><l-i n="{{ l.icon }}" s="20"></l-i></span><div style="flex:1;display:flex;flex-direction:column"><strong style="font-size:17px;font-weight:600">{{ l.n }}</strong><span style="font-size:13px;color:#4A5260">{{ l.sub }}</span></div><span style="font-size:24px;font-weight:600">{{ l.lv }}</span></div>
+          <div style="display:flex;gap:5px"><sc-for list="{{ l.bars }}" as="b" hint-placeholder-count="8"><span style="flex:1;height:12px;border-radius:6px;background:{{ b }}"></span></sc-for></div>
+          <span style="font-size:14px;color:#4A5260">{{ l.next }}</span>
+        </div>
+      </sc-for>
+      <div style="background:#1C2430;color:#fff;border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:10px">
+        <span style="font-size:14px;opacity:0.8">Mastery points</span>
+        <span style="font-size:44px;font-weight:600;line-height:1">640</span>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:0.85;margin-top:auto"><span>+50 · lesson mastered</span><span>+150 · goal reached</span><span>+200 · promotion test passed</span></div>
+      </div>
+    </section>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start">
+      <div style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;align-items:center"><h2 style="margin:0;font-size:20px;font-weight:600;flex:1">Badges</h2><span style="font-size:14px;color:#4A5260">5 of 9 earned</span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+          <sc-for list="{{ badges }}" as="b" hint-placeholder-count="9">
+            <div style="display:flex;gap:14px;align-items:center;padding:14px;border-radius:16px;background:{{ b.bg }};border:1px solid {{ b.border }}">
+              <span style="width:54px;height:54px;border-radius:27px;background:{{ b.disc }};color:{{ b.ic }};display:flex;align-items:center;justify-content:center;flex:none"><l-i n="{{ b.icon }}" s="26"></l-i></span>
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><strong style="font-size:14px;font-weight:600;color:{{ b.tc }}">{{ b.n }}</strong><span style="font-size:12px;color:#4A5260;line-height:1.35">{{ b.d }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;padding-top:6px">
+          <h2 style="margin:0;font-size:20px;font-weight:600">Certificates</h2>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+            <div style="height:120px;border-radius:14px;background:repeating-linear-gradient(45deg,#F3F6F5 0 8px,#EAEFED 8px 16px);border:1px solid #E2E8E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#4A5260"><span>certificate artwork</span><strong style="font-family:Lexend;font-size:13px;font-weight:500;color:#1C2430">Numeracy Level 6</strong></div>
+            <div style="height:120px;border-radius:14px;background:repeating-linear-gradient(45deg,#F3F6F5 0 8px,#EAEFED 8px 16px);border:1px solid #E2E8E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#4A5260"><span>certificate artwork</span><strong style="font-family:Lexend;font-size:13px;font-weight:500;color:#1C2430">Reading Level 5</strong></div>
+            <div style="height:120px;border-radius:14px;border:2px dashed #D5DDDA;display:flex;align-items:center;justify-content:center;font-size:13px;color:#4A5260;text-align:center;padding:0 16px">Numeracy Level 7 · 5 lessons to go</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="color:#E0A100"><l-i n="star" s="20"></l-i></span><h2 style="margin:0;font-size:20px;font-weight:600;flex:1">Stars from tutors</h2><span style="font-size:14px;color:#4A5260">12 this term</span></div>
+          <sc-for list="{{ stars }}" as="s" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #EEF2F1">
+              <div style="display:flex;justify-content:space-between;font-size:13px"><strong style="font-weight:600;color:#8A5A00">{{ s.k }}</strong><span style="color:#4A5260">{{ s.w }}</span></div>
+              <p style="margin:0;font-size:15px;line-height:1.45;font-family:'Atkinson Hyperlegible',sans-serif">{{ s.t }}</p>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center"><h2 style="margin:0;font-size:20px;font-weight:600;flex:1">Prize shelf</h2><span style="font-size:13px;color:#4A5260">at the front desk</span></div>
+          <sc-for list="{{ prizes }}" as="p" hint-placeholder-count="3">
+            <div style="display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #EEF2F1">
+              <span style="width:52px;height:52px;border-radius:12px;background:repeating-linear-gradient(45deg,#F3F6F5 0 6px,#EAEFED 6px 12px);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:#4A5260">photo</span>
+              <div style="display:flex;flex-direction:column"><strong style="font-size:15px;font-weight:500">{{ p.n }}</strong><span style="font-size:13px;color:#4A5260">{{ p.cost }} points</span></div>
+              <button onClick="{{ p.go }}" style="height:40px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:{{ p.bd }};background:{{ p.bg }};color:{{ p.c }}">{{ p.label }}</button>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { redeemed: { 'Book voucher': 'pending' } };
+  renderVals() {
+    const bars = (d, n = 8) => Array.from({ length: n }, (_, i) => (i < d ? '#0E7C86' : '#E2E8E6'));
+    const levels = [
+      { n: 'Numeracy', sub: 'Year 5 is Level 7', lv: 'L7', icon: 'calculator', bars: bars(3), next: '5 lessons, then the promotion test' },
+      { n: 'Reading', sub: 'Year 5 is Level 7', lv: 'L6', icon: 'book-open', bars: bars(5), next: '3 lessons to Level 7' },
+    ];
+    const B = [
+      ['First mastery', 'Mastered your first lesson', 'sparkles', 1], ['Level up: Numeracy 6', 'Passed a promotion test', 'trending-up', 1], ['Kept trying', 'Came back to a hard lesson and mastered it', 'refresh-cw', 1],
+      ['Goal getter', 'Reached a goal you set', 'target', 1], ['Checked my work', 'Found and fixed your own mistake 5 times', 'search', 1], ['Team player', 'Helped your group reach its goal', 'users', 0],
+      ['Level up: Reading 7', 'Pass the Reading promotion test', 'book-open', 0], ['Homework hero', 'Finish 4 homework sets to standard', 'file-check', 0], ['Full term', 'Attend every week of a term (repairs count)', 'calendar-check', 0],
+    ];
+    const badges = B.map(([n, d, icon, e]) => ({ n, d, icon, bg: e ? '#FFFFFF' : '#F6F8F7', border: e ? '#E2E8E6' : '#EEF2F1', disc: e ? '#FFF1C9' : '#EEF2F1', ic: e ? '#8A5A00' : '#9AA3A0', tc: e ? '#1C2430' : '#4A5260' }));
+    const stars = [
+      { k: 'Great strategy', w: 'Tue · Ms Priya', t: 'You drew the word problem out first and caught your own mistake.' },
+      { k: 'Kept trying', w: 'Last week · Ms Priya', t: 'Equivalent fractions took three goes and you didn\u2019t give up.' },
+      { k: 'Helped a friend', w: 'Last week · Mr Marcus', t: 'You explained place value to Ethan really clearly.' },
+    ];
+    const r = this.state.redeemed;
+    const prizes = [['Pencil set', 200], ['Book voucher', 600], ['Choose the group game', 300]].map(([n, cost]) => {
+      const s = r[n], can = cost <= 640;
+      return {
+        n, cost, label: s === 'pending' ? 'Waiting for desk' : can ? 'Choose' : 'Need ' + (cost - 640),
+        bg: s === 'pending' ? '#FFF6E8' : can ? '#0E7C86' : '#F6F8F7', c: s === 'pending' ? '#9A4A0C' : can ? '#fff' : '#7A8582', bd: s === 'pending' ? '1px solid #F5DDB8' : 'none',
+        go: () => can && !s && this.setState({ redeemed: { ...r, [n]: 'pending' } }),
+      };
+    });
+    return { levels, badges, stars, prizes };
+  }
+}
+</script>
+</body>
+</html>

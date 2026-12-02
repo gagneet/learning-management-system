@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#FFF6E5;font-family:Lexend,sans-serif;color:#2A2340;-webkit-font-smoothing:antialiased}a{color:#0E6E78;text-decoration:none}a:hover{color:#09545C}button{font-family:inherit}</style>
+</helmet>
+<div style="width:1440px;min-height:100vh;background:#FFF6E5;display:flex">
+  <nav aria-label="Main" style="width:124px;flex:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0;background:#FFFFFF;border-right:3px solid #F3E4C6">
+    <img src="assets/aetherlearn-favicon.png" alt="AetherLearn" style="width:64px;height:64px;object-fit:contain;margin-bottom:12px"></img>
+    <a href="#" aria-label="Home" style="width:84px;height:84px;border-radius:26px;background:#0E7C86;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600"><l-i n="home" s="34"></l-i>Home</a>
+    <a href="Student Lesson Player.dc.html" aria-label="Play and learn" style="width:84px;height:84px;border-radius:26px;background:#FFEBD2;color:#9A4A0C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600"><l-i n="rocket" s="34"></l-i>Learn</a>
+    <a href="Student Awards.dc.html" aria-label="My stars" style="width:84px;height:84px;border-radius:26px;background:#FFF1B8;color:#7A5A00;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600"><l-i n="star" s="34"></l-i>Stars</a>
+    <a href="#" aria-label="My map" style="width:84px;height:84px;border-radius:26px;background:#DCEBFF;color:#1F4E9A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:600"><l-i n="map" s="34"></l-i>Map</a>
+    <button aria-label="I need help" style="margin-top:auto;width:84px;height:84px;border-radius:42px;border:none;background:#E5484D;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 6px 0 #B9343A"><l-i n="hand" s="34"></l-i>Help</button>
+  </nav>
+
+  <main style="flex:1;padding:36px 48px 48px;display:flex;flex-direction:column;gap:28px">
+    <header style="display:flex;align-items:center;gap:20px">
+      <span style="width:88px;height:88px;border-radius:44px;background:repeating-linear-gradient(45deg,#FFE3C7 0 8px,#FFD8B0 8px 16px);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:10px;color:#9A4A0C;border:4px solid #fff;box-shadow:0 4px 0 #F3E4C6">avatar</span>
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+        <h1 style="margin:0;font-size:48px;font-weight:700;letter-spacing:-0.02em">Hi Mia!</h1>
+        <p style="margin:0;font-size:24px;color:#5A5170;font-family:'Atkinson Hyperlegible',sans-serif">You have 3 things to do today.</p>
+      </div>
+      <button style="display:flex;align-items:center;gap:12px;height:72px;padding:0 28px;border-radius:36px;border:3px solid #0E7C86;background:#fff;color:#0E7C86;font-size:22px;font-weight:600;cursor:pointer"><l-i n="volume-2" s="30"></l-i>Read to me</button>
+    </header>
+
+    <section aria-label="Today" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+      <div style="display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:32px;background:#E3F4EA;border:3px solid #BFE3CD">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span style="width:56px;height:56px;border-radius:28px;background:#2E7D4F;color:#fff;display:flex;align-items:center;justify-content:center"><l-i n="check" s="32"></l-i></span><span style="font-size:20px;font-weight:600;color:#2E7D4F">Done!</span></div>
+        <div style="height:150px;border-radius:22px;background:repeating-linear-gradient(45deg,#D2EBDB 0 10px,#C6E5D1 10px 20px);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:13px;color:#2E7D4F">picture: listening</div>
+        <strong style="font-size:28px;font-weight:600">Listen and read</strong>
+      </div>
+      <a href="Student Lesson Player.dc.html" data-primary="true" style="display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:32px;background:#FFFFFF;border:4px solid #F08A24;box-shadow:0 8px 0 #F2C08C;color:#2A2340">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span style="width:56px;height:56px;border-radius:28px;background:#F08A24;color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700">2</span><span style="font-size:20px;font-weight:600;color:#B45309">Now</span></div>
+        <div style="height:150px;border-radius:22px;background:repeating-linear-gradient(45deg,#FFEBD2 0 10px,#FFE0BA 10px 20px);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:13px;color:#9A4A0C">picture: sound game</div>
+        <strong style="font-size:28px;font-weight:600">Sound game: long “a”</strong>
+        <span style="display:flex;align-items:center;justify-content:center;gap:12px;height:80px;border-radius:40px;background:#F08A24;color:#fff;font-size:28px;font-weight:700"><l-i n="play" s="32"></l-i>Start</span>
+      </a>
+      <div style="display:flex;flex-direction:column;gap:16px;padding:24px;border-radius:32px;background:#FFFFFF;border:3px dashed #D9CBAE">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span style="width:56px;height:56px;border-radius:28px;background:#EFE6D3;color:#5A5170;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700">3</span><span style="display:flex;align-items:center;gap:8px;font-size:18px;color:#5A5170"><l-i n="pencil-line" s="22"></l-i>On paper</span></div>
+        <div style="height:150px;border-radius:22px;background:repeating-linear-gradient(45deg,#F6EFE0 0 10px,#EFE6D3 10px 20px);display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:13px;color:#5A5170">picture: drawing</div>
+        <strong style="font-size:28px;font-weight:600;color:#5A5170">Draw and write with Ms Priya</strong>
+      </div>
+    </section>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px">
+      <div style="padding:28px 32px;border-radius:32px;background:#FFFFFF;border:3px solid #F3E4C6;display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;align-items:center;gap:14px"><span style="width:52px;height:52px;border-radius:16px;background:#DCEBFF;color:#1F4E9A;display:flex;align-items:center;justify-content:center"><l-i n="map" s="30"></l-i></span><h2 style="margin:0;font-size:30px;font-weight:600;flex:1">My reading path</h2><span style="font-size:20px;color:#5A5170">Level 3</span></div>
+        <div style="position:relative;display:flex;justify-content:space-between;align-items:center;padding:12px 6px">
+          <span style="position:absolute;left:30px;right:30px;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:#EFE6D3"></span>
+          <span style="position:absolute;left:30px;width:34%;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:#0E7C86"></span>
+          <sc-for list="{{ path }}" as="p" hint-placeholder-count="8">
+            <span style="position:relative;width:{{ p.s }}px;height:{{ p.s }}px;border-radius:50%;background:{{ p.bg }};border:4px solid {{ p.b }};color:{{ p.c }};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;box-sizing:border-box">{{ p.t }}</span>
+          </sc-for>
+        </div>
+        <p style="margin:0;font-size:24px;font-family:'Atkinson Hyperlegible',sans-serif;color:#2A2340">3 done! <span style="color:#5A5170">5 more steps to Level 4.</span></p>
+      </div>
+
+      <a href="Student Awards.dc.html" style="padding:28px 32px;border-radius:32px;background:#FFF1B8;border:3px solid #F2DA7A;display:flex;flex-direction:column;gap:18px;color:#2A2340">
+        <div style="display:flex;align-items:center;gap:14px"><h2 style="margin:0;font-size:30px;font-weight:600;flex:1">My stars</h2><span style="font-size:40px;font-weight:700;color:#7A5A00">7</span></div>
+        <div style="display:flex;gap:8px;color:#E0A100">
+          <l-i n="star" s="40"></l-i><l-i n="star" s="40"></l-i><l-i n="star" s="40"></l-i><l-i n="star" s="40"></l-i><l-i n="star" s="40"></l-i><l-i n="star" s="40"></l-i><l-i n="star" s="40"></l-i>
+        </div>
+        <div style="padding:16px 18px;border-radius:20px;background:#FFFFFF;display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:16px;color:#7A5A00">From Ms Priya, today</span>
+          <strong style="font-size:24px;font-weight:600;font-family:'Atkinson Hyperlegible',sans-serif">“You kept trying on the hard words!”</strong>
+        </div>
+      </a>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const path = Array.from({ length: 8 }, (_, i) => {
+      const done = i < 3, now = i === 3;
+      return { t: i + 1, s: now ? 72 : 56, bg: done ? '#0E7C86' : now ? '#FFFFFF' : '#FFFFFF', b: done ? '#0E7C86' : now ? '#F08A24' : '#E3D7BE', c: done ? '#FFFFFF' : now ? '#B45309' : '#9A8F7A' };
+    });
+    return { path };
+  }
+}
+</script>
+</body>
+</html>

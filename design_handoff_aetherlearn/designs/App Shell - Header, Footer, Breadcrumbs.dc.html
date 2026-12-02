@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#ECE9E2;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#2F62B8;text-decoration:none}a:hover{color:#1E4A94}button{font-family:inherit}</style>
+</helmet>
+<div style="padding:56px;display:flex;flex-direction:column;gap:64px;width:1552px">
+  <header style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#4A5260;letter-spacing:0.06em">APP SHELL SPEC · v1</span>
+    <h1 style="margin:0;font-size:36px;font-weight:600;letter-spacing:-0.02em">Header, sidebar, breadcrumbs and footer</h1>
+    <p style="margin:0;font-size:16px;line-height:1.55;color:#4A5260">Replaces components/Header.tsx, navigation/Wayfinding.tsx and Footer.tsx. Breadcrumb labels and parents still come from lib/navigation.ts (ROUTES, crumbsFor, backFor), and record names from &lt;PageCrumb&gt;. Only the presentation changes.</p>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#1C2430;color:#fff;padding:3px 9px;border-radius:6px">A</span><h2 style="margin:0;font-size:22px;font-weight:600">Staff shell: tutor, assessor, supervisor, admin, finance</h2></div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#4A5260">Try a page depth:
+      <sc-for list="{{ routes }}" as="r" hint-placeholder-count="4"><button onClick="{{ r.pick }}" style="height:32px;padding:0 12px;border-radius:16px;cursor:pointer;font-size:12px;border:1px solid {{ r.bd }};background:{{ r.bg }};color:{{ r.c }}">{{ r.label }}</button></sc-for>
+      <button onClick="{{ toggleMenu }}" style="margin-left:12px;height:32px;padding:0 12px;border-radius:16px;cursor:pointer;font-size:12px;border:1px solid #C9C4B8;background:#fff">Toggle account menu</button>
+    </div>
+    <div style="width:1440px;height:620px;background:#FBFAF7;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08),0 12px 40px rgba(0,0,0,0.06);display:flex;position:relative">
+      <aside style="width:232px;flex:none;background:#FFFFFF;border-right:1px solid #E8E4DC;display:flex;flex-direction:column;padding:20px 12px;gap:2px;box-sizing:border-box">
+        <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:38px;width:auto;align-self:flex-start;margin:0 8px 6px"></img>
+        <div style="display:flex;align-items:center;gap:8px;margin:10px 8px 18px;font-size:12px;color:#4A5260"><span style="width:8px;height:8px;border-radius:4px;background:#2F62B8"></span>Tutor · Parramatta Centre</div>
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="7">
+          <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:{{ n.bg }};color:{{ n.c }};font-weight:{{ n.w }}"><l-i n="{{ n.icon }}"></l-i>{{ n.label }}</a>
+        </sc-for>
+        <button onClick="{{ toggleMenu }}" style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px;border:none;border-top:1px solid #E8E4DC;background:transparent;cursor:pointer;text-align:left">
+          <span style="width:34px;height:34px;border-radius:17px;background:#2F62B8;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">PS</span>
+          <span style="display:flex;flex-direction:column;font-size:13px;flex:1"><strong style="font-weight:600">Priya Sharma</strong><span style="color:#6B7280;font-size:12px">Tutor</span></span>
+          <l-i n="chevrons-up-down" s="16"></l-i>
+        </button>
+      </aside>
+      <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+        <div style="height:64px;flex:none;display:flex;align-items:center;gap:14px;padding:0 28px;background:#FFFFFF;border-bottom:1px solid #E8E4DC">
+          <sc-if value="{{ hasBack }}" hint-placeholder-val="{{ true }}">
+            <a href="#" style="display:flex;align-items:center;gap:4px;height:36px;padding:0 14px 0 8px;border-radius:18px;background:#EAF0FA;color:#1E4A94;font-size:13px;font-weight:600;white-space:nowrap"><l-i n="chevron-left" s="16"></l-i>{{ backLabel }}</a>
+          </sc-if>
+          <nav aria-label="Breadcrumb" style="display:flex;align-items:center;gap:4px;font-size:13px;color:#4A5260;min-width:0;flex:1">
+            <sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="3">
+              <span style="display:flex;align-items:center;gap:4px;min-width:0">
+                <span style="display:{{ c.sep }};color:#B8BCC4"><l-i n="chevron-right" s="14"></l-i></span>
+                <span style="display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;color:{{ c.color }};font-weight:{{ c.w }}"><l-i n="{{ c.icon }}" s="{{ c.iconS }}"></l-i>{{ c.label }}</span>
+              </span>
+            </sc-for>
+          </nav>
+          <div style="display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid #E8E4DC;border-radius:10px;background:#FBFAF7;width:240px;color:#6B7280;font-size:13px"><l-i n="search" s="16"></l-i><span style="flex:1">Search students, lessons</span><span style="font-family:'JetBrains Mono',monospace;font-size:11px;border:1px solid #E8E4DC;border-radius:5px;padding:1px 5px">/</span></div>
+          <button aria-label="Help" style="width:38px;height:38px;border-radius:10px;border:1px solid #E8E4DC;background:#fff;display:flex;align-items:center;justify-content:center;color:#4A5260"><l-i n="circle-help" s="18"></l-i></button>
+          <button aria-label="Notifications, 3 new" style="position:relative;width:38px;height:38px;border-radius:10px;border:1px solid #E8E4DC;background:#fff;display:flex;align-items:center;justify-content:center;color:#4A5260"><l-i n="bell" s="18"></l-i><span style="position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:4px;background:#C2362B;border:2px solid #fff"></span></button>
+        </div>
+        <div style="flex:1;padding:28px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;align-items:flex-end;gap:12px">
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280">{{ eyebrow }}</span><h1 style="margin:0;font-size:28px;font-weight:600;letter-spacing:-0.02em">{{ title }}</h1></div>
+            <button style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #D9D4CA;background:#fff;font-size:13px">Secondary</button>
+            <button style="height:40px;padding:0 16px;border-radius:10px;border:none;background:#2F62B8;color:#fff;font-size:13px;font-weight:500">Primary action</button>
+          </div>
+          <div style="flex:1;border-radius:16px;border:1.5px dashed #D9D4CA;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280">page content · max 1176 px · padding 28 / 32</div>
+        </div>
+        <footer style="flex:none;display:flex;align-items:center;gap:20px;padding:0 28px;height:48px;border-top:1px solid #E8E4DC;background:#FFFFFF;font-size:12px;color:#4A5260">
+          <span>© 2026 AetherLearn</span><a href="#" style="color:#4A5260">Help &amp; support</a><a href="#" style="color:#4A5260">Privacy</a><a href="#" style="color:#4A5260">Terms</a>
+          <span style="margin-left:auto;display:flex;align-items:center;gap:6px"><l-i n="shield-check" s="14"></l-i>Changes you make are recorded in the audit log. <a href="#" style="color:#1C2430;text-decoration:underline">How we protect your data</a></span>
+        </footer>
+      </div>
+      <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;left:12px;bottom:72px;width:260px;background:#fff;border:1px solid #E8E4DC;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,0.12);padding:8px;display:flex;flex-direction:column;gap:2px;font-size:14px">
+          <div style="padding:10px 12px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid #F0ECE4;margin-bottom:4px"><strong style="font-weight:600">Priya Sharma</strong><span style="font-size:12px;color:#6B7280">priya@parramatta.aether.au</span></div>
+          <a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#1C2430"><l-i n="user" s="16"></l-i>My profile</a>
+          <a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#1C2430"><l-i n="settings" s="16"></l-i>Settings</a>
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;color:#1C2430"><l-i n="sun-moon" s="16"></l-i><span style="flex:1">Theme</span><span style="display:flex;gap:2px;background:#F3F1EC;border-radius:8px;padding:2px;font-size:11px"><span style="padding:3px 7px;border-radius:6px;background:#fff">Light</span><span style="padding:3px 7px">Gray</span><span style="padding:3px 7px">Dark</span></span></div>
+          <a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#1C2430"><l-i n="accessibility" s="16"></l-i>Reading &amp; accessibility</a>
+          <a href="#" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#B3261E;border-top:1px solid #F0ECE4;margin-top:4px"><l-i n="log-out" s="16"></l-i>Sign out</a>
+        </div>
+      </sc-if>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;width:1440px">
+      <div style="background:#fff;border-radius:12px;padding:16px 18px;font-size:13px;line-height:1.5;color:#33394A"><strong style="display:block;font-size:14px;margin-bottom:4px;color:#1C2430">Sidebar · 232 px</strong>Logo 38 px high. Under it, the role dot and centre name (no centre for Super Admin). Items are 40 px high with a 10 px radius. The active item gets a role-tint fill and 600 weight. Counts are right-aligned.</div>
+      <div style="background:#fff;border-radius:12px;padding:16px 18px;font-size:13px;line-height:1.5;color:#33394A"><strong style="display:block;font-size:14px;margin-bottom:4px;color:#1C2430">Top bar · 64 px</strong>Back pill (role tint), then the breadcrumb trail, then search ( / to focus), help and notifications. On a role's Home there's no back pill or trail; that space holds the greeting.</div>
+      <div style="background:#fff;border-radius:12px;padding:16px 18px;font-size:13px;line-height:1.5;color:#33394A"><strong style="display:block;font-size:14px;margin-bottom:4px;color:#1C2430">Breadcrumbs</strong>Home has an icon. Middle crumbs are links, max 200 px, ellipsis. The last crumb isn't a link (aria-current="page", 600 weight). With 5 or more levels, the middle ones collapse into a "…" menu.</div>
+      <div style="background:#fff;border-radius:12px;padding:16px 18px;font-size:13px;line-height:1.5;color:#33394A"><strong style="display:block;font-size:14px;margin-bottom:4px;color:#1C2430">App footer · 48 px</strong>Copy kept word for word from Footer variant="app". It sits at the end of the content column, not under the sidebar.</div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#1C2430;color:#fff;padding:3px 9px;border-radius:6px">B</span><h2 style="margin:0;font-size:22px;font-weight:600">Student shells by age tier</h2></div>
+    <div style="display:grid;grid-template-columns:repeat(3,456px);gap:36px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:15px">Ages 5–8 · icon rail, no breadcrumbs</strong>
+        <div style="height:400px;border-radius:14px;overflow:hidden;background:#FFF6E5;display:flex;box-shadow:0 1px 3px rgba(0,0,0,0.08)">
+          <div style="width:96px;background:#fff;border-right:3px solid #F3E4C6;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0">
+            <img src="assets/aetherlearn-favicon.png" alt="" style="width:46px;height:46px;object-fit:contain"></img>
+            <span style="width:66px;height:66px;border-radius:20px;background:#0E7C86;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;gap:2px"><l-i n="home" s="26"></l-i>Home</span>
+            <span style="width:66px;height:66px;border-radius:20px;background:#FFEBD2;color:#9A4A0C;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;gap:2px"><l-i n="rocket" s="26"></l-i>Learn</span>
+            <span style="width:66px;height:66px;border-radius:20px;background:#FFF1B8;color:#7A5A00;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;gap:2px"><l-i n="star" s="26"></l-i>Stars</span>
+            <span style="margin-top:auto;width:66px;height:66px;border-radius:33px;background:#E5484D;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;box-shadow:0 5px 0 #B9343A"><l-i n="hand" s="26"></l-i>Help</span>
+          </div>
+          <div style="flex:1;padding:18px;display:flex;flex-direction:column;gap:12px">
+            <span style="align-self:flex-start;display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 12px;border-radius:28px;background:#fff;border:3px solid #0E7C86;color:#0E7C86;font-size:18px;font-weight:600"><l-i n="arrow-left" s="24"></l-i>Back</span>
+            <div style="flex:1;border-radius:20px;border:2px dashed #E3D7BE;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#9A8F7A">one task per screen</div>
+            <span style="font-size:12px;color:#7A6F5A;text-align:center">No footer. “Grown-ups” link sits in Settings behind a hold-to-open.</span>
+          </div>
+        </div>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#33394A">The rail tiles are 84 px on the real screen with icons plus a one-word label. There's one big Back button instead of a trail. Help is always in the same corner. Every label can be read aloud.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:15px">Ages 9–13 · top tabs, short trail</strong>
+        <div style="height:400px;border-radius:14px;overflow:hidden;background:#F6F8F7;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,0.08)">
+          <div style="height:56px;background:#fff;border-bottom:1px solid #E2E8E6;display:flex;align-items:center;gap:4px;padding:0 14px">
+            <img src="assets/aetherlearn-favicon.png" alt="" style="width:30px;height:30px;object-fit:contain;margin-right:6px"></img>
+            <span style="height:34px;padding:0 10px;border-radius:9px;color:#4A5260;font-size:12px;display:flex;align-items:center;gap:5px"><l-i n="home" s="14"></l-i>Today</span>
+            <span style="height:34px;padding:0 10px;border-radius:9px;background:#E1F2F1;color:#0E6E78;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px"><l-i n="file-check" s="14"></l-i>Homework</span>
+            <span style="height:34px;padding:0 10px;border-radius:9px;color:#4A5260;font-size:12px;display:flex;align-items:center;gap:5px"><l-i n="award" s="14"></l-i>Awards</span>
+            <span style="margin-left:auto;height:34px;padding:0 10px;border-radius:17px;border:2px solid #E5484D;color:#C2362B;font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px"><l-i n="hand" s="14"></l-i>Help</span>
+          </div>
+          <div style="height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13px;border-bottom:1px solid #E2E8E6;background:#fff">
+            <span style="display:flex;align-items:center;gap:4px;height:30px;padding:0 12px 0 6px;border-radius:15px;background:#E1F2F1;color:#0E6E78;font-weight:600"><l-i n="chevron-left" s="14"></l-i>Homework</span>
+            <span style="color:#1C2430;font-weight:600">Fractions practice set</span>
+          </div>
+          <div style="flex:1;margin:14px;border-radius:14px;border:2px dashed #D5DDDA;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#7A8582">content</div>
+          <div style="height:40px;display:flex;align-items:center;gap:14px;padding:0 14px;border-top:1px solid #E2E8E6;background:#fff;font-size:11px;color:#4A5260"><span>Help &amp; support</span><span>Privacy</span><span style="margin-left:auto">Your tutor and parent can see your progress.</span></div>
+        </div>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#33394A">The trail only shows the back pill and the current page. Deeper trails aren't shown at this age. The footer says plainly who can see their work.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <strong style="font-size:15px">Ages 14+ · dark sidebar, full trail</strong>
+        <div style="height:400px;border-radius:14px;overflow:hidden;background:#F7F7F5;display:flex;box-shadow:0 1px 3px rgba(0,0,0,0.08)">
+          <div style="width:120px;background:#1A1F27;padding:14px 8px;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#C9CED6">
+            <span style="color:#fff;font-weight:600;font-size:12px;padding:0 6px 12px">AetherLearn</span>
+            <span style="padding:7px 8px;border-radius:7px;background:#2A313C;color:#fff">Overview</span><span style="padding:7px 8px">Schedule</span><span style="padding:7px 8px">Subjects</span><span style="padding:7px 8px">Homework</span><span style="padding:7px 8px">Goals</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column">
+            <div style="height:48px;background:#fff;border-bottom:1px solid #E3E3DF;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:#525A66">
+              <span style="display:flex;align-items:center;gap:3px;height:28px;padding:0 10px 0 4px;border-radius:14px;background:#E1F2F1;color:#0E6E78;font-weight:600"><l-i n="chevron-left" s="13"></l-i>Subjects</span>
+              <l-i n="home" s="13"></l-i><l-i n="chevron-right" s="12"></l-i>Subjects<l-i n="chevron-right" s="12"></l-i><strong style="color:#1A1F27;font-weight:600">Mathematics</strong>
+            </div>
+            <div style="flex:1;margin:12px;border-radius:12px;border:2px dashed #DCDCD7;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6B7280">content</div>
+            <div style="height:36px;display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid #E3E3DF;background:#fff;font-size:10px;color:#525A66"><span>© 2026 AetherLearn</span><span>Help</span><span>Privacy</span><span style="margin-left:auto">See what's shared with your parent</span></div>
+          </div>
+        </div>
+        <p style="margin:0;font-size:13px;line-height:1.5;color:#33394A">Same structure as staff, inked dark so it reads as the student's own space. The full trail works the same way as staff.</p>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#1C2430;color:#fff;padding:3px 9px;border-radius:6px">C</span><h2 style="margin:0;font-size:22px;font-weight:600">Parent shell · top nav (few destinations, often on a phone)</h2></div>
+    <div style="width:1440px;border-radius:14px;overflow:hidden;background:#FBFAF7;box-shadow:0 1px 3px rgba(0,0,0,0.08)">
+      <div style="display:flex;align-items:center;gap:6px;padding:0 40px;height:72px;background:#FFFFFF;border-bottom:1px solid #E8E4DC">
+        <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:38px;width:auto;margin-right:28px"></img>
+        <span style="height:40px;padding:0 14px;border-radius:10px;background:#EEECFA;color:#4E43B8;font-size:14px;font-weight:600;display:flex;align-items:center">Overview</span>
+        <span style="height:40px;padding:0 14px;color:#4A5260;font-size:14px;display:flex;align-items:center">Sessions</span><span style="height:40px;padding:0 14px;color:#4A5260;font-size:14px;display:flex;align-items:center">Reports</span><span style="height:40px;padding:0 14px;color:#4A5260;font-size:14px;display:flex;align-items:center">Payments</span><span style="height:40px;padding:0 14px;color:#4A5260;font-size:14px;display:flex;align-items:center">Messages</span><span style="height:40px;padding:0 14px;color:#4A5260;font-size:14px;display:flex;align-items:center">Permissions</span>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 6px;border-radius:20px;border:1px solid #E8E4DC;font-size:13px"><span style="width:28px;height:28px;border-radius:14px;background:#0E7C86;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">AP</span>Aarav<l-i n="chevron-down" s="14"></l-i></span>
+        <span style="width:38px;height:38px;border-radius:19px;background:#5B4FC4;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;margin-left:8px">RP</span>
+      </div>
+      <div style="height:48px;display:flex;align-items:center;gap:10px;padding:0 40px;font-size:13px;color:#4A5260;border-bottom:1px solid #E8E4DC;background:#fff">
+        <span style="display:flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 6px;border-radius:16px;background:#EEECFA;color:#3A3190;font-weight:600"><l-i n="chevron-left" s="14"></l-i>Payments</span>
+        <l-i n="home" s="14"></l-i><l-i n="chevron-right" s="13"></l-i>Payments<l-i n="chevron-right" s="13"></l-i><strong style="color:#1C2430;font-weight:600">Invoice INV-2026-1142</strong>
+      </div>
+      <div style="height:90px;margin:20px 40px;border-radius:14px;border:1.5px dashed #D9D4CA;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280">content</div>
+      <div style="display:flex;align-items:center;gap:20px;padding:0 40px;height:48px;border-top:1px solid #E8E4DC;background:#fff;font-size:12px;color:#4A5260"><span>© 2026 AetherLearn</span><span>Help &amp; support</span><span>Privacy</span><span>Terms</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px"><l-i n="shield-check" s="14"></l-i>Changes you make are recorded in the audit log. <span style="text-decoration:underline;color:#1C2430">How we protect your data</span></span></div>
+    </div>
+    <p style="margin:0;font-size:13px;color:#33394A;max-width:900px">The child switcher sits in the header and applies to every parent page. Switching children keeps you on the same page.</p>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#1C2430;color:#fff;padding:3px 9px;border-radius:6px">D</span><h2 style="margin:0;font-size:22px;font-weight:600">Public site · header and footer</h2></div>
+    <div style="width:1440px;border-radius:14px;overflow:hidden;background:#FBFAF7;box-shadow:0 1px 3px rgba(0,0,0,0.08)">
+      <div style="display:flex;align-items:center;gap:28px;padding:0 56px;height:76px;background:#FBFAF7;border-bottom:1px solid #E8E4DC">
+        <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:42px;width:auto"></img>
+        <nav style="display:flex;gap:26px;font-size:15px;color:#33394A"><span>Features</span><span>For centres</span><span>For families</span><span>About</span><span>Contact</span></nav>
+        <span style="margin-left:auto;font-size:15px;color:#1C2430">Sign in</span>
+        <span style="height:44px;padding:0 20px;border-radius:22px;background:#1C2430;color:#fff;font-size:15px;font-weight:500;display:flex;align-items:center">Book a demo</span>
+      </div>
+      <div style="height:120px;margin:24px 56px;border-radius:14px;border:1.5px dashed #D9D4CA;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280">marketing page content</div>
+      <div style="background:#17202A;color:#C9CED6;padding:48px 56px 28px;display:flex;flex-direction:column;gap:36px">
+        <div style="display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px">
+          <div style="display:flex;flex-direction:column;gap:14px;max-width:300px"><span style="align-self:flex-start;background:#fff;border-radius:10px;padding:6px 10px"><img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:30px;width:auto;display:block"></img></span><p style="margin:0;font-size:14px;line-height:1.55">Tutoring centres run their sessions, students, families and fees in one place.</p></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:14px"><strong style="color:#fff;font-weight:600">AetherLearn</strong><span>About us</span><span>Features</span><span>Contact us</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:14px"><strong style="color:#fff;font-weight:600">Help</strong><span>Help &amp; support</span><span>Documentation</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:14px"><strong style="color:#fff;font-weight:600">Legal</strong><span>Privacy policy</span><span>Terms of service</span><span>Privacy &amp; data</span></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;padding-top:20px;border-top:1px solid #2E3845;font-size:13px"><span>© 2026 AetherLearn. All rights reserved.</span><span style="margin-left:auto;display:flex;align-items:center;gap:6px"><l-i n="shield-check" s="14"></l-i>Every change is recorded for security and compliance.</span></div>
+      </div>
+    </div>
+    <p style="margin:0;font-size:13px;color:#33394A;max-width:900px">Footer columns and copy are taken from Footer.tsx SITE_COLUMNS. The header nav groups the 7 feature pages under Features and adds audience pages. Those audience pages are a suggestion and need your sign-off on content.</p>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:16px">
+    <div style="display:flex;align-items:center;gap:12px"><span style="font-family:'JetBrains Mono',monospace;font-size:12px;background:#1C2430;color:#fff;padding:3px 9px;border-radius:6px">E</span><h2 style="margin:0;font-size:22px;font-weight:600">Role tints (replace roleTint.ts values)</h2></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;width:1440px">
+      <sc-for list="{{ tints }}" as="t" hint-placeholder-count="7">
+        <div style="background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+          <span style="height:6px;border-radius:3px;background:{{ t.bar }}"></span>
+          <strong style="font-size:14px;font-weight:600">{{ t.role }}</strong>
+          <span style="align-self:flex-start;display:flex;align-items:center;gap:4px;height:30px;padding:0 12px 0 6px;border-radius:15px;font-size:12px;font-weight:600;background:{{ t.pill }};color:{{ t.ink }}"><l-i n="chevron-left" s="13"></l-i>Back</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#4A5260;line-height:1.6">bar {{ t.bar }}<br></br>pill {{ t.pill }}<br></br>ink {{ t.ink }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const ROUTES = [
+  { label: 'Home', crumbs: [], eyebrow: 'WEDNESDAY 2 DECEMBER', title: 'Good afternoon, Priya', active: 'My Day' },
+  { label: '2 levels', crumbs: ['My Students'], eyebrow: '31 STUDENTS', title: 'My Students', active: 'My students' },
+  { label: '3 levels', crumbs: ['My Students', 'Aarav Patel'], eyebrow: 'YEAR 5 · NUMERACY L7 · READING L6', title: 'Aarav Patel', active: 'My students' },
+  { label: '4 levels', crumbs: ['My Students', 'Aarav Patel', 'Assessment'], eyebrow: 'AARAV PATEL', title: 'Assessment', active: 'My students' },
+];
+const NAV = [['sun', 'My Day'], ['radio', 'Live session'], ['calendar', 'Planner'], ['users', 'My students'], ['clipboard-check', 'Marking'], ['life-buoy', 'Help inbox'], ['book-open', 'Lessons & resources']];
+class Component extends DCLogic {
+  state = { r: 3, menu: false };
+  renderVals() {
+    const { r, menu } = this.state;
+    const R = ROUTES[r];
+    const all = ['Home', ...R.crumbs];
+    const crumbs = all.map((l, i) => {
+      const last = i === all.length - 1;
+      return { label: l, sep: i ? 'flex' : 'none', icon: i === 0 ? 'home' : 'dot', iconS: i === 0 ? '14' : '0', color: last ? '#1C2430' : '#4A5260', w: last ? 600 : 400 };
+    });
+    return {
+      routes: ROUTES.map((x, i) => ({ label: x.label, pick: () => this.setState({ r: i }), bg: i === r ? '#1C2430' : '#fff', c: i === r ? '#fff' : '#1C2430', bd: i === r ? '#1C2430' : '#C9C4B8' })),
+      nav: NAV.map(([icon, label]) => { const on = label === R.active; return { icon, label, bg: on ? '#EAF0FA' : 'transparent', c: on ? '#2F62B8' : '#4A5260', w: on ? 600 : 400 }; }),
+      crumbs: r === 0 ? [] : crumbs, hasBack: r > 0, backLabel: all[all.length - 2] || 'Home',
+      eyebrow: R.eyebrow, title: R.title, menuOpen: menu, toggleMenu: () => this.setState({ menu: !menu }),
+      tints: [
+        ['Student', '#0E7C86', '#E1F2F1', '#0E6E78'], ['Tutor', '#2F62B8', '#EAF0FA', '#1E4A94'], ['Assessor', '#A23B7A', '#F8EAF2', '#8E3168'],
+        ['Parent', '#5B4FC4', '#EEECFA', '#3A3190'], ['Supervisor', '#C0601A', '#FBEFE5', '#7E3D12'], ['Finance', '#2E7D4F', '#E9F5EE', '#1F5C39'], ['Admin', '#B8433A', '#FBEAE8', '#8A2F28'],
+      ].map(([role, bar, pill, ink]) => ({ role, bar, pill, ink })),
+    };
+  }
+}
+</script>
+</body>
+</html>

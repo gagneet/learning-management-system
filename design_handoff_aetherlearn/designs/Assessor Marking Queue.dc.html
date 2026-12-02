@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#FBFAF7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#8E3168;text-decoration:none}a:hover{color:#6E2450}button{font-family:inherit}</style>
+</helmet>
+<div style="display:flex;min-height:100vh;width:1440px;background:#FBFAF7">
+  <aside style="width:232px;flex:none;background:#FFFFFF;border-right:1px solid #E8E4DC;display:flex;flex-direction:column;padding:20px 12px;gap:2px;box-sizing:border-box">
+    <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:38px;width:auto;align-self:flex-start;margin:0 8px 6px"></img>
+    <div style="display:flex;align-items:center;gap:8px;margin:10px 8px 18px;font-size:12px;color:#4A5260"><span style="width:8px;height:8px;border-radius:4px;background:#A23B7A"></span>Assessor · Parramatta Centre</div>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#F8EAF2;color:#8E3168;font-size:14px;font-weight:600"><l-i n="inbox"></l-i>Marking queue<span style="margin-left:auto;font-size:12px">23</span></a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="graduation-cap"></l-i>Placement tests</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="trending-up"></l-i>Promotion tests</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="scale"></l-i>Moderation<span style="margin-left:auto;font-size:12px;color:#6B7280">4</span></a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="list-checks"></l-i>Rubrics</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="bar-chart-3"></l-i>My turnaround</a>
+    <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid #E8E4DC">
+      <span style="width:34px;height:34px;border-radius:17px;background:#A23B7A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">JW</span>
+      <div style="display:flex;flex-direction:column;font-size:13px"><strong style="font-weight:600">Julia Wong</strong><span style="color:#6B7280;font-size:12px">Assessor</span></div>
+    </div>
+  </aside>
+
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <header style="display:flex;align-items:center;gap:20px;padding:18px 28px;background:#fff;border-bottom:1px solid #E8E4DC">
+      <h1 style="margin:0;font-size:22px;font-weight:600;flex:1">Marking queue</h1>
+      <div style="display:flex;gap:28px;font-size:13px;color:#4A5260">
+        <span style="display:flex;flex-direction:column"><strong style="font-size:20px;font-weight:600;color:#1C2430">23</strong>waiting</span>
+        <span style="display:flex;flex-direction:column"><strong style="font-size:20px;font-weight:600;color:#B45309">4</strong>past 48 h SLA</span>
+        <span style="display:flex;flex-direction:column"><strong style="font-size:20px;font-weight:600;color:#1C2430">19 h</strong>median turnaround</span>
+        <span style="display:flex;flex-direction:column"><strong style="font-size:20px;font-weight:600;color:#1C2430">31</strong>marked this week</span>
+      </div>
+    </header>
+
+    <div style="flex:1;display:grid;grid-template-columns:340px minmax(0,1fr) 380px;min-height:0">
+      <section style="border-right:1px solid #E8E4DC;background:#fff;display:flex;flex-direction:column">
+        <div style="display:flex;gap:6px;padding:14px 16px;border-bottom:1px solid #F0ECE4;flex-wrap:wrap">
+          <span style="height:30px;padding:0 12px;border-radius:15px;background:#1C2430;color:#fff;font-size:12px;display:flex;align-items:center">All 23</span>
+          <span style="height:30px;padding:0 12px;border-radius:15px;border:1px solid #E8E4DC;font-size:12px;display:flex;align-items:center;gap:4px"><l-i n="file-text" s="12"></l-i>Paper 11</span>
+          <span style="height:30px;padding:0 12px;border-radius:15px;border:1px solid #E8E4DC;font-size:12px;display:flex;align-items:center;gap:4px"><l-i n="laptop" s="12"></l-i>Online 8</span>
+          <span style="height:30px;padding:0 12px;border-radius:15px;border:1px solid #E8E4DC;font-size:12px;display:flex;align-items:center;gap:4px"><l-i n="trending-up" s="12"></l-i>Tests 4</span>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <sc-for list="{{ items }}" as="i" hint-placeholder-count="8">
+            <button onClick="{{ i.pick }}" style="display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;border:none;border-bottom:1px solid #F3F0EA;cursor:pointer;background:{{ i.bg }};color:#1C2430">
+              <div style="display:flex;align-items:center;gap:8px;width:100%"><strong style="font-size:14px;font-weight:600;flex:1">{{ i.name }}</strong><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:{{ i.ageC }}">{{ i.age }}</span></div>
+              <span style="font-size:13px;color:#4A5260">{{ i.task }}</span>
+              <div style="display:flex;gap:6px;align-items:center"><span style="font-size:11px;padding:2px 8px;border-radius:10px;background:#F3F1EC;display:flex;align-items:center;gap:4px"><l-i n="{{ i.ti }}" s="11"></l-i>{{ i.type }}</span><span style="font-size:11px;color:#6B7280">{{ i.tutor }}</span></div>
+            </button>
+          </sc-for>
+        </div>
+      </section>
+
+      <section style="padding:22px 26px;display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="flex:1;display:flex;flex-direction:column;gap:2px"><strong style="font-size:18px;font-weight:600">{{ cur.name }} · {{ cur.task }}</strong><span style="font-size:13px;color:#4A5260">{{ cur.meta }}</span></div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:13px;color:#4A5260"><button style="width:34px;height:34px;border-radius:9px;border:1px solid #E8E4DC;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center"><l-i n="chevron-left" s="16"></l-i></button><span style="padding:0 8px">Page 1 of 2</span><button style="width:34px;height:34px;border-radius:9px;border:1px solid #E8E4DC;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center"><l-i n="chevron-right" s="16"></l-i></button></div>
+        </div>
+        <div style="flex:1;min-height:640px;border-radius:14px;border:1px solid #E8E4DC;background:repeating-linear-gradient(45deg,#F6F4EF 0 10px,#EFECE5 10px 20px);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#4A5260">
+          <l-i n="scan-line" s="28"></l-i>scanned paper work · page 1
+        </div>
+        <div style="display:flex;gap:8px;font-size:12px;color:#4A5260"><span style="display:flex;align-items:center;gap:6px"><l-i n="info" s="14"></l-i>Uploaded by Priya Sharma from the session console, labelled with QR</span></div>
+      </section>
+
+      <section style="border-left:1px solid #E8E4DC;background:#fff;padding:22px 22px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;align-items:center"><h2 style="margin:0;font-size:16px;font-weight:600;flex:1">Rubric</h2><span style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500">{{ total }} / 16</span></div>
+        <sc-for list="{{ rubric }}" as="r" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-size:14px"><span style="font-weight:500">{{ r.n }}</span><span style="color:#6B7280;font-size:12px">{{ r.desc }}</span></div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px">
+              <sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="5"><button onClick="{{ o.set }}" style="height:38px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;border:1px solid {{ o.bd }};background:{{ o.bg }};color:{{ o.c }}">{{ o.v }}</button></sc-for>
+            </div>
+          </div>
+        </sc-for>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span style="font-size:14px;font-weight:500">Feedback to student</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <button style="height:30px;padding:0 10px;border-radius:15px;border:1px solid #E8D3E0;background:#FBF4F8;color:#8E3168;font-size:12px;cursor:pointer">+ What went well</button>
+            <button style="height:30px;padding:0 10px;border-radius:15px;border:1px solid #E8D3E0;background:#FBF4F8;color:#8E3168;font-size:12px;cursor:pointer">+ Next step</button>
+            <button style="height:30px;padding:0 10px;border-radius:15px;border:1px solid #E8D3E0;background:#FBF4F8;color:#8E3168;font-size:12px;cursor:pointer">+ Strategy to try</button>
+          </div>
+          <textarea style="min-height:96px;border-radius:10px;border:1px solid #D9D4CA;padding:10px 12px;font-family:'Atkinson Hyperlegible',sans-serif;font-size:14px;line-height:1.45;resize:vertical">Your opening states a clear position. Next step: give each reason its own paragraph with one piece of evidence.</textarea>
+          <span style="font-size:12px;color:#6B7280">Describe the work and the next step. Parents see this too.</span>
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:#4A5260"><input type="checkbox" style="width:18px;height:18px"></input>Send to moderation (second marker)</label>
+        <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1.4fr;gap:8px">
+          <button style="height:46px;border-radius:12px;border:1px solid #D9D4CA;background:#fff;font-size:14px;cursor:pointer">Save draft</button>
+          <button onClick="{{ release }}" style="height:46px;border-radius:12px;border:none;background:#A23B7A;color:#fff;font-size:14px;font-weight:500;cursor:pointer">Release &amp; next</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const ITEMS = [
+  ['Zoe Nguyen', 'Persuasive paragraph', 'Paper', 'file-text', '3d 2h', 'Priya Sharma', 'Year 6 · Writing Level 6 · Lesson 3'],
+  ['Ella Moore', 'Multiplying decimals', 'Paper', 'file-text', '2d 6h', 'Priya Sharma', 'Year 6 · Numeracy Level 7 · Lesson 4'],
+  ['Sofia Rossi', 'Promotion test L10 → 11', 'Test', 'trending-up', '2d 1h', 'Marcus Lee', 'Year 10 · Maths · second attempt'],
+  ['Liam Walker', 'Short response: Macbeth', 'Online', 'laptop', '1d 20h', 'Hannah Ford', 'Year 8 · English Level 8'],
+  ['Noah Kim', 'Inference questions', 'Paper', 'file-text', '22h', 'Priya Sharma', 'Year 5 · Reading Level 5'],
+  ['Ruby Taylor', 'Narrative ending', 'Online', 'laptop', '20h', 'Priya Sharma', 'Year 4 · Writing Level 5'],
+  ['Amelia Clarke', 'Placement: Reading', 'Test', 'graduation-cap', '9h', 'Grace Ortiz', 'Year 2 · new enrolment'],
+  ['Jack Wilson', 'Spelling rules', 'Paper', 'file-text', '6h', 'Priya Sharma', 'Year 4 · English Level 4'],
+];
+const RUB = [['Position & purpose', 'clear stance'], ['Reasons & evidence', 'support'], ['Structure', 'paragraphs'], ['Language & conventions', 'spelling, grammar']];
+class Component extends DCLogic {
+  state = { sel: 0, scores: [3, 2, 1, 3] };
+  renderVals() {
+    const { sel, scores } = this.state;
+    const items = ITEMS.map((r, i) => ({
+      name: r[0], task: r[1], type: r[2], ti: r[3], age: r[4], tutor: r[5],
+      ageC: r[4].includes('d') && parseInt(r[4]) >= 2 ? '#B45309' : '#6B7280', bg: i === sel ? '#F8EAF2' : '#FFFFFF',
+      pick: () => this.setState({ sel: i, scores: [null, null, null, null] }),
+    }));
+    const c = ITEMS[sel];
+    const rubric = RUB.map(([n, desc], ri) => ({
+      n, desc,
+      opts: [0, 1, 2, 3, 4].map((v) => {
+        const on = scores[ri] === v;
+        return { v, bg: on ? '#A23B7A' : '#fff', c: on ? '#fff' : '#1C2430', bd: on ? '#A23B7A' : '#E8E4DC', set: () => { const s = scores.slice(); s[ri] = v; this.setState({ scores: s }); } };
+      }),
+    }));
+    return {
+      items, rubric, total: scores.reduce((a, b) => a + (b || 0), 0),
+      cur: { name: c[0], task: c[1], meta: c[6] + ' · submitted ' + c[4] + ' ago' },
+      release: () => this.setState({ sel: Math.min(sel + 1, ITEMS.length - 1), scores: [null, null, null, null] }),
+    };
+  }
+}
+</script>
+</body>
+</html>

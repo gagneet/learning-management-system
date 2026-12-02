@@ -1,0 +1,92 @@
+// @featuretrace:design-tokens — AetherLearn redesign tokens: one source for Tailwind utilities and for SVG chart fills.
+// Layer: shared
+// Data flow: tokens → tailwind.config.ts (utilities) · components/charts/* and inline SVG (hex values)
+// Related: tailwind.config.ts
+//          app/globals.css
+//          app/fonts.ts
+// Source: design_handoff_aetherlearn/README.md §Design tokens
+
+/** Neutral surfaces and ink (staff and parent pages). */
+export const tokens = {
+  paper: "#FBFAF7",
+  surface: "#FFFFFF",
+  subtle: "#F3F1EC",
+  line: "#E8E4DC",
+  lineSoft: "#F0ECE4",
+  lineHover: "#D9D4CA",
+  ink: "#1C2430",
+  ink2: "#4A5260",
+  /** The lightest grey allowed for text (≥ 4.5:1 on paper). */
+  ink3: "#6B7280",
+  /** Non-text marks only: separators, axis lines, reference lines. */
+  mute: "#9AA0A8",
+  owl: "#F08A24",
+  amberText: "#B45309",
+  danger: "#B3261E",
+} as const;
+
+export interface RoleTintTokens {
+  /** Role bar / dot. */
+  bar: string;
+  /** Pill and active-nav background. */
+  pill: string;
+  /** Text on the pill. */
+  ink: string;
+}
+
+export const ROLE_TINTS: Record<string, RoleTintTokens> = {
+  STUDENT: { bar: "#0E7C86", pill: "#E1F2F1", ink: "#0E6E78" },
+  TEACHER: { bar: "#2F62B8", pill: "#EAF0FA", ink: "#1E4A94" },
+  ASSESSOR: { bar: "#A23B7A", pill: "#F8EAF2", ink: "#8E3168" },
+  PARENT: { bar: "#5B4FC4", pill: "#EEECFA", ink: "#3A3190" },
+  CENTER_SUPERVISOR: { bar: "#C0601A", pill: "#FBEFE5", ink: "#7E3D12" },
+  FINANCE_ADMIN: { bar: "#2E7D4F", pill: "#E9F5EE", ink: "#1F5C39" },
+  CENTER_ADMIN: { bar: "#B8433A", pill: "#FBEAE8", ink: "#8A2F28" },
+  SUPER_ADMIN: { bar: "#6E4FB0", pill: "#F1ECFA", ink: "#4E3590" },
+};
+
+export type NeedStateId = "help" | "idle" | "stuck" | "on_track" | "done";
+
+export interface NeedStateTokens {
+  label: string;
+  /** Chip fill / text colour on white. */
+  solid: string;
+  /** Tinted row or chip background. */
+  tint: string;
+  /** Student tile border. */
+  border: string;
+}
+
+/** Labels mirror lib/tutoring/console.ts NEED_LABEL. Need is always colour plus a word. */
+export const NEED_STATES: Record<NeedStateId, NeedStateTokens> = {
+  help: { label: "Needs help", solid: "#C2362B", tint: "#FDECEA", border: "#C2362B" },
+  idle: { label: "Idle", solid: "#C0601A", tint: "#FDF1E6", border: "#E3A26B" },
+  stuck: { label: "Stuck", solid: "#A87A0B", tint: "#FCF5DD", border: "#E2C35E" },
+  on_track: { label: "On track", solid: "#2E7D4F", tint: "#E9F5EE", border: "#CFE6D8" },
+  done: { label: "Done", solid: "#8A9099", tint: "#F5F4F1", border: "#E3E1DC" },
+};
+
+/** Chart series. */
+export const SERIES = {
+  behind2: "#C2362B",
+  behind1: "#E3A26B",
+  within: "#8CC3A2",
+  ahead: "#2E7D4F",
+  overCapacity: "#E3A26B",
+  outstanding: "#E3A26B",
+  outstandingHatch: "#F6DEC7",
+  reference: "#9AA0A8",
+} as const;
+
+export const SUBJECT_CHIPS: Record<string, { bg: string; ink: string }> = {
+  Maths: { bg: "#E9F5EE", ink: "#2E7D4F" },
+  English: { bg: "#EAF0FA", ink: "#2F62B8" },
+  Reading: { bg: "#FCF5DD", ink: "#8A6408" },
+  Writing: { bg: "#F8EAF2", ink: "#A23B7A" },
+};
+
+export const TIER_SURFACES = {
+  tier1: { page: "#FFF6E5", line: "#F3E4C6" },
+  tier2: { page: "#F6F8F7", line: "#E2E8E6" },
+  tier3: { page: "#F7F7F5", line: "#E8E4DC", sidebar: "#1A1F27", sidebarActive: "#2A313C", sidebarText: "#C9CED6" },
+} as const;

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#FBFAF7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#A8531A;text-decoration:none}a:hover{color:#7E3D12}button{font-family:inherit}</style>
+</helmet>
+<div style="display:flex;min-height:100vh;width:1440px;background:#FBFAF7">
+  <aside style="width:232px;flex:none;background:#FFFFFF;border-right:1px solid #E8E4DC;display:flex;flex-direction:column;padding:20px 12px;gap:2px;box-sizing:border-box">
+    <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:38px;width:auto;align-self:flex-start;margin:0 8px 6px"></img>
+    <div style="display:flex;align-items:center;gap:8px;margin:10px 8px 18px;font-size:12px;color:#4A5260"><span style="width:8px;height:8px;border-radius:4px;background:#C0601A"></span>Supervisor · Parramatta Centre</div>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:#FBEFE5;color:#A8531A;font-size:14px;font-weight:600"><l-i n="bar-chart-3"></l-i>Overview</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="graduation-cap"></l-i>Assessment</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="alert-triangle"></l-i>At-risk students<span style="margin-left:auto;font-size:12px;color:#6B7280">11</span></a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="users"></l-i>Tutors &amp; classes</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="wallet"></l-i>Fees &amp; invoices</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="life-buoy"></l-i>Help &amp; tickets</a>
+    <a href="#" style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#4A5260;font-size:14px"><l-i n="shield-check"></l-i>Governance</a>
+    <div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid #E8E4DC">
+      <span style="width:34px;height:34px;border-radius:17px;background:#C0601A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600">DO</span>
+      <div style="display:flex;flex-direction:column;font-size:13px"><strong style="font-weight:600">Daniel O'Brien</strong><span style="color:#6B7280;font-size:12px">Centre supervisor</span></div>
+    </div>
+  </aside>
+
+  <main style="flex:1;min-width:0;padding:28px 32px 40px;display:flex;flex-direction:column;gap:22px">
+    <header style="display:flex;align-items:flex-end;gap:12px">
+      <div style="flex:1"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280;letter-spacing:0.04em">PARRAMATTA CENTRE · TERM 4</div><h1 style="margin:6px 0 0;font-size:30px;font-weight:600;letter-spacing:-0.02em">Centre overview</h1></div>
+      <div style="display:flex;gap:4px;background:#F3F1EC;padding:4px;border-radius:12px">
+        <button style="height:34px;padding:0 14px;border-radius:9px;border:none;background:transparent;color:#4A5260;font-size:13px">Week</button>
+        <button style="height:34px;padding:0 14px;border-radius:9px;border:none;background:#fff;color:#1C2430;font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,0.08)">Term</button>
+        <button style="height:34px;padding:0 14px;border-radius:9px;border:none;background:transparent;color:#4A5260;font-size:13px">Year</button>
+      </div>
+      <button style="display:flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:10px;border:1px solid #D9D4CA;background:#fff;font-size:13px;color:#1C2430"><l-i n="download" s="16"></l-i>Export report</button>
+    </header>
+
+    <section style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px">
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="6">
+        <div style="display:flex;flex-direction:column;gap:6px;padding:16px 18px;background:#fff;border:1px solid #E8E4DC;border-radius:14px">
+          <span style="font-size:12px;color:#4A5260">{{ k.label }}</span>
+          <span style="font-size:26px;font-weight:600;letter-spacing:-0.01em">{{ k.v }}</span>
+          <span style="font-size:12px;color:{{ k.c }};display:flex;align-items:center;gap:4px"><l-i n="{{ k.icon }}" s="13"></l-i>{{ k.d }}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px">
+      <div style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:16px;font-weight:600;flex:1">Student progress vs. level</h2><span style="font-size:12px;color:#6B7280">by year group · 186 students</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ levels }}" as="l" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:64px minmax(0,1fr) 36px;align-items:center;gap:12px;font-size:13px">
+              <span style="color:#4A5260">{{ l.y }}</span>
+              <div style="display:flex;height:22px;border-radius:5px;overflow:hidden;gap:2px">
+                <span style="width:{{ l.b2 }}%;background:#C2362B"></span><span style="width:{{ l.b1 }}%;background:#E3A26B"></span><span style="width:{{ l.at }}%;background:#8CC3A2"></span><span style="width:{{ l.ah }}%;background:#2E7D4F"></span>
+              </div>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:#6B7280;text-align:right">{{ l.n }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#4A5260">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#C2362B"></span>2+ yrs behind</span>
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#E3A26B"></span>1–2 yrs behind</span>
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#8CC3A2"></span>Within 1 yr</span>
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#2E7D4F"></span>Ahead</span>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:16px;font-weight:600;flex:1">Revenue &amp; outstanding fees</h2><span style="font-size:12px;color:#6B7280">AUD, thousands</span></div>
+        <div style="position:relative;height:196px;display:flex;align-items:flex-end;gap:18px;padding-left:32px;border-bottom:1px solid #E8E4DC">
+          <span style="position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6B7280">80</span>
+          <span style="position:absolute;left:0;top:50%;font-family:'JetBrains Mono',monospace;font-size:10px;color:#6B7280">40</span>
+          <span style="position:absolute;left:32px;right:0;top:50%;border-top:1px solid #F0ECE4"></span>
+          <sc-for list="{{ revenue }}" as="r" hint-placeholder-count="6">
+            <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#4A5260;margin-bottom:4px">{{ r.t }}</span>
+              <span style="width:34px;height:{{ r.oh }}%;background:repeating-linear-gradient(45deg,#E3A26B 0 3px,#F6DEC7 3px 6px);border-radius:5px 5px 0 0"></span>
+              <span style="width:34px;height:{{ r.ch }}%;background:#C0601A"></span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:18px;padding-left:32px"><sc-for list="{{ revenue }}" as="r" hint-placeholder-count="6"><span style="flex:1;text-align:center;font-size:11px;color:#6B7280">{{ r.m }}</span></sc-for></div>
+        <div style="display:flex;gap:16px;font-size:12px;color:#4A5260">
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:#C0601A"></span>Collected</span>
+          <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:repeating-linear-gradient(45deg,#E3A26B 0 2px,#F6DEC7 2px 4px)"></span>Outstanding</span>
+          <a href="#" style="margin-left:auto;font-size:12px">14 overdue invoices</a>
+        </div>
+      </div>
+    </section>
+
+    <section style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px">
+      <div style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px"><h2 style="margin:0;font-size:16px;font-weight:600;flex:1">Tutor utilisation</h2><span style="font-size:12px;color:#6B7280">avg students per session · line = 6</span></div>
+        <div style="display:grid;grid-template-columns:150px minmax(0,1fr) 70px 70px 80px;gap:12px;font-size:11px;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:1px solid #F0ECE4"><span>Tutor</span><span>Group size</span><span style="text-align:right">Sessions</span><span style="text-align:right">Hours</span><span style="text-align:right">To mark</span></div>
+        <sc-for list="{{ tutors }}" as="t" hint-placeholder-count="6">
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) 70px 70px 80px;gap:12px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid #F6F3EE">
+            <span style="font-weight:500">{{ t.name }}</span>
+            <div style="position:relative;height:14px;background:#F3F1EC;border-radius:4px">
+              <span style="position:absolute;left:0;top:0;bottom:0;width:{{ t.w }}%;background:{{ t.c }};border-radius:4px"></span>
+              <span style="position:absolute;left:{{ ideal }}%;top:-3px;bottom:-3px;width:2px;background:#1C2430"></span>
+              <span style="position:absolute;left:calc({{ t.w }}% + 6px);top:-1px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#1C2430">{{ t.avg }}</span>
+            </div>
+            <span style="text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px">{{ t.s }}</span>
+            <span style="text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px">{{ t.h }}</span>
+            <span style="text-align:right;font-family:'JetBrains Mono',monospace;font-size:12px;color:{{ t.mc }}">{{ t.m }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-size:16px;font-weight:600;flex:1">Marking backlog</h2><span style="font-size:12px;color:#6B7280">47 items by age · SLA 48 h</span></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <sc-for list="{{ backlog }}" as="b" hint-placeholder-count="4">
+            <div style="display:grid;grid-template-columns:90px minmax(0,1fr) 30px;gap:12px;align-items:center;font-size:13px">
+              <span style="color:#4A5260">{{ b.l }}</span>
+              <span style="height:24px;border-radius:5px;width:{{ b.w }}%;background:{{ b.c }}"></span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right">{{ b.v }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top:auto;padding:12px 14px;border-radius:12px;background:#FDF1E6;font-size:13px;color:#7E3D12;display:flex;align-items:center;gap:10px"><l-i n="clock" s="16"></l-i>12 items past SLA, 8 with one tutor.<a href="#" style="margin-left:auto;font-weight:500">Reassign</a></div>
+      </div>
+    </section>
+
+    <section style="background:#fff;border:1px solid #E8E4DC;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><h2 style="margin:0;font-size:16px;font-weight:600;flex:1">At-risk students</h2><span style="font-size:12px;color:#6B7280">11 flagged · showing highest risk</span><a href="#" style="font-size:13px;margin-left:12px">View all</a></div>
+      <div style="display:grid;grid-template-columns:200px 90px minmax(0,1fr) 150px 140px 110px;gap:14px;font-size:11px;color:#6B7280;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:8px;border-bottom:1px solid #F0ECE4"><span>Student</span><span>Year</span><span>Why flagged</span><span>Attendance, 8 wks</span><span>Tutor</span><span></span></div>
+      <sc-for list="{{ risk }}" as="r" hint-placeholder-count="5">
+        <div style="display:grid;grid-template-columns:200px 90px minmax(0,1fr) 150px 140px 110px;gap:14px;align-items:center;font-size:13px;padding:10px 0;border-bottom:1px solid #F6F3EE">
+          <span style="display:flex;align-items:center;gap:10px"><span style="width:8px;height:8px;border-radius:4px;background:{{ r.c }}"></span><strong style="font-weight:500">{{ r.name }}</strong></span>
+          <span style="color:#4A5260">{{ r.y }}</span>
+          <span style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ r.why }}" as="w" hint-placeholder-count="2"><span style="font-size:12px;padding:2px 8px;border-radius:10px;background:#F3F1EC;color:#1C2430">{{ w }}</span></sc-for></span>
+          <span style="display:flex;align-items:flex-end;gap:3px;height:22px"><sc-for list="{{ r.att }}" as="a" hint-placeholder-count="8"><span style="width:10px;border-radius:2px;height:{{ a.h }}%;background:{{ a.c }}"></span></sc-for></span>
+          <span style="color:#4A5260">{{ r.tutor }}</span>
+          <a href="#" style="display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px;border:1px solid #E8D3C2;font-size:12px;font-weight:500">Plan follow-up</a>
+        </div>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const up = '#2E7D4F', warn = '#B45309';
+    const kpis = [
+      { label: 'Active students', v: '186', d: '+9 this term', c: up, icon: 'trending-up' },
+      { label: 'Attendance', v: '92%', d: '−1.5 pts vs T3', c: warn, icon: 'trending-down' },
+      { label: 'Avg group size', v: '5.4', d: '3 sessions above 6', c: warn, icon: 'users' },
+      { label: 'Lessons mastered', v: '1,204', d: '+14% vs T3', c: up, icon: 'trending-up' },
+      { label: 'Revenue, Nov', v: '$68.4k', d: '+6% vs Oct', c: up, icon: 'trending-up' },
+      { label: 'Outstanding', v: '$9.2k', d: '14 invoices overdue', c: warn, icon: 'alert-triangle' },
+    ];
+    const levels = [['Year 1–2', 4, 10, 62, 24, 29], ['Year 3–4', 8, 18, 54, 20, 41], ['Year 5–6', 12, 20, 48, 20, 38], ['Year 7–8', 10, 24, 46, 20, 33], ['Year 9–10', 14, 20, 44, 22, 27], ['Year 11–12', 6, 18, 52, 24, 18]]
+      .map(([y, b2, b1, at, ah, n]) => ({ y, b2, b1, at, ah, n }));
+    const revenue = [['Jun', 58, 4], ['Jul', 52, 3], ['Aug', 61, 5], ['Sep', 63, 6], ['Oct', 64.5, 7], ['Nov', 68.4, 9.2]]
+      .map(([m, c, o]) => ({ m, ch: c / 80 * 100, oh: o / 80 * 100, t: c }));
+    const tutors = [['Priya Sharma', 6.8, 18, 24, 9], ['Marcus Lee', 5.6, 16, 20, 4], ['Hannah Ford', 4.9, 20, 26, 14], ['Tom Nakamura', 5.2, 12, 15, 2], ['Grace Ortiz', 3.8, 14, 18, 11], ['Ali Hassan', 6.1, 15, 19, 7]]
+      .map(([name, avg, s, h, m]) => ({ name, avg: avg.toFixed(1), w: avg / 10 * 100, c: avg > 6 ? '#E3A26B' : '#C0601A', s, h, m, mc: m >= 10 ? warn : '#1C2430' }));
+    const backlog = [['< 24 h', 19, '#8CC3A2'], ['24–48 h', 16, '#E3C46B'], ['2–5 days', 9, '#E3A26B'], ['> 5 days', 3, '#C2362B']]
+      .map(([l, v, c]) => ({ l, v, c, w: v / 20 * 100 }));
+    const att = (a) => a.map((v) => ({ h: v ? 100 : 30, c: v ? '#8CC3A2' : '#C2362B' }));
+    const risk = [
+      { name: 'Isla Brown', y: 'Year 4', why: ['1.6 yrs behind in numeracy', 'Stuck 3 sessions running'], att: att([1, 1, 1, 0, 1, 0, 0, 1]), tutor: 'Priya Sharma', c: '#C2362B' },
+      { name: 'Liam Walker', y: 'Year 8', why: ['Missed 3 sessions', 'No homework in 2 wks'], att: att([1, 1, 1, 1, 0, 0, 1, 0]), tutor: 'Hannah Ford', c: '#C2362B' },
+      { name: 'Sofia Rossi', y: 'Year 10', why: ['Promotion test failed twice'], att: att([1, 1, 1, 1, 1, 1, 1, 1]), tutor: 'Marcus Lee', c: '#C0601A' },
+      { name: 'Leo Martin', y: 'Year 5', why: ['Idle online 3 sessions', 'Camera off'], att: att([1, 1, 1, 1, 1, 0, 1, 1]), tutor: 'Priya Sharma', c: '#C0601A' },
+      { name: 'Amelia Clarke', y: 'Year 2', why: ['Catch-up overdue'], att: att([1, 0, 1, 1, 1, 1, 0, 1]), tutor: 'Grace Ortiz', c: '#C9970F' },
+    ];
+    return { kpis, levels, revenue, tutors, backlog, risk, ideal: 60 };
+  }
+}
+</script>
+</body>
+</html>

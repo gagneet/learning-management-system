@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="icons.js"></script>
+<style>body{margin:0;background:#F6F8F7;font-family:Lexend,sans-serif;color:#1C2430;-webkit-font-smoothing:antialiased}a{color:#0E6E78;text-decoration:none}a:hover{color:#09545C}button{font-family:inherit}</style>
+</helmet>
+<div style="width:1440px;min-height:100vh;background:#F6F8F7;display:flex;flex-direction:column">
+  <header style="display:flex;align-items:center;gap:8px;padding:0 40px;height:76px;background:#FFFFFF;border-bottom:1px solid #E2E8E6">
+    <img src="assets/aetherlearn-header-logo.png" alt="AetherLearn" style="height:40px;width:auto;margin-right:28px"></img>
+    <a href="#" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;background:#E1F2F1;color:#0E6E78;font-size:15px;font-weight:600"><l-i n="home" s="18"></l-i>Today</a>
+    <a href="Student Lesson Player.dc.html" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;color:#4A5260;font-size:15px"><l-i n="book-open" s="18"></l-i>My lessons</a>
+    <a href="#" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;color:#4A5260;font-size:15px"><l-i n="file-check" s="18"></l-i>Homework<span style="font-size:12px;background:#F08A24;color:#fff;border-radius:10px;padding:1px 7px">2</span></a>
+    <a href="Student Awards.dc.html" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;color:#4A5260;font-size:15px"><l-i n="award" s="18"></l-i>Awards</a>
+    <a href="#" style="display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:12px;color:#4A5260;font-size:15px"><l-i n="target" s="18"></l-i>Goals</a>
+    <button style="margin-left:auto;display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:22px;border:2px solid #E5484D;background:#fff;color:#C2362B;font-size:15px;font-weight:600;cursor:pointer"><l-i n="hand" s="18"></l-i>Ask for help</button>
+    <span style="width:44px;height:44px;border-radius:22px;background:#0E7C86;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;margin-left:8px">AP</span>
+  </header>
+
+  <main style="padding:32px 40px 48px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <h1 style="margin:0;font-size:34px;font-weight:600;letter-spacing:-0.02em">Hey Aarav, ready for today?</h1>
+        <p style="margin:0;font-size:18px;color:#4A5260;font-family:'Atkinson Hyperlegible',sans-serif">Maths &amp; Reading with Ms Priya · 4:00 PM · Room 2</p>
+      </div>
+
+      <section style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;align-items:center"><h2 style="margin:0;font-size:20px;font-weight:600;flex:1">Today's plan</h2><span style="font-size:14px;color:#4A5260">2 of 5 done</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ plan }}" as="p" hint-placeholder-count="5">
+            <div style="display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 16px;border-radius:16px;background:{{ p.bg }};border:2px solid {{ p.border }}">
+              <span style="width:40px;height:40px;border-radius:20px;background:{{ p.dot }};color:{{ p.dotC }};display:flex;align-items:center;justify-content:center;font-weight:600"><l-i n="{{ p.state }}" s="20"></l-i></span>
+              <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:17px;font-weight:500;font-family:'Atkinson Hyperlegible',sans-serif">{{ p.title }}</strong><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:#4A5260"><l-i n="{{ p.icon }}" s="14"></l-i>{{ p.kind }} · {{ p.mins }}</span></div>
+              <span style="font-size:14px;font-weight:600;color:{{ p.ctaC }}">{{ p.cta }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <a href="Student Lesson Player.dc.html" data-primary="true" style="display:flex;align-items:center;justify-content:center;gap:10px;height:60px;border-radius:16px;background:#0E7C86;color:#fff;font-size:18px;font-weight:600"><l-i n="play" s="20"></l-i>Continue: Fractions on a number line</a>
+      </section>
+
+      <section style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center"><h2 style="margin:0;font-size:20px;font-weight:600;flex:1">Homework</h2><a href="#" style="font-size:14px">See all</a></div>
+        <sc-for list="{{ homework }}" as="h" hint-placeholder-count="3">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 120px;gap:16px;align-items:center;padding:12px 0;border-top:1px solid #EEF2F1">
+            <div style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:16px;font-weight:500">{{ h.t }}</strong><span style="font-size:13px;color:#4A5260">{{ h.s }}</span></div>
+            <div style="display:flex;flex-direction:column;gap:4px"><span style="height:8px;border-radius:4px;background:#EEF2F1;overflow:hidden;display:block"><span style="display:block;height:100%;width:{{ h.p }}%;background:#0E7C86"></span></span><span style="font-size:12px;color:#4A5260">{{ h.ps }}</span></div>
+            <span style="font-size:13px;font-weight:600;text-align:right;color:{{ h.c }}">{{ h.due }}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <section style="background:#0E7C86;color:#fff;border-radius:20px;padding:24px 26px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;gap:10px"><l-i n="map" s="20"></l-i><h2 style="margin:0;font-size:18px;font-weight:600;flex:1">Numeracy · Level 7</h2></div>
+        <div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:48px;font-weight:600;line-height:1">3</span><span style="font-size:18px;opacity:0.9">of 8 lessons mastered</span></div>
+        <div style="display:flex;gap:6px"><sc-for list="{{ lvl }}" as="l" hint-placeholder-count="8"><span style="flex:1;height:12px;border-radius:6px;background:{{ l }}"></span></sc-for></div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;opacity:0.92"><span>Next: Lesson 4 · Equivalent fractions</span><span>Then promotion test</span></div>
+        <div style="height:1px;background:rgba(255,255,255,0.25)"></div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:14px"><l-i n="book-open" s="16"></l-i>Reading · Level 6<span style="margin-left:auto">5 of 8</span></div>
+      </section>
+
+      <section style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:10px"><span style="color:#E0A100"><l-i n="star" s="20"></l-i></span><h2 style="margin:0;font-size:18px;font-weight:600;flex:1">From your tutor</h2><span style="font-size:13px;color:#4A5260">Tuesday</span></div>
+        <p style="margin:0;font-size:17px;line-height:1.5;font-family:'Atkinson Hyperlegible',sans-serif">“Great strategy on the word problems: you drew it out first and caught your own mistake.”</p>
+        <span style="font-size:13px;color:#4A5260">Ms Priya · Great strategy</span>
+      </section>
+
+      <section style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:10px"><l-i n="users" s="20"></l-i><h2 style="margin:0;font-size:18px;font-weight:600;flex:1">Our group goal</h2></div>
+        <p style="margin:0;font-size:15px;color:#4A5260;font-family:'Atkinson Hyperlegible',sans-serif">Master 25 lessons together this week</p>
+        <div style="height:14px;border-radius:7px;background:#EEF2F1;overflow:hidden"><div style="width:72%;height:100%;background:#F08A24;border-radius:7px"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#4A5260"><span><strong style="color:#1C2430">18</strong> of 25 · you added 2</span><span>3 days left</span></div>
+      </section>
+
+      <section style="background:#FFFFFF;border:1px solid #E2E8E6;border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:10px"><l-i n="calendar-check" s="20"></l-i><h2 style="margin:0;font-size:18px;font-weight:600;flex:1">Weekly run</h2><span style="font-size:13px;color:#4A5260">5 weeks</span></div>
+        <div style="display:flex;gap:8px"><sc-for list="{{ weeks }}" as="w" hint-placeholder-count="6"><span style="flex:1;height:36px;border-radius:10px;background:{{ w.bg }};color:{{ w.c }};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">{{ w.t }}</span></sc-for></div>
+        <span style="font-size:13px;color:#4A5260">A missed week can be repaired with a catch-up lesson.</span>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const K = { c: ['Computer', 'laptop'], t: ['With Ms Priya', 'user'], w: ['On paper', 'pencil-line'] };
+    const plan = [['Warm-up: number facts', 'c', '5 min', 2], ['Concept check: fractions', 't', '10 min', 2], ['Fractions on a number line', 'c', '15 min', 1], ['Worksheet 4B', 'w', '15 min', 0], ['Exit quiz', 'c', '5 min', 0]]
+      .map(([title, k, mins, s]) => ({
+        title, kind: K[k][0], icon: K[k][1], mins,
+        state: s === 2 ? 'check' : s === 1 ? 'play' : 'circle', dot: s === 2 ? '#2E7D4F' : s === 1 ? '#0E7C86' : '#EEF2F1', dotC: s === 0 ? '#9AA3A0' : '#fff',
+        bg: s === 1 ? '#F0F9F8' : '#FFFFFF', border: s === 1 ? '#0E7C86' : '#EEF2F1', cta: s === 2 ? 'Done' : s === 1 ? 'Now' : '', ctaC: s === 2 ? '#2E7D4F' : '#0E6E78',
+      }));
+    const homework = [
+      { t: 'Fractions practice set', s: 'Maths · 3 exercises', p: 66, ps: '2 of 3 done', due: 'Due Friday', c: '#B45309' },
+      { t: 'Read: The Lighthouse, ch. 3', s: 'Reading · 1 exercise', p: 0, ps: 'Not started', due: 'Due Monday', c: '#4A5260' },
+      { t: 'Spelling list 12', s: 'English · marked', p: 100, ps: '9 / 10', due: 'Feedback ready', c: '#2E7D4F' },
+    ];
+    const lvl = Array.from({ length: 8 }, (_, i) => (i < 3 ? '#FFFFFF' : i === 3 ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.22)'));
+    const weeks = [['W1', 1], ['W2', 1], ['W3', 2], ['W4', 1], ['W5', 1], ['W6', 0]].map(([t, s]) => ({ t: s === 2 ? 'Fixed' : t, bg: s === 1 ? '#E1F2F1' : s === 2 ? '#FFF1E0' : '#F6F8F7', c: s === 1 ? '#0E6E78' : s === 2 ? '#9A4A0C' : '#9AA3A0' }));
+    return { plan, homework, lvl, weeks };
+  }
+}
+</script>
+</body>
+</html>
