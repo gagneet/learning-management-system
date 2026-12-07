@@ -8,7 +8,7 @@ import { login, USERS } from "./helpers/login";
 
 const PAGES: Record<keyof typeof USERS & string, { home: string; pages: string[] }> = {
   student: { home: "/dashboard/student", pages: ["/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/goals", "/dashboard/student/gamification", "/dashboard/student/help", "/courses", "/dashboard/settings"] },
-  teacher: { home: "/dashboard/tutor", pages: ["/dashboard/tutor/my-day", "/dashboard/tutor/sessions", "/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/tickets", "/dashboard/profile"] },
+  teacher: { home: "/dashboard/tutor", pages: ["/dashboard/tutor/sessions", "/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/tickets", "/dashboard/profile"] },
   parent1: { home: "/dashboard/parent", pages: ["/dashboard/parent/sessions", "/dashboard/parent/payments", "/dashboard/parent/permissions", "/dashboard/parent/tickets"] },
   supervisor: { home: "/dashboard/supervisor", pages: ["/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/tickets"] },
   finance: { home: "/dashboard/supervisor", pages: ["/dashboard/supervisor/fees", "/dashboard/supervisor/transactions"] },

@@ -9,7 +9,7 @@ import { login, USERS } from "./helpers/login";
 
 const PAGES: Partial<Record<keyof typeof USERS, string[]>> = {
   student: ["/dashboard", "/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/help", "/dashboard/student/goals"],
-  teacher: ["/dashboard", "/dashboard/tutor/my-day", "/dashboard/tutor/help", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/students", "/dashboard/tutor/history", "/dashboard/tutor/planner"],
+  teacher: ["/dashboard", "/dashboard/tutor/help", "/dashboard/tutor/marking", "/dashboard/tutor/sessions", "/dashboard/tutor/students", "/dashboard/tutor/history", "/dashboard/tutor/planner"],
   parent1: ["/dashboard", "/dashboard/parent/sessions", "/dashboard/parent/payments", "/dashboard/parent/assessment"],
   supervisor: ["/dashboard", "/dashboard/supervisor/help", "/dashboard/supervisor/tickets", "/dashboard/supervisor/governance/audit"],
 };

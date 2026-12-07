@@ -127,12 +127,7 @@ export function getActionCardsForRole(
 
     case "TEACHER":
       return [
-        {
-          title: "Today's Sessions",
-          description: "Today's schedule and students",
-          icon: createElement(CalendarDays, { className: "w-6 h-6" }),
-          href: "/dashboard/tutor/my-day",
-        },
+        // No "Today's Sessions" card: the tutor's Home is My Day (one page, at /dashboard/tutor).
         {
           title: "Plan Session",
           description: "Create a new session plan",
@@ -523,7 +518,7 @@ export function getActionCardsForRole(
 /** Header shortcuts: each role's most-used destinations, in this order (a subset of its cards). */
 const SHORTCUT_HREFS: Partial<Record<Role, string[]>> = {
   STUDENT: ["/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/goals", "/dashboard/student/help"],
-  TEACHER: ["/dashboard/tutor/my-day", "/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/sessions"],
+  TEACHER: ["/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/help", "/dashboard/tutor/sessions"],
   PARENT: ["/dashboard/parent/sessions", "/dashboard/parent/assessment", "/dashboard/parent/payments", "/dashboard/parent/tickets"],
   CENTER_ADMIN: ["/admin/classes", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
   CENTER_SUPERVISOR: ["/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],

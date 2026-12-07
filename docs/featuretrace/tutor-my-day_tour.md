@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/help-requests.test.ts`, `tests/api/tutor-my-day.test.ts` |
-| Files in chain | 9 |
+| Test files | `tests/api/tutor-home.test.ts, tests/api/help-requests.test.ts`, `tests/api/tutor-my-day.test.ts` |
+| Files in chain | 10 |
 
 ---
 
@@ -59,7 +59,7 @@
 
 **Step 4** — `app/dashboard/tutor/my-day/MyDayPage.tsx`
 
-> The tutor's My Day, rendered at /dashboard/tutor/my-day and (merged) at the tutor Home /dashboard/tutor.
+> The tutor's My Day, rendered as the tutor Home /dashboard/tutor.
 
 **Data flow:** auth() (TEACHER) → getTutorMyDayData(user, centre) → MyDayClient (centre-scoped)
 
@@ -72,16 +72,16 @@
 
 **Step 5** — `app/dashboard/tutor/my-day/page.tsx`
 
-> /dashboard/tutor/my-day: the tutor's day (same view as the tutor Home).
+> /dashboard/tutor/my-day: old address of My Day, which is the tutor Home; kept so bookmarks still land.
 
 **Related files:**
-- `app/dashboard/tutor/my-day/MyDayPage.tsx`
+- `app/dashboard/tutor/page.tsx`
 
 ---
 
 **Step 6** — `app/dashboard/tutor/page.tsx`
 
-> Tutor Home: merged with My Day (page plan: "Redirect to My Day, or merge the two"); the URL stays.
+> Tutor Home is My Day (the only "today" page; /dashboard/tutor/my-day redirects here).
 
 **Related files:**
 - `app/dashboard/tutor/my-day/MyDayPage.tsx`
@@ -92,7 +92,7 @@
 
 **Step 7** — `lib/academic/tutor-actions.ts`
 
-> Loads the tutor's day: sessions, help, marking, attention, plus level-vs-age and this week's group sizes.
+> Loads the tutor's Home (My Day): sessions, help, marking, attention, plus level-vs-age and this week's group sizes.
 
 **Data flow:** My Day page + GET /api/academic/tutor/my-day → getTutorMyDayData → MyDayClient/MyDayView (centre-scoped)
 
@@ -121,7 +121,21 @@
 
 ### 🧪 Test Layer
 
-**Step 9** — `tests/api/tutor-my-day.test.ts`
+**Step 9** — `tests/api/tutor-home.test.ts`
+
+> Tutor Home is the one "today" page, and each tile counts what the page it links to shows.
+
+**Data flow:** tests → getActionCardsForRole / getTutorMyDayData (centre-scoped)
+
+**Related files:**
+- `lib/academic/tutor-actions.ts`
+- `lib/marking/tutor-load.ts (countTutorMarking: the Marking Queue's own where-clauses)`
+- `lib/tutor-students.ts (needsAttention: My Students' flags)`
+- `components/dashboard/config/dashboardActions.ts`
+
+---
+
+**Step 10** — `tests/api/tutor-my-day.test.ts`
 
 > My Day view rules: greeting, date, session rows, stat deltas, level-vs-age and weekly load.
 

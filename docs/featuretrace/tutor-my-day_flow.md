@@ -14,14 +14,14 @@ flowchart LR
 
     subgraph n_router["🔌 Router"]
         n_app_api_academic_tutor_my_day_route_ts["route.ts<br/><small>60 s refresh source for My Day (same data as the s…</small>"]
-        n_app_dashboard_tutor_my_day_MyDayPage_tsx["MyDayPage.tsx<br/><small>The tutor's My Day, rendered at /dashboard/tutor/m…</small>"]
-        n_app_dashboard_tutor_my_day_page_tsx["page.tsx<br/><small>/dashboard/tutor/my-day: the tutor's day (same vie…</small>"]
-        n_app_dashboard_tutor_page_tsx["page.tsx<br/><small>Tutor Home: merged with My Day (page plan: 'Redire…</small>"]
+        n_app_dashboard_tutor_my_day_MyDayPage_tsx["MyDayPage.tsx<br/><small>The tutor's My Day, rendered as the tutor Home /da…</small>"]
+        n_app_dashboard_tutor_my_day_page_tsx["page.tsx<br/><small>/dashboard/tutor/my-day: old address of My Day, wh…</small>"]
+        n_app_dashboard_tutor_page_tsx["page.tsx<br/><small>Tutor Home is My Day (the only 'today' page; /dash…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
 
     subgraph n_service["⚙️ Service"]
-        n_lib_academic_tutor_actions_ts("tutor-actions.ts<br/><small>Loads the tutor's day: sessions, help, marking, at…</small>")
+        n_lib_academic_tutor_actions_ts("tutor-actions.ts<br/><small>Loads the tutor's Home (My Day): sessions, help, m…</small>")
     end
     style n_service fill:#fed7aa,color:#7c2d12
 
@@ -31,6 +31,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_tutor_home_test_ts["tutor-home.test.ts<br/><small>Tutor Home is the one 'today' page, and each tile …</small>"]
         n_tests_api_tutor_my_day_test_ts["tutor-my-day.test.ts<br/><small>My Day view rules: greeting, date, session rows, s…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -64,6 +65,9 @@ flowchart LR
     n_flow_n_lib_tutoring_my_day_ts_0 --> n_flow_n_lib_tutoring_my_day_ts_1
     n_flow_n_lib_tutoring_my_day_ts_2["MyDayView"]
     n_flow_n_lib_tutoring_my_day_ts_1 --> n_flow_n_lib_tutoring_my_day_ts_2
+    n_flow_n_tests_api_tutor_home_test_ts_0["tests"]
+    n_flow_n_tests_api_tutor_home_test_ts_1["getActionCardsForRole / getTutorMyDayData (centre-scoped)"]
+    n_flow_n_tests_api_tutor_home_test_ts_0 --> n_flow_n_tests_api_tutor_home_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_dashboard_tutor_my_day_MyDayClient_tsx -.- n_app_dashboard_tutor_my_day_MyDayView_tsx
@@ -73,10 +77,11 @@ flowchart LR
     n_app_dashboard_tutor_my_day_MyDayPage_tsx -.- n_app_dashboard_tutor_page_tsx
     n_app_dashboard_tutor_my_day_MyDayView_tsx -.- n_lib_tutoring_my_day_ts
     n_app_dashboard_tutor_my_day_MyDayView_tsx -.- n_lib_academic_tutor_actions_ts
-    n_app_dashboard_tutor_my_day_page_tsx -.- n_app_dashboard_tutor_my_day_MyDayPage_tsx
+    n_app_dashboard_tutor_my_day_page_tsx -.- n_app_dashboard_tutor_page_tsx
     n_lib_academic_tutor_actions_ts -.- n_lib_tutoring_my_day_ts
     n_lib_academic_tutor_actions_ts -.- n_app_api_academic_tutor_my_day_route_ts
     n_lib_tutoring_my_day_ts -.- n_app_dashboard_tutor_my_day_MyDayClient_tsx
+    n_tests_api_tutor_home_test_ts -.- n_lib_academic_tutor_actions_ts
     n_tests_api_tutor_my_day_test_ts -.- n_lib_tutoring_my_day_ts
     n_tests_api_tutor_my_day_test_ts -.- n_app_dashboard_tutor_my_day_MyDayView_tsx
     n_tests_api_tutor_my_day_test_ts -.- n_lib_academic_tutor_actions_ts
@@ -91,5 +96,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_tutoring_my_day_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_tutor_my_day_test_ts testClass
+    class n_tests_api_tutor_home_test_ts,n_tests_api_tutor_my_day_test_ts testClass
 ```

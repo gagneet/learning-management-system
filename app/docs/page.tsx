@@ -43,7 +43,7 @@ export default function DocsPage() {
         <DocSection id="tutors" title="For tutors">
           <Terms
             items={[
-              { term: "Today's Sessions (My Day)", detail: "Your sessions for today, each student's planned lesson, and what needs doing before and after." },
+              { term: "Home (My Day)", detail: "Your sessions for today, each student's planned lesson, and what needs doing before and after." },
               { term: "Plan Session", detail: "Choose each student's lesson and exercises before the session." },
               { term: "Tutor console", detail: "Open it from a live session: students grouped by in the room and online, their progress, and who needs help, is stuck or is idle." },
               { term: "Help Requests", detail: "Requests students send during a session; acknowledge, respond and resolve them." },

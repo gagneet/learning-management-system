@@ -343,6 +343,18 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased)
+
+#### GET /api/academic/tutor/my-day
+Each stat is now the true total of what the page its tile opens lists:
+- `stats.activeHelpRequests`: open requests (`PENDING`/`ACKNOWLEDGED`/`IN_PROGRESS`) in the tutor's sessions **and centre**, counted, not the length of the 20-item `helpRequests` list.
+- `stats.pendingMarking` / `stats.markingPastSla` (new): the Marking Queue's totals (`countTutorMarking`): submitted level lessons + unmarked paper + submitted homework the tutor set or set on their courses.
+- `stats.studentsNeedingAttention`: the tutor's students (`tutorStudentWhere`) with a red/amber My Students flag (asking for help, homework overdue, absent last session).
+- `stats.sessionsToday` excludes cancelled sessions (they stay in `todaySessions`); `todaySessions` is held to the tutor's centre.
+- Removed: `pendingMarking` (list), `studentsNeedingAttention` (list), `stats.completedSessions`, `stats.upcomingSessions`.
+
+`/dashboard/tutor/my-day` now permanently redirects to the tutor Home `/dashboard/tutor` (the same page).
+
 ## v2 Changes (2.0.0-beta.4)
 
 #### GET /api/academic/tutor/my-day

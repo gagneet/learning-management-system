@@ -57,7 +57,7 @@
 | `tutor-assessment-create` | 2 | frontend | — | — |
 | `tutor-courses` | 1 | frontend | — | — |
 | `tutor-marking` | 6 | domain, frontend, test | — | — |
-| `tutor-my-day` | 9 | domain, frontend, router, service, test | — | — |
+| `tutor-my-day` | 10 | domain, frontend, router, service, test | — | — |
 | `tutor-promotion` | 4 | domain, frontend, test | — | — |
 | `tutor-resources` | 3 | frontend | — | — |
 | `tutor-session-views` | 3 | domain, frontend, test | — | — |

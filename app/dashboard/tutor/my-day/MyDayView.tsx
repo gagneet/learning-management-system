@@ -18,7 +18,6 @@ import { DivergingBars } from "@/components/charts/DivergingBars";
 import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
 import {
   clock,
-  countOlderThan,
   dateEyebrow,
   firstName,
   greeting,
@@ -61,8 +60,7 @@ export interface MyDayViewData {
     exercise: { title: string } | null;
     session: { title: string } | null;
   }[];
-  pendingMarking: { submittedAt: DateLike | null }[];
-  stats: { sessionsToday: number; activeHelpRequests: number; pendingMarking: number; studentsNeedingAttention: number; totalStudents: number };
+  stats: { sessionsToday: number; activeHelpRequests: number; pendingMarking: number; markingPastSla: number; studentsNeedingAttention: number; totalStudents: number };
   levelGaps: GapRow[];
   weekLoad: GapRow[];
 }
@@ -271,10 +269,10 @@ function EmptyChart({ title, text }: { title: string; text: string }) {
 }
 
 export function MyDayView({ data, toMark, tutorName, now, timeZone }: MyDayViewProps) {
-  const { todaySessions, helpRequests, pendingMarking, stats, levelGaps, weekLoad } = data;
+  const { todaySessions, helpRequests, stats, levelGaps, weekLoad } = data;
   const sessionTimes = todaySessions.map((s) => ({ id: s.id, status: s.status, startTime: toDate(s.startTime), endTime: toDateOrNull(s.endTime) }));
   const oldestHelp = helpRequests[0] ? now.getTime() - toDate(helpRequests[0].createdAt).getTime() : null;
-  const overdue = countOlderThan(pendingMarking.map((p) => toDateOrNull(p.submittedAt)), 48, now);
+  const overdue = stats.markingPastSla;
   const name = firstName(tutorName);
 
   return (

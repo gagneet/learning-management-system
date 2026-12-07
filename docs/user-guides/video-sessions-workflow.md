@@ -168,7 +168,7 @@ Supervisors and Center Admins can monitor all sessions:
 | Video Session | `/dashboard/tutor/sessions/[id]/video` | Live video conferencing |
 | Session Dashboard | `/dashboard/tutor/sessions/[id]/live` | Live control panel |
 | Session Planner | `/dashboard/tutor/planner` | Plan and create sessions |
-| My Day | `/dashboard/tutor/my-day` | Today's schedule |
+| Home (My Day) | `/dashboard/tutor` | Today's schedule |
 
 ### Student Navigation
 | Page | URL | Purpose |

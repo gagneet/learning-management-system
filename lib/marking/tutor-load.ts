@@ -100,19 +100,44 @@ export interface TutorMarking {
   notStartedTotal: number;
 }
 
-/** Everything this tutor has to mark (their placements, their sessions, the homework they set or their courses'), oldest first. */
-export async function loadTutorMarking(tutorId: string, centreId: string, q: string, now: Date = new Date()): Promise<TutorMarking> {
-  const named = q ? { name: { contains: escapeLike(q), mode: "insensitive" as const } } : undefined;
-  const slaCut = new Date(now.getTime() - SLA_HOURS * 3_600_000);
+type Named = { name: { contains: string; mode: "insensitive" } } | undefined;
 
-  const attentionWhere: Prisma.EnrollmentWhereInput = { course: { teacherId: tutorId }, progress: { lt: 50, gt: 0 }, ...(named && { user: named }) };
-  const notStartedWhere: Prisma.EnrollmentWhereInput = { course: { teacherId: tutorId }, progress: 0, ...(named && { user: named }) };
+/** What counts as this tutor's to mark: their placements' lessons, their sessions' paper, the homework they set or their courses'. */
+function markingWhere(tutorId: string, centreId: string, named: Named) {
   const lessonsWhere: Prisma.AgeLessonCompletionWhereInput = { status: "SUBMITTED", placement: { placedById: tutorId, centreId }, ...(named && { student: named }) };
   const paperWhere: Prisma.PaperWorkWhereInput = { centreId, markedAt: null, enrollment: { session: { tutorId } }, ...(named && { student: named }) };
   // Homework this tutor set (most has no course), or set on a course they teach.
   const homeworkWhere: Prisma.HomeworkAssignmentWhereInput = {
     centreId, status: "SUBMITTED", OR: [{ assignedById: tutorId }, { course: { teacherId: tutorId } }], ...(named && { student: named }),
   };
+  return { lessonsWhere, paperWhere, homeworkWhere };
+}
+
+const slaCutOf = (now: Date) => new Date(now.getTime() - SLA_HOURS * 3_600_000);
+
+/** The Marking Queue's header numbers only (all waiting, and past 48 h), for the tutor's Home. */
+export async function countTutorMarking(tutorId: string, centreId: string, now: Date = new Date()): Promise<{ total: number; pastSla: number }> {
+  const { lessonsWhere, paperWhere, homeworkWhere } = markingWhere(tutorId, centreId, undefined);
+  const slaCut = slaCutOf(now);
+  const [lessons, paper, homework, lateLessons, latePaper, lateHomework] = await Promise.all([
+    prisma.ageLessonCompletion.count({ where: lessonsWhere }),
+    prisma.paperWork.count({ where: paperWhere }),
+    prisma.homeworkAssignment.count({ where: homeworkWhere }),
+    prisma.ageLessonCompletion.count({ where: { ...lessonsWhere, completedAt: { lt: slaCut } } }),
+    prisma.paperWork.count({ where: { ...paperWhere, createdAt: { lt: slaCut } } }),
+    prisma.homeworkAssignment.count({ where: { ...homeworkWhere, submittedAt: { lt: slaCut } } }),
+  ]);
+  return { total: lessons + paper + homework, pastSla: lateLessons + latePaper + lateHomework };
+}
+
+/** Everything this tutor has to mark (their placements, their sessions, the homework they set or their courses'), oldest first. */
+export async function loadTutorMarking(tutorId: string, centreId: string, q: string, now: Date = new Date()): Promise<TutorMarking> {
+  const named: Named = q ? { name: { contains: escapeLike(q), mode: "insensitive" } } : undefined;
+  const slaCut = slaCutOf(now);
+
+  const attentionWhere: Prisma.EnrollmentWhereInput = { course: { teacherId: tutorId }, progress: { lt: 50, gt: 0 }, ...(named && { user: named }) };
+  const notStartedWhere: Prisma.EnrollmentWhereInput = { course: { teacherId: tutorId }, progress: 0, ...(named && { user: named }) };
+  const { lessonsWhere, paperWhere, homeworkWhere } = markingWhere(tutorId, centreId, named);
   const enrolmentSelect = { id: true, userId: true, progress: true, enrolledAt: true, user: { select: { name: true, email: true } }, course: { select: { title: true } } } as const;
 
   const [

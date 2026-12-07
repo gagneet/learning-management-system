@@ -113,10 +113,6 @@ export function waitWords(ms: number): string {
   return `${Math.floor(ms / DAY)} d`;
 }
 
-export function countOlderThan(dates: (Date | null)[], hours: number, now: Date): number {
-  return dates.filter((d) => d && now.getTime() - d.getTime() > hours * HOUR).length;
-}
-
 export const SUBJECT_LABEL: Record<TuitionSubject, string> = {
   ENGLISH: "English",
   MATHEMATICS: "Maths",
