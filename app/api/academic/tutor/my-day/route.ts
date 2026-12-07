@@ -1,7 +1,7 @@
 // @featuretrace:tutor-my-day — 60 s refresh source for My Day (same data as the server render).
 // Layer: router
 // Data flow: MyDayClient → GET /api/academic/tutor/my-day → getTutorMyDayData (centre-scoped)
-// Related: lib/academic/tutor-actions.ts, app/dashboard/tutor/my-day/MyDayClient.tsx
+// Related: lib/academic/tutor-actions.ts, app/dashboard/tutor/_home/MyDayClient.tsx
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { getTutorMyDayData } from '@/lib/academic/tutor-actions';

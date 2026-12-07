@@ -1,6 +1,6 @@
 # Tutoring core — technical guide
 
-The in-centre and online tutoring core, built task by task from [tasks/tutoring-core/TASKS.md](../../tasks/tutoring-core/TASKS.md).
+The in-centre and online tutoring core, built task by task from [tasks/archive/tutoring-core/TASKS.md](../../tasks/archive/tutoring-core/TASKS.md).
 Research and the product decisions behind it: [docs/research](../research/README.md).
 
 ## How to work on it

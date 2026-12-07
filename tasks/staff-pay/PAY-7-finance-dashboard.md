@@ -1,5 +1,7 @@
 # PAY-7 Staff cost and margin dashboard
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 FeatureTrace: `staff-cost-metrics`. Design §5.3 (metric → chart) and §6.
 
 ## Goal

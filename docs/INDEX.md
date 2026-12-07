@@ -1,7 +1,7 @@
 # 📚 LMS Documentation Index
 
 **Last Updated**: December 2, 2026
-**LMS Version**: 2.0.0-beta.4 (AetherLearn redesign, pre-release)
+**LMS Version**: 2.0.0-beta.5 (AetherLearn redesign, pre-release)
 **Production URL**: https://lms.gagneet.com
 
 ---
@@ -182,7 +182,7 @@
 **Pages (87 routes)**
 - ✅ All role dashboards (Admin, Supervisor, Teacher, Student, Parent)
 - ✅ Student portal: Homework, Goals, Awards, Achievements, Gamification, Chat, **Help** (new)
-- ✅ Tutor portal: My Day, Planner, History, Content Library, Assessments, Students, Sessions, Marking, Resources
+- ✅ Tutor portal: Home (workload), Today's Sessions (run-sheet), Planner, History, Content Library, Assessments, Students, Sessions, Marking, Resources
 - ✅ Admin: Users, Courses, Analytics
 - ✅ 19 nav links redirect to working pages (no 404s)
 

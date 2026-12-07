@@ -343,7 +343,7 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
-## v2 Changes (unreleased)
+## v2 Changes (2.0.0-beta.5)
 
 #### GET /api/academic/tutor/my-day
 Each stat is now the true total of what the page its tile opens lists:
@@ -353,7 +353,7 @@ Each stat is now the true total of what the page its tile opens lists:
 - `stats.sessionsToday` excludes cancelled sessions (they stay in `todaySessions`); `todaySessions` is held to the tutor's centre.
 - Removed: `pendingMarking` (list), `studentsNeedingAttention` (list), `stats.completedSessions`, `stats.upcomingSessions`.
 
-`/dashboard/tutor/my-day` now permanently redirects to the tutor Home `/dashboard/tutor` (the same page).
+Pages: the tutor Home `/dashboard/tutor` reads this endpoint. `/dashboard/tutor/my-day` is now Today's Sessions, a server-rendered run-sheet (`lib/tutoring/run-sheet-load.ts`), and `/dashboard/supervisor/today` is the centre-wide version. Neither uses an API route.
 
 ## v2 Changes (2.0.0-beta.4)
 

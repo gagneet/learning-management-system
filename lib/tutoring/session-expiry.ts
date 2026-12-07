@@ -1,0 +1,51 @@
+// @featuretrace:session-expiry — Closes LIVE sessions whose time is up (end + grace), so the day moves on: Home's Up next, the sidebar's
+//                                "Live session", students' live links and help requests all read status LIVE.
+// Layer: service
+// Data flow: proxy.ts (closeExpiredThrottled, before any page or API route; once a minute per process) + scripts/closeExpiredSessions.ts (cron)
+//            → Session LIVE → COMPLETED (centre-scoped)
+// Related: lib/tutoring/my-day.ts (sessionEnd)
+//          proxy.ts
+//          scripts/closeExpiredSessions.ts
+// Tests: tests/api/session-expiry.test.ts
+import type { SessionStatus } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { sessionEnd } from "@/lib/tutoring/my-day";
+
+export { sessionEnd };
+
+/** Minutes a session may run over its end before it is closed for the tutor. */
+export const SESSION_GRACE_MIN = 15;
+
+type Timed = { status: SessionStatus; startTime: Date; endTime: Date | null; duration: number | null };
+
+/** A LIVE session whose end (endTime, or start + duration, or start + 60 min) plus the grace has passed. */
+export function isExpired(s: Timed, now: Date): boolean {
+  return s.status === "LIVE" && sessionEnd(s).getTime() + SESSION_GRACE_MIN * 60_000 <= now.getTime();
+}
+
+/**
+ * Marks expired LIVE sessions COMPLETED (in one centre, or every centre when none is given) and returns their ids.
+ * The update re-checks LIVE, so a tutor's own End or Cancel in between wins. Not audited: no person made the change,
+ * like the other scheduled jobs (scripts/updateOverdueCatchups.ts).
+ */
+export async function closeExpiredSessions(now: Date = new Date(), centreId?: string): Promise<string[]> {
+  const live = await prisma.session.findMany({
+    where: { status: "LIVE", ...(centreId && { centreId }), startTime: { lt: now } },
+    select: { id: true, status: true, startTime: true, endTime: true, duration: true },
+  });
+  const ids = live.filter((s) => isExpired(s, now)).map((s) => s.id);
+  if (ids.length) await prisma.session.updateMany({ where: { id: { in: ids }, status: "LIVE" }, data: { status: "COMPLETED" } });
+  return ids;
+}
+
+let lastRun = 0;
+/** For proxy.ts: close expired sessions (every centre) at most once a minute per server process. Never throws. */
+export async function closeExpiredThrottled(now: Date = new Date()): Promise<void> {
+  if (now.getTime() - lastRun < 60_000) return;
+  lastRun = now.getTime();
+  try {
+    await closeExpiredSessions(now);
+  } catch (e) {
+    console.error("closeExpiredSessions failed:", e);
+  }
+}

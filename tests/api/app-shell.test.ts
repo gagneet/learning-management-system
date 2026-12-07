@@ -57,7 +57,7 @@ describe("getNavForRole", () => {
   });
   it("puts the role's shortcuts first, flagged primary", () => {
     const primary = getNavForRole("TEACHER").filter((n) => n.primary).map((n) => n.title);
-    expect(primary).toEqual(["Home", "My Students", "Marking Queue", "Help Requests", "All Sessions"]);
+    expect(primary).toEqual(["Home", "Today's Sessions", "My Students", "Marking Queue", "Help Requests"]);
   });
   it("the assessor's sidebar: the queue (Home), then promotion tests, moderation, rubrics and turnaround", () => {
     expect(getNavForRole("ASSESSOR").map((n) => `${n.title}=${n.href}`)).toEqual([

@@ -1,0 +1,103 @@
+// @featuretrace:session-expiry — A LIVE session closes itself once its time (plus a short grace) is up, so Home, the sidebar and students move on.
+// Layer: test
+// Data flow: tests → lib/tutoring/session-expiry.ts (sessionEnd, isExpired, closeExpiredSessions) (centre-scoped)
+// Related: lib/tutoring/session-expiry.ts
+//          scripts/closeExpiredSessions.ts
+//          proxy.ts
+import { prisma } from "@/lib/prisma";
+import { closeExpiredSessions, closeExpiredThrottled, isExpired, sessionEnd, SESSION_GRACE_MIN } from "@/lib/tutoring/session-expiry";
+import { sessionStatusLabel, upNext } from "@/lib/tutoring/my-day";
+import { isAfter } from "@/lib/tutoring/run-sheet";
+
+vi.mock("@/lib/prisma", () => ({ prisma: { session: { findMany: vi.fn(), updateMany: vi.fn() } } }));
+const m = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
+
+const now = new Date("2026-12-07T08:00:00Z");
+const ago = (min: number) => new Date(now.getTime() - min * 60_000);
+
+describe("sessionEnd", () => {
+  it("uses endTime, else start + duration, else start + 60 min", () => {
+    expect(sessionEnd({ startTime: ago(90), endTime: ago(10), duration: 30 })).toEqual(ago(10));
+    expect(sessionEnd({ startTime: ago(90), endTime: null, duration: 30 })).toEqual(ago(60));
+    expect(sessionEnd({ startTime: ago(90), endTime: null, duration: null })).toEqual(ago(30));
+  });
+});
+
+describe("isExpired", () => {
+  const live = { status: "LIVE" as const, startTime: ago(120), endTime: ago(SESSION_GRACE_MIN + 1), duration: null };
+  it("a live session past its end plus the grace has expired", () => {
+    expect(isExpired(live, now)).toBe(true);
+  });
+  it("within the grace it is still live (tutors run over a little)", () => {
+    expect(isExpired({ ...live, endTime: ago(SESSION_GRACE_MIN - 1) }, now)).toBe(false);
+  });
+  it("only LIVE sessions expire", () => {
+    expect(isExpired({ ...live, status: "SCHEDULED" }, now)).toBe(false);
+    expect(isExpired({ ...live, status: "COMPLETED" }, now)).toBe(false);
+  });
+});
+
+describe("closeExpiredSessions", () => {
+  beforeEach(() => vi.clearAllMocks());
+  it("completes only the expired live sessions, in the given centre", async () => {
+    m(prisma.session.findMany).mockResolvedValue([
+      { id: "old", status: "LIVE", startTime: ago(200), endTime: ago(100), duration: null },
+      { id: "now", status: "LIVE", startTime: ago(20), endTime: null, duration: 90 },
+    ]);
+    m(prisma.session.updateMany).mockResolvedValue({ count: 1 });
+    expect(await closeExpiredSessions(now, "c1")).toEqual(["old"]);
+    expect(m(prisma.session.findMany).mock.calls[0][0].where).toEqual({ status: "LIVE", centreId: "c1", startTime: { lt: now } });
+    // Re-checks LIVE so a tutor's own End (or Cancel) in between wins.
+    expect(m(prisma.session.updateMany).mock.calls[0][0]).toEqual({ where: { id: { in: ["old"] }, status: "LIVE" }, data: { status: "COMPLETED" } });
+  });
+  it("writes nothing when nothing has expired", async () => {
+    m(prisma.session.findMany).mockResolvedValue([{ id: "now", status: "LIVE", startTime: ago(20), endTime: null, duration: 90 }]);
+    expect(await closeExpiredSessions(now)).toEqual([]);
+    expect(prisma.session.updateMany).not.toHaveBeenCalled();
+    expect(m(prisma.session.findMany).mock.calls[0][0].where).toEqual({ status: "LIVE", startTime: { lt: now } }); // the job: every centre
+  });
+});
+
+describe("closeExpiredThrottled (proxy: before any page or API reads status)", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    m(prisma.session.findMany).mockResolvedValue([]);
+  });
+  it("runs at most once a minute per server process", async () => {
+    const t0 = new Date("2026-12-07T09:00:00Z");
+    await closeExpiredThrottled(t0);
+    await closeExpiredThrottled(new Date(t0.getTime() + 30_000));
+    expect(prisma.session.findMany).toHaveBeenCalledTimes(1);
+    await closeExpiredThrottled(new Date(t0.getTime() + 61_000));
+    expect(prisma.session.findMany).toHaveBeenCalledTimes(2);
+  });
+  it("two requests at once still run it once (lastRun is set before the first await)", async () => {
+    const t0 = new Date("2026-12-07T11:00:00Z");
+    await Promise.all([closeExpiredThrottled(t0), closeExpiredThrottled(t0)]);
+    expect(prisma.session.findMany).toHaveBeenCalledTimes(1);
+  });
+  it("never throws: a database error must not break the request", async () => {
+    m(prisma.session.findMany).mockRejectedValue(new Error("db down"));
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    await expect(closeExpiredThrottled(new Date("2026-12-07T12:00:00Z"))).resolves.toBeUndefined();
+    expect(err).toHaveBeenCalled();
+  });
+});
+
+describe("the day moves on", () => {
+  const s = (id: string, status: "SCHEDULED" | "LIVE" | "COMPLETED", startMin: number, endMin: number) => ({
+    id, status, startTime: ago(-startMin), endTime: ago(-endMin), duration: null,
+  });
+  it("a session that started but was never opened stays in Up next until it ends", () => {
+    const list = [s("done", "COMPLETED", -120, -60), s("current", "SCHEDULED", -10, 50), s("next", "SCHEDULED", 90, 150), s("later", "SCHEDULED", 200, 260)];
+    expect(upNext(list, now).map((x) => x.id)).toEqual(["current", "next"]);
+  });
+  it("a scheduled session whose time has passed reads as ended, not 'Not started'", () => {
+    expect(sessionStatusLabel(s("x", "SCHEDULED", -90, -30), now)).toBe("Ended · not started");
+    expect(sessionStatusLabel(s("x", "SCHEDULED", -5, 55), now)).toBe("Due now · not started");
+  });
+  it("a live session past its end is treated as after (register, paper) on the run-sheet", () => {
+    expect(isAfter(s("x", "LIVE", -90, -5), now)).toBe(true);
+    expect(isAfter(s("x", "LIVE", -30, 30), now)).toBe(false);
+  });
+});

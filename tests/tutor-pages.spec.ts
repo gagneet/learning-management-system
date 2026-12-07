@@ -21,21 +21,37 @@ test.describe("Tutor My Day Page", () => {
     await loginAsTeacher(page);
   });
 
-  test("the old My Day address lands on Home: one page for the tutor's day", async ({ page }) => {
+  test("Today's Sessions is its own run-sheet, not Home", async ({ page }) => {
     await page.goto("/dashboard/tutor/my-day");
-    await expect(page).toHaveURL(/\/dashboard\/tutor$/);
+    await expect(page).toHaveURL(/\/dashboard\/tutor\/my-day$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Today's sessions" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Today at a glance" })).toHaveCount(0); // Home's tiles stay on Home
   });
 
-  test("Home shows the day without errors", async ({ page }) => {
-    await page.goto("/dashboard/tutor");
-    await expect(page.getByRole("heading").first()).toBeVisible();
-    await expect(page.locator("body")).not.toContainText("Error");
-    await expect(page.locator("body")).not.toContainText("404");
+  test("each session lists its before/after checks and who's booked", async ({ page }) => {
+    await page.goto("/dashboard/tutor/my-day");
+    // The seed starts a live session for this tutor, so its roster is open.
+    await expect(page.getByRole("heading", { name: /Before the session|After the session/ }).first()).toBeVisible();
+    await expect(page.locator("details[open] summary", { hasText: "Who's booked" }).first()).toBeVisible();
   });
 
-  test("no separate Today's Sessions link", async ({ page }) => {
+  test("Home shows only what's up next, linking to Today's Sessions", async ({ page }) => {
     await page.goto("/dashboard/tutor");
-    await expect(page.getByRole("link", { name: /Today's Sessions/i })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Up next" })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /Today's sessions/i }).first()).toHaveAttribute("href", "/dashboard/tutor/my-day");
+  });
+});
+
+test.describe("Today in the centre (supervisor)", () => {
+  test("lists every session today with its tutor", async ({ page }) => {
+    await page.goto("/login", { waitUntil: "networkidle" });
+    await page.getByRole("textbox", { name: /Email Address/i }).fill("supervisor@lms.com");
+    await page.getByRole("textbox", { name: /Password/i }).fill("admin123");
+    await page.getByRole("button", { name: "Sign In" }).click();
+    await page.waitForURL("**/dashboard**", { timeout: 15000 });
+    await page.goto("/dashboard/supervisor/today");
+    await expect(page.getByRole("heading", { level: 1, name: "Today in the centre" })).toBeVisible();
+    await expect(page.getByRole("table", { name: "Today's sessions across the centre" })).toBeVisible();
   });
 });
 
@@ -189,13 +205,13 @@ test.describe("Tutor Action Cards Navigation", () => {
     await page.goto("/dashboard/tutor");
   });
 
-  // The tutor Home is merged with My Day; the action cards live in the sidebar (same titles and hrefs).
-  test("Home shows My Day", async ({ page }) => {
+  // The tutor Home is the workload dashboard; the action cards live in the sidebar (same titles and hrefs).
+  test("Home shows the day at a glance", async ({ page }) => {
     await expect(page.getByRole("region", { name: "Today at a glance" })).toBeVisible();
   });
 
-  test("should show the Today's Sessions (My Day) action card", async ({ page }) => {
-    await expect(page.getByRole("link", { name: /Today's Sessions/i }).first()).toBeVisible();
+  test("should show the Today's Sessions action card", async ({ page }) => {
+    await expect(page.getByRole("link", { name: /Today's Sessions/i }).first()).toHaveAttribute("href", "/dashboard/tutor/my-day");
   });
 
   test("should show Plan Session action card", async ({ page }) => {

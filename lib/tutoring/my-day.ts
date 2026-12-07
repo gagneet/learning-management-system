@@ -2,8 +2,8 @@
 // Layer: domain
 // Data flow: getTutorMyDayData (centre timezone) → these helpers → MyDayView
 // Related: lib/academic/tutor-actions.ts
-//          app/dashboard/tutor/my-day/MyDayView.tsx
-//          app/dashboard/tutor/my-day/MyDayClient.tsx
+//          app/dashboard/tutor/_home/MyDayView.tsx
+//          app/dashboard/tutor/_home/MyDayClient.tsx
 // Tests: tests/api/tutor-my-day.test.ts
 import type { SessionMode, SessionStatus, TuitionSubject } from "@prisma/client";
 import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
@@ -40,6 +40,16 @@ export interface SessionTimes {
   status: SessionStatus;
   startTime: Date;
   endTime: Date | null;
+  duration?: number | null;
+}
+
+/** Length assumed when a session has neither an end time nor a duration. */
+export const DEFAULT_SESSION_MIN = 60;
+
+/** When a session is due to end: endTime, else start + duration, else start + 60 min. */
+export function sessionEnd(s: Pick<SessionTimes, "startTime" | "endTime" | "duration">): Date {
+  if (s.endTime) return s.endTime;
+  return new Date(s.startTime.getTime() + (s.duration ?? DEFAULT_SESSION_MIN) * MIN);
 }
 
 export type SessionPhase = "live" | "done" | "upcoming" | "cancelled";
@@ -51,14 +61,15 @@ export function sessionPhase(s: Pick<SessionTimes, "status">): SessionPhase {
   return "upcoming";
 }
 
-/** "Live · 42 min", "Completed", "In 1 h 18 m", "In 18 min", "Not started", "Cancelled". */
+/** "Live · 42 min", "Completed", "In 1 h 18 m", "In 18 min", "Due now · not started", "Ended · not started", "Cancelled". */
 export function sessionStatusLabel(s: SessionTimes, now: Date): string {
   const phase = sessionPhase(s);
   if (phase === "live") return `Live · ${Math.max(0, Math.floor((now.getTime() - s.startTime.getTime()) / MIN))} min`;
   if (phase === "done") return "Completed";
   if (phase === "cancelled") return "Cancelled";
+  if (sessionEnd(s) <= now) return "Ended · not started";
   const mins = Math.ceil((s.startTime.getTime() - now.getTime()) / MIN);
-  if (mins <= 0) return "Not started";
+  if (mins <= 0) return "Due now · not started";
   return mins < 60 ? `In ${mins} min` : `In ${Math.floor(mins / 60)} h ${mins % 60} m`;
 }
 
@@ -84,6 +95,17 @@ export function sessionMode(mode: SessionMode, physicalLocation: string | null):
   if (mode === "PHYSICAL") return { kind: "room", label: room ? `In room · ${room}` : "In room" };
   if (mode === "HYBRID") return { kind: "hybrid", label: room ? `Hybrid · ${room} + online` : "Hybrid" };
   return { kind: "online", label: "Online" };
+}
+
+/**
+ * Home's slice of the day: what's running (live, or due now and not yet started), then the next session to start.
+ * Sessions whose time is over drop off. The whole day is on Today's Sessions.
+ */
+export function upNext<T extends Pick<SessionTimes, "status" | "startTime" | "endTime" | "duration">>(sessions: T[], now: Date): T[] {
+  const byStart = [...sessions].sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
+  const running = byStart.filter((s) => s.status === "LIVE" || (s.status === "SCHEDULED" && s.startTime <= now && sessionEnd(s) > now));
+  const next = byStart.find((s) => s.status === "SCHEDULED" && s.startTime > now);
+  return next ? [...running, next] : running;
 }
 
 /** "1 live now · next at 6:00 PM"; "All finished" when nothing is left; null with no sessions. */

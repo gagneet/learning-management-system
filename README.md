@@ -4,15 +4,21 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.0.0-beta.4`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.0.0-beta.5`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x (beta) | `v2.0.0-beta.1` – `v2.0.0-beta.4` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term) |
+| 2.x (beta) | `v2.0.0-beta.1` – `v2.0.0-beta.5` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 `2.0.0` is tagged once the redesign issues are closed; until then fixes ship as `2.0.0-beta.N`.
+
+### New in 2.0.0-beta.5
+- **Today's Sessions** for tutors (`/dashboard/tutor/my-day`): a run-sheet for each of today's sessions (plans, paper labels, reported absences and catch-ups before; register and paper after) with who's booked. The tutor Home stays the workload dashboard and shows only what's up next
+- **Today in the centre** for centre admins and supervisors (`/dashboard/supervisor/today`): every session today with its tutor, room and what's outstanding
+- **Sessions end on time:** a live session closes 15 minutes after its end, so Home, the sidebar and students move on (`npm run job:closeExpiredSessions`, every 5 min, plus a check in `proxy.ts`)
+- **Tutor Home tiles match their pages:** To mark, Help requests and Need attention count what the Marking Queue, help inbox and My Students show
 
 ### New in 2.0.0-beta.4
 - **My Students matches the tutor Home:** a tutor's students are those in their courses or booked into their sessions (`tutorStudentWhere()`), on both screens

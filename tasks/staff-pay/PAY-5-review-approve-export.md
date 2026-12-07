@@ -1,5 +1,7 @@
 # PAY-5 Pay review, approval, export, and "My pay"
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 FeatureTrace: `staff-pay`.
 
 ## Goal

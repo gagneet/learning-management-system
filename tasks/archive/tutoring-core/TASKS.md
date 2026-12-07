@@ -1,6 +1,6 @@
 # Tutoring core — requirements and tasks
 
-Source: [docs/research/australian-tutoring-platform-requirements.md](../../docs/research/australian-tutoring-platform-requirements.md)
+Source: [docs/research/australian-tutoring-platform-requirements.md](../../../docs/research/australian-tutoring-platform-requirements.md)
 (P0 table and build order) plus the product decisions recorded at its end.
 
 Every task follows TDD: the listed tests are written first and must fail, then the

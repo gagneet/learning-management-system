@@ -2,7 +2,7 @@
 // My Day) for the chosen subject (?subject=, URL-driven), and every student's level per subject with links to their assessment.
 // Layer: frontend
 // Data flow: auth → ClassCohort (centre-checked) + members' placements → studentGap → DivergingBars + DataTable
-// Related: lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/my-day/MyDayView.tsx (the same chart),
+// Related: lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/_home/MyDayView.tsx (the same chart),
 //          app/dashboard/supervisor/class-assessment/page.tsx
 // Tests: tests/api/assessment-analytics.test.ts, tests/assessment-phase5-6.spec.ts
 import Link from "next/link";

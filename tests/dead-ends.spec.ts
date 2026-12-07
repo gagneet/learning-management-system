@@ -1,7 +1,7 @@
 // @featuretrace:wayfinding — UX-8: nothing on a dashboard links somewhere the role can't go.
 // Layer: test
 // Data flow: Playwright → each role's dashboard → every internal link → must load and stay put
-// Related: components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/ux/UX-8-dead-ends.md
+// Related: components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/archive/ux/UX-8-dead-ends.md
 import { test, expect } from "@playwright/test";
 import { login, USERS } from "./helpers/login";
 

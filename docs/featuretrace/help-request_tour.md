@@ -62,7 +62,7 @@
 
 ---
 
-**Step 5** — `app/dashboard/tutor/my-day/MyDayView.tsx`
+**Step 5** — `app/dashboard/tutor/_home/MyDayView.tsx`
 
 > My Day lists open help requests, longest wait first; each row opens its detail page.
 
@@ -70,7 +70,7 @@
 
 **Related files:**
 - `lib/tutoring/my-day.ts`
-- `app/dashboard/tutor/my-day/MyDayClient.tsx`
+- `app/dashboard/tutor/_home/MyDayClient.tsx`
 - `lib/academic/tutor-actions.ts`
 
 ---

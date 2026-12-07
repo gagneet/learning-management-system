@@ -92,7 +92,7 @@ Partial. Class cohorts and weekly schedule rules exist, and the rules generate s
 - `SessionTemplate` (tutor, dayOfWeek, HH:mm times, sessionMode, maxCapacity) is used only on [app/dashboard/tutor/resources/templates/page.tsx](app/dashboard/tutor/resources/templates/page.tsx)
 - `Center.timezone` defaults to "Australia/Sydney" — [prisma/schema.prisma](prisma/schema.prisma)
 - Rooms: `Session.physicalLocation` is a free-text string and there is no Room model — [prisma/schema.prisma](prisma/schema.prisma)
-- Tutor planner and My Day: [app/dashboard/tutor/planner/](app/dashboard/tutor/planner/page.tsx), [app/dashboard/tutor/my-day/](app/dashboard/tutor/my-day/MyDayClient.tsx), [app/api/academic/tutor/my-day/](app/api/academic/tutor/my-day/route.ts)
+- Tutor planner and My Day: [app/dashboard/tutor/planner/](app/dashboard/tutor/planner/page.tsx), [app/dashboard/tutor/my-day/](app/dashboard/tutor/_home/MyDayClient.tsx), [app/api/academic/tutor/my-day/](app/api/academic/tutor/my-day/route.ts)
 
 ### Inferences
 - Australian school-term handling (4 terms, state-specific holidays, public holidays) is missing. Weekly generation will create sessions during holidays.

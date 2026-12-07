@@ -49,6 +49,7 @@ npx prisma studio     # Open Prisma Studio for database GUI
 npm run job:escalateTickets        # 01:00 — escalate tickets past SLA
 npm run job:generateCatchups       # 02:00 — backfill catch-ups for ABSENT attendance
 npm run job:updateOverdueCatchups  # 03:00 — mark past-due catch-ups OVERDUE
+npm run job:closeExpiredSessions   # every 5 min — LIVE sessions past end + 15 min → COMPLETED (proxy.ts also does this once a minute per process)
 ```
 
 ### Prisma 7 Notes
@@ -167,7 +168,7 @@ app/
 │   ├── gamification/             # XP, badges, achievements
 │   ├── sessions/                 # Live session management
 │   ├── notifications/            # WebSocket/polling notifications
-│   ├── academic/tutor/my-day/    # Tutor My Day data
+│   ├── academic/tutor/my-day/    # Tutor Home data (60 s refresh)
 │   ├── attendance/               # Attendance tracking
 │   ├── catchups/                 # Catch-up packages
 │   ├── classes/                  # Class cohort management
@@ -204,7 +205,8 @@ app/
 │   │   ├── courses/              # Teacher's courses
 │   │   ├── history/              # Session history
 │   │   ├── marking/              # Marking queue
-│   │   ├── my-day/               # Today's schedule & tasks
+│   │   ├── _home/                # Tutor Home (workload dashboard; page.tsx re-exports it)
+│   │   ├── my-day/               # Today's Sessions run-sheet (lib/tutoring/run-sheet*.ts)
 │   │   ├── planner/              # Session planner
 │   │   ├── resources/            # Teaching resources
 │   │   ├── sessions/             # Sessions management
@@ -490,7 +492,7 @@ If deployment fails or issues occur:
 
 ### Live Sessions
 - Providers: Teams, Zoom, Chime, Other
-- Session status: SCHEDULED, LIVE, COMPLETED, CANCELLED
+- Session status: SCHEDULED, LIVE, COMPLETED, CANCELLED. A tutor starts/ends a session; a LIVE session past its end + 15 min is closed automatically (`lib/tutoring/session-expiry.ts`, via `proxy.ts` and `job:closeExpiredSessions`)
 - Attendance tracking with join/leave times
 - Recording and transcript URLs
 
@@ -553,7 +555,7 @@ Use demo credentials from database seed (3-month history):
 - **Tailwind CSS v3 only** - v4 causes incomplete CSS generation (known issue)
 - After deployment, purge CloudFlare cache if CSS doesn't load
 - **No placeholder navigation**: action cards only point at built pages; `next.config.ts` has no redirects. Add a card when its page exists.
-- **Built screens**: finance (`/dashboard/supervisor/fees`, `fees/invoices/[id]`, `transactions`, `/dashboard/parent/payments`), tickets (`/dashboard/{supervisor,tutor,parent}/tickets[/id]`), governance (`/dashboard/supervisor/governance/{approvals,audit}`), exercise player (`/dashboard/student/exercises/[id]`), catch-up detail (`/dashboard/{student,tutor}/catchups/[id]`), help requests (inbox `/dashboard/{tutor,supervisor}/help`, detail `/dashboard/{tutor,supervisor,student}/help/[id]`)
+- **Built screens**: finance (`/dashboard/supervisor/fees`, `fees/invoices/[id]`, `transactions`, `/dashboard/parent/payments`), tickets (`/dashboard/{supervisor,tutor,parent}/tickets[/id]`), governance (`/dashboard/supervisor/governance/{approvals,audit}`), exercise player (`/dashboard/student/exercises/[id]`), catch-up detail (`/dashboard/{student,tutor}/catchups/[id]`), help requests (inbox `/dashboard/{tutor,supervisor}/help`, detail `/dashboard/{tutor,supervisor,student}/help/[id]`), Today's Sessions (`/dashboard/tutor/my-day`), Today in the centre (`/dashboard/supervisor/today`)
 - **Student help page**: `/dashboard/student/help` submits help requests for the student's enrollment in a LIVE session via `/api/v1/help-requests`
 
 ## Testing

@@ -117,7 +117,7 @@
 > My Day leads the tutor to where the work is: tiles link to their lists,
 
 **Related files:**
-- `app/dashboard/tutor/my-day/MyDayClient.tsx, components/help/HelpRequestDetailPage.tsx`
+- `app/dashboard/tutor/_home/MyDayClient.tsx, components/help/HelpRequestDetailPage.tsx`
 
 ---
 

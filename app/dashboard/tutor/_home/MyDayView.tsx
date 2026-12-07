@@ -1,9 +1,9 @@
-// @featuretrace:tutor-my-day — My Day layout (no hooks): header, four stat tiles, today's sessions, help, marking, two charts.
+// @featuretrace:tutor-my-day — Tutor Home layout (no hooks): header, four stat tiles, up next (live + next session), help, marking, two charts.
 // @featuretrace:help-request — My Day lists open help requests, longest wait first; each row opens its detail page.
 // Layer: frontend
 // Data flow: MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s) → MyDayView
 // Related: lib/tutoring/my-day.ts
-//          app/dashboard/tutor/my-day/MyDayClient.tsx
+//          app/dashboard/tutor/_home/MyDayClient.tsx
 //          lib/academic/tutor-actions.ts
 // Tests: tests/api/tutor-my-day.test.ts
 import Link from "next/link";
@@ -27,6 +27,7 @@ import {
   sessionPhase,
   sessionStatusLabel,
   sessionsDelta,
+  upNext,
   shortAge,
   SUBJECT_LABEL,
   waitWords,
@@ -48,6 +49,7 @@ export interface MyDayViewData {
     status: SessionStatus;
     startTime: DateLike;
     endTime: DateLike | null;
+    duration?: number | null;
     sessionMode: SessionMode;
     physicalLocation: string | null;
     studentEnrollments: unknown[];
@@ -99,19 +101,24 @@ const PHASE_CHIP: Record<SessionPhase, { bg: string; ink: string }> = {
 /** The design's gap colours (red ≤ −1, orange < 0, green ≥ 0), a step darker so the value labels keep 4.5:1 on the Gray theme too. */
 const gapTextTone = (v: number): string => (v <= -1 ? "#C2362B" : v < 0 ? "#A8521A" : "#276B43");
 
+/** What's live and the next session to start; the whole day (plans, registers) is on Today's Sessions. */
 function SessionsCard({ sessions, now, timeZone }: { sessions: MyDayViewData["todaySessions"]; now: Date; timeZone: string }) {
+  const next = upNext(sessions.map((raw) => ({ ...raw, startTime: toDate(raw.startTime), endTime: toDateOrNull(raw.endTime) })), now);
+  const running = sessions.filter((s) => s.status !== "CANCELLED").length;
   return (
     <section id="todays-sessions" aria-labelledby="todays-sessions-h" className={`${CARD} flex scroll-mt-24 flex-col gap-3.5`}>
       <div className="flex flex-wrap items-baseline gap-x-3">
-        <h2 id="todays-sessions-h" className={`${H2} flex-1`}>Today&apos;s sessions</h2>
-        <Link href="/dashboard/tutor/planner" className={LINK}>Open planner</Link>
+        <h2 id="todays-sessions-h" className={`${H2} flex-1`}>Up next</h2>
+        <Link href="/dashboard/tutor/my-day" className={LINK}>
+          Today&apos;s sessions{running > 0 ? ` (${running})` : ""}
+        </Link>
       </div>
-      {sessions.length === 0 ? (
-        <p className={EMPTY}>No sessions today.</p>
+      {next.length === 0 ? (
+        <p className={EMPTY}>{running === 0 ? "No sessions today." : "Nothing left to start today."}</p>
       ) : (
         <ul className="flex flex-col gap-3.5">
-          {sessions.map((raw) => {
-            const s = { id: raw.id, status: raw.status, startTime: toDate(raw.startTime), endTime: toDateOrNull(raw.endTime) };
+          {next.map((raw) => {
+            const s = { id: raw.id, status: raw.status, startTime: toDate(raw.startTime), endTime: toDateOrNull(raw.endTime), duration: raw.duration };
             const phase = sessionPhase(s);
             const mode = sessionMode(raw.sessionMode, raw.physicalLocation);
             const ModeIcon = MODE_ICON[mode.kind];
@@ -161,7 +168,7 @@ function SessionsCard({ sessions, now, timeZone }: { sessions: MyDayViewData["to
           })}
         </ul>
       )}
-      {sessions.length > 0 && (
+      {next.length > 0 && (
         <p className="flex flex-wrap items-center gap-2 text-xs text-ink-3 dark:text-gray-400">
           <span className="h-3 w-1.5 rounded-sm bg-role-tutor" aria-hidden="true" />
           Seat up to the recommended {EFFECTIVE_GROUP_SIZE}
@@ -280,7 +287,7 @@ export function MyDayView({ data, toMark, tutorName, now, timeZone }: MyDayViewP
       <PageHeader eyebrow={dateEyebrow(now, timeZone)} title={`${greeting(now, timeZone)}${name ? `, ${name}` : ""}`} />
 
       <section aria-label="Today at a glance" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile href="#todays-sessions" icon={<Calendar />} label="Sessions today" value={stats.sessionsToday} delta={sessionsDelta(sessionTimes, now, timeZone)} />
+        <StatTile href="/dashboard/tutor/my-day" icon={<Calendar />} label="Sessions today" value={stats.sessionsToday} delta={sessionsDelta(sessionTimes, now, timeZone)} />
         <StatTile
           href="/dashboard/tutor/help"
           icon={<Hand />}

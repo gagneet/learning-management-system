@@ -7,15 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.5] - 2026-12-07
+
+Fifth pre-release of the AetherLearn redesign: a page for today, and sessions that end.
+
+### Added
+- **Today's Sessions** (`/dashboard/tutor/my-day`), a run-sheet separate from the tutor Home. Each of today's sessions shows what to do before it (students without a plan, paper labels to print for written work, absences reported by parents, students coming with a catch-up open) or after it (register not marked, paper to mark), and who's booked with their planned work and register state. Refreshes every 60 s. Rules in `lib/tutoring/run-sheet.ts`.
+- **Today in the centre** (`/dashboard/supervisor/today`) for centre admins and supervisors: every tutor's sessions today with room, seats, status and what's outstanding, plus a KPI strip (live now, tutors working, registers to mark, students without a plan, reported absent, open help requests). Same rules as the tutor run-sheet.
+
 ### Changed
-- One "today" page for tutors: Home **is** My Day. The duplicate "Today's Sessions" card and sidebar item are gone (Help Requests takes its shortcut slot) and `/dashboard/tutor/my-day` permanently redirects to `/dashboard/tutor`. No other role had a second copy of its Home.
+- Tutor Home is the workload dashboard (help, marking, attention, charts). Its sessions card now shows only what's **up next** (live plus the next to start) and links to Today's Sessions for the whole day. Earlier both URLs rendered the same page; the duplicate was briefly redirected and is now its own run-sheet.
+- Sessions end on time: a LIVE session is closed (COMPLETED) 15 minutes after its end (`endTime`, else start + duration, else start + 60 min), so the sidebar's "Live session", Home's Up next, students' live link and help requests move on. `proxy.ts` does this before any page or API route (once a minute per server process) and `npm run job:closeExpiredSessions` (cron, every 5 min) covers quiet periods. Before, only a tutor's End button (or the seed) changed the status. Sessions due but not started read "Due now · not started"; past ones "Ended · not started".
+- Students, parents, assessors and finance keep a single Home: theirs already cover today (student today/next session, parent next session with Report absence) or have no daily sessions.
 
 ### Fixed
 - Tutor Home tiles now match the pages they open:
-  - **To mark** counted only course homework, capped at 20; it now uses the Marking Queue's own totals (level lessons + paper + homework, including homework with no course) and its 48 h count.
+  - **To mark** counted only submitted homework on the tutor's courses, capped at 20, so submitted level lessons, unmarked paper and homework the tutor set without a course were missed. It now uses the Marking Queue's own totals and its 48 h count.
   - **Help requests** was capped at 20 and not held to the centre; it is now the help inbox's open total for the tutor's centre.
   - **Need attention** used a different student set (course enrolments only) and a different rule, under which any student with no exercise attempts in the past week counted. It now counts My Students' red/amber flags over the same students as "of N students".
   - **Sessions today** counted cancelled sessions and wasn't held to the centre.
+- Tutors can open the profile of every student on My Students: students booked only into their sessions (not on a course) were redirected to the dashboard.
+- Today in the centre counts tutors by id (two tutors with the same name were one).
+- Tutor Home compares session end times correctly after its 60 s refresh (dates arrive as text).
 
 ## [2.0.0-beta.4] - 2026-12-02
 

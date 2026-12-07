@@ -142,10 +142,8 @@ test.describe("Promotion Workflow UI", () => {
         // Template F wizard: the section title is shown once and also names its fieldset (sr-only legend).
         const step1 = page.getByText(/Select Subject Placement/i).first();
         const noPlacement = page.getByText(/No active placements/i);
-        const eitherVisible =
-          (await step1.isVisible().catch(() => false)) ||
-          (await noPlacement.isVisible().catch(() => false));
-        expect(eitherVisible).toBe(true);
+        const noTests = page.getByText(/No promotion tests available/i); // the level has no promotion test yet
+        await expect(step1.or(noPlacement).or(noTests).first()).toBeVisible();
         await expectNoServerError(page);
       }
     }

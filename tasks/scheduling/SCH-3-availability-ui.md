@@ -1,5 +1,7 @@
 # SCH-3 Availability UI: my week and centre coverage
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 FeatureTrace: `staff-availability`.
 
 ## Goal

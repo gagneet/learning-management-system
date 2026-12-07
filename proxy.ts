@@ -1,7 +1,12 @@
+// @featuretrace:session-expiry — Every request (bar static files and /api/health) first closes LIVE sessions whose time is up, once a minute per process.
+// Layer: router
+// Data flow: request → closeExpiredThrottled → Session LIVE → COMPLETED (global: every centre)
+// Related: lib/tutoring/session-expiry.ts
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { closeExpiredThrottled } from '@/lib/tutoring/session-expiry';
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   // Force HTTPS in production
   if (
     process.env.NODE_ENV === 'production' &&
@@ -11,6 +16,9 @@ export function proxy(request: NextRequest) {
     url.protocol = 'https:';
     return NextResponse.redirect(url);
   }
+
+  // A LIVE session whose time is up is closed before anything reads its status (once a minute per process).
+  await closeExpiredThrottled();
 
   const response = NextResponse.next();
 

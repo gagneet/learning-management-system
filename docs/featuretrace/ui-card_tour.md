@@ -34,7 +34,7 @@
 **Data flow:** props → <article> with one primary <a> (title) stretched over the card; actions layered above it (global)
 
 **Related files:**
-- `components/dashboard/ActionCardsSection.tsx, components/help/HelpRequestList.tsx, app/dashboard/tutor/my-day/MyDayClient.tsx`
+- `components/dashboard/ActionCardsSection.tsx, components/help/HelpRequestList.tsx, app/dashboard/tutor/_home/MyDayClient.tsx`
 
 ---
 

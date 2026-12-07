@@ -1,7 +1,7 @@
 # Cards, lists, help requests and touch: audit and recommendations
 
 Date: 2026-12-01. Branch `docs/ux-research` (from `master` at 818717d / ac83808).
-Slices: `tasks/ux/README.md`.
+Slices: `tasks/archive/ux/README.md`.
 
 The owner asked for:
 - cards that are clickable and do something;
@@ -83,7 +83,7 @@ All paths below are relative to the repo root, and line numbers are against this
 
 | file:line | Card | Should go to |
 |---|---|---|
-| `app/dashboard/tutor/my-day/MyDayClient.tsx:101-131` | 4 stat tiles: Sessions today, **Help requests**, Pending marking, Need attention | sessions, **help inbox**, marking, students |
+| `app/dashboard/tutor/_home/MyDayClient.tsx:101-131` | 4 stat tiles: Sessions today, **Help requests**, Pending marking, Need attention | sessions, **help inbox**, marking, students |
 | `MyDayClient.tsx:288` | **Help request card** (typed `any`) | **help detail (does not exist)** |
 | `MyDayClient.tsx:144/199` | Submitted-lesson rows: `text-xs px-3 py-1.5` links, all to `/marking` | the specific item |
 | `MyDayClient.tsx:365` | Homework cards, all to `/marking` | `/dashboard/tutor/homework/[id]` |
@@ -185,7 +185,7 @@ Other problems:
 | API detail / update | `app/api/academic/help-requests/[id]/route.ts:17,108` | GET for student (own), parent (child), staff (centre). PATCH with `ALLOWED_TRANSITIONS` (:8), `responseText`; students may only cancel; audited | all transitions + reply | – |
 | Student workspace | `components/tutoring/StudentWorkspace.tsx:130-150` | "Stuck?" with a big button (`min-h-12`), plus a status line (`role="status"`) | ask | no; no cancel |
 | Student help page | `app/dashboard/student/help/StudentHelpClient.tsx:138-147,168,209` | form with a **priority picker (Low…Urgent)**, plus open and resolved cards | submit | **no**. Cards are static, there is no cancel, and `CANCELLED` shows under "Open" because the filter is `status !== "RESOLVED"` (:78) |
-| Tutor My Day | `app/dashboard/tutor/my-day/MyDayClient.tsx:111-119,268-344` | stat tile + list (`any`) | **none** | **no** |
+| Tutor My Day | `app/dashboard/tutor/_home/MyDayClient.tsx:111-119,268-344` | stat tile + list (`any`) | **none** | **no** |
 | Tutor live console | `components/tutoring/TutorConsole.tsx:167-170,189-197` | ✋ on the tile, banner in the focus panel | **"Mark helped" only** (RESOLVED). No "on my way", no reply | no (the focus panel is the de facto detail) |
 | Notification | `lib/notifications.ts:51` | template points to the live console | – | the template is defined but nothing sends it |
 | Supervisor / parent | – | nothing | – | – |

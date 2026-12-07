@@ -1,5 +1,7 @@
 # SCH-4 Shared session generator with conflict checks
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 FeatureTrace: `session-generation`. Run `repolens lens --lookup generateSessionsFromRule` first.
 
 ## Goal

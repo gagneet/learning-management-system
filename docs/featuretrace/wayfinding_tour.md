@@ -204,7 +204,7 @@
 **Data flow:** Playwright → each role's dashboard → every internal link → must load and stay put
 
 **Related files:**
-- `components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/ux/UX-8-dead-ends.md`
+- `components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/archive/ux/UX-8-dead-ends.md`
 
 ---
 

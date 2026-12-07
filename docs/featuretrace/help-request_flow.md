@@ -11,7 +11,7 @@ flowchart LR
         n_app_dashboard_student_help__id__page_tsx["page.tsx<br/><small>Student's own help request (template C): status ti…</small>"]
         n_app_dashboard_student_help_page_tsx["page.tsx<br/><small>Student's Request Help page (template F): ask duri…</small>"]
         n_app_dashboard_supervisor_help__id__page_tsx["page.tsx<br/><small>Supervisor route for the shared help-request detai…</small>"]
-        n_app_dashboard_tutor_my_day_MyDayView_tsx["MyDayView.tsx<br/><small>My Day lists open help requests, longest wait firs…</small>"]
+        n_app_dashboard_tutor__home_MyDayView_tsx["MyDayView.tsx<br/><small>My Day lists open help requests, longest wait firs…</small>"]
         n_components_help_HelpRequestActions_tsx["HelpRequestActions.tsx<br/><small>One-tap steps for a help request (staff: On my way…</small>"]
         n_components_help_HelpRequestDetailPage_tsx["HelpRequestDetailPage.tsx<br/><small>One help request: who, where, what, its timeline, …</small>"]
         n_components_student_pages_HelpRequestRows_tsx["HelpRequestRows.tsx<br/><small>The student's help requests as rows (open, then cl…</small>"]
@@ -75,9 +75,9 @@ flowchart LR
     n_flow_n_app_dashboard_student_help_page_tsx_0 --> n_flow_n_app_dashboard_student_help_page_tsx_1
     n_flow_n_app_dashboard_student_help_page_tsx_2["StudentHelpClient (centre-scoped)"]
     n_flow_n_app_dashboard_student_help_page_tsx_1 --> n_flow_n_app_dashboard_student_help_page_tsx_2
-    n_flow_n_app_dashboard_tutor_my_day_MyDayView_tsx_0["MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s)"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayView_tsx_1["MyDayView"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayView_tsx_0 --> n_flow_n_app_dashboard_tutor_my_day_MyDayView_tsx_1
+    n_flow_n_app_dashboard_tutor__home_MyDayView_tsx_0["MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s)"]
+    n_flow_n_app_dashboard_tutor__home_MyDayView_tsx_1["MyDayView"]
+    n_flow_n_app_dashboard_tutor__home_MyDayView_tsx_0 --> n_flow_n_app_dashboard_tutor__home_MyDayView_tsx_1
     n_flow_n_components_help_HelpRequestActions_tsx_0["buttons from helpActions()"]
     n_flow_n_components_help_HelpRequestActions_tsx_1["PATCH /api/academic/help-requests/[id]"]
     n_flow_n_components_help_HelpRequestActions_tsx_0 --> n_flow_n_components_help_HelpRequestActions_tsx_1
@@ -122,7 +122,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_student_help_StudentHelpClient_tsx,n_app_dashboard_student_help__id__page_tsx,n_app_dashboard_student_help_page_tsx,n_app_dashboard_supervisor_help__id__page_tsx,n_app_dashboard_tutor_my_day_MyDayView_tsx,n_components_help_HelpRequestActions_tsx,n_components_help_HelpRequestDetailPage_tsx,n_components_student_pages_HelpRequestRows_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
+    class n_app_dashboard_student_help_StudentHelpClient_tsx,n_app_dashboard_student_help__id__page_tsx,n_app_dashboard_student_help_page_tsx,n_app_dashboard_supervisor_help__id__page_tsx,n_app_dashboard_tutor__home_MyDayView_tsx,n_components_help_HelpRequestActions_tsx,n_components_help_HelpRequestDetailPage_tsx,n_components_student_pages_HelpRequestRows_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_academic_help_requests__id__route_ts,n_app_api_academic_help_requests_route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95

@@ -64,7 +64,7 @@
       "description": "Class detail (template C): the class header, the students' level-vs-age gap chart (as on",
       "data_flow": "auth → ClassCohort (centre-checked) + members' placements → studentGap → DivergingBars + DataTable",
       "related": [
-        "lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/my-day/MyDayView.tsx (the same chart),",
+        "lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/_home/MyDayView.tsx (the same chart),",
         "app/dashboard/supervisor/class-assessment/page.tsx"
       ],
       "toggle": null,
@@ -231,7 +231,7 @@
     },
     {
       "from": "app/dashboard/supervisor/class-assessment/[classId]/page.tsx",
-      "to": "lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/my-day/MyDayView.tsx (the same chart),",
+      "to": "lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/_home/MyDayView.tsx (the same chart),",
       "type": "related",
       "label": ""
     },

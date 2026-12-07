@@ -10,6 +10,7 @@ import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { ClipboardCheck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { isTutorsStudent } from "@/lib/tutor-student-access";
 import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
 import { starsForStudent } from "@/lib/rewards/load";
 import { chronoAge, levelCards, schoolYearLabel } from "@/lib/tutor-students";
@@ -307,12 +308,9 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
     notFound();
   }
 
-  // Only allow tutors to view their own students
-  if (user.role === "TEACHER") {
-    const hasEnrollment = enrollments.some((e) => e.course.teacher.id === user.id);
-    if (!hasEnrollment) {
-      redirect("/dashboard");
-    }
+  // Tutors see their own students: the My Students list (courses or sessions), not only course enrolments.
+  if (user.role === "TEACHER" && !(user.centerId && (await isTutorsStudent(user.id, user.centerId, studentId)))) {
+    redirect("/dashboard");
   }
 
   // Calculate statistics

@@ -42,6 +42,7 @@
 | `parent-overview` | 6 | domain, frontend, test | — | — |
 | `parent-sessions` | 4 | domain, frontend, test | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
+| `session-expiry` | 3 | script, service, test | — | — |
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |
 | `student-home` | 9 | domain, frontend, service, test | — | — |
@@ -52,17 +53,18 @@
 | `supervisor-risk` | 1 | domain | — | — |
 | `theme-mode` | 4 | frontend, test | — | — |
 | `tickets` | 6 | frontend, test | — | — |
+| `todays-sessions` | 6 | domain, frontend, service, test | — | — |
 | `touch-targets` | 1 | test | — | — |
 | `tutor-assessment` | 4 | frontend | — | — |
 | `tutor-assessment-create` | 2 | frontend | — | — |
 | `tutor-courses` | 1 | frontend | — | — |
 | `tutor-marking` | 6 | domain, frontend, test | — | — |
-| `tutor-my-day` | 10 | domain, frontend, router, service, test | — | — |
+| `tutor-my-day` | 9 | domain, frontend, router, service, test | — | — |
 | `tutor-promotion` | 4 | domain, frontend, test | — | — |
 | `tutor-resources` | 3 | frontend | — | — |
 | `tutor-session-views` | 3 | domain, frontend, test | — | — |
 | `tutor-student-profile` | 2 | frontend | — | — |
-| `tutor-students` | 4 | domain, frontend, test | — | — |
+| `tutor-students` | 6 | domain, frontend, service, test | — | — |
 | `tutor-video-tiles` | 4 | domain, frontend, test | — | — |
 | `tutoring-audit` | 1 | test | — | — |
 | `tutoring-capacity` | 9 | domain, frontend, router, service, test | — | — |

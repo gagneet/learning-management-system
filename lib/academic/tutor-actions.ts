@@ -3,7 +3,7 @@
 // Layer: service
 // Data flow: My Day page + GET /api/academic/tutor/my-day → getTutorMyDayData → MyDayClient/MyDayView (centre-scoped)
 // Related: lib/tutoring/my-day.ts
-//          app/dashboard/tutor/my-day/MyDayPage.tsx
+//          app/dashboard/tutor/_home/MyDayPage.tsx
 //          app/api/academic/tutor/my-day/route.ts
 //          lib/tutor-students.ts (tutorStudentWhere: the same student list as My Students)
 // Tests: tests/api/tutor-home.test.ts, tests/api/help-requests.test.ts
