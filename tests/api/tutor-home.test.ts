@@ -11,6 +11,7 @@ import { getActionCardsForRole } from "@/components/dashboard/config/dashboardAc
 import { roleHome } from "@/lib/navigation";
 import { getTutorMyDayData } from "@/lib/academic/tutor-actions";
 import { needsAttention, studentFlags } from "@/lib/tutor-students";
+import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
 vi.mock("@/lib/academic/route-helpers", async () => ({
   ...(await vi.importActual<object>("@/lib/academic/route-helpers")),
@@ -94,7 +95,7 @@ describe("Tutor Home tiles agree with the pages they open", () => {
     const d = await getTutorMyDayData("t1", "c1");
     expect(d.stats.activeHelpRequests).toBe(27);
     const where = m(prisma.helpRequest.count).mock.calls[0][0].where;
-    expect(where).toEqual({ centreId: "c1", session: { tutorId: "t1" }, status: { in: ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] } });
+    expect(where).toEqual({ centreId: "c1", session: { tutorId: "t1" }, status: { in: [...OPEN_HELP_STATUSES] } });
     expect(m(prisma.helpRequest.findMany).mock.calls[0][0].where).toEqual(where);
   });
 
