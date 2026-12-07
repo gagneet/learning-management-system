@@ -145,12 +145,15 @@ describe("tutor nav", () => {
 describe("Today in the centre (supervisors)", () => {
   it("centreDay: live now, registers still open, students without a plan, reported absent, tutors working", () => {
     const list = [
-      session({ id: "live", status: "LIVE", startTime: at(-0.5), endTime: at(1), tutor: { name: "Tess" } }),
-      session({ id: "past", status: "COMPLETED", startTime: at(-3), endTime: at(-2), tutor: { name: "Tom" } }), // nobody marked
-      session({ id: "next", startTime: at(1), endTime: at(2), tutor: { name: "Tess" }, attendanceRecords: [{ studentId: "a", status: "ABSENT" }] }),
-      session({ id: "off", status: "CANCELLED", startTime: at(2), endTime: at(3), tutor: { name: "Tom" } }),
+      session({ id: "live", status: "LIVE", startTime: at(-0.5), endTime: at(1), tutor: { id: "t-tess", name: "Tess" } }),
+      session({ id: "past", status: "COMPLETED", startTime: at(-3), endTime: at(-2), tutor: { id: "t-tom", name: "Tom" } }), // nobody marked
+      session({ id: "next", startTime: at(1), endTime: at(2), tutor: { id: "t-tess", name: "Tess" }, attendanceRecords: [{ studentId: "a", status: "ABSENT" }] }),
+      session({ id: "off", status: "CANCELLED", startTime: at(2), endTime: at(3), tutor: { id: "t-tom", name: "Tom" } }),
     ];
     expect(centreDay(list, now)).toEqual({ live: 1, registersOpen: 1, noPlan: 2, absent: 1, tutors: 2 });
+    // Two tutors who share a name are still two tutors.
+    const twins = list.map((s, i) => ({ ...s, tutor: { id: `t${i}`, name: "Sam" } }));
+    expect(centreDay(twins, now).tutors).toBe(3); // the cancelled session's tutor isn't working
   });
 
   it("the loader reads every tutor's sessions in the centre when no tutor is given", async () => {

@@ -21,7 +21,7 @@ export interface RunSheetSession {
   duration: number | null;
   maxStudents: number | null;
   /** Read for the centre view (supervisors), where sessions belong to different tutors. */
-  tutor?: { name: string | null };
+  tutor?: { id: string; name: string | null };
   studentEnrollments: {
     id: string;
     student: { id: string; name: string | null };
@@ -134,7 +134,7 @@ export function centreDay(list: RunSheetSession[], now: Date): { live: number; r
     registersOpen,
     noPlan: before.reduce((n, s) => n + planState(s).noPlan, 0),
     absent: before.reduce((n, s) => n + planState(s).absent.size, 0),
-    tutors: new Set(running.map((s) => s.tutor?.name ?? "")).size,
+    tutors: new Set(running.map((s) => s.tutor?.id)).size,
   };
 }
 

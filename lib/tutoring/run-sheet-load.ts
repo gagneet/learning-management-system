@@ -22,7 +22,7 @@ export async function loadTodaysSessions(
     select: {
       id: true, title: true, status: true, sessionMode: true, physicalLocation: true, meetingLink: true,
       startTime: true, endTime: true, duration: true, maxStudents: true,
-      tutor: { select: { name: true } },
+      tutor: { select: { id: true, name: true } },
       studentEnrollments: {
         orderBy: { student: { name: "asc" } },
         select: {

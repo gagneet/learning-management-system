@@ -31,7 +31,7 @@ function Checklist({ checks, heading }: { checks: Check[]; heading: string }) {
   if (checks.length === 0) return null;
   return (
     <div className="flex flex-col gap-1.5">
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-3 dark:text-gray-400">{heading}</h4>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-3 dark:text-gray-400">{heading}</h3>
       <ul className="flex flex-col gap-1.5 text-sm">
         {checks.map((c) => {
           const { Icon, cls, word } = TONE[c.tone];
@@ -58,9 +58,9 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
   const rows = rosterRows(s, withCatchUp);
   const count = s.studentEnrollments.length;
   const live = sessionPhase(s) === "live";
-  const register = checks.find((c) => c.key === "register" && c.href);
+  const registerHref = checks.find((c) => c.key === "register")?.href;
   return (
-    <Card className={`flex flex-col gap-4 ${live ? "border-[#C9D8F0] bg-[#F5F8FD] dark:border-blue-800 dark:bg-blue-950/30" : ""}`}>
+    <Card className="flex flex-col gap-4" {...(live && { surface: "border-[#C9D8F0] bg-[#F5F8FD] dark:border-blue-800 dark:bg-blue-950/30" })}>
       <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
         <p className="flex w-[78px] flex-col font-mono text-[13px]">
           <span className="font-medium text-ink dark:text-white">{clock(s.startTime, timeZone)}</span>
@@ -68,9 +68,9 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
         </p>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-[15px] font-semibold text-ink dark:text-white">
+            <h2 className="text-[15px] font-semibold text-ink dark:text-white">
               <Link href={`/dashboard/tutor/sessions/${s.id}`} className="hover:underline">{s.title}</Link>
-            </h3>
+            </h2>
             <StatusChip status={s.status} />
             <span className="text-xs text-ink-3 dark:text-gray-400">{sessionStatusLabel(s, now)}</span>
           </div>
@@ -85,8 +85,8 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
         {s.status !== "CANCELLED" && (
           <div className="flex flex-wrap gap-2">
             {after ? (
-              register ? (
-                <Link href={register.href!} className={ACTION_SECONDARY}>Take register<span className="sr-only">: {s.title}</span></Link>
+              registerHref ? (
+                <Link href={registerHref} className={ACTION_SECONDARY}>Take register<span className="sr-only">: {s.title}</span></Link>
               ) : (
                 <Link href={`/dashboard/tutor/sessions/${s.id}`} className={ACTION_SECONDARY}>Open session<span className="sr-only">: {s.title}</span></Link>
               )
