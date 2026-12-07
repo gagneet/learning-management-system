@@ -71,10 +71,15 @@ describe("closeExpiredThrottled (proxy: before any page or API reads status)", (
     await closeExpiredThrottled(new Date(t0.getTime() + 61_000));
     expect(prisma.session.findMany).toHaveBeenCalledTimes(2);
   });
+  it("two requests at once still run it once (lastRun is set before the first await)", async () => {
+    const t0 = new Date("2026-12-07T11:00:00Z");
+    await Promise.all([closeExpiredThrottled(t0), closeExpiredThrottled(t0)]);
+    expect(prisma.session.findMany).toHaveBeenCalledTimes(1);
+  });
   it("never throws: a database error must not break the request", async () => {
     m(prisma.session.findMany).mockRejectedValue(new Error("db down"));
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    await expect(closeExpiredThrottled(new Date("2026-12-07T10:00:00Z"))).resolves.toBeUndefined();
+    await expect(closeExpiredThrottled(new Date("2026-12-07T12:00:00Z"))).resolves.toBeUndefined();
     expect(err).toHaveBeenCalled();
   });
 });

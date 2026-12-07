@@ -134,7 +134,7 @@ export function centreDay(list: RunSheetSession[], now: Date): { live: number; r
     registersOpen,
     noPlan: before.reduce((n, s) => n + planState(s).noPlan, 0),
     absent: before.reduce((n, s) => n + planState(s).absent.size, 0),
-    tutors: new Set(running.map((s) => s.tutor?.id)).size,
+    tutors: new Set(running.map((s) => s.tutor?.id).filter((id): id is string => id !== undefined)).size,
   };
 }
 

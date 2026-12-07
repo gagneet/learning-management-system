@@ -154,6 +154,8 @@ describe("Today in the centre (supervisors)", () => {
     // Two tutors who share a name are still two tutors.
     const twins = list.map((s, i) => ({ ...s, tutor: { id: `t${i}`, name: "Sam" } }));
     expect(centreDay(twins, now).tutors).toBe(3); // the cancelled session's tutor isn't working
+    // A session without a tutor loaded doesn't count as one more tutor.
+    expect(centreDay(list.map(({ tutor: _t, ...s }) => s), now).tutors).toBe(0);
   });
 
   it("the loader reads every tutor's sessions in the centre when no tutor is given", async () => {
