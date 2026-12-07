@@ -104,14 +104,14 @@
       "line_no": 1
     },
     {
-      "file": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "file": "app/dashboard/tutor/_home/MyDayView.tsx",
       "tag": "help-request",
       "layer": "frontend",
       "description": "My Day lists open help requests, longest wait first; each row opens its detail page.",
       "data_flow": "MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s) → MyDayView",
       "related": [
         "lib/tutoring/my-day.ts",
-        "app/dashboard/tutor/my-day/MyDayClient.tsx",
+        "app/dashboard/tutor/_home/MyDayClient.tsx",
         "lib/academic/tutor-actions.ts"
       ],
       "toggle": null,
@@ -373,25 +373,25 @@
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayView.tsx",
       "to": "MyDayView",
       "type": "data_flow",
       "label": "MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s) → MyDayView"
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayView.tsx",
       "to": "lib/tutoring/my-day.ts",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayView.tsx",
-      "to": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayView.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayView.tsx",
       "to": "lib/academic/tutor-actions.ts",
       "type": "related",
       "label": ""

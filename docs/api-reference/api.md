@@ -343,7 +343,7 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
-## v2 Changes (unreleased)
+## v2 Changes (2.0.0-beta.5)
 
 #### GET /api/academic/tutor/my-day
 Each stat is now the true total of what the page its tile opens lists:

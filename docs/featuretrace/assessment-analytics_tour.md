@@ -61,7 +61,7 @@
 **Data flow:** auth → ClassCohort (centre-checked) + members' placements → studentGap → DivergingBars + DataTable
 
 **Related files:**
-- `lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/my-day/MyDayView.tsx (the same chart),`
+- `lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/_home/MyDayView.tsx (the same chart),`
 - `app/dashboard/supervisor/class-assessment/page.tsx`
 
 ---

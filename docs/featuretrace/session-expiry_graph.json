@@ -1,0 +1,131 @@
+{
+  "tag": "session-expiry",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "lib/tutoring/session-expiry.ts",
+      "tag": "session-expiry",
+      "layer": "service",
+      "description": "Closes LIVE sessions whose time is up (end + grace), so the day moves on: Home's Up next, the sidebar's",
+      "data_flow": "proxy.ts (closeExpiredThrottled, before any page or API route; once a minute per process) + scripts/closeExpiredSessions.ts (cron)",
+      "related": [
+        "lib/tutoring/my-day.ts (sessionEnd)",
+        "proxy.ts",
+        "scripts/closeExpiredSessions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-expiry.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "scripts/closeExpiredSessions.ts",
+      "tag": "session-expiry",
+      "layer": "script",
+      "description": "Cron job (every 5 min): close LIVE sessions past end + grace in every centre.",
+      "data_flow": "cron → closeExpiredSessions() → Session LIVE → COMPLETED (global: every centre)",
+      "related": [
+        "lib/tutoring/session-expiry.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/session-expiry.test.ts",
+      "tag": "session-expiry",
+      "layer": "test",
+      "description": "A LIVE session closes itself once its time (plus a short grace) is up, so Home, the sidebar and students move on.",
+      "data_flow": "tests → lib/tutoring/session-expiry.ts (sessionEnd, isExpired, closeExpiredSessions) (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-expiry.ts",
+        "scripts/closeExpiredSessions.ts",
+        "proxy.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/tutoring/session-expiry.ts",
+      "to": "lib/tutoring/my-day.ts (sessionEnd)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-expiry.ts",
+      "to": "proxy.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-expiry.ts",
+      "to": "scripts/closeExpiredSessions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "scripts/closeExpiredSessions.ts",
+      "to": "closeExpiredSessions()",
+      "type": "data_flow",
+      "label": "cron → closeExpiredSessions()"
+    },
+    {
+      "from": "scripts/closeExpiredSessions.ts",
+      "to": "Session LIVE",
+      "type": "data_flow",
+      "label": "closeExpiredSessions() → Session LIVE"
+    },
+    {
+      "from": "scripts/closeExpiredSessions.ts",
+      "to": "COMPLETED (global: every centre)",
+      "type": "data_flow",
+      "label": "Session LIVE → COMPLETED (global: every centre)"
+    },
+    {
+      "from": "scripts/closeExpiredSessions.ts",
+      "to": "lib/tutoring/session-expiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-expiry.test.ts",
+      "to": "lib/tutoring/session-expiry.ts (sessionEnd, isExpired, closeExpiredSessions) (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/session-expiry.ts (sessionEnd, isExpired, closeExpiredSessions) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/session-expiry.test.ts",
+      "to": "lib/tutoring/session-expiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-expiry.test.ts",
+      "to": "scripts/closeExpiredSessions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-expiry.test.ts",
+      "to": "proxy.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}
