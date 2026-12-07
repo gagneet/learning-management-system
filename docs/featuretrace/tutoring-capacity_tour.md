@@ -148,6 +148,6 @@
 
 **Related files:**
 - `lib/tutoring/capacity.ts`
-- `tasks/tutoring-core/TASKS.md`
+- `tasks/archive/tutoring-core/TASKS.md`
 
 ---

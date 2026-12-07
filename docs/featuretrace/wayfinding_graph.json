@@ -247,7 +247,7 @@
       "description": "UX-8: nothing on a dashboard links somewhere the role can't go.",
       "data_flow": "Playwright → each role's dashboard → every internal link → must load and stay put",
       "related": [
-        "components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/ux/UX-8-dead-ends.md"
+        "components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/archive/ux/UX-8-dead-ends.md"
       ],
       "toggle": null,
       "collections": [],
@@ -677,7 +677,7 @@
     },
     {
       "from": "tests/dead-ends.spec.ts",
-      "to": "components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/ux/UX-8-dead-ends.md",
+      "to": "components/dashboard/config/dashboardActions.ts, components/Header.tsx, tasks/archive/ux/UX-8-dead-ends.md",
       "type": "related",
       "label": ""
     },

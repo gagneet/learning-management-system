@@ -167,7 +167,7 @@
       "data_flow": "lib/tutoring/capacity.ts pure rules (centre-scoped)",
       "related": [
         "lib/tutoring/capacity.ts",
-        "tasks/tutoring-core/TASKS.md"
+        "tasks/archive/tutoring-core/TASKS.md"
       ],
       "toggle": null,
       "collections": [],
@@ -437,7 +437,7 @@
     },
     {
       "from": "tests/api/tutoring-capacity.test.ts",
-      "to": "tasks/tutoring-core/TASKS.md",
+      "to": "tasks/archive/tutoring-core/TASKS.md",
       "type": "related",
       "label": ""
     }
