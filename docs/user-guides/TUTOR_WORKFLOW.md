@@ -3,11 +3,17 @@
 Welcome to the AetherLearn Tutor Dashboard! This guide will help you navigate the essential workflows for managing your students, planning sessions, and tracking academic progress.
 
 ## 1. Getting Started: The Tutor Dashboard
-When you log in, your primary workspace is the **Tutor Dashboard**. It provides:
-- **Quick Actions**: Direct links to start a session, plan a session, or record an assessment.
-- **My Day Stats**: At-a-glance view of your courses, students, and upcoming sessions.
-- **Classes Today**: Your schedule for the current day with direct links to "Go Live".
-- **Marking Queue**: Students needing feedback or those with low progress.
+When you log in you land on **Home** (`/dashboard/tutor`), your workload at a glance:
+- **Four tiles**: sessions today, help requests waiting, work to mark (and how much is past 48 h), and students who need attention. Each opens its list: Today's Sessions, the help inbox, the Marking Queue and My Students, and shows the same numbers they do.
+- **Up next**: the session running now (or due and not yet started) and the next one, with a link to the whole day.
+- **Help requests** (longest wait first), **Lessons to mark**, and two charts: your students' level against their age, and students per session this week.
+
+**Today's Sessions** (`/dashboard/tutor/my-day`, first in the sidebar) is the run-sheet for the day. For each session:
+- **Before**: students without a plan (plan them from the session page), paper labels to print when written work is planned, children a parent has reported absent, and students coming in with a catch-up open.
+- **After**: the register if anyone isn't marked (**Take register**), and paper still to mark.
+- **Who's booked**: each student's planned work, how much is done, and their register state.
+
+A live session closes itself 15 minutes after its end time if you don't press **End session**, so Home and the sidebar move on.
 
 ## 2. Planning Your Teaching
 Effective instruction begins with preparation in the **Session Planner**.

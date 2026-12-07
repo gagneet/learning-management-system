@@ -182,7 +182,7 @@
 **Pages (87 routes)**
 - ✅ All role dashboards (Admin, Supervisor, Teacher, Student, Parent)
 - ✅ Student portal: Homework, Goals, Awards, Achievements, Gamification, Chat, **Help** (new)
-- ✅ Tutor portal: My Day, Planner, History, Content Library, Assessments, Students, Sessions, Marking, Resources
+- ✅ Tutor portal: Home (workload), Today's Sessions (run-sheet), Planner, History, Content Library, Assessments, Students, Sessions, Marking, Resources
 - ✅ Admin: Users, Courses, Analytics
 - ✅ 19 nav links redirect to working pages (no 404s)
 
