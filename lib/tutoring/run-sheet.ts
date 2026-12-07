@@ -7,7 +7,7 @@
 // Tests: tests/api/todays-sessions.test.ts
 import type { AttendanceStatus, PlanItemKind, PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
 import { isAbsent } from "@/lib/absences";
-import { sessionPhase } from "@/lib/tutoring/my-day";
+import { sessionEnd, sessionPhase } from "@/lib/tutoring/my-day";
 
 export interface RunSheetSession {
   id: string;
@@ -45,10 +45,10 @@ const MARKED: AttendanceStatus[] = ["PRESENT", "LATE", "ABSENT", "EXCUSED", "CAN
 const nameOf = (e: { student: { name: string | null } }) => e.student.name ?? "Student";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Before: still to run (or running). After: finished, or past its end without being closed. */
-export function isAfter(s: Pick<RunSheetSession, "status" | "endTime">, now: Date): boolean {
+/** Before: still to run (or running). After: completed, or its time is over (a live or scheduled session nobody closed). */
+export function isAfter(s: Pick<RunSheetSession, "status" | "startTime" | "endTime" | "duration">, now: Date): boolean {
   const phase = sessionPhase(s);
-  return phase === "done" || (phase === "upcoming" && !!s.endTime && s.endTime < now);
+  return phase === "done" || (phase !== "cancelled" && sessionEnd(s) <= now);
 }
 
 /** Students coming (not reported absent) and how many of them have no planned work. */

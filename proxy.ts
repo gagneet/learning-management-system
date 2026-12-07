@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { closeExpiredThrottled } from '@/lib/tutoring/session-expiry';
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   // Force HTTPS in production
   if (
     process.env.NODE_ENV === 'production' &&
@@ -11,6 +12,9 @@ export function proxy(request: NextRequest) {
     url.protocol = 'https:';
     return NextResponse.redirect(url);
   }
+
+  // A LIVE session whose time is up is closed before anything reads its status (once a minute per process).
+  await closeExpiredThrottled();
 
   const response = NextResponse.next();
 

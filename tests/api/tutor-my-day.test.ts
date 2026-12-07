@@ -60,7 +60,7 @@ describe("session rows", () => {
     expect(sessionStatusLabel(done, now)).toBe("Completed");
     expect(sessionStatusLabel(next, now)).toBe("In 1 h 18 m");
     expect(sessionStatusLabel({ ...next, startTime: at("17:00") }, now)).toBe("In 18 min");
-    expect(sessionStatusLabel(late, now)).toBe("Not started");
+    expect(sessionStatusLabel(late, now)).toBe("Due now · not started");
     expect(sessionStatusLabel({ ...next, status: "CANCELLED" }, now)).toBe("Cancelled");
     expect(sessionPhase(late)).toBe("upcoming");
   });

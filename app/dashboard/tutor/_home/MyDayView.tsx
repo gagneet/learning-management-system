@@ -49,6 +49,7 @@ export interface MyDayViewData {
     status: SessionStatus;
     startTime: DateLike;
     endTime: DateLike | null;
+    duration?: number | null;
     sessionMode: SessionMode;
     physicalLocation: string | null;
     studentEnrollments: unknown[];
@@ -102,7 +103,7 @@ const gapTextTone = (v: number): string => (v <= -1 ? "#C2362B" : v < 0 ? "#A852
 
 /** What's live and the next session to start; the whole day (plans, registers) is on Today's Sessions. */
 function SessionsCard({ sessions, now, timeZone }: { sessions: MyDayViewData["todaySessions"]; now: Date; timeZone: string }) {
-  const next = upNext(sessions.map((raw) => ({ ...raw, startTime: toDate(raw.startTime) })), now);
+  const next = upNext(sessions.map((raw) => ({ ...raw, startTime: toDate(raw.startTime), endTime: toDateOrNull(raw.endTime) })), now);
   const running = sessions.filter((s) => s.status !== "CANCELLED").length;
   return (
     <section id="todays-sessions" aria-labelledby="todays-sessions-h" className={`${CARD} flex scroll-mt-24 flex-col gap-3.5`}>
@@ -117,7 +118,7 @@ function SessionsCard({ sessions, now, timeZone }: { sessions: MyDayViewData["to
       ) : (
         <ul className="flex flex-col gap-3.5">
           {next.map((raw) => {
-            const s = { id: raw.id, status: raw.status, startTime: toDate(raw.startTime), endTime: toDateOrNull(raw.endTime) };
+            const s = { id: raw.id, status: raw.status, startTime: toDate(raw.startTime), endTime: toDateOrNull(raw.endTime), duration: raw.duration };
             const phase = sessionPhase(s);
             const mode = sessionMode(raw.sessionMode, raw.physicalLocation);
             const ModeIcon = MODE_ICON[mode.kind];

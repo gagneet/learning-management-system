@@ -49,6 +49,7 @@ npx prisma studio     # Open Prisma Studio for database GUI
 npm run job:escalateTickets        # 01:00 — escalate tickets past SLA
 npm run job:generateCatchups       # 02:00 — backfill catch-ups for ABSENT attendance
 npm run job:updateOverdueCatchups  # 03:00 — mark past-due catch-ups OVERDUE
+npm run job:closeExpiredSessions   # every 5 min — LIVE sessions past end + 15 min → COMPLETED (proxy.ts also does this once a minute per process)
 ```
 
 ### Prisma 7 Notes

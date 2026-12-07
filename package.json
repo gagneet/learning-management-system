@@ -29,7 +29,8 @@
     "test:headed": "playwright test --headed",
     "job:generateCatchups": "tsx scripts/generateCatchups.ts",
     "job:escalateTickets": "tsx scripts/escalateTickets.ts",
-    "job:updateOverdueCatchups": "tsx scripts/updateOverdueCatchups.ts"
+    "job:updateOverdueCatchups": "tsx scripts/updateOverdueCatchups.ts",
+    "job:closeExpiredSessions": "tsx scripts/closeExpiredSessions.ts"
   },
   "repository": {
     "type": "git",
