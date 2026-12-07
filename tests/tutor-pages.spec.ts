@@ -21,28 +21,21 @@ test.describe("Tutor My Day Page", () => {
     await loginAsTeacher(page);
   });
 
-  test("should navigate to My Day page", async ({ page }) => {
+  test("the old My Day address lands on Home: one page for the tutor's day", async ({ page }) => {
     await page.goto("/dashboard/tutor/my-day");
-    await expect(page).toHaveURL(/.*my-day.*/);
+    await expect(page).toHaveURL(/\/dashboard\/tutor$/);
   });
 
-  test("should display My Day heading", async ({ page }) => {
-    await page.goto("/dashboard/tutor/my-day");
+  test("Home shows the day without errors", async ({ page }) => {
+    await page.goto("/dashboard/tutor");
     await expect(page.getByRole("heading").first()).toBeVisible();
-  });
-
-  test("should show session schedule", async ({ page }) => {
-    await page.goto("/dashboard/tutor/my-day");
-    // Page loads without error
     await expect(page.locator("body")).not.toContainText("Error");
     await expect(page.locator("body")).not.toContainText("404");
   });
 
-  test("should be accessible from tutor navigation action card", async ({ page }) => {
-    const myDayLink = page.getByRole("link", { name: /My Day/i }).first();
-    if (await myDayLink.isVisible()) {
-      await expect(myDayLink).toHaveAttribute("href", "/dashboard/tutor/my-day");
-    }
+  test("no separate Today's Sessions link", async ({ page }) => {
+    await page.goto("/dashboard/tutor");
+    await expect(page.getByRole("link", { name: /Today's Sessions/i })).toHaveCount(0);
   });
 });
 
@@ -217,10 +210,6 @@ test.describe("Tutor Action Cards Navigation", () => {
     await expect(page.getByRole("link", { name: /Marking Queue/i }).first()).toBeVisible();
   });
 
-  test("Today's Sessions card should link to My Day", async ({ page }) => {
-    const myDayCard = page.getByRole("link", { name: /Today's Sessions/i }).first();
-    await expect(myDayCard).toHaveAttribute("href", "/dashboard/tutor/my-day");
-  });
 });
 
 // ─── Tutor Resources Sub-Pages ───────────────────────────────────────────────

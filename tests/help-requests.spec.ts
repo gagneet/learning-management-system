@@ -63,7 +63,7 @@ test("negative: an unknown id is a 404", async ({ page }) => {
 test("positive: tutor opens the request from My Day, says 'On my way' and replies", async ({ page }) => {
   test.skip(!mine, "no seeded enrolment");
   await login(page, "teacher");
-  await page.goto("/dashboard/tutor/my-day");
+  await page.goto("/dashboard/tutor");
   await page.locator(`#help-requests a[href="/dashboard/tutor/help/${mine}"]`).click();
   await expect(page).toHaveURL(new RegExp(`/dashboard/tutor/help/${mine}$`));
   // Template D: the queue on the left, this request selected in the middle, its steps on the right.

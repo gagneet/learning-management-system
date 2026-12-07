@@ -7,7 +7,6 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   clock,
-  countOlderThan,
   dateEyebrow,
   firstName,
   greeting,
@@ -94,10 +93,6 @@ describe("waits and ages", () => {
     expect(waitWords(4 * 60_000)).toBe("4 min");
     expect(waitWords(2 * 3_600_000)).toBe("2 h");
   });
-  it("counts items older than a threshold", () => {
-    const d = (hoursAgo: number) => new Date(now.getTime() - hoursAgo * 3_600_000);
-    expect(countOlderThan([d(50), d(49), d(10), null], 48, now)).toBe(2);
-  });
   it("describes a level lesson", () => {
     expect(lessonLine({ lessonNumber: 4, title: "Multiplying decimals" }, "7.2")).toBe("L7.2 · Lesson 4 · Multiplying decimals");
     expect(lessonLine({ lessonNumber: 4, title: "Multiplying decimals" }, null)).toBe("Lesson 4 · Multiplying decimals");
@@ -166,8 +161,7 @@ describe("MyDayView", () => {
       helpRequests: [
         { id: "h1", createdAt: new Date(now.getTime() - 4 * 60_000), message: "I don't get carrying the 1", student: { name: "Aarav Patel" }, exercise: null, session: { title: "Year 3–6 Maths" } },
       ],
-      pendingMarking: [{ submittedAt: new Date(now.getTime() - 50 * 3_600_000) }],
-      stats: { sessionsToday: 1, activeHelpRequests: 1, pendingMarking: 1, studentsNeedingAttention: 2, totalStudents: 31 },
+      stats: { sessionsToday: 1, activeHelpRequests: 1, pendingMarking: 1, markingPastSla: 1, studentsNeedingAttention: 2, totalStudents: 31 },
       levelGaps: [{ label: "Leo Martin", value: -1.3 }],
       weekLoad: [{ label: "Mon", value: 5 }, { label: "Wed", value: 8 }],
     },

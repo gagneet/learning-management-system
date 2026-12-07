@@ -460,11 +460,11 @@
         "app/dashboard/tutor/my-day/MyDayClient.tsx:42"
       ],
       "stores": [
+        "AgeLessonCompletion",
         "Center",
-        "Enrollment",
-        "ExerciseAttempt",
         "HelpRequest",
         "HomeworkAssignment",
+        "PaperWork",
         "Session",
         "StudentAgeAssessment",
         "User"
@@ -1145,6 +1145,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/marking/tutor-load.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/consent.ts",
       "layer": "service"
     },
@@ -1287,11 +1291,7 @@
       "kind": "postgres_table"
     },
     {
-      "name": "Enrollment",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "ExerciseAttempt",
+      "name": "AgeLessonCompletion",
       "kind": "postgres_table"
     },
     {
@@ -2020,11 +2020,11 @@
           "app/dashboard/tutor/my-day/MyDayClient.tsx:42",
           "GET /api/academic/tutor/my-day",
           "app/api/academic/tutor/my-day/route.ts:15",
+          "AgeLessonCompletion",
           "Center",
-          "Enrollment",
-          "ExerciseAttempt",
           "HelpRequest",
           "HomeworkAssignment",
+          "PaperWork",
           "Session",
           "StudentAgeAssessment",
           "User"
@@ -2036,11 +2036,11 @@
           "app/api/academic/tutor/my-day/route.ts:15"
         ],
         "stores": [
+          "AgeLessonCompletion",
           "Center",
-          "Enrollment",
-          "ExerciseAttempt",
           "HelpRequest",
           "HomeworkAssignment",
+          "PaperWork",
           "Session",
           "StudentAgeAssessment",
           "User"

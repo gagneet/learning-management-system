@@ -39,7 +39,7 @@ test.afterAll(async () => {
 
 test.beforeEach(async ({ page }) => {
   await login(page, "teacher");
-  await page.goto("/dashboard/tutor/my-day");
+  await page.goto("/dashboard/tutor");
 });
 
 test("the four summary tiles are links to their lists", async ({ page }) => {

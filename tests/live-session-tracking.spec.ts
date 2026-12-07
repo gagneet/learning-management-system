@@ -9,7 +9,7 @@ test.describe("Live Session Tracking", () => {
   });
 
   test("Teacher sees My Day and a session's tutor console", async ({ page }) => {
-    await page.goto("/dashboard/tutor/my-day");
+    await page.goto("/dashboard/tutor");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Good (morning|afternoon|evening)/);
 
     const s = await prisma.session.findFirstOrThrow({

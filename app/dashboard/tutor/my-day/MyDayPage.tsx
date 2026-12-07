@@ -1,4 +1,4 @@
-// @featuretrace:tutor-my-day — The tutor's My Day, rendered at /dashboard/tutor/my-day and (merged) at the tutor Home /dashboard/tutor.
+// @featuretrace:tutor-my-day — The tutor's My Day, rendered as the tutor Home /dashboard/tutor.
 // Layer: router
 // Data flow: auth() (TEACHER) → getTutorMyDayData(user, centre) → MyDayClient (centre-scoped)
 // Related: lib/academic/tutor-actions.ts

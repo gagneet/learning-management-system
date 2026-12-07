@@ -1,7 +1,7 @@
 {
   "tag": "tutor-my-day",
   "generated_by": "repolens featuretrace map",
-  "node_count": 9,
+  "node_count": 10,
   "nodes": [
     {
       "file": "app/api/academic/tutor/my-day/route.ts",
@@ -39,7 +39,7 @@
       "file": "app/dashboard/tutor/my-day/MyDayPage.tsx",
       "tag": "tutor-my-day",
       "layer": "router",
-      "description": "The tutor's My Day, rendered at /dashboard/tutor/my-day and (merged) at the tutor Home /dashboard/tutor.",
+      "description": "The tutor's My Day, rendered as the tutor Home /dashboard/tutor.",
       "data_flow": "auth() (TEACHER) → getTutorMyDayData(user, centre) → MyDayClient (centre-scoped)",
       "related": [
         "lib/academic/tutor-actions.ts",
@@ -75,10 +75,10 @@
       "file": "app/dashboard/tutor/my-day/page.tsx",
       "tag": "tutor-my-day",
       "layer": "router",
-      "description": "/dashboard/tutor/my-day: the tutor's day (same view as the tutor Home).",
+      "description": "/dashboard/tutor/my-day: old address of My Day, which is the tutor Home; kept so bookmarks still land.",
       "data_flow": "",
       "related": [
-        "app/dashboard/tutor/my-day/MyDayPage.tsx"
+        "app/dashboard/tutor/page.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -90,7 +90,7 @@
       "file": "app/dashboard/tutor/page.tsx",
       "tag": "tutor-my-day",
       "layer": "router",
-      "description": "Tutor Home: merged with My Day (page plan: \"Redirect to My Day, or merge the two\"); the URL stays.",
+      "description": "Tutor Home is My Day (the only \"today\" page; /dashboard/tutor/my-day redirects here).",
       "data_flow": "",
       "related": [
         "app/dashboard/tutor/my-day/MyDayPage.tsx"
@@ -105,7 +105,7 @@
       "file": "lib/academic/tutor-actions.ts",
       "tag": "tutor-my-day",
       "layer": "service",
-      "description": "Loads the tutor's day: sessions, help, marking, attention, plus level-vs-age and this week's group sizes.",
+      "description": "Loads the tutor's Home (My Day): sessions, help, marking, attention, plus level-vs-age and this week's group sizes.",
       "data_flow": "My Day page + GET /api/academic/tutor/my-day → getTutorMyDayData → MyDayClient/MyDayView (centre-scoped)",
       "related": [
         "lib/tutoring/my-day.ts",
@@ -117,7 +117,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/help-requests.test.ts"
+        "tests/api/tutor-home.test.ts, tests/api/help-requests.test.ts"
       ],
       "line_no": 1
     },
@@ -138,6 +138,24 @@
       "tests": [
         "tests/api/tutor-my-day.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-home.test.ts",
+      "tag": "tutor-my-day",
+      "layer": "test",
+      "description": "Tutor Home is the one \"today\" page, and each tile counts what the page it links to shows.",
+      "data_flow": "tests → getActionCardsForRole / getTutorMyDayData (centre-scoped)",
+      "related": [
+        "lib/academic/tutor-actions.ts",
+        "lib/marking/tutor-load.ts (countTutorMarking: the Marking Queue's own where-clauses)",
+        "lib/tutor-students.ts (needsAttention: My Students' flags)",
+        "components/dashboard/config/dashboardActions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -263,7 +281,7 @@
     },
     {
       "from": "app/dashboard/tutor/my-day/page.tsx",
-      "to": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "to": "app/dashboard/tutor/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -336,6 +354,36 @@
     {
       "from": "lib/tutoring/my-day.ts",
       "to": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-home.test.ts",
+      "to": "getActionCardsForRole / getTutorMyDayData (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → getActionCardsForRole / getTutorMyDayData (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutor-home.test.ts",
+      "to": "lib/academic/tutor-actions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-home.test.ts",
+      "to": "lib/marking/tutor-load.ts (countTutorMarking: the Marking Queue's own where-clauses)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-home.test.ts",
+      "to": "lib/tutor-students.ts (needsAttention: My Students' flags)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-home.test.ts",
+      "to": "components/dashboard/config/dashboardActions.ts",
       "type": "related",
       "label": ""
     },

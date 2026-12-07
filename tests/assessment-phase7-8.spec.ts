@@ -283,14 +283,14 @@ test.describe("Assessment KPI Dashboard — /dashboard/supervisor/assessment-kpi
 test.describe("My Day — Lessons to Mark Widget", () => {
   test("My Day page loads without error for teacher", async ({ page }) => {
     await loginAsTeacher(page);
-    await page.goto("/dashboard/tutor/my-day");
+    await page.goto("/dashboard/tutor");
     await noError(page);
     await expect(page.locator("body")).toContainText(/My Day|Session|Task/i);
   });
 
   test("My Day shows marking widget when lessons are pending", async ({ page }) => {
     await loginAsTeacher(page);
-    await page.goto("/dashboard/tutor/my-day");
+    await page.goto("/dashboard/tutor");
     await noError(page);
     // Widget is conditionally shown — just verify page renders without 500
     const body = page.locator("body");

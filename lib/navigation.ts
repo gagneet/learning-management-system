@@ -88,8 +88,8 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/student/gamification": { label: "My Achievements" },
   "/dashboard/student/awards": { label: "Awards", parent: "/dashboard/student/gamification" },
 
-  // Tutor
-  "/dashboard/tutor/my-day": { label: "Today's Sessions" },
+  // Tutor (Home is My Day; /dashboard/tutor/my-day only redirects there)
+  "/dashboard/tutor/my-day": { label: "My Day" },
   "/dashboard/tutor/help": { label: "Help Requests" },
   "/dashboard/tutor/help/[id]": { label: "Help Request", parent: "/dashboard/tutor/help" },
   "/dashboard/tutor/planner": { label: "Plan Session" },

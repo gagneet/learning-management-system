@@ -17,8 +17,7 @@ import EmptyState from "@/components/list/EmptyState";
 import { DataTable, ListPage, TD, TH } from "@/components/templates";
 import { SubjectChip } from "@/components/ui/Chip";
 import { LevelGapBar } from "@/components/tutoring/LevelGapBar";
-import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
-import { averageGap, schoolYearLabel, studentFlags, subjectShort, tutorStudentWhere, type FlagTone } from "@/lib/tutor-students";
+import { averageGap, flagCountsSelect, flagsFor, schoolYearLabel, subjectShort, tutorStudentWhere, type FlagTone } from "@/lib/tutor-students";
 
 const BASE = "/dashboard/tutor/students";
 const FLAG_CLS: Record<FlagTone, string> = {
@@ -72,14 +71,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
           take: 1,
           select: { session: { select: { title: true, startTime: true } } },
         },
-        attendanceRecords: { where: { session: { tutorId: user.id } }, orderBy: { session: { startTime: "desc" } }, take: 1, select: { status: true } },
-        _count: {
-          select: {
-            studentHelpRequests: { where: { status: { in: [...OPEN_HELP_STATUSES] } } },
-            studentHomework: { where: { dueDate: { lt: now }, status: { in: ["NOT_STARTED", "IN_PROGRESS"] } } },
-            catchUpPackages: { where: { status: { in: ["PENDING", "IN_PROGRESS", "OVERDUE"] } } },
-          },
-        },
+        ...flagCountsSelect(user.id, now),
       },
     }),
   ]);
@@ -94,13 +86,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
       levels: s.studentAgeAssessments.map((a) => ({ subject: subjectShort(a.subject), label: a.currentAge.displayLabel })),
       gap: averageGap(s.dateOfBirth, s.studentAgeAssessments.map((a) => a.currentAge), now),
       last,
-      flags: studentFlags({
-        openHelp: s._count.studentHelpRequests,
-        overdueHomework: s._count.studentHomework,
-        openCatchUps: s._count.catchUpPackages,
-        readyToPromote: s.studentAgeAssessments.some((a) => a.readyForPromotion),
-        absentLast: s.attendanceRecords[0]?.status === "ABSENT",
-      }),
+      flags: flagsFor(s, s.studentAgeAssessments.some((a) => a.readyForPromotion)),
     };
   });
 

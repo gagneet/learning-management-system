@@ -76,7 +76,7 @@ test("D6 negative: staff on a centre device are never timed out by the student r
   await login(page, "teacher");
   await centreDevice(page, baseURL);
   await page.clock.install();
-  await page.goto("/dashboard/tutor/my-day");
+  await page.goto("/dashboard/tutor");
   await page.clock.runFor(6 * 60_000);
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 });

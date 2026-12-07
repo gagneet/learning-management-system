@@ -7,6 +7,7 @@
 // Tests: tests/api/tutor-students.test.ts
 
 import type { Prisma } from "@prisma/client";
+import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
 /**
  * The tutor's students: enrolled in one of the tutor's courses, or booked into a session the tutor runs
@@ -64,6 +65,38 @@ export function studentFlags(s: { openHelp: number; overdueHomework: number; ope
   if (s.readyToPromote) out.push({ key: "promote", label: "Ready to promote", tone: "good" });
   return out;
 }
+
+/** Red or amber flags: what Home counts as "Need attention" (promotion and catch-ups are news, not worries). */
+export const needsAttention = (flags: StudentFlag[]): boolean => flags.some((f) => f.tone === "help" || f.tone === "warn");
+
+/** The counts behind studentFlags, as a User select, so My Students and Home read the same thing. */
+export const flagCountsSelect = (tutorId: string, now: Date) =>
+  ({
+    // Absence is about this tutor's own sessions, not another tutor's.
+    attendanceRecords: { where: { session: { tutorId } }, orderBy: { session: { startTime: "desc" } }, take: 1, select: { status: true } },
+    _count: {
+      select: {
+        studentHelpRequests: { where: { status: { in: [...OPEN_HELP_STATUSES] } } },
+        studentHomework: { where: { dueDate: { lt: now }, status: { in: ["NOT_STARTED", "IN_PROGRESS"] } } },
+        catchUpPackages: { where: { status: { in: ["PENDING", "IN_PROGRESS", "OVERDUE"] } } },
+      },
+    },
+  }) satisfies Prisma.UserSelect;
+
+interface FlagCounts {
+  attendanceRecords: { status: string }[];
+  _count: { studentHelpRequests: number; studentHomework: number; catchUpPackages: number };
+}
+
+/** studentFlags from a row read with flagCountsSelect. */
+export const flagsFor = (s: FlagCounts, readyToPromote: boolean): StudentFlag[] =>
+  studentFlags({
+    openHelp: s._count.studentHelpRequests,
+    overdueHomework: s._count.studentHomework,
+    openCatchUps: s._count.catchUpPackages,
+    readyToPromote,
+    absentLast: s.attendanceRecords[0]?.status === "ABSENT",
+  });
 
 const SHORT: Record<string, string> = { MATHEMATICS: "Maths" };
 /** MATHEMATICS → Maths, ENGLISH → English. */

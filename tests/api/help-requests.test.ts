@@ -23,13 +23,13 @@ vi.mock("@/lib/academic/route-helpers", async () => ({
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    helpRequest: { findUnique: vi.fn(), update: vi.fn(), findFirst: vi.fn(), create: vi.fn(), findMany: vi.fn() },
+    helpRequest: { findUnique: vi.fn(), update: vi.fn(), findFirst: vi.fn(), create: vi.fn(), findMany: vi.fn(), count: vi.fn() },
     studentSessionEnrollment: { findUnique: vi.fn() },
     notification: { create: vi.fn() },
     session: { findMany: vi.fn() },
-    homeworkAssignment: { findMany: vi.fn() },
-    enrollment: { findMany: vi.fn() },
-    exerciseAttempt: { findMany: vi.fn() },
+    homeworkAssignment: { count: vi.fn() },
+    ageLessonCompletion: { count: vi.fn() },
+    paperWork: { count: vi.fn() },
     studentAgeAssessment: { findMany: vi.fn() },
     user: { findMany: vi.fn() },
   },
@@ -272,9 +272,10 @@ describe("helpTimeline", () => {
 
 describe("My Day help list (D1: students don't set priority)", () => {
   it("orders by wait time, oldest first — not by priority", async () => {
-    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.homeworkAssignment.findMany, prisma.enrollment.findMany, prisma.exerciseAttempt.findMany, prisma.studentAgeAssessment.findMany, prisma.user.findMany]) {
+    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.studentAgeAssessment.findMany, prisma.user.findMany]) {
       m(fn).mockResolvedValue([]);
     }
+    for (const fn of [prisma.helpRequest.count, prisma.homeworkAssignment.count, prisma.ageLessonCompletion.count, prisma.paperWork.count]) m(fn).mockResolvedValue(0);
     await getTutorMyDayData("t1", "c1");
     expect(m(prisma.helpRequest.findMany).mock.calls[0][0].orderBy).toEqual({ createdAt: "asc" });
   });
@@ -282,9 +283,10 @@ describe("My Day help list (D1: students don't set priority)", () => {
 
 describe("My Day charts (redesign)", () => {
   beforeEach(() => {
-    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.homeworkAssignment.findMany, prisma.enrollment.findMany, prisma.exerciseAttempt.findMany, prisma.studentAgeAssessment.findMany, prisma.user.findMany]) {
+    for (const fn of [prisma.session.findMany, prisma.helpRequest.findMany, prisma.studentAgeAssessment.findMany, prisma.user.findMany]) {
       m(fn).mockReset().mockResolvedValue([]);
     }
+    for (const fn of [prisma.helpRequest.count, prisma.homeworkAssignment.count, prisma.ageLessonCompletion.count, prisma.paperWork.count]) m(fn).mockResolvedValue(0);
   });
 
   it("returns this week's students per session and the centre's timezone", async () => {
@@ -302,7 +304,8 @@ describe("My Day charts (redesign)", () => {
 
   it("level vs age reads numeracy placements for the tutor's students, in the tutor's centre", async () => {
     // The tutor's students come from tutorStudentWhere (course enrolments or sessions), the same list as My Students.
-    m(prisma.user.findMany).mockResolvedValue([{ id: "s1" }, { id: "s2" }]);
+    const row = (id: string) => ({ id, attendanceRecords: [], _count: { studentHelpRequests: 0, studentHomework: 0, catchUpPackages: 0 } });
+    m(prisma.user.findMany).mockResolvedValue([row("s1"), row("s2")]);
     m(prisma.studentAgeAssessment.findMany).mockResolvedValue([
       { student: { name: "Leo", dateOfBirth: new Date("2016-12-01T00:00:00Z") }, currentAge: { ageYear: 8, ageMonth: 8 } },
     ]);
