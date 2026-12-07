@@ -43,7 +43,8 @@ export default function DocsPage() {
         <DocSection id="tutors" title="For tutors">
           <Terms
             items={[
-              { term: "Home (My Day)", detail: "Your sessions for today, each student's planned lesson, and what needs doing before and after." },
+              { term: "Home", detail: "What's waiting for you (help requests, marking, students who need attention), what's live or next, and how your students are doing." },
+              { term: "Today's Sessions", detail: "Your sessions for today, each student's planned lesson, and what needs doing before and after." },
               { term: "Plan Session", detail: "Choose each student's lesson and exercises before the session." },
               { term: "Tutor console", detail: "Open it from a live session: students grouped by in the room and online, their progress, and who needs help, is stuck or is idle." },
               { term: "Help Requests", detail: "Requests students send during a session; acknowledge, respond and resolve them." },
@@ -90,6 +91,7 @@ export default function DocsPage() {
           <SubHeading>Supervisors</SubHeading>
           <Bullets
             items={[
+              "Today in the centre: every session today with its tutor, room and seats, plus what's outstanding (registers to mark, students without a plan, absences reported). Refreshes every minute.",
               "Centre overview and Assessment Analytics: how classes compare with their expected levels, and who is at risk. Export report downloads the overview for the chosen week, term or year as a CSV.",
               "Help Requests and Support Tickets across the centre.",
               "Audit Log: who changed what, and when.",

@@ -14,7 +14,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 539
+      "line_no": 552
     },
     {
       "file": "components/navigation/AppShell.tsx",
@@ -213,7 +213,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 239
+      "line_no": 240
     },
     {
       "file": "lib/student-band.ts",

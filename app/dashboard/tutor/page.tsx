@@ -1,4 +1,5 @@
-// @featuretrace:tutor-my-day — Tutor Home is My Day (the only "today" page; /dashboard/tutor/my-day redirects here).
+// @featuretrace:tutor-my-day — Tutor Home: the workload dashboard (help, marking, attention, up next, charts). Today's run-sheet is /dashboard/tutor/my-day.
 // Layer: router
-// Related: app/dashboard/tutor/my-day/MyDayPage.tsx
-export { default } from "./my-day/MyDayPage";
+// Related: app/dashboard/tutor/_home/MyDayPage.tsx
+//          app/dashboard/tutor/my-day/page.tsx
+export { default } from "./_home/MyDayPage";

@@ -1,7 +1,7 @@
 {
   "tag": "tutor-my-day",
   "generated_by": "repolens featuretrace map",
-  "node_count": 10,
+  "node_count": 9,
   "nodes": [
     {
       "file": "app/api/academic/tutor/my-day/route.ts",
@@ -10,7 +10,7 @@
       "description": "60 s refresh source for My Day (same data as the server render).",
       "data_flow": "MyDayClient → GET /api/academic/tutor/my-day → getTutorMyDayData (centre-scoped)",
       "related": [
-        "lib/academic/tutor-actions.ts, app/dashboard/tutor/my-day/MyDayClient.tsx"
+        "lib/academic/tutor-actions.ts, app/dashboard/tutor/_home/MyDayClient.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -19,14 +19,14 @@
       "line_no": 1
     },
     {
-      "file": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "file": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "tag": "tutor-my-day",
       "layer": "frontend",
       "description": "Keeps My Day live: re-reads the day every 60 s and loads the lesson marking queue.",
       "data_flow": "initial getTutorMyDayData → GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue → MyDayView",
       "related": [
-        "app/dashboard/tutor/my-day/MyDayView.tsx",
-        "app/dashboard/tutor/my-day/MyDayPage.tsx",
+        "app/dashboard/tutor/_home/MyDayView.tsx",
+        "app/dashboard/tutor/_home/MyDayPage.tsx",
         "lib/academic/tutor-actions.ts"
       ],
       "toggle": null,
@@ -36,14 +36,14 @@
       "line_no": 2
     },
     {
-      "file": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "file": "app/dashboard/tutor/_home/MyDayPage.tsx",
       "tag": "tutor-my-day",
       "layer": "router",
       "description": "The tutor's My Day, rendered as the tutor Home /dashboard/tutor.",
       "data_flow": "auth() (TEACHER) → getTutorMyDayData(user, centre) → MyDayClient (centre-scoped)",
       "related": [
         "lib/academic/tutor-actions.ts",
-        "app/dashboard/tutor/my-day/MyDayClient.tsx",
+        "app/dashboard/tutor/_home/MyDayClient.tsx",
         "app/dashboard/tutor/page.tsx"
       ],
       "toggle": null,
@@ -53,14 +53,14 @@
       "line_no": 1
     },
     {
-      "file": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "file": "app/dashboard/tutor/_home/MyDayView.tsx",
       "tag": "tutor-my-day",
       "layer": "frontend",
-      "description": "My Day layout (no hooks): header, four stat tiles, today's sessions, help, marking, two charts.",
+      "description": "Tutor Home layout (no hooks): header, four stat tiles, up next (live + next session), help, marking, two charts.",
       "data_flow": "MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s) → MyDayView",
       "related": [
         "lib/tutoring/my-day.ts",
-        "app/dashboard/tutor/my-day/MyDayClient.tsx",
+        "app/dashboard/tutor/_home/MyDayClient.tsx",
         "lib/academic/tutor-actions.ts"
       ],
       "toggle": null,
@@ -72,28 +72,14 @@
       "line_no": 1
     },
     {
-      "file": "app/dashboard/tutor/my-day/page.tsx",
-      "tag": "tutor-my-day",
-      "layer": "router",
-      "description": "/dashboard/tutor/my-day: old address of My Day, which is the tutor Home; kept so bookmarks still land.",
-      "data_flow": "",
-      "related": [
-        "app/dashboard/tutor/page.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
       "file": "app/dashboard/tutor/page.tsx",
       "tag": "tutor-my-day",
       "layer": "router",
-      "description": "Tutor Home is My Day (the only \"today\" page; /dashboard/tutor/my-day redirects here).",
+      "description": "Tutor Home: the workload dashboard (help, marking, attention, up next, charts). Today's run-sheet is /dashboard/tutor/my-day.",
       "data_flow": "",
       "related": [
-        "app/dashboard/tutor/my-day/MyDayPage.tsx"
+        "app/dashboard/tutor/_home/MyDayPage.tsx",
+        "app/dashboard/tutor/my-day/page.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -109,7 +95,7 @@
       "data_flow": "My Day page + GET /api/academic/tutor/my-day → getTutorMyDayData → MyDayClient/MyDayView (centre-scoped)",
       "related": [
         "lib/tutoring/my-day.ts",
-        "app/dashboard/tutor/my-day/MyDayPage.tsx",
+        "app/dashboard/tutor/_home/MyDayPage.tsx",
         "app/api/academic/tutor/my-day/route.ts",
         "lib/tutor-students.ts (tutorStudentWhere: the same student list as My Students)"
       ],
@@ -129,8 +115,8 @@
       "data_flow": "getTutorMyDayData (centre timezone) → these helpers → MyDayView",
       "related": [
         "lib/academic/tutor-actions.ts",
-        "app/dashboard/tutor/my-day/MyDayView.tsx",
-        "app/dashboard/tutor/my-day/MyDayClient.tsx"
+        "app/dashboard/tutor/_home/MyDayView.tsx",
+        "app/dashboard/tutor/_home/MyDayClient.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -166,7 +152,7 @@
       "data_flow": "",
       "related": [
         "lib/tutoring/my-day.ts",
-        "app/dashboard/tutor/my-day/MyDayView.tsx",
+        "app/dashboard/tutor/_home/MyDayView.tsx",
         "lib/academic/tutor-actions.ts"
       ],
       "toggle": null,
@@ -191,103 +177,103 @@
     },
     {
       "from": "app/api/academic/tutor/my-day/route.ts",
-      "to": "lib/academic/tutor-actions.ts, app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "to": "lib/academic/tutor-actions.ts, app/dashboard/tutor/_home/MyDayClient.tsx",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "to": "GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue",
       "type": "data_flow",
       "label": "initial getTutorMyDayData → GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue"
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "to": "MyDayView",
       "type": "data_flow",
       "label": "GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue → MyDayView"
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayClient.tsx",
-      "to": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayView.tsx",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayClient.tsx",
-      "to": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayPage.tsx",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "to": "lib/academic/tutor-actions.ts",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayPage.tsx",
       "to": "getTutorMyDayData(user, centre)",
       "type": "data_flow",
       "label": "auth() (TEACHER) → getTutorMyDayData(user, centre)"
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayPage.tsx",
       "to": "MyDayClient (centre-scoped)",
       "type": "data_flow",
       "label": "getTutorMyDayData(user, centre) → MyDayClient (centre-scoped)"
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayPage.tsx",
       "to": "lib/academic/tutor-actions.ts",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayPage.tsx",
-      "to": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayPage.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayPage.tsx",
       "to": "app/dashboard/tutor/page.tsx",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayView.tsx",
       "to": "MyDayView",
       "type": "data_flow",
       "label": "MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s) → MyDayView"
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayView.tsx",
       "to": "lib/tutoring/my-day.ts",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayView.tsx",
-      "to": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayView.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "from": "app/dashboard/tutor/_home/MyDayView.tsx",
       "to": "lib/academic/tutor-actions.ts",
       "type": "related",
       "label": ""
     },
     {
-      "from": "app/dashboard/tutor/my-day/page.tsx",
-      "to": "app/dashboard/tutor/page.tsx",
+      "from": "app/dashboard/tutor/page.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayPage.tsx",
       "type": "related",
       "label": ""
     },
     {
       "from": "app/dashboard/tutor/page.tsx",
-      "to": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "to": "app/dashboard/tutor/my-day/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -311,7 +297,7 @@
     },
     {
       "from": "lib/academic/tutor-actions.ts",
-      "to": "app/dashboard/tutor/my-day/MyDayPage.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayPage.tsx",
       "type": "related",
       "label": ""
     },
@@ -347,13 +333,13 @@
     },
     {
       "from": "lib/tutoring/my-day.ts",
-      "to": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayView.tsx",
       "type": "related",
       "label": ""
     },
     {
       "from": "lib/tutoring/my-day.ts",
-      "to": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "type": "related",
       "label": ""
     },
@@ -395,7 +381,7 @@
     },
     {
       "from": "tests/api/tutor-my-day.test.ts",
-      "to": "app/dashboard/tutor/my-day/MyDayView.tsx",
+      "to": "app/dashboard/tutor/_home/MyDayView.tsx",
       "type": "related",
       "label": ""
     },

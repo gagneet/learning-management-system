@@ -1,7 +1,7 @@
 // @featuretrace:tutoring-console — My Day leads the tutor to where the work is: tiles link to their lists,
 // each help request opens its detail page (which links on to the live console).
 // Layer: test
-// Related: app/dashboard/tutor/my-day/MyDayClient.tsx, components/help/HelpRequestDetailPage.tsx
+// Related: app/dashboard/tutor/_home/MyDayClient.tsx, components/help/HelpRequestDetailPage.tsx
 import { test, expect } from "@playwright/test";
 import { prisma } from "@/lib/prisma";
 import { login, USERS } from "./helpers/login";

@@ -2,7 +2,7 @@
 // Layer: router
 // Data flow: auth() (TEACHER) → getTutorMyDayData(user, centre) → MyDayClient (centre-scoped)
 // Related: lib/academic/tutor-actions.ts
-//          app/dashboard/tutor/my-day/MyDayClient.tsx
+//          app/dashboard/tutor/_home/MyDayClient.tsx
 //          app/dashboard/tutor/page.tsx
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";

@@ -1,7 +1,7 @@
 // @featuretrace:tutor-my-day — My Day view rules: greeting, date, session rows, stat deltas, level-vs-age and weekly load.
 // Layer: test
 // Related: lib/tutoring/my-day.ts
-//          app/dashboard/tutor/my-day/MyDayView.tsx
+//          app/dashboard/tutor/_home/MyDayView.tsx
 //          lib/academic/tutor-actions.ts
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -22,7 +22,7 @@ import {
   weekLoad,
   weekRangeInZone,
 } from "@/lib/tutoring/my-day";
-import { MyDayView, type MyDayViewProps } from "@/app/dashboard/tutor/my-day/MyDayView";
+import { MyDayView, type MyDayViewProps } from "@/app/dashboard/tutor/_home/MyDayView";
 
 const TZ = "Australia/Sydney";
 // 2026-12-02 16:42 in Sydney (UTC+11).
@@ -177,7 +177,7 @@ describe("MyDayView", () => {
   it("the four tiles are links to their lists, with deltas", () => {
     expect(html).toMatch(/aria-label="Today at a glance"/);
     for (const [label, href] of [
-      ["Sessions today", "#todays-sessions"],
+      ["Sessions today", "/dashboard/tutor/my-day"],
       ["Help requests", "/dashboard/tutor/help"],
       ["To mark", "/dashboard/tutor/marking"],
       ["Need attention", "/dashboard/tutor/students"],
@@ -194,6 +194,10 @@ describe("MyDayView", () => {
     expect(html).toContain('href="/dashboard/tutor/sessions/s1/live"');
     expect(html).toContain("Live · 42 min");
     expect(html).toContain("8 students, 2 above the recommended 6");
+  });
+  it("Home shows only what's up next and links to Today's Sessions for the whole day", () => {
+    expect(html).toContain(">Up next</h2>");
+    expect(html).toMatch(/href="\/dashboard\/tutor\/my-day"[^>]*>Today&#x27;s sessions \(1\)/);
   });
   it("each help request is a list item linking to its detail page", () => {
     expect(html).toContain('id="help-requests"');

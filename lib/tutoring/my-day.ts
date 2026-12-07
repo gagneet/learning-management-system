@@ -2,8 +2,8 @@
 // Layer: domain
 // Data flow: getTutorMyDayData (centre timezone) → these helpers → MyDayView
 // Related: lib/academic/tutor-actions.ts
-//          app/dashboard/tutor/my-day/MyDayView.tsx
-//          app/dashboard/tutor/my-day/MyDayClient.tsx
+//          app/dashboard/tutor/_home/MyDayView.tsx
+//          app/dashboard/tutor/_home/MyDayClient.tsx
 // Tests: tests/api/tutor-my-day.test.ts
 import type { SessionMode, SessionStatus, TuitionSubject } from "@prisma/client";
 import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
@@ -84,6 +84,13 @@ export function sessionMode(mode: SessionMode, physicalLocation: string | null):
   if (mode === "PHYSICAL") return { kind: "room", label: room ? `In room · ${room}` : "In room" };
   if (mode === "HYBRID") return { kind: "hybrid", label: room ? `Hybrid · ${room} + online` : "Hybrid" };
   return { kind: "online", label: "Online" };
+}
+
+/** Home's slice of the day: what's live, then the next session still to start. The whole day is on Today's Sessions. */
+export function upNext<T extends Pick<SessionTimes, "status" | "startTime">>(sessions: T[], now: Date): T[] {
+  const live = sessions.filter((s) => s.status === "LIVE");
+  const next = sessions.filter((s) => s.status === "SCHEDULED" && s.startTime > now).sort((a, b) => a.startTime.getTime() - b.startTime.getTime())[0];
+  return next ? [...live, next] : live;
 }
 
 /** "1 live now · next at 6:00 PM"; "All finished" when nothing is left; null with no sessions. */

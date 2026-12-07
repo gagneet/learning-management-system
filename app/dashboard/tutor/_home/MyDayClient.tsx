@@ -2,8 +2,8 @@
 // @featuretrace:tutor-my-day — Keeps My Day live: re-reads the day every 60 s and loads the lesson marking queue.
 // Layer: frontend
 // Data flow: initial getTutorMyDayData → GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue → MyDayView
-// Related: app/dashboard/tutor/my-day/MyDayView.tsx
-//          app/dashboard/tutor/my-day/MyDayPage.tsx
+// Related: app/dashboard/tutor/_home/MyDayView.tsx
+//          app/dashboard/tutor/_home/MyDayPage.tsx
 //          lib/academic/tutor-actions.ts
 import { useEffect, useState } from "react";
 import type { getTutorMyDayData } from "@/lib/academic/tutor-actions";

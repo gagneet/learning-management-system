@@ -33,7 +33,7 @@ Analysis complete: **no**
 - [consents](features/consents.md) ([context](features/consents.context.json)): 0 pages, 2 endpoints, 3 stores
 - [contact](features/contact.md) ([context](features/contact.context.json)): 1 page, 0 endpoints, 0 stores
 - [courses](features/courses.md) ([context](features/courses.context.json)): 3 pages, 0 endpoints, 2 stores
-- [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 75 pages, 0 endpoints, 47 stores
+- [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 76 pages, 0 endpoints, 47 stores
 - [docs](features/docs.md) ([context](features/docs.context.json)): 1 page, 0 endpoints, 0 stores
 - [exercises](features/exercises.md) ([context](features/exercises.context.json)): 0 pages, 4 endpoints, 7 stores
 - [features](features/features.md) ([context](features/features.context.json)): 2 pages, 0 endpoints, 0 stores

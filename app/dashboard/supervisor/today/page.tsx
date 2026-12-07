@@ -1,0 +1,116 @@
+// @featuretrace:todays-sessions — /dashboard/supervisor/today: Today in the centre. Every tutor's sessions today with room, seats, status and what's
+//                                  outstanding (plans, registers, paper); KPI strip for the day. Home stays the centre's period analytics.
+// Layer: frontend
+// Data flow: auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count; refreshed every 60 s (centre-scoped)
+// Related: lib/tutoring/run-sheet.ts
+//          lib/tutoring/run-sheet-load.ts
+//          app/dashboard/tutor/my-day/page.tsx (the tutor's own run-sheet)
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
+import { loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
+import { centreDay, runSheetChecks, sheetSummary } from "@/lib/tutoring/run-sheet";
+import { clock, dateEyebrow, sessionStatusLabel } from "@/lib/tutoring/my-day";
+import { seatsLabel } from "@/lib/tutoring/session-views";
+import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
+import { DataTable, KpiStrip, PageBody, TD, TH, type Kpi } from "@/components/templates";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Card } from "@/components/ui/Card";
+import { SeatBar } from "@/components/ui/SeatBar";
+import { ModeChip, StatusChip } from "@/components/tutoring/SessionListParts";
+import { AutoRefresh } from "@/components/AutoRefresh";
+
+const ROLES = ["CENTER_ADMIN", "CENTER_SUPERVISOR"];
+
+export default async function TodayInCentrePage() {
+  const session = await auth();
+  if (!session) redirect("/login");
+  const { user } = session;
+  if (!ROLES.includes(user.role) || !user.centerId) redirect("/dashboard");
+
+  const now = new Date();
+  const [{ sessions, timeZone }, openHelp] = await Promise.all([
+    loadTodaysSessions(null, user.centerId, now),
+    prisma.helpRequest.count({ where: { centreId: user.centerId, status: { in: [...OPEN_HELP_STATUSES] } } }),
+  ]);
+  const day = centreDay(sessions, now);
+  const { sessions: n, students } = sheetSummary(sessions);
+  const kpis: Kpi[] = [
+    { label: "Live now", value: day.live },
+    { label: "Tutors working", value: day.tutors },
+    { label: "Registers to mark", value: day.registersOpen, trend: day.registersOpen ? "bad" : "none" },
+    { label: "Students without a plan", value: day.noPlan, trend: day.noPlan ? "bad" : "none" },
+    { label: "Reported absent", value: day.absent },
+    { label: "Open help requests", value: <Link href="/dashboard/supervisor/help" className="underline-offset-2 hover:underline">{openHelp}</Link> },
+  ];
+
+  return (
+    <PageBody gap="gap-5">
+      <AutoRefresh everyMs={60_000} />
+      <PageHeader
+        eyebrow={dateEyebrow(now, timeZone)}
+        title="Today in the centre"
+        description={n === 0 ? "No sessions today." : `${n} session${n === 1 ? "" : "s"} · ${students} student place${students === 1 ? "" : "s"}`}
+      />
+      <KpiStrip kpis={kpis} />
+      {sessions.length === 0 ? (
+        <Card><p className="text-sm text-ink-3 dark:text-gray-400">Nothing is timetabled today.</p></Card>
+      ) : (
+        <DataTable caption="Today's sessions across the centre" minWidth={900}>
+          <thead>
+            <tr>
+              <th scope="col" className={TH}>Time</th>
+              <th scope="col" className={TH}>Session</th>
+              <th scope="col" className={TH}>Tutor</th>
+              <th scope="col" className={TH}>Where</th>
+              <th scope="col" className={TH}>Students</th>
+              <th scope="col" className={TH}>Outstanding</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sessions.map((s) => {
+              const todo = runSheetChecks(s, new Set(), now).filter((c) => c.tone !== "ok" && c.key !== "labels" && c.key !== "catchups");
+              const count = s.studentEnrollments.length;
+              return (
+                <tr key={s.id}>
+                  <td className={`${TD} whitespace-nowrap font-mono`}>
+                    {clock(s.startTime, timeZone)}
+                    {s.endTime && <span className="block text-[11px] text-ink-3 dark:text-gray-400">to {clock(s.endTime, timeZone)}</span>}
+                  </td>
+                  <th scope="row" className={`${TD} font-medium`}>
+                    {s.title}
+                    <span className="mt-1 flex flex-wrap items-center gap-2 font-normal">
+                      <StatusChip status={s.status} />
+                      <span className="text-xs text-ink-3 dark:text-gray-400">{sessionStatusLabel(s, now)}</span>
+                    </span>
+                  </th>
+                  <td className={TD}>{s.tutor?.name ?? "—"}</td>
+                  <td className={TD}><ModeChip mode={s.sessionMode} physicalLocation={s.physicalLocation} /></td>
+                  <td className={TD}>
+                    <span className="flex items-center gap-2">
+                      <SeatBar count={count} recommended={EFFECTIVE_GROUP_SIZE} />
+                      <span className="text-xs">{seatsLabel(count, s.maxStudents)}</span>
+                    </span>
+                  </td>
+                  <td className={TD}>
+                    {todo.length === 0 ? (
+                      <span className="text-ink-3 dark:text-gray-400">{s.status === "CANCELLED" ? "Cancelled" : "Nothing outstanding"}</span>
+                    ) : (
+                      <ul className="flex flex-col gap-0.5">
+                        {todo.map((c) => (
+                          <li key={c.key} className={c.tone === "warn" ? "text-[#A8521A] dark:text-amber-300" : "text-ink-2 dark:text-gray-300"}>{c.label}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </DataTable>
+      )}
+    </PageBody>
+  );
+}

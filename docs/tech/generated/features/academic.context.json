@@ -457,7 +457,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/my-day/MyDayClient.tsx:42"
+        "app/dashboard/tutor/_home/MyDayClient.tsx:42"
       ],
       "stores": [
         "AgeLessonCompletion",
@@ -1069,15 +1069,15 @@
       "layer": "router"
     },
     {
+      "path": "app/dashboard/tutor/_home/MyDayClient.tsx",
+      "layer": "frontend"
+    },
+    {
       "path": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
       "layer": "frontend"
     },
     {
       "path": "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
-      "layer": "frontend"
-    },
-    {
-      "path": "app/dashboard/tutor/my-day/MyDayClient.tsx",
       "layer": "frontend"
     },
     {
@@ -2017,7 +2017,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/my-day/MyDayClient.tsx:42",
+          "app/dashboard/tutor/_home/MyDayClient.tsx:42",
           "GET /api/academic/tutor/my-day",
           "app/api/academic/tutor/my-day/route.ts:15",
           "AgeLessonCompletion",
@@ -2030,7 +2030,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/my-day/MyDayClient.tsx:42"
+          "app/dashboard/tutor/_home/MyDayClient.tsx:42"
         ],
         "handler_locations": [
           "app/api/academic/tutor/my-day/route.ts:15"

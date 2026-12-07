@@ -52,12 +52,13 @@
 | `supervisor-risk` | 1 | domain | — | — |
 | `theme-mode` | 4 | frontend, test | — | — |
 | `tickets` | 6 | frontend, test | — | — |
+| `todays-sessions` | 6 | domain, frontend, service, test | — | — |
 | `touch-targets` | 1 | test | — | — |
 | `tutor-assessment` | 4 | frontend | — | — |
 | `tutor-assessment-create` | 2 | frontend | — | — |
 | `tutor-courses` | 1 | frontend | — | — |
 | `tutor-marking` | 6 | domain, frontend, test | — | — |
-| `tutor-my-day` | 10 | domain, frontend, router, service, test | — | — |
+| `tutor-my-day` | 9 | domain, frontend, router, service, test | — | — |
 | `tutor-promotion` | 4 | domain, frontend, test | — | — |
 | `tutor-resources` | 3 | frontend | — | — |
 | `tutor-session-views` | 3 | domain, frontend, test | — | — |

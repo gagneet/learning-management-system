@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Today's Sessions** (`/dashboard/tutor/my-day`), a run-sheet separate from the tutor Home. Each of today's sessions shows what to do before it (students without a plan, paper labels to print for written work, absences reported by parents, students coming with a catch-up open) or after it (register not marked, paper to mark), and who's booked with their planned work and register state. Refreshes every 60 s. Rules in `lib/tutoring/run-sheet.ts`.
+- **Today in the centre** (`/dashboard/supervisor/today`) for centre admins and supervisors: every tutor's sessions today with room, seats, status and what's outstanding, plus a KPI strip (live now, tutors working, registers to mark, students without a plan, reported absent, open help requests). Same rules as the tutor run-sheet.
+
 ### Changed
-- One "today" page for tutors: Home **is** My Day. The duplicate "Today's Sessions" card and sidebar item are gone (Help Requests takes its shortcut slot) and `/dashboard/tutor/my-day` permanently redirects to `/dashboard/tutor`. No other role had a second copy of its Home.
+- Tutor Home is the workload dashboard (help, marking, attention, charts). Its sessions card now shows only what's **up next** (live plus the next to start) and links to Today's Sessions for the whole day. Earlier both URLs rendered the same page; the duplicate was briefly redirected and is now its own run-sheet.
+- Students, parents, assessors and finance keep a single Home: theirs already cover today (student today/next session, parent next session with Report absence) or have no daily sessions.
 
 ### Fixed
 - Tutor Home tiles now match the pages they open:

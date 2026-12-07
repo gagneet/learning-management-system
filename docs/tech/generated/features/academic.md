@@ -92,9 +92,9 @@ mindmap
       m82["app/admin/classes/#91;id#93;/edit/StudentManagement.tsx"]
       m83["app/admin/classes/#91;id#93;/schedule/ScheduleRuleForm.tsx"]
       m84["app/admin/classes/create/CreateClassForm.tsx"]
-      m85["app/dashboard/tutor/attendance/#91;sessionId#93;/AttendanceMarkingClient.tsx"]
-      m86["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
-      m87["app/dashboard/tutor/my-day/MyDayClient.tsx"]
+      m85["app/dashboard/tutor/_home/MyDayClient.tsx"]
+      m86["app/dashboard/tutor/attendance/#91;sessionId#93;/AttendanceMarkingClient.tsx"]
+      m87["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
       m88["components/GamificationSettingsForm.tsx"]
       m89["components/PrivacySettingsForm.tsx"]
       m90["components/SupervisorMoneyForm.tsx"]
@@ -183,7 +183,7 @@ mindmap
 | GET | `/api/academic/classes` | app/api/academic/classes/route.ts:15 | none found | ClassCohort | exact |
 | PATCH | `/api/academic/paper-work/{id}` | app/api/academic/paper-work/[id]/route.ts:16 | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:247, components/tutoring/PaperMarkForm.tsx:35 | ActivityLog, AuditEvent, PaperWork, StudentSessionEnrollment | exact |
 | GET | `/api/academic/paper-work/{id}/file` | app/api/academic/paper-work/[id]/file/route.ts:12 | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:181, app/dashboard/tutor/marking/TutorMarkingQueue.tsx:187, app/dashboard/tutor/marking/TutorMarkingQueue.tsx:192 | PaperWork | exact |
-| GET | `/api/academic/tutor/my-day` | app/api/academic/tutor/my-day/route.ts:15 | app/dashboard/tutor/my-day/MyDayClient.tsx:42 | AgeLessonCompletion, Center, HelpRequest, HomeworkAssignment, PaperWork, Session, StudentAgeAssessment, User | exact |
+| GET | `/api/academic/tutor/my-day` | app/api/academic/tutor/my-day/route.ts:15 | app/dashboard/tutor/_home/MyDayClient.tsx:42 | AgeLessonCompletion, Center, HelpRequest, HomeworkAssignment, PaperWork, Session, StudentAgeAssessment, User | exact |
 | POST | `/api/academic/classes` | app/api/academic/classes/route.ts:68 | app/admin/classes/create/CreateClassForm.tsx:44 | AuditEvent, Center, ClassCohort, User | exact |
 | POST | `/api/academic/sessions/{sessionId}/students` | app/api/academic/sessions/[sessionId]/students/route.ts:111 | none found | AuditEvent, Center, Course, Lesson, Session, StudentSessionEnrollment, User | exact |
 | GET | `/api/academic/sessions/by-date` | app/api/academic/sessions/by-date/route.ts:9 | none found | Center, Session | exact |
@@ -246,9 +246,9 @@ None found.
 | app/api/academic/sessions/manage/route.ts | router |
 | app/api/academic/sessions/presence/route.ts | router |
 | app/api/academic/tutor/my-day/route.ts | router |
+| app/dashboard/tutor/_home/MyDayClient.tsx | frontend |
 | app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx | frontend |
 | app/dashboard/tutor/marking/TutorMarkingQueue.tsx | frontend |
-| app/dashboard/tutor/my-day/MyDayClient.tsx | frontend |
 | components/GamificationSettingsForm.tsx | frontend |
 | components/PrivacySettingsForm.tsx | frontend |
 | components/SupervisorMoneyForm.tsx | frontend |
@@ -340,7 +340,7 @@ Start with `repolens analyze --query academic`. If you add runtime telemetry, ca
 | `GET /api/academic/classes` | feature endpoint | no static caller found → GET /api/academic/classes → app/api/academic/classes/route.ts:15 → ClassCohort | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/academic/paper-work/{id}` | feature endpoint | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:247 → components/tutoring/PaperMarkForm.tsx:35 → PATCH /api/academic/paper-work/{id} → app/api/academic/paper-work/[id]/route.ts:16 → ActivityLog → AuditEvent → PaperWork → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `GET /api/academic/paper-work/{id}/file` | feature endpoint | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:181 → app/dashboard/tutor/marking/TutorMarkingQueue.tsx:187 → app/dashboard/tutor/marking/TutorMarkingQueue.tsx:192 → GET /api/academic/paper-work/{id}/file → app/api/academic/paper-work/[id]/file/route.ts:12 → PaperWork | the client and handler locations, then each store boundary | exact |
-| `GET /api/academic/tutor/my-day` | feature endpoint | app/dashboard/tutor/my-day/MyDayClient.tsx:42 → GET /api/academic/tutor/my-day → app/api/academic/tutor/my-day/route.ts:15 → AgeLessonCompletion → Center → HelpRequest → HomeworkAssignment → PaperWork → Session → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/academic/tutor/my-day` | feature endpoint | app/dashboard/tutor/_home/MyDayClient.tsx:42 → GET /api/academic/tutor/my-day → app/api/academic/tutor/my-day/route.ts:15 → AgeLessonCompletion → Center → HelpRequest → HomeworkAssignment → PaperWork → Session → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes` | feature endpoint | app/admin/classes/create/CreateClassForm.tsx:44 → POST /api/academic/classes → app/api/academic/classes/route.ts:68 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/sessions/{sessionId}/students` | feature endpoint | no static caller found → POST /api/academic/sessions/{sessionId}/students → app/api/academic/sessions/[sessionId]/students/route.ts:111 → AuditEvent → Center → Course → Lesson → Session → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/academic/sessions/by-date` | feature endpoint | no static caller found → GET /api/academic/sessions/by-date → app/api/academic/sessions/by-date/route.ts:9 → Center → Session | the client and handler locations, then each store boundary | exact |

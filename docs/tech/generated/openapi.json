@@ -2097,7 +2097,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/my-day/MyDayClient.tsx:42"
+          "app/dashboard/tutor/_home/MyDayClient.tsx:42"
         ],
         "x-repolens-stores": [
           {
@@ -5592,7 +5592,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/my-day/MyDayClient.tsx:31"
+          "app/dashboard/tutor/_home/MyDayClient.tsx:31"
         ],
         "x-repolens-stores": [
           {

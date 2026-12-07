@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/my-day/MyDayClient.tsx:31"
+        "app/dashboard/tutor/_home/MyDayClient.tsx:31"
       ],
       "stores": [
         "AgeLessonCompletion"
@@ -33,7 +33,7 @@
       "layer": "router"
     },
     {
-      "path": "app/dashboard/tutor/my-day/MyDayClient.tsx",
+      "path": "app/dashboard/tutor/_home/MyDayClient.tsx",
       "layer": "frontend"
     },
     {
@@ -66,13 +66,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/my-day/MyDayClient.tsx:31",
+          "app/dashboard/tutor/_home/MyDayClient.tsx:31",
           "GET /api/v1/lesson-marking-queue",
           "app/api/v1/lesson-marking-queue/route.ts:5",
           "AgeLessonCompletion"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/my-day/MyDayClient.tsx:31"
+          "app/dashboard/tutor/_home/MyDayClient.tsx:31"
         ],
         "handler_locations": [
           "app/api/v1/lesson-marking-queue/route.ts:5"

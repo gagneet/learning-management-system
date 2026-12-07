@@ -7,16 +7,15 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_dashboard_tutor_my_day_MyDayClient_tsx["MyDayClient.tsx<br/><small>Keeps My Day live: re-reads the day every 60 s and…</small>"]
-        n_app_dashboard_tutor_my_day_MyDayView_tsx["MyDayView.tsx<br/><small>My Day layout (no hooks): header, four stat tiles,…</small>"]
+        n_app_dashboard_tutor__home_MyDayClient_tsx["MyDayClient.tsx<br/><small>Keeps My Day live: re-reads the day every 60 s and…</small>"]
+        n_app_dashboard_tutor__home_MyDayView_tsx["MyDayView.tsx<br/><small>Tutor Home layout (no hooks): header, four stat ti…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_router["🔌 Router"]
         n_app_api_academic_tutor_my_day_route_ts["route.ts<br/><small>60 s refresh source for My Day (same data as the s…</small>"]
-        n_app_dashboard_tutor_my_day_MyDayPage_tsx["MyDayPage.tsx<br/><small>The tutor's My Day, rendered as the tutor Home /da…</small>"]
-        n_app_dashboard_tutor_my_day_page_tsx["page.tsx<br/><small>/dashboard/tutor/my-day: old address of My Day, wh…</small>"]
-        n_app_dashboard_tutor_page_tsx["page.tsx<br/><small>Tutor Home is My Day (the only 'today' page; /dash…</small>"]
+        n_app_dashboard_tutor__home_MyDayPage_tsx["MyDayPage.tsx<br/><small>The tutor's My Day, rendered as the tutor Home /da…</small>"]
+        n_app_dashboard_tutor_page_tsx["page.tsx<br/><small>Tutor Home: the workload dashboard (help, marking,…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
 
@@ -42,19 +41,19 @@ flowchart LR
     n_flow_n_app_api_academic_tutor_my_day_route_ts_0 --> n_flow_n_app_api_academic_tutor_my_day_route_ts_1
     n_flow_n_app_api_academic_tutor_my_day_route_ts_2["getTutorMyDayData (centre-scoped)"]
     n_flow_n_app_api_academic_tutor_my_day_route_ts_1 --> n_flow_n_app_api_academic_tutor_my_day_route_ts_2
-    n_flow_n_app_dashboard_tutor_my_day_MyDayClient_tsx_0["initial getTutorMyDayData"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayClient_tsx_1["GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayClient_tsx_0 --> n_flow_n_app_dashboard_tutor_my_day_MyDayClient_tsx_1
-    n_flow_n_app_dashboard_tutor_my_day_MyDayClient_tsx_2["MyDayView"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayClient_tsx_1 --> n_flow_n_app_dashboard_tutor_my_day_MyDayClient_tsx_2
-    n_flow_n_app_dashboard_tutor_my_day_MyDayPage_tsx_0["auth() (TEACHER)"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayPage_tsx_1["getTutorMyDayData(user, centre)"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayPage_tsx_0 --> n_flow_n_app_dashboard_tutor_my_day_MyDayPage_tsx_1
-    n_flow_n_app_dashboard_tutor_my_day_MyDayPage_tsx_2["MyDayClient (centre-scoped)"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayPage_tsx_1 --> n_flow_n_app_dashboard_tutor_my_day_MyDayPage_tsx_2
-    n_flow_n_app_dashboard_tutor_my_day_MyDayView_tsx_0["MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s)"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayView_tsx_1["MyDayView"]
-    n_flow_n_app_dashboard_tutor_my_day_MyDayView_tsx_0 --> n_flow_n_app_dashboard_tutor_my_day_MyDayView_tsx_1
+    n_flow_n_app_dashboard_tutor__home_MyDayClient_tsx_0["initial getTutorMyDayData"]
+    n_flow_n_app_dashboard_tutor__home_MyDayClient_tsx_1["GET /api/academic/tutor/my-day (60 s) + GET /api/v1/lesson-marking-queue"]
+    n_flow_n_app_dashboard_tutor__home_MyDayClient_tsx_0 --> n_flow_n_app_dashboard_tutor__home_MyDayClient_tsx_1
+    n_flow_n_app_dashboard_tutor__home_MyDayClient_tsx_2["MyDayView"]
+    n_flow_n_app_dashboard_tutor__home_MyDayClient_tsx_1 --> n_flow_n_app_dashboard_tutor__home_MyDayClient_tsx_2
+    n_flow_n_app_dashboard_tutor__home_MyDayPage_tsx_0["auth() (TEACHER)"]
+    n_flow_n_app_dashboard_tutor__home_MyDayPage_tsx_1["getTutorMyDayData(user, centre)"]
+    n_flow_n_app_dashboard_tutor__home_MyDayPage_tsx_0 --> n_flow_n_app_dashboard_tutor__home_MyDayPage_tsx_1
+    n_flow_n_app_dashboard_tutor__home_MyDayPage_tsx_2["MyDayClient (centre-scoped)"]
+    n_flow_n_app_dashboard_tutor__home_MyDayPage_tsx_1 --> n_flow_n_app_dashboard_tutor__home_MyDayPage_tsx_2
+    n_flow_n_app_dashboard_tutor__home_MyDayView_tsx_0["MyDayClient (getTutorMyDayData + /api/v1/lesson-marking-queue, refreshed every 60 s)"]
+    n_flow_n_app_dashboard_tutor__home_MyDayView_tsx_1["MyDayView"]
+    n_flow_n_app_dashboard_tutor__home_MyDayView_tsx_0 --> n_flow_n_app_dashboard_tutor__home_MyDayView_tsx_1
     n_flow_n_lib_academic_tutor_actions_ts_0["My Day page + GET /api/academic/tutor/my-day"]
     n_flow_n_lib_academic_tutor_actions_ts_1["getTutorMyDayData"]
     n_flow_n_lib_academic_tutor_actions_ts_0 --> n_flow_n_lib_academic_tutor_actions_ts_1
@@ -70,27 +69,26 @@ flowchart LR
     n_flow_n_tests_api_tutor_home_test_ts_0 --> n_flow_n_tests_api_tutor_home_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
-    n_app_dashboard_tutor_my_day_MyDayClient_tsx -.- n_app_dashboard_tutor_my_day_MyDayView_tsx
-    n_app_dashboard_tutor_my_day_MyDayClient_tsx -.- n_app_dashboard_tutor_my_day_MyDayPage_tsx
-    n_app_dashboard_tutor_my_day_MyDayClient_tsx -.- n_lib_academic_tutor_actions_ts
-    n_app_dashboard_tutor_my_day_MyDayPage_tsx -.- n_lib_academic_tutor_actions_ts
-    n_app_dashboard_tutor_my_day_MyDayPage_tsx -.- n_app_dashboard_tutor_page_tsx
-    n_app_dashboard_tutor_my_day_MyDayView_tsx -.- n_lib_tutoring_my_day_ts
-    n_app_dashboard_tutor_my_day_MyDayView_tsx -.- n_lib_academic_tutor_actions_ts
-    n_app_dashboard_tutor_my_day_page_tsx -.- n_app_dashboard_tutor_page_tsx
+    n_app_dashboard_tutor__home_MyDayClient_tsx -.- n_app_dashboard_tutor__home_MyDayView_tsx
+    n_app_dashboard_tutor__home_MyDayClient_tsx -.- n_app_dashboard_tutor__home_MyDayPage_tsx
+    n_app_dashboard_tutor__home_MyDayClient_tsx -.- n_lib_academic_tutor_actions_ts
+    n_app_dashboard_tutor__home_MyDayPage_tsx -.- n_lib_academic_tutor_actions_ts
+    n_app_dashboard_tutor__home_MyDayPage_tsx -.- n_app_dashboard_tutor_page_tsx
+    n_app_dashboard_tutor__home_MyDayView_tsx -.- n_lib_tutoring_my_day_ts
+    n_app_dashboard_tutor__home_MyDayView_tsx -.- n_lib_academic_tutor_actions_ts
     n_lib_academic_tutor_actions_ts -.- n_lib_tutoring_my_day_ts
     n_lib_academic_tutor_actions_ts -.- n_app_api_academic_tutor_my_day_route_ts
-    n_lib_tutoring_my_day_ts -.- n_app_dashboard_tutor_my_day_MyDayClient_tsx
+    n_lib_tutoring_my_day_ts -.- n_app_dashboard_tutor__home_MyDayClient_tsx
     n_tests_api_tutor_home_test_ts -.- n_lib_academic_tutor_actions_ts
     n_tests_api_tutor_my_day_test_ts -.- n_lib_tutoring_my_day_ts
-    n_tests_api_tutor_my_day_test_ts -.- n_app_dashboard_tutor_my_day_MyDayView_tsx
+    n_tests_api_tutor_my_day_test_ts -.- n_app_dashboard_tutor__home_MyDayView_tsx
     n_tests_api_tutor_my_day_test_ts -.- n_lib_academic_tutor_actions_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_tutor_my_day_MyDayClient_tsx,n_app_dashboard_tutor_my_day_MyDayView_tsx frontendClass
+    class n_app_dashboard_tutor__home_MyDayClient_tsx,n_app_dashboard_tutor__home_MyDayView_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_academic_tutor_my_day_route_ts,n_app_dashboard_tutor_my_day_MyDayPage_tsx,n_app_dashboard_tutor_my_day_page_tsx,n_app_dashboard_tutor_page_tsx routerClass
+    class n_app_api_academic_tutor_my_day_route_ts,n_app_dashboard_tutor__home_MyDayPage_tsx,n_app_dashboard_tutor_page_tsx routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_academic_tutor_actions_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95

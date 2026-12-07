@@ -17,7 +17,7 @@ mindmap
       m7["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
       m8["prisma/schema.prisma"]
     m9["Code: frontend"]
-      m10["app/dashboard/tutor/my-day/MyDayClient.tsx"]
+      m10["app/dashboard/tutor/_home/MyDayClient.tsx"]
     m11["Stores"]
       m12["AgeLessonCompletion (PostgreSQL table)"]
 ```
@@ -26,7 +26,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/lesson-marking-queue` | app/api/v1/lesson-marking-queue/route.ts:5 | app/dashboard/tutor/my-day/MyDayClient.tsx:31 | AgeLessonCompletion | exact |
+| GET | `/api/v1/lesson-marking-queue` | app/api/v1/lesson-marking-queue/route.ts:5 | app/dashboard/tutor/_home/MyDayClient.tsx:31 | AgeLessonCompletion | exact |
 
 ## Pages
 
@@ -37,7 +37,7 @@ None found.
 | File | Layer |
 |---|---|
 | app/api/v1/lesson-marking-queue/route.ts | router |
-| app/dashboard/tutor/my-day/MyDayClient.tsx | frontend |
+| app/dashboard/tutor/_home/MyDayClient.tsx | frontend |
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
 | prisma/schema.prisma | model |
@@ -54,7 +54,7 @@ Start with `repolens analyze --query lesson-marking-queue`. If you add runtime t
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/lesson-marking-queue` | feature endpoint | app/dashboard/tutor/my-day/MyDayClient.tsx:31 → GET /api/v1/lesson-marking-queue → app/api/v1/lesson-marking-queue/route.ts:5 → AgeLessonCompletion | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/lesson-marking-queue` | feature endpoint | app/dashboard/tutor/_home/MyDayClient.tsx:31 → GET /api/v1/lesson-marking-queue → app/api/v1/lesson-marking-queue/route.ts:5 → AgeLessonCompletion | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

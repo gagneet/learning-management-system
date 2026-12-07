@@ -40,12 +40,6 @@ describe("one home per role", () => {
       expect(new Set(hrefs).size, role).toBe(hrefs.length);
     }
   });
-
-  it("the tutor has no separate Today's Sessions page: Home is My Day", () => {
-    const cards = getActionCardsForRole("TEACHER");
-    expect(cards.map((c) => c.href)).not.toContain("/dashboard/tutor/my-day");
-    expect(cards.map((c) => c.title)).not.toContain("Today's Sessions");
-  });
 });
 
 describe("needsAttention (the My Students flags)", () => {

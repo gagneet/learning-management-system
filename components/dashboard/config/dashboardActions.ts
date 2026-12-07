@@ -127,7 +127,13 @@ export function getActionCardsForRole(
 
     case "TEACHER":
       return [
-        // No "Today's Sessions" card: the tutor's Home is My Day (one page, at /dashboard/tutor).
+        // Home (/dashboard/tutor) is the workload dashboard; this is the run-sheet for today's sessions.
+        {
+          title: "Today's Sessions",
+          description: "Run-sheet: who's coming, plans, labels, registers",
+          icon: createElement(CalendarDays, { className: "w-6 h-6" }),
+          href: "/dashboard/tutor/my-day",
+        },
         {
           title: "Plan Session",
           description: "Create a new session plan",
@@ -217,6 +223,13 @@ export function getActionCardsForRole(
     case "CENTER_SUPERVISOR":
     case "CENTER_ADMIN":
       return [
+        // Home is the centre's analytics; this is the run-sheet for today across every tutor and room.
+        {
+          title: "Today in the centre",
+          description: "Every session today: tutors, rooms, registers, plans",
+          icon: createElement(CalendarDays, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/today",
+        },
         {
           title: "Manage Users",
           description: "Add and edit staff/students",
@@ -518,10 +531,10 @@ export function getActionCardsForRole(
 /** Header shortcuts: each role's most-used destinations, in this order (a subset of its cards). */
 const SHORTCUT_HREFS: Partial<Record<Role, string[]>> = {
   STUDENT: ["/dashboard/student/sessions", "/dashboard/student/homework", "/dashboard/student/goals", "/dashboard/student/help"],
-  TEACHER: ["/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/help", "/dashboard/tutor/sessions"],
+  TEACHER: ["/dashboard/tutor/my-day", "/dashboard/tutor/students", "/dashboard/tutor/marking", "/dashboard/tutor/help"],
   PARENT: ["/dashboard/parent/sessions", "/dashboard/parent/assessment", "/dashboard/parent/payments", "/dashboard/parent/tickets"],
-  CENTER_ADMIN: ["/admin/classes", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
-  CENTER_SUPERVISOR: ["/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
+  CENTER_ADMIN: ["/dashboard/supervisor/today", "/admin/classes", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals"],
+  CENTER_SUPERVISOR: ["/dashboard/supervisor/today", "/dashboard/supervisor/class-assessment", "/dashboard/supervisor/governance/approvals", "/dashboard/supervisor/tickets"],
   FINANCE_ADMIN: ["/dashboard/supervisor/fees", "/dashboard/supervisor/transactions", "/dashboard/supervisor/governance/approvals"],
   SUPER_ADMIN: ["/admin/users", "/admin/analytics", "/admin/classes", "/dashboard/supervisor/governance/approvals"],
   ASSESSOR: ["/dashboard/assessor/promotions", "/dashboard/assessor/moderation", "/dashboard/assessor/rubrics", "/dashboard/assessor/turnaround"],

@@ -1,0 +1,265 @@
+{
+  "tag": "todays-sessions",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/dashboard/supervisor/today/page.tsx",
+      "tag": "todays-sessions",
+      "layer": "frontend",
+      "description": "/dashboard/supervisor/today: Today in the centre. Every tutor's sessions today with room, seats, status and what's",
+      "data_flow": "auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count; refreshed every 60 s (centre-scoped)",
+      "related": [
+        "lib/tutoring/run-sheet.ts",
+        "lib/tutoring/run-sheet-load.ts",
+        "app/dashboard/tutor/my-day/page.tsx (the tutor's own run-sheet)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/my-day/page.tsx",
+      "tag": "todays-sessions",
+      "layer": "frontend",
+      "description": "/dashboard/tutor/my-day: Today's Sessions, the tutor's run-sheet. Each session: what to do before (plans, labels,",
+      "data_flow": "auth() (TEACHER) → loadTodaysSessions (own, today in centre zone) → runSheetChecks / rosterRows → page; refreshed every 60 s (centre-scoped)",
+      "related": [
+        "lib/tutoring/run-sheet.ts",
+        "lib/tutoring/run-sheet-load.ts",
+        "app/dashboard/tutor/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/AutoRefresh.tsx",
+      "tag": "todays-sessions",
+      "layer": "frontend",
+      "description": "Re-renders a server page on an interval (router.refresh keeps scroll and open <details>).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/run-sheet-load.ts",
+      "tag": "todays-sessions",
+      "layer": "service",
+      "description": "DB side of Today's Sessions: the tutor's sessions today (centre timezone) with plans, register and unmarked paper, plus open catch-ups.",
+      "data_flow": "tutor + centre → Session (today, own) · CatchUpPackage (open, those students) → RunSheetSession[] (centre-scoped)",
+      "related": [
+        "lib/tutoring/run-sheet.ts",
+        "app/dashboard/tutor/my-day/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/todays-sessions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/run-sheet.ts",
+      "tag": "todays-sessions",
+      "layer": "domain",
+      "description": "Today's Sessions run-sheet rules: what each session needs before (plans, labels, absences, catch-ups) and after (register, paper).",
+      "data_flow": "loadTodaysSessions rows → runSheetChecks / rosterRows / sheetSummary → TodaysSessions page (centre-scoped)",
+      "related": [
+        "lib/tutoring/run-sheet-load.ts",
+        "app/dashboard/tutor/my-day/page.tsx",
+        "lib/tutoring/my-day.ts (sessionPhase, upNext)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/todays-sessions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/todays-sessions.test.ts",
+      "tag": "todays-sessions",
+      "layer": "test",
+      "description": "Today's Sessions run-sheet: what each of today's sessions needs before and after, and who is coming.",
+      "data_flow": "tests → lib/tutoring/run-sheet.ts (checks, roster, upNext) + lib/tutoring/run-sheet-load.ts (centre-scoped)",
+      "related": [
+        "lib/tutoring/run-sheet.ts",
+        "lib/tutoring/run-sheet-load.ts",
+        "app/dashboard/tutor/my-day/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/dashboard/supervisor/today/page.tsx",
+      "to": "loadTodaysSessions(null, centre)",
+      "type": "data_flow",
+      "label": "auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre)"
+    },
+    {
+      "from": "app/dashboard/supervisor/today/page.tsx",
+      "to": "centreDay / runSheetChecks",
+      "type": "data_flow",
+      "label": "loadTodaysSessions(null, centre) → centreDay / runSheetChecks"
+    },
+    {
+      "from": "app/dashboard/supervisor/today/page.tsx",
+      "to": "table; open help count; refreshed every 60 s (centre-scoped)",
+      "type": "data_flow",
+      "label": "centreDay / runSheetChecks → table; open help count; refreshed every 60 s (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/today/page.tsx",
+      "to": "lib/tutoring/run-sheet.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/today/page.tsx",
+      "to": "lib/tutoring/run-sheet-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/today/page.tsx",
+      "to": "app/dashboard/tutor/my-day/page.tsx (the tutor's own run-sheet)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/my-day/page.tsx",
+      "to": "loadTodaysSessions (own, today in centre zone)",
+      "type": "data_flow",
+      "label": "auth() (TEACHER) → loadTodaysSessions (own, today in centre zone)"
+    },
+    {
+      "from": "app/dashboard/tutor/my-day/page.tsx",
+      "to": "runSheetChecks / rosterRows",
+      "type": "data_flow",
+      "label": "loadTodaysSessions (own, today in centre zone) → runSheetChecks / rosterRows"
+    },
+    {
+      "from": "app/dashboard/tutor/my-day/page.tsx",
+      "to": "page; refreshed every 60 s (centre-scoped)",
+      "type": "data_flow",
+      "label": "runSheetChecks / rosterRows → page; refreshed every 60 s (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/my-day/page.tsx",
+      "to": "lib/tutoring/run-sheet.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/my-day/page.tsx",
+      "to": "lib/tutoring/run-sheet-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/my-day/page.tsx",
+      "to": "app/dashboard/tutor/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/run-sheet-load.ts",
+      "to": "Session (today, own) · CatchUpPackage (open, those students)",
+      "type": "data_flow",
+      "label": "tutor + centre → Session (today, own) · CatchUpPackage (open, those students)"
+    },
+    {
+      "from": "lib/tutoring/run-sheet-load.ts",
+      "to": "RunSheetSession[] (centre-scoped)",
+      "type": "data_flow",
+      "label": "Session (today, own) · CatchUpPackage (open, those students) → RunSheetSession[] (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/run-sheet-load.ts",
+      "to": "lib/tutoring/run-sheet.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/run-sheet-load.ts",
+      "to": "app/dashboard/tutor/my-day/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/run-sheet.ts",
+      "to": "runSheetChecks / rosterRows / sheetSummary",
+      "type": "data_flow",
+      "label": "loadTodaysSessions rows → runSheetChecks / rosterRows / sheetSummary"
+    },
+    {
+      "from": "lib/tutoring/run-sheet.ts",
+      "to": "TodaysSessions page (centre-scoped)",
+      "type": "data_flow",
+      "label": "runSheetChecks / rosterRows / sheetSummary → TodaysSessions page (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/run-sheet.ts",
+      "to": "lib/tutoring/run-sheet-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/run-sheet.ts",
+      "to": "app/dashboard/tutor/my-day/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/run-sheet.ts",
+      "to": "lib/tutoring/my-day.ts (sessionPhase, upNext)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/todays-sessions.test.ts",
+      "to": "lib/tutoring/run-sheet.ts (checks, roster, upNext) + lib/tutoring/run-sheet-load.ts (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/run-sheet.ts (checks, roster, upNext) + lib/tutoring/run-sheet-load.ts (centre-scoped)"
+    },
+    {
+      "from": "tests/api/todays-sessions.test.ts",
+      "to": "lib/tutoring/run-sheet.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/todays-sessions.test.ts",
+      "to": "lib/tutoring/run-sheet-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/todays-sessions.test.ts",
+      "to": "app/dashboard/tutor/my-day/page.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}
