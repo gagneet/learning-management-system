@@ -1,5 +1,7 @@
 # PAY-2 Rate cards: model, resolver, API, admin screen
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 FeatureTrace: `staff-pay`. Design §3.4.
 
 ## Goal

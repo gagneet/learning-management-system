@@ -1,5 +1,7 @@
 # SCH-1 Availability model and pure expansion
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 Design: [docs/research/staff-scheduling-and-pay.md §3.2](../../docs/research/staff-scheduling-and-pay.md). FeatureTrace tag: `staff-availability`.
 
 ## Goal

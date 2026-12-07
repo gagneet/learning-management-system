@@ -1,5 +1,7 @@
 # PAY-6 Metrics library: staff cost, revenue, margin, utilisation, fill
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 FeatureTrace: `staff-cost-metrics`. Formulas in design §5 are the spec.
 
 ## Goal

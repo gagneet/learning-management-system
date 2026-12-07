@@ -1,5 +1,7 @@
 # PAY-1 Staff profile and positions
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 Design: [docs/research/staff-scheduling-and-pay.md §3.1](../../docs/research/staff-scheduling-and-pay.md). FeatureTrace: `staff-pay`.
 
 ## Goal

@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: lib/tutoring/capacity.ts pure rules (centre-scoped)
 // Related: lib/tutoring/capacity.ts
-//          tasks/tutoring-core/TASKS.md
+//          tasks/archive/tutoring-core/TASKS.md
 import {
   DEFAULT_TUTORING_SETTINGS,
   EFFECTIVE_GROUP_SIZE,

@@ -1,7 +1,7 @@
 # Cards, lists, help requests and touch: audit and recommendations
 
 Date: 2026-12-01. Branch `docs/ux-research` (from `master` at 818717d / ac83808).
-Slices: `tasks/ux/README.md`.
+Slices: `tasks/archive/ux/README.md`.
 
 The owner asked for:
 - cards that are clickable and do something;

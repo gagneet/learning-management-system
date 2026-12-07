@@ -19,3 +19,5 @@ Suggested order: UX-8 → UX-1 ‖ UX-2 → UX-3 → UX-4 → UX-5 → UX-7 → 
 Every slice: tests first (negative → positive → edge), strict TS (no `any`), function-lens before editing
 shared helpers, featuretrace markers on 3+ file chains, `tests/a11y.spec.ts` green in Light/Gray/Dark,
 full E2E suite green. No new runtime dependency (debounce = `setTimeout`, sort/filter = Prisma + `searchParams`).
+
+**Status (2026-12-07):** all done: UX-1 #76, UX-2 #77, UX-3 #74, UX-4 #75, UX-5 #78, UX-6 #79, UX-7 #80 (7a) and #81 (7b), UX-8 #69.

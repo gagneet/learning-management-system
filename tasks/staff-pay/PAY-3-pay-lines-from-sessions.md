@@ -1,5 +1,7 @@
 # PAY-3 Pay lines derived from completed sessions
 
+**Status (2026-12-07):** Todo: not started (no models, routes or pages yet; checked 2026-12-07).
+
 FeatureTrace: `staff-pay`. Design §3.4–3.5.
 
 ## Goal
