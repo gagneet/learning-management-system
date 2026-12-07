@@ -119,7 +119,7 @@ test.describe("Tutor Dashboard", () => {
   });
 
   test("shows today's sessions, help requests and lessons to mark", async ({ page }) => {
-    for (const h of ["Today's sessions", "Help requests", "Lessons to mark"]) {
+    for (const h of ["Up next", "Help requests", "Lessons to mark"]) {
       await expect(page.getByRole("heading", { name: h, level: 2 })).toBeVisible();
     }
   });
@@ -189,10 +189,10 @@ test.describe("Dashboard with Seed Data", () => {
   test("tutor dashboard should show classes today", async ({ page }) => {
     await login(page, "teacher");
     
-    // Home is My Day: today's sessions
-    await expect(
-      page.getByRole("heading", { name: "Today's sessions", level: 2 })
-    ).toBeVisible();
+    // Home shows what's up next; the whole day is on Today's Sessions
+    await expect(page.getByRole("heading", { name: "Up next", level: 2 })).toBeVisible();
+    await page.goto("/dashboard/tutor/my-day");
+    await expect(page.getByRole("heading", { name: "Today's sessions", level: 1 })).toBeVisible();
   });
 });
 

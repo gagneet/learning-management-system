@@ -43,7 +43,7 @@ export default async function TodayInCentrePage() {
     { label: "Registers to mark", value: day.registersOpen, trend: day.registersOpen ? "bad" : "none" },
     { label: "Students without a plan", value: day.noPlan, trend: day.noPlan ? "bad" : "none" },
     { label: "Reported absent", value: day.absent },
-    { label: "Open help requests", value: <Link href="/dashboard/supervisor/help" className="underline-offset-2 hover:underline">{openHelp}</Link> },
+    { label: "Open help requests", value: <Link href="/dashboard/supervisor/help" className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2">{openHelp}<span className="sr-only"> open help requests: open the help inbox</span></Link> },
   ];
 
   return (

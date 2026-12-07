@@ -72,7 +72,7 @@ test.describe("Dashboard Card Navigation - Tutor", () => {
 
   // Home is My Day: its four stat tiles lead to their lists.
   test("Sessions today card links to today's sessions", async ({ page }) => {
-    await expectCardLink(page, "Sessions today", "#todays-sessions");
+    await expectCardLink(page, "Sessions today", "/dashboard/tutor/my-day");
   });
 
   test("Help requests card links to the help inbox", async ({ page }) => {

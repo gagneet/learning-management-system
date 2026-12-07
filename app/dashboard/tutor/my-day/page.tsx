@@ -40,7 +40,7 @@ function Checklist({ checks, heading }: { checks: Check[]; heading: string }) {
               <Icon className={`h-4 w-4 shrink-0 ${cls}`} aria-hidden="true" />
               <span className="sr-only">{word}: </span>
               {c.href ? (
-                <Link href={c.href} className="text-ink underline-offset-2 hover:underline dark:text-white">{c.label}</Link>
+                <Link href={c.href} className="inline-flex min-h-11 items-center text-ink underline underline-offset-2 dark:text-white">{c.label}</Link>
               ) : (
                 <span className="text-ink dark:text-white">{c.label}</span>
               )}
@@ -69,7 +69,7 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-[15px] font-semibold text-ink dark:text-white">
-              <Link href={`/dashboard/tutor/sessions/${s.id}`} className="hover:underline">{s.title}</Link>
+              <Link href={`/dashboard/tutor/sessions/${s.id}`} className="inline-flex min-h-11 items-center hover:underline">{s.title}</Link>
             </h2>
             <StatusChip status={s.status} />
             <span className="text-xs text-ink-3 dark:text-gray-400">{sessionStatusLabel(s, now)}</span>
@@ -117,7 +117,7 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
                 {rows.map((r) => (
                   <tr key={r.id} className="border-t border-line-soft dark:border-gray-700">
                     <th scope="row" className="py-2 pr-4 font-medium text-ink dark:text-white">
-                      <Link href={`/dashboard/tutor/students/${r.id}`} className="hover:underline">{r.name}</Link>
+                      <Link href={`/dashboard/tutor/students/${r.id}`} className="inline-flex min-h-11 items-center hover:underline">{r.name}</Link>
                       {r.catchUp && <span className="ml-2 text-xs font-normal text-ink-3 dark:text-gray-400">catch-up open</span>}
                     </th>
                     <td className="py-2 pr-4 text-ink-2 dark:text-gray-300">
@@ -171,7 +171,7 @@ export default async function TodaysSessionsPage() {
       {sessions.length === 0 ? (
         <Card>
           <p className="text-sm text-ink-3 dark:text-gray-400">
-            No sessions today. <Link href="/dashboard/tutor/sessions" className="underline">See all sessions</Link>.
+            No sessions today. <Link href="/dashboard/tutor/sessions" className="inline-flex min-h-11 items-center underline">See all sessions</Link>
           </p>
         </Card>
       ) : (

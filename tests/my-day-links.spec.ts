@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
 test("the four summary tiles are links to their lists", async ({ page }) => {
   const tiles = page.getByRole("region", { name: "Today at a glance" });
   for (const [name, href] of [
-    [/Sessions today/, "#todays-sessions"],
+    [/Sessions today/, "/dashboard/tutor/my-day"],
     [/Help requests/, "/dashboard/tutor/help"],
     [/To mark/, "/dashboard/tutor/marking"],
     [/Need attention/, "/dashboard/tutor/students"],
