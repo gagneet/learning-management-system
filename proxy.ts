@@ -1,3 +1,7 @@
+// @featuretrace:session-expiry — Every request (bar static files and /api/health) first closes LIVE sessions whose time is up, once a minute per process.
+// Layer: router
+// Data flow: request → closeExpiredThrottled → Session LIVE → COMPLETED (global: every centre)
+// Related: lib/tutoring/session-expiry.ts
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { closeExpiredThrottled } from '@/lib/tutoring/session-expiry';

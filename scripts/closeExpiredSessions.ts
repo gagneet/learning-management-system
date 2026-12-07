@@ -1,3 +1,7 @@
+// @featuretrace:session-expiry — Cron job (every 5 min): close LIVE sessions past end + grace in every centre.
+// Layer: script
+// Data flow: cron → closeExpiredSessions() → Session LIVE → COMPLETED (global: every centre)
+// Related: lib/tutoring/session-expiry.ts
 /**
  * Close LIVE sessions whose time (plus a 15 min grace) is up: LIVE → COMPLETED, every centre.
  * Pages also close their own centre's on load (AppShell); this catches centres nobody has opened.
