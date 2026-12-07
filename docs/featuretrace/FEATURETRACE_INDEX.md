@@ -64,7 +64,7 @@
 | `tutor-resources` | 3 | frontend | — | — |
 | `tutor-session-views` | 3 | domain, frontend, test | — | — |
 | `tutor-student-profile` | 2 | frontend | — | — |
-| `tutor-students` | 4 | domain, frontend, test | — | — |
+| `tutor-students` | 6 | domain, frontend, service, test | — | — |
 | `tutor-video-tiles` | 4 | domain, frontend, test | — | — |
 | `tutoring-audit` | 1 | test | — | — |
 | `tutoring-capacity` | 9 | domain, frontend, router, service, test | — | — |

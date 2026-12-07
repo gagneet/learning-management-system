@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/tutor-students.test.ts` |
-| Files in chain | 4 |
+| Test files | `tests/api/tutor-student-access.test.ts`, `tests/api/tutor-students.test.ts` |
+| Files in chain | 6 |
 
 ---
 
@@ -40,9 +40,23 @@
 
 ---
 
+### ⚙️ Service Layer
+
+**Step 3** — `lib/tutor-student-access.ts`
+
+> Server check: is this one of the tutor's students (the same list as My Students)?
+
+**Data flow:** tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)
+
+**Related files:**
+- `lib/tutor-students.ts (tutorStudentWhere)`
+- `app/dashboard/tutor/students/[studentId]/page.tsx`
+
+---
+
 ### 🏛 Domain Layer
 
-**Step 3** — `lib/tutor-students.ts`
+**Step 4** — `lib/tutor-students.ts`
 
 > My Students rows: school year from age, average level gap across subjects, flags as words.
 
@@ -57,7 +71,19 @@
 
 ### 🧪 Test Layer
 
-**Step 4** — `tests/api/tutor-students.test.ts`
+**Step 5** — `tests/api/tutor-student-access.test.ts`
+
+> A tutor may open the profile of any student My Students lists (courses or sessions), and no other.
+
+**Data flow:** tests → isTutorsStudent → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)
+
+**Related files:**
+- `lib/tutor-student-access.ts`
+- `app/dashboard/tutor/students/[studentId]/page.tsx`
+
+---
+
+**Step 6** — `tests/api/tutor-students.test.ts`
 
 > My Students table: school year from age, average level gap, flags as words, the gap bar.
 

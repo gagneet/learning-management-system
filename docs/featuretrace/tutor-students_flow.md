@@ -12,12 +12,18 @@ flowchart LR
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
+    subgraph n_service["⚙️ Service"]
+        n_lib_tutor_student_access_ts("tutor-student-access.ts<br/><small>Server check: is this one of the tutor's students …</small>")
+    end
+    style n_service fill:#fed7aa,color:#7c2d12
+
     subgraph n_domain["🏛 Domain"]
         n_lib_tutor_students_ts{{"tutor-students.ts<br/><small>My Students rows: school year from age, average le…</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_tutor_student_access_test_ts["tutor-student-access.test.ts<br/><small>A tutor may open the profile of any student My Stu…</small>"]
         n_tests_api_tutor_students_test_ts["tutor-students.test.ts<br/><small>My Students table: school year from age, average l…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -30,22 +36,34 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_students_page_tsx_1 --> n_flow_n_app_dashboard_tutor_students_page_tsx_2
     n_flow_n_app_dashboard_tutor_students_page_tsx_3["DataTable"]
     n_flow_n_app_dashboard_tutor_students_page_tsx_2 --> n_flow_n_app_dashboard_tutor_students_page_tsx_3
+    n_flow_n_lib_tutor_student_access_ts_0["tutorId + centreId + studentId"]
+    n_flow_n_lib_tutor_student_access_ts_1["prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)"]
+    n_flow_n_lib_tutor_student_access_ts_0 --> n_flow_n_lib_tutor_student_access_ts_1
     n_flow_n_lib_tutor_students_ts_0["tutorStudentWhere (course enrolments + sessions, centre-scoped)"]
     n_flow_n_lib_tutor_students_ts_1["User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts"]
     n_flow_n_lib_tutor_students_ts_0 --> n_flow_n_lib_tutor_students_ts_1
     n_flow_n_lib_tutor_students_ts_2["table row"]
     n_flow_n_lib_tutor_students_ts_1 --> n_flow_n_lib_tutor_students_ts_2
+    n_flow_n_tests_api_tutor_student_access_test_ts_0["tests"]
+    n_flow_n_tests_api_tutor_student_access_test_ts_1["isTutorsStudent"]
+    n_flow_n_tests_api_tutor_student_access_test_ts_0 --> n_flow_n_tests_api_tutor_student_access_test_ts_1
+    n_flow_n_tests_api_tutor_student_access_test_ts_2["prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)"]
+    n_flow_n_tests_api_tutor_student_access_test_ts_1 --> n_flow_n_tests_api_tutor_student_access_test_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_dashboard_tutor_students_page_tsx -.- n_lib_tutor_students_ts
     n_app_dashboard_tutor_students_page_tsx -.- n_components_tutoring_LevelGapBar_tsx
+    n_lib_tutor_student_access_ts -.- n_lib_tutor_students_ts
     n_lib_tutor_students_ts -.- n_components_tutoring_LevelGapBar_tsx
+    n_tests_api_tutor_student_access_test_ts -.- n_lib_tutor_student_access_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_dashboard_tutor_students_page_tsx,n_components_tutoring_LevelGapBar_tsx frontendClass
+    classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
+    class n_lib_tutor_student_access_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_tutor_students_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_tutor_students_test_ts testClass
+    class n_tests_api_tutor_student_access_test_ts,n_tests_api_tutor_students_test_ts testClass
 ```

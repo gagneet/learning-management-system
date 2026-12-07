@@ -26,6 +26,7 @@ Fifth pre-release of the AetherLearn redesign: a page for today, and sessions th
   - **Help requests** was capped at 20 and not held to the centre; it is now the help inbox's open total for the tutor's centre.
   - **Need attention** used a different student set (course enrolments only) and a different rule, under which any student with no exercise attempts in the past week counted. It now counts My Students' red/amber flags over the same students as "of N students".
   - **Sessions today** counted cancelled sessions and wasn't held to the centre.
+- Tutors can open the profile of every student on My Students: students booked only into their sessions (not on a course) were redirected to the dashboard.
 - Today in the centre counts tutors by id (two tutors with the same name were one).
 - Tutor Home compares session end times correctly after its 60 s refresh (dates arrive as text).
 

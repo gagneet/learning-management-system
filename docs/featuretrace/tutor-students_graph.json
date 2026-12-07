@@ -1,7 +1,7 @@
 {
   "tag": "tutor-students",
   "generated_by": "repolens featuretrace map",
-  "node_count": 4,
+  "node_count": 6,
   "nodes": [
     {
       "file": "app/dashboard/tutor/students/page.tsx",
@@ -38,6 +38,24 @@
       "line_no": 1
     },
     {
+      "file": "lib/tutor-student-access.ts",
+      "tag": "tutor-students",
+      "layer": "service",
+      "description": "Server check: is this one of the tutor's students (the same list as My Students)?",
+      "data_flow": "tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)",
+      "related": [
+        "lib/tutor-students.ts (tutorStudentWhere)",
+        "app/dashboard/tutor/students/[studentId]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutor-student-access.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/tutor-students.ts",
       "tag": "tutor-students",
       "layer": "domain",
@@ -54,6 +72,22 @@
       "tests": [
         "tests/api/tutor-students.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-student-access.test.ts",
+      "tag": "tutor-students",
+      "layer": "test",
+      "description": "A tutor may open the profile of any student My Students lists (courses or sessions), and no other.",
+      "data_flow": "tests → isTutorsStudent → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)",
+      "related": [
+        "lib/tutor-student-access.ts",
+        "app/dashboard/tutor/students/[studentId]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -116,6 +150,24 @@
       "label": ""
     },
     {
+      "from": "lib/tutor-student-access.ts",
+      "to": "prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)",
+      "type": "data_flow",
+      "label": "tutorId + centreId + studentId → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)"
+    },
+    {
+      "from": "lib/tutor-student-access.ts",
+      "to": "lib/tutor-students.ts (tutorStudentWhere)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutor-student-access.ts",
+      "to": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/tutor-students.ts",
       "to": "User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts",
       "type": "data_flow",
@@ -142,6 +194,30 @@
     {
       "from": "lib/tutor-students.ts",
       "to": "components/tutoring/LevelGapBar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-student-access.test.ts",
+      "to": "isTutorsStudent",
+      "type": "data_flow",
+      "label": "tests → isTutorsStudent"
+    },
+    {
+      "from": "tests/api/tutor-student-access.test.ts",
+      "to": "prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)",
+      "type": "data_flow",
+      "label": "isTutorsStudent → prisma.user.count(tutorStudentWhere ∧ id) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutor-student-access.test.ts",
+      "to": "lib/tutor-student-access.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-student-access.test.ts",
+      "to": "app/dashboard/tutor/students/[studentId]/page.tsx",
       "type": "related",
       "label": ""
     },
