@@ -1,7 +1,7 @@
 {
   "tag": "booking-conflicts",
   "generated_by": "repolens featuretrace map",
-  "node_count": 11,
+  "node_count": 12,
   "nodes": [
     {
       "file": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
@@ -171,13 +171,30 @@
         "app/api/academic/classes/[id]/schedule/route.ts (bookingsFor + conflictsWithAny, WF-10b)",
         "app/api/academic/sessions/[sessionId]/mode/route.ts (room only, WF-10b)",
         "components/tutoring/PlanSessionForm.tsx",
-        "prisma/seed-demo-term.ts"
+        "prisma/seed-demo-term.ts, prisma/seed-one-off-sessions.ts (WF-10c)"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
         "tests/api/booking-conflicts.test.ts, tests/api/booking-conflicts-schedule.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "prisma/seed-one-off-sessions.ts",
+      "tag": "booking-conflicts",
+      "layer": "seed",
+      "description": "WF-10c: the demo seed's one-off sessions (around \"today\", outside the weekly term) as",
+      "data_flow": "prisma/seed.ts → oneOffSessions(now, timeZone) → Session + StudentSessionEnrollment rows for the demo centre",
+      "related": [
+        "prisma/seed-demo-term.ts (the weekly term), prisma/seed-demo-extras.ts (the live room), lib/tutoring/booking-conflicts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts"
       ],
       "line_no": 1
     },
@@ -209,7 +226,8 @@
         "app/api/academic/sessions/manage/route.ts",
         "app/api/academic/sessions/[sessionId]/route.ts",
         "app/api/academic/sessions/[sessionId]/students/route.ts",
-        "prisma/seed-demo-term.ts"
+        "prisma/seed-demo-term.ts",
+        "prisma/seed-one-off-sessions.ts (WF-10c)"
       ],
       "toggle": null,
       "collections": [],
@@ -527,7 +545,25 @@
     },
     {
       "from": "lib/tutoring/booking-conflicts.ts",
-      "to": "prisma/seed-demo-term.ts",
+      "to": "prisma/seed-demo-term.ts, prisma/seed-one-off-sessions.ts (WF-10c)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-one-off-sessions.ts",
+      "to": "oneOffSessions(now, timeZone)",
+      "type": "data_flow",
+      "label": "prisma/seed.ts → oneOffSessions(now, timeZone)"
+    },
+    {
+      "from": "prisma/seed-one-off-sessions.ts",
+      "to": "Session + StudentSessionEnrollment rows for the demo centre",
+      "type": "data_flow",
+      "label": "oneOffSessions(now, timeZone) → Session + StudentSessionEnrollment rows for the demo centre"
+    },
+    {
+      "from": "prisma/seed-one-off-sessions.ts",
+      "to": "prisma/seed-demo-term.ts (the weekly term), prisma/seed-demo-extras.ts (the live room), lib/tutoring/booking-conflicts.ts",
       "type": "related",
       "label": ""
     },
@@ -594,6 +630,12 @@
     {
       "from": "tests/api/booking-conflicts.test.ts",
       "to": "prisma/seed-demo-term.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts.test.ts",
+      "to": "prisma/seed-one-off-sessions.ts (WF-10c)",
       "type": "related",
       "label": ""
     }

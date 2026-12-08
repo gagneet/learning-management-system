@@ -15,7 +15,7 @@
 | `assessor-turnaround` | 3 | domain, router | — | — |
 | `attendance-marking` | 4 | domain, frontend, test | — | — |
 | `audit-ip` | 2 | domain, test | — | — |
-| `booking-conflicts` | 11 | domain, frontend, router, test, unknown | — | — |
+| `booking-conflicts` | 12 | domain, frontend, router, seed, test, unknown | — | — |
 | `carry-over` | 5 | frontend, router, service, test | — | — |
 | `catchup-sla` | 4 | domain, script, test | — | — |
 | `catchups` | 2 | service, test | — | — |

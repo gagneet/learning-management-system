@@ -20,13 +20,13 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 | [WF-7](WF-7-plan-item-integrity.md) | "Done" means done; every student has real work | P1 | Server guard and planner warning done; first-try results in WF-3e; "says finished" and planner default subject (2.0.0-beta.9); Science content in WF-7b |
 | [WF-8](WF-8-console-wording.md) | Console states say one thing each | P2 | **Done** (beta.6 + beta.9: "Waiting for you · N min" in the queue, header summary only while live; defaults taken) |
 | [WF-9](WF-9-demo-logins.md) | The public demo does not hand out a super admin | P0 | **Left as is by decision (2026-12-08)** |
-| [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | **Done (2.0.0-beta.9)**: tutor/room block, student warns; planner marks busy students; seed clean. Class schedule generator (SCH-4) and room change on `/mode` checked in [WF-10b](WF-10b-schedule-and-room.md) (2.0.0) |
+| [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | **Done (2.0.0-beta.9)**: tutor/room block, student warns; planner marks busy students; seed clean. Class schedule generator (SCH-4) and room change on `/mode` checked in [WF-10b](WF-10b-schedule-and-room.md) (2.0.0); seed one-offs tested in [WF-10c](WF-10c-seed-sessions.md) |
 | [WF-11](WF-11-marking-ownership.md) | One owner per item to mark; the right rubric | P2 | Done (2.0.0-beta.9): simple rule taken as the default |
 | [WF-12](WF-12-parent-gaps.md) | Parent: paying, never-run sessions, level story | P2 | **Done (2.0.0-beta.9)**: payment instructions, level story, empty figures, "Did not run"; never-started sessions on parent lists left to WF-14 |
 | [WF-13](WF-13-polish.md) | Counts, labels and names (polish list) | P3 | Done in the WF-13/WF-5 PR; sign-in timing (1.2 s at 150 ms, measured on 2.0.0) and `.gitattributes` in [WF-13b](WF-13b-signin-and-line-endings.md) |
 | [WF-14](WF-14-parent-session-view.md) | What a parent can see and do about a session | P1 | Done (late / join online in [WF-14b](WF-14b-late-online.md); "Absent or late?" and the session-page chip in [WF-14c](WF-14c-absent-or-late.md)) |
 
-Left after 2.0.0: WF-10 one-off seed sessions untested (SCH-4 and `/mode` done in WF-10b), and a Playwright E2E pass on a non-production database.
+Left after 2.0.0: a Playwright E2E pass on a non-production database (WF-10 one-off seed sessions tested in [WF-10c](WF-10c-seed-sessions.md)).
 
 Next session: [NEXT-SESSION.md](NEXT-SESSION.md).
 

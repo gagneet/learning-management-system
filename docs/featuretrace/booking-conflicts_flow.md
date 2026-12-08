@@ -26,6 +26,11 @@ flowchart LR
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
+    subgraph n_seed["🌱 Seed"]
+        n_prisma_seed_one_off_sessions_ts[("seed-one-off-sessions.ts<br/><small>WF-10c: the demo seed's one-off sessions (around '…</small>")]
+    end
+    style n_seed fill:#fef9c3,color:#854d0e
+
     subgraph n_test["🧪 Test"]
         n_tests_api_booking_conflicts_schedule_test_ts["booking-conflicts-schedule.test.ts<br/><small>WF-10b: a class schedule and a room change are che…</small>"]
         n_tests_api_booking_conflicts_test_ts["booking-conflicts.test.ts<br/><small>WF-10: a tutor or room is never double-booked; a s…</small>"]
@@ -102,6 +107,11 @@ flowchart LR
     n_flow_n_lib_tutoring_booking_conflicts_ts_0 --> n_flow_n_lib_tutoring_booking_conflicts_ts_1
     n_flow_n_lib_tutoring_booking_conflicts_ts_2["conflictsWith (pure)"]
     n_flow_n_lib_tutoring_booking_conflicts_ts_1 --> n_flow_n_lib_tutoring_booking_conflicts_ts_2
+    n_flow_n_prisma_seed_one_off_sessions_ts_0["prisma/seed.ts"]
+    n_flow_n_prisma_seed_one_off_sessions_ts_1["oneOffSessions(now, timeZone)"]
+    n_flow_n_prisma_seed_one_off_sessions_ts_0 --> n_flow_n_prisma_seed_one_off_sessions_ts_1
+    n_flow_n_prisma_seed_one_off_sessions_ts_2["Session + StudentSessionEnrollment rows for the demo centre"]
+    n_flow_n_prisma_seed_one_off_sessions_ts_1 --> n_flow_n_prisma_seed_one_off_sessions_ts_2
     n_flow_n_tests_api_booking_conflicts_schedule_test_ts_0["tests"]
     n_flow_n_tests_api_booking_conflicts_schedule_test_ts_1["POST classes/[id]/schedule (bookingsFor + conflictsWithAny over every occurrence, one transaction),"]
     n_flow_n_tests_api_booking_conflicts_schedule_test_ts_0 --> n_flow_n_tests_api_booking_conflicts_schedule_test_ts_1
@@ -130,6 +140,7 @@ flowchart LR
     n_tests_api_booking_conflicts_test_ts -.- n_app_api_academic_sessions_manage_route_ts
     n_tests_api_booking_conflicts_test_ts -.- n_app_api_academic_sessions__sessionId__route_ts
     n_tests_api_booking_conflicts_test_ts -.- n_app_api_academic_sessions__sessionId__students_route_ts
+    n_tests_api_booking_conflicts_test_ts -.- n_prisma_seed_one_off_sessions_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
@@ -140,6 +151,8 @@ flowchart LR
     class n_lib_tutoring_booking_conflicts_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
     class n_tests_api_booking_conflicts_schedule_test_ts,n_tests_api_booking_conflicts_test_ts testClass
+    classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
+    class n_prisma_seed_one_off_sessions_ts seedClass
     classDef unknownClass fill:#f3f4f6,stroke:#9ca3af,color:#1f2937
     class n_app_admin_classes__id__schedule_ScheduleRuleForm_tsx unknownClass
 ```

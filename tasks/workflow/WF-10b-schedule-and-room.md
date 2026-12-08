@@ -32,5 +32,4 @@ double-books the class's tutor, and a room change on `/mode` never double-books 
 
 **Not done**
 - Skipping just the clashing dates (the form would need to list them first); the whole rule is refused instead.
-- The one-off sessions in `prisma/seed.ts` still have no test: they are created inline in a 4,000-line `main()`, so testing
-  them means extracting them first.
+- ~~The one-off sessions in `prisma/seed.ts` still have no test~~ extracted and tested in [WF-10c](WF-10c-seed-sessions.md).

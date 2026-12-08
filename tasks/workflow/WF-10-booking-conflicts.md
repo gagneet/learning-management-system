@@ -53,5 +53,5 @@ shows a clean timetable.
   [WF-10b](WF-10b-schedule-and-room.md)
 - ~~`PATCH /api/academic/sessions/[sessionId]/mode` can change the room without a room check~~ done in WF-10b
 - The check runs just before the write, not under a lock: two people booking the same tutor in the same second can both succeed
-- The one-off sessions in `prisma/seed.ts` are checked by reasoning (all between 10:00 and 4:00 pm, apart from the live room),
-  not by a test (still: they are inline in the seed's `main()`, see WF-10b)
+- ~~The one-off sessions in `prisma/seed.ts` are checked by reasoning, not by a test~~ done in
+  [WF-10c](WF-10c-seed-sessions.md) (`prisma/seed-one-off-sessions.ts`, no clash found)
