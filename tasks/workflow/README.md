@@ -17,7 +17,7 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 | [WF-4](WF-4-small-fixes.md) | Small fixes found on the way | P2 | Done |
 | [WF-5](WF-5-sessions-never-started.md) | A session nobody started is resolved, not left "Scheduled" | P1 | Done (no schema change); follow-ups done in the WF-13/WF-5 PR (parent/student wording, daily reminder, component test); auto-complete left out by decision |
 | [WF-6](WF-6-register-and-console.md) | The register and the live console agree | P1 | **Done** (beta.6 + beta.9: one-tap presence, catch-up at session end, "Not here yet", student told) |
-| [WF-7](WF-7-plan-item-integrity.md) | "Done" means done; every student has real work | P1 | Server guard and planner warning done; first-try results in WF-3e; "says finished" and planner default subject (2.0.0-beta.9); Science content todo |
+| [WF-7](WF-7-plan-item-integrity.md) | "Done" means done; every student has real work | P1 | Server guard and planner warning done; first-try results in WF-3e; "says finished" and planner default subject (2.0.0-beta.9); Science content in WF-7b |
 | [WF-8](WF-8-console-wording.md) | Console states say one thing each | P2 | **Done** (beta.6 + beta.9: "Waiting for you · N min" in the queue, header summary only while live; defaults taken) |
 | [WF-9](WF-9-demo-logins.md) | The public demo does not hand out a super admin | P0 | **Left as is by decision (2026-12-08)** |
 | [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | **Done (2.0.0-beta.9)**: tutor/room block, student warns; planner marks busy students; seed clean. Class schedule generator (SCH-4) and room change on `/mode` checked in [WF-10b](WF-10b-schedule-and-room.md) (unreleased) |
@@ -26,7 +26,7 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 | [WF-13](WF-13-polish.md) | Counts, labels and names (polish list) | P3 | Done in the WF-13/WF-5 PR, except the sign-in timing (needs a server) and `.gitattributes` |
 | [WF-14](WF-14-parent-session-view.md) | What a parent can see and do about a session | P1 | Done (late / join online not built) |
 
-Left after 2.0.0-beta.9: WF-3 decision 3 (80% pass mark and 1.5× time factor fixed?), WF-7 Science content, WF-10 one-off seed sessions untested (SCH-4 and `/mode` done in WF-10b), WF-13 sign-in timing and `.gitattributes`, WF-14 late / join-online options, and a Playwright E2E pass on a non-production database.
+Left after 2.0.0-beta.9: WF-3 decision 3 (80% pass mark and 1.5× time factor fixed?), WF-10 one-off seed sessions untested (SCH-4 and `/mode` done in WF-10b), WF-13 sign-in timing and `.gitattributes`, WF-14 late / join-online options, and a Playwright E2E pass on a non-production database.
 
 Next session: [NEXT-SESSION.md](NEXT-SESSION.md).
 

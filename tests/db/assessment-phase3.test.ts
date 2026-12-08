@@ -366,10 +366,10 @@ describe("Assessment Age Level Seed Shape", () => {
     expect(labels).toContain("Year 8");
   });
 
-  test("lesson count: 9 levels × 2 subjects × 6 lessons = 108 total", () => {
+  test("lesson count: 9 levels × 3 subjects (English, Maths, Science) × 6 lessons = 162 total", () => {
     const LEVELS = 9;
-    const SUBJECTS = 2;
+    const SUBJECTS = 3;
     const LESSONS_PER_LEVEL = 6;
-    expect(LEVELS * SUBJECTS * LESSONS_PER_LEVEL).toBe(108);
+    expect(LEVELS * SUBJECTS * LESSONS_PER_LEVEL).toBe(162);
   });
 });

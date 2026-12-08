@@ -7,6 +7,7 @@ import {
   buildStudentPlan,
   canTransition,
   defaultPlanSubject,
+  noLessonWarning,
   planWarnings,
   saysFinished,
   tutorSlotMinutes,
@@ -94,6 +95,28 @@ describe("WF-7: planner default subject", () => {
   it("edge: no lessons anywhere, or not placed — most recent (the warning explains)", () => {
     expect(defaultPlanSubject([p("SCIENCE", false), p("STEM", false)])).toBe("");
     expect(defaultPlanSubject([])).toBe("");
+  });
+});
+
+describe("WF-7b: planner flag for a subject with no lessons", () => {
+  const name = (s: string): string => (s === "SCIENCE" ? "Science" : s === "STEM" ? "STEM" : "Maths");
+  const at = (subject: string, has: boolean) => ({ subject, level: "9.01 · Year 4", lesson: has ? { id: subject } : null });
+  it("names the subject and level when the planned subject has no lesson", () => {
+    expect(noLessonWarning([at("STEM", false)], "", name)).toBe(
+      "No STEM lessons at 9.01 · Year 4: the plan will have no lesson or exercise. Add content for this level.",
+    );
+  });
+  it("says to pick another subject when one has a lesson", () => {
+    expect(noLessonWarning([at("MATHEMATICS", true), at("STEM", false)], "STEM", name)).toBe(
+      "No STEM lessons at 9.01 · Year 4: the plan will have no lesson or exercise. Pick another subject above or add content.",
+    );
+  });
+  it("no warning when the planned subject has a lesson (most recent by default)", () => {
+    expect(noLessonWarning([at("SCIENCE", true), at("STEM", false)], "", name)).toBeNull();
+    expect(noLessonWarning([at("STEM", false), at("SCIENCE", true)], "SCIENCE", name)).toBeNull();
+  });
+  it("edge: not placed in any subject", () => {
+    expect(noLessonWarning([], "", name)).toBe("Not placed in a subject yet: the plan will be general practice with no lesson or exercise.");
   });
 });
 

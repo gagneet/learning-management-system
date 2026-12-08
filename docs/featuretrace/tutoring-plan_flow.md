@@ -31,6 +31,11 @@ flowchart LR
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
+    subgraph n_seed["🌱 Seed"]
+        n_prisma_seed_level_exercises_ts[("seed-level-exercises.ts<br/><small>Seeded level curriculum content: exercises for Eng…</small>")]
+    end
+    style n_seed fill:#fef9c3,color:#854d0e
+
     subgraph n_test["🧪 Test"]
         n_tests_api_tutoring_plan_routes_test_ts["tutoring-plan-routes.test.ts<br/><small>TC-5 routes: session create generates plans; plan …</small>"]
         n_tests_api_tutoring_plan_test_ts["tutoring-plan.test.ts<br/><small>TC-5 rules: per-student plan generation, tutor-led…</small>"]
@@ -99,6 +104,11 @@ flowchart LR
     n_flow_n_lib_tutoring_session_plan_ts_3["SessionPlanItem (centre-scoped)"]
     n_flow_n_lib_tutoring_session_plan_ts_2 --> n_flow_n_lib_tutoring_session_plan_ts_3
     n_flow_n_lib_tutoring_session_plan_ts_3 --> n_tbl_SessionPlanItem
+    n_flow_n_prisma_seed_level_exercises_ts_0["prisma/seed.ts"]
+    n_flow_n_prisma_seed_level_exercises_ts_1["AgeAssessmentLesson (centreId NULL) + Exercise"]
+    n_flow_n_prisma_seed_level_exercises_ts_0 --> n_flow_n_prisma_seed_level_exercises_ts_1
+    n_flow_n_prisma_seed_level_exercises_ts_2["planner lesson library (global)"]
+    n_flow_n_prisma_seed_level_exercises_ts_1 --> n_flow_n_prisma_seed_level_exercises_ts_2
     n_flow_n_tests_api_tutoring_plan_routes_test_ts_0["tests"]
     n_flow_n_tests_api_tutoring_plan_routes_test_ts_1["POST sessions/manage, PATCH plan-items/[id]"]
     n_flow_n_tests_api_tutoring_plan_routes_test_ts_0 --> n_flow_n_tests_api_tutoring_plan_routes_test_ts_1
@@ -135,6 +145,7 @@ flowchart LR
     n_components_tutoring_PlanEditor_tsx -.- n_app_api_academic_plan_items__id__route_ts
     n_components_tutoring_PlanSessionForm_tsx -.- n_app_api_academic_sessions_manage_route_ts
     n_lib_tutoring_plan_ts -.- n_lib_tutoring_session_plan_ts
+    n_prisma_seed_level_exercises_ts -.- n_app_dashboard_tutor_planner_page_tsx
     n_tests_api_tutoring_plan_routes_test_ts -.- n_app_api_academic_plan_items__id__route_ts
     n_tests_api_tutoring_plan_routes_test_ts -.- n_app_api_academic_sessions_manage_route_ts
     n_tests_api_tutoring_plan_routes_test_ts -.- n_lib_tutoring_session_plan_ts
@@ -156,4 +167,6 @@ flowchart LR
     class n_lib_tutoring_plan_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
     class n_tests_api_tutoring_plan_routes_test_ts,n_tests_api_tutoring_plan_test_ts,n_tests_api_tutoring_session_plan_test_ts,n_tests_tutoring_plan_spec_ts testClass
+    classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
+    class n_prisma_seed_level_exercises_ts seedClass
 ```
