@@ -5,6 +5,7 @@
 // Layer: service
 // Data flow: session + period → periodRanges (centre timezone) → Prisma (centre-scoped) → lib/supervisor-analytics → SupervisorView
 // Related: app/dashboard/supervisor/page.tsx, app/dashboard/supervisor/export/route.ts, lib/supervisor/export.ts
+import { levelKey, levelsWithoutTest } from "@/lib/academic/promotion-readiness-db";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import type { Prisma } from "@prisma/client";
 import type { Session } from "next-auth";
@@ -228,9 +229,10 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
         where: { ...centre, status: "NEEDS_REVISION" },
         select: { studentId: true, lesson: { select: { subject: true } } },
       }),
+      // Every ready placement: overdue after 7 days, or flagged at once when its level has no test (R2-1)
       prisma.studentAgeAssessment.findMany({
-        where: { ...centre, readyForPromotion: true, status: "PROMOTION_PENDING", updatedAt: { lt: new Date(now.getTime() - 7 * DAY) } },
-        select: { studentId: true, subject: true, placedBy: { select: { name: true } } },
+        where: { ...centre, readyForPromotion: true, status: "PROMOTION_PENDING" },
+        select: { studentId: true, subject: true, centreId: true, currentAgeId: true, updatedAt: true, placedBy: { select: { name: true } } },
       }),
       prisma.attendanceRecord.findMany({
         where: { ...centre, session: { startTime: { gte: new Date(now.getTime() - 56 * DAY), lte: now } } },
@@ -257,7 +259,11 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
     }
     for (const p of noProgress) add(p.studentId, `no ${subjectWord(p.subject)} lessons in 14+ days`, p.placedBy.name);
     for (const c of needsRevision) add(c.studentId, `${subjectWord(c.lesson.subject)} lesson needs revision`, null);
-    for (const p of promotionOverdue) add(p.studentId, `${subjectWord(p.subject)} promotion test overdue`, p.placedBy.name);
+    const noTest = await levelsWithoutTest(promotionOverdue);
+    for (const p of promotionOverdue) {
+      if (noTest.has(levelKey(p))) add(p.studentId, `ready in ${subjectWord(p.subject)}, but no test for this level`, p.placedBy.name);
+      else if (p.updatedAt.getTime() < now.getTime() - 7 * DAY) add(p.studentId, `${subjectWord(p.subject)} promotion test overdue`, p.placedBy.name);
+    }
     const attendanceBy = new Map<string, { at: Date; status: string; tutor: string | null }[]>();
     for (const a of recentAttendance) {
       const list = attendanceBy.get(a.studentId) ?? [];

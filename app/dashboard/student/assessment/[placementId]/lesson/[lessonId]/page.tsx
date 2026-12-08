@@ -99,6 +99,7 @@ export default async function LessonDetailPage({
           id: placement.id,
           subject: placement.subject,
           lessonsCompleted: placement.lessonsCompleted,
+          lessonsRequired: allLessons.length,
           readyForPromotion: placement.readyForPromotion,
           currentAge: placement.currentAge,
         }}

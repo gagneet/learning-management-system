@@ -14,18 +14,20 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel, yearLevelRange, type LevelSource } from "@/lib/tutoring/levels";
 import { chronoAge, expectedYear, levelGap } from "@/lib/supervisor-analytics";
-import { CHANGE_WORDS, LESSONS_PER_LEVEL, levelStory, nextStep, progressTag, readyForLevelTest, subjectName, yearName } from "@/lib/parent-overview";
+import { CHANGE_WORDS, levelStory, progressTag, subjectName, yearName } from "@/lib/parent-overview";
+import { lessonVerdict, levelProgress, nextStepText, VERDICT_LABEL } from "@/lib/academic/promotion-readiness";
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
+import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
+import { DEFAULT_RULES } from "@/lib/tutoring/mastery-rules";
 import { formatInZone } from "@/lib/academic/timezone";
 import { starsForStudent } from "@/lib/rewards/load";
 import { PageBody } from "@/components/templates";
 import { ParentAssessmentView, type ParentAssessmentData } from "./ParentAssessmentView";
 
+/** Lessons not yet handed in (handed-in ones are told by lessonVerdict). */
 const LESSON: Record<string, string> = {
   NOT_STARTED: "Not started",
   IN_PROGRESS: "In progress",
-  SUBMITTED: "Waiting for marking",
-  MARKED: "Marked",
-  NEEDS_REVISION: "Needs another go",
 };
 const words = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 
@@ -57,12 +59,16 @@ export default async function ParentAssessmentPage() {
       select: {
         id: true,
         subject: true,
+        centreId: true,
+        currentAgeId: true,
+        status: true,
+        readyForPromotion: true,
         lessonsCompleted: true,
         placedAt: true,
         currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
         initialAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
         lessonCompletions: {
-          select: { id: true, status: true, percentageScore: true, completedAt: true, feedback: true, lesson: { select: { lessonNumber: true, title: true } } },
+          select: { id: true, status: true, percentageScore: true, score: true, maxScore: true, completedAt: true, feedback: true, lesson: { select: { lessonNumber: true, title: true } } },
           orderBy: { lesson: { lessonNumber: "asc" } },
         },
         historyLog: {
@@ -101,6 +107,12 @@ export default async function ParentAssessmentPage() {
   // Families see Year levels only: every level becomes a label here, so no assessment age reaches the browser.
   const family = (age: LevelSource) => levelLabel(age, "FAMILY");
   const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
+  // R2-1: "Mastered" only at the child's pass mark; below it "Needs another go".
+  const passMark = ((await masteryRulesFor(user.centerId, [child.id])).get(child.id) ?? DEFAULT_RULES).passMark;
+  const lessonWords = (c: Parameters<typeof lessonVerdict>[0]) => {
+    const v = lessonVerdict(c, passMark);
+    return v ? VERDICT_LABEL[v] : (LESSON[c.status] ?? words(c.status));
+  };
 
   const d: ParentAssessmentData = {
     child: {
@@ -109,10 +121,11 @@ export default async function ParentAssessmentPage() {
         .filter(Boolean)
         .join(" · "),
     },
-    subjects: placements.map((p) => {
+    subjects: (await withLessonsRequired(placements)).map((p) => {
       const level = family(p.currentAge);
       const gap = age === null ? null : levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth);
-      const done = Math.min(LESSONS_PER_LEVEL, p.lessonsCompleted);
+      // R2-1: every lesson the level has, each at the pass mark (same rule as the student and tutor see)
+      const lp = levelProgress(p.lessonsCompleted, p.lessonsRequired, p.readyForPromotion || p.status === "PROMOTION_PENDING");
       return {
         id: p.id,
         subject: p.subject,
@@ -120,16 +133,16 @@ export default async function ParentAssessmentPage() {
         level,
         expected: age === null ? null : `Age-expected: ${yearName(expectedYear(age))}`,
         tag: gap === null ? null : progressTag(gap),
-        done,
-        // WF-12: the centre's rule (25 lessons at this level), not a stored flag that can disagree with the count
-        next: nextStep(p.lessonsCompleted),
-        ready: readyForLevelTest(p.lessonsCompleted),
+        done: lp.mastered,
+        total: lp.required,
+        next: nextStepText(lp),
+        ready: lp.ready,
         started: `Started at ${family(p.initialAge ?? p.currentAge)} on ${date(p.placedAt)}`,
         lessons: p.lessonCompletions.map((c) => ({
           id: c.id,
           number: c.lesson.lessonNumber,
           title: c.lesson.title,
-          status: LESSON[c.status] ?? words(c.status),
+          status: lessonWords(c),
           score: c.percentageScore === null ? null : Math.round(c.percentageScore),
           when: c.completedAt ? date(c.completedAt) : null,
           feedback: c.feedback,

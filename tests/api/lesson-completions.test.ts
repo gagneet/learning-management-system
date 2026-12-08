@@ -12,7 +12,7 @@
  *   • Lesson from a different level than the placement's current level → 400
  *   • Student cannot self-grade (MARKED/COMPLETED) → 400
  *   • SUBMITTED status triggers notification to tutor (fire-and-forget)
- *   • MARKED status triggers readyForPromotion when 25 lessons complete
+ *   • MARKED status recounts the level (refreshLessonProgress; the rule itself: tests/api/lesson-progress.test.ts)
  */
 
 import type { Mock } from "vitest";
@@ -20,9 +20,11 @@ import { POST, GET } from "@/app/api/v1/student-placements/[id]/lesson-completio
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { markBlock } from "@/lib/marking/ownership-db";
+import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
+vi.mock("@/lib/academic/lesson-progress", () => ({ refreshLessonProgress: vi.fn(async () => false) }));
 vi.mock("@/lib/marking/ownership-db", () => ({ markBlock: vi.fn(async () => null), releaseClaim: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -278,35 +280,17 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
     expect(res.status).toBe(400);
   });
 
-  test("MARKED status with 25 completions sets readyForPromotion", async () => {
+  test("MARKED status recounts the level's lessons for the placement (R2-1)", async () => {
     (auth as Mock).mockResolvedValueOnce(TEACHER_SESSION);
-    (prisma.studentAgeAssessment.findUnique as Mock)
-      .mockResolvedValueOnce({ ...PLACEMENT, lessonsCompleted: 24, readyForPromotion: false }) // initial
-      .mockResolvedValueOnce({ placedById: "teacher-1", currentAge: { displayLabel: "Year 5", australianYear: "Year 5" } }); // for notification
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce({ ...PLACEMENT, lessonsCompleted: 5, readyForPromotion: false, currentAgeId: "age-1" });
     (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce(LESSON);
-    (prisma.ageLessonCompletion.upsert as Mock).mockResolvedValueOnce({
-      ...COMPLETION_RECORD,
-      status: "MARKED",
-    });
-    // exactly 25 distinct lesson numbers completed
-    (prisma.ageLessonCompletion.findMany as Mock).mockResolvedValueOnce(
-      Array.from({ length: 25 }, (_, i) => ({ lesson: { lessonNumber: i + 1 } }))
-    );
-    (prisma.studentAgeAssessment.update as Mock).mockResolvedValueOnce({});
-    (prisma.user.findUnique as Mock).mockResolvedValueOnce({ name: "Test Student" });
-    (prisma.notification.create as Mock).mockResolvedValueOnce({});
+    (prisma.ageLessonCompletion.upsert as Mock).mockResolvedValueOnce({ ...COMPLETION_RECORD, status: "MARKED" });
 
     const res = await POST(makeRequest({ lessonId: "lesson-1", status: "MARKED", score: 85 }), {
       params: Promise.resolve({ id: "placement-1" }),
     });
     expect(res.status).toBe(201);
-
-    // Verify update was called with readyForPromotion: true
-    expect(prisma.studentAgeAssessment.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ readyForPromotion: true }),
-      })
-    );
+    expect(refreshLessonProgress).toHaveBeenCalledWith(expect.objectContaining({ id: "placement-1", centreId: PLACEMENT.centreId }));
   });
 
   // WF-11 (review on #110): the owner check runs even when the lesson has no completion row yet.

@@ -115,21 +115,6 @@ export function whenLabel(d: Date, tz: string): string {
 export type ModeId = "ONLINE" | "PHYSICAL" | "HYBRID";
 export const modeLabel = (m: string): string => (m === "ONLINE" ? "Online" : m === "HYBRID" ? "Hybrid" : "In room");
 
-export const LESSONS_PER_LEVEL = 25;
-
-/**
- * The centre's rule (refreshLessonProgress in lib/academic/lesson-progress.ts): ready for the level test once 25 lessons at
- * the current level are completed. WF-12: the card follows the count, not a stored flag that can disagree with it.
- */
-export const readyForLevelTest = (lessonsCompleted: number): boolean => lessonsCompleted >= LESSONS_PER_LEVEL;
-
-/** The line under a subject card. */
-export function nextStep(lessonsCompleted: number): string {
-  if (readyForLevelTest(lessonsCompleted)) return "Ready for the next level test";
-  const left = LESSONS_PER_LEVEL - lessonsCompleted;
-  return `${left} lesson${left === 1 ? "" : "s"} to the next level test`;
-}
-
 /** Family words for AgeAssessmentHistory.changeType. */
 export const CHANGE_WORDS: Record<string, string> = {
   INITIAL_PLACEMENT: "Placed",

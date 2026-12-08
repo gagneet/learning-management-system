@@ -85,7 +85,7 @@ The system now includes a complete assessment age level tracking engine modelled
 
 - **Assessment Age Levels**: Each student is placed at an `AssessmentAge` level (e.g. 7y6m = Year 2) per subject independently
 - **6 tracked subjects**: English, Mathematics, Science, STEM, Reading, Writing
-- **25 lessons per level**: Structured curriculum with difficulty scoring, time estimates, and pass marks
+- **Lessons per level**: Structured curriculum with difficulty scoring and time estimates; a student is ready for the level test once every lesson of the level is mastered at the pass mark
 - **Promotion Engine**: Automated promotion tests with PROMOTED / LEVEL_SKIPPED / FAILED / BORDERLINE outcomes; history fully audited
 - **Assessment Grid**: Tutor overview of all students × all subjects with age-gap colour bands (Above / On Level / Slightly Below / Below / Significantly Below)
 - **Session Integration**: Lesson completions can be linked to tutoring sessions via `sessionId`

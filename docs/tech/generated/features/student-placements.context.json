@@ -123,10 +123,11 @@
         }
       ],
       "callers": [
-        "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110",
+        "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:112",
         "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252"
       ],
       "stores": [
+        "AcademicProfile",
         "AgeAssessmentLesson",
         "AgeLessonCompletion",
         "AgePromotionTest",
@@ -134,6 +135,7 @@
         "Center",
         "GamificationProfile",
         "Notification",
+        "PlatformSetting",
         "StudentAgeAssessment",
         "User",
         "WorkMark",
@@ -205,6 +207,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/academic/promotion-readiness-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/audit.ts",
       "layer": "service"
     },
@@ -218,6 +224,10 @@
     },
     {
       "path": "lib/marking/ownership-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/mastery-rules-db.ts",
       "layer": "service"
     },
     {
@@ -241,11 +251,23 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201150000_spelling_age/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20261202090000_gamification_consolidate/migration.sql",
       "layer": "model"
     },
     {
       "path": "prisma/migrations/20261202120000_assessor_role/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208140000_session_wrap_up/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql",
       "layer": "model"
     },
     {
@@ -287,11 +309,19 @@
       "kind": "postgres_table"
     },
     {
-      "name": "Center",
+      "name": "AgeAssessmentLesson",
       "kind": "postgres_table"
     },
     {
-      "name": "AgeAssessmentLesson",
+      "name": "AcademicProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "PlatformSetting",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -475,10 +505,11 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:112",
           "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252",
           "POST /api/v1/student-placements/{id}/lesson-completions",
           "app/api/v1/student-placements/[id]/lesson-completions/route.ts:128",
+          "AcademicProfile",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionTest",
@@ -486,19 +517,21 @@
           "Center",
           "GamificationProfile",
           "Notification",
+          "PlatformSetting",
           "StudentAgeAssessment",
           "User",
           "WorkMark",
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:112",
           "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252"
         ],
         "handler_locations": [
           "app/api/v1/student-placements/[id]/lesson-completions/route.ts:128"
         ],
         "stores": [
+          "AcademicProfile",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionTest",
@@ -506,6 +539,7 @@
           "Center",
           "GamificationProfile",
           "Notification",
+          "PlatformSetting",
           "StudentAgeAssessment",
           "User",
           "WorkMark",

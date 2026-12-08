@@ -57,17 +57,20 @@ describe("demo term timetable", () => {
   });
 });
 
-describe("WF-12: placement counts obey the centre's rule", () => {
-  const done = (assessmentAgeId: string, lessonNumber: number, status = "MARKED") => ({ status, lesson: { assessmentAgeId, lessonNumber } });
+describe("R2-1: placement counts obey the centre's rule", () => {
+  const done = (assessmentAgeId: string, lessonNumber: number, status = "MARKED", pct: number | null = 90) =>
+    ({ status, percentageScore: pct, score: pct, maxScore: 100, lesson: { assessmentAgeId, lessonNumber } });
+  const six = new Set([1, 2, 3, 4, 5, 6]);
 
-  it("counts only marked lessons at the current level, each lesson once", () => {
-    const c = [done("y3", 1), done("y3", 2), done("y4", 1), done("y4", 1), done("y4", 2, "SUBMITTED")];
-    expect(placementProgress(c, "y4")).toEqual({ lessonsCompleted: 1, ready: false });
+  it("counts only mastered lessons at the current level, each lesson once", () => {
+    const c = [done("y3", 1), done("y3", 2), done("y4", 1), done("y4", 1), done("y4", 2, "SUBMITTED"), done("y4", 3, "MARKED", 57)];
+    expect(placementProgress(c, "y4", six)).toEqual({ lessonsCompleted: 1, ready: false });
   });
 
-  it("ready for the level test only at 25 lessons", () => {
-    const c24 = Array.from({ length: 24 }, (_, i) => done("y4", i + 1));
-    expect(placementProgress(c24, "y4").ready).toBe(false);
-    expect(placementProgress([...c24, done("y4", 25)], "y4")).toEqual({ lessonsCompleted: 25, ready: true });
+  it("ready once every lesson the level has is mastered", () => {
+    const c5 = [1, 2, 3, 4, 5].map((n) => done("y4", n));
+    expect(placementProgress(c5, "y4", six).ready).toBe(false);
+    expect(placementProgress([...c5, done("y4", 6)], "y4", six)).toEqual({ lessonsCompleted: 6, ready: true });
+    expect(placementProgress([], "y4", new Set())).toEqual({ lessonsCompleted: 0, ready: false });
   });
 });

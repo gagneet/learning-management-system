@@ -20,7 +20,7 @@ Analysis complete: **no**
 - [about](features/about.md) ([context](features/about.context.json)): 1 page, 0 endpoints, 0 stores
 - [absences](features/absences.md) ([context](features/absences.context.json)): 0 pages, 2 endpoints, 7 stores
 - [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 59 endpoints, 33 stores
-- [admin](features/admin.md) ([context](features/admin.context.json)): 11 pages, 0 endpoints, 8 stores
+- [admin](features/admin.md) ([context](features/admin.context.json)): 11 pages, 0 endpoints, 9 stores
 - [assessment-export](features/assessment-export.md) ([context](features/assessment-export.context.json)): 0 pages, 1 endpoint, 1 store
 - [assessment-grid](features/assessment-grid.md) ([context](features/assessment-grid.context.json)): 0 pages, 1 endpoint, 3 stores
 - [assessment-kpis](features/assessment-kpis.md) ([context](features/assessment-kpis.context.json)): 0 pages, 1 endpoint, 4 stores
@@ -50,7 +50,7 @@ Analysis complete: **no**
 - [lesson-marking-queue](features/lesson-marking-queue.md) ([context](features/lesson-marking-queue.context.json)): 0 pages, 1 endpoint, 1 store
 - [lessons](features/lessons.md) ([context](features/lessons.context.json)): 0 pages, 2 endpoints, 3 stores
 - [login](features/login.md) ([context](features/login.context.json)): 1 page, 0 endpoints, 0 stores
-- [marking-queue](features/marking-queue.md) ([context](features/marking-queue.context.json)): 0 pages, 3 endpoints, 14 stores
+- [marking-queue](features/marking-queue.md) ([context](features/marking-queue.context.json)): 0 pages, 3 endpoints, 16 stores
 - [notifications](features/notifications.md) ([context](features/notifications.context.json)): 0 pages, 7 endpoints, 4 stores
 - [privacy](features/privacy.md) ([context](features/privacy.context.json)): 1 page, 0 endpoints, 0 stores
 - [promotion-tests](features/promotion-tests.md) ([context](features/promotion-tests.context.json)): 0 pages, 6 endpoints, 11 stores
@@ -58,10 +58,10 @@ Analysis complete: **no**
 - [rooms](features/rooms.md) ([context](features/rooms.context.json)): 0 pages, 1 endpoint, 0 stores
 - [sessions](features/sessions.md) ([context](features/sessions.context.json)): 0 pages, 5 endpoints, 10 stores
 - [student-goals](features/student-goals.md) ([context](features/student-goals.context.json)): 0 pages, 5 endpoints, 5 stores
-- [student-placements](features/student-placements.md) ([context](features/student-placements.context.json)): 0 pages, 7 endpoints, 13 stores
+- [student-placements](features/student-placements.md) ([context](features/student-placements.context.json)): 0 pages, 7 endpoints, 15 stores
 - [student-traits](features/student-traits.md) ([context](features/student-traits.context.json)): 0 pages, 2 endpoints, 4 stores
 - [students](features/students.md) ([context](features/students.context.json)): 0 pages, 4 endpoints, 7 stores
-- [supervisor-overview](features/supervisor-overview.md) ([context](features/supervisor-overview.context.json)): 0 pages, 1 endpoint, 13 stores
+- [supervisor-overview](features/supervisor-overview.md) ([context](features/supervisor-overview.context.json)): 0 pages, 1 endpoint, 14 stores
 - [support](features/support.md) ([context](features/support.context.json)): 1 page, 0 endpoints, 0 stores
 - [terms](features/terms.md) ([context](features/terms.context.json)): 1 page, 0 endpoints, 0 stores
 - [tickets](features/tickets.md) ([context](features/tickets.context.json)): 0 pages, 8 endpoints, 8 stores

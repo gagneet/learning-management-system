@@ -13,9 +13,6 @@ import type { Prisma, SessionOutcomeKind, TuitionSubject } from "@prisma/client"
 import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
 import type { PlacementForProgress } from "@/lib/academic/lesson-progress";
 
-/** Lessons in one level (lib/academic/lesson-progress.ts marks a placement ready for promotion at 25). */
-const LAST_LESSON = 25;
-
 export interface OutcomeChange {
   studentId: string;
   ageLessonId: string | null;
@@ -96,7 +93,7 @@ export async function applyAdvances(
     if (!lesson) continue;
     const placement = await tx.studentAgeAssessment.findFirst({
       where: { studentId: c.studentId, centreId: args.centreId, subject: lesson.subject, currentAgeId: lesson.assessmentAgeId, status: "ACTIVE" },
-      select: { id: true, studentId: true, subject: true, readyForPromotion: true, currentAgeId: true, currentLessonNumber: true },
+      select: { id: true, studentId: true, centreId: true, subject: true, readyForPromotion: true, currentAgeId: true, currentLessonNumber: true },
     });
     if (!placement) continue;
     const key = { studentId_placementId_lessonId: { studentId: c.studentId, placementId: placement.id, lessonId: lesson.id } };
@@ -123,10 +120,11 @@ export async function applyAdvances(
           },
         });
       }
-      if (placement.currentLessonNumber === lesson.lessonNumber && lesson.lessonNumber < LAST_LESSON) {
+      // R2-1: the last lesson of the level stays current (no "Next: lesson 7" when the level has 6).
+      const next = placement.currentLessonNumber === lesson.lessonNumber ? await lessonAt(tx, args.centreId, lesson.assessmentAgeId, lesson.subject, lesson.lessonNumber + 1) : null;
+      if (next) {
         await tx.studentAgeAssessment.update({ where: { id: placement.id }, data: { currentLessonNumber: lesson.lessonNumber + 1 } });
-        const next = await lessonAt(tx, args.centreId, lesson.assessmentAgeId, lesson.subject, lesson.lessonNumber + 1);
-        if (next) await repointNextPlan(tx, args.centreId, c.studentId, args.now, here, next);
+        await repointNextPlan(tx, args.centreId, c.studentId, args.now, here, next);
       }
     } else {
       await tx.ageLessonCompletion.deleteMany({ where: { placementId: placement.id, lessonId: lesson.id, sessionId: args.sessionId, status: "COMPLETED" } });

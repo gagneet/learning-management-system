@@ -1,3 +1,4 @@
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -79,6 +80,8 @@ export default async function AssessmentLevelDetailPage({
         select: {
           id: true,
           subject: true,
+          centreId: true,
+          currentAgeId: true,
           lessonsCompleted: true,
           currentLessonNumber: true,
           readyForPromotion: true,
@@ -169,10 +172,11 @@ export default async function AssessmentLevelDetailPage({
       createdAt: t.createdAt.toISOString(),
       attemptCount: t._count.attempts,
     })),
-    placements: level.currentPlacements.map((p) => ({
+    placements: (await withLessonsRequired(level.currentPlacements)).map((p) => ({
       id: p.id,
       subject: p.subject,
       lessonsCompleted: p.lessonsCompleted,
+      lessonsRequired: p.lessonsRequired,
       currentLessonNumber: p.currentLessonNumber,
       readyForPromotion: p.readyForPromotion,
       status: p.status,

@@ -408,7 +408,7 @@ export async function POST(
       );
     }
 
-    // The student must have completed all 25 lessons (readyForPromotion flag)
+    // The student must have mastered every lesson of the level (readyForPromotion, set by refreshLessonProgress)
     if (!placement.readyForPromotion) {
       return NextResponse.json(
         {

@@ -3,6 +3,7 @@
 // Data flow: centre check → StudentAgeAssessment (+ lessons, attempts, history) → TutorAssessmentView
 // Related: app/dashboard/tutor/students/[studentId]/assessment/TutorAssessmentView.tsx
 //          app/dashboard/tutor/students/[studentId]/assessment/report/page.tsx
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import type { ComponentProps } from "react";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
@@ -132,7 +133,7 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
     : null;
 
   // The client takes plain JSON (dates as ISO strings); this makes the rows exactly that.
-  const clientPlacements: ComponentProps<typeof StudentAssessmentClient>["placements"] = JSON.parse(JSON.stringify(placements));
+  const clientPlacements: ComponentProps<typeof StudentAssessmentClient>["placements"] = JSON.parse(JSON.stringify(await withLessonsRequired(placements)));
 
   return (
     <PageBody>

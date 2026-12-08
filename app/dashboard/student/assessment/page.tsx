@@ -10,6 +10,8 @@ import { prisma } from "@/lib/prisma";
 import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
 import { studentTier } from "@/lib/student-band";
 import { subjectLevels } from "@/lib/student-home";
+import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
+import { DEFAULT_RULES } from "@/lib/tutoring/mastery-rules";
 import { lessonMap, promotionText } from "@/lib/student-pages";
 import AssessmentView, { type SubjectMap } from "@/components/student-pages/AssessmentView";
 
@@ -27,7 +29,7 @@ export default async function StudentAssessmentPage() {
       select: {
         id: true, subject: true, lessonsCompleted: true, status: true, readyForPromotion: true, currentAgeId: true, centreId: true,
         currentAge: { select: { ageYear: true, ageMonth: true, australianYear: true } },
-        lessonCompletions: { select: { lessonId: true, status: true } },
+        lessonCompletions: { select: { lessonId: true, status: true, percentageScore: true, score: true, maxScore: true } },
         promotionAttempts: { select: { outcome: true }, orderBy: { startedAt: "desc" }, take: 1 },
       },
       orderBy: { subject: "asc" },
@@ -47,12 +49,14 @@ export default async function StudentAssessmentPage() {
     ),
   );
 
-  const levels = subjectLevels(placements, dob, now);
+  // R2-1: a level needs every lesson it has, each at the student's pass mark.
+  const passMark = user.centerId ? ((await masteryRulesFor(user.centerId, [user.id])).get(user.id) ?? DEFAULT_RULES).passMark : DEFAULT_RULES.passMark;
+  const levels = subjectLevels(placements.map((p, i) => ({ ...p, lessonsRequired: lessonsByPlacement[i].length })), dob, now);
   const subjects: SubjectMap[] = levels.map((l, i) => {
     const p = placements[i];
     return {
       ...l,
-      lessons: lessonMap(lessonsByPlacement[i], p.lessonCompletions).map(({ id, lessonNumber, title, state }) => ({ id, lessonNumber, title, state })),
+      lessons: lessonMap(lessonsByPlacement[i], p.lessonCompletions, passMark).map(({ id, lessonNumber, title, state }) => ({ id, lessonNumber, title, state })),
       promotion: promotionText(l, p.promotionAttempts[0]?.outcome ?? null),
     };
   });

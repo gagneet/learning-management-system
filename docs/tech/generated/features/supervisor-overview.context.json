@@ -20,6 +20,7 @@
       ],
       "stores": [
         "AgeLessonCompletion",
+        "AgePromotionTest",
         "AttendanceRecord",
         "CatchUpPackage",
         "Center",
@@ -47,6 +48,10 @@
     {
       "path": "app/dashboard/supervisor/SupervisorAnalyticsView.tsx",
       "layer": "frontend"
+    },
+    {
+      "path": "lib/academic/promotion-readiness-db.ts",
+      "layer": "service"
     },
     {
       "path": "lib/academic/route-helpers.ts",
@@ -115,6 +120,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "AgePromotionTest",
+      "kind": "postgres_table"
+    },
+    {
       "name": "StudentSessionEnrollment",
       "kind": "postgres_table"
     },
@@ -178,6 +187,7 @@
           "GET /api/v1/supervisor-overview/export",
           "app/api/v1/supervisor-overview/export/route.ts:12",
           "AgeLessonCompletion",
+          "AgePromotionTest",
           "AttendanceRecord",
           "CatchUpPackage",
           "Center",
@@ -199,6 +209,7 @@
         ],
         "stores": [
           "AgeLessonCompletion",
+          "AgePromotionTest",
           "AttendanceRecord",
           "CatchUpPackage",
           "Center",

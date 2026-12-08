@@ -46,18 +46,19 @@ describe("tutor students", () => {
     expect(renderToStaticMarkup(h(LevelGapBar, { gap: null }))).toContain("No level yet");
   });
 
-  it("builds one level card per subject, lessons capped at the level's 25", () => {
+  it("R2-1: one level card per subject, lessons out of (and capped at) the lessons the level has", () => {
     const age = (ageYear: number, ageMonth: number) => ({ displayLabel: `${ageYear}.${ageMonth}`, australianYear: "Year 4", ageYear, ageMonth });
     const cards = levelCards(
       [
-        { subject: "MATHEMATICS", lessonsCompleted: 30, readyForPromotion: true, status: "ACTIVE", currentAge: age(9, 6) },
-        { subject: "ENGLISH", lessonsCompleted: 4, readyForPromotion: false, status: "ACTIVE", currentAge: age(10, 6) },
+        { subject: "MATHEMATICS", lessonsCompleted: 30, lessonsRequired: 6, readyForPromotion: true, status: "ACTIVE", currentAge: age(9, 6) },
+        { subject: "ENGLISH", lessonsCompleted: 4, lessonsRequired: 6, readyForPromotion: false, status: "ACTIVE", currentAge: age(10, 6) },
       ],
       born(2016, 6),
       NOW,
     );
     expect(cards.map((c) => c.subject)).toEqual(["English", "Maths"]);
-    expect(cards[1]).toMatchObject({ level: "9.6", done: 25, total: 25, ready: true, levelYear: "Year 4" });
+    expect(cards[1]).toMatchObject({ level: "9.6", done: 6, total: 6, ready: true, levelYear: "Year 4" });
+    expect(cards[0]).toMatchObject({ done: 4, total: 6, ready: false });
     expect(cards[0].gap).toBeCloseTo(0, 1);
     expect(cards[1].gap).toBeCloseTo(-1, 1);
   });

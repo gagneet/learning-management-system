@@ -9,11 +9,11 @@
 import type { AttendanceStatus, CatchUpStatus, HomeworkStatus, PlanItemKind, PlanItemStatus, SessionStatus, TuitionSubject } from "@prisma/client";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import { YEAR_LEVEL_PENDING } from "@/lib/tutoring/levels";
+import { levelProgress } from "@/lib/academic/promotion-readiness";
 
 const DAY = 86_400_000;
 
 /** Every assessment level has 25 progressive lessons, then a promotion test. */
-export const LESSONS_PER_LEVEL = 25;
 
 export const SUBJECT_NAME: Record<TuitionSubject, string> = {
   MATHEMATICS: "Maths",
@@ -237,6 +237,8 @@ export interface PlacementInput {
   id: string;
   subject: TuitionSubject;
   lessonsCompleted: number;
+  /** R2-1: lessons the current level has for this centre (withLessonsRequired). */
+  lessonsRequired: number;
   status: string;
   readyForPromotion: boolean;
   currentAge: AgeLevel & { australianYear: string | null };
@@ -256,25 +258,27 @@ export interface SubjectLevel {
 
 export function subjectLevels(placements: PlacementInput[], dob: Date | null, now: Date): SubjectLevel[] {
   return placements.map((p) => {
-    const done = Math.max(0, Math.min(LESSONS_PER_LEVEL, p.lessonsCompleted));
-    const promotionNext = p.status === "PROMOTION_PENDING" || p.readyForPromotion || done >= LESSONS_PER_LEVEL;
-    const left = LESSONS_PER_LEVEL - done;
+    const lp = levelProgress(p.lessonsCompleted, p.lessonsRequired, p.readyForPromotion || p.status === "PROMOTION_PENDING");
     return {
       placementId: p.id,
       subject: p.subject,
       subjectName: SUBJECT_NAME[p.subject],
       yearLabel: p.currentAge.australianYear ?? YEAR_LEVEL_PENDING,
-      done: promotionNext && p.lessonsCompleted >= LESSONS_PER_LEVEL ? LESSONS_PER_LEVEL : done,
-      total: LESSONS_PER_LEVEL,
-      promotionNext,
-      nextText: promotionNext ? "Promotion test next" : `${left} lesson${left === 1 ? "" : "s"}, then the promotion test`,
+      done: lp.mastered,
+      total: lp.required,
+      promotionNext: lp.ready,
+      nextText: lp.ready
+        ? "Promotion test next"
+        : lp.required === 0
+          ? "No lessons at this level yet"
+          : `${lp.left} lesson${lp.left === 1 ? "" : "s"}, then the promotion test`,
       vs: vsYear(p.currentAge, dob, now),
     };
   });
 }
 
 /** Ages 5–8 see 8 stepping stones at a time: the stretch of the level they are on. */
-export function pathWindow(done: number, total = LESSONS_PER_LEVEL, size = 8): { done: number; total: number } {
+export function pathWindow(done: number, total: number, size = 8): { done: number; total: number } {
   const d = Math.max(0, Math.min(total, done));
   const start = Math.min(Math.floor(d / size) * size, Math.max(0, total - size));
   return { done: d - start, total: Math.min(size, total - start) };

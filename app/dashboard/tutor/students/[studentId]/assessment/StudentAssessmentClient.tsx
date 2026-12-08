@@ -65,6 +65,8 @@ type Placement = {
   subject: string;
   currentLessonNumber: number;
   lessonsCompleted: number;
+  /** Lessons the current level has (R2-1). */
+  lessonsRequired: number;
   status: string;
   readyForPromotion: boolean;
   placedAt: string;
@@ -144,7 +146,7 @@ function PlacementCard({
     else { bandLabel = "Significantly Below"; bandColor = "text-red-600 dark:text-red-400"; }
   }
 
-  const progressPct = Math.min((placement.lessonsCompleted / 25) * 100, 100);
+  const progressPct = placement.lessonsRequired > 0 ? Math.min((placement.lessonsCompleted / placement.lessonsRequired) * 100, 100) : 0;
   const markedCount = placement.lessonCompletions.filter((lc) =>
     ["MARKED", "COMPLETED"].includes(lc.status)
   ).length;
@@ -200,10 +202,10 @@ function PlacementCard({
       <div className="px-5 py-4">
         <div className="flex items-center justify-between text-sm mb-1.5">
           <span className="text-gray-600 dark:text-gray-400">
-            Lesson {placement.currentLessonNumber} of 25
+            Lesson {Math.min(placement.currentLessonNumber, placement.lessonsRequired)} of {placement.lessonsRequired}
           </span>
           <span className="font-medium text-gray-900 dark:text-white">
-            {placement.lessonsCompleted} / 25 completed
+            {placement.lessonsCompleted} / {placement.lessonsRequired} mastered
           </span>
         </div>
         <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-2.5">

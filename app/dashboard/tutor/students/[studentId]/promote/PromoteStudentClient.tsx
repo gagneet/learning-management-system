@@ -12,7 +12,6 @@ import { ArrowUpCircle, BookOpen, Clock, Loader2 } from "lucide-react";
 import { FormSection, SaveBar, StepHeader, inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { Banner } from "@/components/ui/Banner";
-import { LESSONS_PER_LEVEL } from "@/lib/tutor-students";
 import { familyMessage, outcomeLabel, PROMOTION_STEPS } from "@/lib/promotion-wizard";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -23,6 +22,8 @@ type Placement = {
   subject: string;
   readyForPromotion: boolean;
   lessonsCompleted: number;
+  /** Lessons the current level has (R2-1). */
+  lessonsRequired: number;
   status: string;
   currentAge: {
     id: string;
@@ -212,10 +213,10 @@ export function PromoteStudentClient({ student, placements, promotionTests, sele
             {selectedPlacement && (
               <div className="flex flex-col gap-1.5">
                 <p className={labelClass}>
-                  Evidence: {Math.min(selectedPlacement.lessonsCompleted, LESSONS_PER_LEVEL)} of {LESSONS_PER_LEVEL} lessons at this level
+                  Evidence: {Math.min(selectedPlacement.lessonsCompleted, selectedPlacement.lessonsRequired)} of {selectedPlacement.lessonsRequired} lessons mastered at this level
                   {selectedPlacement.readyForPromotion ? ", marked ready to promote" : ", not yet marked ready"}
                 </p>
-                <LevelProgress done={selectedPlacement.lessonsCompleted} total={LESSONS_PER_LEVEL} label={`${words(selectedPlacement.subject)} level ${selectedPlacement.currentAge.displayLabel}`} />
+                <LevelProgress done={selectedPlacement.lessonsCompleted} total={selectedPlacement.lessonsRequired} label={`${words(selectedPlacement.subject)} level ${selectedPlacement.currentAge.displayLabel}`} />
               </div>
             )}
           </FormSection>
@@ -319,7 +320,7 @@ export function PromoteStudentClient({ student, placements, promotionTests, sele
               <dd className="text-ink dark:text-white">{words(selectedPlacement.subject)}, level {selectedPlacement.currentAge.displayLabel}</dd>
               <dt className="text-ink-2 dark:text-gray-300">Lessons</dt>
               <dd className="text-ink dark:text-white">
-                {selectedPlacement.lessonsCompleted} of {LESSONS_PER_LEVEL}
+                {selectedPlacement.lessonsCompleted} of {selectedPlacement.lessonsRequired}
                 {selectedPlacement.readyForPromotion ? " (ready)" : ""}
               </dd>
               <dt className="text-ink-2 dark:text-gray-300">Test</dt>

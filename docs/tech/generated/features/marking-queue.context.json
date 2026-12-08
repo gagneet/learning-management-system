@@ -19,7 +19,9 @@
         "app/dashboard/assessor/AssessorQueue.tsx:186"
       ],
       "stores": [
+        "AcademicProfile",
         "ActivityLog",
+        "AgeAssessmentLesson",
         "AgeLessonCompletion",
         "AgePromotionAttempt",
         "AuditEvent",
@@ -118,6 +120,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/academic/promotion-readiness-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/audit.ts",
       "layer": "service"
     },
@@ -143,6 +149,10 @@
     },
     {
       "path": "lib/marking/tutor-load.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/mastery-rules-db.ts",
       "layer": "service"
     },
     {
@@ -178,6 +188,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201150000_spelling_age/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20261202090000_gamification_consolidate/migration.sql",
       "layer": "model"
     },
@@ -195,6 +209,10 @@
     },
     {
       "path": "prisma/migrations/20261208170000_attempt_first_try/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql",
       "layer": "model"
     },
     {
@@ -225,6 +243,14 @@
     },
     {
       "name": "AgePromotionAttempt",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentLesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AcademicProfile",
       "kind": "postgres_table"
     },
     {
@@ -281,7 +307,9 @@
           "app/dashboard/assessor/AssessorQueue.tsx:186",
           "POST /api/v1/marking-queue/marks",
           "app/api/v1/marking-queue/marks/route.ts:19",
+          "AcademicProfile",
           "ActivityLog",
+          "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
           "AuditEvent",
@@ -302,7 +330,9 @@
           "app/api/v1/marking-queue/marks/route.ts:19"
         ],
         "stores": [
+          "AcademicProfile",
           "ActivityLog",
+          "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
           "AuditEvent",

@@ -15,6 +15,7 @@ import { isTutorsStudent } from "@/lib/tutor-student-access";
 import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
 import { starsForStudent } from "@/lib/rewards/load";
 import { chronoAge, levelCards, schoolYearLabel } from "@/lib/tutor-students";
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { FormSection, PageBody, RecordHeader, secondaryButton } from "@/components/templates";
 import MasteryRulesForm from "@/components/tutoring/MasteryRulesForm";
 import { readOverride, studentBand } from "@/lib/tutoring/mastery-rules";
@@ -290,7 +291,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
     prisma.studentAgeAssessment.findMany({
       where: { studentId },
       select: {
-        subject: true, lessonsCompleted: true, readyForPromotion: true, status: true,
+        subject: true, centreId: true, currentAgeId: true, lessonsCompleted: true, readyForPromotion: true, status: true,
         currentAge: { select: { displayLabel: true, australianYear: true, ageYear: true, ageMonth: true } },
       },
     }),
@@ -339,7 +340,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
 
   const now = new Date();
   const [timeZone, mastery] = await Promise.all([centreTimezone(user.centerId), centreMasteryRules(user.centerId)]);
-  const cards = levelCards(placements, student.dateOfBirth, now);
+  const cards = levelCards(await withLessonsRequired(placements), student.dateOfBirth, now);
   const year = schoolYearLabel(student.dateOfBirth, now);
   const age = student.dateOfBirth ? Math.floor(chronoAge(student.dateOfBirth, now)) : null;
 

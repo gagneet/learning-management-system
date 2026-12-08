@@ -1,0 +1,177 @@
+{
+  "tag": "promotion-readiness",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "lib/academic/lesson-progress.ts",
+      "tag": "promotion-readiness",
+      "layer": "domain",
+      "description": "After a level lesson is marked: recount the level's mastered lessons and flag readiness for promotion.",
+      "data_flow": "lesson-completions route / assessor release (lib/marking/load.ts) / wrap-up Advance → refreshLessonProgress",
+      "related": [
+        "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+        "lib/marking/load.ts",
+        "lib/academic/promotion-readiness.ts",
+        "lib/academic/promotion-readiness-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-progress.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/academic/promotion-readiness-db.ts",
+      "tag": "promotion-readiness",
+      "layer": "service",
+      "description": "DB side: the lessons each level has for a centre (centre rows replace platform rows), and",
+      "data_flow": "AgeAssessmentLesson (visibleCurriculum + resolveLessons) + AgeLessonCompletion + masteryRulesFor → lesson numbers / counts (centre-scoped)",
+      "related": [
+        "lib/academic/promotion-readiness.ts, lib/academic/curriculum.ts, lib/tutoring/mastery-rules-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-progress.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/academic/promotion-readiness.ts",
+      "tag": "promotion-readiness",
+      "layer": "domain",
+      "description": "R2-1: the one rule for \"ready for the level test\": every lesson the level has (for that",
+      "data_flow": "lib/academic/promotion-readiness-db.ts (lessons + completions, centre-scoped) → isMastered / levelProgress",
+      "related": [
+        "lib/academic/promotion-readiness-db.ts",
+        "lib/academic/lesson-progress.ts",
+        "lib/tutoring/mastery-rules.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/promotion-readiness.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "scripts/recountLessonProgress.ts",
+      "tag": "promotion-readiness",
+      "layer": "script",
+      "description": "One-off after the R2-1 deploy (safe to re-run): recount every open placement on the new rule.",
+      "data_flow": "deploy → recountLessonProgress() → each ACTIVE / PROMOTION_PENDING placement → refreshLessonProgress (global: every centre)",
+      "related": [
+        "lib/academic/lesson-progress.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/recount-lesson-progress.test.ts"
+      ],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "refreshLessonProgress",
+      "type": "data_flow",
+      "label": "lesson-completions route / assessor release (lib/marking/load.ts) / wrap-up Advance → refreshLessonProgress"
+    },
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "lib/academic/promotion-readiness.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/lesson-progress.ts",
+      "to": "lib/academic/promotion-readiness-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/promotion-readiness-db.ts",
+      "to": "lesson numbers / counts (centre-scoped)",
+      "type": "data_flow",
+      "label": "AgeAssessmentLesson (visibleCurriculum + resolveLessons) + AgeLessonCompletion + masteryRulesFor → lesson numbers / counts (centre-scoped)"
+    },
+    {
+      "from": "lib/academic/promotion-readiness-db.ts",
+      "to": "lib/academic/promotion-readiness.ts, lib/academic/curriculum.ts, lib/tutoring/mastery-rules-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/promotion-readiness.ts",
+      "to": "isMastered / levelProgress",
+      "type": "data_flow",
+      "label": "lib/academic/promotion-readiness-db.ts (lessons + completions, centre-scoped) → isMastered / levelProgress"
+    },
+    {
+      "from": "lib/academic/promotion-readiness.ts",
+      "to": "lib/academic/promotion-readiness-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/promotion-readiness.ts",
+      "to": "lib/academic/lesson-progress.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/promotion-readiness.ts",
+      "to": "lib/tutoring/mastery-rules.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "scripts/recountLessonProgress.ts",
+      "to": "recountLessonProgress()",
+      "type": "data_flow",
+      "label": "deploy → recountLessonProgress()"
+    },
+    {
+      "from": "scripts/recountLessonProgress.ts",
+      "to": "each ACTIVE / PROMOTION_PENDING placement",
+      "type": "data_flow",
+      "label": "recountLessonProgress() → each ACTIVE / PROMOTION_PENDING placement"
+    },
+    {
+      "from": "scripts/recountLessonProgress.ts",
+      "to": "refreshLessonProgress (global: every centre)",
+      "type": "data_flow",
+      "label": "each ACTIVE / PROMOTION_PENDING placement → refreshLessonProgress (global: every centre)"
+    },
+    {
+      "from": "scripts/recountLessonProgress.ts",
+      "to": "lib/academic/lesson-progress.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

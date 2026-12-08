@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A student can reach the level test** (R2-1): "ready for the level test" needed 25 lessons, but levels have 4–6, so nobody could
+  get there. A placement is now ready when every active lesson of its level (for that subject and centre, a centre lesson
+  replacing the platform one) is mastered, and a lesson is mastered only at or above the student's pass mark (WF-3g:
+  organisation → centre → student); below it the student, parent and tutor all see "Needs another go". One owner:
+  `lib/academic/promotion-readiness.ts` (rule) and `promotion-readiness-db.ts` (lessons per level), used by
+  `refreshLessonProgress`, student Home / levels / awards, parent overview and levels, tutor student pages, promote, report,
+  class assessment and Assessment Levels. The three `LESSONS_PER_LEVEL = 25` constants and the literals are gone.
+- A wrap-up Advance on the last lesson of a level keeps that lesson current (it moved to a lesson 7 that did not exist).
+- Assessment Levels shows, per subject, the number of lessons and "No lessons" / "No test for this level" instead of "6/25 …
+  19 more lessons needed". The supervisor overview's at-risk list names a ready student whose level has no test ("ready in
+  Maths, but no test for this level") at once, instead of "promotion test overdue" a week later.
+
+### Added
+- `npm run job:recountLessonProgress`: one-off (safe to re-run) recount of every open placement on the new rule, for data
+  counted before it. Newly ready placements are flagged and their tutors notified; nothing is un-flagged.
+
 ## [2.1.0] - 2026-12-08
 
 Every subject now has level lessons, and the leftovers from 2.0.0 are closed: Reading, Writing and STEM content (WF-7c), "Absent or late?" and the parent's notice on the tutor's session page (WF-14c), a clash test for the seed's one-off sessions (WF-10c), and sign-in timed on the live site. No migrations. The new lessons arrive with the seed. PRs are now merged with merge commits, not squashed.

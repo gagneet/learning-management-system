@@ -310,9 +310,8 @@ export async function PATCH(
       updateData.readyForPromotion = false;
     } else if (readyForPromotion !== undefined) {
       updateData.readyForPromotion = Boolean(readyForPromotion);
-    } else if (existing.lessonsCompleted >= 25) {
-      updateData.readyForPromotion = true;
     }
+    // R2-1: otherwise readiness is set only by refreshLessonProgress (every lesson of the level mastered).
 
     if (Object.keys(updateData).length === 0) {
       return NextResponse.json(

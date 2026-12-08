@@ -28,6 +28,7 @@ const VS: Record<VsTone, string> = {
 const TILE: Record<LessonState, string> = {
   done: "border-role-student bg-role-student text-white",
   waiting: "border-[#EBD9A4] bg-[#FCF5DD] text-[#6B4E05]",
+  again: "border-[#F0C9A8] bg-[#FDF0E6] text-[#9A4A0C] dark:border-orange-700 dark:bg-orange-950 dark:text-orange-200",
   next: "border-2 border-role-student bg-white text-[#0E6E78] dark:bg-gray-800 dark:text-teal-200",
   todo: "border-line bg-white text-ink-2 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300",
 };

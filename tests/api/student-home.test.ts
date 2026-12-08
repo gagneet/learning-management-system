@@ -3,7 +3,6 @@
 // Related: lib/student-home.ts
 //          components/student-home/*
 import {
-  LESSONS_PER_LEVEL,
   focusSession,
   homeworkRows,
   levelChart,
@@ -132,16 +131,20 @@ describe("dueThisWeek", () => {
 describe("levels", () => {
   const dob = new Date("2016-06-15T00:00:00Z"); // 10.5 on NOW
   const placement = (over: Partial<Parameters<typeof subjectLevels>[0][number]> = {}) => ({
-    id: "p", subject: "MATHEMATICS" as const, lessonsCompleted: 8, status: "ACTIVE", readyForPromotion: false,
+    id: "p", subject: "MATHEMATICS" as const, lessonsCompleted: 4, lessonsRequired: 6, status: "ACTIVE", readyForPromotion: false,
     currentAge: { ageYear: 10, ageMonth: 1, australianYear: "Year 5" }, ...over,
   });
-  it("students see Year levels, lessons out of 25 and the promotion test as the next step", () => {
+  it("R2-1: students see Year levels, lessons out of the level's own count and the promotion test as the next step", () => {
     const [m] = subjectLevels([placement()], dob, NOW);
-    expect(m).toMatchObject({ subjectName: "Maths", yearLabel: "Year 5", done: 8, total: LESSONS_PER_LEVEL, promotionNext: false, nextText: "17 lessons, then the promotion test" });
+    expect(m).toMatchObject({ subjectName: "Maths", yearLabel: "Year 5", done: 4, total: 6, promotionNext: false, nextText: "2 lessons, then the promotion test" });
   });
-  it("a pending promotion puts the test next; completions never exceed the level", () => {
+  it("every lesson of the level mastered, or a pending promotion, puts the test next; completions never exceed the level", () => {
+    expect(subjectLevels([placement({ lessonsCompleted: 6 })], dob, NOW)[0]).toMatchObject({ done: 6, total: 6, promotionNext: true, nextText: "Promotion test next" });
     const [m] = subjectLevels([placement({ status: "PROMOTION_PENDING", lessonsCompleted: 40 })], dob, NOW);
-    expect(m).toMatchObject({ done: 25, promotionNext: true, nextText: "Promotion test next" });
+    expect(m).toMatchObject({ done: 6, promotionNext: true, nextText: "Promotion test next" });
+  });
+  it("R2-1 negative: a level with no lessons never reads '0 of 0, ready'", () => {
+    expect(subjectLevels([placement({ lessonsCompleted: 0, lessonsRequired: 0 })], dob, NOW)[0]).toMatchObject({ promotionNext: false, nextText: "No lessons at this level yet" });
   });
   it("vsYear compares the assessed level with the student's age", () => {
     expect(vsYear({ ageYear: 10, ageMonth: 1 }, dob, NOW)).toEqual({ text: "−0.5 yrs", tone: "behind" });
@@ -150,9 +153,10 @@ describe("levels", () => {
     expect(vsYear({ ageYear: 10, ageMonth: 7 }, null, NOW)).toBeNull();
   });
   it("pathWindow shows the 8 stones around where the child is", () => {
-    expect(pathWindow(3)).toEqual({ done: 3, total: 8 });
-    expect(pathWindow(10)).toEqual({ done: 2, total: 8 });
-    expect(pathWindow(25)).toEqual({ done: 8, total: 8 });
+    expect(pathWindow(3, 25)).toEqual({ done: 3, total: 8 });
+    expect(pathWindow(10, 25)).toEqual({ done: 2, total: 8 });
+    expect(pathWindow(25, 25)).toEqual({ done: 8, total: 8 });
+    expect(pathWindow(4, 6)).toEqual({ done: 4, total: 6 });
   });
 });
 
