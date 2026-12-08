@@ -14,6 +14,7 @@ import { CalendarDays, ClipboardCheck, ExternalLink, Play, Printer, Video } from
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 import { levelLabel } from "@/lib/tutoring/levels";
 import { LOCATION_LABEL } from "@/lib/tutoring/console";
 import { rosterGroups, seatsLabel } from "@/lib/tutoring/session-views";
@@ -49,7 +50,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
       studentEnrollments: {
         include: {
           student: { select: { id: true, name: true, email: true } },
-          planItems: { orderBy: { order: "asc" } },
+          planItems: { orderBy: { order: "asc" }, include: { carriedFrom: { select: { enrollment: { select: { session: { select: { startTime: true } } } } } } } },
         },
         orderBy: { student: { name: "asc" } },
       },
@@ -296,6 +297,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
               startMinute: i.startMinute,
               plannedMinutes: i.plannedMinutes,
               status: i.status,
+              carriedFrom: i.carriedFrom ? formatInZone(i.carriedFrom.enrollment.session.startTime, timeZone, "date") : null,
             })),
           }))}
         />

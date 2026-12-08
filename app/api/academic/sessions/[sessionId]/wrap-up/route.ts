@@ -1,8 +1,10 @@
 // @featuretrace:session-wrap-up — Save the wrap-up for students whose part of the session has ended: outcome per lesson, a note for the family.
+// @featuretrace:carry-over — WF-3d: saving the wrap-up carries Continue work into the next booked plan (carryAfterWrapUp).
 // Layer: router
 // Data flow: wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)
 // Related: lib/tutoring/wrap-up.ts
 //          lib/tutoring/wrap-up-load.ts
+//          lib/tutoring/carry-over.ts
 //          lib/tutoring/close-settings.ts (wrapUpDays)
 //          app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx
 // Table: SessionOutcome, StudentSessionEnrollment
@@ -16,6 +18,7 @@ import { clientIp } from "@/lib/request-ip";
 import { closeSettingsFor } from "@/lib/tutoring/close-settings";
 import { FAMILY_NOTE_MAX, needsWrapUp, OUTCOMES, wrapUpDeadline } from "@/lib/tutoring/wrap-up";
 import { loadWrapUp } from "@/lib/tutoring/wrap-up-load";
+import { carryAfterWrapUp } from "@/lib/tutoring/carry-over";
 
 const LEADERS = ["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"];
 const REASON_MAX = 500;
@@ -82,7 +85,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const students = await loadWrapUp(s.id, { studentIds: input.map((i) => i.studentId) });
     const byId = new Map(students.map((st) => [st.studentId, st]));
     const now = new Date();
-    const rows: { enrollmentId: string; familyNote: string | null; outcomes: (OutcomeInput & { suggested: SessionOutcomeKind | null })[] }[] = [];
+    const rows: { enrollmentId: string; studentId: string; familyNote: string | null; outcomes: (OutcomeInput & { suggested: SessionOutcomeKind | null })[] }[] = [];
     for (const i of input) {
       const st = byId.get(i.studentId);
       if (!st) return bad("A student is not booked into this session");
@@ -96,6 +99,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }
       rows.push({
         enrollmentId: st.enrollmentId,
+        studentId: i.studentId,
         familyNote: i.familyNote,
         outcomes: i.outcomes.map((o) => ({ ...o, suggested: st.lessons.find((l) => l.ageLessonId === o.ageLessonId)?.suggested ?? null })),
       });
@@ -114,6 +118,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       for (const r of rows) {
         await tx.studentSessionEnrollment.update({ where: { id: r.enrollmentId }, data: { wrapUpAt: now, wrapUpById: user.id, familyNote: r.familyNote } });
       }
+      // WF-3d: Continue work starts the student's next booked plan (or waits for it).
+      await carryAfterWrapUp(tx, { centreId: s.centreId, now, students: rows });
     });
 
     await auditUpdate(

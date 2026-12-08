@@ -127,6 +127,7 @@
 **Related files:**
 - `lib/tutoring/plan.ts`
 - `app/api/academic/sessions/manage/route.ts`
+- `lib/tutoring/carry-over.ts`
 
 **Tables:** `SessionPlanItem`
 

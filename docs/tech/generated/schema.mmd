@@ -713,6 +713,7 @@ erDiagram
     timestamp_3 completedAt
     timestamp_3 createdAt
     timestamp_3 updatedAt
+    text carriedFromId FK
   }
   e53["SessionPresenceLog"] {
     text id PK
@@ -1113,6 +1114,7 @@ erDiagram
   e36 }o--o| e26 : "foreign key"
   e49 }o--|| e20 : "foreign key"
   e52 }o--o| e28 : "foreign key"
+  e52 }o--o| e52 : "foreign key"
   e52 }o--o| e6 : "foreign key"
   e52 }o--|| e20 : "foreign key"
   e52 }o--|| e58 : "foreign key"

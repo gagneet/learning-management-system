@@ -158,7 +158,8 @@
       "data_flow": "POST /api/academic/sessions/manage → generateSessionPlans → StudentAgeAssessment + AgeAssessmentLesson → SessionPlanItem (centre-scoped)",
       "related": [
         "lib/tutoring/plan.ts",
-        "app/api/academic/sessions/manage/route.ts"
+        "app/api/academic/sessions/manage/route.ts",
+        "lib/tutoring/carry-over.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -492,6 +493,12 @@
     {
       "from": "lib/tutoring/session-plan.ts",
       "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-plan.ts",
+      "to": "lib/tutoring/carry-over.ts",
       "type": "related",
       "label": ""
     },

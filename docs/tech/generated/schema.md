@@ -719,6 +719,7 @@ erDiagram
     timestamp_3 completedAt
     timestamp_3 createdAt
     timestamp_3 updatedAt
+    text carriedFromId FK
   }
   e53["SessionPresenceLog"] {
     text id PK
@@ -1119,6 +1120,7 @@ erDiagram
   e36 }o--o| e26 : "foreign key"
   e49 }o--|| e20 : "foreign key"
   e52 }o--o| e28 : "foreign key"
+  e52 }o--o| e52 : "foreign key"
   e52 }o--o| e6 : "foreign key"
   e52 }o--|| e20 : "foreign key"
   e52 }o--|| e58 : "foreign key"
@@ -1254,7 +1256,7 @@ erDiagram
 | `SLAConfig` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Session` | PostgreSQL table | 23 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `SessionOutcome` | PostgreSQL table | 9 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | yes |
-| `SessionPlanItem` | PostgreSQL table | 15 | prisma/migrations/20261201050000_session_plan/migration.sql | yes |
+| `SessionPlanItem` | PostgreSQL table | 16 | prisma/migrations/20261201050000_session_plan/migration.sql, prisma/migrations/20261208160000_plan_item_carry_over/migration.sql | yes |
 | `SessionPresenceLog` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `SessionTemplate` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql | yes |
 | `StudentAccount` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |

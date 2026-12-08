@@ -1,0 +1,253 @@
+{
+  "tag": "carry-over",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "tag": "carry-over",
+      "layer": "router",
+      "description": "WF-3d: saving the wrap-up carries Continue work into the next booked plan (carryAfterWrapUp).",
+      "data_flow": "wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)",
+      "related": [
+        "lib/tutoring/wrap-up.ts",
+        "lib/tutoring/wrap-up-load.ts",
+        "lib/tutoring/carry-over.ts",
+        "lib/tutoring/close-settings.ts (wrapUpDays)",
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "SessionOutcome",
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/session-wrap-up.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/tutoring/PlanEditor.tsx",
+      "tag": "carry-over",
+      "layer": "frontend",
+      "description": "WF-3d: \"Carried over from Tue 8 Dec\" beside a carried plan item.",
+      "data_flow": "session page props → PATCH /api/academic/plan-items/[id] → router.refresh (centre-scoped)",
+      "related": [
+        "app/api/academic/plan-items/[id]/route.ts",
+        "app/dashboard/tutor/sessions/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "lib/tutoring/carry-over.ts",
+      "tag": "carry-over",
+      "layer": "service",
+      "description": "WF-3d: work not finished in a session (outcome Continue) starts the student's next booked plan.",
+      "data_flow": "wrap-up save (carryAfterWrapUp) / session plans generated (generateSessionPlans) → SessionPlanItem copies with",
+      "related": [
+        "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+        "lib/tutoring/session-plan.ts",
+        "components/tutoring/PlanEditor.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "SessionPlanItem"
+      ],
+      "tests": [
+        "tests/api/carry-over.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/session-plan.ts",
+      "tag": "carry-over",
+      "layer": "service",
+      "description": "WF-3d: a new plan starts with the student's waiting Continue work (carryOverInto).",
+      "data_flow": "POST /api/academic/sessions/manage → generateSessionPlans → StudentAgeAssessment + AgeAssessmentLesson → SessionPlanItem (centre-scoped)",
+      "related": [
+        "lib/tutoring/plan.ts",
+        "app/api/academic/sessions/manage/route.ts",
+        "lib/tutoring/carry-over.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "SessionPlanItem"
+      ],
+      "tests": [
+        "tests/api/tutoring-session-plan.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/carry-over.test.ts",
+      "tag": "carry-over",
+      "layer": "test",
+      "description": "WF-3d: work not finished in a session (outcome Continue) starts the student's next booked plan.",
+      "data_flow": "tests → lib/tutoring/carry-over.ts (mock transaction) (centre-scoped)",
+      "related": [
+        "lib/tutoring/carry-over.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "POST /api/academic/sessions/[sessionId]/wrap-up",
+      "type": "data_flow",
+      "label": "wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/wrap-up.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/wrap-up-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/carry-over.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/close-settings.ts (wrapUpDays)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanEditor.tsx",
+      "to": "PATCH /api/academic/plan-items/[id]",
+      "type": "data_flow",
+      "label": "session page props → PATCH /api/academic/plan-items/[id]"
+    },
+    {
+      "from": "components/tutoring/PlanEditor.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/plan-items/[id] → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/PlanEditor.tsx",
+      "to": "app/api/academic/plan-items/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanEditor.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/carry-over.ts",
+      "to": "SessionPlanItem copies with",
+      "type": "data_flow",
+      "label": "wrap-up save (carryAfterWrapUp) / session plans generated (generateSessionPlans) → SessionPlanItem copies with"
+    },
+    {
+      "from": "lib/tutoring/carry-over.ts",
+      "to": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/carry-over.ts",
+      "to": "lib/tutoring/session-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/carry-over.ts",
+      "to": "components/tutoring/PlanEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-plan.ts",
+      "to": "generateSessionPlans",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/manage → generateSessionPlans"
+    },
+    {
+      "from": "lib/tutoring/session-plan.ts",
+      "to": "StudentAgeAssessment + AgeAssessmentLesson",
+      "type": "data_flow",
+      "label": "generateSessionPlans → StudentAgeAssessment + AgeAssessmentLesson"
+    },
+    {
+      "from": "lib/tutoring/session-plan.ts",
+      "to": "SessionPlanItem (centre-scoped)",
+      "type": "data_flow",
+      "label": "StudentAgeAssessment + AgeAssessmentLesson → SessionPlanItem (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/session-plan.ts",
+      "to": "lib/tutoring/plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-plan.ts",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-plan.ts",
+      "to": "lib/tutoring/carry-over.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/carry-over.test.ts",
+      "to": "lib/tutoring/carry-over.ts (mock transaction) (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/carry-over.ts (mock transaction) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/carry-over.test.ts",
+      "to": "lib/tutoring/carry-over.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "SessionOutcome",
+      "SessionPlanItem",
+      "StudentSessionEnrollment"
+    ]
+  },
+  "feature_toggles": []
+}

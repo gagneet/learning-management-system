@@ -1,5 +1,6 @@
 "use client";
 // @featuretrace:tutoring-plan — Each student's plan for a session; the tutor reorders, retitles, re-times, skips or marks items.
+// @featuretrace:carry-over — WF-3d: "Carried over from Tue 8 Dec" beside a carried plan item.
 // Layer: frontend
 // Data flow: session page props → PATCH /api/academic/plan-items/[id] → router.refresh (centre-scoped)
 // Related: app/api/academic/plan-items/[id]/route.ts
@@ -18,6 +19,8 @@ export interface PlanItemView {
   startMinute: number;
   plannedMinutes: number;
   status: PlanItemStatus;
+  /** WF-3d: "Tue 8 Dec" when this item was carried over from an earlier session (centre time). */
+  carriedFrom?: string | null;
 }
 export interface StudentPlanView {
   enrollmentId: string;
@@ -77,6 +80,7 @@ export default function PlanEditor({ plans }: { plans: StudentPlanView[] }) {
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${KIND[item.kind].cls}`}>{KIND[item.kind].label}</span>
                 <span className={`min-w-32 flex-1 ${item.status === "SKIPPED" ? "text-ink-3 line-through dark:text-gray-400" : "text-ink dark:text-white"}`}>
                   {item.title}
+                  {item.carriedFrom && <span className="ml-2 text-xs text-ink-2 dark:text-gray-300">Carried over from {item.carriedFrom}</span>}
                 </span>
                 <span className="text-xs text-ink-2 dark:text-gray-300">{STATUS[item.status]}</span>
                 <label className="sr-only" htmlFor={`min-${item.id}`}>Minutes for {item.title}</label>

@@ -183,6 +183,17 @@ describe("PATCH /api/academic/plan-items/[id]", () => {
     expect(db.exerciseAttempt.findFirst).not.toHaveBeenCalled();
   });
 
+  it("WF-3d: once the wrap-up of a Completed session is saved, nobody can change its plan; before it, the tutor still can", async () => {
+    asUser("TEACHER", "t1");
+    const done = (wrapUpAt: Date | null) => item({ status: "IN_PROGRESS", kind: "TUTOR_LED", enrollment: { studentId: "st1", wrapUpAt, session: { tutorId: "t1", status: "COMPLETED", centreId: "c1" } } });
+    db.sessionPlanItem.findUnique.mockResolvedValue(done(new Date()));
+    const res = await patchItem(req("/api/academic/plan-items/i1", "PATCH", { status: "DONE" }), ctx("i1"));
+    expect(res.status).toBe(409);
+    expect(db.sessionPlanItem.updateMany).not.toHaveBeenCalled();
+    db.sessionPlanItem.findUnique.mockResolvedValue(done(null));
+    expect((await patchItem(req("/api/academic/plan-items/i1", "PATCH", { status: "DONE" }), ctx("i1"))).status).toBe(200);
+  });
+
   it("records completion when an item is marked done", async () => {
     asUser("TEACHER", "t1");
     db.sessionPlanItem.findUnique.mockResolvedValue(item({ status: "IN_PROGRESS", kind: "TUTOR_LED" }));

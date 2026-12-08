@@ -148,6 +148,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261208160000_plan_item_carry_over/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }

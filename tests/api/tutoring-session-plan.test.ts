@@ -4,6 +4,9 @@
 // Related: lib/tutoring/session-plan.ts
 //          lib/tutoring/plan.ts
 import { generateSessionPlans } from "@/lib/tutoring/session-plan";
+import { carryOverInto } from "@/lib/tutoring/carry-over";
+
+vi.mock("@/lib/tutoring/carry-over", () => ({ carryOverInto: vi.fn() }));
 import type { Prisma } from "@prisma/client";
 
 const tx = {
@@ -70,4 +73,12 @@ it("warns when the group is too large for individual tutor time", async () => {
   const students = Array.from({ length: 13 }, (_, n) => ({ enrollmentId: `e${n}`, studentId: `x${n}`, subject: null }));
   const result = await generateSessionPlans(db, { centreId: "c1", lessonMinutes: 60, students });
   expect(result.warnings).toEqual(["TUTOR_TIME_SHORT"]);
+});
+
+it("WF-3d: each student's waiting Continue work is carried into the new plan, after it is created", async () => {
+  await generateSessionPlans(db, { centreId: "c1", lessonMinutes: 60, students: [{ enrollmentId: "e1", studentId: "s1", subject: null }] });
+  expect(carryOverInto).toHaveBeenCalledWith(db, { centreId: "c1", studentId: "s1", enrollmentId: "e1" });
+  expect((carryOverInto as unknown as { mock: { invocationCallOrder: number[] } }).mock.invocationCallOrder[0]).toBeGreaterThan(
+    tx.sessionPlanItem.createMany.mock.invocationCallOrder[0],
+  );
 });

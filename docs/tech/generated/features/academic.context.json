@@ -950,7 +950,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/PlanEditor.tsx:47"
+        "components/tutoring/PlanEditor.tsx:50"
       ],
       "stores": [
         "ActivityLog",
@@ -971,7 +971,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
-          "line": 58
+          "line": 61
         }
       ],
       "callers": [
@@ -984,6 +984,7 @@
         "PlatformSetting",
         "Session",
         "SessionOutcome",
+        "SessionPlanItem",
         "StudentSessionEnrollment"
       ],
       "resolution": [
@@ -1339,6 +1340,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutoring/carry-over.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/close-settings.ts",
       "layer": "service"
     },
@@ -1416,6 +1421,10 @@
     },
     {
       "path": "prisma/migrations/20261208140000_session_wrap_up/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208160000_plan_item_carry_over/migration.sql",
       "layer": "model"
     },
     {
@@ -2875,7 +2884,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/PlanEditor.tsx:47",
+          "components/tutoring/PlanEditor.tsx:50",
           "PATCH /api/academic/plan-items/{id}",
           "app/api/academic/plan-items/[id]/route.ts:26",
           "ActivityLog",
@@ -2885,7 +2894,7 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/tutoring/PlanEditor.tsx:47"
+          "components/tutoring/PlanEditor.tsx:50"
         ],
         "handler_locations": [
           "app/api/academic/plan-items/[id]/route.ts:26"
@@ -2909,20 +2918,21 @@
         "static_chain": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102",
           "POST /api/academic/sessions/{sessionId}/wrap-up",
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:58",
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:61",
           "AttendanceRecord",
           "AuditEvent",
           "Center",
           "PlatformSetting",
           "Session",
           "SessionOutcome",
+          "SessionPlanItem",
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:58"
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:61"
         ],
         "stores": [
           "AttendanceRecord",
@@ -2931,6 +2941,7 @@
           "PlatformSetting",
           "Session",
           "SessionOutcome",
+          "SessionPlanItem",
           "StudentSessionEnrollment"
         ],
         "resolution": [
