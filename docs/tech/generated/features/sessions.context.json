@@ -58,7 +58,9 @@
       ],
       "callers": [],
       "stores": [
+        "AttendanceRecord",
         "AuditEvent",
+        "CatchUpPackage",
         "Center",
         "HelpRequest",
         "Session",
@@ -137,6 +139,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/catchups.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/booking-conflicts.ts",
       "layer": "service"
     },
@@ -177,6 +183,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261209130000_attendance_location/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -200,6 +210,14 @@
     },
     {
       "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "CatchUpPackage",
       "kind": "postgres_table"
     },
     {
@@ -316,7 +334,9 @@
           "no static caller found",
           "PUT /api/sessions/{id}",
           "app/api/sessions/[id]/route.ts:17",
+          "AttendanceRecord",
           "AuditEvent",
+          "CatchUpPackage",
           "Center",
           "HelpRequest",
           "Session",
@@ -327,7 +347,9 @@
           "app/api/sessions/[id]/route.ts:17"
         ],
         "stores": [
+          "AttendanceRecord",
           "AuditEvent",
+          "CatchUpPackage",
           "Center",
           "HelpRequest",
           "Session",

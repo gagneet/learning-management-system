@@ -1758,7 +1758,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 27
+          "line": 28
         },
         "x-repolens-resolution": [
           "exact"
@@ -1805,7 +1805,7 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 150
+          "line": 151
         },
         "x-repolens-resolution": [
           "exact"
@@ -1816,7 +1816,15 @@
         ],
         "x-repolens-stores": [
           {
+            "name": "AttendanceRecord",
+            "kind": "postgres_table"
+          },
+          {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "CatchUpPackage",
             "kind": "postgres_table"
           },
           {
@@ -1870,7 +1878,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
-          "line": 29
+          "line": 34
         },
         "x-repolens-resolution": [
           "exact"
@@ -3942,7 +3950,15 @@
         "x-repolens-callers": [],
         "x-repolens-stores": [
           {
+            "name": "AttendanceRecord",
+            "kind": "postgres_table"
+          },
+          {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "CatchUpPackage",
             "kind": "postgres_table"
           },
           {

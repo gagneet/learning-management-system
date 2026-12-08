@@ -113,7 +113,7 @@
 
 > Focus panel: one-tap help steps + quick reply + link to the request's detail page.
 
-**Data flow:** console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)
+**Data flow:** console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,
 
 **Related files:**
 - `lib/tutoring/console.ts`

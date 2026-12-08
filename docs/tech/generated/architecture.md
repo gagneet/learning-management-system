@@ -76,8 +76,8 @@ flowchart LR
     a39["users: 3 endpoints"]
   end
   subgraph code["Code"]
-    c1["absences: 9 files"]
-    c2["academic: 67 files"]
+    c1["absences: 10 files"]
+    c2["academic: 68 files"]
     c3["admin: 9 files"]
     c4["assessment-export: 4 files"]
     c5["assessment-grid: 6 files"]
@@ -90,7 +90,7 @@ flowchart LR
     c12["catchups: 4 files"]
     c13["consents: 5 files"]
     c15["courses: 2 files"]
-    c16["dashboard: 39 files"]
+    c16["dashboard: 40 files"]
     c18["exercises: 14 files"]
     c20["finance: 11 files"]
     c21["gamification: 9 files"]
@@ -102,12 +102,12 @@ flowchart LR
     c27["marking-queue: 21 files"]
     c28["notifications: 8 files"]
     c29["promotion-tests: 13 files"]
-    c30["sessions: 17 files"]
+    c30["sessions: 19 files"]
     c31["student-goals: 7 files"]
     c32["student-placements: 16 files"]
     c33["student-traits: 4 files"]
     c34["students: 8 files"]
-    c35["supervisor-overview: 14 files"]
+    c35["supervisor-overview: 15 files"]
     c36["tickets: 7 files"]
     c37["tutor-notes: 9 files"]
     c38["tutor-stars: 11 files"]
@@ -125,14 +125,14 @@ flowchart LR
     s8["AgeLessonCompletion (PostgreSQL table)"]
     s9["AgeAssessmentLesson (PostgreSQL table)"]
     s10["AssessmentAge (PostgreSQL table)"]
-    s11["ActivityLog (PostgreSQL table)"]
-    s12["CatchUpPackage (PostgreSQL table)"]
-    s13["ClassCohort (PostgreSQL table)"]
-    s14["Exercise (PostgreSQL table)"]
-    s15["HomeworkAssignment (PostgreSQL table)"]
-    s16["Notification (PostgreSQL table)"]
-    s17["AgePromotionAttempt (PostgreSQL table)"]
-    s18["AttendanceRecord (PostgreSQL table)"]
+    s11["CatchUpPackage (PostgreSQL table)"]
+    s12["ActivityLog (PostgreSQL table)"]
+    s13["AttendanceRecord (PostgreSQL table)"]
+    s14["ClassCohort (PostgreSQL table)"]
+    s15["Exercise (PostgreSQL table)"]
+    s16["HomeworkAssignment (PostgreSQL table)"]
+    s17["Notification (PostgreSQL table)"]
+    s18["AgePromotionAttempt (PostgreSQL table)"]
     s19["ExerciseAttempt (PostgreSQL table)"]
     s20["GuardianConsent (PostgreSQL table)"]
     s21["Invoice (PostgreSQL table)"]
@@ -267,9 +267,9 @@ flowchart LR
   f9 --> a9
   c1 --> s0
   c1 --> s1
-  c1 --> s12
-  c1 --> s16
-  c1 --> s18
+  c1 --> s11
+  c1 --> s13
+  c1 --> s17
   c1 --> s2
   c1 --> s5
   c10 --> s0
@@ -286,7 +286,7 @@ flowchart LR
   c11 --> s3
   c11 --> s6
   c12 --> s0
-  c12 --> s12
+  c12 --> s11
   c13 --> s0
   c13 --> s1
   c13 --> s20
@@ -300,7 +300,7 @@ flowchart LR
   c16 --> s13
   c16 --> s14
   c16 --> s15
-  c16 --> s17
+  c16 --> s16
   c16 --> s18
   c16 --> s19
   c16 --> s2
@@ -339,9 +339,9 @@ flowchart LR
   c16 --> s7
   c16 --> s8
   c16 --> s9
-  c18 --> s11
-  c18 --> s14
+  c18 --> s12
   c18 --> s15
+  c18 --> s16
   c18 --> s19
   c18 --> s42
   c18 --> s5
@@ -354,7 +354,7 @@ flowchart LR
   c2 --> s14
   c2 --> s15
   c2 --> s16
-  c2 --> s18
+  c2 --> s17
   c2 --> s19
   c2 --> s2
   c2 --> s20
@@ -393,7 +393,7 @@ flowchart LR
   c22 --> s34
   c22 --> s37
   c23 --> s0
-  c23 --> s13
+  c23 --> s14
   c23 --> s41
   c24 --> s31
   c24 --> s57
@@ -401,13 +401,13 @@ flowchart LR
   c24 --> s7
   c25 --> s8
   c26 --> s0
-  c26 --> s14
+  c26 --> s15
   c26 --> s9
   c27 --> s0
   c27 --> s1
-  c27 --> s11
-  c27 --> s15
-  c27 --> s17
+  c27 --> s12
+  c27 --> s16
+  c27 --> s18
   c27 --> s2
   c27 --> s22
   c27 --> s3
@@ -417,14 +417,14 @@ flowchart LR
   c27 --> s6
   c27 --> s8
   c28 --> s1
-  c28 --> s16
+  c28 --> s17
   c28 --> s29
   c28 --> s5
   c29 --> s0
   c29 --> s1
   c29 --> s10
-  c29 --> s16
   c29 --> s17
+  c29 --> s18
   c29 --> s25
   c29 --> s26
   c29 --> s3
@@ -433,7 +433,7 @@ flowchart LR
   c29 --> s9
   c3 --> s1
   c3 --> s10
-  c3 --> s13
+  c3 --> s14
   c3 --> s2
   c3 --> s29
   c3 --> s33
@@ -441,6 +441,8 @@ flowchart LR
   c3 --> s7
   c30 --> s0
   c30 --> s1
+  c30 --> s11
+  c30 --> s13
   c30 --> s2
   c30 --> s20
   c30 --> s24
@@ -455,7 +457,7 @@ flowchart LR
   c32 --> s0
   c32 --> s1
   c32 --> s10
-  c32 --> s16
+  c32 --> s17
   c32 --> s2
   c32 --> s25
   c32 --> s26
@@ -476,9 +478,9 @@ flowchart LR
   c34 --> s55
   c34 --> s7
   c35 --> s1
-  c35 --> s12
-  c35 --> s15
-  c35 --> s18
+  c35 --> s11
+  c35 --> s13
+  c35 --> s16
   c35 --> s2
   c35 --> s21
   c35 --> s22
@@ -494,7 +496,7 @@ flowchart LR
   c36 --> s59
   c37 --> s0
   c37 --> s1
-  c37 --> s11
+  c37 --> s12
   c37 --> s46
   c37 --> s5
   c38 --> s0
@@ -506,15 +508,15 @@ flowchart LR
   c39 --> s1
   c4 --> s4
   c5 --> s1
-  c5 --> s13
+  c5 --> s14
   c5 --> s4
   c6 --> s10
-  c6 --> s17
+  c6 --> s18
   c6 --> s4
   c6 --> s8
   c7 --> s0
   c7 --> s10
-  c7 --> s14
+  c7 --> s15
   c7 --> s9
   c8 --> s0
   c8 --> s1

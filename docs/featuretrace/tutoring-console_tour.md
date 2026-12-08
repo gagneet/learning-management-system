@@ -22,7 +22,7 @@
 
 > Live tutor console: loads every enrolled student's state; ?focus= opens one student.
 
-**Data flow:** auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins
+**Data flow:** auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins + register
 
 **Related files:**
 - `lib/tutoring/console.ts`
@@ -35,7 +35,7 @@
 
 > Console view parts (no hooks): student tile, "Needs you now" queue, "Room at a glance".
 
-**Data flow:** console page tiles (studentState, studentLocation, waitMinutes) → TutorConsole → these parts
+**Data flow:** console page tiles (studentState, studentLocation, waitMinutes, suggestPresent) → TutorConsole → these parts
 
 **Related files:**
 - `lib/tutoring/console.ts`
@@ -48,7 +48,7 @@
 
 > Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
 
-**Data flow:** console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)
+**Data flow:** console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,
 
 **Related files:**
 - `lib/tutoring/console.ts`
@@ -78,7 +78,7 @@
 
 > How much each student needs the tutor right now, and who may run the console.
 
-**Data flow:** console page → studentState/sortByNeed → tiles; visits route → recordWork(TUTOR_VISIT) (centre-scoped)
+**Data flow:** console page → studentState/sortByNeed/hasArrived/suggestPresent → tiles; presence → POST sessions/[sessionId]/attendance; visits route → recordWork(TUTOR_VISIT) (centre-scoped)
 
 **Related files:**
 - `app/dashboard/tutor/sessions/[id]/live/page.tsx`
