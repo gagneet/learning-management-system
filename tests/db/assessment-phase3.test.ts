@@ -7,6 +7,7 @@
  *   • CSV export data shape
  *   • Seed data expected shape for Phase 3
  */
+import { CONTENT_SUBJECTS, contentLessons } from "@/prisma/seed-level-exercises";
 
 // ── Types (matching the Prisma schema) ────────────────────────────────────────
 
@@ -366,10 +367,11 @@ describe("Assessment Age Level Seed Shape", () => {
     expect(labels).toContain("Year 8");
   });
 
-  test("lesson count: 9 levels × 3 subjects (English, Maths, Science) × 6 lessons = 162 total", () => {
-    const LEVELS = 9;
-    const SUBJECTS = 3;
-    const LESSONS_PER_LEVEL = 6;
-    expect(LEVELS * SUBJECTS * LESSONS_PER_LEVEL).toBe(162);
+  test("lesson count: 9 levels × (6 each for English, Maths, Science, Reading, Writing + 4 STEM projects) = 306 total", () => {
+    const total = AGE_LEVEL_DEFS.reduce(
+      (sum, d) => sum + 6 * 2 + CONTENT_SUBJECTS.reduce((n, s) => n + contentLessons(s, d.ageYear).length, 0),
+      0,
+    );
+    expect(total).toBe(306);
   });
 });
