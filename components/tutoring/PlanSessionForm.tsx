@@ -23,7 +23,7 @@ import { inputClass, labelClass, primaryButton } from "@/components/templates/Fo
 import { planLanes, previewPlans, type PreviewStudent } from "@/lib/tutoring/session-views";
 import { overlaps, overrideTick } from "@/lib/tutoring/booking-conflicts";
 import { formatInZone, zonedTimeToUtc } from "@/lib/academic/timezone";
-import { defaultPlanSubject } from "@/lib/tutoring/plan";
+import { defaultPlanSubject, noLessonWarning } from "@/lib/tutoring/plan";
 
 export interface PlannerLesson {
   id: string;
@@ -222,6 +222,7 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
             {visible.map((s) => {
               const on = s.id in picked;
               const busy = busyWith(s);
+              const noLesson = on ? noLessonWarning(s.placements, picked[s.id], subjectName) : null;
               return (
                 <li key={s.id} className={`flex flex-col gap-1.5 border-b border-line-soft px-4 py-2.5 last:border-b-0 dark:border-gray-700 ${on ? "bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700" : ""}`}>
                   {/* The whole row is the label, so the touch target is ≥ 44 px (touch-targets.spec). */}
@@ -253,11 +254,9 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
                     </select>
                   )}
                   {/* WF-7: say so before the session exists, not when the student opens an empty plan. */}
-                  {on && !placementOf(s)?.lesson && (
+                  {noLesson && (
                     <p role="status" data-testid="no-lesson-warning" className="ml-8 text-xs text-[#A8521A] dark:text-amber-300">
-                      {s.placements.length === 0
-                        ? "Not placed in a subject yet: the plan will be general practice with no lesson or exercise."
-                        : `No ${subjectName(placementOf(s)?.subject ?? "")} lesson ready at this level: the plan will have no lesson or exercise.${s.placements.some((p) => p.lesson) ? " Pick another subject above." : ""}`}
+                      {noLesson}
                     </p>
                   )}
                 </li>

@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Session`, `SessionPlanItem`, `StudentSessionEnrollment` |
-| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-plan-routes.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-plan.test.ts`, `tests/api/tutoring-session-plan.test.ts` |
-| Files in chain | 13 |
+| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/seed-level-exercises.test.ts`, `tests/api/tutoring-plan-routes.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-plan.test.ts`, `tests/api/tutoring-session-plan.test.ts` |
+| Files in chain | 14 |
 
 ---
 
@@ -150,9 +150,23 @@
 
 ---
 
+### 🌱 Seed Layer
+
+**Step 10** — `prisma/seed-level-exercises.ts`
+
+> Seeded level curriculum content: exercises for English/Maths, Science lessons and exercises.
+
+**Data flow:** prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)
+
+**Related files:**
+- `prisma/seed.ts`
+- `app/dashboard/tutor/planner/page.tsx`
+
+---
+
 ### 🧪 Test Layer
 
-**Step 10** — `tests/api/tutoring-plan-routes.test.ts`
+**Step 11** — `tests/api/tutoring-plan-routes.test.ts`
 
 > TC-5 routes: session create generates plans; plan items change with role rules, work record and audit.
 
@@ -165,7 +179,7 @@
 
 ---
 
-**Step 11** — `tests/api/tutoring-plan.test.ts`
+**Step 12** — `tests/api/tutoring-plan.test.ts`
 
 > TC-5 rules: per-student plan generation, tutor-led staggering, item transitions.
 
@@ -177,7 +191,7 @@
 
 ---
 
-**Step 12** — `tests/api/tutoring-session-plan.test.ts`
+**Step 13** — `tests/api/tutoring-session-plan.test.ts`
 
 > TC-5 service: plans are generated from each student's placement and centre curriculum.
 
@@ -189,7 +203,7 @@
 
 ---
 
-**Step 13** — `tests/tutoring-plan.spec.ts`
+**Step 14** — `tests/tutoring-plan.spec.ts`
 
 > E2E: a tutor plans a session for two students and adjusts the generated plans.
 

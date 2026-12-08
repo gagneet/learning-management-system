@@ -20,7 +20,7 @@
 - ~~"Says finished" marker for the tutor on student-finished written work with no photo~~ (wf-11-marking: console focus checklist)
 - ~~First-try and final results in the tutor's record (needed by WF-3e)~~ (WF-3e: wrap-up shows both)
 - ~~Default the planner's subject to one that has a lesson when the most recent has none~~ (wf-11-marking: `defaultPlanSubject`)
-- Science (and STEM) have no level lessons in the seed: content, or hide those subjects from planning
+- ~~Science (and STEM) have no level lessons in the seed: content, or hide those subjects from planning~~ ([WF-7b](WF-7b-science-content.md): 6 Science lessons per level seeded; STEM, Reading and Writing are not seeded and get the planner flag "No STEM lessons at …: pick another subject above or add content")
 
 **Scope**: `app/api/academic/plan-items/[id]/route.ts`, `lib/tutoring/plan.ts`, `lib/tutoring/session-plan.ts`,
 `components/tutoring/PlanSessionForm.tsx`, `components/tutoring/StudentWorkspace.tsx`, `lib/exercises.ts`.

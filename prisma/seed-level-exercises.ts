@@ -1,5 +1,11 @@
-// Demo exercises for the seeded level curriculum (6 lessons × ENGLISH/MATHEMATICS per level).
-// Deterministic so reseeding gives the same items; checked by tests/api/seed-level-exercises.test.ts.
+// @featuretrace:tutoring-plan — Seeded level curriculum content: exercises for English/Maths, Science lessons and exercises.
+// Layer: seed
+// Data flow: prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)
+// Related: prisma/seed.ts
+//          app/dashboard/tutor/planner/page.tsx
+// Tests: tests/api/seed-level-exercises.test.ts
+// Demo exercises for the seeded level curriculum (6 lessons × ENGLISH/MATHEMATICS/SCIENCE per level).
+// Deterministic so reseeding gives the same items.
 import type { ExerciseType } from "@prisma/client";
 
 export interface LevelExercise {
@@ -95,7 +101,7 @@ const ENGLISH: Record<"young" | "middle" | "older", Mc[][]> = {
 };
 
 function english(age: number, lesson: number): LevelExercise {
-  const items = ENGLISH[age <= 7 ? "young" : age <= 10 ? "middle" : "older"][lesson];
+  const items = ENGLISH[band(age)][lesson];
   return {
     sequenceOrder: 1,
     exerciseType: "MULTIPLE_CHOICE",
@@ -110,6 +116,232 @@ function english(age: number, lesson: number): LevelExercise {
   };
 }
 
-export function levelExercises(subject: "ENGLISH" | "MATHEMATICS", ageYear: number, lessonIndex: number): LevelExercise[] {
+/** WF-7b: a Science level lesson. Each question lists its correct answer first; `science()` moves it to a varying position. */
+export interface ScienceLesson {
+  title: string;
+  strand: "Biological sciences" | "Chemical sciences" | "Earth and space sciences" | "Physical sciences" | "Science inquiry";
+  objectives: string[];
+  questions: [question: string, options: [correct: string, ...wrong: string[]]][];
+}
+
+// Bands follow the Australian Curriculum (Science) year levels: Foundation–Year 2, Years 3–5, Years 6–8.
+const SCIENCE: Record<"young" | "middle" | "older", ScienceLesson[]> = {
+  young: [
+    {
+      title: "Living things and their needs",
+      strand: "Biological sciences",
+      objectives: ["Tell living things from non-living things", "Name what plants and animals need to live"],
+      questions: [
+        ["Which of these is a living thing?", ["a tree", "a rock", "a chair"]],
+        ["What do plants need to grow?", ["water and sunlight", "sand only", "darkness"]],
+        ["Which animal has feathers?", ["a bird", "a fish", "a dog"]],
+      ],
+    },
+    {
+      title: "Everyday materials",
+      strand: "Chemical sciences",
+      objectives: ["Describe materials by what they look and feel like", "Choose a material for a job"],
+      questions: [
+        ["Which material can you see through?", ["glass", "wood", "brick"]],
+        ["Which material would keep you dry in the rain?", ["plastic", "paper", "cardboard"]],
+        ["What happens to ice when it is left in the sun?", ["it melts", "it gets bigger", "it turns into wood"]],
+      ],
+    },
+    {
+      title: "Pushes and pulls",
+      strand: "Physical sciences",
+      objectives: ["Describe a push and a pull", "Explain how shape changes the way things move"],
+      questions: [
+        ["Kicking a ball is a…", ["push", "pull", "sound"]],
+        ["Opening a drawer towards you is a…", ["pull", "push", "light"]],
+        ["Which will roll most easily down a ramp?", ["a ball", "a block", "a book"]],
+      ],
+    },
+    {
+      title: "The sky and the seasons",
+      strand: "Earth and space sciences",
+      objectives: ["Describe what we see in the day and night sky", "Name the seasons and their weather"],
+      questions: [
+        ["What gives us light during the day?", ["the Sun", "the Moon", "the clouds"]],
+        ["What can we often see in the sky at night?", ["the Moon and stars", "a rainbow", "the Sun"]],
+        ["Which season is usually the coldest?", ["winter", "summer", "spring"]],
+      ],
+    },
+    {
+      title: "Light and sound",
+      strand: "Physical sciences",
+      objectives: ["Name sources of light", "Explain that sounds are made by things that vibrate"],
+      questions: [
+        ["Which of these makes its own light?", ["a torch", "a mirror", "a book"]],
+        ["What do we hear sounds with?", ["our ears", "our eyes", "our nose"]],
+        ["A shadow forms when an object blocks…", ["light", "sound", "water"]],
+      ],
+    },
+    {
+      title: "Observing and asking questions",
+      strand: "Science inquiry",
+      objectives: ["Use the senses to observe", "Compare things in a simple test"],
+      questions: [
+        ["Which sense do you use to see colours?", ["sight", "hearing", "smell"]],
+        ["Mia wants to find out which ball bounces highest. What should she do?", ["drop each ball from the same height", "guess", "throw the balls away"]],
+        ["A tally chart helps us to…", ["record what we count", "paint a picture", "read a story"]],
+      ],
+    },
+  ],
+  middle: [
+    {
+      title: "Life cycles",
+      strand: "Biological sciences",
+      objectives: ["Describe the stages of an animal life cycle", "List features shared by all living things"],
+      questions: [
+        ["Which is the order of a butterfly's life cycle?", ["egg, caterpillar, pupa, butterfly", "caterpillar, egg, butterfly, pupa", "pupa, egg, caterpillar, butterfly"]],
+        ["Which is true of all living things?", ["they grow", "they are green", "they can fly"]],
+        ["A young frog that lives in water and has a tail is a…", ["tadpole", "caterpillar", "chick"]],
+      ],
+    },
+    {
+      title: "Solids, liquids and gases",
+      strand: "Chemical sciences",
+      objectives: ["Sort materials into solids, liquids and gases", "Describe how heating and cooling change state"],
+      questions: [
+        ["Liquid water turning into ice is called…", ["freezing", "melting", "evaporating"]],
+        ["Which of these is a gas?", ["steam", "ice", "milk"]],
+        ["Which takes the shape of its container but keeps the same volume?", ["a liquid", "a solid", "a gas"]],
+      ],
+    },
+    {
+      title: "Day, night and Earth's rotation",
+      strand: "Earth and space sciences",
+      objectives: ["Explain day and night with Earth's rotation", "Describe the Sun's apparent path across the sky"],
+      questions: [
+        ["What causes day and night?", ["Earth spinning on its axis", "the Sun moving around Earth", "clouds covering the Sun"]],
+        ["About how long does Earth take to spin around once?", ["24 hours", "1 hour", "365 days"]],
+        ["The Sun appears to rise in the…", ["east", "west", "south"]],
+      ],
+    },
+    {
+      title: "Forces, friction and magnets",
+      strand: "Physical sciences",
+      objectives: ["Identify contact and non-contact forces", "Predict how surfaces affect friction"],
+      questions: [
+        ["On which surface will a toy car slow down fastest?", ["carpet", "ice", "a polished floor"]],
+        ["Which force pulls objects down towards Earth?", ["gravity", "friction", "magnetism"]],
+        ["Which object will a magnet attract?", ["a steel paperclip", "a plastic spoon", "a wooden pencil"]],
+      ],
+    },
+    {
+      title: "Food chains and adaptations",
+      strand: "Biological sciences",
+      objectives: ["Describe producers and consumers in a food chain", "Explain how adaptations help living things survive"],
+      questions: [
+        ["Plants are called producers because they…", ["make their own food using sunlight", "eat other animals", "only live in water"]],
+        ["In the food chain grass → grasshopper → bird, what does the grasshopper eat?", ["grass", "the bird", "nothing"]],
+        ["Why do many desert animals come out at night?", ["it is cooler", "it is brighter", "there is more rain"]],
+      ],
+    },
+    {
+      title: "Fair tests",
+      strand: "Science inquiry",
+      objectives: ["Plan a fair test that changes one variable", "Choose equipment to measure results"],
+      questions: [
+        ["In a fair test you change…", ["only one thing", "everything", "nothing"]],
+        ["Why do scientists repeat an experiment?", ["to check the results are reliable", "to make it take longer", "to get a different answer"]],
+        ["Which instrument measures temperature?", ["a thermometer", "a ruler", "a stopwatch"]],
+      ],
+    },
+  ],
+  older: [
+    {
+      title: "Cells and classification",
+      strand: "Biological sciences",
+      objectives: ["Describe cells as the basic units of living things", "Classify animals using features such as a backbone"],
+      questions: [
+        ["What is the basic unit of all living things?", ["the cell", "the organ", "the tissue"]],
+        ["Animals with a backbone are called…", ["vertebrates", "invertebrates", "insects"]],
+        ["Which part of a plant cell carries out photosynthesis?", ["the chloroplast", "the nucleus", "the cell wall"]],
+      ],
+    },
+    {
+      title: "Mixtures and changes",
+      strand: "Chemical sciences",
+      objectives: ["Tell reversible from irreversible changes", "Choose a method to separate a mixture"],
+      questions: [
+        ["Which is an irreversible change?", ["burning paper", "melting ice", "freezing water"]],
+        ["Which method separates sand from water?", ["filtering", "using a magnet", "stirring"]],
+        ["Salt dissolved in water is a…", ["solution", "pure element", "gas"]],
+      ],
+    },
+    {
+      title: "Electrical circuits and energy",
+      strand: "Physical sciences",
+      objectives: ["Build and describe a complete circuit", "Identify conductors, insulators and energy transfers"],
+      questions: [
+        ["Which material is a good electrical conductor?", ["copper", "rubber", "plastic"]],
+        ["A bulb in a simple circuit lights up only when the circuit is…", ["complete (closed)", "open", "broken"]],
+        ["Solar panels change light energy into…", ["electrical energy", "sound energy", "nuclear energy"]],
+      ],
+    },
+    {
+      title: "Earth, Sun and Moon",
+      strand: "Earth and space sciences",
+      objectives: ["Explain the seasons with the tilt of Earth's axis", "Describe renewable and non-renewable resources"],
+      questions: [
+        ["What causes the seasons on Earth?", ["the tilt of Earth's axis", "Earth's distance from the Sun", "the phases of the Moon"]],
+        ["Which is a renewable energy resource?", ["wind", "coal", "natural gas"]],
+        ["The Moon shines because it…", ["reflects light from the Sun", "makes its own light", "is very hot"]],
+      ],
+    },
+    {
+      title: "Forces and motion",
+      strand: "Physical sciences",
+      objectives: ["Describe balanced and unbalanced forces", "Compare gravity on Earth and the Moon"],
+      questions: [
+        ["Which unit measures force?", ["the newton", "the kilogram", "the metre"]],
+        ["When the forces on an object are balanced, its motion…", ["does not change", "always speeds up", "always reverses"]],
+        ["Compared with Earth, gravity on the Moon is…", ["weaker", "stronger", "the same"]],
+      ],
+    },
+    {
+      title: "Rocks and the water cycle",
+      strand: "Earth and space sciences",
+      objectives: ["Describe the processes of the water cycle", "Name how igneous and sedimentary rocks form"],
+      questions: [
+        ["Which process in the water cycle turns liquid water into water vapour?", ["evaporation", "condensation", "precipitation"]],
+        ["Rock formed when lava or magma cools is called…", ["igneous", "sedimentary", "metamorphic"]],
+        ["Fossils are most often found in which type of rock?", ["sedimentary", "igneous", "metamorphic"]],
+      ],
+    },
+  ],
+};
+
+export const SCIENCE_LESSONS_PER_LEVEL = 6;
+const band = (age: number): "young" | "middle" | "older" => (age <= 7 ? "young" : age <= 10 ? "middle" : "older");
+
+/** WF-7b: the Science lessons seeded at an assessment age (5–7 = F–Year 2, 8–10 = Years 3–5, 11–13 = Years 6–8). */
+export function scienceLessons(age: number): ScienceLesson[] {
+  return SCIENCE[band(age)];
+}
+
+function science(age: number, lesson: number): LevelExercise {
+  const items: Mc[] = scienceLessons(age)[lesson].questions.map(([question, [correct, ...wrong]], q) => {
+    const at = (lesson + q) % (wrong.length + 1); // vary where the answer sits
+    return [question, [...wrong.slice(0, at), correct, ...wrong.slice(at)], at];
+  });
+  return {
+    sequenceOrder: 1,
+    exerciseType: "MULTIPLE_CHOICE",
+    title: "Check your understanding",
+    instructions: "Choose the best answer for each question.",
+    questions: items.map(([question, options]) => ({ question, options })),
+    expectedAnswers: items.map(([, , answer], questionIndex) => ({ questionIndex, answer })),
+    maxScore: 10,
+    timeLimit: age <= 7 ? 10 : 15,
+    isAutoGradable: true,
+    difficulty: difficulty(age),
+  };
+}
+
+export function levelExercises(subject: "ENGLISH" | "MATHEMATICS" | "SCIENCE", ageYear: number, lessonIndex: number): LevelExercise[] {
+  if (subject === "SCIENCE") return [science(ageYear, lessonIndex)];
   return [subject === "MATHEMATICS" ? maths(ageYear, lessonIndex) : english(ageYear, lessonIndex)];
 }

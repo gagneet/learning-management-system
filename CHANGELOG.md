@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Class schedules and room changes are checked for clashes** (WF-10b): adding a schedule rule to a class (`POST /api/academic/classes/[id]/schedule`) checks every session it would create against the centre's other sessions. A clash for the class's tutor on any date is refused (409, naming each clashing session and its date) and nothing is created, not even the rule; a clash for one of the class's students warns, and the form offers "Schedule them anyway" (`allowOverlap`, recorded in the audit). Changing a session's room (`PATCH /api/academic/sessions/[sessionId]/mode`) is refused when that room is already booked at the time; switching to online checks nothing.
+- **Science level lessons** (WF-7b): the seed now has 6 platform Science lessons at every assessment age 5–13, in three Australian Curriculum bands (Foundation–Year 2, Years 3–5, Years 6–8) across the biological, chemical, earth and space, physical sciences and science inquiry strands, each with objectives, a strand and an auto-graded multiple-choice check (3 questions). A Science placement now plans a real lesson and exercise instead of generic "Tutor-led teaching" / "Computer practice" items. STEM, Reading and Writing stay unseeded (STEM is project work with no level sequence).
+
+### Changed
+- Planner: the warning for a student whose subject has no lesson names the subject and level and says what to do: "No STEM lessons at 9.01 · Year 4: the plan will have no lesson or exercise. Pick another subject above or add content." (`noLessonWarning` in `lib/tutoring/plan.ts`).
 
 ## [2.0.0-beta.9] - 2026-12-08
 

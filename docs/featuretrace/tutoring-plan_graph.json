@@ -1,7 +1,7 @@
 {
   "tag": "tutoring-plan",
   "generated_by": "repolens featuretrace map",
-  "node_count": 13,
+  "node_count": 14,
   "nodes": [
     {
       "file": "app/api/academic/plan-items/[id]/route.ts",
@@ -175,6 +175,24 @@
       ],
       "tests": [
         "tests/api/tutoring-session-plan.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "prisma/seed-level-exercises.ts",
+      "tag": "tutoring-plan",
+      "layer": "seed",
+      "description": "Seeded level curriculum content: exercises for English/Maths, Science lessons and exercises.",
+      "data_flow": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)",
+      "related": [
+        "prisma/seed.ts",
+        "app/dashboard/tutor/planner/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seed-level-exercises.test.ts"
       ],
       "line_no": 1
     },
@@ -530,6 +548,30 @@
     {
       "from": "lib/tutoring/session-plan.ts",
       "to": "lib/tutoring/carry-over.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "AgeAssessmentLesson (centreId NULL) + Exercise",
+      "type": "data_flow",
+      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise"
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "planner lesson library (global)",
+      "type": "data_flow",
+      "label": "AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)"
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "prisma/seed.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "app/dashboard/tutor/planner/page.tsx",
       "type": "related",
       "label": ""
     },
