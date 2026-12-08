@@ -134,6 +134,7 @@
   "isUnique",
   "isoDay",
   "items",
+  "key",
   "label",
   "latest",
   "latestTutor",
@@ -239,18 +240,18 @@
   "lib/tutoring/session-capacity.ts::reserveSessionSeats",
   "lib/tutoring/work-record.ts::recordWork"
  ],
- "content_sha256": "c131f6eca63a9b08eeb7fc12c00dd6d5abcb94b4589562531c5464c1b3ed97d9",
+ "content_sha256": "d5c4a86899eca63360c519dca1f9be58f72468f108fe333b6b0247ce3532db36",
  "counts": {
-  "ambiguous_edges": 686,
+  "ambiguous_edges": 688,
   "duplicate_stable_ids": 0,
   "guarded": 0,
-  "javascript": 3620,
+  "javascript": 3623,
   "python": 0,
   "routed": 0,
   "stable_ids": 0,
-  "tests_name_ambiguous": 686,
-  "total": 3620,
-  "untested_upper_bound": 2704
+  "tests_name_ambiguous": 688,
+  "total": 3623,
+  "untested_upper_bound": 2706
  },
  "javascript_parser": "tree-sitter",
  "limits": [
