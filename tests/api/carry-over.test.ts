@@ -111,7 +111,7 @@ describe("carryAfterWrapUp", () => {
     expect(items.findMany.mock.calls[0][0].where).toEqual({
       carriedFrom: { enrollmentId: { in: ["e1"] } },
       status: "TODO",
-      enrollment: { session: { status: "SCHEDULED" } },
+      enrollment: { session: { status: { in: ["SCHEDULED", "LIVE"] } } },
     });
     expect(items.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ["copy1"] } } });
     expect(items.update).toHaveBeenCalledWith({ where: { id: "p1" }, data: { order: 1, startMinute: 6 } });

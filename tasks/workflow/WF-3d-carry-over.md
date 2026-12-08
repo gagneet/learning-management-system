@@ -17,7 +17,7 @@ student's next plan, labelled "Carried over from Tue 8 Dec" for the tutor.
     item waiting).
   - `carryOverInto(enrolment)`: copies waiting items first in the plan (same kind, title, minutes, exercise, lesson; TODO),
     renumbers the plan and keeps its first start minute (the student's staggered start).
-  - `carryAfterWrapUp`: on saving a wrap-up, untouched copies made earlier from those enrolments (TODO, in a Scheduled session)
+  - `carryAfterWrapUp`: on saving a wrap-up, untouched copies made earlier from those enrolments (TODO, in a Scheduled or Live session)
     are taken back first (the outcome may have changed), then each student's waiting work goes to their next booked session
     (Scheduled, in the future, same centre). With none booked, it waits.
 - `generateSessionPlans`: each new plan pulls the student's waiting work (so a session booked later still gets it).

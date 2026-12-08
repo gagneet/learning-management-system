@@ -77,7 +77,8 @@ export async function carryOverInto(
 }
 
 /**
- * After a wrap-up is saved: copies carried earlier from these enrolments that nobody has started are taken back (the outcome
+ * After a wrap-up is saved: copies carried earlier from these enrolments that nobody has started (in a session not yet over,
+ * Scheduled or Live) are taken back (the outcome
  * may have changed), then each student's Continue work goes to their next booked session, if there is one yet. With none,
  * the work waits and `generateSessionPlans` picks it up when the next session is planned.
  */
@@ -87,7 +88,7 @@ export async function carryAfterWrapUp(
 ): Promise<void> {
   const sources = args.students.map((s) => s.enrollmentId);
   const earlier = await tx.sessionPlanItem.findMany({
-    where: { carriedFrom: { enrollmentId: { in: sources } }, status: "TODO", enrollment: { session: { status: "SCHEDULED" } } },
+    where: { carriedFrom: { enrollmentId: { in: sources } }, status: "TODO", enrollment: { session: { status: { in: ["SCHEDULED", "LIVE"] } } } },
     select: { id: true, enrollmentId: true, startMinute: true },
   });
   if (earlier.length) {
