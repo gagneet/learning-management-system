@@ -93,7 +93,7 @@ flowchart LR
     n_flow_n_components_student_pages_HelpRequestRows_tsx_1["HelpRequestRows (pure, no hooks)"]
     n_app_dashboard_student_help_StudentHelpClient_tsx --> n_flow_n_components_student_pages_HelpRequestRows_tsx_1
     n_flow_n_components_tutoring_TutorConsole_tsx_0["console page props"]
-    n_flow_n_components_tutoring_TutorConsole_tsx_1["POST visits, PATCH help-requests, POST tutor-notes, PUT session status"]
+    n_flow_n_components_tutoring_TutorConsole_tsx_1["POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen"]
     n_flow_n_components_tutoring_TutorConsole_tsx_0 --> n_flow_n_components_tutoring_TutorConsole_tsx_1
     n_flow_n_components_tutoring_TutorConsole_tsx_2["router.refresh (centre-scoped)"]
     n_flow_n_components_tutoring_TutorConsole_tsx_1 --> n_flow_n_components_tutoring_TutorConsole_tsx_2

@@ -31,13 +31,14 @@
         "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
         "app/api/academic/sessions/[sessionId]/route.ts",
         "lib/tutoring/session-expiry.ts",
-        "components/tutoring/TutorConsole.tsx"
+        "components/tutoring/TutorConsole.tsx",
+        "app/api/academic/sessions/[sessionId]/reopen/route.ts"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/session-end.test.ts"
+        "tests/api/session-end.test.ts, tests/api/session-reopen.test.ts"
       ],
       "line_no": 1
     },
@@ -127,6 +128,12 @@
     {
       "from": "lib/tutoring/session-end.ts",
       "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
       "type": "related",
       "label": ""
     },

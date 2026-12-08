@@ -177,7 +177,7 @@
       "tag": "help-request",
       "layer": "frontend",
       "description": "Focus panel: one-tap help steps + quick reply + link to the request's detail page.",
-      "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)",
+      "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)",
       "related": [
         "lib/tutoring/console.ts",
         "components/tutoring/ConsoleParts.tsx",
@@ -458,15 +458,15 @@
     },
     {
       "from": "components/tutoring/TutorConsole.tsx",
-      "to": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status",
+      "to": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen",
       "type": "data_flow",
-      "label": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status"
+      "label": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen"
     },
     {
       "from": "components/tutoring/TutorConsole.tsx",
       "to": "router.refresh (centre-scoped)",
       "type": "data_flow",
-      "label": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)"
+      "label": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)"
     },
     {
       "from": "components/tutoring/TutorConsole.tsx",

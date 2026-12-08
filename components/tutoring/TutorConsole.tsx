@@ -2,7 +2,7 @@
 // @featuretrace:tutoring-console — Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
 // @featuretrace:help-request — Focus panel: one-tap help steps + quick reply + link to the request's detail page.
 // Layer: frontend
-// Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)
+// Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)
 // Related: lib/tutoring/console.ts
 //          components/tutoring/ConsoleParts.tsx
 //          app/dashboard/tutor/sessions/[id]/live/page.tsx
@@ -48,6 +48,8 @@ export interface ConsoleSession {
   liveMinutes: number | null;
   /** The tutor's video page (in-built call) or the external meeting link; null when the session has neither. */
   videoHref: string | null;
+  /** WF-3c: the server allows "Reopen session" now; `until` (ISO) ends the tutor's window, null = no limit (a leader). */
+  reopen?: { until: string | null } | null;
 }
 
 interface Props {
@@ -134,10 +136,17 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   async function call(url: string, method: string, body: object): Promise<boolean> {
     setBusy(true);
     setError(null);
-    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!res.ok) setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "That didn't work");
-    setBusy(false);
-    return res.ok;
+    // A network failure must not leave every button disabled.
+    try {
+      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "That didn't work");
+      return res.ok;
+    } catch {
+      setError("No connection. Check the network and try again.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function openFocus(t: ConsoleTile): Promise<void> {
@@ -165,6 +174,11 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
       router.refresh();
     }
   }
+  /** WF-3c: reopen the session (no student) or one student's part. */
+  async function reopen(studentId?: string): Promise<void> {
+    if (await call(`/api/academic/sessions/${session.id}/reopen`, "POST", studentId ? { studentId } : {})) router.refresh();
+  }
+  const until = (r: { until: string | null }): string => (r.until ? ` (until ${formatInZone(r.until, session.timeZone, "time")})` : "");
   async function setStatus(status: SessionStatus): Promise<void> {
     if (await call(`/api/academic/sessions/${session.id}`, "PUT", { status })) router.refresh();
   }
@@ -282,7 +296,16 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
           testId="session-ended"
           title="This session has ended."
           className="rounded-none border-x-0 border-t-0 px-4 sm:px-7"
-          action={<Link href={`/dashboard/tutor/attendance/${session.id}`}>Wrap up</Link>}
+          action={
+            <span className="flex flex-wrap items-center gap-3">
+              {session.reopen && (
+                <button type="button" disabled={busy} onClick={() => reopen()} data-testid="reopen-session" className="font-semibold underline">
+                  Reopen session{until(session.reopen)}
+                </button>
+              )}
+              <Link href={`/dashboard/tutor/attendance/${session.id}`}>Wrap up</Link>
+            </span>
+          }
         >
           Students can no longer join or ask for help. Next: the wrap-up (register, what happens next, a note for the family), then any paper work to mark.
         </Banner>
@@ -361,9 +384,17 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
             {/* WF-3a: end this student's part while the others keep working. */}
             {session.status === "LIVE" &&
               (focused.endedAt ? (
-                <p data-testid="ended-for-student" className="text-[13px] text-ink-2 dark:text-gray-300">
-                  Session ended for {focused.studentName.split(" ")[0]} at {formatInZone(focused.endedAt, session.timeZone, "time")}.
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p data-testid="ended-for-student" className="text-[13px] text-ink-2 dark:text-gray-300">
+                    Session ended for {focused.studentName.split(" ")[0]} at {formatInZone(focused.endedAt, session.timeZone, "time")}.
+                  </p>
+                  {focused.reopen && (
+                    <button type="button" disabled={busy} onClick={() => reopen(focused.studentId)} data-testid="reopen-student" className={OUTLINE_BTN}>
+                      Reopen for {focused.studentName.split(" ")[0]}
+                      {until(focused.reopen)}
+                    </button>
+                  )}
+                </div>
               ) : confirmEndFor === focused.enrollmentId ? (
                 <div role="group" aria-label={`End the session for ${focused.studentName}?`} className="flex flex-wrap items-center gap-2">
                   <span className="text-[13px] font-medium text-ink dark:text-white">

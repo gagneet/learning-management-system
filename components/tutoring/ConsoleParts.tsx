@@ -36,6 +36,8 @@ export interface ConsoleTile {
   arrived?: boolean;
   /** WF-3a: when the tutor ended the session for this student (ISO); null or absent = still working. */
   endedAt?: string | null;
+  /** WF-3c: the server allows "Reopen for [student]" now; `until` (ISO) ends the tutor's window, null = no limit (a leader). */
+  reopen?: { until: string | null } | null;
 }
 
 export const KIND: Record<PlanItemKind, { label: string; Icon: LucideIcon }> = {

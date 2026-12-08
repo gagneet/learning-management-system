@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/session-end.test.ts` |
+| Test files | `tests/api/session-end.test.ts`, `tests/api/session-end.test.ts, tests/api/session-reopen.test.ts` |
 | Files in chain | 4 |
 
 ---
@@ -43,6 +43,7 @@
 - `app/api/academic/sessions/[sessionId]/route.ts`
 - `lib/tutoring/session-expiry.ts`
 - `components/tutoring/TutorConsole.tsx`
+- `app/api/academic/sessions/[sessionId]/reopen/route.ts`
 
 ---
 

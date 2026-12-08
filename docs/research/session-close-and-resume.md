@@ -98,10 +98,12 @@ summary (who attended, outcomes, unfinished work, marking still due).
 2. ~~Is the wrap-up required to close a session, or can a tutor skip it (it then shows as outstanding)?~~
    **Decided 2026-12-08:** not required. A skipped wrap-up shows as outstanding and can be done later, until an expiry set per organisation (a supervisor can override it for their centre).
 3. Advance rule: are the pass mark and the 1.5× time factor right as the default suggestion? Should a centre be able to change them?
-4. Repeat: the same exercises again, or a parallel set at the same lesson?
+4. ~~Repeat: the same exercises again, or a parallel set at the same lesson?~~
+   **Decided 2026-12-08:** the same lesson with the same exercises.
 5. ~~Reports: released at once by default, or held for review by default?~~ Emailed, or in the parent's account only at first?
-   **Decided 2026-12-08:** held for supervisor review by default; the supervisor can edit a report before releasing it to parents. (Email vs account-only: still open.)
-6. Carry-over: into the next booked session automatically, or offered to the tutor in the planner?
+   **Decided 2026-12-08:** held for supervisor review by default; the supervisor can edit a report before releasing it to parents. Reports are in the parent's account **and emailed** on release (decided 2026-12-08).
+6. ~~Carry-over: into the next booked session automatically, or offered to the tutor in the planner?~~
+   **Decided 2026-12-08:** automatically into the student's next booked session, first in the plan.
 7. ~~May a student who "ended" rejoin on their own, or only when the tutor reopens them?~~
    **Decided 2026-12-08:** only when the tutor (or a centre leader) reopens them.
 
