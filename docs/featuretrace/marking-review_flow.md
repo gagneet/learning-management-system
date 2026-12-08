@@ -17,10 +17,10 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_components_exercises_AttemptReview_tsx_0["marking page / homework grade page"]
+    n_flow_n_components_exercises_AttemptReview_tsx_0["marking page / homework grade page / assessor queue"]
     n_flow_n_components_exercises_AttemptReview_tsx_1["reviewAnswers (lib/exercises.ts)"]
     n_flow_n_components_exercises_AttemptReview_tsx_0 --> n_flow_n_components_exercises_AttemptReview_tsx_1
-    n_flow_n_components_exercises_AttemptReview_tsx_2["AttemptReview (centre-scoped by the page)"]
+    n_flow_n_components_exercises_AttemptReview_tsx_2["AttemptReview, times in the centre's zone (centre-scoped by the page)"]
     n_flow_n_components_exercises_AttemptReview_tsx_1 --> n_flow_n_components_exercises_AttemptReview_tsx_2
     n_flow_n_tests_marking_queue_spec_ts_0["tutor browser"]
     n_flow_n_tests_marking_queue_spec_ts_1["/dashboard/tutor/marking, /dashboard/tutor/homework/[id] (centre-scoped)"]

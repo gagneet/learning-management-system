@@ -106,3 +106,17 @@ const TRANSITIONS: Record<PlanItemStatus, readonly PlanItemStatus[]> = {
 export function canTransition(from: PlanItemStatus, to: PlanItemStatus): boolean {
   return TRANSITIONS[from].includes(to);
 }
+
+/**
+ * WF-7: the subject the planner starts a picked student on. "" = the most recent placement (the server's default), kept when it
+ * has a lesson ready or nothing does; otherwise the first subject that has one.
+ */
+export function defaultPlanSubject(placements: { subject: string; lesson?: unknown }[]): string {
+  if (placements.length === 0 || placements[0].lesson) return "";
+  return placements.find((p) => p.lesson)?.subject ?? "";
+}
+
+/** WF-7: written work the student marked finished with no photo of it: the tutor sees "Says finished". */
+export function saysFinished(item: { kind: PlanItemKind; status: PlanItemStatus }, evidence: { hasPhoto: boolean; byStudent: boolean }): boolean {
+  return item.kind === "WRITTEN" && item.status === "DONE" && evidence.byStudent && !evidence.hasPhoto;
+}

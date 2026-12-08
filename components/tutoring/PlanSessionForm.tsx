@@ -23,6 +23,7 @@ import { inputClass, labelClass, primaryButton } from "@/components/templates/Fo
 import { planLanes, previewPlans, type PreviewStudent } from "@/lib/tutoring/session-views";
 import { overlaps, overrideTick } from "@/lib/tutoring/booking-conflicts";
 import { formatInZone, zonedTimeToUtc } from "@/lib/academic/timezone";
+import { defaultPlanSubject } from "@/lib/tutoring/plan";
 
 export interface PlannerLesson {
   id: string;
@@ -81,11 +82,12 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
   const chosen = Object.keys(picked);
   const overCapacity = chosen.length > groupSize;
 
-  const toggle = (id: string): void =>
+  // WF-7: a picked student starts on a subject that has a lesson ready when the most recent one has none.
+  const toggle = (s: PlannerStudent): void =>
     setPicked((p) => {
       const next = { ...p };
-      if (id in next) delete next[id];
-      else next[id] = "";
+      if (s.id in next) delete next[s.id];
+      else next[s.id] = defaultPlanSubject(s.placements);
       return next;
     });
 
@@ -224,7 +226,7 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
                 <li key={s.id} className={`flex flex-col gap-1.5 border-b border-line-soft px-4 py-2.5 last:border-b-0 dark:border-gray-700 ${on ? "bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700" : ""}`}>
                   {/* The whole row is the label, so the touch target is ≥ 44 px (touch-targets.spec). */}
                   <label htmlFor={`st-${s.id}`} className="flex min-h-11 cursor-pointer items-start gap-3">
-                    <input id={`st-${s.id}`} type="checkbox" checked={on} onChange={() => toggle(s.id)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--role,#0E7C86)]" />
+                    <input id={`st-${s.id}`} type="checkbox" checked={on} onChange={() => toggle(s)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--role,#0E7C86)]" />
                     <span className="min-w-0 flex-1 text-sm font-medium text-ink dark:text-white">
                       {s.name}
                       <span className="mt-0.5 block text-xs font-normal text-ink-2 dark:text-gray-300">

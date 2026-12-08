@@ -22,6 +22,7 @@ import { auth } from "@/lib/auth";
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
+vi.mock("@/lib/marking/ownership-db", () => ({ markBlock: vi.fn(async () => null), releaseClaim: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     studentAgeAssessment: {
@@ -33,6 +34,7 @@ vi.mock("@/lib/prisma", () => ({
       count: vi.fn().mockResolvedValue(0), // no centre override of the platform lesson
     },
     ageLessonCompletion: {
+      findUnique: vi.fn().mockResolvedValue(null),
       upsert: vi.fn(),
       count: vi.fn(),
       findMany: vi.fn(),

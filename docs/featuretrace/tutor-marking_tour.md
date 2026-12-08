@@ -49,7 +49,7 @@
 
 > Marking queue (template D): student search across every kind, true totals, oldest-first items capped at 50, type pills in the URL.
 
-**Data flow:** ?q=&type= → loadTutorMarking (tutor + centre scoped) → TutorMarkingQueue; students to check on in the footer
+**Data flow:** ?q=&type= → loadTutorMarking (tutor + centre scoped; WF-11: tutor-owned items only, held ones flagged) → TutorMarkingQueue; students to check on in the footer
 
 **Related files:**
 - `lib/marking/tutor-load.ts`

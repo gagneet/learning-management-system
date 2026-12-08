@@ -8,7 +8,7 @@
       "tag": "assessor-queue",
       "layer": "router",
       "description": "POST a rubric mark: save a draft or release it (written through to the student's work).",
-      "data_flow": "rubric panel → POST /api/v1/marking-queue/marks → validateRubricMark → saveMark (WorkMark + source record + audit) (centre from session only)",
+      "data_flow": "rubric panel → POST /api/v1/marking-queue/marks → validateRubricMark (shape) → saveMark (owner + claim check, the work's own rubric,",
       "related": [
         "lib/marking/load.ts",
         "lib/marking/rubrics.ts"
@@ -26,7 +26,7 @@
       "tag": "assessor-queue",
       "layer": "router",
       "description": "GET the centre's marking queue (optionally one type), with filter counts and KPIs.",
-      "data_flow": "assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround → { items, counts, kpis } (centre-scoped)",
+      "data_flow": "assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround → visibleTo (owner) → { items, counts, kpis } (centre-scoped)",
       "related": [
         "lib/marking/load.ts",
         "lib/marking/queue.ts"
@@ -44,7 +44,7 @@
       "tag": "assessor-queue",
       "layer": "frontend",
       "description": "Three panes: filterable queue (oldest first) | the work | rubric (0–4 per criterion), feedback, Release & next.",
-      "data_flow": "rows (server) → select → POST /api/v1/marking-queue/marks (draft | release) → router.refresh() → next item",
+      "data_flow": "rows (server) → select → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)",
       "related": [
         "app/dashboard/assessor/page.tsx",
         "app/api/v1/marking-queue/marks/route.ts"
@@ -60,7 +60,7 @@
       "tag": "assessor-queue",
       "layer": "router",
       "description": "Assessor home: the centre's marking queue (list | preview | rubric), oldest first.",
-      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadQueue + loadTurnaround → AssessorQueue (client) (centre-scoped)",
+      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadQueue + loadTurnaround → visibleTo + queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)",
       "related": [
         "app/dashboard/assessor/AssessorQueue.tsx",
         "lib/marking/load.ts",
@@ -253,15 +253,15 @@
     },
     {
       "from": "app/api/v1/marking-queue/marks/route.ts",
-      "to": "validateRubricMark",
+      "to": "validateRubricMark (shape)",
       "type": "data_flow",
-      "label": "POST /api/v1/marking-queue/marks → validateRubricMark"
+      "label": "POST /api/v1/marking-queue/marks → validateRubricMark (shape)"
     },
     {
       "from": "app/api/v1/marking-queue/marks/route.ts",
-      "to": "saveMark (WorkMark + source record + audit) (centre from session only)",
+      "to": "saveMark (owner + claim check, the work's own rubric,",
       "type": "data_flow",
-      "label": "validateRubricMark → saveMark (WorkMark + source record + audit) (centre from session only)"
+      "label": "validateRubricMark (shape) → saveMark (owner + claim check, the work's own rubric,"
     },
     {
       "from": "app/api/v1/marking-queue/marks/route.ts",
@@ -289,9 +289,15 @@
     },
     {
       "from": "app/api/v1/marking-queue/route.ts",
+      "to": "visibleTo (owner)",
+      "type": "data_flow",
+      "label": "loadQueue + loadTurnaround → visibleTo (owner)"
+    },
+    {
+      "from": "app/api/v1/marking-queue/route.ts",
       "to": "{ items, counts, kpis } (centre-scoped)",
       "type": "data_flow",
-      "label": "loadQueue + loadTurnaround → { items, counts, kpis } (centre-scoped)"
+      "label": "visibleTo (owner) → { items, counts, kpis } (centre-scoped)"
     },
     {
       "from": "app/api/v1/marking-queue/route.ts",
@@ -313,21 +319,15 @@
     },
     {
       "from": "app/dashboard/assessor/AssessorQueue.tsx",
+      "to": "POST /api/v1/marking-queue/claim (WF-11: opening claims)",
+      "type": "data_flow",
+      "label": "select → POST /api/v1/marking-queue/claim (WF-11: opening claims)"
+    },
+    {
+      "from": "app/dashboard/assessor/AssessorQueue.tsx",
       "to": "POST /api/v1/marking-queue/marks (draft | release)",
       "type": "data_flow",
-      "label": "select → POST /api/v1/marking-queue/marks (draft | release)"
-    },
-    {
-      "from": "app/dashboard/assessor/AssessorQueue.tsx",
-      "to": "router.refresh()",
-      "type": "data_flow",
-      "label": "POST /api/v1/marking-queue/marks (draft | release) → router.refresh()"
-    },
-    {
-      "from": "app/dashboard/assessor/AssessorQueue.tsx",
-      "to": "next item",
-      "type": "data_flow",
-      "label": "router.refresh() → next item"
+      "label": "POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)"
     },
     {
       "from": "app/dashboard/assessor/AssessorQueue.tsx",
@@ -355,9 +355,15 @@
     },
     {
       "from": "app/dashboard/assessor/page.tsx",
+      "to": "visibleTo + queueRowView (owner, held by, may mark)",
+      "type": "data_flow",
+      "label": "loadQueue + loadTurnaround → visibleTo + queueRowView (owner, held by, may mark)"
+    },
+    {
+      "from": "app/dashboard/assessor/page.tsx",
       "to": "AssessorQueue (client) (centre-scoped)",
       "type": "data_flow",
-      "label": "loadQueue + loadTurnaround → AssessorQueue (client) (centre-scoped)"
+      "label": "visibleTo + queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)"
     },
     {
       "from": "app/dashboard/assessor/page.tsx",

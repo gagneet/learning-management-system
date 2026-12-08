@@ -6,6 +6,7 @@
 //          app/dashboard/assessor/page.tsx
 // Tests: tests/api/marking-queue.test.ts
 import type { MarkKind } from "@prisma/client";
+import type { AttemptWork } from "@/components/exercises/AttemptReview";
 
 export type QueueType = "Paper" | "Online" | "Test";
 export const QUEUE_TYPES: QueueType[] = ["Paper", "Online", "Test"];
@@ -22,6 +23,8 @@ export interface QueueItem {
   /** "Writing · Level 6 · Lesson 3". */
   meta: string;
   subject: string | null;
+  /** WF-11: a level lesson's strand (rubric choice). */
+  strand?: string | null;
   submittedAt: Date;
   tutorName: string | null;
   /** Paper: the scan to show in the preview. */
@@ -29,6 +32,8 @@ export interface QueueItem {
   fileMime?: string | null;
   /** Auto-marked score already recorded, if any (online work). */
   autoScore?: { score: number; max: number } | null;
+  /** WF-11: what the student answered (online lessons and homework), the same review the tutor sees. */
+  work?: AttemptWork[];
 }
 
 const HOUR = 3_600_000;

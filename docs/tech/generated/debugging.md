@@ -30,7 +30,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | consents | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/consents.md#debugging-plan) | `repolens analyze --query consents` |
 | contact | 0 | none found | [open](features/contact.md#debugging-plan) | `repolens analyze --query contact` |
 | courses | 0 | none found | [open](features/courses.md#debugging-plan) | `repolens analyze --query courses` |
-| dashboard | 34 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
+| dashboard | 35 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
 | docs | 0 | none found | [open](features/docs.md#debugging-plan) | `repolens analyze --query docs` |
 | exercises | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/exercises.md#debugging-plan) | `repolens analyze --query exercises` |
 | features | 0 | none found | [open](features/features.md#debugging-plan) | `repolens analyze --query features` |
@@ -47,7 +47,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | lesson-marking-queue | 1 | none found | [open](features/lesson-marking-queue.md#debugging-plan) | `repolens analyze --query lesson-marking-queue` |
 | lessons | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/lessons.md#debugging-plan) | `repolens analyze --query lessons` |
 | login | 0 | none found | [open](features/login.md#debugging-plan) | `repolens analyze --query login` |
-| marking-queue | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/marking-queue.md#debugging-plan) | `repolens analyze --query marking-queue` |
+| marking-queue | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/marking-queue.md#debugging-plan) | `repolens analyze --query marking-queue` |
 | notifications | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/notifications.md#debugging-plan) | `repolens analyze --query notifications` |
 | privacy | 0 | none found | [open](features/privacy.md#debugging-plan) | `repolens analyze --query privacy` |
 | promotion-tests | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/promotion-tests.md#debugging-plan) | `repolens analyze --query promotion-tests` |

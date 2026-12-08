@@ -1,6 +1,7 @@
 // @featuretrace:assessor-queue — POST a rubric mark: save a draft or release it (written through to the student's work).
 // Layer: router
-// Data flow: rubric panel → POST /api/v1/marking-queue/marks → validateRubricMark → saveMark (WorkMark + source record + audit) (centre from session only)
+// Data flow: rubric panel → POST /api/v1/marking-queue/marks → validateRubricMark (shape) → saveMark (owner + claim check, the work's own rubric,
+//            WorkMark + source record) → audit (centre from session only)
 // Related: lib/marking/load.ts
 //          lib/marking/rubrics.ts
 // Tests: tests/api/marking-queue.test.ts
@@ -34,13 +35,15 @@ export async function POST(request: NextRequest) {
   const moderation = body.moderation === true;
   if (moderation && !hasPermission(session, Permissions.MARK_MODERATE)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+  // Shape only (4 scores, each 0–4 or blank): saveMark checks the release against the work's own rubric and auto score (WF-11).
   const criteria = rubricFor(typeof body.subject === "string" ? body.subject : null).map((c) => c.name);
-  const mark = validateRubricMark({ scores: body.scores, feedback: body.feedback, criteria, release });
+  const mark = validateRubricMark({ scores: body.scores, feedback: body.feedback, criteria, release: false });
   if (!mark.ok) return NextResponse.json({ error: mark.error }, { status: 400 });
 
   const result = await saveMark({
     centreId: user.centerId,
     markerId: user.id,
+    markerRole: user.role,
     kind,
     itemId,
     scores: mark.value.scores,
@@ -52,6 +55,8 @@ export async function POST(request: NextRequest) {
   });
   if (!result.ok) {
     if (result.reason === "invalid") return NextResponse.json({ error: result.error }, { status: 400 });
+    if (result.reason === "not_owner") return NextResponse.json({ error: result.error }, { status: 403 });
+    if (result.reason === "claimed") return NextResponse.json({ error: result.error }, { status: 409 });
     return result.reason === "not_found"
       ? NextResponse.json({ error: "Not found" }, { status: 404 })
       : NextResponse.json({ error: "This work has already been marked." }, { status: 409 });
@@ -63,7 +68,7 @@ export async function POST(request: NextRequest) {
     action: release ? "APPROVE" : "UPDATE",
     resourceType: "WorkMark",
     resourceId: result.markId,
-    afterState: { kind, itemId, total: mark.value.total, max: mark.value.max, moderation, released: release },
+    afterState: { kind, itemId, total: result.total, max: result.max, moderation, released: release },
     centreId: user.centerId,
     ipAddress: clientIp(request),
   });

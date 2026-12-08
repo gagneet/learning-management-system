@@ -12,9 +12,12 @@ import { prisma } from "@/lib/prisma";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 import { payLessonMastery } from "@/lib/rewards/mastery";
-import { rubricFor, RUBRIC_MAX, validateRubricMark } from "./rubrics";
+import { lessonStrand, rubricFor, RUBRIC_MAX, validateRubricMark, type Criterion } from "./rubrics";
 import { persistMark, type MarkDb } from "./claim";
 import { sortQueue, type QueueItem, type Turnaround } from "./queue";
+import { claimHolder, claimsOnOpen, markOwner, roleMayMark, type Claim, type MarkOwner } from "./ownership";
+import { centreHasAssessor, markBlock } from "./ownership-db";
+import { ATTEMPT_SELECT, lessonWork, toWork } from "./tutor-load";
 
 const titleCase = (s: string | null | undefined) => (s ? s.charAt(0) + s.slice(1).toLowerCase() : null);
 
@@ -24,7 +27,28 @@ export interface QueueDraft {
   moderation: boolean;
 }
 
-export type QueueRow = QueueItem & { draft: QueueDraft | null };
+export type QueueRow = QueueItem & { draft: QueueDraft | null; owner: MarkOwner; claim: Claim | null };
+
+/** What the assessor page sends the client for one row: owner shown, who holds it, whether this user may mark it. */
+export type QueueRowView = Omit<QueueRow, "submittedAt" | "claim"> & {
+  submittedAt: string;
+  criteria: Criterion[];
+  heldBy: string | null;
+  canMark: boolean;
+  claimOnOpen: boolean;
+};
+
+export function queueRowView(i: QueueRow, user: { id: string; role: string }): QueueRowView {
+  const { claim, ...row } = i;
+  return {
+    ...row,
+    submittedAt: i.submittedAt.toISOString(),
+    criteria: rubricFor(i.subject, i.strand),
+    heldBy: claimHolder(claim, i.owner, user.id)?.markerName ?? null,
+    canMark: roleMayMark(user.role, i.owner),
+    claimOnOpen: claimsOnOpen(user.role, i.owner) && claim?.markerId !== user.id,
+  };
+}
 
 /** Everything waiting to be marked in one centre, oldest first, with any saved draft. */
 export async function loadQueue(centreId: string): Promise<QueueRow[]> {
@@ -47,15 +71,16 @@ export async function loadQueue(centreId: string): Promise<QueueRow[]> {
         student: { select: { name: true } },
         exercise: { select: { title: true } },
         assignedBy: { select: { name: true } },
+        attempts: { where: { status: { not: "IN_PROGRESS" } }, select: ATTEMPT_SELECT, orderBy: { startedAt: "desc" } },
       },
       take: 200,
     }),
     prisma.ageLessonCompletion.findMany({
       where: { centreId, status: "SUBMITTED" },
       select: {
-        id: true, completedAt: true, updatedAt: true, studentId: true, score: true, maxScore: true,
+        id: true, completedAt: true, updatedAt: true, studentId: true, lessonId: true, score: true, maxScore: true,
         student: { select: { name: true } },
-        lesson: { select: { title: true, subject: true, lessonNumber: true } },
+        lesson: { select: { title: true, subject: true, lessonNumber: true, strandArea: true } },
         placement: { select: { currentAge: { select: { displayLabel: true } }, placedBy: { select: { name: true } } } },
       },
       take: 200,
@@ -71,6 +96,7 @@ export async function loadQueue(centreId: string): Promise<QueueRow[]> {
       take: 200,
     }),
   ]);
+  const [work, hasAssessor] = await Promise.all([lessonWork(lessons), centreHasAssessor(centreId)]);
 
   const items: QueueItem[] = [
     ...papers.map((p): QueueItem => ({
@@ -84,12 +110,14 @@ export async function loadQueue(centreId: string): Promise<QueueRow[]> {
       title: h.exercise.title, meta: "Homework", subject: null,
       submittedAt: h.submittedAt ?? h.updatedAt, tutorName: h.assignedBy.name ?? null,
       autoScore: h.totalScore !== null && h.totalMaxScore > 0 ? { score: h.totalScore, max: h.totalMaxScore } : null,
+      work: h.attempts.map(toWork),
     })),
     ...lessons.map((l): QueueItem => ({
       kind: "LESSON", id: l.id, type: "Online", studentId: l.studentId, studentName: l.student.name ?? "Student",
       title: l.lesson.title, meta: `${titleCase(l.lesson.subject)} · ${l.placement.currentAge.displayLabel} · Lesson ${l.lesson.lessonNumber}`,
-      subject: l.lesson.subject, submittedAt: l.completedAt ?? l.updatedAt, tutorName: l.placement.placedBy.name ?? null,
+      subject: l.lesson.subject, strand: lessonStrand(l.lesson), submittedAt: l.completedAt ?? l.updatedAt, tutorName: l.placement.placedBy.name ?? null,
       autoScore: l.score !== null && (l.maxScore ?? 0) > 0 ? { score: l.score, max: l.maxScore ?? 100 } : null,
+      work: work.get(`${l.studentId}:${l.lessonId}`) ?? [],
     })),
     ...tests.map((t): QueueItem => ({
       kind: "PROMOTION", id: t.id, type: "Test", studentId: t.studentId, studentName: t.student.name ?? "Student",
@@ -101,13 +129,18 @@ export async function loadQueue(centreId: string): Promise<QueueRow[]> {
 
   const drafts = await prisma.workMark.findMany({
     where: { centreId, status: "DRAFT", itemId: { in: items.map((i) => i.id) } },
-    select: { kind: true, itemId: true, rubric: true, feedback: true, moderation: true },
+    select: { kind: true, itemId: true, rubric: true, feedback: true, moderation: true, markerId: true, marker: { select: { name: true, role: true } } },
   });
   const draftOf = new Map(drafts.map((d) => [`${d.kind}:${d.itemId}`, d]));
   return sortQueue(items).map((i) => {
     const d = draftOf.get(`${i.kind}:${i.id}`);
     const rubric = (d?.rubric ?? []) as { score: number | null }[];
-    return { ...i, draft: d ? { scores: rubric.map((r) => r.score), feedback: d.feedback ?? "", moderation: d.moderation } : null };
+    return {
+      ...i,
+      draft: d ? { scores: rubric.map((r) => r.score), feedback: d.feedback ?? "", moderation: d.moderation } : null,
+      owner: markOwner({ kind: i.kind, flagged: d?.moderation ?? false }, hasAssessor),
+      claim: d ? { markerId: d.markerId, markerName: d.marker.name, markerRole: d.marker.role } : null,
+    };
   });
 }
 
@@ -133,6 +166,8 @@ export async function loadTurnaround(centreId: string, markerId: string, now: Da
 export interface SaveMarkInput {
   centreId: string;
   markerId: string;
+  /** WF-11: the marker's role, checked against the item's owner. */
+  markerRole: string;
   kind: MarkKind;
   itemId: string;
   scores: (number | null)[];
@@ -144,35 +179,53 @@ export interface SaveMarkInput {
 }
 
 export type SaveMarkResult =
-  | { ok: true; markId: string; released: boolean }
+  | { ok: true; markId: string; released: boolean; total: number; max: number }
   | { ok: false; reason: "not_found" | "already_marked" }
-  | { ok: false; reason: "invalid"; error: string };
+  | { ok: false; reason: "invalid" | "not_owner" | "claimed"; error: string };
 
-interface Source {
+export interface Source {
   studentId: string;
   submittedAt: Date | null;
   subject: string | null;
+  strand: string | null;
+  /** Auto-marked score already recorded (WF-11: the rubric is then optional). */
+  auto: { score: number; max: number } | null;
   done: boolean;
 }
 
 /** The queued item, if it is in this centre (null = not found → 404, never reveal other centres' work). */
-async function findSource(kind: MarkKind, id: string, centreId: string): Promise<Source | null> {
+export async function findSource(kind: MarkKind, id: string, centreId: string): Promise<Source | null> {
   switch (kind) {
     case "PAPER": {
       const p = await prisma.paperWork.findFirst({ where: { id, centreId }, select: { studentId: true, createdAt: true, markedAt: true } });
-      return p && { studentId: p.studentId, submittedAt: p.createdAt, subject: null, done: p.markedAt !== null };
+      return p && { studentId: p.studentId, submittedAt: p.createdAt, subject: null, strand: null, auto: null, done: p.markedAt !== null };
     }
     case "HOMEWORK": {
-      const h = await prisma.homeworkAssignment.findFirst({ where: { id, centreId }, select: { studentId: true, submittedAt: true, status: true } });
-      return h && { studentId: h.studentId, submittedAt: h.submittedAt, subject: null, done: h.status !== "SUBMITTED" };
+      const h = await prisma.homeworkAssignment.findFirst({ where: { id, centreId }, select: { studentId: true, submittedAt: true, status: true, totalScore: true, totalMaxScore: true } });
+      return h && {
+        studentId: h.studentId, submittedAt: h.submittedAt, subject: null, strand: null, done: h.status !== "SUBMITTED",
+        auto: h.totalScore !== null && h.totalMaxScore > 0 ? { score: h.totalScore, max: h.totalMaxScore } : null,
+      };
     }
     case "LESSON": {
-      const l = await prisma.ageLessonCompletion.findFirst({ where: { id, centreId }, select: { studentId: true, completedAt: true, status: true, lesson: { select: { subject: true } } } });
-      return l && { studentId: l.studentId, submittedAt: l.completedAt, subject: l.lesson.subject, done: l.status !== "SUBMITTED" };
+      const l = await prisma.ageLessonCompletion.findFirst({
+        where: { id, centreId },
+        select: { studentId: true, completedAt: true, status: true, score: true, maxScore: true, lesson: { select: { subject: true, strandArea: true, title: true } } },
+      });
+      return l && {
+        studentId: l.studentId, submittedAt: l.completedAt, subject: l.lesson.subject, strand: lessonStrand(l.lesson), done: l.status !== "SUBMITTED",
+        auto: l.score !== null && (l.maxScore ?? 0) > 0 ? { score: l.score, max: l.maxScore ?? 100 } : null,
+      };
     }
     case "PROMOTION": {
-      const t = await prisma.agePromotionAttempt.findFirst({ where: { id, centreId }, select: { studentId: true, submittedAt: true, gradedAt: true, promotionTest: { select: { subject: true } } } });
-      return t && { studentId: t.studentId, submittedAt: t.submittedAt, subject: t.promotionTest.subject, done: t.gradedAt !== null };
+      const t = await prisma.agePromotionAttempt.findFirst({
+        where: { id, centreId },
+        select: { studentId: true, submittedAt: true, gradedAt: true, score: true, promotionTest: { select: { subject: true, totalMarks: true } } },
+      });
+      return t && {
+        studentId: t.studentId, submittedAt: t.submittedAt, subject: t.promotionTest.subject, strand: null, done: t.gradedAt !== null,
+        auto: t.score !== null && t.promotionTest.totalMarks > 0 ? { score: t.score, max: t.promotionTest.totalMarks } : null,
+      };
     }
   }
 }
@@ -182,10 +235,13 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
   const src = await findSource(input.kind, input.itemId, input.centreId);
   if (!src) return { ok: false, reason: "not_found" };
   if (src.done) return { ok: false, reason: "already_marked" };
+  // WF-11: only the owner role (or a centre leader) marks it, and not while someone else's draft holds it.
+  const block = await markBlock({ id: input.markerId, role: input.markerRole }, input.kind, input.itemId, input.centreId);
+  if (block) return { ok: false, reason: block.status === 403 ? "not_owner" : "claimed", error: block.error };
 
-  // The rubric comes from the work's own subject, never the request (review on #89).
-  const criteria = rubricFor(src.subject).map((c) => c.name);
-  const checked = validateRubricMark({ scores: input.scores, feedback: input.feedback, criteria, release: input.release });
+  // The rubric comes from the work's own strand or subject, never the request (review on #89).
+  const criteria = rubricFor(src.subject, src.strand).map((c) => c.name);
+  const checked = validateRubricMark({ scores: input.scores, feedback: input.feedback, criteria, release: input.release, auto: src.auto });
   if (!checked.ok) return { ok: false, reason: "invalid", error: checked.error };
   const rubric = criteria.map((criterion, i) => ({ criterion, score: checked.value.scores[i] ?? null, max: RUBRIC_MAX })) as Prisma.InputJsonValue;
   const now = new Date();
@@ -241,7 +297,7 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
     }
   }
 
-  return { ok: true, markId: mark.id, released: input.release };
+  return { ok: true, markId: mark.id, released: input.release, total: input.total, max: input.max };
 }
 
 // @featuretrace:assessor-moderation — Marks flagged for moderation (draft or released), newest first, with the student, marker and item title.

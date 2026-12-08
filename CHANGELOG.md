@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A student marked Absent is told on their session page, with a link to the catch-up once it exists.
 - **Payment instructions** (WF-12): Centre Settings → Payments holds how families pay (bank transfer: account name, BSB, account number; BPAY biller code; paying at the centre). `GET/PUT /api/academic/centre-settings/payment`, saved in `Center.settings.payment`, audited. A parent's invoice page (`/dashboard/parent/payments/[id]`) shows what is owing (the balance on a part-paid invoice) and how to pay, with the invoice number as the reference; another family's invoice is a 404.
 - The overview's payment button opens the soonest unpaid invoice: "Pay now" when the centre has set payment instructions, otherwise "View invoice". Each invoice on Payments links to its page.
+- **One owner per item to mark** (WF-11, the simple rule): at a centre with an assessor, paper, promotion tests and anything flagged for moderation go to the assessor; online lessons and homework go to the tutor for a check; a centre with no assessor sends everything to the tutor. The tutor's queue (and Home count) lists only the tutor's items; an assessor's queue only the assessor's; centre leaders see every item with its owner.
+- Opening an item claims it (`POST /api/v1/marking-queue/claim`, an empty draft mark); the other marker sees "Being marked by …" and the item read-only. A draft left by a role that no longer owns the item doesn't block the new owner.
+- The assessor sees the same answer review as the tutor (each question, the answer, the key) on online lessons and homework.
+- WF-7: the console's focus checklist shows "Says finished" on written work the student marked finished with no photo of it.
 
 ### Changed
 - Once a Completed session's wrap-up is saved, its plan can no longer be changed (`PATCH /api/academic/plan-items/[id]` → 409).
@@ -36,6 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An absence marked while the session is live gets its catch-up when the session ends (End for all, or the expiry job), not at the moment of marking, so a student who arrives late doesn't get one. Parent-reported absences keep theirs at once; the nightly backfill skips live sessions.
 - A tutor-led item in progress reads "With you", and before its start "With you next" (was "Waiting for you").
 - The console header's state summary ("3 on track") is shown only while the session is live.
+- The rubric follows the lesson's strand where it has one (reading comprehension in English → Reading), else the subject.
+- An auto-marked item asks the assessor only for a score check and feedback: the rubric is optional, and an unscored rubric releases the auto score.
+- Tutor marking routes (paper, homework grading, lesson marking) refuse an item the assessor owns (403) or someone else is marking (409). In the console, paper at a centre with an assessor shows "The assessor marks paper work at your centre." instead of the mark form.
+- WF-7: the planner starts a picked student on a subject that has a lesson ready when their most recent subject has none.
 
 ### Fixed
 - Audit log From/To filters took the days as UTC days, so in Sydney "From 8 Dec" started at 11 am; they now run from the centre's midnight to the midnight after the To day.

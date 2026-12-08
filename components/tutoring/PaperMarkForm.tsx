@@ -19,6 +19,8 @@ export interface PaperView {
   score: number | null;
   maxScore: number | null;
   feedback: string | null;
+  /** WF-11: the centre has an assessor, who marks paper; the tutor sees the photo and a note, not the form. */
+  assessorMarks?: boolean;
 }
 
 /** `timeZone`: the centre's (ConsoleSession.timeZone), so the upload time reads on the centre's clock. */
@@ -66,6 +68,10 @@ export default function PaperMarkForm({ paper, timeZone }: { paper: PaperView; t
           Uploaded {formatInZone(paper.createdAt, timeZone, "dateTime")}
           {paper.score !== null && ` · Marked ${paper.score}/${paper.maxScore}`}
         </p>
+        {paper.assessorMarks ? (
+          <p className="text-sm text-gray-700 dark:text-gray-300">{paper.score === null ? "The assessor marks paper work at your centre." : "Marked by the assessor."}</p>
+        ) : (
+        <>
         <div className="flex flex-wrap items-end gap-2">
           <label className="text-sm text-gray-800 dark:text-gray-200" htmlFor={`${id}-score`}>
             Score
@@ -84,6 +90,8 @@ export default function PaperMarkForm({ paper, timeZone }: { paper: PaperView; t
           {paper.score === null ? "Save mark" : "Update mark"}
         </button>
         {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+        </>
+        )}
       </form>
     </article>
   );

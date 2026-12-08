@@ -26,6 +26,8 @@ import {
 import type { AttendanceStatus } from "@prisma/client";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { saysFinished } from "@/lib/tutoring/plan";
+import { centreHasAssessor } from "@/lib/marking/ownership-db";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { closeSettingsFor } from "@/lib/tutoring/close-settings";
 import { reopenCheck, sessionReopenTargets, type ReopenCheck } from "@/lib/tutoring/session-end";
@@ -101,7 +103,7 @@ export default async function TutorConsolePage({
 
   const enrollmentIds = s.studentEnrollments.map((e) => e.id);
   const focusId = focusParam && enrollmentIds.includes(focusParam) ? focusParam : null;
-  const [visits, workRecord, paper, inCall, timeZone, reopenMinutes] = await Promise.all([
+  const [visits, workRecord, paper, inCall, timeZone, reopenMinutes, studentFinished, assessorMarks] = await Promise.all([
     prisma.activityLog.findMany({
       where: { enrollmentId: { in: enrollmentIds }, activityType: "TUTOR_VISIT" },
       select: { enrollmentId: true, timestamp: true },
@@ -119,7 +121,7 @@ export default async function TutorConsolePage({
     focusId
       ? prisma.paperWork.findMany({
           where: { enrollmentId: focusId },
-          select: { id: true, mimeType: true, createdAt: true, score: true, maxScore: true, feedback: true, planItem: { select: { title: true } } },
+          select: { id: true, mimeType: true, createdAt: true, score: true, maxScore: true, feedback: true, planItemId: true, planItem: { select: { title: true } } },
           orderBy: { createdAt: "desc" },
         })
       : Promise.resolve([]),
@@ -130,7 +132,17 @@ export default async function TutorConsolePage({
     centreTimezone(s.centreId),
     // WF-3c: the tutor has the centre's reopen window; a leader has no time limit.
     user.role === "TEACHER" ? closeSettingsFor(s.centreId).then((c) => c.reopenMinutes) : Promise.resolve(null),
+    // WF-7: plan items the student (not the tutor) marked done, for "Says finished".
+    focusId
+      ? prisma.activityLog.findMany({
+          where: { enrollmentId: focusId, activityType: "PLAN_ACTIVITY_COMPLETED", details: { path: ["by"], equals: "STUDENT" } },
+          select: { activityId: true },
+        })
+      : Promise.resolve([]),
+    centreHasAssessor(s.centreId),
   ]);
+  const finishedByStudent = new Set(studentFinished.map((a) => a.activityId));
+  const photographed = new Set(paper.map((p) => p.planItemId));
   const inVideoCall = new Set(inCall.map((v) => v.userId));
   const lastVisit = new Map(visits.map((v) => [v.enrollmentId, v.timestamp]));
 
@@ -217,6 +229,7 @@ export default async function TutorConsolePage({
             startMinute: i.startMinute,
             plannedMinutes: i.plannedMinutes,
             status: i.status,
+            saysFinished: saysFinished(i, { hasPhoto: photographed.has(i.id), byStudent: finishedByStudent.has(i.id) }),
           })),
         },
         workRecord: workRecord.map((w) => ({ id: w.id, type: w.activityType, at: w.timestamp.toISOString() })),
@@ -228,6 +241,7 @@ export default async function TutorConsolePage({
           score: p.score,
           maxScore: p.maxScore,
           feedback: p.feedback,
+          assessorMarks,
         })),
       }
     : null;

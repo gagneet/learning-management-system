@@ -54,6 +54,15 @@ flowchart LR
     n_flow_n_app_api_academic_centre_settings_gamificatio_5e7f0165["Center.settings.gamification (centre-scoped)"]
     n_flow_n_app_api_academic_centre_settings_gamificatio_3ce776f6 --> n_flow_n_app_api_academic_centre_settings_gamificatio_5e7f0165
     n_flow_n_app_api_academic_centre_settings_gamificatio_5e7f0165 --> n_tbl_Center
+    n_flow_n_app_api_academic_homework__id__route_ts_0["TutorMarkingQueue"]
+    n_flow_n_app_api_academic_homework__id__route_ts_1["PATCH /api/v1/homework/[id]"]
+    n_flow_n_app_api_academic_homework__id__route_ts_0 --> n_flow_n_app_api_academic_homework__id__route_ts_1
+    n_flow_n_app_api_academic_homework__id__route_ts_2["markBlock"]
+    n_flow_n_app_api_academic_homework__id__route_ts_1 --> n_flow_n_app_api_academic_homework__id__route_ts_2
+    n_flow_n_app_api_academic_homework__id__route_ts_3["HomeworkAssignment GRADED"]
+    n_flow_n_app_api_academic_homework__id__route_ts_2 --> n_flow_n_app_api_academic_homework__id__route_ts_3
+    n_flow_n_app_api_academic_homework__id__route_ts_4["releaseClaim (centre-scoped)"]
+    n_flow_n_app_api_academic_homework__id__route_ts_3 --> n_flow_n_app_api_academic_homework__id__route_ts_4
     n_flow_n_app_dashboard_student_gamification_page_tsx_0["auth()"]
     n_flow_n_app_dashboard_student_gamification_page_tsx_1["gamificationFor(centre)"]
     n_flow_n_app_dashboard_student_gamification_page_tsx_0 --> n_flow_n_app_dashboard_student_gamification_page_tsx_1

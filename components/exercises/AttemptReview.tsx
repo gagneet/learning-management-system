@@ -1,9 +1,10 @@
 // @featuretrace:marking-review — Shows staff exactly what a student answered on each question, against the key.
 // Layer: frontend
-// Data flow: marking page / homework grade page → reviewAnswers (lib/exercises.ts) → AttemptReview (centre-scoped by the page)
+// Data flow: marking page / homework grade page / assessor queue → reviewAnswers (lib/exercises.ts) → AttemptReview, times in the centre's zone (centre-scoped by the page)
 // Related: lib/exercises.ts
 //          app/dashboard/tutor/marking/page.tsx
 //          app/dashboard/tutor/homework/[id]/page.tsx
+//          app/dashboard/assessor/AssessorQueue.tsx
 // @featuretrace:centre-time — Hand-in times on the centre's clock (timeZone prop from the marking pages).
 import type { AnswerReview } from "@/lib/exercises";
 import { formatInZone } from "@/lib/academic/timezone";

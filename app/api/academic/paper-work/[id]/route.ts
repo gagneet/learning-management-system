@@ -1,6 +1,7 @@
 // @featuretrace:tutoring-paper — Staff mark a piece of paper work: score out of a maximum, optional feedback.
 // Layer: router
-// Data flow: console focus / marking queue → PATCH /api/academic/paper-work/[id] → PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)
+// Data flow: console focus / marking queue → PATCH /api/academic/paper-work/[id] → markBlock (WF-11 owner + claim) → PaperWork + recordWork(PAPER_MARKED)
+//            + releaseClaim + audit (centre-scoped)
 // Related: lib/tutoring/paper.ts
 //          components/tutoring/PaperMarkForm.tsx
 // Tests: tests/api/tutoring-paper.test.ts
@@ -12,6 +13,7 @@ import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { PAPER_ENROLMENT_SELECT, paperActor, validateMark } from "@/lib/tutoring/paper";
+import { markBlock, releaseClaim } from "@/lib/marking/ownership-db";
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -28,12 +30,16 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   const mark = validateMark(body);
   if (!mark.ok) return NextResponse.json({ error: mark.error }, { status: 400 });
+  // WF-11: at a centre with an assessor, paper is the assessor's; nobody marks over someone else's open draft.
+  const block = await markBlock(user, "PAPER", id, paper.enrollment.centreId);
+  if (block) return NextResponse.json({ error: block.error }, { status: block.status });
 
   const updated = await prisma.paperWork.update({
     where: { id },
     data: { ...mark.value, markedById: user.id, markedAt: new Date() },
     select: { id: true, score: true, maxScore: true, feedback: true, markedAt: true },
   });
+  await releaseClaim("PAPER", id);
   await recordWork(prisma, { enrollmentId: paper.enrollmentId, type: "PAPER_MARKED", activityId: id, details: { score: mark.value.score, maxScore: mark.value.maxScore } });
   await createAuditLog({
     userId: user.id,

@@ -48,13 +48,25 @@ export const RUBRIC_LIBRARY: { name: string; subjects: string[]; criteria: Crite
   { name: "General", subjects: ["SCIENCE", "STEM"], criteria: RUBRICS.GENERAL },
 ];
 
-/** Subject (enum or label, any case) → its rubric. English and spelling use Writing; numeracy uses Mathematics. */
-export function rubricFor(subject: string | null | undefined): Criterion[] {
-  const s = (subject ?? "").toUpperCase();
-  if (/WRIT|ENGLISH|SPELL/.test(s)) return RUBRICS.WRITING;
-  if (/READ/.test(s)) return RUBRICS.READING;
-  if (/MATH|NUMERA/.test(s)) return RUBRICS.MATHEMATICS;
-  return RUBRICS.GENERAL;
+const match = (s: string): Criterion[] | null => {
+  const u = s.toUpperCase();
+  if (/READ|COMPREHEN/.test(u)) return RUBRICS.READING;
+  if (/WRIT|ENGLISH|SPELL/.test(u)) return RUBRICS.WRITING;
+  if (/MATH|NUMERA/.test(u)) return RUBRICS.MATHEMATICS;
+  return null;
+};
+
+/**
+ * WF-11: the lesson's strand first (reading comprehension in English → Reading), else the subject (enum or label, any case):
+ * English and spelling use Writing; numeracy uses Mathematics; anything else General.
+ */
+export function rubricFor(subject: string | null | undefined, strand?: string | null): Criterion[] {
+  return (strand ? match(strand) : null) ?? match(subject ?? "") ?? RUBRICS.GENERAL;
+}
+
+/** A level lesson's strand: its curriculum strand, or "Reading comprehension" when only the title says so. */
+export function lessonStrand(lesson: { strandArea: string | null; title: string }): string | null {
+  return lesson.strandArea ?? (/comprehension/i.test(lesson.title) ? "Reading comprehension" : null);
 }
 
 export type RubricMarkResult =
@@ -63,18 +75,29 @@ export type RubricMarkResult =
 
 /**
  * One score per criterion, each an integer 0–4 (null = not scored yet, allowed in a draft).
- * Releasing needs every criterion scored and written feedback (parents see it).
+ * Releasing needs every criterion scored and written feedback (parents see it). Auto-marked work (`auto`) asks only for
+ * a score check and feedback: an unscored rubric releases the auto score.
  */
-export function validateRubricMark(input: { scores: unknown; feedback: unknown; criteria: string[]; release: boolean }): RubricMarkResult {
-  const { scores, criteria, release } = input;
+export function validateRubricMark(input: {
+  scores: unknown;
+  feedback: unknown;
+  criteria: string[];
+  release: boolean;
+  auto?: { score: number; max: number } | null;
+}): RubricMarkResult {
+  const { scores, criteria, auto } = input;
+  const unscored = Array.isArray(scores) && scores.every((v) => v === null);
+  const useAuto = !!auto && auto.max > 0 && unscored;
+  const release = input.release && !useAuto;
   if (!Array.isArray(scores) || scores.length !== criteria.length) return { ok: false, error: `Score each of the ${criteria.length} criteria.` };
   for (const v of scores) {
     if (v === null && !release) continue;
     if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > RUBRIC_MAX) return { ok: false, error: `Scores are whole numbers from 0 to ${RUBRIC_MAX}.` };
   }
   const feedback = typeof input.feedback === "string" ? input.feedback.trim() : "";
-  if (release && !feedback) return { ok: false, error: "Describe the work and the next step before releasing." };
+  if (input.release && !feedback) return { ok: false, error: "Describe the work and the next step before releasing." };
   if (feedback.length > 4000) return { ok: false, error: "Feedback is too long." };
   const clean = scores as (number | null)[];
+  if (useAuto && auto) return { ok: true, value: { scores: clean, total: auto.score, max: auto.max, feedback } };
   return { ok: true, value: { scores: clean, total: clean.reduce<number>((a, b) => a + (b ?? 0), 0), max: criteria.length * RUBRIC_MAX, feedback } };
 }

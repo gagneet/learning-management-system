@@ -9,6 +9,12 @@ import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 import { payLessonMastery } from "@/lib/rewards/mastery";
+import { markBlock, releaseClaim } from "@/lib/marking/ownership-db";
+
+// @featuretrace:marking-ownership — Marking a submitted lesson (MARKED / NEEDS_REVISION): refused when the assessor owns it or someone else's draft holds it.
+// Layer: router
+// Data flow: TutorMarkingQueue → POST lesson-completions → markBlock (existing completion) → upsert → releaseClaim (centre-scoped)
+// Related: lib/marking/ownership-db.ts
 
 // GET /api/v1/student-placements/:id/lesson-completions - Get lesson completions for a placement
 export async function GET(
@@ -247,6 +253,15 @@ export async function POST(
       );
     }
 
+    // WF-11: a grader's verdict on submitted work checks the owner and any other marker's draft first.
+    const key = { studentId_placementId_lessonId: { studentId: placement.studentId, placementId, lessonId } };
+    const verdict = isGrader && (status === "MARKED" || status === "NEEDS_REVISION");
+    const prior = verdict ? await prisma.ageLessonCompletion.findUnique({ where: key, select: { id: true } }) : null;
+    if (prior) {
+      const block = await markBlock(user, "LESSON", prior.id, placement.centreId);
+      if (block) return NextResponse.json({ success: false, error: block.error }, { status: block.status });
+    }
+
     // Build upsert data
     const completionData: Record<string, unknown> = {
       status,
@@ -317,6 +332,8 @@ export async function POST(
         },
       },
     });
+
+    if (prior) await releaseClaim("LESSON", prior.id);
 
     // Upsert: the before state isn't loaded; the after state says what was recorded.
     await auditUpdate(

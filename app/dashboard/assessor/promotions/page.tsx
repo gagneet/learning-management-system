@@ -6,10 +6,11 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
-import { loadQueue, loadTurnaround } from "@/lib/marking/load";
+import { loadQueue, loadTurnaround, queueRowView } from "@/lib/marking/load";
 import { queueKpis, typeCounts } from "@/lib/marking/queue";
-import { rubricFor } from "@/lib/marking/rubrics";
-import AssessorQueue, { type QueueRowView } from "../AssessorQueue";
+import { visibleTo } from "@/lib/marking/ownership";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import AssessorQueue from "../AssessorQueue";
 
 export default async function PromotionTestsPage({ searchParams }: { searchParams: Promise<{ item?: string }> }) {
   const session = await auth();
@@ -17,9 +18,13 @@ export default async function PromotionTestsPage({ searchParams }: { searchParam
   if (!hasPermission(session, Permissions.MARKING_QUEUE_VIEW)) redirect("/dashboard");
   const sp = await searchParams;
 
-  const [all, turnaround] = await Promise.all([loadQueue(session.user.centerId), loadTurnaround(session.user.centerId, session.user.id)]);
-  const tests = all.filter((i) => i.kind === "PROMOTION");
-  const rows: QueueRowView[] = tests.map((i) => ({ ...i, submittedAt: i.submittedAt.toISOString(), criteria: rubricFor(i.subject) }));
+  const [all, turnaround, timeZone] = await Promise.all([
+    loadQueue(session.user.centerId),
+    loadTurnaround(session.user.centerId, session.user.id),
+    centreTimezone(session.user.centerId),
+  ]);
+  const tests = all.filter((i) => i.kind === "PROMOTION" && visibleTo(session.user.role, i.owner));
+  const rows = tests.map((i) => queueRowView(i, session.user));
 
   return (
     <AssessorQueue
@@ -32,6 +37,8 @@ export default async function PromotionTestsPage({ searchParams }: { searchParam
       type="Test"
       initialId={sp.item ?? null}
       canModerate={hasPermission(session, Permissions.MARK_MODERATE)}
+      showOwner={session.user.role !== "ASSESSOR"}
+      timeZone={timeZone}
     />
   );
 }

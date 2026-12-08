@@ -40,33 +40,35 @@ flowchart LR
     n_flow_n_app_api_v1_marking_queue_marks_route_ts_0["rubric panel"]
     n_flow_n_app_api_v1_marking_queue_marks_route_ts_1["POST /api/v1/marking-queue/marks"]
     n_flow_n_app_api_v1_marking_queue_marks_route_ts_0 --> n_flow_n_app_api_v1_marking_queue_marks_route_ts_1
-    n_flow_n_app_api_v1_marking_queue_marks_route_ts_2["validateRubricMark"]
+    n_flow_n_app_api_v1_marking_queue_marks_route_ts_2["validateRubricMark (shape)"]
     n_flow_n_app_api_v1_marking_queue_marks_route_ts_1 --> n_flow_n_app_api_v1_marking_queue_marks_route_ts_2
-    n_flow_n_app_api_v1_marking_queue_marks_route_ts_3["saveMark (WorkMark + source record + audit) (centre from session only)"]
+    n_flow_n_app_api_v1_marking_queue_marks_route_ts_3["saveMark (owner + claim check, the work's own rubric,"]
     n_flow_n_app_api_v1_marking_queue_marks_route_ts_2 --> n_flow_n_app_api_v1_marking_queue_marks_route_ts_3
     n_flow_n_app_api_v1_marking_queue_route_ts_0["assessor page"]
     n_flow_n_app_api_v1_marking_queue_route_ts_1["GET /api/v1/marking-queue?type=Paper|Online|Test"]
     n_flow_n_app_api_v1_marking_queue_route_ts_0 --> n_flow_n_app_api_v1_marking_queue_route_ts_1
     n_flow_n_app_api_v1_marking_queue_route_ts_2["loadQueue + loadTurnaround"]
     n_flow_n_app_api_v1_marking_queue_route_ts_1 --> n_flow_n_app_api_v1_marking_queue_route_ts_2
-    n_flow_n_app_api_v1_marking_queue_route_ts_3["{ items, counts, kpis } (centre-scoped)"]
+    n_flow_n_app_api_v1_marking_queue_route_ts_3["visibleTo (owner)"]
     n_flow_n_app_api_v1_marking_queue_route_ts_2 --> n_flow_n_app_api_v1_marking_queue_route_ts_3
+    n_flow_n_app_api_v1_marking_queue_route_ts_4["{ items, counts, kpis } (centre-scoped)"]
+    n_flow_n_app_api_v1_marking_queue_route_ts_3 --> n_flow_n_app_api_v1_marking_queue_route_ts_4
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_0["rows (server)"]
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1["select"]
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_0 --> n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1
-    n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_2["POST /api/v1/marking-queue/marks (draft | release)"]
+    n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_2["POST /api/v1/marking-queue/claim (WF-11: opening claims)"]
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1 --> n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_2
-    n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_3["router.refresh()"]
+    n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_3["POST /api/v1/marking-queue/marks (draft | release)"]
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_2 --> n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_3
-    n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_4["next item"]
-    n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_3 --> n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_4
     n_flow_n_app_dashboard_assessor_page_tsx_0["auth()"]
     n_flow_n_app_dashboard_assessor_page_tsx_1["MARKING_QUEUE_VIEW"]
     n_flow_n_app_dashboard_assessor_page_tsx_0 --> n_flow_n_app_dashboard_assessor_page_tsx_1
     n_flow_n_app_dashboard_assessor_page_tsx_2["loadQueue + loadTurnaround"]
     n_flow_n_app_dashboard_assessor_page_tsx_1 --> n_flow_n_app_dashboard_assessor_page_tsx_2
-    n_flow_n_app_dashboard_assessor_page_tsx_3["AssessorQueue (client) (centre-scoped)"]
+    n_flow_n_app_dashboard_assessor_page_tsx_3["visibleTo + queueRowView (owner, held by, may mark)"]
     n_flow_n_app_dashboard_assessor_page_tsx_2 --> n_flow_n_app_dashboard_assessor_page_tsx_3
+    n_flow_n_app_dashboard_assessor_page_tsx_4["AssessorQueue (client) (centre-scoped)"]
+    n_flow_n_app_dashboard_assessor_page_tsx_3 --> n_flow_n_app_dashboard_assessor_page_tsx_4
     n_flow_n_app_dashboard_assessor_promotions_page_tsx_0["auth()"]
     n_flow_n_app_dashboard_assessor_promotions_page_tsx_1["MARKING_QUEUE_VIEW"]
     n_flow_n_app_dashboard_assessor_promotions_page_tsx_0 --> n_flow_n_app_dashboard_assessor_promotions_page_tsx_1

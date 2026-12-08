@@ -21,12 +21,13 @@
 
 > Shows staff exactly what a student answered on each question, against the key.
 
-**Data flow:** marking page / homework grade page → reviewAnswers (lib/exercises.ts) → AttemptReview (centre-scoped by the page)
+**Data flow:** marking page / homework grade page / assessor queue → reviewAnswers (lib/exercises.ts) → AttemptReview, times in the centre's zone (centre-scoped by the page)
 
 **Related files:**
 - `lib/exercises.ts`
 - `app/dashboard/tutor/marking/page.tsx`
 - `app/dashboard/tutor/homework/[id]/page.tsx`
+- `app/dashboard/assessor/AssessorQueue.tsx`
 
 ---
 

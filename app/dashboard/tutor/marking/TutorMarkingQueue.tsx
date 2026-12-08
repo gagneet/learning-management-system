@@ -2,20 +2,22 @@
 // @featuretrace:tutor-marking — The tutor's marking queue on template D: oldest first | the work | score (rubric optional), feedback, save & next.
 // Layer: frontend
 // Data flow: rows (server) → select → lesson: POST /api/v1/student-placements/[id]/lesson-completions · homework: PATCH /api/v1/homework/[id]
-//            · paper: PATCH /api/academic/paper-work/[id] → router.refresh() and the next item (or back to the queue from /homework/[id])
+//            · paper: PATCH /api/academic/paper-work/[id] → router.refresh() and the next item (or back to the queue from /homework/[id]);
+//            opening an item claims it (WF-11: POST /api/v1/marking-queue/claim); one held by someone else is read-only
 // Related: app/dashboard/tutor/marking/page.tsx
 //          app/dashboard/tutor/homework/[id]/page.tsx
 //          lib/marking/tutor-queue.ts
 //          app/dashboard/assessor/AssessorQueue.tsx (the designed instance)
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { BookOpen, ChevronDown, ClipboardList, FileText, Info, Loader2, ScanLine, type LucideIcon } from "lucide-react";
 import { QueueLayout, queueRowClass } from "@/components/templates";
 import { inputClass } from "@/components/templates/FormPage";
 import AttemptReview from "@/components/exercises/AttemptReview";
 import { ageLabel, isPastSla } from "@/lib/marking/queue";
 import { rubricFor } from "@/lib/marking/rubrics";
+import { beingMarkedBy, OWNER_LABEL } from "@/lib/marking/ownership";
 import { autoScoreOf, KIND_LABEL, rowKey, rubricToScore, suggestedScore, type TutorMarkKind, type TutorMarkRow } from "@/lib/marking/tutor-queue";
 
 const KIND_ICON: Record<TutorMarkKind, LucideIcon> = { lesson: BookOpen, paper: FileText, homework: ClipboardList };
@@ -114,6 +116,7 @@ export default function TutorMarkingQueue({
                       {KIND_LABEL[r.kind]}
                     </span>
                     <span className="truncate text-[11px] text-ink-2 dark:text-gray-300">{r.meta}</span>
+                    {r.heldBy && <span className="shrink-0 text-[11px] font-semibold text-amber-800 dark:text-amber-300">{beingMarkedBy({ markerName: r.heldBy })}</span>}
                   </span>
                 </button>
               </li>
@@ -201,8 +204,20 @@ function WorkPreview({ row, timeZone }: { row: TutorMarkRow; timeZone: string })
   );
 }
 
+const MARK_KIND = { lesson: "LESSON", paper: "PAPER", homework: "HOMEWORK" } as const;
+
 function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void }) {
-  const criteria = rubricFor(row.subject);
+  const criteria = rubricFor(row.subject, row.strand);
+  const [heldBy, setHeldBy] = useState<string | null>(row.heldBy ?? null);
+  // WF-11: opening the item claims it, so the assessor's queue shows "Being marked by …".
+  useEffect(() => {
+    if (row.heldBy) return;
+    fetch("/api/v1/marking-queue/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: MARK_KIND[row.kind], itemId: row.id }) })
+      .then(async (res) => {
+        if (res.status === 409) setHeldBy(((await res.json().catch(() => ({}))) as { markerName?: string }).markerName ?? "someone else");
+      })
+      .catch(() => undefined);
+  }, [row.kind, row.id, row.heldBy]);
   const auto = autoScoreOf(row.work);
   // Lessons are marked as a percentage; homework out of its total; paper out of a total the tutor sets.
   const fixedOutOf = row.kind === "lesson" ? 100 : row.kind === "homework" ? row.homework?.maxScore ?? 100 : null;
@@ -264,12 +279,19 @@ function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void 
     <>
       <div className="flex items-center">
         <h2 className="flex-1 text-base font-semibold text-ink dark:text-white">Mark</h2>
+        <span className="mr-2 rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-2 dark:border-gray-600 dark:text-gray-300">{OWNER_LABEL.TUTOR}</span>
         {auto && (
           <span className="font-mono text-xs text-ink-2 dark:text-gray-300">
             Auto {auto.score} / {auto.max}
           </span>
         )}
       </div>
+      {heldBy && (
+        <p role="status" className="flex gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+          <Info className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {beingMarkedBy({ markerName: heldBy })}. You can read it; they finish it.
+        </p>
+      )}
       {auto && (
         <p className="flex gap-1.5 text-xs text-ink-2 dark:text-gray-300">
           <Info className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -375,11 +397,11 @@ function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void 
 
       <div className={`mt-auto grid gap-2 ${row.kind === "lesson" ? "grid-cols-[1fr_1.4fr]" : "grid-cols-1"}`}>
         {row.kind === "lesson" && (
-          <button type="button" disabled={pending} onClick={() => send("revise")} className="h-[46px] rounded-xl border border-line-hover bg-white text-sm text-ink disabled:opacity-60 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
+          <button type="button" disabled={pending || heldBy !== null} onClick={() => send("revise")} className="h-[46px] rounded-xl border border-line-hover bg-white text-sm text-ink disabled:opacity-60 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
             Needs revision
           </button>
         )}
-        <button type="button" disabled={pending} onClick={() => send("mark")} className="flex h-[46px] items-center justify-center gap-2 rounded-xl bg-[var(--role-ink,#1C2430)] text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-ink">
+        <button type="button" disabled={pending || heldBy !== null} onClick={() => send("mark")} className="flex h-[46px] items-center justify-center gap-2 rounded-xl bg-[var(--role-ink,#1C2430)] text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-ink">
           {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {row.kind === "lesson" ? "Mark complete" : row.kind === "homework" ? (row.homework?.status === "GRADED" ? "Update grade" : "Save grade") : "Save mark"}
         </button>

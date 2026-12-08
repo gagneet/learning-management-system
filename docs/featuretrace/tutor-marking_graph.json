@@ -43,7 +43,7 @@
       "tag": "tutor-marking",
       "layer": "frontend",
       "description": "Marking queue (template D): student search across every kind, true totals, oldest-first items capped at 50, type pills in the URL.",
-      "data_flow": "?q=&type= → loadTutorMarking (tutor + centre scoped) → TutorMarkingQueue; students to check on in the footer",
+      "data_flow": "?q=&type= → loadTutorMarking (tutor + centre scoped; WF-11: tutor-owned items only, held ones flagged) → TutorMarkingQueue; students to check on in the footer",
       "related": [
         "lib/marking/tutor-load.ts",
         "app/dashboard/tutor/marking/TutorMarkingQueue.tsx",
@@ -176,15 +176,15 @@
     },
     {
       "from": "app/dashboard/tutor/marking/page.tsx",
-      "to": "loadTutorMarking (tutor + centre scoped)",
+      "to": "loadTutorMarking (tutor + centre scoped; WF-11: tutor-owned items only, held ones flagged)",
       "type": "data_flow",
-      "label": "?q=&type= → loadTutorMarking (tutor + centre scoped)"
+      "label": "?q=&type= → loadTutorMarking (tutor + centre scoped; WF-11: tutor-owned items only, held ones flagged)"
     },
     {
       "from": "app/dashboard/tutor/marking/page.tsx",
       "to": "TutorMarkingQueue; students to check on in the footer",
       "type": "data_flow",
-      "label": "loadTutorMarking (tutor + centre scoped) → TutorMarkingQueue; students to check on in the footer"
+      "label": "loadTutorMarking (tutor + centre scoped; WF-11: tutor-owned items only, held ones flagged) → TutorMarkingQueue; students to check on in the footer"
     },
     {
       "from": "app/dashboard/tutor/marking/page.tsx",
