@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **"Absent or late?"** (WF-14c): the parent's button for an upcoming session was "Report absence", though its dialog also offers Will be late and Joining online. The tutor's session page now shows the parent's notice ("Late ~15 min", "Joining online") on the roster, and places a student by the register (a parent's "joining online" or the tutor's mark) as the live console does, instead of "Location unknown".
 - Sign-in timed on the deployed 2.0.0: 1.19–1.24 s from Sign In to the dashboard heading at 150 ms latency (0.56–0.69 s without), as estimated in WF-13b.
+- **The seed's one-off sessions are clash-tested** (WF-10c): the eleven one-off demo sessions around "today" (Q&A, workshops, video sessions, last week's and tomorrow's) move out of `prisma/seed.ts`'s `main()` into `prisma/seed-one-off-sessions.ts` (`oneOffSessions(now, timeZone)`), and the seed creates the same sessions, times, rooms and enrolments from it. A test checks them against each other, the demo term and the live room for a seed run on every day of a week at five times of day (and across the October DST change): no tutor, room or student is booked twice. No clash was found, so the seed data is unchanged.
 
 ## [2.0.0] - 2026-12-08
 

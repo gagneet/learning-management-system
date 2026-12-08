@@ -7,6 +7,7 @@
 //          app/api/academic/sessions/[sessionId]/route.ts
 //          app/api/academic/sessions/[sessionId]/students/route.ts
 //          prisma/seed-demo-term.ts
+//          prisma/seed-one-off-sessions.ts (WF-10c)
 import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -26,6 +27,7 @@ import { POST as createSession } from "@/app/api/academic/sessions/manage/route"
 import { PUT as putSession } from "@/app/api/academic/sessions/[sessionId]/route";
 import { POST as addStudent } from "@/app/api/academic/sessions/[sessionId]/students/route";
 import { rosters, termOccurrences, TIMETABLE } from "../../prisma/seed-demo-term";
+import { oneOffSessions, type OneOffSession } from "../../prisma/seed-one-off-sessions";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn() }));
@@ -346,5 +348,102 @@ describe("demo seed term has no double bookings", () => {
 
   it("clashingPairs finds a real clash", () => {
     expect(clashingPairs([booking(), booking({ id: "b2", startTime: at("10:30"), endTime: at("11:30") })])).toHaveLength(1);
+  });
+});
+
+describe("WF-10c: the seed's one-off sessions never double-book anyone", () => {
+  const tz = "Australia/Sydney";
+  const ONE_OFF_STUDENTS = ["s1", "s2", "s3", "s4"];
+  const AGE = ["age0", "age1", "age2"];
+  const ROOM = ["room0", "room1", "room2", "room3", "room4"];
+  // As in prisma/seed.ts: tutor 0 teaches students 1–4, the age-band students and two room students; tutor 1 the rest.
+  const byTutor = [[...ONE_OFF_STUDENTS, ...AGE, ROOM[0], ROOM[1]], ["s5", "s6", "s7", "s8", ROOM[2], ROOM[3], ROOM[4]]];
+  const liveStudents = ["s1", "s2", ...AGE, ...ROOM, "s3", "s4"];
+  const groups = rosters(byTutor);
+
+  const oneOffBookings = (sessions: OneOffSession[]): Booking[] =>
+    sessions.map((s, i) => ({
+      id: `one-off ${i} ${s.data.title}`,
+      title: s.data.title,
+      status: s.data.status,
+      startTime: s.data.startTime,
+      endTime: s.data.endTime,
+      tutorId: `t${s.tutor}`,
+      sessionMode: s.data.sessionMode,
+      physicalLocation: s.data.physicalLocation ?? null,
+      students: s.enrolments.map((e) => ({ id: ONE_OFF_STUDENTS[e.student], name: ONE_OFF_STUDENTS[e.student] })),
+    }));
+
+  /** The whole seeded timetable at `now`: one-offs, the term and the live room, after seedLiveSession's step-aside rule. */
+  const timetable = (now: Date, sessions: OneOffSession[] = Object.values(oneOffSessions(now, tz))): Booking[] => {
+    const term: Booking[] = termOccurrences(TIMETABLE, now, tz, 14, 2).map((o, i) => ({
+      id: `term ${i} ${o.slot.title}`,
+      title: o.slot.title,
+      status: o.status,
+      startTime: o.start,
+      endTime: o.end,
+      tutorId: `t${o.slot.tutor}`,
+      sessionMode: o.slot.mode,
+      physicalLocation: o.slot.room,
+      students: groups[o.slotIndex].map((id) => ({ id, name: id })),
+    }));
+    const liveStart = new Date(now.getTime() - 25 * 60_000);
+    const live: Booking = {
+      id: "live",
+      title: "Maths & English — Room 2",
+      status: "LIVE",
+      startTime: liveStart,
+      endTime: new Date(liveStart.getTime() + 90 * 60_000),
+      tutorId: "t0",
+      sessionMode: "HYBRID",
+      physicalLocation: "Room 2",
+      students: liveStudents.map((id) => ({ id, name: id })),
+    };
+    const stepAside = conflictsWith(
+      { start: live.startTime, end: live.endTime as Date, tutorId: "t0", room: "Room 2", studentIds: liveStudents },
+      [...oneOffBookings(sessions), ...term],
+    );
+    const cancelled = new Set([...stepAside.tutor, ...stepAside.room, ...stepAside.students].map((c) => c.sessionId));
+    return [...oneOffBookings(sessions), ...term]
+      .map((b) => (cancelled.has(b.id) ? { ...b, status: "CANCELLED" as const } : b))
+      .concat(live);
+  };
+
+  // Each day of one week (Tue 1 – Mon 7 Dec 2026) at 7:00 am, 10:30 am, 1:30 pm, 4:45 pm and 11:30 pm Sydney (UTC+11).
+  const runs = Array.from({ length: 7 }, (_, d) =>
+    [[7, 0], [10, 30], [13, 30], [16, 45], [23, 30]].map(([h, m]) => zonedTimeToUtc(2026, 11, d + 1, h, m, tz).toISOString()),
+  ).flat();
+
+  it.each(runs)("seed run at %s: no tutor, room or student clash", (iso) => {
+    expect(clashingPairs(timetable(new Date(iso)))).toEqual([]);
+  });
+
+  it("the run that spans the DST change (Sat 3 Oct 2026, 11:30 pm Sydney) is clean too", () => {
+    expect(clashingPairs(timetable(zonedTimeToUtc(2026, 9, 3, 23, 30, tz)))).toEqual([]);
+  });
+
+  it("is the eleven sessions the seed creates, with their enrolments", () => {
+    const s = oneOffSessions(new Date("2026-12-08T03:00:00Z"), tz);
+    expect(Object.keys(s)).toHaveLength(11);
+    expect(Object.values(s).map((x) => x.enrolments.length)).toEqual([3, 3, 2, 2, 3, 2, 3, 2, 3, 2, 0]);
+    expect(s.todaySession2.data).toMatchObject({ sessionMode: "PHYSICAL", physicalLocation: "Room 101, Main Campus Building" });
+    expect(s.todaySession1.data.physicalLocation).toBeUndefined();
+  });
+
+  it("status: ended by now → Completed, still to end → Scheduled", () => {
+    // 2:30 pm Sydney on Tue 8 Dec: the 10:00 Q&A is over, the 2:00–3:00 HTML workshop is not.
+    const s = oneOffSessions(zonedTimeToUtc(2026, 11, 8, 14, 30, tz), tz);
+    expect(s.todaySession1.data.status).toBe("COMPLETED");
+    expect(s.todaySession2.data.status).toBe("SCHEDULED");
+    expect(s.completedSession1.data.status).toBe("COMPLETED");
+    expect(s.tomorrowSession1.data.status).toBe("SCHEDULED");
+  });
+
+  it("would catch a one-off moved onto a term class", () => {
+    const now = zonedTimeToUtc(2026, 11, 6, 9, 0, tz); // Sunday, so tomorrow is Monday (4:00 pm Room 2 class)
+    const s = oneOffSessions(now, tz);
+    const css = s.tomorrowSession2;
+    const moved = { ...css, data: { ...css.data, startTime: zonedTimeToUtc(2026, 11, 7, 16, 0, tz), endTime: zonedTimeToUtc(2026, 11, 7, 17, 0, tz) } };
+    expect(clashingPairs(timetable(now, [...Object.values(s).filter((x) => x !== css), moved]))).not.toEqual([]);
   });
 });

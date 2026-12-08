@@ -11,7 +11,7 @@
 |--------|--------|
 | Tables | `Session`, `SessionPlanItem`, `StudentSessionEnrollment` |
 | Test files | `tests/api/booking-conflicts-schedule.test.ts`, `tests/api/booking-conflicts.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/booking-conflicts-schedule.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts`, `tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts` |
-| Files in chain | 11 |
+| Files in chain | 12 |
 
 ---
 
@@ -132,13 +132,26 @@
 - `app/api/academic/classes/[id]/schedule/route.ts (bookingsFor + conflictsWithAny, WF-10b)`
 - `app/api/academic/sessions/[sessionId]/mode/route.ts (room only, WF-10b)`
 - `components/tutoring/PlanSessionForm.tsx`
-- `prisma/seed-demo-term.ts`
+- `prisma/seed-demo-term.ts, prisma/seed-one-off-sessions.ts (WF-10c)`
+
+---
+
+### 🌱 Seed Layer
+
+**Step 9** — `prisma/seed-one-off-sessions.ts`
+
+> WF-10c: the demo seed's one-off sessions (around "today", outside the weekly term) as
+
+**Data flow:** prisma/seed.ts → oneOffSessions(now, timeZone) → Session + StudentSessionEnrollment rows for the demo centre
+
+**Related files:**
+- `prisma/seed-demo-term.ts (the weekly term), prisma/seed-demo-extras.ts (the live room), lib/tutoring/booking-conflicts.ts`
 
 ---
 
 ### 🧪 Test Layer
 
-**Step 9** — `tests/api/booking-conflicts-schedule.test.ts`
+**Step 10** — `tests/api/booking-conflicts-schedule.test.ts`
 
 > WF-10b: a class schedule and a room change are checked for clashes too.
 
@@ -151,7 +164,7 @@
 
 ---
 
-**Step 10** — `tests/api/booking-conflicts.test.ts`
+**Step 11** — `tests/api/booking-conflicts.test.ts`
 
 > WF-10: a tutor or room is never double-booked; a student double-booking needs a tick.
 
@@ -163,12 +176,13 @@
 - `app/api/academic/sessions/[sessionId]/route.ts`
 - `app/api/academic/sessions/[sessionId]/students/route.ts`
 - `prisma/seed-demo-term.ts`
+- `prisma/seed-one-off-sessions.ts (WF-10c)`
 
 ---
 
 ### 📦 Uncategorised (add `Layer:` to improve this tour)
 
-**Step 11** — `app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx`
+**Step 12** — `app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx`
 
 > Shows a schedule's 409 (the clashing sessions); a student clash offers "Schedule them anyway".
 

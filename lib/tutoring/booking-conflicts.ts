@@ -10,7 +10,7 @@
 //          app/api/academic/classes/[id]/schedule/route.ts (bookingsFor + conflictsWithAny, WF-10b)
 //          app/api/academic/sessions/[sessionId]/mode/route.ts (room only, WF-10b)
 //          components/tutoring/PlanSessionForm.tsx
-//          prisma/seed-demo-term.ts
+//          prisma/seed-demo-term.ts, prisma/seed-one-off-sessions.ts (WF-10c)
 // Tests: tests/api/booking-conflicts.test.ts, tests/api/booking-conflicts-schedule.test.ts
 //
 // Client-safe: no Prisma value import (the planner imports overlaps()).

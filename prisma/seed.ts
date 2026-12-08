@@ -11,18 +11,11 @@ import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, 
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { calculateLevel } from '../lib/config/gamification';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
-import { zonedParts, zonedTimeToUtc } from '../lib/academic/timezone';
 import { seedTimetable, seedParents, seedMonthlyFees } from './seed-demo-term';
+import { oneOffSessions, type OneOffSession } from './seed-one-off-sessions';
 
 /** The demo centres run on Sydney time; the server (and so `new Date().setHours`) runs on UTC. */
 const DEMO_TZ = 'Australia/Sydney';
-/** `hour:minute` on the centre's calendar day that contains `day`. */
-function atCentreTime(day: Date, hour: number, minute: number): Date {
-  const p = zonedParts(day, DEMO_TZ);
-  return zonedTimeToUtc(p.year, p.month, p.day, hour, minute, DEMO_TZ);
-}
-/** Today's earlier sessions are over by the time the demo runs; only the seeded live room is LIVE. */
-const statusNow = (end: Date) => (end.getTime() <= Date.now() ? 'COMPLETED' as const : 'SCHEDULED' as const);
 
 /** A realistic submitted attempt: every answer from the key except the last, which is wrong. */
 async function seedSubmittedAttempt(
@@ -1119,460 +1112,48 @@ async function main() {
 
   console.log('✅ Progress records created');
 
-  // Create Sessions
-  const today = new Date();
-  const tomorrow = new Date(today.getTime());
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  const dayAfterTomorrow = new Date(today.getTime());
-  dayAfterTomorrow.setDate(dayAfterTomorrow.getDate() + 2);
-  const yesterday = new Date(today.getTime());
-  yesterday.setDate(yesterday.getDate() - 1);
-  const lastWeek = new Date(today.getTime());
-  lastWeek.setDate(lastWeek.getDate() - 7);
-
-  // Today's sessions
-  const todaySession1StartTime = new Date(today);
-  todaySession1StartTime.setTime(atCentreTime(todaySession1StartTime, 10, 0).getTime());
-  const todaySession1EndTime = new Date(today);
-  todaySession1EndTime.setTime(atCentreTime(todaySession1EndTime, 11, 0).getTime());
-
-  const todaySession1 = await prisma.session.create({
-    data: {
-      title: 'Introduction to Programming - Live Q&A',
-      description: 'Interactive Q&A session for programming concepts',
-      provider: 'TEAMS',
-      startTime: todaySession1StartTime,
-      endTime: todaySession1EndTime,
-      status: statusNow(todaySession1EndTime),
-      tutorId: teacher1.id,
-      centreId: center1.id,
-    },
-  });
-
-  const todaySession2StartTime = new Date(today);
-  todaySession2StartTime.setTime(atCentreTime(todaySession2StartTime, 14, 0).getTime());
-  const todaySession2EndTime = new Date(today);
-  todaySession2EndTime.setTime(atCentreTime(todaySession2EndTime, 15, 0).getTime()); // WF-10: ends as Algebra (15:00) starts
-
-  const todaySession2 = await prisma.session.create({
-    data: {
-      title: 'HTML Basics Workshop',
-      description: 'Hands-on HTML coding workshop',
-      provider: 'ZOOM',
-      startTime: todaySession2StartTime,
-      endTime: todaySession2EndTime,
-      status: statusNow(todaySession2EndTime),
-      tutorId: teacher1.id,
-      centreId: center1.id,
-    },
-  });
-
-  const todaySession3StartTime = new Date(today);
-  todaySession3StartTime.setTime(atCentreTime(todaySession3StartTime, 15, 0).getTime());
-  const todaySession3EndTime = new Date(today);
-  todaySession3EndTime.setTime(atCentreTime(todaySession3EndTime, 16, 0).getTime());
-
-  const todaySession3 = await prisma.session.create({
-    data: {
-      title: 'Algebra Study Group',
-      description: 'Collaborative problem-solving session',
-      provider: 'TEAMS',
-      startTime: todaySession3StartTime,
-      endTime: todaySession3EndTime,
-      status: statusNow(todaySession3EndTime),
-      tutorId: teacher2.id,
-      centreId: center1.id,
-    },
-  });
-
-  // Tomorrow's sessions
-  const tomorrowSession1StartTime = new Date(tomorrow);
-  tomorrowSession1StartTime.setTime(atCentreTime(tomorrowSession1StartTime, 10, 0).getTime());
-  const tomorrowSession1EndTime = new Date(tomorrow);
-  tomorrowSession1EndTime.setTime(atCentreTime(tomorrowSession1EndTime, 11, 30).getTime());
-
-  const tomorrowSession1 = await prisma.session.create({
-    data: {
-      title: 'Variables Deep Dive',
-      description: 'Advanced discussion on variables and data types',
-      provider: 'TEAMS',
-      startTime: tomorrowSession1StartTime,
-      endTime: tomorrowSession1EndTime,
-      status: 'SCHEDULED',
-      tutorId: teacher1.id,
-      centreId: center1.id,
-    },
-  });
-
-  const tomorrowSession2StartTime = new Date(tomorrow);
-  // WF-10: one-off sessions stay inside 10:00–16:00, clear of the term's after-school classes (prisma/seed-demo-term.ts).
-  tomorrowSession2StartTime.setTime(atCentreTime(tomorrowSession2StartTime, 14, 0).getTime());
-  const tomorrowSession2EndTime = new Date(tomorrow);
-  tomorrowSession2EndTime.setTime(atCentreTime(tomorrowSession2EndTime, 15, 30).getTime());
-
-  const tomorrowSession2 = await prisma.session.create({
-    data: {
-      title: 'CSS Styling Techniques',
-      description: 'Learn modern CSS styling methods',
-      provider: 'ZOOM',
-      startTime: tomorrowSession2StartTime,
-      endTime: tomorrowSession2EndTime,
-      status: 'SCHEDULED',
-      tutorId: teacher1.id,
-      centreId: center1.id,
-    },
-  });
-
-  // Completed sessions (past week)
-  const completedSession1StartTime = new Date(lastWeek);
-  completedSession1StartTime.setTime(atCentreTime(completedSession1StartTime, 10, 0).getTime());
-  const completedSession1EndTime = new Date(lastWeek);
-  completedSession1EndTime.setTime(atCentreTime(completedSession1EndTime, 11, 0).getTime());
-
-  const completedSession1 = await prisma.session.create({
-    data: {
-      title: 'Getting Started with Programming',
-      description: 'Introductory session',
-      provider: 'TEAMS',
-      startTime: completedSession1StartTime,
-      endTime: completedSession1EndTime,
-      status: 'COMPLETED',
-      tutorId: teacher1.id,
-      centreId: center1.id,
-    },
-  });
-
-  const completedSession2StartTime = new Date(yesterday);
-  completedSession2StartTime.setTime(atCentreTime(completedSession2StartTime, 14, 0).getTime());
-  const completedSession2EndTime = new Date(yesterday);
-  completedSession2EndTime.setTime(atCentreTime(completedSession2EndTime, 15, 30).getTime());
-
-  const completedSession2 = await prisma.session.create({
-    data: {
-      title: 'HTML Fundamentals',
-      description: 'Basic HTML structure and elements',
-      provider: 'ZOOM',
-      startTime: completedSession2StartTime,
-      endTime: completedSession2EndTime,
-      status: 'COMPLETED',
-      tutorId: teacher1.id,
-      centreId: center1.id,
-    },
-  });
-
-  const completedSession3StartTime = new Date(lastWeek);
-  completedSession3StartTime.setTime(atCentreTime(completedSession3StartTime, 15, 0).getTime());
-  const completedSession3EndTime = new Date(lastWeek);
-  completedSession3EndTime.setTime(atCentreTime(completedSession3EndTime, 16, 0).getTime());
-
-  const completedSession3 = await prisma.session.create({
-    data: {
-      title: 'Algebraic Expressions Workshop',
-      description: 'Practice with algebraic expressions',
-      provider: 'TEAMS',
-      startTime: completedSession3StartTime,
-      endTime: completedSession3EndTime,
-      status: 'COMPLETED',
-      tutorId: teacher2.id,
-      centreId: center1.id,
-    },
-  });
-
-  // Video-enabled session (Daily.co integrated)
-  const videoSessionStartTime = new Date(today);
-  videoSessionStartTime.setTime(atCentreTime(videoSessionStartTime, 13, 0).getTime());
-  const videoSessionEndTime = new Date(today);
-  videoSessionEndTime.setTime(atCentreTime(videoSessionEndTime, 14, 0).getTime());
-
-  const videoSession = await prisma.session.create({
-    data: {
-      title: 'Multi-Student Video Session',
-      description: 'In-built Daily.co video session with multiple students at different levels',
-      provider: 'OTHER',
-      startTime: videoSessionStartTime,
-      endTime: videoSessionEndTime,
-      status: 'SCHEDULED',
-      tutorId: teacher1.id,
-      centreId: center1.id,
-      videoProvider: 'DAILY',
-      videoRoomId: 'demo-room-aetherlearn-001',
-      videoRoomUrl: 'https://aetherlearn.daily.co/demo-room-aetherlearn-001',
-    },
-  });
-
-  // Completed video session (for recording demo)
-  const completedVideoSessionStart = new Date(yesterday);
-  completedVideoSessionStart.setTime(atCentreTime(completedVideoSessionStart, 10, 0).getTime());
-  const completedVideoSessionEnd = new Date(yesterday);
-  completedVideoSessionEnd.setTime(atCentreTime(completedVideoSessionEnd, 11, 0).getTime());
-
-  const completedVideoSession = await prisma.session.create({
-    data: {
-      title: 'Recorded Programming Session',
-      description: 'A completed video session with a recording available',
-      provider: 'OTHER',
-      startTime: completedVideoSessionStart,
-      endTime: completedVideoSessionEnd,
-      status: 'COMPLETED',
-      tutorId: teacher1.id,
-      centreId: center1.id,
-      videoProvider: 'DAILY',
-      videoRoomId: 'completed-room-aetherlearn-001',
-      videoRoomUrl: 'https://aetherlearn.daily.co/completed-room-aetherlearn-001',
-    },
-  });
+  // Create Sessions: the one-off demo sessions around today (prisma/seed-one-off-sessions.ts, clash-tested in
+  // tests/api/booking-conflicts.test.ts with the term and the live room).
+  const oneOff = oneOffSessions(new Date(), DEMO_TZ);
+  const oneOffTutors = [teacher1, teacher2];
+  const createOneOff = (s: OneOffSession) =>
+    prisma.session.create({ data: { ...s.data, tutorId: oneOffTutors[s.tutor].id, centreId: center1.id } });
+  const todaySession1 = await createOneOff(oneOff.todaySession1);
+  const todaySession2 = await createOneOff(oneOff.todaySession2);
+  const todaySession3 = await createOneOff(oneOff.todaySession3);
+  const tomorrowSession1 = await createOneOff(oneOff.tomorrowSession1);
+  const tomorrowSession2 = await createOneOff(oneOff.tomorrowSession2);
+  const completedSession1 = await createOneOff(oneOff.completedSession1);
+  const completedSession2 = await createOneOff(oneOff.completedSession2);
+  const completedSession3 = await createOneOff(oneOff.completedSession3);
+  const videoSession = await createOneOff(oneOff.videoSession);
+  const completedVideoSession = await createOneOff(oneOff.completedVideoSession);
 
   console.log('✅ Sessions created');
 
   // Create Student Session Enrollments (multi-student model)
   // This demonstrates the MAJOR PIVOT: each student can work on different content in the same session
+  const oneOffStudents = [student1, student2, student3, student4];
+  const oneOffCourses = [course1, course2, course3];
+  const oneOffLessons = { lesson1_1_1, lesson1_2_1, lesson2_1_1, lesson2_1_2, lesson3_1_1 };
+  const oneOffIds: Record<string, string> = {
+    todaySession1: todaySession1.id, todaySession2: todaySession2.id, todaySession3: todaySession3.id,
+    tomorrowSession1: tomorrowSession1.id, tomorrowSession2: tomorrowSession2.id,
+    completedSession1: completedSession1.id, completedSession2: completedSession2.id, completedSession3: completedSession3.id,
+    videoSession: videoSession.id, completedVideoSession: completedVideoSession.id,
+  };
   await prisma.studentSessionEnrollment.createMany({
-    data: [
-      // Today's Session 1 - Programming Q&A (3 students, different lessons)
-      {
-        sessionId: todaySession1.id,
-        studentId: student1.id,
-        courseId: course1.id,
-        lessonId: lesson1_1_1.id,
-        completed: false,
-        notes: 'Working on Introduction to Programming',
+    data: Object.entries(oneOff).flatMap(([key, s]) =>
+      s.enrolments.map((e) => ({
+        sessionId: oneOffIds[key],
+        studentId: oneOffStudents[e.student].id,
+        courseId: oneOffCourses[e.course].id,
+        lessonId: oneOffLessons[e.lesson].id,
+        completed: e.completed,
+        notes: e.notes,
         centreId: center1.id,
-      },
-      {
-        sessionId: todaySession1.id,
-        studentId: student2.id,
-        courseId: course1.id,
-        lessonId: lesson1_1_1.id,
-        completed: false,
-        notes: 'Reviewing programming basics',
-        centreId: center1.id,
-      },
-      {
-        sessionId: todaySession1.id,
-        studentId: student3.id,
-        courseId: course1.id,
-        lessonId: lesson1_1_1.id,
-        completed: false,
-        notes: 'Catching up on fundamentals',
-        centreId: center1.id,
-      },
-
-      // Today's Session 2 - HTML Workshop (3 students)
-      {
-        sessionId: todaySession2.id,
-        studentId: student1.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_1.id,
-        completed: false,
-        notes: 'HTML structure and tags',
-        centreId: center1.id,
-      },
-      {
-        sessionId: todaySession2.id,
-        studentId: student2.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_1.id,
-        completed: false,
-        notes: 'Building first webpage',
-        centreId: center1.id,
-      },
-      {
-        sessionId: todaySession2.id,
-        studentId: student4.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_1.id,
-        completed: false,
-        notes: 'Introduction to HTML',
-        centreId: center1.id,
-      },
-
-      // Today's Session 3 - Algebra Study Group (2 students, different levels)
-      {
-        sessionId: todaySession3.id,
-        studentId: student1.id,
-        courseId: course3.id,
-        lessonId: lesson3_1_1.id,
-        completed: false,
-        notes: 'Advanced algebraic expressions',
-        centreId: center1.id,
-      },
-      {
-        sessionId: todaySession3.id,
-        studentId: student3.id,
-        courseId: course3.id,
-        lessonId: lesson3_1_1.id,
-        completed: false,
-        notes: 'Basic algebra review',
-        centreId: center1.id,
-      },
-
-      // Tomorrow's Session 1 - Variables Deep Dive
-      {
-        sessionId: tomorrowSession1.id,
-        studentId: student1.id,
-        courseId: course1.id,
-        lessonId: lesson1_2_1.id,
-        completed: false,
-        notes: 'Advanced variable concepts',
-        centreId: center1.id,
-      },
-      {
-        sessionId: tomorrowSession1.id,
-        studentId: student2.id,
-        courseId: course1.id,
-        lessonId: lesson1_2_1.id,
-        completed: false,
-        notes: 'Variable practice exercises',
-        centreId: center1.id,
-      },
-
-      // Tomorrow's Session 2 - CSS Styling
-      {
-        sessionId: tomorrowSession2.id,
-        studentId: student1.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_2.id,
-        completed: false,
-        notes: 'CSS layout techniques',
-        centreId: center1.id,
-      },
-      {
-        sessionId: tomorrowSession2.id,
-        studentId: student2.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_2.id,
-        completed: false,
-        notes: 'Styling basics',
-        centreId: center1.id,
-      },
-      {
-        sessionId: tomorrowSession2.id,
-        studentId: student4.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_2.id,
-        completed: false,
-        notes: 'First CSS styles',
-        centreId: center1.id,
-      },
-
-      // Completed Session 1 (with completion status)
-      {
-        sessionId: completedSession1.id,
-        studentId: student1.id,
-        courseId: course1.id,
-        lessonId: lesson1_1_1.id,
-        completed: true,
-        notes: 'Successfully completed introduction',
-        centreId: center1.id,
-      },
-      {
-        sessionId: completedSession1.id,
-        studentId: student2.id,
-        courseId: course1.id,
-        lessonId: lesson1_1_1.id,
-        completed: true,
-        notes: 'Good understanding of basics',
-        centreId: center1.id,
-      },
-
-      // Completed Session 2
-      {
-        sessionId: completedSession2.id,
-        studentId: student1.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_1.id,
-        completed: true,
-        notes: 'Excellent progress on HTML',
-        centreId: center1.id,
-      },
-      {
-        sessionId: completedSession2.id,
-        studentId: student2.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_1.id,
-        completed: false,
-        notes: 'Needs more practice',
-        centreId: center1.id,
-      },
-      {
-        sessionId: completedSession2.id,
-        studentId: student4.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_1.id,
-        completed: true,
-        notes: 'Quick learner',
-        centreId: center1.id,
-      },
-
-      // Completed Session 3
-      {
-        sessionId: completedSession3.id,
-        studentId: student1.id,
-        courseId: course3.id,
-        lessonId: lesson3_1_1.id,
-        completed: true,
-        notes: 'Mastered algebraic expressions',
-        centreId: center1.id,
-      },
-      {
-        sessionId: completedSession3.id,
-        studentId: student3.id,
-        courseId: course3.id,
-        lessonId: lesson3_1_1.id,
-        completed: false,
-        notes: 'Struggled with concepts, needs follow-up',
-        centreId: center1.id,
-      },
-
-      // Video Session - Multi-student (3 students on different courses)
-      {
-        sessionId: videoSession.id,
-        studentId: student1.id,
-        courseId: course1.id,
-        lessonId: lesson1_1_1.id,
-        completed: false,
-        notes: 'Working on programming fundamentals via video',
-        centreId: center1.id,
-      },
-      {
-        sessionId: videoSession.id,
-        studentId: student2.id,
-        courseId: course2.id,
-        lessonId: lesson2_1_1.id,
-        completed: false,
-        notes: 'HTML basics via video session',
-        centreId: center1.id,
-      },
-      {
-        sessionId: videoSession.id,
-        studentId: student3.id,
-        courseId: course3.id,
-        lessonId: lesson3_1_1.id,
-        completed: false,
-        notes: 'Algebra review via video session',
-        centreId: center1.id,
-      },
-
-      // Completed Video Session enrollments
-      {
-        sessionId: completedVideoSession.id,
-        studentId: student1.id,
-        courseId: course1.id,
-        lessonId: lesson1_1_1.id,
-        completed: true,
-        notes: 'Great engagement in video session',
-        centreId: center1.id,
-      },
-      {
-        sessionId: completedVideoSession.id,
-        studentId: student2.id,
-        courseId: course1.id,
-        lessonId: lesson1_1_1.id,
-        completed: true,
-        notes: 'Good participation',
-        centreId: center1.id,
-      },
-    ],
+      })),
+    ),
   });
 
   console.log('✅ Student session enrollments created (multi-student model)');
@@ -1789,65 +1370,7 @@ async function main() {
 
   console.log('✅ Sessions linked to classes');
 
-  // Update sessions with sessionMode and location details
-  await prisma.session.update({
-    where: { id: todaySession1.id },
-    data: {
-      sessionMode: 'ONLINE',
-      meetingLink: 'https://teams.microsoft.com/join/abc123',
-    },
-  });
-  await prisma.session.update({
-    where: { id: todaySession2.id },
-    data: {
-      sessionMode: 'PHYSICAL',
-      physicalLocation: 'Room 101, Main Campus Building',
-    },
-  });
-  await prisma.session.update({
-    where: { id: todaySession3.id },
-    data: {
-      sessionMode: 'ONLINE',
-      meetingLink: 'https://teams.microsoft.com/join/def456',
-    },
-  });
-  await prisma.session.update({
-    where: { id: tomorrowSession1.id },
-    data: {
-      sessionMode: 'ONLINE',
-      meetingLink: 'https://teams.microsoft.com/join/tomorrow1',
-    },
-  });
-  await prisma.session.update({
-    where: { id: tomorrowSession2.id },
-    data: {
-      sessionMode: 'PHYSICAL',
-      physicalLocation: 'Room 205, Science Building',
-    },
-  });
-  await prisma.session.update({
-    where: { id: completedSession1.id },
-    data: {
-      sessionMode: 'ONLINE',
-      meetingLink: 'https://zoom.us/j/completed1',
-    },
-  });
-  await prisma.session.update({
-    where: { id: completedSession2.id },
-    data: {
-      sessionMode: 'PHYSICAL',
-      physicalLocation: 'Room 303, Arts Building',
-    },
-  });
-  await prisma.session.update({
-    where: { id: completedSession3.id },
-    data: {
-      sessionMode: 'ONLINE',
-      meetingLink: 'https://teams.microsoft.com/join/completed3',
-    },
-  });
-
-  console.log('✅ Sessions updated with mode and location details');
+  // Session mode, room and meeting link are set when each session is created (prisma/seed-one-off-sessions.ts).
 
   // Create Attendance Records for completed sessions
   const attendance1 = await prisma.attendanceRecord.create({
@@ -3710,18 +3233,7 @@ async function main() {
   console.log('\n🏗️  Seeding Complex Edge Cases...');
 
   // 1. A back-to-back session for Tutor 1: 11:00–12:00 starts as the 10:00 Q&A ends (WF-10: no double bookings in the demo).
-  await prisma.session.create({
-    data: {
-      title: 'Programming Workshop (holiday program)',
-      description: 'Straight after the 10:00 Q&A',
-      provider: 'ZOOM',
-      startTime: atCentreTime(today, 11, 0),
-      endTime: atCentreTime(today, 12, 0),
-      status: statusNow(atCentreTime(today, 12, 0)),
-      tutorId: teacher1.id,
-      centreId: center1.id,
-    }
-  });
+  await createOneOff(oneOff.programmingWorkshop);
 
 
   // 3. Escalated and SLA breached help requests
