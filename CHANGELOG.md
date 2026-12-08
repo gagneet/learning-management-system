@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-08
+
+Every subject now has level lessons, and the leftovers from 2.0.0 are closed: Reading, Writing and STEM content (WF-7c), "Absent or late?" and the parent's notice on the tutor's session page (WF-14c), a clash test for the seed's one-off sessions (WF-10c), and sign-in timed on the live site. No migrations. The new lessons arrive with the seed. PRs are now merged with merge commits, not squashed.
+
 ### Added
 - **Reading, Writing and STEM level lessons** (WF-7c): the seed now has platform lessons for every subject at every assessment age 5–13, in the same three Australian Curriculum bands as Science (Foundation–Year 2, Years 3–5, Years 6–8). Reading: 6 lessons per level, from letter sounds, blending and story parts to word roots, inference with evidence, author's purpose and reliable sources, with short passages in the questions. Writing: 6 lessons per level, from capital letters and joining words to paragraphs, narrative and persuasive structure, punctuation and editing; each names a written piece the tutor marks on paper, and the auto-graded check covers the mechanics. STEM: 4 project lessons per level (STEM has no level sequence), such as a paper bridge tested with coins, a water filter, a balloon car, a truss bridge and a solar oven, each with a project brief and a check on the science and maths behind it. Every lesson has objectives, a strand and a 3-question multiple-choice check. 306 platform lessons in all (was 162); an existing database gets them on its next seed.
 
 ### Changed
+- `prisma/seed.ts` has no `any` left: level-lesson lookups and placements use `TuitionSubject`, and lesson completions are typed `Prisma.AgeLessonCompletionCreateManyInput[]`.
 - **"Absent or late?"** (WF-14c): the parent's button for an upcoming session was "Report absence", though its dialog also offers Will be late and Joining online. The tutor's session page now shows the parent's notice ("Late ~15 min", "Joining online") on the roster, and places a student by the register (a parent's "joining online" or the tutor's mark) as the live console does, instead of "Location unknown".
 - Sign-in timed on the deployed 2.0.0: 1.19–1.24 s from Sign In to the dashboard heading at 150 ms latency (0.56–0.69 s without), as estimated in WF-13b.
 - **The seed's one-off sessions are clash-tested** (WF-10c): the eleven one-off demo sessions around "today" (Q&A, workshops, video sessions, last week's and tomorrow's) move out of `prisma/seed.ts`'s `main()` into `prisma/seed-one-off-sessions.ts` (`oneOffSessions(now, timeZone)`), and the seed creates the same sessions, times, rooms and enrolments from it. A test checks them against each other, the demo term and the live room for a seed run on every day of a week at five times of day (and across the October DST change): no tutor, room or student is booked twice. No clash was found, so the seed data is unchanged.
@@ -836,7 +841,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/gagneet/learning-management-system/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.9...v2.0.0
 [2.0.0-beta.9]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.8...v2.0.0-beta.9
 [2.0.0-beta.8]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.7...v2.0.0-beta.8

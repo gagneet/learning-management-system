@@ -4,15 +4,20 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.0.0`** (released 2026-12-08; live at https://lms.gagneet.com). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.1.0`** (released 2026-12-08; live at https://lms.gagneet.com). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x | `v2.0.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
+| 2.x | `v2.0.0`, `v2.1.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
+
+### New in 2.1.0
+- **Every subject has level lessons:** Reading (letter sounds to inference and reliable sources), Writing (sentences to persuasive essays; the written piece is marked by the tutor, the online check covers the mechanics) and STEM projects (cup towers to a smart garden sensor), alongside English, Maths and Science: 306 lessons across ages 5–13
+- **"Absent or late?":** the parent's button says what it covers; the tutor's session page shows "Late ~15 min" / "Joining online" and puts the student in the right group
+- The seed's one-off demo sessions are tested never to clash; sign-in measured on the live site at about 1.2 s (150 ms latency)
 
 ### New in 2.0.0
 The redesign is signed off. Since 2.0.0-beta.6, from the all-roles workflow review (`tasks/workflow/`):

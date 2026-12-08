@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import type { Prisma, TuitionSubject } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma';
 import { resolveLessons, visibleCurriculum } from '../lib/academic/curriculum';
@@ -3495,11 +3496,11 @@ async function main() {
   console.log(`  ✅ ${levelExerciseRows.length} level-lesson exercises created`);
 
   // Helper: get lesson records for a level+subject
-  async function getLessons(ageYear: number, subject: string) {
+  async function getLessons(ageYear: number, subject: TuitionSubject) {
     const ageId = ageLevelMap[`${ageYear}-1`];
     // The lessons center1 actually uses (its override replaces the platform row).
     return resolveLessons(await prisma.ageAssessmentLesson.findMany({
-      where: { assessmentAgeId: ageId, subject: subject as any, ...visibleCurriculum(center1.id) },
+      where: { assessmentAgeId: ageId, subject, ...visibleCurriculum(center1.id) },
       orderBy: { lessonNumber: 'asc' },
     }));
   }
@@ -3537,7 +3538,7 @@ async function main() {
     const placement = await prisma.studentAgeAssessment.create({
       data: {
         studentId:          p.student.id,
-        subject:            p.subject as any,
+        subject:            p.subject as TuitionSubject,
         currentAgeId,
         initialAgeId,
         currentLessonNumber: Math.min(p.lessonsCompleted + 1, 6),
@@ -3581,7 +3582,7 @@ async function main() {
   // Also add some completions for Alex (ENGLISH @ 9y — 4 lessons done)
   const alexEngLessons = await getLessons(9, 'ENGLISH');
   const alexEngPlacementId = placementIds[`${student2.id}-ENGLISH`];
-  const alexCompletions = alexEngLessons.slice(0, 4).map((lesson, idx) => ({
+  const alexCompletions = alexEngLessons.slice(0, 4).map((lesson, idx): Prisma.AgeLessonCompletionCreateManyInput => ({
     studentId:       student2.id,
     placementId:     alexEngPlacementId,
     lessonId:        lesson.id,
@@ -3596,7 +3597,7 @@ async function main() {
     gradedAt:        idx < 3 ? new Date(Date.now() - (17 - idx * 5) * 24 * 60 * 60 * 1000) : undefined,
     centreId:        center1.id,
   }));
-  await prisma.ageLessonCompletion.createMany({ data: alexCompletions as any, skipDuplicates: true });
+  await prisma.ageLessonCompletion.createMany({ data: alexCompletions, skipDuplicates: true });
 
   // The submitted lesson must have work behind it for the tutor to mark: Alex's answers on its exercises.
   const alexSubmittedLesson = alexEngLessons[3];
