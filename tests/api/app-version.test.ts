@@ -12,11 +12,11 @@ describe("app version", () => {
   });
 
   it("the footers show it", async () => {
-    vi.stubEnv("NEXT_PUBLIC_APP_VERSION", "2.0.0");
+    vi.stubEnv("NEXT_PUBLIC_APP_VERSION", pkg.version);
     vi.resetModules();
     const { Footer } = await import("@/components/Footer");
-    expect(renderToStaticMarkup(Footer({ variant: "app" }))).toContain("v2.0.0");
-    expect(renderToStaticMarkup(Footer({}))).toContain("Version 2.0.0");
+    expect(renderToStaticMarkup(Footer({ variant: "app" }))).toContain(`v${pkg.version}`);
+    expect(renderToStaticMarkup(Footer({}))).toContain(`Version ${pkg.version}`);
     vi.unstubAllEnvs();
   });
 
