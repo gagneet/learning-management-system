@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Tables | `ExerciseAttempt (read only)` |
+| Tables | `ExerciseAttempt (firstTry: the first verdict per question)` |
 | Test files | `tests/api/exercise-grading.test.ts`, `tests/api/exercise-grading.test.ts, tests/api/lesson-player.test.ts`, `tests/api/exercise-ownership.test.ts`, `tests/api/lesson-player.test.ts` |
 | Files in chain | 14 |
 
@@ -136,7 +136,7 @@
 - `lib/exercises.ts`
 - `components/exercises/ExercisePlayer.tsx`
 
-**Tables:** `ExerciseAttempt (read only)`
+**Tables:** `ExerciseAttempt (firstTry: the first verdict per question)`
 
 ---
 

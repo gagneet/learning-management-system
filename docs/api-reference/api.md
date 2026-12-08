@@ -343,6 +343,11 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-3e, outcome drives the next plan)
+
+- `POST /api/academic/sessions/[sessionId]/wrap-up`: an outcome changed to ADVANCE completes the level lesson (`AgeLessonCompletion` COMPLETED, `sessionId`), moves the active placement's `currentLessonNumber` on (not past 25) and re-points the student's next SCHEDULED plan items of that lesson (TODO, not carried) to the next lesson; changed away from ADVANCE undoes it. REPEAT and CONTINUE leave the placement.
+- `POST /api/v1/exercises/[id]/check`: records the first verdict per question in `ExerciseAttempt.firstTry` (`[{questionIndex, correct}]`); the response is unchanged.
+
 ## v2 Changes (unreleased: WF-3d, carry-over)
 
 - `POST /api/academic/sessions/[sessionId]/wrap-up`: in the same transaction, items left TODO / IN_PROGRESS in lessons marked CONTINUE are copied (`carriedFromId`) to the start of the student's next SCHEDULED session's plan in the centre; copies from an earlier save that nobody started are removed first.

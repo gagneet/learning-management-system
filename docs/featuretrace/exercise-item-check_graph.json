@@ -16,7 +16,7 @@
       "toggle": null,
       "collections": [],
       "tables": [
-        "ExerciseAttempt (read only)"
+        "ExerciseAttempt (firstTry: the first verdict per question)"
       ],
       "tests": [
         "tests/api/exercise-grading.test.ts"
@@ -579,7 +579,7 @@
   "data_stores": {
     "collections": [],
     "tables": [
-      "ExerciseAttempt (read only)"
+      "ExerciseAttempt (firstTry: the first verdict per question)"
     ]
   },
   "feature_toggles": []

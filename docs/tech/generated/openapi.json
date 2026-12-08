@@ -2403,7 +2403,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
-          "line": 61
+          "line": 65
         },
         "x-repolens-resolution": [
           "exact"
@@ -2412,6 +2412,14 @@
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
         ],
         "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgeLessonCompletion",
+            "kind": "postgres_table"
+          },
           {
             "name": "AttendanceRecord",
             "kind": "postgres_table"
@@ -2441,7 +2449,15 @@
             "kind": "postgres_table"
           },
           {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
             "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -5753,7 +5769,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/check/route.ts",
-          "line": 25
+          "line": 26
         },
         "x-repolens-resolution": [
           "exact"

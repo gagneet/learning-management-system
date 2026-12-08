@@ -28,19 +28,20 @@ mindmap
       m18["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
       m19["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
       m20["prisma/migrations/20261208160000_plan_item_carry_over/migration.sql"]
-      m21["prisma/schema.prisma"]
-    m22["Code: frontend"]
-      m23["components/exercises/ExercisePlayer.tsx"]
-    m24["Stores"]
-      m25["StudentSessionEnrollment (PostgreSQL table)"]
-      m26["ActivityLog (PostgreSQL table)"]
-      m27["Exercise (PostgreSQL table)"]
-      m28["HomeworkAssignment (PostgreSQL table)"]
-      m29["ExerciseAttempt (PostgreSQL table)"]
-      m30["SessionPlanItem (PostgreSQL table)"]
-      m31["HomeworkExercise (PostgreSQL table)"]
-    m32["Gaps"]
-      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/exercises/#91;id#93;/route.ts"]
+      m21["prisma/migrations/20261208170000_attempt_first_try/migration.sql"]
+      m22["prisma/schema.prisma"]
+    m23["Code: frontend"]
+      m24["components/exercises/ExercisePlayer.tsx"]
+    m25["Stores"]
+      m26["StudentSessionEnrollment (PostgreSQL table)"]
+      m27["ActivityLog (PostgreSQL table)"]
+      m28["Exercise (PostgreSQL table)"]
+      m29["HomeworkAssignment (PostgreSQL table)"]
+      m30["ExerciseAttempt (PostgreSQL table)"]
+      m31["SessionPlanItem (PostgreSQL table)"]
+      m32["HomeworkExercise (PostgreSQL table)"]
+    m33["Gaps"]
+      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/exercises/#91;id#93;/route.ts"]
 ```
 
 ## Endpoints
@@ -49,7 +50,7 @@ mindmap
 |---|---|---|---|---|---|
 | POST | `/api/v1/exercises/{id}/start` | app/api/v1/exercises/[id]/start/route.ts:14 | components/exercises/ExercisePlayer.tsx:152 | ActivityLog, Exercise, ExerciseAttempt, HomeworkAssignment, SessionPlanItem, StudentSessionEnrollment | exact |
 | GET | `/api/v1/exercises/{id}` | app/api/v1/exercises/[id]/route.ts:12 | none found | Exercise | exact |
-| POST | `/api/v1/exercises/{id}/check` | app/api/v1/exercises/[id]/check/route.ts:25 | components/exercises/ExercisePlayer.tsx:211 | ExerciseAttempt | exact |
+| POST | `/api/v1/exercises/{id}/check` | app/api/v1/exercises/[id]/check/route.ts:26 | components/exercises/ExercisePlayer.tsx:211 | ExerciseAttempt | exact |
 | POST | `/api/v1/exercises/{id}/submit` | app/api/v1/exercises/[id]/submit/route.ts:14 | components/exercises/ExercisePlayer.tsx:175 | ActivityLog, ExerciseAttempt, HomeworkAssignment, HomeworkExercise, SessionPlanItem, StudentSessionEnrollment | exact |
 
 ## Pages
@@ -73,6 +74,7 @@ None found.
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/migrations/20261208160000_plan_item_carry_over/migration.sql | model |
+| prisma/migrations/20261208170000_attempt_first_try/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -91,7 +93,7 @@ Start with `repolens analyze --query exercises`. If you add runtime telemetry, c
 |---|---|---|---|---|
 | `POST /api/v1/exercises/{id}/start` | feature endpoint | components/exercises/ExercisePlayer.tsx:152 → POST /api/v1/exercises/{id}/start → app/api/v1/exercises/[id]/start/route.ts:14 → ActivityLog → Exercise → ExerciseAttempt → HomeworkAssignment → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/exercises/{id}` | feature endpoint | no static caller found → GET /api/v1/exercises/{id} → app/api/v1/exercises/[id]/route.ts:12 → Exercise | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/exercises/{id}/check` | feature endpoint | components/exercises/ExercisePlayer.tsx:211 → POST /api/v1/exercises/{id}/check → app/api/v1/exercises/[id]/check/route.ts:25 → ExerciseAttempt | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/exercises/{id}/check` | feature endpoint | components/exercises/ExercisePlayer.tsx:211 → POST /api/v1/exercises/{id}/check → app/api/v1/exercises/[id]/check/route.ts:26 → ExerciseAttempt | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/exercises/{id}/submit` | feature endpoint | components/exercises/ExercisePlayer.tsx:175 → POST /api/v1/exercises/{id}/submit → app/api/v1/exercises/[id]/submit/route.ts:14 → ActivityLog → ExerciseAttempt → HomeworkAssignment → HomeworkExercise → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

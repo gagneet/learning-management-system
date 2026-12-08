@@ -8,7 +8,7 @@ import { POST as checkItem } from "@/app/api/v1/exercises/[id]/check/route";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 
-vi.mock("@/lib/prisma", () => ({ prisma: { exerciseAttempt: { findUnique: vi.fn() } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { exerciseAttempt: { findUnique: vi.fn(), updateMany: vi.fn() } } }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 
 describe("lib/exercises", () => {

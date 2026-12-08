@@ -971,13 +971,15 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
-          "line": 61
+          "line": 65
         }
       ],
       "callers": [
         "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
       ],
       "stores": [
+        "AgeAssessmentLesson",
+        "AgeLessonCompletion",
         "AttendanceRecord",
         "AuditEvent",
         "Center",
@@ -985,7 +987,9 @@
         "Session",
         "SessionOutcome",
         "SessionPlanItem",
-        "StudentSessionEnrollment"
+        "StudentAgeAssessment",
+        "StudentSessionEnrollment",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -1312,6 +1316,10 @@
       "layer": "frontend"
     },
     {
+      "path": "lib/academic/lesson-progress.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/academic/route-helpers.ts",
       "layer": "service"
     },
@@ -1349,6 +1357,10 @@
     },
     {
       "path": "lib/tutoring/consent.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/outcome-progress.ts",
       "layer": "service"
     },
     {
@@ -1425,6 +1437,10 @@
     },
     {
       "path": "prisma/migrations/20261208160000_plan_item_carry_over/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208170000_attempt_first_try/migration.sql",
       "layer": "model"
     },
     {
@@ -2918,7 +2934,9 @@
         "static_chain": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102",
           "POST /api/academic/sessions/{sessionId}/wrap-up",
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:61",
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:65",
+          "AgeAssessmentLesson",
+          "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
           "Center",
@@ -2926,15 +2944,19 @@
           "Session",
           "SessionOutcome",
           "SessionPlanItem",
-          "StudentSessionEnrollment"
+          "StudentAgeAssessment",
+          "StudentSessionEnrollment",
+          "User"
         ],
         "caller_locations": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:61"
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:65"
         ],
         "stores": [
+          "AgeAssessmentLesson",
+          "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
           "Center",
@@ -2942,7 +2964,9 @@
           "Session",
           "SessionOutcome",
           "SessionPlanItem",
-          "StudentSessionEnrollment"
+          "StudentAgeAssessment",
+          "StudentSessionEnrollment",
+          "User"
         ],
         "resolution": [
           "exact"

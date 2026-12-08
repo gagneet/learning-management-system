@@ -14,9 +14,12 @@ import { lessonGroups, needsWrapUp, PASS_MARK, scorePercent, suggestOutcome, wra
 import { centreDay, runSheetChecks, type RunSheetSession } from "@/lib/tutoring/run-sheet";
 import { POST as wrapUp } from "@/app/api/academic/sessions/[sessionId]/wrap-up/route";
 import { carryAfterWrapUp } from "@/lib/tutoring/carry-over";
+import { applyAdvances } from "@/lib/tutoring/outcome-progress";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/tutoring/carry-over", () => ({ carryAfterWrapUp: vi.fn() }));
+vi.mock("@/lib/tutoring/outcome-progress", () => ({ applyAdvances: vi.fn().mockResolvedValue([]) }));
+vi.mock("@/lib/academic/lesson-progress", () => ({ refreshLessonProgress: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn() }));
 vi.mock("@/lib/tutoring/close-settings", () => ({ closeSettingsFor: vi.fn().mockResolvedValue({ reopenMinutes: 5, wrapUpDays: 7 }) }));
 vi.mock("@/lib/prisma", () => {
@@ -141,6 +144,11 @@ describe("POST wrap-up", () => {
     expect(db.studentSessionEnrollment.update).toHaveBeenCalledWith({
       where: { id: "e1" },
       data: { wrapUpAt: new Date(at(90)), wrapUpById: "t1", familyNote: "Great work on fractions." },
+    });
+    // WF-3e: Advance moves the placement, judged against what was saved before (nothing yet).
+    expect(applyAdvances).toHaveBeenCalledWith(db, {
+      centreId: "c1", sessionId: expect.any(String), now: new Date(at(90)), byId: "t1",
+      changes: [{ studentId: "s1", ageLessonId: "L1", before: null, after: "ADVANCE" }],
     });
     // WF-3d: in the same transaction, Continue work goes to the student's next booked plan.
     expect(carryAfterWrapUp).toHaveBeenCalledWith(db, {

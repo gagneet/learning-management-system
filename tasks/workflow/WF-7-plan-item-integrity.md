@@ -18,7 +18,7 @@
 
 **Still to do**
 - "Says finished" marker for the tutor on student-finished written work with no photo
-- First-try and final results in the tutor's record (needed by WF-3e)
+- ~~First-try and final results in the tutor's record (needed by WF-3e)~~ (WF-3e: wrap-up shows both)
 - Default the planner's subject to one that has a lesson when the most recent has none
 - Science (and STEM) have no level lessons in the seed: content, or hide those subjects from planning
 
