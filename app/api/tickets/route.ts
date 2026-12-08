@@ -153,14 +153,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const body = await request.json();
+    const body = (await request.json().catch(() => null)) as {
+      subject?: string; title?: string; description?: string; type?: string; priority?: string; [key: string]: unknown;
+    } | null;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+    }
 
     // Security: Prevent centreId injection
     preventCentreIdInjection(body);
 
     // Validate required fields
-    let subject = body.subject || body.title;
-    let description: string = body.description;
+    let subject: string = body.subject || body.title || "";
+    let description: string = body.description ?? "";
     if ((!subject && !body.sessionId) || !body.description || !body.type || !body.priority) {
       return NextResponse.json(
         { error: "Missing required fields: subject, description, type, priority" },

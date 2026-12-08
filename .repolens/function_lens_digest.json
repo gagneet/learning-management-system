@@ -240,18 +240,18 @@
   "lib/tutoring/session-capacity.ts::reserveSessionSeats",
   "lib/tutoring/work-record.ts::recordWork"
  ],
- "content_sha256": "607c5d88c7109452cc09f7a800c342f54621e4c9c44dda50a8ad49a12e750635",
+ "content_sha256": "baafbdf30c7cce550c7f0d14f580e9ceac91613a093547198bce2a607504a40a",
  "counts": {
   "ambiguous_edges": 686,
   "duplicate_stable_ids": 0,
   "guarded": 0,
-  "javascript": 3603,
+  "javascript": 3604,
   "python": 0,
   "routed": 0,
   "stable_ids": 0,
   "tests_name_ambiguous": 686,
-  "total": 3603,
-  "untested_upper_bound": 2697
+  "total": 3604,
+  "untested_upper_bound": 2698
  },
  "javascript_parser": "tree-sitter",
  "limits": [

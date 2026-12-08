@@ -84,6 +84,14 @@ describe("POST /api/tickets: Ask about this session", () => {
     expect(prisma.ticket.create).not.toHaveBeenCalled();
   });
 
+  it("negative: a malformed or empty body is a 400, not a 500", async () => {
+    as();
+    expect((await createTicket(new NextRequest("http://x/api/tickets", { method: "POST", body: "{not json" }))).status).toBe(400);
+    expect((await createTicket(new NextRequest("http://x/api/tickets", { method: "POST" }))).status).toBe(400);
+    expect((await createTicket(req("http://x/api/tickets", [1, 2]))).status).toBe(400);
+    expect(prisma.ticket.create).not.toHaveBeenCalled();
+  });
+
   it("negative: a session link is for parents; staff keep the general form", async () => {
     as("TEACHER", "t9");
     expect((await createTicket(req("http://x/api/tickets", ASK))).status).toBe(400);
