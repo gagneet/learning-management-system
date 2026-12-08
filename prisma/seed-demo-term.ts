@@ -343,7 +343,7 @@ export async function seedMonthlyFees(db: Db, ctx: TermCtx): Promise<number> {
       const ip = zonedParts(issue, ctx.timeZone);
       const payDate = new Date(issue.getTime() + (autopay ? 1 : 3 + (si % 9)) * DAY);
       const settled = payDate <= ctx.now && (back >= 2 || (back === 1 && !behind) || (back === 0 && autopay));
-      const status = settled ? 'PAID' : due < ctx.now ? 'OVERDUE' : 'SENT';
+      const status = settled ? 'PAID' : 'SENT'; // R2-3: overdue is derived from the due date, never stored
       billed += fee;
       const invoice = await db.invoice.create({
         data: {

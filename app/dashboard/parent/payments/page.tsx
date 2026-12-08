@@ -12,7 +12,8 @@ import type { InvoiceStatus } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
-import { outstandingTotal } from "@/lib/finance/display";
+import { invoiceDisplay, isOverdue, outstandingTotal, UNPAID_STATUSES } from "@/lib/finance/display";
+import { dayRangeInZone } from "@/lib/academic/timezone";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { payLabel, readPaymentInstructions } from "@/lib/payment-instructions";
 import { money, num, shortDate, statusClass, statusLabel, td, th } from "@/components/finance/format";
@@ -24,11 +25,11 @@ import EmptyState from "@/components/list/EmptyState";
 const BASE = "/dashboard/parent/payments";
 const SHOW = {
   all: { label: "All", statuses: null },
-  owing: { label: "To pay", statuses: ["SENT", "PARTIAL", "OVERDUE"] },
+  owing: { label: "To pay", statuses: [...UNPAID_STATUSES] },
   paid: { label: "Paid", statuses: ["PAID"] },
 } satisfies Record<string, { label: string; statuses: InvoiceStatus[] | null }>;
 type Show = keyof typeof SHOW;
-const OWING = new Set<InvoiceStatus>(["SENT", "PARTIAL", "OVERDUE"]);
+const OWING = new Set<InvoiceStatus>(UNPAID_STATUSES);
 const CAPTION = "mb-1 text-left font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400";
 const ROWS = "[&_tr]:border-t [&_tr]:border-line-soft dark:[&_tr]:border-gray-700";
 
@@ -38,6 +39,8 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
   const { user } = session;
   if (user.role !== "PARENT") redirect("/dashboard");
   const tz = await centreTimezone(user.centerId);
+  // R2-3: overdue by the centre's day
+  const todayStart = dayRangeInZone(new Date(), tz).start;
   const { show: raw } = await searchParams;
   const show: Show = raw && raw in SHOW ? (raw as Show) : "all";
   const statuses: readonly InvoiceStatus[] | null = SHOW[show].statuses;
@@ -88,7 +91,7 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
     balance: i.balance.toNumber(),
     items: i.lineItems.map((l) => ({ id: l.id, description: l.description, quantity: l.quantity, amount: l.amount.toNumber() })),
     payments: i.payments.map((p) => ({ id: p.id, amount: p.amount.toNumber(), method: p.method, date: p.paymentDate, reference: p.reference })),
-  }));
+  })).map((i) => ({ ...i, display: invoiceDisplay(i, todayStart), late: isOverdue(i, todayStart) }));
   const invoices = statuses ? all.filter((i) => statuses.includes(i.status)) : all;
   // Outstanding = what is owed on issued invoices, whatever the filter.
   const outstanding = outstandingTotal(all);
@@ -113,8 +116,8 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
               <StatTile
                 label="Next payment due"
                 value={shortDate(nextDue.dueDate, tz)}
-                delta={`${money(nextDue.balance)} on ${nextDue.number}${nextDue.status === "OVERDUE" ? " · overdue" : ""}`}
-                tone={nextDue.status === "OVERDUE" ? "warning" : "default"}
+                delta={`${money(nextDue.balance)} on ${nextDue.number}${nextDue.late ? " · overdue" : ""}`}
+                tone={nextDue.late ? "warning" : "default"}
               />
             )}
           </div>
@@ -144,7 +147,7 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
                     Balance <strong className="text-ink dark:text-white">{money(inv.balance)}</strong>
                   </span>
                   <span className="sm:justify-self-end">
-                    <span data-testid="invoice-status" className={statusClass(inv.status)}>{statusLabel(inv.status)}</span>
+                    <span data-testid="invoice-status" className={statusClass(inv.display.key)}>{inv.display.label}</span>
                   </span>
                 </summary>
                 <div className="border-t border-line-soft px-5 pt-4 dark:border-gray-700">

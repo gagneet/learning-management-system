@@ -7,6 +7,7 @@
 //          lib/parent-child.ts
 //          app/dashboard/parent/ParentDashboardView.tsx
 //          app/dashboard/parent/ChildPills.tsx
+import { daysPastDue, UNPAID_STATUSES } from "@/lib/finance/display";
 import { levelProgress, nextStepText } from "@/lib/academic/promotion-readiness";
 import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { cookies } from "next/headers";
@@ -21,7 +22,7 @@ import { canJoinOnline, isAbsent, noticeLabel } from "@/lib/absences";
 import { recentAttendance } from "@/lib/parent-sessions";
 import { catchUpLine } from "@/lib/parent-session";
 import { chronoAge, expectedYear, levelGap, periodRanges } from "@/lib/supervisor-analytics";
-import { formatInZone } from "@/lib/academic/timezone";
+import { dayRangeInZone, formatInZone } from "@/lib/academic/timezone";
 import { payLabel, readPaymentInstructions } from "@/lib/payment-instructions";
 import {
   CHANGE_WORDS,
@@ -46,7 +47,6 @@ const AVATARS = ["#0E7C86", "#2F62B8", "#A23B7A", "#2E7D4F"]; // white initials 
 const PRESENT = ["PRESENT", "LATE"] as const;
 const MARKED = ["PRESENT", "LATE", "ABSENT", "EXCUSED"] as const;
 const DONE = ["SUBMITTED", "GRADED", "RETURNED"] as const;
-const UNPAID = ["SENT", "PARTIAL", "OVERDUE"] as const;
 const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
 const first = (name: string) => name.split(" ")[0] || name;
@@ -169,7 +169,7 @@ export default async function ParentDashboardPage() {
     }),
     // The family's bill: every child's issued, unpaid invoices
     prisma.invoice.findMany({
-      where: { studentId: { in: children.map((c) => c.id) }, status: { in: [...UNPAID] } },
+      where: { studentId: { in: children.map((c) => c.id) }, status: { in: [...UNPAID_STATUSES] } },
       select: { id: true, balance: true, dueDate: true, studentId: true },
       orderBy: { dueDate: "asc" },
     }),
@@ -285,7 +285,8 @@ export default async function ParentDashboardPage() {
     payments = {
       amount: aud(total),
       what: `${unpaid.length} unpaid invoice${unpaid.length === 1 ? "" : "s"}${who ? ` · ${who}` : ""}`,
-      due: `${soonest < now ? "Was due" : "Due"} ${dayLabel(soonest, now, tz) === "Today" ? "today" : dayLabel(soonest, now, tz)}`,
+      // R2-3: "Was due" only once the due day has ended in the centre's zone
+      due: `${daysPastDue(soonest, dayRangeInZone(now, tz).start) > 0 ? "Was due" : "Due"} ${dayLabel(soonest, now, tz) === "Today" ? "today" : dayLabel(soonest, now, tz)}`,
       href: `/dashboard/parent/payments/${unpaid[0].id}`,
       action: payLabel(readPaymentInstructions(centre?.settings ?? null)),
     };

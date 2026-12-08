@@ -94,13 +94,17 @@ describe("approvalsWhere", () => {
 import { INVOICES_SPEC, invoicesWhere } from "@/lib/list-specs";
 
 describe("invoicesWhere", () => {
-  const w = (sp: Record<string, string>) => invoicesWhere("c1", parseListParams(sp, INVOICES_SPEC));
+  const today = new Date("2026-12-01T13:00:00Z");
+  const w = (sp: Record<string, string>) => invoicesWhere("c1", parseListParams(sp, INVOICES_SPEC), today);
   it("negative: centre-scoped; junk status ignored", () => {
     expect(w({ status: "LOST" })).toEqual({ centreId: "c1" });
   });
   it("positive: status and escaped search on number or student", () => {
     const x = w({ status: "OVERDUE", q: "INV_" });
-    expect(x.status).toBe("OVERDUE");
+    // R2-3: overdue by date, not a stored status
+    expect(x).toMatchObject({ status: { in: ["SENT", "PARTIAL", "OVERDUE"] }, balance: { gt: 0 }, dueDate: { lt: today } });
+    expect(w({ status: "SENT" }).status).toEqual({ in: ["SENT", "OVERDUE"] });
+    expect(w({ status: "PAID" }).status).toBe("PAID");
     expect(JSON.stringify(x.OR)).toContain("INV\\\\_");
     expect(JSON.stringify(x.OR)).toContain("studentAccount");
   });

@@ -3425,13 +3425,17 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/finance/invoices/route.ts",
-          "line": 24
+          "line": 28
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [],
         "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
           {
             "name": "Invoice",
             "kind": "postgres_table"
@@ -3463,7 +3467,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/finance/invoices/route.ts",
-          "line": 115
+          "line": 120
         },
         "x-repolens-resolution": [
           "exact"

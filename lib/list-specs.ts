@@ -4,6 +4,7 @@
 //          components/tickets/TicketListPage.tsx
 // Tests: tests/api/list-params.test.ts, tests/api/list-rollout.test.ts
 // @featuretrace:centre-time — dayRange: From/To filters as the centre's midnight-to-midnight (transactions, audit log).
+import { invoiceStatusWhere } from "@/lib/finance/display";
 import type { Prisma } from "@prisma/client";
 import { ApprovalStatus, ApprovalType, CourseStatus, ExerciseType, InvoiceStatus, PaymentMethod, RefundStatus, Role } from "@prisma/client";
 import { DAY, dayStart } from "@/lib/help-inbox";
@@ -139,10 +140,10 @@ export const INVOICES_SPEC: ListSpec<"created" | "due" | "balance", "status"> = 
   filters: { status: { allowed: Object.values(InvoiceStatus) } },
 };
 
-export function invoicesWhere(centreId: string, p: ListParams<"created" | "due" | "balance", "status">): Prisma.InvoiceWhereInput {
+export function invoicesWhere(centreId: string, p: ListParams<"created" | "due" | "balance", "status">, todayStart: Date): Prisma.InvoiceWhereInput {
   return {
     centreId,
-    ...(p.filters.status && { status: p.filters.status as InvoiceStatus }),
+    ...(p.filters.status && invoiceStatusWhere(p.filters.status, todayStart)),
     ...(p.q && { OR: [{ invoiceNumber: like(p.q) }, studentOf(p.q)] }),
   };
 }

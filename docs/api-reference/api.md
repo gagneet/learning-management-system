@@ -345,6 +345,16 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## Review 2 changes (R2-3, overdue invoices)
+
+#### GET /api/finance/invoices
+`status=OVERDUE` no longer matches a stored status: it returns invoices that are SENT or PARTIAL, have a balance above 0, and
+whose due date is before the start of today in the centre's timezone. `status=SENT` also returns rows stored as OVERDUE before
+migration `20261210090000_invoice_overdue_derived`. An unknown `status` is ignored (it used to reach the database and fail).
+Invoices are never set to OVERDUE by the API; the enum value stays for old rows.
+
+---
+
 ## Review 2 changes (R2-1, promotion readiness)
 
 #### PATCH /api/v1/student-placements/[id]

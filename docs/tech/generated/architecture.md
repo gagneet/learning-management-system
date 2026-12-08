@@ -92,7 +92,7 @@ flowchart LR
     c15["courses: 2 files"]
     c16["dashboard: 48 files"]
     c18["exercises: 14 files"]
-    c20["finance: 12 files"]
+    c20["finance: 14 files"]
     c21["gamification: 9 files"]
     c22["governance: 7 files"]
     c23["group-goals: 7 files"]
@@ -384,6 +384,7 @@ flowchart LR
   c2 --> s9
   c20 --> s0
   c20 --> s1
+  c20 --> s2
   c20 --> s23
   c20 --> s26
   c20 --> s35

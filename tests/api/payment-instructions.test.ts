@@ -132,7 +132,7 @@ const INVOICE = {
   balance: { toNumber: () => 150 },
   studentId: "kid1",
   lineItems: [{ id: "l1", description: "Weekly tutoring", quantity: 1, amount: { toNumber: () => 250 } }],
-  payments: [{ id: "p1", amount: { toNumber: () => 100 }, method: "CARD", paymentDate: new Date("2026-12-02T00:00:00Z"), reference: null }],
+  payments: [{ id: "p1", amount: { toNumber: () => 100 }, method: "CARD", paymentDate: new Date("2026-12-02T00:00:00Z"), reference: null, refunds: [] }],
   centre: { settings: { payment: { ...FULL, bsb: "062-000" } }, timezone: "Australia/Sydney" },
 };
 
@@ -180,6 +180,34 @@ describe("parent invoice page", () => {
     const t = text(renderToStaticMarkup(await open("inv1")));
     expect(t).not.toMatch(/Pay now|How to pay/);
     expect(t).toContain("Ask the centre how to pay");
+  });
+
+  it("R2-3: a refund is shown under receipts and the page adds up (receipts − refunds = paid so far)", async () => {
+    asUser("PARENT", "parent1");
+    db.user.findMany.mockResolvedValue([{ id: "kid1", name: "Jane Johnson" }]);
+    db.invoice.findFirst.mockResolvedValue({
+      ...INVOICE,
+      paidAmount: { toNumber: () => 150 },
+      balance: { toNumber: () => 100 },
+      payments: [{
+        id: "p1", amount: { toNumber: () => 250 }, method: "CARD", paymentDate: new Date("2026-12-02T00:00:00Z"), reference: null,
+        refunds: [{ id: "r1", amount: { toNumber: () => 100 }, approvedAt: new Date("2026-12-03T00:00:00Z"), processedDate: null, createdAt: new Date("2026-12-03T00:00:00Z") }],
+      }],
+    });
+    const t = text(renderToStaticMarkup(await open("inv1")));
+    expect(t).toContain("$250.00");
+    expect(t).toMatch(/Refund.*−\$100\.00/);
+    expect(t).toContain("Paid so far $150.00");
+    expect(db.invoice.findFirst.mock.calls[0][0].select.payments.select.refunds.where).toEqual({ status: { in: ["APPROVED", "PROCESSED"] } });
+  });
+
+  it("R2-3: past its due day it reads 'Was due' and 'Part paid · overdue'", async () => {
+    asUser("PARENT", "parent1");
+    db.user.findMany.mockResolvedValue([{ id: "kid1", name: "Jane Johnson" }]);
+    db.invoice.findFirst.mockResolvedValue({ ...INVOICE, dueDate: new Date("2026-01-15T00:00:00Z") });
+    const t = text(renderToStaticMarkup(await open("inv1")));
+    expect(t).toContain("Was due");
+    expect(t).toContain("Part paid · overdue");
   });
 
   it("not a parent → away", async () => {

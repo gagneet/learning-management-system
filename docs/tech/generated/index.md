@@ -37,7 +37,7 @@ Analysis complete: **no**
 - [docs](features/docs.md) ([context](features/docs.context.json)): 1 page, 0 endpoints, 0 stores
 - [exercises](features/exercises.md) ([context](features/exercises.context.json)): 0 pages, 4 endpoints, 7 stores
 - [features](features/features.md) ([context](features/features.context.json)): 2 pages, 0 endpoints, 0 stores
-- [finance](features/finance.md) ([context](features/finance.context.json)): 0 pages, 12 endpoints, 7 stores
+- [finance](features/finance.md) ([context](features/finance.context.json)): 0 pages, 12 endpoints, 8 stores
 - [gamification](features/gamification.md) ([context](features/gamification.context.json)): 0 pages, 2 endpoints, 7 stores
 - [gdpr](features/gdpr.md) ([context](features/gdpr.context.json)): 1 page, 0 endpoints, 0 stores
 - [governance](features/governance.md) ([context](features/governance.context.json)): 0 pages, 3 endpoints, 5 stores

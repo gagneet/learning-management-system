@@ -12,7 +12,7 @@ flowchart LR
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_domain["🏛 Domain"]
-        n_lib_finance_display_ts{{"display.ts<br/><small>Aging buckets, status words and outstanding totals…</small>"}}
+        n_lib_finance_display_ts{{"display.ts<br/><small>Aging buckets, status words, outstanding totals an…</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
