@@ -9,6 +9,7 @@ import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { CONTENT_SUBJECTS, contentLessons, lessonDescription, levelExercises } from './seed-level-exercises';
 import { levelTestRows, seedSkillMap, seedStartingPointChecks, skillLessons } from './seed-curriculum';
+import { seedSkillTutors } from './seed-skill-tutors';
 import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { calculateLevel } from '../lib/config/gamification';
@@ -95,6 +96,7 @@ async function main() {
   await prisma.ageAssessmentLesson.deleteMany({});
   await prisma.assessmentAge.deleteMany({});
   // Skill Map (lessons point at steps, so they go first)
+  await prisma.skillCheckResult.deleteMany({});
   await prisma.startingPointCheck.deleteMany({});
   await prisma.skillStep.deleteMany({});
   await prisma.skillNode.deleteMany({});
@@ -3717,6 +3719,10 @@ async function main() {
     await place(prisma, { ...demoCtx, teacherId: teacher2.id }, o.u.id, 'ENGLISH', o.english, 0);
   }
   const [room1, room2, room3, room4, room5] = roomStudents;
+  // Skill Map intake: a Mathematics tutor and an English tutor with eleven students (Foundation to Year 10), placed from
+  // their Starting Point Checks and booked into weekly groups. Before seedParents, so each gets a parent account too.
+  const skill = await seedSkillTutors(prisma, { centreId: center1.id, teacherPassword, studentPassword, timeZone: DEMO_TZ, now: demoCtx.now });
+  console.log(`✅ Skill Map intake: ${skill.tutors} tutors (teacher.maths@ / teacher.english@), ${skill.students} students, ${skill.results} check results, ${skill.sessions} group sessions`);
   const families = await seedParents(prisma, { centreId: center1.id, parentPassword: adminPassword });
   const termCtx = {
     centreId: center1.id, timeZone: DEMO_TZ, now: demoCtx.now, tutorIds: [teacher1.id, teacher2.id] as [string, string],

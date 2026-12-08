@@ -1,16 +1,18 @@
-// @featuretrace:skill-map — Tutor Skill Map: browse every step by subject and year, open its Quick Check with worked answers, and print Starting Point Checks and Level Tests.
+// @featuretrace:skill-map — Tutor Skill Map: browse every step by subject and year, open its Quick Check with worked answers, and print Practice Sheets, Starting Point Checks and Level Tests.
 // Layer: frontend
-// Data flow: auth() → lib/curriculum (steps, papers; global platform content, no centre data) → step cards or one paper
+// Data flow: auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet
 // Related: lib/curriculum/index.ts
 //          lib/curriculum/papers.ts
 //          lib/curriculum/ac9.ts
 // Tests: tests/api/skill-map.test.ts
 import Link from "next/link";
+import QRCode from "qrcode";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { ListPage } from "@/components/templates";
 import { Card } from "@/components/ui/Card";
-import { ALL_STEPS, isSkillSubject, SKILL_MAP, SKILL_SUBJECTS } from "@/lib/curriculum";
+import { isSkillSubject, SKILL_MAP, SKILL_SUBJECTS } from "@/lib/curriculum";
+import { effectiveSteps } from "@/lib/curriculum/step-store";
 import { AC9_ATTRIBUTION, describeCode } from "@/lib/curriculum/ac9";
 import { levelTest, startingPointCheck, START_BELOW, TRY_ABOVE, type CheckQuestion, type Paper, type PaperQuestion } from "@/lib/curriculum/papers";
 import { codeOf, ladder, stepExercise, stepsFor, type StepDef } from "@/lib/curriculum/skill-map";
@@ -29,9 +31,55 @@ function paperFor(subject: SkillSubject, year: number, kind: PaperKind): Paper<P
   return kind === "LT" ? levelTest(subject, year) : startingPointCheck(subject, year, kind);
 }
 
-function StepCard({ step, subject }: { step: StepDef; subject: SkillSubject }) {
+/** A Practice Sheet: three sets of a Maths step's questions (different numbers each), or an English step's four. */
+function sheetItems(step: StepDef) {
+  return step.subject === "MATHEMATICS" ? [4, 5, 6].flatMap((v) => step.items(v)) : step.items(0);
+}
+
+async function SheetView({ step, withKey, back }: { step: StepDef; withKey: boolean; back: string }) {
+  const code = codeOf(step);
+  const items = sheetItems(step);
+  // The tag ties a scanned sheet to its step; the same form as the session paper labels (a short code, no student data).
+  const qr = await QRCode.toString(`AL:SHEET:${code}`, { type: "svg", margin: 1, width: 88 });
+  const here = `${back}&sheet=${code}`;
+  return (
+    <div className="space-y-4">
+      <p className="flex flex-wrap gap-2 print:hidden">
+        <Link className={chip(false)} href={`${back}#${code}`}>Back to steps</Link>
+        <Link className={chip(!withKey)} href={here}>Student sheet</Link>
+        <Link className={chip(withKey)} href={`${here}&key=1`}>Answer sheet</Link>
+      </p>
+      <Card className="p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs text-ink-3 dark:text-gray-400">{code} · {TERMS.practiceSheet}{withKey ? " · answers" : ""}</p>
+            <h2 className="mt-1 text-lg font-semibold text-ink dark:text-white">{step.title}</h2>
+            {!withKey && <p className="mt-3 text-sm text-ink dark:text-gray-100">Name: ______________________ &nbsp; Date: ____________</p>}
+          </div>
+          <span aria-hidden="true" className="shrink-0 bg-white p-1" dangerouslySetInnerHTML={{ __html: qr }} />
+        </div>
+        {step.passage && <p className="mt-4 rounded-card border border-line p-3 font-read text-sm text-ink dark:border-gray-600 dark:text-gray-100">{step.passage}</p>}
+        <ol className="mt-4 list-decimal space-y-4 pl-5 text-sm text-ink dark:text-gray-100">
+          {items.map((q, i) => (
+            <li key={`${i}-${q.question}`}>
+              <p>{q.question}</p>
+              {q.options && <p className="mt-1 text-ink-2 dark:text-gray-300">{q.options.map((o, n) => `${String.fromCharCode(65 + n)}. ${o}`).join("    ")}</p>}
+              {withKey ? (
+                <p className="mt-1 text-ink-2 dark:text-gray-300"><span className="font-medium">Answer:</span> {q.options ? q.options[q.answer] : q.answer} · {q.explanation}</p>
+              ) : (
+                !q.options && <p className="mt-2">Answer: ____________</p>
+              )}
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </div>
+  );
+}
+
+function StepCard({ step, subject, all, here }: { step: StepDef; subject: SkillSubject; all: readonly StepDef[]; here: string }) {
   const topic = SKILL_MAP[subject].topics.find((t) => t.code === step.topic);
-  const rungs = ladder(ALL_STEPS, subject, step.topic);
+  const rungs = ladder(all, subject, step.topic);
   const exercise = stepExercise(step);
   return (
     <Card className="p-5">
@@ -59,7 +107,11 @@ function StepCard({ step, subject }: { step: StepDef; subject: SkillSubject }) {
         ))}
       </p>
 
-      <details className="mt-3">
+      <p className="mt-3 print:hidden">
+        <Link className="text-sm font-medium text-ink underline dark:text-white" href={`${here}&sheet=${codeOf(step)}`}>{TERMS.practiceSheet} to print</Link>
+      </p>
+
+      <details className="mt-1">
         <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-medium text-ink dark:text-white">{TERMS.quickCheck}: questions, answers and worked solutions</summary>
         {step.passage && <p className="mt-2 rounded-card border border-line p-3 font-read text-sm text-ink dark:border-gray-600 dark:text-gray-100">{step.passage}</p>}
         <ol className="mt-2 list-decimal space-y-3 pl-5 text-sm text-ink dark:text-gray-100">
@@ -120,7 +172,7 @@ function PaperView({ paper, withKey, back }: { paper: Paper<PaperQuestion | Chec
   );
 }
 
-export default async function SkillMapPage({ searchParams }: { searchParams: Promise<{ subject?: string; year?: string; paper?: string; key?: string }> }) {
+export default async function SkillMapPage({ searchParams }: { searchParams: Promise<{ subject?: string; year?: string; paper?: string; key?: string; sheet?: string }> }) {
   const session = await auth();
   if (!session) redirect("/login");
   if (!STAFF.includes(session.user.role)) redirect("/dashboard");
@@ -130,8 +182,11 @@ export default async function SkillMapPage({ searchParams }: { searchParams: Pro
   const asked = Number(sp.year);
   const year = Number.isInteger(asked) && asked >= 0 && asked <= 10 && sp.year !== "" && sp.year !== undefined ? asked : 0;
   const kind: PaperKind | null = sp.paper === "A" || sp.paper === "B" || sp.paper === "LT" ? sp.paper : null;
-  const steps = stepsFor(ALL_STEPS, subject, year);
+  // Steps the platform admin has switched off are not offered; their wording is the admin's where it was edited.
+  const all = (await effectiveSteps()).filter((s) => s.isActive);
+  const steps = stepsFor(all, subject, year);
   const here = `${BASE}?subject=${subject}&year=${year}`;
+  const sheet = sp.sheet ? all.find((s) => codeOf(s) === sp.sheet) : undefined;
 
   return (
     <ListPage
@@ -152,7 +207,9 @@ export default async function SkillMapPage({ searchParams }: { searchParams: Pro
         </p>
       </nav>
 
-      {kind ? (
+      {sheet ? (
+        <SheetView step={sheet} withKey={sp.key === "1"} back={`${BASE}?subject=${sheet.subject}&year=${sheet.year}`} />
+      ) : kind ? (
         <PaperView paper={paperFor(subject, year, kind)} withKey={sp.key !== "0"} back={here} />
       ) : (
         <>
@@ -170,7 +227,7 @@ export default async function SkillMapPage({ searchParams }: { searchParams: Pro
           </Card>
           <ul className="space-y-4">
             {steps.map((s) => (
-              <li key={codeOf(s)} id={codeOf(s)}><StepCard step={s} subject={subject} /></li>
+              <li key={codeOf(s)} id={codeOf(s)}><StepCard step={s} subject={subject} all={all} here={here} /></li>
             ))}
           </ul>
         </>

@@ -7,7 +7,7 @@
 // Tests: tests/api/session-wrap-up.test.ts
 import type { AttendanceStatus, SessionOutcomeKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { isAttended, lessonGroups, firstTryPercent, scorePercent, suggestOutcome, type WrapUpItem } from "@/lib/tutoring/wrap-up";
+import { answersShown, isAttended, lessonGroups, firstTryPercent, scorePercent, suggestOutcome, type WrapUpItem } from "@/lib/tutoring/wrap-up";
 import { DEFAULT_RULES, type MasteryRules } from "@/lib/tutoring/mastery-rules";
 import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
 
@@ -19,6 +19,8 @@ export interface WrapUpLesson {
   score: number | null;
   /** WF-3e: questions right the first time, as a percentage (firstTryPercent). */
   firstTry: number | null;
+  /** R2-8: questions whose worked answer was shown after the tries ran out. */
+  answersShown: number;
   suggested: SessionOutcomeKind | null;
   saved: { outcome: SessionOutcomeKind; reason: string | null } | null;
 }
@@ -57,7 +59,7 @@ export async function loadWrapUp(sessionId: string, centreId: string, opts: { st
             paperWork: { where: { markedAt: null }, select: { id: true } },
           },
         },
-        exerciseAttempts: { select: { exerciseId: true, score: true, maxScore: true, status: true, submittedAt: true, answers: true, firstTry: true } },
+        exerciseAttempts: { select: { exerciseId: true, score: true, maxScore: true, status: true, submittedAt: true, answers: true, firstTry: true, itemSupport: true } },
         outcomes: { select: { ageLessonId: true, outcome: true, reason: true } },
       },
     }),
@@ -81,6 +83,7 @@ export async function loadWrapUp(sessionId: string, centreId: string, opts: { st
         total: g.items.length,
         score: scorePercent(g.items, e.exerciseAttempts),
         firstTry: firstTryPercent(g.items, e.exerciseAttempts),
+        answersShown: answersShown(g.items, e.exerciseAttempts),
         suggested: suggestOutcome({ attended, items: g.items, attempts: e.exerciseAttempts, rules }),
         saved: saved ? { outcome: saved.outcome, reason: saved.reason } : null,
       };

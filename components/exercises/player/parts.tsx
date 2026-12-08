@@ -5,7 +5,7 @@
 //          components/exercises/ExercisePlayer.tsx
 // Tests: tests/api/lesson-player.test.ts
 import type { ReactNode } from "react";
-import { Check, Lightbulb, Save, X } from "lucide-react";
+import { BookOpen, Check, Lightbulb, Save, X } from "lucide-react";
 import type { Feedback, Fraction, SegmentState } from "@/lib/exercise-player";
 
 /** Answer-area states, shared by option buttons and text inputs. */
@@ -105,6 +105,12 @@ const FEEDBACK_STYLE: Record<Feedback["tone"], { box: string; disc: string; titl
     disc: "bg-[#0E7C86]",
     title: "text-[#0E6E78] dark:text-teal-300",
     icon: <Save aria-hidden className="h-6 w-6" />,
+  },
+  shown: {
+    box: "border-[#CDE7E6] bg-[#F0F9F8] dark:border-teal-800 dark:bg-teal-900/30",
+    disc: "bg-[#0E7C86]",
+    title: "text-[#0E6E78] dark:text-teal-300",
+    icon: <BookOpen aria-hidden className="h-6 w-6" />,
   },
 };
 

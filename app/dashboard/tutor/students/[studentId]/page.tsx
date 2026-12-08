@@ -358,6 +358,10 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
               <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
               Tuition Assessment
             </Link>
+            <Link href={`/dashboard/tutor/students/${student.id}/checks`} className={secondaryButton}>
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              Checks
+            </Link>
           </>
         }
       />

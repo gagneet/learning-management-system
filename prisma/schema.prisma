@@ -51,6 +51,7 @@ model Center {
 
   // Phase 2: Australian Tuition Centre Assessment System
   centreAgeAssessments    StudentAgeAssessment[] @relation("CentreAgeAssessments")
+  skillCheckResults       SkillCheckResult[]
   centreLessonCompletions AgeLessonCompletion[]  @relation("CentreLessonCompletions")
   centrePromotionAttempts AgePromotionAttempt[]  @relation("CentrePromotionAttempts")
   centreAssessmentHistory AgeAssessmentHistory[] @relation("CentreAssessmentHistory")
@@ -197,6 +198,8 @@ model User {
   // Phase 2: Australian Tuition Centre Assessment System
   studentAgeAssessments    StudentAgeAssessment[] @relation("StudentAgeAssessments")
   placedAgeAssessments     StudentAgeAssessment[] @relation("PlacedByTeacher")
+  skillChecksTaken         SkillCheckResult[]     @relation("SkillCheckStudent")
+  skillChecksRecorded      SkillCheckResult[]     @relation("SkillCheckRecorder")
   studentLessonCompletions AgeLessonCompletion[]  @relation("StudentLessonCompletions")
   gradedLessonCompletions  AgeLessonCompletion[]  @relation("GradedLessonCompletions")
   studentPromotionAttempts AgePromotionAttempt[]  @relation("StudentPromotionAttempts")
@@ -1563,6 +1566,8 @@ model ExerciseAttempt {
   questionTimes        Json? // [{questionIndex, timeSpentSeconds}]
   /// WF-3e: the first Check verdict per question, [{questionIndex, correct}]; later checks do not change it.
   firstTry             Json?
+  /// R2-8: wrong tries per question and whether the answer was shown, [{questionIndex, wrong, shown}].
+  itemSupport          Json?
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
 
@@ -2627,4 +2632,39 @@ model StartingPointCheck {
   updatedAt    DateTime       @updatedAt
 
   @@unique([subject, yearLevel, form])
+}
+
+enum SkillCheckKind {
+  STARTING_POINT // the mixed paper for a year, answered on screen
+  LISTEN_IN // the student answers aloud, the tutor taps right or wrong
+}
+
+// One sitting of a Starting Point Check or a Listen-in Check (centre-scoped; append-only).
+// Marking and the start-here rule: lib/curriculum/papers.ts; saving and placing: lib/curriculum/check-results.ts.
+model SkillCheckResult {
+  id             String         @id @default(cuid())
+  centreId       String
+  studentId      String
+  kind           SkillCheckKind
+  code           String // "SPC-MA-4-A" or "LI-EN-F-LETTERS"
+  subject        TuitionSubject
+  yearLevel      Int // 0 = Foundation, 1–10
+  answers        Json // Starting Point: {questionId: given}; Listen-in: [true, false, …] in prompt order
+  score          Int
+  total          Int
+  percent        Int
+  steps          Json? // [{stepCode, correct, total}]
+  gaps           String[] // step codes with nothing right: where teaching begins
+  recommendation String? // START_BELOW | START_HERE | TRY_ABOVE (Starting Point only)
+  placementId    String? // the placement this result created, if the tutor placed from it
+  note           String?        @db.Text
+  recordedById   String
+  createdAt      DateTime       @default(now())
+
+  centre     Center @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  student    User   @relation("SkillCheckStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  recordedBy User   @relation("SkillCheckRecorder", fields: [recordedById], references: [id])
+
+  @@index([centreId, studentId])
+  @@index([studentId, kind, createdAt])
 }

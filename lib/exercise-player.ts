@@ -48,7 +48,7 @@ export function isFractionQuestion(q: { question: string; type?: unknown } | und
   return !!q && (q.type === "fraction" || fractionsIn(q.question).length > 0);
 }
 
-export type FeedbackTone = "correct" | "incorrect" | "saved";
+export type FeedbackTone = "correct" | "incorrect" | "saved" | "shown";
 export interface Feedback {
   tone: FeedbackTone;
   title: string;
@@ -58,8 +58,23 @@ export interface Feedback {
 /** Feedback about the task and a strategy to try. It never comments on the child. */
 export function itemFeedback(
   item: { exerciseType: string; question: string; type?: unknown },
-  check: { gradable: boolean; correct: boolean | null; explanation: string | null },
+  check: {
+    gradable: boolean;
+    correct: boolean | null;
+    explanation: string | null;
+    /** R2-8: wrong tries so far, the author's hint for this try, and the answer once the tries have run out. */
+    wrongTries?: number;
+    hint?: string | null;
+    shown?: { answer: string; explanation: string | null } | null;
+  },
 ): Feedback {
+  if (check.shown) {
+    return {
+      tone: "shown",
+      title: "Here is how it works",
+      body: `The answer is ${check.shown.answer}. ${check.shown.explanation ?? "Ask your tutor to go through this one with you."}`,
+    };
+  }
   if (!check.gradable || check.correct === null) {
     return { tone: "saved", title: "Answer saved", body: "Your tutor will check this one." };
   }
@@ -82,6 +97,17 @@ export function itemFeedback(
         : fractions
           ? "That number doesn't match. Fractions need the same bottom number before you add or take away. The fraction strips can help you see it."
           : "That number doesn't match. Work through it again one step at a time, writing each step on the scratch pad.";
+  // R2-8: the first wrong try gets the author's hint when there is one; a later try never repeats the last message.
+  if (check.hint) return { tone: "incorrect", title: "Not quite. Here is a hint.", body: check.hint };
+  if ((check.wrongTries ?? 1) >= 2) {
+    const second =
+      item.exerciseType === "MULTIPLE_CHOICE"
+        ? "Still not that one. Cross out the options you have tried, then say why each one left could be right."
+        : item.exerciseType === "FILL_IN_BLANK"
+          ? "Still not that word. Look at the words on each side of the gap: what kind of word is missing?"
+          : "Still not that number. Say the question in your own words, then check each step against it. One more try and you will see how it works.";
+    return { tone: "incorrect", title: "Not quite. One more go.", body: second };
+  }
   return { tone: "incorrect", title: "Not quite. Try again.", body: strategy };
 }
 

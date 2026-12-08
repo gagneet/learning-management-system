@@ -1,15 +1,15 @@
 // @featuretrace:exercise-item-check — Check one answer of an in-progress attempt; returns the verdict only, never the key.
 // Layer: router
-// Data flow: lesson player Check → POST /api/v1/exercises/[id]/check → checkOneAnswer (gradeAnswers) → { correct, explanation? }
+// Data flow: lesson player Check → POST /api/v1/exercises/[id]/check → checkWithSupport (gradeAnswers) → { correct, explanation?, hint?, shown? }
 // Related: lib/exercises.ts
 //          components/exercises/ExercisePlayer.tsx
-// Table: ExerciseAttempt (firstTry: the first verdict per question)
-// Tests: tests/api/exercise-grading.test.ts
+// Table: ExerciseAttempt (firstTry: the first verdict per question; itemSupport: wrong tries and "answer shown" per question, R2-8)
+// Tests: tests/api/exercise-grading.test.ts, tests/api/exercise-support.test.ts
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { checkOneAnswer, type StudentAnswer } from "@/lib/exercises";
+import { checkWithSupport, supportFor, withSupport, type StudentAnswer } from "@/lib/exercises";
 
 const bad = (error: string, status = 400) => NextResponse.json({ success: false, error }, { status });
 
@@ -47,6 +47,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       exerciseId: true,
       status: true,
       firstTry: true,
+      itemSupport: true,
       exercise: { select: { exerciseType: true, questions: true, expectedAnswers: true } },
     },
   });
@@ -59,16 +60,29 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const count = Array.isArray(attempt.exercise.questions) ? attempt.exercise.questions.length : 0;
   if (questionIndex >= count) return bad("No such question");
 
-  const { gradable, correct, explanation } = checkOneAnswer(attempt.exercise, questionIndex, toAnswer(answer));
+  // R2-8: a wrong try earns a hint, the last one shows the worked answer; text in a number box is not a try.
+  const prior = supportFor(attempt.itemSupport, questionIndex);
+  const { gradable, correct, explanation, invalid, wrongTries, hint, shown } = checkWithSupport(attempt.exercise, questionIndex, toAnswer(answer), prior);
+  if (invalid) {
+    return NextResponse.json({ success: true, data: { questionIndex, gradable, correct: null, explanation: null, invalid: true, wrongTries, hint: null, shown: null } });
+  }
+  const own = attempt.studentId === user.id;
+  const supportChanged = own && gradable && (wrongTries !== (prior?.wrong ?? 0) || (shown !== null) !== (prior?.shown ?? false));
   // WF-3e: keep the first verdict per question, so the tutor sees first-try accuracy beside the final score.
   // ponytail: read-then-write; two checks of the same question at the same instant could both record (the first wins on read).
   const firstTry = Array.isArray(attempt.firstTry) ? (attempt.firstTry as { questionIndex?: unknown }[]) : [];
   // Only the student's own checks count (a super admin previewing does not).
-  if (gradable && attempt.studentId === user.id && !firstTry.some((f) => f?.questionIndex === questionIndex)) {
+  const firstVerdict = gradable && own && !firstTry.some((f) => f?.questionIndex === questionIndex);
+  if (firstVerdict || supportChanged) {
     await prisma.exerciseAttempt.updateMany({
       where: { id: attemptId, status: "IN_PROGRESS" },
-      data: { firstTry: [...firstTry, { questionIndex, correct }] as Prisma.InputJsonValue },
+      data: {
+        ...(firstVerdict ? { firstTry: [...firstTry, { questionIndex, correct }] as Prisma.InputJsonValue } : {}),
+        ...(supportChanged
+          ? { itemSupport: withSupport(attempt.itemSupport, { questionIndex, wrong: wrongTries, shown: shown !== null }) as unknown as Prisma.InputJsonValue }
+          : {}),
+      },
     });
   }
-  return NextResponse.json({ success: true, data: { questionIndex, gradable, correct, explanation } });
+  return NextResponse.json({ success: true, data: { questionIndex, gradable, correct, explanation, invalid: false, wrongTries, hint, shown } });
 }

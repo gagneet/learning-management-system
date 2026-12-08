@@ -50,12 +50,12 @@ export interface StepDef {
 export const codeOf = (s: StepDef): string => stepCode(s.subject, s.topic, s.year, s.letter);
 
 /** Steps of a subject at a school year, in teaching order (their position is the lesson number). */
-export function stepsFor(all: readonly StepDef[], subject: SkillSubject, year: number): StepDef[] {
+export function stepsFor<T extends StepDef>(all: readonly T[], subject: SkillSubject, year: number): T[] {
   return all.filter((s) => s.subject === subject && s.year === year);
 }
 
 /** A topic's steps from the lowest year up: what comes before and after any step. */
-export function ladder(all: readonly StepDef[], subject: SkillSubject, topic: string): StepDef[] {
+export function ladder<T extends StepDef>(all: readonly T[], subject: SkillSubject, topic: string): T[] {
   return all.filter((s) => s.subject === subject && s.topic === topic).sort((a, b) => a.year - b.year || a.letter.localeCompare(b.letter));
 }
 

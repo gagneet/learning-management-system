@@ -21,8 +21,8 @@ All names live in `lib/curriculum/terms.ts` (`TERMS`); screens and seeds read th
 | Quick Check | The four-question on-screen practice that belongs to a step | |
 | Starting Point Check | The short mixed paper that finds where a new student should begin; Forms A and B | `SPC-MA-4-A` |
 | Level Test | The test at the end of a level | `LT-EN-7` |
-| Practice Sheet | A printed sheet for a step (not built yet) | |
-| Listen-in Check | A check the tutor scores while the student answers aloud (not built yet) | |
+| Practice Sheet | A printed sheet for a step, with its code and QR | `AL:SHEET:MA-FRAC-4A` (QR text) |
+| Listen-in Check | A check the tutor scores while the student answers aloud | `LI-EN-F-LETTERS` |
 | Worked solution | The worked answer a tutor can open for any question | |
 
 Step code: subject (`MA`, `EN`), topic, aligned year (`F`, `1`–`10`), then `A`, `B`… within that year.
@@ -51,11 +51,35 @@ and STEM 5 projects per band, in four bands (Foundation–Year 2, Years 3–5, Y
 | `lib/curriculum/skill-map.ts` | Types, seeded generator, `stepsFor`, `ladder`, `stepExercise` |
 | `lib/curriculum/maths.ts`, `english.ts` | Strands, topics and steps with their questions |
 | `lib/curriculum/papers.ts` | `startingPointCheck`, `levelTest`, `scoreStartingPoint` |
+| `lib/curriculum/listen-in.ts` | The nine Listen-in Checks and `scoreListenIn` |
+| `lib/curriculum/check-results.ts` | `gradeCheck`, `startYear`, `placeFromCheck`: marking a sitting and placing from it |
+| `lib/curriculum/step-store.ts` | `effectiveSteps` (code steps with the admin's stored wording), `validateStepEdit` |
+| `app/api/v1/skill-checks`, `app/api/v1/skill-steps/[code]` | Record a check (staff of the student's centre); edit a step (platform admin) |
+| `app/dashboard/tutor/students/[studentId]/checks` | Give a Starting Point Check or Listen-in Check on screen; past results |
+| `app/admin/skill-map` | Platform admin's step editor |
+| `prisma/seed-skill-tutors.ts` | Demo intake: two subject tutors, eleven students, their sittings, placements and groups |
 | `prisma/seed-curriculum.ts` | Writes `SkillNode`, `SkillStep`, `StartingPointCheck`, Level Tests; gives the seed its English and Maths lessons and exercises |
 | `app/dashboard/tutor/skill-map/page.tsx` | Tutor Skill Map: steps, Quick Checks with worked solutions, papers to print (tutor and student copies) |
 
-Schema: `SkillNode` (strand or topic), `SkillStep`, `StartingPointCheck`, and `AgeAssessmentLesson.skillStepId`.
-Migration `20261209150000_skill_map` adds three tables, one enum and one nullable column; nothing is rewritten.
+Schema: `SkillNode` (strand or topic), `SkillStep`, `StartingPointCheck`, `AgeAssessmentLesson.skillStepId`,
+`SkillCheckResult` (one sitting of a check; centre-scoped) and `ExerciseAttempt.itemSupport` (wrong tries and
+"answer shown" per question). Migrations `20261209150000_skill_map` and `20261209160000_skill_checks` add tables,
+enums and nullable columns only; nothing is rewritten.
+
+## Checks and placement
+
+- A Starting Point Check is answered on screen from Student → Checks. The page holds no key; `POST /api/v1/skill-checks`
+  marks it. "Save, mark and set the level" places the student at the year the score points to (the year below under 40%),
+  but only when they have no level in that subject. A placed student keeps their level; moving them is the promote flow.
+- A Listen-in Check under 80% names its step as the one to teach. These lists are not normed: no reading age is given.
+- Every sitting is kept (`SkillCheckResult`); a second sitting uses Form B.
+
+## Help after a wrong try (R2-8)
+
+The check route counts wrong tries per question. Try one returns the author's hint, try two a different strategy
+message, and the last try (three; fewer when a multiple-choice question would run out of options) returns the answer
+with its worked solution and marks the question "shown". Text in a number box is not a try. Scores are unchanged; the
+wrap-up shows the tutor how many answers were shown.
 
 ## Rules the tests hold
 

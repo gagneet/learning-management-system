@@ -154,7 +154,11 @@ describe("POST /api/v1/exercises/[id]/check: first try kept", () => {
     attempt.findUnique.mockResolvedValue({ studentId: "s1", exerciseId: "x1", status: "IN_PROGRESS", firstTry: null, exercise: MCQ });
     const res = await post();
     expect(res.status).toBe(200);
-    expect(attempt.updateMany).toHaveBeenCalledWith({ where: { id: "a1", status: "IN_PROGRESS" }, data: { firstTry: [{ questionIndex: 0, correct: false }] } });
+    // R2-8: the same write records the wrong try; with two options the answer is shown after one.
+    expect(attempt.updateMany).toHaveBeenCalledWith({
+      where: { id: "a1", status: "IN_PROGRESS" },
+      data: { firstTry: [{ questionIndex: 0, correct: false }], itemSupport: [{ questionIndex: 0, wrong: 1, shown: true }] },
+    });
   });
 
   it("a super admin previewing someone else's attempt records nothing", async () => {
@@ -165,8 +169,15 @@ describe("POST /api/v1/exercises/[id]/check: first try kept", () => {
   });
 
   it("a second check of the same question changes nothing", async () => {
-    attempt.findUnique.mockResolvedValue({ studentId: "s1", exerciseId: "x1", status: "IN_PROGRESS", firstTry: [{ questionIndex: 0, correct: false }], exercise: MCQ });
+    attempt.updateMany.mockClear();
+    const seen = { studentId: "s1", exerciseId: "x1", status: "IN_PROGRESS", firstTry: [{ questionIndex: 0, correct: false }], exercise: MCQ };
+    attempt.findUnique.mockResolvedValue({ ...seen, itemSupport: [{ questionIndex: 0, wrong: 1, shown: true }] });
     expect((await post()).status).toBe(200);
     expect(attempt.updateMany).not.toHaveBeenCalled();
+    // A later wrong try is counted (R2-8) but never rewrites the first verdict.
+    const FOUR = { ...MCQ, questions: [{ question: "2+2", options: ["3", "4", "5", "6"] }] };
+    attempt.findUnique.mockResolvedValue({ ...seen, exercise: FOUR, itemSupport: [{ questionIndex: 0, wrong: 1, shown: false }] });
+    expect((await post()).status).toBe(200);
+    expect(attempt.updateMany).toHaveBeenCalledWith({ where: { id: "a1", status: "IN_PROGRESS" }, data: { itemSupport: [{ questionIndex: 0, wrong: 2, shown: false }] } });
   });
 });

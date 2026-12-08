@@ -45,6 +45,7 @@ export function WrapUpFields({ st, draft, absent, onChange }: { st: WrapUpStuden
                 {l.total > 0 ? `${l.done} of ${l.total} done` : "No planned work"}
                 {l.score !== null && ` · ${l.score}%`}
                 {l.firstTry !== null && l.firstTry !== l.score && ` (first try ${l.firstTry}%)`}
+                {l.answersShown > 0 && ` · ${l.answersShown} answer${l.answersShown === 1 ? "" : "s"} shown`}
               </span>
             </p>
             {absent ? (
