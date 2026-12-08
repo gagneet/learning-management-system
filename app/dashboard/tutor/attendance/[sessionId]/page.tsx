@@ -99,7 +99,7 @@ export default async function AttendanceMarkingPage({ params }: AttendancePagePr
   // WF-3b: students whose part has ended get the wrap-up fields (a saved wrap-up stays editable until the deadline).
   const ended = sessionData.studentEnrollments.some((e) => e.wrapUpAt || needsWrapUp(sessionData.status, e.endedAt, null));
   const wrapUp = ended
-    ? (await loadWrapUp(sessionId, { assumePresentIfJoined: true })).filter((w) => w.wrapUpAt || needsWrapUp(sessionData.status, w.endedAt, null))
+    ? (await loadWrapUp(sessionId, sessionData.centreId, { assumePresentIfJoined: true })).filter((w) => w.wrapUpAt || needsWrapUp(sessionData.status, w.endedAt, null))
     : undefined;
   const deadline = wrapUp ? wrapUpDeadline(sessionData, (await closeSettingsFor(sessionData.centreId)).wrapUpDays) : null;
   const closed = !leader && deadline !== null && deadline < new Date();

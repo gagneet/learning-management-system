@@ -28,6 +28,11 @@ export function WrapUpFields({ st, draft, absent, onChange }: { st: WrapUpStuden
     onChange({ ...draft, lessons: { ...draft.lessons, [key]: { ...draft.lessons[key], ...patch } } });
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line-soft bg-paper p-3 dark:bg-gray-800/60" data-testid="wrap-up-fields">
+      {!absent && (
+        <p className="text-xs text-ink-2 dark:text-gray-300">
+          Advance is suggested at {st.rules.passMark}% or more, with computer work done within {st.rules.timeFactor}× its planned time.
+        </p>
+      )}
       {st.lessons.map((l) => {
         const key = lessonKey(l.ageLessonId);
         const choice = draft.lessons[key];

@@ -69,7 +69,7 @@
 
 > DB side of the wrap-up: each student's plan per lesson, attempts, register and saved outcomes, with the suggestion.
 
-**Data flow:** sessionId → StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)
+**Data flow:** sessionId + centreId → StudentSessionEnrollment + masteryRulesFor (WF-3g) (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)
 
 **Related files:**
 - `lib/tutoring/wrap-up.ts`

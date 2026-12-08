@@ -42,7 +42,7 @@ flowchart LR
   end
   subgraph api["API"]
     a1["absences: 2 endpoints"]
-    a2["academic: 53 endpoints"]
+    a2["academic: 59 endpoints"]
     a4["assessment-export: 1 endpoint"]
     a5["assessment-grid: 1 endpoint"]
     a6["assessment-kpis: 1 endpoint"]
@@ -77,8 +77,8 @@ flowchart LR
   end
   subgraph code["Code"]
     c1["absences: 11 files"]
-    c2["academic: 78 files"]
-    c3["admin: 9 files"]
+    c2["academic: 85 files"]
+    c3["admin: 10 files"]
     c4["assessment-export: 4 files"]
     c5["assessment-grid: 6 files"]
     c6["assessment-kpis: 4 files"]
@@ -90,7 +90,7 @@ flowchart LR
     c12["catchups: 4 files"]
     c13["consents: 5 files"]
     c15["courses: 2 files"]
-    c16["dashboard: 45 files"]
+    c16["dashboard: 47 files"]
     c18["exercises: 14 files"]
     c20["finance: 12 files"]
     c21["gamification: 9 files"]
@@ -152,20 +152,20 @@ flowchart LR
     s35["StudentAccount (PostgreSQL table)"]
     s36["SubjectAssessment (PostgreSQL table)"]
     s37["TutorStar (PostgreSQL table)"]
-    s38["AcademicProfileLog (PostgreSQL table)"]
-    s39["ApprovalRequest (PostgreSQL table)"]
-    s40["BadgeAward (PostgreSQL table)"]
-    s41["BadgeDefinition (PostgreSQL table)"]
-    s42["FeePlan (PostgreSQL table)"]
-    s43["GroupGoal (PostgreSQL table)"]
-    s44["SessionPlanItem (PostgreSQL table)"]
-    s45["SessionReport (PostgreSQL table)"]
-    s46["StudentGoal (PostgreSQL table)"]
-    s47["StudentStrengthWeakness (PostgreSQL table)"]
-    s48["Ticket (PostgreSQL table)"]
-    s49["TutorNote (PostgreSQL table)"]
-    s50["VideoParticipant (PostgreSQL table)"]
-    s51["AcademicProfile (PostgreSQL table)"]
+    s38["AcademicProfile (PostgreSQL table)"]
+    s39["AcademicProfileLog (PostgreSQL table)"]
+    s40["ApprovalRequest (PostgreSQL table)"]
+    s41["BadgeAward (PostgreSQL table)"]
+    s42["BadgeDefinition (PostgreSQL table)"]
+    s43["FeePlan (PostgreSQL table)"]
+    s44["GroupGoal (PostgreSQL table)"]
+    s45["SessionPlanItem (PostgreSQL table)"]
+    s46["SessionReport (PostgreSQL table)"]
+    s47["StudentGoal (PostgreSQL table)"]
+    s48["StudentStrengthWeakness (PostgreSQL table)"]
+    s49["Ticket (PostgreSQL table)"]
+    s50["TutorNote (PostgreSQL table)"]
+    s51["VideoParticipant (PostgreSQL table)"]
     s52["AdminLoginLog (PostgreSQL table)"]
     s53["AssessmentRubric (PostgreSQL table)"]
     s54["ClassMembership (PostgreSQL table)"]
@@ -326,13 +326,13 @@ flowchart LR
   c16 --> s35
   c16 --> s36
   c16 --> s37
-  c16 --> s39
+  c16 --> s38
   c16 --> s4
   c16 --> s40
   c16 --> s41
   c16 --> s42
   c16 --> s43
-  c16 --> s45
+  c16 --> s44
   c16 --> s46
   c16 --> s47
   c16 --> s48
@@ -349,7 +349,7 @@ flowchart LR
   c18 --> s17
   c18 --> s18
   c18 --> s4
-  c18 --> s44
+  c18 --> s45
   c18 --> s57
   c2 --> s0
   c2 --> s1
@@ -371,9 +371,10 @@ flowchart LR
   c2 --> s32
   c2 --> s34
   c2 --> s37
+  c2 --> s38
   c2 --> s4
-  c2 --> s44
   c2 --> s45
+  c2 --> s46
   c2 --> s5
   c2 --> s54
   c2 --> s55
@@ -387,22 +388,22 @@ flowchart LR
   c20 --> s23
   c20 --> s33
   c20 --> s35
-  c20 --> s42
+  c20 --> s43
   c21 --> s0
   c21 --> s1
   c21 --> s2
   c21 --> s3
-  c21 --> s40
   c21 --> s41
+  c21 --> s42
   c21 --> s6
   c22 --> s0
   c22 --> s21
   c22 --> s23
   c22 --> s35
-  c22 --> s39
+  c22 --> s40
   c23 --> s0
   c23 --> s15
-  c23 --> s43
+  c23 --> s44
   c24 --> s32
   c24 --> s58
   c24 --> s59
@@ -457,11 +458,11 @@ flowchart LR
   c30 --> s24
   c30 --> s31
   c30 --> s4
-  c30 --> s50
+  c30 --> s51
   c31 --> s0
   c31 --> s1
   c31 --> s3
-  c31 --> s46
+  c31 --> s47
   c31 --> s6
   c32 --> s0
   c32 --> s1
@@ -478,13 +479,13 @@ flowchart LR
   c32 --> s9
   c33 --> s0
   c33 --> s1
-  c33 --> s47
+  c33 --> s48
   c33 --> s7
   c34 --> s0
   c34 --> s1
   c34 --> s17
   c34 --> s36
-  c34 --> s38
+  c34 --> s39
   c34 --> s56
   c34 --> s7
   c35 --> s1
@@ -505,12 +506,12 @@ flowchart LR
   c36 --> s12
   c36 --> s2
   c36 --> s4
-  c36 --> s48
+  c36 --> s49
   c37 --> s0
   c37 --> s1
   c37 --> s13
   c37 --> s4
-  c37 --> s49
+  c37 --> s50
   c38 --> s0
   c38 --> s1
   c38 --> s2
@@ -533,7 +534,7 @@ flowchart LR
   c8 --> s0
   c8 --> s1
   c8 --> s36
-  c8 --> s38
+  c8 --> s39
   c8 --> s7
   %% 11 more groups not drawn (--max-groups 40)
   %% 5 more stores not drawn

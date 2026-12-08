@@ -17,6 +17,7 @@ erDiagram
     timestamp_3 updatedAt
     text userId FK
     double_precision spellingAge
+    jsonb masteryRules
   }
   e1["AcademicProfileLog"] {
     text id PK
@@ -1223,7 +1224,7 @@ erDiagram
 
 | Store | Kind | Columns | Declared in | Drawn |
 |---|---|---|---|---|
-| `AcademicProfile` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201150000_spelling_age/migration.sql | yes |
+| `AcademicProfile` | PostgreSQL table | 12 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201150000_spelling_age/migration.sql, prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql | yes |
 | `AcademicProfileLog` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `Achievement` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `ActivityLog` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201040000_work_record/migration.sql | yes |

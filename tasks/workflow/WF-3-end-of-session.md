@@ -50,5 +50,5 @@ student finished, nothing decided whether they repeat or move on, and the parent
 - **Carry-over** (decision 6): automatic into the student's next booked session, first in the plan.
 - **Repeat** (decision 4): the same lesson with the same exercises.
 - **Reports**: in the parent's account and also emailed on release.
-- Still open: question 3 (pass mark and time factor stay fixed at 80% / 1.5× until decided).
+- Question 3 (2026-12-08): not fixed. Organisation band, centre value (−20 % of the minimum up to the maximum), tutor per student (±50 % of the centre's): [WF-3g](WF-3g-mastery-rules.md).
 

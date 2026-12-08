@@ -427,6 +427,9 @@ model AcademicProfile {
   // Format: { "English": { "targetLevel": "Grade 4", "currentLevel": "Grade 3" }, "Math": { ... } }
   subjectLevels Json? // Subject-specific learning levels
 
+  // WF-3g: this student's pass mark / time factor, set by their tutor ({ passMark?, timeFactor? }; lib/tutoring/mastery-rules.ts)
+  masteryRules Json?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

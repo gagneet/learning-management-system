@@ -74,8 +74,8 @@ flowchart LR
     n_flow_n_components_tutoring_EarlierWrapUps_tsx_0 --> n_flow_n_components_tutoring_EarlierWrapUps_tsx_1
     n_flow_n_components_tutoring_EarlierWrapUps_tsx_2["the session's wrap-up page (centre-scoped)"]
     n_flow_n_components_tutoring_EarlierWrapUps_tsx_1 --> n_flow_n_components_tutoring_EarlierWrapUps_tsx_2
-    n_flow_n_lib_tutoring_wrap_up_load_ts_0["sessionId"]
-    n_flow_n_lib_tutoring_wrap_up_load_ts_1["StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord"]
+    n_flow_n_lib_tutoring_wrap_up_load_ts_0["sessionId + centreId"]
+    n_flow_n_lib_tutoring_wrap_up_load_ts_1["StudentSessionEnrollment + masteryRulesFor (WF-3g) (plan items, paper, attempts, outcomes) + AttendanceRecord"]
     n_flow_n_lib_tutoring_wrap_up_load_ts_0 --> n_flow_n_lib_tutoring_wrap_up_load_ts_1
     n_flow_n_lib_tutoring_wrap_up_load_ts_2["WrapUpStudent[] (centre-scoped by the caller)"]
     n_flow_n_lib_tutoring_wrap_up_load_ts_1 --> n_flow_n_lib_tutoring_wrap_up_load_ts_2

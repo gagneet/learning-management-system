@@ -26,7 +26,7 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 | [WF-13](WF-13-polish.md) | Counts, labels and names (polish list) | P3 | Done in the WF-13/WF-5 PR; sign-in timing and `.gitattributes` in [WF-13b](WF-13b-signin-and-line-endings.md) |
 | [WF-14](WF-14-parent-session-view.md) | What a parent can see and do about a session | P1 | Done (late / join online in [WF-14b](WF-14b-late-online.md)) |
 
-Left after 2.0.0-beta.9: WF-3 decision 3 (80% pass mark and 1.5× time factor fixed?), WF-10 one-off seed sessions untested (SCH-4 and `/mode` done in WF-10b), and a Playwright E2E pass on a non-production database.
+Left after 2.0.0-beta.9: WF-10 one-off seed sessions untested (SCH-4 and `/mode` done in WF-10b), and a Playwright E2E pass on a non-production database.
 
 Next session: [NEXT-SESSION.md](NEXT-SESSION.md).
 

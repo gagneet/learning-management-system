@@ -22,7 +22,7 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_students__studentId__page_tsx_0["tenancy guard"]
     n_flow_n_app_dashboard_tutor_students__studentId__page_tsx_1["User + placements + notes + sessions (plan items) + stars + homework / attendance …"]
     n_flow_n_app_dashboard_tutor_students__studentId__page_tsx_0 --> n_flow_n_app_dashboard_tutor_students__studentId__page_tsx_1
-    n_flow_n_app_dashboard_tutor_students__studentId__page_tsx_2["RecordHeader + StudentProfileClient (tabs in the URL)"]
+    n_flow_n_app_dashboard_tutor_students__studentId__page_tsx_2["RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)"]
     n_flow_n_app_dashboard_tutor_students__studentId__page_tsx_1 --> n_flow_n_app_dashboard_tutor_students__studentId__page_tsx_2
 
     %% ── Related (weak) edges ─────────────────────────

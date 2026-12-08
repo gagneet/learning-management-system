@@ -1,6 +1,7 @@
 // @featuretrace:tutoring-capacity — Centre settings page: group size and lesson length.
 // @featuretrace:p7-admin — Template F: sectioned settings (tutoring, rewards switch, supervisor money (D5), privacy, devices); each section saves on its own.
 // @featuretrace:payment-instructions — "Payments": how families pay their invoices (bank transfer, BPAY, at the centre).
+// @featuretrace:mastery-rules — "Ending sessions" → "Advance or repeat": the centre's pass mark and time factor; the organisation's band (super admin).
 // @featuretrace:session-close-settings — "Ending sessions": the centre's reopen window and wrap-up expiry (centre admin, supervisor), organisation defaults (super admin).
 // Layer: frontend
 // Data flow: this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)
@@ -26,6 +27,9 @@ import CentreDeviceToggle from "@/components/CentreDeviceToggle";
 import { FormPage, FormSection } from "@/components/templates";
 import SessionCloseSettingsForm from "@/components/tutoring/SessionCloseSettingsForm";
 import { CLOSE_LIMITS, orgCloseSettings, readCentreOverride } from "@/lib/tutoring/close-settings";
+import MasteryRulesForm from "@/components/tutoring/MasteryRulesForm";
+import { centreBand } from "@/lib/tutoring/mastery-rules";
+import { centreMasteryRules } from "@/lib/tutoring/mastery-rules-db";
 import ReviewReportsForm from "@/components/tutoring/ReviewReportsForm";
 import { readReviewReports } from "@/lib/tutoring/session-report";
 
@@ -43,10 +47,21 @@ export default async function CentreSettingsPage() {
     select: { name: true, settings: true },
   });
   const settings = centre?.settings ?? null;
-  const organisation = closing ? await orgCloseSettings() : null;
+  const [organisation, mastery] = closing ? await Promise.all([orgCloseSettings(), centreMasteryRules(user.centerId)]) : [null, null];
   const ending = organisation && (
-    <FormSection as="section" id="ending-sessions" title="Ending sessions" description="Reopening an ended session, and how long a wrap-up stays open">
+    <FormSection as="section" id="ending-sessions" title="Ending sessions" description="Reopening an ended session, how long a wrap-up stays open, and when it suggests Advance">
       <SessionCloseSettingsForm limits={CLOSE_LIMITS} scope="centre" initial={readCentreOverride(settings)} organisation={organisation} />
+      {mastery && (
+        <div className="mt-6 border-t border-line-soft pt-6 dark:border-gray-700">
+          <h3 className="mb-3 text-sm font-semibold text-ink dark:text-white">Advance or repeat</h3>
+          <MasteryRulesForm
+            scope="centre"
+            initial={mastery.own}
+            band={centreBand(mastery.org)}
+            standard={{ passMark: mastery.org.passMark.min, timeFactor: mastery.org.timeFactor.min }}
+          />
+        </div>
+      )}
       {/* WF-3f: centre admins decide whether reports wait for a supervisor (the reviewers don't switch their own review off). */}
       {full && (
         <div className="mt-6 border-t border-line-soft pt-6 dark:border-gray-700">
@@ -57,13 +72,19 @@ export default async function CentreSettingsPage() {
         <div className="mt-6 border-t border-line-soft pt-6 dark:border-gray-700">
           <h3 className="mb-3 text-sm font-semibold text-ink dark:text-white">Organisation defaults (all centres)</h3>
           <SessionCloseSettingsForm limits={CLOSE_LIMITS} scope="organisation" initial={organisation} />
+          {mastery && (
+            <div className="mt-6">
+              <h4 className="mb-3 text-sm font-semibold text-ink dark:text-white">Advance or repeat: pass mark and time allowed</h4>
+              <MasteryRulesForm scope="organisation" initial={mastery.org} />
+            </div>
+          )}
         </div>
       )}
     </FormSection>
   );
   if (!full) {
     return (
-      <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Ending sessions: reopening and wrap-ups.">
+      <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Ending sessions: reopening, wrap-ups and the pass mark.">
         {ending}
       </FormPage>
     );

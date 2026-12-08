@@ -12,7 +12,7 @@ import type { WrapUpStudent } from "@/lib/tutoring/wrap-up-load";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 
 const ST = (over: Partial<WrapUpStudent> = {}): WrapUpStudent => ({
-  enrollmentId: "e1", studentId: "s1", name: "Ava Brown", endedAt: null, joinedAt: new Date(), wrapUpAt: null, familyNote: null, attendance: null,
+  enrollmentId: "e1", studentId: "s1", name: "Ava Brown", endedAt: null, joinedAt: new Date(), wrapUpAt: null, familyNote: null, attendance: null, rules: { passMark: 80, timeFactor: 1.5 },
   lessons: [{ ageLessonId: "L1", title: "Lesson 4: Fractions", done: 2, total: 2, score: 90, suggested: "ADVANCE", saved: null }],
   ...over,
 });
