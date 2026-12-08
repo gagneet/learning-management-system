@@ -16,9 +16,17 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 import type { ReportBody } from "@/lib/tutoring/session-report";
 
+/** Thrown inside the wrap-up transaction when a reviewer released a report meanwhile (the route answers 409; the save rolls back). */
+export class ReportReleasedError extends Error {
+  constructor() {
+    super("A report has gone to the family meanwhile");
+  }
+}
+
 /**
  * Saves (or rebuilds) each enrolment's report in the wrap-up transaction: held for review, or released at once when the
- * centre does not review. The caller has already refused enrolments whose report was released. Returns the ids released now.
+ * centre does not review. A released report is never overwritten: the update only matches a held one, so a release that
+ * lands between the route's check and this write throws ReportReleasedError. Returns the ids released now.
  */
 export async function saveReports(
   tx: Prisma.TransactionClient,
@@ -33,13 +41,16 @@ export async function saveReports(
         ? { status: "AWAITING_REVIEW" as const, releasedAt: null, releasedById: null }
         : { status: "RELEASED" as const, releasedAt: args.now, releasedById: args.byId }),
     };
-    const saved = await tx.sessionReport.upsert({
-      where: { enrollmentId: r.enrollmentId },
-      update: data,
-      create: { ...data, enrollmentId: r.enrollmentId, centreId: args.centreId },
-      select: { id: true },
-    });
-    if (!args.review) released.push(saved.id);
+    const existing = await tx.sessionReport.findUnique({ where: { enrollmentId: r.enrollmentId }, select: { id: true } });
+    let id: string;
+    if (existing) {
+      const { count } = await tx.sessionReport.updateMany({ where: { id: existing.id, status: "AWAITING_REVIEW" }, data });
+      if (count !== 1) throw new ReportReleasedError();
+      id = existing.id;
+    } else {
+      id = (await tx.sessionReport.create({ data: { ...data, enrollmentId: r.enrollmentId, centreId: args.centreId }, select: { id: true } })).id;
+    }
+    if (!args.review) released.push(id);
   }
   return released;
 }
@@ -76,15 +87,17 @@ export async function notifyReleased(reportIds: string[]): Promise<number> {
     });
     const tmpl = NOTIFICATION_TEMPLATES.SESSION_REPORT_READY;
     const base = process.env.NEXTAUTH_URL ?? "";
+    const zones = new Map<string, Promise<string>>();
     let told = 0;
     for (const r of reports) {
+      if (!zones.has(r.centreId)) zones.set(r.centreId, centreTimezone(r.centreId));
       const parent = r.enrollment.student.parent;
       if (!parent) continue;
       const data = {
         reportId: r.id,
         studentName: r.enrollment.student.name ?? "Your child",
         sessionTitle: r.enrollment.session.title,
-        sessionDate: formatInZone(r.enrollment.session.startTime, await centreTimezone(r.centreId), "date"),
+        sessionDate: formatInZone(r.enrollment.session.startTime, await (zones.get(r.centreId) as Promise<string>), "date"),
       };
       const link = tmpl.getLink?.(data) ?? null;
       await prisma.notification.create({

@@ -24,6 +24,7 @@ vi.mock("@/lib/tutoring/session-report-db", () => ({
   releasedEnrolments: vi.fn().mockResolvedValue(new Set()),
   saveReports: vi.fn().mockResolvedValue([]),
   notifyReleased: vi.fn(),
+  ReportReleasedError: class extends Error {},
 }));
 vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn() }));
 vi.mock("@/lib/tutoring/close-settings", () => ({ closeSettingsFor: vi.fn().mockResolvedValue({ reopenMinutes: 5, wrapUpDays: 7 }) }));

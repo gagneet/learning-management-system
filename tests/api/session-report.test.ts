@@ -15,7 +15,7 @@ import { auth } from "@/lib/auth";
 import { auditUpdate } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
 import { buildReportBody, parseReviewReportsInput, readReportBody, readReviewReports } from "@/lib/tutoring/session-report";
-import { notifyReleased, saveReports } from "@/lib/tutoring/session-report-db";
+import { notifyReleased, ReportReleasedError, saveReports } from "@/lib/tutoring/session-report-db";
 import { PATCH } from "@/app/api/academic/session-reports/[id]/route";
 import { PUT as putReview } from "@/app/api/academic/centre-settings/session-reports/route";
 import SessionReportView from "@/components/tutoring/SessionReportView";
@@ -100,17 +100,28 @@ describe("review setting", () => {
 });
 
 describe("saveReports", () => {
-  const tx = { sessionReport: { upsert: vi.fn().mockResolvedValue({ id: "r9" }) } };
-  const args = (review: boolean) => ({
-    centreId: "c1", review, now: new Date("2026-12-08T07:00:00Z"), byId: "t1",
-    reports: [{ enrollmentId: "e1", body: buildReportBody({ attendance: "PRESENT", lessons: [], outcomes: [], stars: [] }), familyNote: "Hi" }],
-  });
+  const tx = {
+    sessionReport: { findUnique: vi.fn(), create: vi.fn().mockResolvedValue({ id: "r9" }), updateMany: vi.fn().mockResolvedValue({ count: 1 }) },
+  };
+  const run = (review: boolean) =>
+    saveReports(tx as unknown as Prisma.TransactionClient, {
+      centreId: "c1", review, now: new Date("2026-12-08T07:00:00Z"), byId: "t1",
+      reports: [{ enrollmentId: "e1", body: buildReportBody({ attendance: "PRESENT", lessons: [], outcomes: [], stars: [] }), familyNote: "Hi" }],
+    });
+  beforeEach(() => tx.sessionReport.findUnique.mockResolvedValue(null));
 
   it("held for review by default; released at once when the centre does not review", async () => {
-    expect(await saveReports(tx as unknown as Prisma.TransactionClient, args(true))).toEqual([]);
-    expect(tx.sessionReport.upsert.mock.calls[0][0].create).toMatchObject({ status: "AWAITING_REVIEW", enrollmentId: "e1", centreId: "c1", familyNote: "Hi" });
-    expect(await saveReports(tx as unknown as Prisma.TransactionClient, args(false))).toEqual(["r9"]);
-    expect(tx.sessionReport.upsert.mock.calls[1][0].update).toMatchObject({ status: "RELEASED", releasedById: "t1" });
+    expect(await run(true)).toEqual([]);
+    expect(tx.sessionReport.create.mock.calls[0][0].data).toMatchObject({ status: "AWAITING_REVIEW", enrollmentId: "e1", centreId: "c1", familyNote: "Hi" });
+    tx.sessionReport.findUnique.mockResolvedValue({ id: "r9" });
+    expect(await run(false)).toEqual(["r9"]);
+    expect(tx.sessionReport.updateMany).toHaveBeenCalledWith({ where: { id: "r9", status: "AWAITING_REVIEW" }, data: expect.objectContaining({ status: "RELEASED", releasedById: "t1" }) });
+  });
+
+  it("race: a reviewer released the report meanwhile → throws (the wrap-up rolls back), never un-releases it", async () => {
+    tx.sessionReport.findUnique.mockResolvedValue({ id: "r9" });
+    tx.sessionReport.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(run(true)).rejects.toBeInstanceOf(ReportReleasedError);
   });
 });
 

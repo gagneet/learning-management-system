@@ -26,7 +26,7 @@ import { carryAfterWrapUp } from "@/lib/tutoring/carry-over";
 import { applyAdvances, type OutcomeChange } from "@/lib/tutoring/outcome-progress";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 import { buildReportBody, readReviewReports } from "@/lib/tutoring/session-report";
-import { notifyReleased, releasedEnrolments, saveReports } from "@/lib/tutoring/session-report-db";
+import { notifyReleased, releasedEnrolments, ReportReleasedError, saveReports } from "@/lib/tutoring/session-report-db";
 import { starLabel } from "@/lib/rewards/stars";
 
 const LEADERS = ["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"];
@@ -181,6 +181,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     );
     return NextResponse.json({ wrappedUp: rows.map((r) => r.enrollmentId), wrapUpAt: now });
   } catch (error) {
+    if (error instanceof ReportReleasedError) return bad("A report has just gone to the family, so the wrap-up can't change. Reload to see it.", 409);
     console.error("Error saving wrap-up:", error);
     return bad("Failed to save the wrap-up", 500);
   }
