@@ -4,16 +4,18 @@
 // Related: prisma/seed.ts
 //          app/dashboard/tutor/planner/page.tsx
 // Tests: tests/api/seed-level-exercises.test.ts
-// Demo exercises for the seeded level curriculum (6 lessons × ENGLISH/MATHEMATICS/SCIENCE/READING/WRITING, 4 STEM projects per level).
+// Exercises for the seeded level curriculum: English and Mathematics from the Skill Map (prisma/seed-curriculum.ts);
+// Science, Reading and Writing (6 lessons per band) and STEM (5 projects per band) from this module.
 // Deterministic so reseeding gives the same items.
 import type { ExerciseType } from "@prisma/client";
+import { skillExercise } from "./seed-curriculum";
 
 export interface LevelExercise {
   sequenceOrder: number;
   exerciseType: ExerciseType;
   title: string;
   instructions: string;
-  questions: { question: string; options?: string[] }[];
+  questions: { question: string; options?: string[]; hint?: string; explanation?: string }[];
   expectedAnswers: { questionIndex: number; answer: number | string }[];
   maxScore: number;
   timeLimit: number;
@@ -21,100 +23,10 @@ export interface LevelExercise {
   difficulty: "EASY" | "MEDIUM" | "HARD";
 }
 
-/** Small deterministic generator: same (age, lesson, item) → same number. */
-function pick(seed: number, lo: number, hi: number): number {
-  const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return lo + Math.floor((x - Math.floor(x)) * (hi - lo + 1));
-}
-
 const difficulty = (age: number): LevelExercise["difficulty"] => (age <= 7 ? "EASY" : age <= 10 ? "MEDIUM" : "HARD");
-const range = (age: number): number => (age <= 6 ? 10 : age <= 8 ? 100 : age <= 10 ? 1000 : 10000);
-
-function maths(age: number, lesson: number): LevelExercise {
-  const top = range(age);
-  const q = (n: number): number => pick(age * 100 + lesson * 10 + n, 2, Math.max(9, Math.floor(top / 2)));
-  const items: [string, number][] = [];
-  for (let n = 0; n < 4; n++) {
-    const a = q(n);
-    const b = q(n + 5);
-    const small = pick(age * 7 + lesson + n, 2, age <= 7 ? 5 : 12);
-    switch (lesson) {
-      case 0:
-        items.push([`What is ${a} + ${top}?`, a + top]);
-        break;
-      case 1:
-        items.push(n % 2 ? [`${Math.max(a, b)} − ${Math.min(a, b)} = ?`, Math.max(a, b) - Math.min(a, b)] : [`${a} + ${b} = ?`, a + b]);
-        break;
-      case 2:
-        items.push(n % 2 ? [`${small * (n + 3)} ÷ ${small} = ?`, n + 3] : [`${small} × ${n + 3} = ?`, small * (n + 3)]);
-        break;
-      case 3:
-        items.push(age <= 8 ? [`What is half of ${small * 2}?`, small] : [`What is 1/${small} of ${small * (n + 4)}?`, n + 4]);
-        break;
-      case 4:
-        items.push(age <= 8 ? [`How many centimetres are in ${n + 1} metre(s)?`, (n + 1) * 100] : [`A rope is ${a} cm. Cut off ${Math.min(a - 1, small)} cm. How many cm are left?`, a - Math.min(a - 1, small)]);
-        break;
-      default:
-        items.push([`What comes next? ${small}, ${small * 2}, ${small * 3}, …`, small * 4]);
-    }
-  }
-  return {
-    sequenceOrder: 1,
-    exerciseType: "NUMERICAL",
-    title: "Quick practice",
-    instructions: "Work out each answer. Type the number only.",
-    questions: items.map(([question]) => ({ question })),
-    expectedAnswers: items.map(([, answer], questionIndex) => ({ questionIndex, answer })),
-    maxScore: 10,
-    timeLimit: age <= 7 ? 10 : 15,
-    isAutoGradable: true,
-    difficulty: difficulty(age),
-  };
-}
-
-type Mc = [question: string, options: string[], correct: number];
-const ENGLISH: Record<"young" | "middle" | "older", Mc[][]> = {
-  young: [
-    [["Which word starts with the same sound as 'sun'?", ["moon", "sock", "tap"], 1], ["Which word rhymes with 'cat'?", ["hat", "cup", "dog"], 0]],
-    [["Which word is spelt correctly?", ["teh", "the", "hte"], 1], ["Which word is spelt correctly?", ["said", "sed", "siad"], 0]],
-    [["Sam has a red ball. What colour is the ball?", ["blue", "green", "red"], 2], ["The dog ran to the park. Where did the dog go?", ["the park", "the shop", "home"], 0]],
-    [["Mia put on her coat and hat. What is the weather like?", ["hot", "cold", "sunny and warm"], 1], ["Tom yawned and rubbed his eyes. How does Tom feel?", ["tired", "hungry", "angry"], 0]],
-    [["A 'tiny' bug is…", ["very big", "very small", "very fast"], 1], ["To 'shout' is to…", ["whisper", "sleep", "call loudly"], 2]],
-    [["Choose the right word: I ___ a cat.", ["has", "have", "haves"], 1], ["Which is a full sentence?", ["The big dog.", "Ran fast.", "The dog ran."], 2]],
-  ],
-  middle: [
-    [["Which word has the same vowel sound as 'boat'?", ["snow", "cot", "bat"], 0], ["Which word has a silent letter?", ["knee", "neat", "nest"], 0]],
-    [["Which word is spelt correctly?", ["becuase", "because", "becaus"], 1], ["Which word is spelt correctly?", ["friend", "freind", "frend"], 0]],
-    [["The library opens at 9 am and closes at 5 pm. When does it close?", ["9 am", "12 pm", "5 pm"], 2], ["Ava planted beans in spring and picked them in summer. When did she plant them?", ["spring", "summer", "winter"], 0]],
-    [["Leo's hands shook as he walked on stage. How did Leo feel?", ["bored", "nervous", "sleepy"], 1], ["The streets were wet and people held umbrellas. What happened?", ["it rained", "it snowed", "it was windy"], 0]],
-    [["'The ancient castle' — ancient means…", ["very old", "very large", "very dark"], 0], ["'She was exhausted' — exhausted means…", ["excited", "very tired", "lost"], 1]],
-    [["Choose the right word: They ___ to school yesterday.", ["walk", "walked", "walking"], 1], ["Which word is a noun?", ["quickly", "jump", "teacher"], 2]],
-  ],
-  older: [
-    [["Which word contains a prefix meaning 'not'?", ["unhappy", "happily", "happiness"], 0], ["Which word has three syllables?", ["garden", "elephant", "train"], 1]],
-    [["Which word is spelt correctly?", ["necessary", "neccessary", "necesary"], 0], ["Which word is spelt correctly?", ["seperate", "separate", "separete"], 1]],
-    [["The report says rainfall fell by 20% over ten years. What changed?", ["temperature", "rainfall", "population"], 1], ["The bridge, built in 1932, is still in use. When was it built?", ["1932", "1923", "2032"], 0]],
-    [["Despite the crowd's cheers, Priya frowned at her score. What does this suggest?", ["she is pleased", "she expected better", "she did not compete"], 1], ["The author calls the forest 'a cathedral of trees'. This suggests the forest is…", ["noisy", "grand and peaceful", "dangerous"], 1]],
-    [["'A meticulous plan' — meticulous means…", ["careless", "very careful and detailed", "secret"], 1], ["'The evidence was ambiguous' — ambiguous means…", ["unclear", "false", "strong"], 0]],
-    [["Choose the correct word: Neither of the boys ___ ready.", ["were", "was", "are"], 1], ["Which sentence uses the apostrophe correctly?", ["The dog's bowl is empty.", "The dogs' bowl's empty.", "The dog's are barking."], 0]],
-  ],
-};
-
-function english(age: number, lesson: number): LevelExercise {
-  const items = ENGLISH[band(age)][lesson];
-  return {
-    sequenceOrder: 1,
-    exerciseType: "MULTIPLE_CHOICE",
-    title: "Check your understanding",
-    instructions: "Choose the best answer for each question.",
-    questions: items.map(([question, options]) => ({ question, options })),
-    expectedAnswers: items.map(([, , answer], questionIndex) => ({ questionIndex, answer })),
-    maxScore: 10,
-    timeLimit: age <= 7 ? 10 : 15,
-    isAutoGradable: true,
-    difficulty: difficulty(age),
-  };
-}
+type Mc = [question: string, options: string[], answer: number];
+/** Content bands by assessment age: 5–7 (Foundation–Year 2), 8–10 (Years 3–5), 11–13 (Years 6–8), 14–15 (Years 9–10). */
+type Band = "young" | "middle" | "older" | "senior";
 
 /**
  * WF-7b/WF-7c: a level lesson for Science, Reading, Writing or STEM. Each question lists its correct answer first;
@@ -132,8 +44,8 @@ export interface ScienceLesson extends ContentLesson {
   strand: "Biological sciences" | "Chemical sciences" | "Earth and space sciences" | "Physical sciences" | "Science inquiry";
 }
 
-// Bands follow the Australian Curriculum (Science) year levels: Foundation–Year 2, Years 3–5, Years 6–8.
-const SCIENCE: Record<"young" | "middle" | "older", ScienceLesson[]> = {
+// Bands follow the Australian Curriculum (Science) year levels: Foundation–Year 2, Years 3–5, Years 6–8, Years 9–10.
+const SCIENCE: Record<Band, ScienceLesson[]> = {
   young: [
     {
       title: "Living things and their needs",
@@ -320,11 +232,74 @@ const SCIENCE: Record<"young" | "middle" | "older", ScienceLesson[]> = {
       ],
     },
   ],
+  // Years 9–10
+  senior: [
+    {
+      title: "Body systems working together",
+      strand: "Biological sciences",
+      objectives: ["Explain how body systems respond to change", "Describe how the nervous and endocrine systems coordinate the body"],
+      questions: [
+        ["Keeping the body's internal conditions steady is called…", ["homeostasis", "photosynthesis", "evaporation"]],
+        ["Which system carries fast electrical signals around the body?", ["the nervous system", "the digestive system", "the skeletal system"]],
+        ["Hormones are carried around the body in the…", ["blood", "bones", "lungs"]],
+      ],
+    },
+    {
+      title: "Inheritance and DNA",
+      strand: "Biological sciences",
+      objectives: ["Describe how DNA carries inherited information", "Predict simple patterns of inheritance"],
+      questions: [
+        ["A section of DNA that codes for a characteristic is called…", ["a gene", "a cell wall", "an organ"]],
+        ["Different versions of the same gene are called…", ["alleles", "atoms", "enzymes"]],
+        ["An organism with two different alleles for a gene is…", ["heterozygous", "homozygous", "identical"]],
+      ],
+    },
+    {
+      title: "Atoms and the periodic table",
+      strand: "Chemical sciences",
+      objectives: ["Describe the structure of an atom", "Use the periodic table to predict properties"],
+      questions: [
+        ["Which particles are found in the nucleus of an atom?", ["protons and neutrons", "electrons only", "protons and electrons"]],
+        ["Elements in the same group of the periodic table have…", ["similar chemical properties", "the same mass", "the same number of neutrons"]],
+        ["The atomic number of an element is its number of…", ["protons", "neutrons", "shells"]],
+      ],
+    },
+    {
+      title: "Chemical reactions and their rates",
+      strand: "Chemical sciences",
+      objectives: ["Write word equations and explain conservation of mass", "Describe what changes the rate of a reaction"],
+      questions: [
+        ["In a chemical reaction in a sealed container, the total mass…", ["stays the same", "always increases", "always decreases"]],
+        ["Which change usually speeds up a reaction?", ["raising the temperature", "cooling the mixture", "using larger lumps of solid"]],
+        ["A substance that speeds up a reaction without being used up is…", ["a catalyst", "a product", "a solvent"]],
+      ],
+    },
+    {
+      title: "Motion, forces and energy",
+      strand: "Physical sciences",
+      objectives: ["Use Newton's laws to explain motion", "Describe energy transfers and transformations"],
+      questions: [
+        ["An object keeps moving at a steady speed in a straight line unless…", ["an unbalanced force acts on it", "it runs out of speed", "gravity is switched off"]],
+        ["If the same force acts on a smaller mass, the acceleration is…", ["greater", "smaller", "zero"]],
+        ["A falling ball changes gravitational potential energy mainly into…", ["kinetic energy", "chemical energy", "nuclear energy"]],
+      ],
+    },
+    {
+      title: "Earth's systems and the universe",
+      strand: "Earth and space sciences",
+      objectives: ["Explain how carbon moves between Earth's spheres", "Describe evidence for the origin of the universe"],
+      questions: [
+        ["Which process removes carbon dioxide from the atmosphere?", ["photosynthesis", "burning fuels", "respiration"]],
+        ["The theory that the universe began from a hot, dense state and has expanded since is…", ["the Big Bang theory", "plate tectonics", "natural selection"]],
+        ["Light from distant galaxies is shifted towards red because they are…", ["moving away from us", "moving towards us", "getting hotter"]],
+      ],
+    },
+  ],
 };
 
 // WF-7c: Reading — decoding and phonics (F–2) → fluency, vocabulary, comprehension (3–5) → inference, author's purpose,
 // evaluating sources (6–8). Australian Curriculum English (literacy) in spirit.
-const READING: Record<"young" | "middle" | "older", ContentLesson[]> = {
+const READING: Record<Band, ContentLesson[]> = {
   young: [
     {
       title: "Letter sounds and blending",
@@ -511,10 +486,73 @@ const READING: Record<"young" | "middle" | "older", ContentLesson[]> = {
       ],
     },
   ],
+  // Years 9–10
+  senior: [
+    {
+      title: "Reading closely for implied meaning",
+      strand: "Comprehension",
+      objectives: ["Infer meaning that is not stated", "Support an inference with evidence from the text"],
+      questions: [
+        ["An inference is best supported by…", ["evidence from the text", "a guess", "the reader's mood"]],
+        ["'She checked her watch for the third time.' What does this most likely suggest?", ["She is anxious or impatient", "She has a new watch", "She cannot tell the time"]],
+        ["Meaning that is suggested but not stated is called…", ["implicit", "explicit", "literal"]],
+      ],
+    },
+    {
+      title: "Evaluating arguments and evidence",
+      strand: "Critical reading",
+      objectives: ["Judge whether evidence supports a claim", "Recognise weak reasoning"],
+      questions: [
+        ["Which is the strongest evidence for a claim?", ["results from a large, well-run study", "one person's story", "a slogan"]],
+        ["Judging everyone in a group from one example is…", ["a generalisation", "a statistic", "a citation"]],
+        ["Attacking the person instead of their argument is…", ["a personal attack, not a reason", "strong evidence", "a fair summary"]],
+      ],
+    },
+    {
+      title: "Perspective, context and representation",
+      strand: "Critical reading",
+      objectives: ["Explain how context shapes a text", "Identify whose perspective is shown or left out"],
+      questions: [
+        ["The time and place in which a text was written is its…", ["context", "plot", "rhyme scheme"]],
+        ["A text that shows only one group's view of an event is…", ["limited in perspective", "completely objective", "a summary"]],
+        ["How a text portrays a person or group is called…", ["representation", "punctuation", "pagination"]],
+      ],
+    },
+    {
+      title: "Analysing an author's style",
+      strand: "Literature",
+      objectives: ["Describe how language choices create style", "Compare the styles of two texts"],
+      questions: [
+        ["Short, clipped sentences in a chase scene mostly create…", ["pace and tension", "calm", "humour"]],
+        ["An author's distinctive way of using language is their…", ["style", "setting", "genre"]],
+        ["Repeating an image through a novel so it gathers meaning creates…", ["a motif", "a footnote", "a glossary"]],
+      ],
+    },
+    {
+      title: "Reading across texts",
+      strand: "Comparing texts",
+      objectives: ["Compare how two texts treat one theme", "Synthesise ideas from several sources"],
+      questions: [
+        ["Combining ideas from several texts into a new understanding is…", ["synthesising", "skimming", "quoting"]],
+        ["When two texts treat the same theme differently, a reader should…", ["compare the choices each author makes", "decide one is wrong", "read only the shorter one"]],
+        ["A reference in one text to another text is…", ["intertextuality", "alliteration", "a caption"]],
+      ],
+    },
+    {
+      title: "Reading media and persuasive texts",
+      strand: "Media literacy",
+      objectives: ["Identify persuasive techniques in media", "Check the reliability of a source"],
+      questions: [
+        ["Which is a sign that an online source may be unreliable?", ["no author or sources are given", "it lists its references", "it is published by a university"]],
+        ["A headline written to shock so that people click is…", ["sensationalised", "balanced", "peer reviewed"]],
+        ["Checking a claim against other trusted sources is called…", ["corroborating", "paraphrasing", "skimming"]],
+      ],
+    },
+  ],
 };
 
 // WF-7c: Writing — the main task is a written piece the tutor marks on paper; the check covers the mechanics only.
-const WRITING: Record<"young" | "middle" | "older", ContentLesson[]> = {
+const WRITING: Record<Band, ContentLesson[]> = {
   young: [
     {
       title: "Capital letters and sentences",
@@ -719,10 +757,79 @@ const WRITING: Record<"young" | "middle" | "older", ContentLesson[]> = {
       ],
     },
   ],
+  // Years 9–10
+  senior: [
+    {
+      title: "Analytical essay",
+      strand: "Analytical writing",
+      objectives: ["Build an argument about a text with a clear thesis", "Support points with quotations and explanation"],
+      task: "write a 500-word essay on how one character changes in a text you have studied",
+      questions: [
+        ["The sentence that states an essay's main argument is the…", ["thesis statement", "topic list", "bibliography"]],
+        ["A body paragraph should usually begin with…", ["a topic sentence", "a quotation with no comment", "the conclusion"]],
+        ["After quoting a text, a writer should…", ["explain how the quotation supports the point", "move on straight away", "repeat the quotation"]],
+      ],
+    },
+    {
+      title: "Persuasive writing for a real audience",
+      strand: "Persuasive writing",
+      objectives: ["Choose arguments and evidence for an audience", "Answer the other side's strongest point"],
+      task: "write a letter to a local council arguing for or against a change in your area",
+      questions: [
+        ["Answering an opposing argument in your own writing is called…", ["rebuttal", "repetition", "summary"]],
+        ["Which opening best suits a formal letter to a council?", ["I am writing to request", "Hey guys", "Guess what"]],
+        ["Which is an appeal to evidence?", ["Surveys show that 70% of residents agree", "Everyone knows it is true", "Only a fool would disagree"]],
+      ],
+    },
+    {
+      title: "Narrative with a sustained voice",
+      strand: "Imaginative writing",
+      objectives: ["Keep a consistent narrative voice", "Use structure such as flashback for effect"],
+      task: "write a short story of about 600 words told by a narrator with a strong, distinct voice",
+      questions: [
+        ["A scene that jumps back to an earlier time is…", ["a flashback", "a prologue only", "a cliffhanger"]],
+        ["A narrator who says 'I' is writing in…", ["first person", "third person", "second person"]],
+        ["'Show, don't tell' means…", ["reveal feelings through actions and details", "explain every feeling directly", "add more adjectives"]],
+      ],
+    },
+    {
+      title: "Feature article",
+      strand: "Informative writing",
+      objectives: ["Organise information with headings and an engaging lead", "Blend facts, quotations and explanation"],
+      task: "write a feature article for a school magazine about an issue that affects students",
+      questions: [
+        ["The opening of a feature article, meant to hook the reader, is the…", ["lead", "index", "caption"]],
+        ["Which belongs in a feature article?", ["quotations from people involved", "a rhyme scheme", "stage directions"]],
+        ["Subheadings in an article help readers to…", ["find their way through the text", "count the words", "check the spelling"]],
+      ],
+    },
+    {
+      title: "Comparing two texts",
+      strand: "Analytical writing",
+      objectives: ["Structure a comparison point by point", "Use comparative language accurately"],
+      task: "write a comparison of how two texts present the same theme",
+      questions: [
+        ["Which word signals a contrast?", ["whereas", "similarly", "likewise"]],
+        ["A point-by-point comparison…", ["discusses both texts under each idea", "describes one text only", "lists quotations without comment"]],
+        ["Which sentence compares?", ["Both poems use the sea as a symbol of freedom.", "The first poem is about the sea.", "I liked the poem."]],
+      ],
+    },
+    {
+      title: "Editing and referencing",
+      strand: "Editing",
+      objectives: ["Edit for concision and formal tone", "Acknowledge sources correctly"],
+      task: "edit an earlier essay for concision and add a correct reference list",
+      questions: [
+        ["Presenting someone else's words as your own is…", ["plagiarism", "paraphrasing", "proofreading"]],
+        ["Which sentence is the most concise?", ["The results were clear.", "The results that we got were clear in nature.", "It was the case that the results were clear."]],
+        ["A list of the sources used, placed at the end of a text, is a…", ["reference list", "glossary", "contents page"]],
+      ],
+    },
+  ],
 };
 
-// WF-7c: STEM is project work with no level sequence (WF-7b), so 4 projects per band, each mixing science, maths and design.
-const STEM: Record<"young" | "middle" | "older", ContentLesson[]> = {
+// WF-7c: STEM is project work with no level sequence (WF-7b), so 5 projects per band, each mixing science, maths and design.
+const STEM: Record<Band, ContentLesson[]> = {
   young: [
     {
       title: "Cup tower challenge",
@@ -766,6 +873,17 @@ const STEM: Record<"young" | "middle" | "older", ContentLesson[]> = {
         ["If you make the ramp higher, the car will usually roll…", ["further", "less far", "backwards"]],
         ["To make the test fair, you should use…", ["the same car each time", "a different car each time", "your hand to push it"]],
         ["Which unit could measure how far the car rolled?", ["centimetres", "kilograms", "litres"]],
+      ],
+    },
+    {
+      title: "Shadow tracker",
+      strand: "Earth and space",
+      objectives: ["Observe how a shadow changes through the day", "Measure and compare lengths"],
+      task: "trace a friend's shadow in chalk three times in one day and measure each one in hand spans",
+      questions: [
+        ["What makes a shadow?", ["an object blocking light", "the wind", "a loud sound"]],
+        ["When is your shadow shortest?", ["around midday", "early in the morning", "at sunset"]],
+        ["A shadow was 6 hand spans long in the morning and 2 at lunch. How much shorter was it at lunch?", ["4 hand spans", "8 hand spans", "2 hand spans"]],
       ],
     },
   ],
@@ -814,6 +932,17 @@ const STEM: Record<"young" | "middle" | "older", ContentLesson[]> = {
         ["Which change would most likely reduce friction?", ["making the wheels turn smoothly on the axles", "wrapping sandpaper around the wheels", "making the car much heavier"]],
       ],
     },
+    {
+      title: "Marble run",
+      strand: "Forces and design",
+      objectives: ["Explain how slope and friction change speed", "Time repeated trials and find the typical result"],
+      task: "build a marble run that takes as close to 10 seconds as possible, time three runs and improve it",
+      questions: [
+        ["What makes the marble speed up on a slope?", ["gravity", "friction", "magnetism"]],
+        ["A rougher track makes the marble…", ["slow down", "speed up", "float"]],
+        ["Three runs took 4, 5 and 6 seconds. What is the mean time?", ["5 seconds", "15 seconds", "6 seconds"]],
+      ],
+    },
   ],
   older: [
     {
@@ -860,13 +989,82 @@ const STEM: Record<"young" | "middle" | "older", ContentLesson[]> = {
         ["The first stage of design thinking is to…", ["understand the user's needs", "build the final product", "sell the product"]],
       ],
     },
+    {
+      title: "Water filter",
+      strand: "Materials and design",
+      objectives: ["Compare how materials separate mixtures", "Measure and report results fairly"],
+      task: "build a filter from sand, gravel and cloth, test it with muddy water and compare designs",
+      questions: [
+        ["Which process separates sand from water?", ["filtration", "evaporation only", "magnetism"]],
+        ["Why test each filter with the same dirty water?", ["to make the test fair", "to save water", "to make it faster"]],
+        ["Filter A left 12 mL of sediment and filter B left 5 mL. Which filtered better?", ["filter B", "filter A", "they were the same"]],
+      ],
+    },
+  ],
+  // Years 9–10
+  senior: [
+    {
+      title: "Bridge under load",
+      strand: "Engineering design",
+      objectives: ["Test how shape affects strength", "Record loads in a table and graph the results"],
+      task: "build two bridge designs from the same materials, load each until it fails and graph load against design",
+      questions: [
+        ["Which shape makes a truss bridge strong?", ["triangles", "circles", "long flat rectangles"]],
+        ["The force that squeezes the top of a loaded beam is…", ["compression", "tension", "friction"]],
+        ["A fair test changes…", ["one variable at a time", "every variable at once", "nothing"]],
+      ],
+    },
+    {
+      title: "Data logger for the local environment",
+      strand: "Digital technologies and data",
+      objectives: ["Collect and clean a data set", "Find and explain a trend"],
+      task: "record temperature or noise at set times for a week, graph it and explain one pattern",
+      questions: [
+        ["A value far from the rest of a data set is…", ["an outlier", "a median", "a variable"]],
+        ["Which graph best shows change over time?", ["a line graph", "a pie chart", "a tally"]],
+        ["Before trusting a pattern in data, you should check…", ["how the data were collected", "the colour of the graph", "the length of the report"]],
+      ],
+    },
+    {
+      title: "Solar oven",
+      strand: "Energy and design",
+      objectives: ["Apply heat transfer to a design", "Calculate and compare temperature change"],
+      task: "design, build and test a solar oven, then change one feature and measure the difference",
+      questions: [
+        ["A shiny surface inside a solar oven is used to…", ["reflect light onto the food", "absorb all the light", "cool the oven"]],
+        ["A clear lid helps because it…", ["lets light in and traps warm air", "blocks the light", "makes the oven lighter"]],
+        ["Oven A rose from 20°C to 62°C and oven B from 20°C to 48°C. How much warmer did A get than B?", ["14 degrees", "42 degrees", "28 degrees"]],
+      ],
+    },
+    {
+      title: "Modelling the spread of an idea",
+      strand: "Mathematical modelling",
+      objectives: ["Model growth with a rule", "Compare a model with real data"],
+      task: "simulate how a message spreads through a class, record each round and fit a rule to it",
+      questions: [
+        ["If the number of people who know a rumour doubles each hour, the growth is…", ["exponential", "linear", "constant"]],
+        ["Starting with 1 person and doubling each hour, how many know after 5 hours?", ["32", "10", "25"]],
+        ["A model is useful when it…", ["matches the main pattern in real data", "is complicated", "uses large numbers"]],
+      ],
+    },
+    {
+      title: "App prototype for a community problem",
+      strand: "Digital technologies and design",
+      objectives: ["Define a problem from user research", "Prototype and test a solution with users"],
+      task: "interview three people about a local problem, sketch an app that helps and test the sketch with them",
+      questions: [
+        ["A quick, rough version of a product made for testing is…", ["a prototype", "a patent", "a database"]],
+        ["Feedback from users should be used to…", ["improve the next version", "prove the first idea was right", "choose colours only"]],
+        ["A step-by-step plan that solves a problem is…", ["an algorithm", "a variable", "a pixel"]],
+      ],
+    },
   ],
 };
 
 export const SCIENCE_LESSONS_PER_LEVEL = 6;
-const band = (age: number): "young" | "middle" | "older" => (age <= 7 ? "young" : age <= 10 ? "middle" : "older");
+const band = (age: number): Band => (age <= 7 ? "young" : age <= 10 ? "middle" : age <= 13 ? "older" : "senior");
 
-/** WF-7b: the Science lessons seeded at an assessment age (5–7 = F–Year 2, 8–10 = Years 3–5, 11–13 = Years 6–8). */
+/** WF-7b: the Science lessons seeded at an assessment age (5–7 = F–Year 2, 8–10 = Years 3–5, 11–13 = Years 6–8, 14–15 = Years 9–10). */
 export function scienceLessons(age: number): ScienceLesson[] {
   return SCIENCE[band(age)];
 }
@@ -876,7 +1074,7 @@ export type ContentSubject = keyof typeof CONTENT;
 /** WF-7c: subjects whose level lessons come from this module (English and Maths have their own titles in the seed). */
 export const CONTENT_SUBJECTS = Object.keys(CONTENT) as ContentSubject[];
 
-/** WF-7c: the lessons seeded at an assessment age for Science, Reading, Writing (6 each) or STEM (4 projects), by band. */
+/** WF-7c: the lessons seeded at an assessment age for Science, Reading, Writing (6 each) or STEM (5 projects), by band. */
 export function contentLessons(subject: ContentSubject, age: number): ContentLesson[] {
   return CONTENT[subject][band(age)];
 }
@@ -908,8 +1106,11 @@ function check(subject: ContentSubject, age: number, lesson: number): LevelExerc
   };
 }
 
+/** The exercises of a level lesson. English and Mathematics come from the Skill Map (one Quick Check per step); the rest from this module. */
 export function levelExercises(subject: "ENGLISH" | "MATHEMATICS" | ContentSubject, ageYear: number, lessonIndex: number): LevelExercise[] {
-  if (subject === "MATHEMATICS") return [maths(ageYear, lessonIndex)];
-  if (subject === "ENGLISH") return [english(ageYear, lessonIndex)];
+  if (subject === "MATHEMATICS" || subject === "ENGLISH") {
+    const e = skillExercise(subject, ageYear, lessonIndex);
+    return e ? [e] : [];
+  }
   return [check(subject, ageYear, lessonIndex)];
 }

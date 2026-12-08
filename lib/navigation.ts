@@ -114,6 +114,7 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/tutor/resources": { label: "Resources" },
   "/dashboard/tutor/resources/assessments": { label: "Assessment Tools" },
   "/dashboard/tutor/resources/templates": { label: "Lesson Templates" },
+  "/dashboard/tutor/skill-map": { label: "Skill Map" },
   "/dashboard/tutor/assessment": { label: "Assessment Grid" },
   "/dashboard/tutor/assessments/create": { label: "Create Assessment" },
   "/dashboard/tutor/catchups": { label: "Catch-up Packages" },

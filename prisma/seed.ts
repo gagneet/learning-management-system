@@ -8,6 +8,7 @@ import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { CONTENT_SUBJECTS, contentLessons, lessonDescription, levelExercises } from './seed-level-exercises';
+import { levelTestRows, seedSkillMap, seedStartingPointChecks, skillLessons } from './seed-curriculum';
 import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { calculateLevel } from '../lib/config/gamification';
@@ -93,6 +94,10 @@ async function main() {
   await prisma.studentAgeAssessment.deleteMany({});
   await prisma.ageAssessmentLesson.deleteMany({});
   await prisma.assessmentAge.deleteMany({});
+  // Skill Map (lessons point at steps, so they go first)
+  await prisma.startingPointCheck.deleteMany({});
+  await prisma.skillStep.deleteMany({});
+  await prisma.skillNode.deleteMany({});
   // Video conferencing cleanup (must come before session cleanup)
   await prisma.videoParticipant.deleteMany({});
   // Phase 1 session-related cleanup (must come before session cleanup)
@@ -3390,6 +3395,8 @@ async function main() {
     { ageYear: 11, ageMonth: 1, displayLabel: '11.01', australianYear: 'Year 6' },
     { ageYear: 12, ageMonth: 1, displayLabel: '12.01', australianYear: 'Year 7' },
     { ageYear: 13, ageMonth: 1, displayLabel: '13.01', australianYear: 'Year 8' },
+    { ageYear: 14, ageMonth: 1, displayLabel: '14.01', australianYear: 'Year 9' },
+    { ageYear: 15, ageMonth: 1, displayLabel: '15.01', australianYear: 'Year 10' },
   ] as const;
 
   const ageLevelMap: Record<string, string> = {}; // key: "ageYear-ageMonth" → id
@@ -3409,47 +3416,28 @@ async function main() {
   }
   console.log(`  ✅ ${AGE_LEVEL_DEFS.length} assessment age levels created`);
 
-  // ── 2. Assessment Lessons (6 per level: ENGLISH, MATHEMATICS, SCIENCE, READING, WRITING; 4 STEM) ─
-  const SEEDED_SUBJECTS = ['ENGLISH', 'MATHEMATICS'] as const;
-  const LESSON_TITLES: Record<string, string[]> = {
-    ENGLISH: [
-      'Phonics & Decoding Foundations',
-      'Sight Words & Fluency Practice',
-      'Reading Comprehension — Literal',
-      'Reading Comprehension — Inferential',
-      'Vocabulary in Context',
-      'Written Expression & Grammar',
-    ],
-    MATHEMATICS: [
-      'Number Sense & Place Value',
-      'Addition & Subtraction Strategies',
-      'Multiplication & Division Concepts',
-      'Fractions & Decimals',
-      'Measurement & Problem Solving',
-      'Patterns, Algebra & Data',
-    ],
-  };
+  // ── 2. Assessment Lessons ──────────────────────────────────────────────────
+  // English and Mathematics come from the Skill Map: one lesson per step (6 English, 8–9 Maths per level), each tied
+  // to its step and its Australian Curriculum v9.0 code. Science, Reading, Writing (6) and STEM (5) follow below.
+  const skillStepIds = await seedSkillMap(prisma);
+  console.log(`  ✅ Skill Map: ${Object.keys(skillStepIds).length} steps (English and Mathematics, Foundation–Year 10)`);
+  console.log(`  ✅ ${await seedStartingPointChecks(prisma)} Starting Point Checks (forms A and B per year and subject)`);
 
   let totalLessonsCreated = 0;
   for (const def of AGE_LEVEL_DEFS) {
-    const ageId = ageLevelMap[`${def.ageYear}-${def.ageMonth}`];
-    for (const subject of SEEDED_SUBJECTS) {
-      const titles = LESSON_TITLES[subject];
-      const lessons = titles.map((title, idx) => ({
-        assessmentAgeId:  ageId,
-        subject:          subject as 'ENGLISH' | 'MATHEMATICS',
-        lessonNumber:     idx + 1,
-        title:            `${def.australianYear ?? `Age ${def.ageYear}`} — ${title}`,
-        description:      `Lesson ${idx + 1} of the ${subject.toLowerCase()} curriculum for ${def.australianYear ?? `age ${def.ageYear}`}.`,
-        difficultyScore:  Math.round(((idx + 1) / 6) * 60 + def.ageYear * 3),
-        estimatedMinutes: 45,
-        isActive:         true,
+    for (const subject of ['ENGLISH', 'MATHEMATICS'] as const) {
+      const lessons = skillLessons(subject, def.ageYear).map(({ stepCode, ...l }) => ({
+        ...l,
+        assessmentAgeId: ageLevelMap[`${def.ageYear}-${def.ageMonth}`],
+        subject,
+        skillStepId:     skillStepIds[stepCode],
+        isActive:        true,
       }));
       await prisma.ageAssessmentLesson.createMany({ data: lessons, skipDuplicates: true });
       totalLessonsCreated += lessons.length;
     }
   }
-  // WF-7b/WF-7c: Science, Reading, Writing (and STEM projects) per band (F–2, 3–5, 6–8), so those placements plan a real lesson and exercise.
+  // WF-7b/WF-7c: Science, Reading, Writing (and STEM projects) per band (F–2, 3–5, 6–8, 9–10), so those placements plan a real lesson and exercise.
   for (const def of AGE_LEVEL_DEFS) for (const subject of CONTENT_SUBJECTS) {
     const lessons = contentLessons(subject, def.ageYear).map((l, idx, all) => ({
       assessmentAgeId:    ageLevelMap[`${def.ageYear}-${def.ageMonth}`],
@@ -3466,7 +3454,7 @@ async function main() {
     await prisma.ageAssessmentLesson.createMany({ data: lessons, skipDuplicates: true });
     totalLessonsCreated += lessons.length;
   }
-  console.log(`  ✅ ${totalLessonsCreated} assessment lessons created (9 levels × 6 each for 5 subjects + 4 STEM projects)`);
+  console.log(`  ✅ ${totalLessonsCreated} assessment lessons created (${AGE_LEVEL_DEFS.length} levels: Skill Map lessons for English and Maths, 6 each for Science, Reading and Writing, 5 STEM projects)`);
 
   // Centre-authored override: center1 replaces the platform ENGLISH lesson 1 at age 8.
   await prisma.ageAssessmentLesson.create({
@@ -3475,8 +3463,9 @@ async function main() {
       assessmentAgeId:  ageLevelMap['8-1'],
       subject:          'ENGLISH',
       lessonNumber:     1,
-      title:            'Year 3 — Phonics & Decoding (Centre programme)',
-      description:      'Centre-authored replacement for the platform lesson 1, using the centre\'s own phonics sequence.',
+      title:            'Year 3 — Spelling patterns (Centre programme)',
+      description:      'Centre-authored replacement for the platform lesson 1, using the centre\'s own spelling sequence.',
+      skillStepId:      skillStepIds['EN-SPELL-3A'],
       difficultyScore:  Math.round((1 / 6) * 60 + 8 * 3),
       estimatedMinutes: 50,
       isActive:         true,
@@ -3608,29 +3597,13 @@ async function main() {
 
   console.log('  ✅ Lesson completions created (6 for Jane, 4 for Alex, with answers behind Alex\'s submitted lesson)');
 
-  // ── 5. Promotion Test (ENGLISH @ 8y level) ────────────────────────────────
+  // ── 5. Level Tests: one per level for English and Mathematics, built from the level's steps ──
   const eng8AgeId = ageLevelMap['8-1'];
-  const promotionTest = await prisma.agePromotionTest.create({
-    data: {
-      assessmentAgeId: eng8AgeId,
-      subject:         'ENGLISH',
-      title:           'Year 3 English Promotion Assessment',
-      description:     'Formal assessment to determine readiness for Year 4 English curriculum.',
-      questions: [
-        { id: 'q1', text: 'Identify the main idea of the passage.', type: 'SHORT_ANSWER', marks: 10, bloomsLevel: 'Comprehension' },
-        { id: 'q2', text: 'What does the word "meticulous" mean in context?', type: 'MULTIPLE_CHOICE', options: ['Careful', 'Careless', 'Fast', 'Slow'], correctAnswer: 'Careful', marks: 5, bloomsLevel: 'Knowledge' },
-        { id: 'q3', text: 'Write a paragraph summarising the text.', type: 'SHORT_ANSWER', marks: 15, bloomsLevel: 'Synthesis' },
-        { id: 'q4', text: 'Calculate the reading age score: ____ years.', type: 'NUMERICAL', marks: 5, bloomsLevel: 'Application' },
-      ],
-      totalMarks:      35,
-      passingScore:    70,
-      excellenceScore: 90,
-      timeLimit:       60,
-      isAutoGraded:    false,
-      isActive:        true,
-    },
-  });
-  console.log('  ✅ Promotion test created (Year 3 English)');
+  const levelTests = levelTestRows(ageLevelMap);
+  await prisma.agePromotionTest.createMany({ data: levelTests });
+  const promotionTest = await prisma.agePromotionTest.findFirstOrThrow({ where: { assessmentAgeId: eng8AgeId, subject: 'ENGLISH', centreId: null } });
+  const promotionQuestions = promotionTest.questions as { id: string; correctAnswer: string; marks: number }[];
+  console.log(`  ✅ ${levelTests.length} Level Tests created (English and Mathematics, every level)`);
 
   // ── 6. Promotion Attempt (Jane passed, promoted conceptually) ────────────
   const eng9AgeId = ageLevelMap['9-1'];
@@ -3639,14 +3612,13 @@ async function main() {
       studentId:      student1.id,
       placementId:    janeEngPlacementId,
       promotionTestId: promotionTest.id,
-      answers: [
-        { questionId: 'q1', answer: 'The passage is about the importance of persistence.', isCorrect: true, marksAwarded: 8 },
-        { questionId: 'q2', answer: 'Careful', isCorrect: true, marksAwarded: 5 },
-        { questionId: 'q3', answer: 'The text describes how persistence leads to success…', isCorrect: true, marksAwarded: 13 },
-        { questionId: 'q4', answer: '8.5', isCorrect: true, marksAwarded: 5 },
-      ],
-      score:          31,
-      percentageScore: 88.6,
+      // Jane missed the last two questions: 10 of 12.
+      answers: promotionQuestions.map((q, i) => {
+        const right = i < promotionQuestions.length - 2;
+        return { questionId: q.id, answer: right ? q.correctAnswer : '', isCorrect: right, marksAwarded: right ? q.marks : 0 };
+      }),
+      score:          promotionQuestions.length - 2,
+      percentageScore: Math.round(((promotionQuestions.length - 2) / promotionQuestions.length) * 1000) / 10,
       outcome:        'PROMOTED',
       promotedToAgeId: eng9AgeId,
       startedAt:      new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
@@ -3657,7 +3629,7 @@ async function main() {
       centreId:       center1.id,
     },
   });
-  console.log('  ✅ Promotion attempt created (Jane promoted: Year 3 → Year 4 English, 88.6%)');
+  console.log('  ✅ Promotion attempt created (Jane promoted: Year 3 → Year 4 English, 10 of 12)');
 
   // ── 7. Assessment History ─────────────────────────────────────────────────
   await prisma.ageAssessmentHistory.createMany({
@@ -3712,12 +3684,12 @@ async function main() {
   });
 
   console.log('\n🎯 PHASE 2: ADAPTIVE TUITION ASSESSMENT ENGINE:');
-  console.log(`  • ${AGE_LEVEL_DEFS.length} assessment age levels (Foundation – Year 8)`);
-  console.log(`  • ${totalLessonsCreated} lessons (6 per level × 2 subjects: English & Mathematics)`);
+  console.log(`  • ${AGE_LEVEL_DEFS.length} assessment age levels (Foundation – Year 10)`);
+  console.log(`  • ${totalLessonsCreated} level lessons across English, Mathematics, Science, Reading, Writing and STEM`);
   console.log(`  • ${PLACEMENTS_DEF.length} student placements across 4 students and 5 subjects`);
   console.log('  • 10 lesson completions (Jane 6 × MARKED, Alex 3 × MARKED + 1 × SUBMITTED)');
-  console.log('  • 1 promotion test (Year 3 English, 35 marks)');
-  console.log('  • 1 promotion attempt (Jane: 88.6% → PROMOTED to Year 4)');
+  console.log(`  • ${levelTests.length} Level Tests (English and Mathematics, every level)`);
+  console.log('  • 1 promotion attempt (Jane: 10 of 12 → PROMOTED to Year 4)');
   console.log('  • 3 assessment history entries');
   console.log('  Age bands on Assessment Grid:');
   console.log('    Jane  (9.7yr): ENGLISH 8y→BELOW, MATHS 10y→ON_LEVEL, SCIENCE 9y→SLIGHTLY_BELOW');

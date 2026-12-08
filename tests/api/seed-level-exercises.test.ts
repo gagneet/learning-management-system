@@ -6,7 +6,7 @@ import { gradeAnswers, publicQuestions } from "@/lib/exercises";
 
 type Key = { questionIndex: number; answer: number | string };
 
-const AGES = [5, 6, 7, 8, 9, 10, 11, 12, 13];
+const AGES = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const all = AGES.flatMap((age) =>
   (["ENGLISH", "MATHEMATICS", "SCIENCE", "READING", "WRITING"] as const).flatMap((subject) =>
     [0, 1, 2, 3, 4, 5].flatMap((lessonIndex) => levelExercises(subject, age, lessonIndex).map((e) => ({ age, subject, e }))),
@@ -39,14 +39,19 @@ it("never puts the answer key into what students see", () => {
   }
 });
 
-it("scales maths numbers up with the level", () => {
-  const biggest = (age: number): number =>
-    Math.max(...levelExercises("MATHEMATICS", age, 1).flatMap((e) => (e.expectedAnswers as Key[]).map((k) => Number(k.answer))));
-  expect(biggest(12)).toBeGreaterThan(biggest(6));
+it("takes English and Maths from the Skill Map: a Quick Check per step, none past the last step or outside F–10", () => {
+  for (const age of AGES) {
+    expect(levelExercises("MATHEMATICS", age, 0)[0].title).toMatch(/^Quick Check: /);
+    expect(levelExercises("ENGLISH", age, 5)).toHaveLength(1);
+    expect(levelExercises("ENGLISH", age, 6)).toEqual([]);
+    expect(levelExercises("MATHEMATICS", age, 10)).toEqual([]);
+  }
+  expect(levelExercises("MATHEMATICS", 4, 0)).toEqual([]);
+  expect(levelExercises("MATHEMATICS", 16, 0)).toEqual([]);
 });
 
 describe("WF-7b: Science level lessons", () => {
-  it("every seeded age 5–13 has at least 6 Science lessons with a title, strand and objectives", () => {
+  it("every seeded age 5–15 has at least 6 Science lessons with a title, strand and objectives", () => {
     expect(SCIENCE_LESSONS_PER_LEVEL).toBeGreaterThanOrEqual(6);
     for (const age of AGES) {
       const lessons = scienceLessons(age);
@@ -59,12 +64,13 @@ describe("WF-7b: Science level lessons", () => {
     }
   });
 
-  it("bands follow the Australian year levels: F–2, 3–5, 6–8 get different lessons", () => {
+  it("bands follow the Australian year levels: F–2, 3–5, 6–8, 9–10 get different lessons", () => {
     const titles = (age: number): string => scienceLessons(age).map((l) => l.title).join("|");
     expect(titles(5)).toBe(titles(7));
     expect(titles(8)).toBe(titles(10));
     expect(titles(11)).toBe(titles(13));
-    expect(new Set([titles(5), titles(8), titles(11)]).size).toBe(3);
+    expect(titles(14)).toBe(titles(15));
+    expect(new Set([titles(5), titles(8), titles(11), titles(14)]).size).toBe(4);
   });
 
   const science = all.filter((x) => x.subject === "SCIENCE").map((x) => x.e);
@@ -95,7 +101,7 @@ describe("WF-7b: Science level lessons", () => {
 
 describe("WF-7c: Reading, Writing and STEM level lessons", () => {
   const subjects = ["READING", "WRITING", "STEM"] as const;
-  const perAge = { READING: 6, WRITING: 6, STEM: 4 } as const;
+  const perAge = { READING: 6, WRITING: 6, STEM: 5 } as const;
   const exercisesOf = (subject: ContentSubject): LevelExercise[] =>
     AGES.flatMap((age) => contentLessons(subject, age).flatMap((_, i) => levelExercises(subject, age, i)));
 
@@ -103,7 +109,7 @@ describe("WF-7c: Reading, Writing and STEM level lessons", () => {
     expect([...CONTENT_SUBJECTS].sort()).toEqual(["READING", "SCIENCE", "STEM", "WRITING"]);
   });
 
-  it("every age 5–13 has 6 Reading and 6 Writing lessons and 4 STEM projects, with title, strand and objectives", () => {
+  it("every age 5–15 has 6 Reading and 6 Writing lessons and 5 STEM projects, with title, strand and objectives", () => {
     for (const subject of subjects)
       for (const age of AGES) {
         const lessons = contentLessons(subject, age);
@@ -123,7 +129,8 @@ describe("WF-7c: Reading, Writing and STEM level lessons", () => {
       expect(titles(5)).toBe(titles(7));
       expect(titles(8)).toBe(titles(10));
       expect(titles(11)).toBe(titles(13));
-      expect(new Set([titles(5), titles(8), titles(11)]).size).toBe(3);
+      expect(titles(14)).toBe(titles(15));
+    expect(new Set([titles(5), titles(8), titles(11), titles(14)]).size).toBe(4);
     }
   });
 

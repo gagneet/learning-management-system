@@ -108,6 +108,9 @@ const ANSWER_KEY_FIELDS = [
   "acceptableVariants",
   "tolerance",
   "explanation",
+  // Hints are answer-key material until the player hands them out one wrong try at a time (R2-8).
+  "hint",
+  "hints",
 ];
 
 export type PublicQuestion = { question: string; options?: string[]; type?: string; [k: string]: unknown };

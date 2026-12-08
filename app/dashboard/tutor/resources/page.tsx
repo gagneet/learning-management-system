@@ -1,10 +1,10 @@
-// @featuretrace:tutor-resources — Teaching resources hub (template B): Lesson Templates and Assessment Tools, with their counts.
+// @featuretrace:tutor-resources — Teaching resources hub (template B): Lesson Templates, Assessment Tools and the Skill Map.
 // Layer: frontend
 // Data flow: auth() → prisma counts (my session templates, centre rubrics) → two link cards
 // Related: app/dashboard/tutor/resources/templates/page.tsx
 //          app/dashboard/tutor/resources/assessments/page.tsx
 import { redirect } from "next/navigation";
-import { ClipboardCheck, FileText } from "lucide-react";
+import { ClipboardCheck, FileText, Map as MapIcon } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ListPage } from "@/components/templates";
@@ -23,7 +23,7 @@ export default async function TutorResourcesPage() {
 
   return (
     <ListPage eyebrow="Content" title="Teaching Resources" description="Templates for recurring sessions, and the rubrics and tools you assess with.">
-      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <li>
           <LinkCard
             href="/dashboard/tutor/resources/templates"
@@ -43,6 +43,17 @@ export default async function TutorResourcesPage() {
             icon={<ClipboardCheck className="h-5 w-5" />}
             badge={`${rubrics} rubric${rubrics === 1 ? "" : "s"}`}
             description="Your centre's marking rubrics, and recording a subject assessment."
+            className="h-full"
+          />
+        </li>
+        <li>
+          <LinkCard
+            href="/dashboard/tutor/skill-map"
+            title="Skill Map"
+            as="h2"
+            icon={<MapIcon className="h-5 w-5" />}
+            badge="English and Maths, F–10"
+            description="Every step with its questions and worked solutions, plus Starting Point Checks and Level Tests to print."
             className="h-full"
           />
         </li>
