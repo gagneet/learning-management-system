@@ -44,5 +44,7 @@ student finished, nothing decided whether they repeat or move on, and the parent
 - **Reopen window**: 5 minutes after the session closes by default, configurable for the organisation; a supervisor can override it for their centre, down to 1 minute.
 - **Wrap-up**: optional to close a session. A skipped wrap-up shows as outstanding until an expiry set per organisation (supervisor override per centre).
 - **Session reports**: held for supervisor review and edit by default before parents see them.
-- Still open: questions 3, 4, 6 and 7 in `docs/research/session-close-and-resume.md`, and whether reports are emailed.
+- **Rejoin**: an ended student comes back only when the tutor or a centre leader reopens them.
+- **Settings**: organisation default (super admin, platform settings) with a per-centre override (Centre Settings); the centre's reopen window is 1 minute up to the organisation's value.
+- Still open: questions 3, 4 and 6 in `docs/research/session-close-and-resume.md`, and whether reports are emailed.
 

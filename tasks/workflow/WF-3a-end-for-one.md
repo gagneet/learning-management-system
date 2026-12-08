@@ -1,4 +1,4 @@
-# WF-3a: End session for one student, and for all (done, unreleased)
+# WF-3a: End session for one student, and for all (done, 2.0.0-beta.7)
 
 Parent: `WF-3-end-of-session.md`. Design: `docs/research/session-close-and-resume.md` §1.
 

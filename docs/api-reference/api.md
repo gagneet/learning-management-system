@@ -343,7 +343,7 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
-## v2 Changes (unreleased: WF-3a, end the session for one student)
+## v2 Changes (2.0.0-beta.7: WF-3a, end the session for one student)
 
 #### POST /api/academic/sessions/[sessionId]/students/[studentId]/end
 Ends one student's part of a **LIVE** session while the others keep working. Allowed for the session's tutor, or a centre supervisor / centre admin of its centre (super admin: any centre). Sets `StudentSessionEnrollment.endedAt` and `endedById` once, closes the student's open help request (`CANCELLED`), and audits `UPDATE StudentSessionEnrollment`.
