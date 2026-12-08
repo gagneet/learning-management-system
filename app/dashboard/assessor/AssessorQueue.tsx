@@ -1,18 +1,18 @@
 "use client";
 // @featuretrace:assessor-queue — Three panes: filterable queue (oldest first) | the work | rubric (0–4 per criterion), feedback, Release & next.
 // Layer: frontend
-// Data flow: rows (server) → select → POST /api/v1/marking-queue/marks (draft | release) → router.refresh() → next item
+// Data flow: rows (server) → select → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)
+//            → router.refresh() → next item; held or other-owner items read-only
 // Related: app/dashboard/assessor/page.tsx
 //          app/api/v1/marking-queue/marks/route.ts
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { FileText, Info, Laptop, Loader2, ScanLine, TrendingUp, type LucideIcon } from "lucide-react";
+import AttemptReview from "@/components/exercises/AttemptReview";
 import { ageLabel, isPastSla, type QueueKpis, type QueueType } from "@/lib/marking/queue";
-import type { Criterion } from "@/lib/marking/rubrics";
-import type { QueueRow } from "@/lib/marking/load";
-
-export type QueueRowView = Omit<QueueRow, "submittedAt"> & { submittedAt: string; criteria: Criterion[] };
+import { beingMarkedBy, OWNER_ERROR, OWNER_LABEL } from "@/lib/marking/ownership";
+import type { QueueRowView } from "@/lib/marking/load";
 
 const TYPE_ICON: Record<QueueType, LucideIcon> = { Paper: FileText, Online: Laptop, Test: TrendingUp };
 const PILL_LABEL: Record<"All" | QueueType, string> = { All: "All", Paper: "Paper", Online: "Online", Test: "Tests" };
@@ -25,8 +25,11 @@ const PROMPTS = [
 const hours = (h: number | null) => (h === null ? "—" : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} d`);
 
 export default function AssessorQueue({
-  rows, counts, kpis, type, initialId, canModerate, title = "Marking queue", showFilters = true, emptyText = "Nothing waiting. New work appears here as students hand it in.",
+  rows, counts, kpis, type, initialId, canModerate, showOwner, timeZone, title = "Marking queue", showFilters = true, emptyText = "Nothing waiting. New work appears here as students hand it in.",
 }: {
+  /** Leaders see every item, so each row says whose it is (WF-11). */
+  showOwner: boolean;
+  timeZone: string;
   /** A filtered view (e.g. Promotion tests) names itself and hides the type pills. */
   title?: string;
   showFilters?: boolean;
@@ -115,8 +118,13 @@ export default function AssessorQueue({
                           <Icon className="h-[11px] w-[11px]" aria-hidden="true" />
                           {r.type}
                         </span>
+                        {showOwner && <span className="rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-2 dark:border-gray-600 dark:text-gray-300">{OWNER_LABEL[r.owner]}</span>}
                         {r.tutorName && <span className="text-[11px] text-ink-3 dark:text-gray-400">{r.tutorName}</span>}
-                        {r.draft && <span className="text-[11px] font-semibold text-[#8E3168] dark:text-fuchsia-300">Draft</span>}
+                        {r.heldBy ? (
+                          <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300">{beingMarkedBy({ markerName: r.heldBy })}</span>
+                        ) : (
+                          r.draft && r.draft.scores.length > 0 && <span className="text-[11px] font-semibold text-[#8E3168] dark:text-fuchsia-300">Draft</span>
+                        )}
                       </span>
                     </button>
                   </li>
@@ -131,6 +139,7 @@ export default function AssessorQueue({
             key={`${current.kind}-${current.id}`}
             row={current}
             canModerate={canModerate}
+            timeZone={timeZone}
             onReleased={() => {
               const i = rows.findIndex((r) => r.id === current.id);
               setSelectedId(rows[i + 1]?.id ?? rows[i - 1]?.id ?? null);
@@ -146,8 +155,20 @@ export default function AssessorQueue({
   );
 }
 
-function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowView; canModerate: boolean; onReleased: () => void; onSaved: () => void }) {
+function MarkPanes({ row, canModerate, timeZone, onReleased, onSaved }: { row: QueueRowView; canModerate: boolean; timeZone: string; onReleased: () => void; onSaved: () => void }) {
   const n = row.criteria.length;
+  const [heldBy, setHeldBy] = useState<string | null>(row.heldBy);
+  // WF-11: opening the item claims it for the owner role, so the other queue shows "Being marked by …".
+  useEffect(() => {
+    if (!row.claimOnOpen || row.heldBy) return;
+    fetch("/api/v1/marking-queue/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: row.kind, itemId: row.id }) })
+      .then(async (res) => {
+        if (res.status === 409) setHeldBy(((await res.json().catch(() => ({}))) as { markerName?: string }).markerName ?? "someone else");
+      })
+      .catch(() => undefined);
+  }, [row.kind, row.id, row.claimOnOpen, row.heldBy]);
+  const readOnly = !row.canMark || heldBy !== null;
+  const auto = row.autoScore ?? null;
   const [scores, setScores] = useState<(number | null)[]>(row.draft?.scores.length === n ? row.draft.scores : Array(n).fill(null));
   const [feedback, setFeedback] = useState(row.draft?.feedback ?? "");
   const [moderation, setModeration] = useState(row.draft?.moderation ?? false);
@@ -155,7 +176,8 @@ function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowVie
   const [saved, setSaved] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const total = scores.reduce<number>((a, b) => a + (b ?? 0), 0);
-  const complete = scores.every((s) => s !== null) && feedback.trim().length > 0;
+  // Auto-marked work asks only for a score check and feedback: an unscored rubric releases the auto score.
+  const complete = (scores.every((s) => s !== null) || (auto !== null && scores.every((s) => s === null))) && feedback.trim().length > 0;
 
   const submit = (release: boolean) =>
     start(async () => {
@@ -189,7 +211,16 @@ function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowVie
             {[row.meta, `submitted ${ageLabel(new Date(row.submittedAt))} ago`].filter(Boolean).join(" · ")}
           </p>
         </div>
-        {row.fileUrl ? (
+        {row.work && row.work.length > 0 ? (
+          <>
+            {auto && (
+              <p className="font-mono text-xs text-ink-2 dark:text-gray-300">
+                Auto-marked: {auto.score} / {auto.max}
+              </p>
+            )}
+            <AttemptReview attempts={row.work} emptyText="" timeZone={timeZone} />
+          </>
+        ) : row.fileUrl ? (
           row.fileMime === "application/pdf" ? (
             <object data={row.fileUrl} type="application/pdf" className="min-h-[640px] w-full flex-1 rounded-[14px] border border-line" aria-label={`Paper work from ${row.studentName}`}>
               <a href={row.fileUrl} className="underline">Open the scanned work</a>
@@ -217,13 +248,23 @@ function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowVie
 
       <section aria-label="Rubric" className="flex flex-col gap-[18px] border-l border-line bg-white px-[22px] py-[22px] dark:border-gray-700 dark:bg-gray-800 lg:col-span-2 xl:col-span-1">
         <div className="flex items-center">
-          <h2 className="flex-1 text-base font-semibold text-ink dark:text-white">Rubric</h2>
+          <h2 className="flex-1 text-base font-semibold text-ink dark:text-white">Rubric{auto ? " (optional)" : ""}</h2>
           <span className="font-mono text-sm font-medium text-ink dark:text-white" aria-live="polite">
             {total} / {n * 4}
           </span>
         </div>
+        {(readOnly || auto) && (
+          <p role="status" className="flex gap-1.5 text-xs text-ink-2 dark:text-gray-300">
+            <Info className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {heldBy
+              ? `${beingMarkedBy({ markerName: heldBy })}. You can read it; they finish it.`
+              : !row.canMark
+                ? OWNER_ERROR[row.owner]
+                : "Auto-marked: check the score against the answers and add feedback. Leave the rubric blank to release the auto score."}
+          </p>
+        )}
         {row.criteria.map((c, ci) => (
-          <fieldset key={c.name} className="flex flex-col gap-2">
+          <fieldset key={c.name} disabled={readOnly} className="flex flex-col gap-2">
             <legend className="mb-2 flex w-full justify-between text-sm">
               <span className="font-medium text-ink dark:text-white">{c.name}</span>
               <span className="text-xs text-ink-3 dark:text-gray-400">{c.hint}</span>
@@ -258,6 +299,7 @@ function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowVie
               <button
                 key={p.label}
                 type="button"
+                disabled={readOnly}
                 onClick={() => setFeedback((f) => `${f}${f && !f.endsWith("\n") ? "\n" : ""}${p.text}`)}
                 className="h-[30px] rounded-full border border-[#E8D3E0] bg-[#FBF4F8] px-2.5 text-xs text-[#8E3168] [@media(pointer:coarse)]:h-11 dark:border-fuchsia-800 dark:bg-fuchsia-950/40 dark:text-fuchsia-200"
               >
@@ -267,6 +309,7 @@ function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowVie
           </div>
           <textarea
             id="mark-feedback"
+            readOnly={readOnly}
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
             aria-describedby="mark-feedback-help"
@@ -278,7 +321,7 @@ function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowVie
         </div>
         {canModerate && (
           <label className="flex min-h-11 items-center gap-2.5 text-[13px] text-ink-2 dark:text-gray-300">
-            <input type="checkbox" checked={moderation} onChange={(e) => setModeration(e.target.checked)} className="h-[18px] w-[18px]" />
+            <input type="checkbox" disabled={readOnly} checked={moderation} onChange={(e) => setModeration(e.target.checked)} className="h-[18px] w-[18px]" />
             Send to moderation (second marker)
           </label>
         )}
@@ -295,7 +338,7 @@ function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowVie
         <div className="mt-auto grid grid-cols-[1fr_1.4fr] gap-2">
           <button
             type="button"
-            disabled={pending}
+            disabled={pending || readOnly}
             onClick={() => submit(false)}
             className="h-[46px] rounded-xl border border-line-hover bg-white text-sm text-ink disabled:opacity-60 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
           >
@@ -303,7 +346,7 @@ function MarkPanes({ row, canModerate, onReleased, onSaved }: { row: QueueRowVie
           </button>
           <button
             type="button"
-            disabled={pending || !complete}
+            disabled={pending || readOnly || !complete}
             onClick={() => submit(true)}
             className="flex h-[46px] items-center justify-center gap-2 rounded-xl bg-role-assessor text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-[#C9C4BC]"
           >

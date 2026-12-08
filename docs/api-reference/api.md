@@ -343,6 +343,25 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-11, marking ownership)
+
+Ownership rule (`lib/marking/ownership.ts`): a centre with no `ASSESSOR` user → every item is the tutor's; otherwise paper, promotion tests and any item whose draft is flagged for moderation → the assessor; other level lessons and homework → the tutor. The owner role marks; a centre admin, supervisor or super admin may mark either. A draft `WorkMark` by someone else holds the item while that person may still mark it.
+
+#### POST /api/v1/marking-queue/claim
+Opening an item to mark. Body `{ kind: "PAPER" | "HOMEWORK" | "LESSON" | "PROMOTION", itemId }` (no `centreId`: 400). A `TEACHER` may claim only items in their own queue; others need `MARKING_QUEUE_VIEW`. The owner role gets an empty draft `WorkMark` (or takes over a draft whose marker's role no longer owns the item); leaders don't claim on opening. Audited as `UPDATE WorkMark` when a claim is taken.
+- 200 `{ claimed: boolean }` · 400 bad kind/item or `centreId` sent · 401 · 403 another role owns it, or not marking staff · 404 not in the tutor's queue / not in the centre · 409 `{ error: "Being marked by <name>.", markerName }`, already marked, or someone opened it at the same moment
+
+#### GET /api/v1/marking-queue
+Items now carry `owner` (`TUTOR` | `ASSESSOR`), `claim`, `strand` and `work` (the answer review for online lessons and homework). An `ASSESSOR` gets only the assessor's items; leaders get all.
+
+#### POST /api/v1/marking-queue/marks
+The release is checked against the work's own rubric (lesson strand, else subject) on the server; the body's scores are shape-checked only. Auto-marked work (an auto score recorded) may be released with an unscored rubric: the auto score is the mark. New errors: 403 `The tutor checks this work.` (an assessor on a tutor-owned item), 409 `Being marked by <name>.`
+
+#### PATCH /api/academic/paper-work/[id] · PATCH /api/v1/homework/[id] (grading) · POST /api/v1/student-placements/[id]/lesson-completions (MARKED / NEEDS_REVISION)
+Refuse with 403 when the assessor owns the item (e.g. a tutor marking paper at a centre with an assessor) and 409 when someone else's draft holds it; a successful mark clears the draft claim.
+
+---
+
 ## v2 Changes (unreleased: WF-12, parent gaps)
 
 #### GET/PUT /api/academic/centre-settings/payment

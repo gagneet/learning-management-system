@@ -73,7 +73,7 @@
 
 > Staff mark a piece of paper work: score out of a maximum, optional feedback.
 
-**Data flow:** console focus / marking queue → PATCH /api/academic/paper-work/[id] → PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)
+**Data flow:** console focus / marking queue → PATCH /api/academic/paper-work/[id] → markBlock (WF-11 owner + claim) → PaperWork + recordWork(PAPER_MARKED)
 
 **Related files:**
 - `lib/tutoring/paper.ts`

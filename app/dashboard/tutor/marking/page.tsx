@@ -1,6 +1,6 @@
 // @featuretrace:tutor-marking — Marking queue (template D): student search across every kind, true totals, oldest-first items capped at 50, type pills in the URL.
 // Layer: frontend
-// Data flow: ?q=&type= → loadTutorMarking (tutor + centre scoped) → TutorMarkingQueue; students to check on in the footer
+// Data flow: ?q=&type= → loadTutorMarking (tutor + centre scoped; WF-11: tutor-owned items only, held ones flagged) → TutorMarkingQueue; students to check on in the footer
 // Related: lib/marking/tutor-load.ts
 //          app/dashboard/tutor/marking/TutorMarkingQueue.tsx
 //          components/list/ListToolbar.tsx
@@ -89,7 +89,7 @@ export default async function TutorMarkingPage({ searchParams }: { searchParams:
       filters={filters}
       current={type ?? "all"}
       rows={rows}
-      emptyText={q ? "Nothing to mark for that search." : "Nothing waiting. Submitted lessons, homework and paper work from your sessions appear here."}
+      emptyText={q ? "Nothing to mark for that search." : "Nothing waiting. Submitted lessons, homework and paper work from your sessions appear here (paper goes to the assessor if your centre has one)."}
       timeZone={m.timeZone}
       footer={<StudentsToCheck attention={m.attention} attentionTotal={m.attentionTotal} notStarted={m.notStarted} notStartedTotal={m.notStartedTotal} timeZone={m.timeZone} />}
     />

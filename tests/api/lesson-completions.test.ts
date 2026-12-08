@@ -19,9 +19,11 @@ import type { Mock } from "vitest";
 import { POST, GET } from "@/app/api/v1/student-placements/[id]/lesson-completions/route";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { markBlock } from "@/lib/marking/ownership-db";
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
+vi.mock("@/lib/marking/ownership-db", () => ({ markBlock: vi.fn(async () => null), releaseClaim: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     studentAgeAssessment: {
@@ -33,6 +35,7 @@ vi.mock("@/lib/prisma", () => ({
       count: vi.fn().mockResolvedValue(0), // no centre override of the platform lesson
     },
     ageLessonCompletion: {
+      findUnique: vi.fn().mockResolvedValue(null),
       upsert: vi.fn(),
       count: vi.fn(),
       findMany: vi.fn(),
@@ -304,6 +307,21 @@ describe("POST /api/v1/student-placements/[id]/lesson-completions", () => {
         data: expect.objectContaining({ readyForPromotion: true }),
       })
     );
+  });
+
+  // WF-11 (review on #110): the owner check runs even when the lesson has no completion row yet.
+  test("a verdict on a lesson with no completion row still checks the owner (403 from markBlock)", async () => {
+    (auth as Mock).mockResolvedValueOnce({ user: { id: "assessor-1", role: "ASSESSOR", centerId: "centre-1" } });
+    (prisma.studentAgeAssessment.findUnique as Mock).mockResolvedValueOnce(PLACEMENT);
+    (prisma.ageAssessmentLesson.findUnique as Mock).mockResolvedValueOnce(LESSON);
+    (prisma.ageLessonCompletion.findUnique as Mock).mockResolvedValueOnce(null);
+    (markBlock as Mock).mockResolvedValueOnce({ status: 403, error: "The tutor checks this work." });
+    const res = await POST(makeRequest({ lessonId: "lesson-1", status: "MARKED", score: 85 }), {
+      params: Promise.resolve({ id: "placement-1" }),
+    });
+    expect(res.status).toBe(403);
+    expect(markBlock).toHaveBeenCalledWith(expect.objectContaining({ id: "assessor-1" }), "LESSON", null, "centre-1");
+    expect(prisma.ageLessonCompletion.upsert).not.toHaveBeenCalled();
   });
 });
 

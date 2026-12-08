@@ -108,7 +108,7 @@ The system uses a **center-based multi-tenancy** architecture where each center 
 3. **CENTER_SUPERVISOR**: Supervisory access within their center
 4. **FINANCE_ADMIN**: Financial management and billing oversight within their center
 5. **TEACHER**: Course creation and student management
-5b. **ASSESSOR**: Marks queued work (paper, homework, level lessons, promotion tests) against rubrics at `/dashboard/assessor`; `lib/marking/*`, `WorkMark` (draft/released, moderation flag)
+5b. **ASSESSOR**: Marks queued work against rubrics at `/dashboard/assessor`; `lib/marking/*`, `WorkMark` (draft/released, moderation flag). Ownership (WF-11, `lib/marking/ownership.ts`): with an assessor in the centre, paper, promotion tests and flagged items are the assessor's, online lessons and homework the tutor's; no assessor → all the tutor's. Opening an item claims it (draft `WorkMark`); guard marking routes with `markBlock()` from `lib/marking/ownership-db.ts`
 6. **PARENT**: View their children's progress and academic information
 7. **STUDENT**: Course enrollment and learning activities
 

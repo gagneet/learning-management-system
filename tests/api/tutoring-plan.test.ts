@@ -6,7 +6,9 @@
 import {
   buildStudentPlan,
   canTransition,
+  defaultPlanSubject,
   planWarnings,
+  saysFinished,
   tutorSlotMinutes,
   type PlanItemDraft,
 } from "@/lib/tutoring/plan";
@@ -78,5 +80,32 @@ describe("canTransition", () => {
     expect(canTransition("DONE", "IN_PROGRESS")).toBe(true);
     expect(canTransition("DONE", "TODO")).toBe(false);
     expect(canTransition("TODO", "TODO")).toBe(false);
+  });
+});
+
+describe("WF-7: planner default subject", () => {
+  const p = (subject: string, lesson: boolean) => ({ subject, lesson: lesson ? { id: "l" } : null });
+  it("keeps the most recent subject when it has a lesson", () => {
+    expect(defaultPlanSubject([p("ENGLISH", true), p("MATHEMATICS", true)])).toBe("");
+  });
+  it("moves to the first subject with a lesson when the most recent has none", () => {
+    expect(defaultPlanSubject([p("SCIENCE", false), p("MATHEMATICS", true)])).toBe("MATHEMATICS");
+  });
+  it("edge: no lessons anywhere, or not placed — most recent (the warning explains)", () => {
+    expect(defaultPlanSubject([p("SCIENCE", false), p("STEM", false)])).toBe("");
+    expect(defaultPlanSubject([])).toBe("");
+  });
+});
+
+describe("WF-7: says finished", () => {
+  const written = { kind: "WRITTEN" as const, status: "DONE" as const };
+  it("written work the student finished with no photo", () => {
+    expect(saysFinished(written, { hasPhoto: false, byStudent: true })).toBe(true);
+  });
+  it("not when there is a photo, the tutor finished it, or it isn't done or written", () => {
+    expect(saysFinished(written, { hasPhoto: true, byStudent: true })).toBe(false);
+    expect(saysFinished(written, { hasPhoto: false, byStudent: false })).toBe(false);
+    expect(saysFinished({ kind: "WRITTEN", status: "IN_PROGRESS" }, { hasPhoto: false, byStudent: true })).toBe(false);
+    expect(saysFinished({ kind: "TUTOR_LED", status: "DONE" }, { hasPhoto: false, byStudent: true })).toBe(false);
   });
 });

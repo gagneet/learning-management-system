@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { GET, PATCH } from "@/app/api/academic/homework/[id]/route";
 
+vi.mock("@/lib/marking/ownership-db", () => ({ markBlock: vi.fn(async () => null), releaseClaim: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { homeworkAssignment: { findUnique: vi.fn(), update: vi.fn() }, $transaction: vi.fn() },

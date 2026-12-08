@@ -36,7 +36,7 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_marking_TutorMarkingQueue_tsx_2["lesson: POST /api/v1/student-placements/[id]/lesson-completions · homework: PATCH /api/v1/homework/[id]"]
     n_flow_n_app_dashboard_tutor_marking_TutorMarkingQueue_tsx_1 --> n_flow_n_app_dashboard_tutor_marking_TutorMarkingQueue_tsx_2
     n_flow_n_app_dashboard_tutor_marking_page_tsx_0["?q=&type="]
-    n_flow_n_app_dashboard_tutor_marking_page_tsx_1["loadTutorMarking (tutor + centre scoped)"]
+    n_flow_n_app_dashboard_tutor_marking_page_tsx_1["loadTutorMarking (tutor + centre scoped; WF-11: tutor-owned items only, held ones flagged)"]
     n_flow_n_app_dashboard_tutor_marking_page_tsx_0 --> n_flow_n_app_dashboard_tutor_marking_page_tsx_1
     n_flow_n_app_dashboard_tutor_marking_page_tsx_2["TutorMarkingQueue; students to check on in the footer"]
     n_flow_n_app_dashboard_tutor_marking_page_tsx_1 --> n_flow_n_app_dashboard_tutor_marking_page_tsx_2

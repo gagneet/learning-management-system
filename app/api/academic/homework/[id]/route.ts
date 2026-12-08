@@ -10,6 +10,12 @@ import { awardXP } from "@/lib/gamification-utils";
 import { homeworkXp } from "@/lib/config/gamification";
 import { auth } from "@/lib/auth";
 import { HomeworkStatus, Prisma } from "@prisma/client";
+import { markBlock, releaseClaim } from "@/lib/marking/ownership-db";
+
+// @featuretrace:marking-ownership — Homework grading by staff: refused when the assessor owns it (flagged) or someone else's draft holds it.
+// Layer: router
+// Data flow: TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)
+// Related: lib/marking/ownership-db.ts
 
 // GET /api/v1/homework/:id - Get homework assignment details
 export async function GET(
@@ -223,6 +229,13 @@ export async function PATCH(
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    // WF-11: grading checks the owner (a flagged item is the assessor's) and that nobody else holds it with a draft.
+    const grading = status === "GRADED" || totalScore !== undefined;
+    if (grading && existing.student.centerId) {
+      const block = await markBlock(user, "HOMEWORK", homeworkId, existing.student.centerId);
+      if (block) return NextResponse.json({ success: false, error: block.error }, { status: block.status });
+    }
+
     // Build update data
     const updateData: Prisma.HomeworkAssignmentUncheckedUpdateInput = {};
 
@@ -297,6 +310,7 @@ export async function PATCH(
 
       return updated;
     });
+    if (status === "GRADED") await releaseClaim("HOMEWORK", homeworkId);
     await auditUpdate(user.id, user.name ?? "", user.role as Role, "HomeworkAssignment", homeworkId,
       { status: existing.status, totalScore: existing.totalScore },
       { status: homework.status, totalScore: homework.totalScore },

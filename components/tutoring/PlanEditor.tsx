@@ -21,6 +21,8 @@ export interface PlanItemView {
   status: PlanItemStatus;
   /** WF-3d: "Tue 8 Dec" when this item was carried over from an earlier session (centre time). */
   carriedFrom?: string | null;
+  /** WF-7: written work the student says they finished, with no photo of it (tutor's view only). */
+  saysFinished?: boolean;
 }
 export interface StudentPlanView {
   enrollmentId: string;

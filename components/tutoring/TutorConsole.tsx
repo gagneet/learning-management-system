@@ -587,6 +587,11 @@ function PlanChecklist({ items }: { items: StudentPlanView["items"] }) {
                 {i.title}
                 <span className="sr-only">{done ? " (done)" : i.status === "SKIPPED" ? " (skipped)" : isCurrent ? " (now)" : ""}</span>
               </span>
+              {i.saysFinished && (
+                <span data-testid="says-finished" title="Marked finished by the student, no photo yet" className="rounded-full bg-[#FCF5DD] px-2 py-0.5 text-[11px] font-medium text-[#6B4E05] dark:bg-amber-950/50 dark:text-amber-200">
+                  Says finished<span className="sr-only">: no photo of the work yet</span>
+                </span>
+              )}
               <span className="flex items-center gap-1 text-[11px] text-ink-3 dark:text-gray-400">
                 <kind.Icon className="h-3 w-3" aria-hidden="true" />
                 {kind.label}

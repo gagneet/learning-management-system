@@ -17,9 +17,9 @@
 - Tests: `tests/api/tutoring-plan-routes.test.ts` (negative, positive, edge, tutor override); `tests/tutoring-workspace.spec.ts` follows
 
 **Still to do**
-- "Says finished" marker for the tutor on student-finished written work with no photo
+- ~~"Says finished" marker for the tutor on student-finished written work with no photo~~ (wf-11-marking: console focus checklist)
 - ~~First-try and final results in the tutor's record (needed by WF-3e)~~ (WF-3e: wrap-up shows both)
-- Default the planner's subject to one that has a lesson when the most recent has none
+- ~~Default the planner's subject to one that has a lesson when the most recent has none~~ (wf-11-marking: `defaultPlanSubject`)
 - Science (and STEM) have no level lessons in the seed: content, or hide those subjects from planning
 
 **Scope**: `app/api/academic/plan-items/[id]/route.ts`, `lib/tutoring/plan.ts`, `lib/tutoring/session-plan.ts`,

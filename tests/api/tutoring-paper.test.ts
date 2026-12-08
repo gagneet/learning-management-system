@@ -102,6 +102,7 @@ describe("paperActor", () => {
 });
 
 // ── Routes ──────────────────────────────────────────────────────────────────────────────────
+vi.mock("@/lib/marking/ownership-db", () => ({ markBlock: vi.fn(async () => null), releaseClaim: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn() }));
 vi.mock("@/lib/prisma", () => {

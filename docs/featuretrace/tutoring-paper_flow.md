@@ -42,8 +42,10 @@ flowchart LR
     n_flow_n_app_api_academic_paper_work__id__route_ts_0["console focus / marking queue"]
     n_flow_n_app_api_academic_paper_work__id__route_ts_1["PATCH /api/academic/paper-work/[id]"]
     n_flow_n_app_api_academic_paper_work__id__route_ts_0 --> n_flow_n_app_api_academic_paper_work__id__route_ts_1
-    n_flow_n_app_api_academic_paper_work__id__route_ts_2["PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)"]
+    n_flow_n_app_api_academic_paper_work__id__route_ts_2["markBlock (WF-11 owner + claim)"]
     n_flow_n_app_api_academic_paper_work__id__route_ts_1 --> n_flow_n_app_api_academic_paper_work__id__route_ts_2
+    n_flow_n_app_api_academic_paper_work__id__route_ts_3["PaperWork + recordWork(PAPER_MARKED)"]
+    n_flow_n_app_api_academic_paper_work__id__route_ts_2 --> n_flow_n_app_api_academic_paper_work__id__route_ts_3
     n_flow_n_app_api_academic_paper_work_route_ts_0["console focus / student workspace / tag upload"]
     n_flow_n_app_api_academic_paper_work_route_ts_1["POST /api/academic/paper-work"]
     n_flow_n_app_api_academic_paper_work_route_ts_0 --> n_flow_n_app_api_academic_paper_work_route_ts_1

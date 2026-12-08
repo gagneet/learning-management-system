@@ -31,7 +31,7 @@ vi.mock("@/lib/prisma", () => ({
     ageLessonCompletion: { count: vi.fn() },
     paperWork: { count: vi.fn() },
     studentAgeAssessment: { findMany: vi.fn() },
-    user: { findMany: vi.fn() },
+    user: { findMany: vi.fn(), count: vi.fn(async () => 0) },
   },
 }));
 

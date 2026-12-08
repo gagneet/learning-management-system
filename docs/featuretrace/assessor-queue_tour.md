@@ -22,7 +22,7 @@
 
 > Three panes: filterable queue (oldest first) | the work | rubric (0–4 per criterion), feedback, Release & next.
 
-**Data flow:** rows (server) → select → POST /api/v1/marking-queue/marks (draft | release) → router.refresh() → next item
+**Data flow:** rows (server) → select → POST /api/v1/marking-queue/claim (WF-11: opening claims) → POST /api/v1/marking-queue/marks (draft | release)
 
 **Related files:**
 - `app/dashboard/assessor/page.tsx`
@@ -36,7 +36,7 @@
 
 > POST a rubric mark: save a draft or release it (written through to the student's work).
 
-**Data flow:** rubric panel → POST /api/v1/marking-queue/marks → validateRubricMark → saveMark (WorkMark + source record + audit) (centre from session only)
+**Data flow:** rubric panel → POST /api/v1/marking-queue/marks → validateRubricMark (shape) → saveMark (owner + claim check, the work's own rubric,
 
 **Related files:**
 - `lib/marking/load.ts`
@@ -48,7 +48,7 @@
 
 > GET the centre's marking queue (optionally one type), with filter counts and KPIs.
 
-**Data flow:** assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround → { items, counts, kpis } (centre-scoped)
+**Data flow:** assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround → visibleTo (owner) → { items, counts, kpis } (centre-scoped)
 
 **Related files:**
 - `lib/marking/load.ts`
@@ -60,7 +60,7 @@
 
 > Assessor home: the centre's marking queue (list | preview | rubric), oldest first.
 
-**Data flow:** auth() → MARKING_QUEUE_VIEW → loadQueue + loadTurnaround → AssessorQueue (client) (centre-scoped)
+**Data flow:** auth() → MARKING_QUEUE_VIEW → loadQueue + loadTurnaround → visibleTo + queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)
 
 **Related files:**
 - `app/dashboard/assessor/AssessorQueue.tsx`

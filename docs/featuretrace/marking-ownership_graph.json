@@ -1,0 +1,326 @@
+{
+  "tag": "marking-ownership",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/api/academic/homework/[id]/route.ts",
+      "tag": "marking-ownership",
+      "layer": "router",
+      "description": "Homework grading by staff: refused when the assessor owns it (flagged) or someone else's draft holds it.",
+      "data_flow": "TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)",
+      "related": [
+        "lib/marking/ownership-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 15
+    },
+    {
+      "file": "app/api/v1/marking-queue/claim/route.ts",
+      "tag": "marking-ownership",
+      "layer": "router",
+      "description": "POST: opening an item to mark claims it (an empty draft WorkMark), so the other queue shows \"Being marked by …\".",
+      "data_flow": "TutorMarkingQueue / AssessorQueue (item opened) → POST /api/v1/marking-queue/claim → tutorMarkSource | findSource → claimItem → audit (centre from session only)",
+      "related": [
+        "lib/marking/ownership-db.ts",
+        "lib/marking/tutor-load.ts",
+        "lib/marking/load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "tag": "marking-ownership",
+      "layer": "router",
+      "description": "Marking a submitted lesson (MARKED / NEEDS_REVISION): refused when the assessor owns it or someone else's draft holds it.",
+      "data_flow": "TutorMarkingQueue → POST lesson-completions → markBlock (existing completion) → upsert → releaseClaim (centre-scoped)",
+      "related": [
+        "lib/marking/ownership-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 14
+    },
+    {
+      "file": "lib/marking/ownership-db.ts",
+      "tag": "marking-ownership",
+      "layer": "domain",
+      "description": "DB side of ownership: does the centre have an assessor, the item's draft, guard a mark, claim on open.",
+      "data_flow": "claim route / marks route / tutor marking routes → markState (User count + WorkMark) → markBlock | claimItem | releaseClaim (centre-scoped)",
+      "related": [
+        "lib/marking/ownership.ts",
+        "app/api/v1/marking-queue/claim/route.ts",
+        "app/api/academic/paper-work/[id]/route.ts",
+        "app/api/academic/homework/[id]/route.ts",
+        "app/api/v1/student-placements/[id]/lesson-completions/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marking/ownership.ts",
+      "tag": "marking-ownership",
+      "layer": "domain",
+      "description": "Who marks each queued item (WF-11 simple rule), who may mark it, and when a draft holds it.",
+      "data_flow": "lib/marking/ownership-db.ts + load.ts + tutor-load.ts (centre-scoped rows) → markOwner / roleMayMark / claimHolder → queues and routes",
+      "related": [
+        "lib/marking/ownership-db.ts",
+        "lib/marking/load.ts",
+        "lib/marking/tutor-load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/marking-ownership.test.ts",
+      "tag": "marking-ownership",
+      "layer": "test",
+      "description": "One owner per item to mark (WF-11): routing rule, claims, the rubric by strand, auto-marked items.",
+      "data_flow": "pure rules (lib/marking/ownership.ts) + claim / marks routes with mocked auth and DB (centre-scoped)",
+      "related": [
+        "lib/marking/ownership.ts",
+        "lib/marking/ownership-db.ts",
+        "app/api/v1/marking-queue/claim/route.ts",
+        "app/api/v1/marking-queue/marks/route.ts",
+        "lib/marking/rubrics.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/homework/[id]/route.ts",
+      "to": "PATCH /api/v1/homework/[id]",
+      "type": "data_flow",
+      "label": "TutorMarkingQueue → PATCH /api/v1/homework/[id]"
+    },
+    {
+      "from": "app/api/academic/homework/[id]/route.ts",
+      "to": "markBlock",
+      "type": "data_flow",
+      "label": "PATCH /api/v1/homework/[id] → markBlock"
+    },
+    {
+      "from": "app/api/academic/homework/[id]/route.ts",
+      "to": "HomeworkAssignment GRADED",
+      "type": "data_flow",
+      "label": "markBlock → HomeworkAssignment GRADED"
+    },
+    {
+      "from": "app/api/academic/homework/[id]/route.ts",
+      "to": "releaseClaim (centre-scoped)",
+      "type": "data_flow",
+      "label": "HomeworkAssignment GRADED → releaseClaim (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/homework/[id]/route.ts",
+      "to": "lib/marking/ownership-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/marking-queue/claim/route.ts",
+      "to": "POST /api/v1/marking-queue/claim",
+      "type": "data_flow",
+      "label": "TutorMarkingQueue / AssessorQueue (item opened) → POST /api/v1/marking-queue/claim"
+    },
+    {
+      "from": "app/api/v1/marking-queue/claim/route.ts",
+      "to": "tutorMarkSource | findSource",
+      "type": "data_flow",
+      "label": "POST /api/v1/marking-queue/claim → tutorMarkSource | findSource"
+    },
+    {
+      "from": "app/api/v1/marking-queue/claim/route.ts",
+      "to": "claimItem",
+      "type": "data_flow",
+      "label": "tutorMarkSource | findSource → claimItem"
+    },
+    {
+      "from": "app/api/v1/marking-queue/claim/route.ts",
+      "to": "audit (centre from session only)",
+      "type": "data_flow",
+      "label": "claimItem → audit (centre from session only)"
+    },
+    {
+      "from": "app/api/v1/marking-queue/claim/route.ts",
+      "to": "lib/marking/ownership-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/marking-queue/claim/route.ts",
+      "to": "lib/marking/tutor-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/marking-queue/claim/route.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "to": "POST lesson-completions",
+      "type": "data_flow",
+      "label": "TutorMarkingQueue → POST lesson-completions"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "to": "markBlock (existing completion)",
+      "type": "data_flow",
+      "label": "POST lesson-completions → markBlock (existing completion)"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "to": "upsert",
+      "type": "data_flow",
+      "label": "markBlock (existing completion) → upsert"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "to": "releaseClaim (centre-scoped)",
+      "type": "data_flow",
+      "label": "upsert → releaseClaim (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "to": "lib/marking/ownership-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/ownership-db.ts",
+      "to": "markState (User count + WorkMark)",
+      "type": "data_flow",
+      "label": "claim route / marks route / tutor marking routes → markState (User count + WorkMark)"
+    },
+    {
+      "from": "lib/marking/ownership-db.ts",
+      "to": "markBlock | claimItem | releaseClaim (centre-scoped)",
+      "type": "data_flow",
+      "label": "markState (User count + WorkMark) → markBlock | claimItem | releaseClaim (centre-scoped)"
+    },
+    {
+      "from": "lib/marking/ownership-db.ts",
+      "to": "lib/marking/ownership.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/ownership-db.ts",
+      "to": "app/api/v1/marking-queue/claim/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/ownership-db.ts",
+      "to": "app/api/academic/paper-work/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/ownership-db.ts",
+      "to": "app/api/academic/homework/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/ownership-db.ts",
+      "to": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/ownership.ts",
+      "to": "markOwner / roleMayMark / claimHolder",
+      "type": "data_flow",
+      "label": "lib/marking/ownership-db.ts + load.ts + tutor-load.ts (centre-scoped rows) → markOwner / roleMayMark / claimHolder"
+    },
+    {
+      "from": "lib/marking/ownership.ts",
+      "to": "queues and routes",
+      "type": "data_flow",
+      "label": "markOwner / roleMayMark / claimHolder → queues and routes"
+    },
+    {
+      "from": "lib/marking/ownership.ts",
+      "to": "lib/marking/ownership-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/ownership.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marking/ownership.ts",
+      "to": "lib/marking/tutor-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-ownership.test.ts",
+      "to": "lib/marking/ownership.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-ownership.test.ts",
+      "to": "lib/marking/ownership-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-ownership.test.ts",
+      "to": "app/api/v1/marking-queue/claim/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-ownership.test.ts",
+      "to": "app/api/v1/marking-queue/marks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/marking-ownership.test.ts",
+      "to": "lib/marking/rubrics.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -27,36 +27,39 @@ mindmap
       m17["lib/audit.ts"]
       m18["lib/gamification-settings.ts"]
       m19["lib/gamification-utils.ts"]
-    m20["Code: model"]
-      m21["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m22["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m23["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m24["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m25["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m26["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m27["prisma/schema.prisma"]
-    m28["Code: frontend"]
-      m29["app/dashboard/student/assessment/#91;placementId#93;/lesson/#91;lessonId#93;/LessonDetailCli"]
-      m30["app/dashboard/tutor/assessment/AssessmentGridClient.tsx"]
-      m31["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
-    m32["Stores"]
-      m33["User (PostgreSQL table)"]
-      m34["StudentAgeAssessment (PostgreSQL table)"]
-      m35["AssessmentAge (PostgreSQL table)"]
-      m36["AuditEvent (PostgreSQL table)"]
-      m37["AgeAssessmentHistory (PostgreSQL table)"]
-      m38["AgeLessonCompletion (PostgreSQL table)"]
-      m39["XPTransaction (PostgreSQL table)"]
-      m40["GamificationProfile (PostgreSQL table)"]
-      m41["Center (PostgreSQL table)"]
-      m42["AgeAssessmentLesson (PostgreSQL table)"]
-      m43["Notification (PostgreSQL table)"]
-      m44["AgePromotionTest (PostgreSQL table)"]
-    m45["Gaps"]
-      m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/lesson-comp"]
-      m47["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
-      m48["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
-      m49["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/route.ts"]
+      m20["lib/marking/ownership-db.ts"]
+    m21["Code: model"]
+      m22["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m23["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m24["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m25["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m26["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m27["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m28["prisma/migrations/20261202120000_assessor_role/migration.sql"]
+      m29["prisma/schema.prisma"]
+    m30["Code: frontend"]
+      m31["app/dashboard/student/assessment/#91;placementId#93;/lesson/#91;lessonId#93;/LessonDetailCli"]
+      m32["app/dashboard/tutor/assessment/AssessmentGridClient.tsx"]
+      m33["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
+    m34["Stores"]
+      m35["User (PostgreSQL table)"]
+      m36["StudentAgeAssessment (PostgreSQL table)"]
+      m37["AssessmentAge (PostgreSQL table)"]
+      m38["AuditEvent (PostgreSQL table)"]
+      m39["AgeAssessmentHistory (PostgreSQL table)"]
+      m40["AgeLessonCompletion (PostgreSQL table)"]
+      m41["XPTransaction (PostgreSQL table)"]
+      m42["GamificationProfile (PostgreSQL table)"]
+      m43["Center (PostgreSQL table)"]
+      m44["AgeAssessmentLesson (PostgreSQL table)"]
+      m45["Notification (PostgreSQL table)"]
+      m46["WorkMark (PostgreSQL table)"]
+      m47["AgePromotionTest (PostgreSQL table)"]
+    m48["Gaps"]
+      m49["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/lesson-comp"]
+      m50["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m51["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m52["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/route.ts"]
 ```
 
 ## Endpoints
@@ -65,10 +68,10 @@ mindmap
 |---|---|---|---|---|---|
 | GET | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:13 | none found | StudentAgeAssessment, User | exact |
 | POST | `/api/v1/student-placements/bulk` | app/api/v1/student-placements/bulk/route.ts:25 | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:121 | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
-| GET | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:14 | none found | AgeLessonCompletion, StudentAgeAssessment | exact |
+| GET | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:20 | none found | AgeLessonCompletion, StudentAgeAssessment | exact |
 | POST | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:128 | none found | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
 | GET | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:10 | none found | StudentAgeAssessment | exact |
-| POST | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:122 | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110, app/dashboard/tutor/marking/TutorMarkingQueue.tsx:237 | AgeAssessmentLesson, AgeLessonCompletion, AgePromotionTest, AuditEvent, Center, GamificationProfile, Notification, StudentAgeAssessment, User, XPTransaction | exact |
+| POST | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:128 | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110, app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252 | AgeAssessmentLesson, AgeLessonCompletion, AgePromotionTest, AuditEvent, Center, GamificationProfile, Notification, StudentAgeAssessment, User, WorkMark, XPTransaction | exact |
 | PATCH | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:193 | none found | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment | exact |
 
 ## Pages
@@ -91,12 +94,14 @@ None found.
 | lib/audit.ts | service |
 | lib/gamification-settings.ts | service |
 | lib/gamification-utils.ts | service |
+| lib/marking/ownership-db.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
+| prisma/migrations/20261202120000_assessor_role/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -118,10 +123,10 @@ Start with `repolens analyze --query student-placements`. If you add runtime tel
 |---|---|---|---|---|
 | `GET /api/v1/student-placements` | feature endpoint | no static caller found → GET /api/v1/student-placements → app/api/v1/student-placements/route.ts:13 → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/student-placements/bulk` | feature endpoint | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:121 → POST /api/v1/student-placements/bulk → app/api/v1/student-placements/bulk/route.ts:25 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:14 → AgeLessonCompletion → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:20 → AgeLessonCompletion → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/student-placements` | feature endpoint | no static caller found → POST /api/v1/student-placements → app/api/v1/student-placements/route.ts:128 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-placements/{id}` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:10 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110 → app/dashboard/tutor/marking/TutorMarkingQueue.tsx:237 → POST /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:122 → AgeAssessmentLesson → AgeLessonCompletion → AgePromotionTest → AuditEvent → Center → GamificationProfile → Notification → StudentAgeAssessment → User → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110 → app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252 → POST /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:128 → AgeAssessmentLesson → AgeLessonCompletion → AgePromotionTest → AuditEvent → Center → GamificationProfile → Notification → StudentAgeAssessment → User → WorkMark → XPTransaction | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/student-placements/{id}` | feature endpoint | no static caller found → PATCH /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:193 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

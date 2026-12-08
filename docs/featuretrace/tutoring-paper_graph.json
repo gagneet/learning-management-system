@@ -25,7 +25,7 @@
       "tag": "tutoring-paper",
       "layer": "router",
       "description": "Staff mark a piece of paper work: score out of a maximum, optional feedback.",
-      "data_flow": "console focus / marking queue → PATCH /api/academic/paper-work/[id] → PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)",
+      "data_flow": "console focus / marking queue → PATCH /api/academic/paper-work/[id] → markBlock (WF-11 owner + claim) → PaperWork + recordWork(PAPER_MARKED)",
       "related": [
         "lib/tutoring/paper.ts",
         "components/tutoring/PaperMarkForm.tsx"
@@ -195,9 +195,15 @@
     },
     {
       "from": "app/api/academic/paper-work/[id]/route.ts",
-      "to": "PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)",
+      "to": "markBlock (WF-11 owner + claim)",
       "type": "data_flow",
-      "label": "PATCH /api/academic/paper-work/[id] → PaperWork + recordWork(PAPER_MARKED) + audit (centre-scoped)"
+      "label": "PATCH /api/academic/paper-work/[id] → markBlock (WF-11 owner + claim)"
+    },
+    {
+      "from": "app/api/academic/paper-work/[id]/route.ts",
+      "to": "PaperWork + recordWork(PAPER_MARKED)",
+      "type": "data_flow",
+      "label": "markBlock (WF-11 owner + claim) → PaperWork + recordWork(PAPER_MARKED)"
     },
     {
       "from": "app/api/academic/paper-work/[id]/route.ts",

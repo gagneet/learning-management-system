@@ -23,6 +23,10 @@ export interface TutorMarkRow {
   /** "Mathematics · Level 9.3", "Due 4 Dec". */
   meta: string;
   subject: string | null;
+  /** WF-11: the lesson's strand (rubric choice), when it has one. */
+  strand: string | null;
+  /** WF-11: someone else's draft holds this item ("Being marked by …"); null or absent = free. */
+  heldBy?: string | null;
   /** ISO; null when the source never recorded a hand-in time. */
   submittedAt: string | null;
   /** What the student answered (lessons and homework). */

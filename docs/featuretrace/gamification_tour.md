@@ -62,8 +62,11 @@
 
 > Homework grading pays XP via awardXP (idempotent per homework).
 
+**Data flow:** TutorMarkingQueue → PATCH /api/v1/homework/[id] → markBlock → HomeworkAssignment GRADED → releaseClaim (centre-scoped)
+
 **Related files:**
 - `lib/gamification-utils.ts`
+- `lib/marking/ownership-db.ts`
 
 ---
 
