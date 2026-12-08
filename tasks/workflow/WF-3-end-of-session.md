@@ -1,4 +1,4 @@
-# WF-3: Ending, resuming and reporting a session (first step done in 2.0.0-beta.6; WF-3a to WF-3f todo)
+# WF-3: Ending, resuming and reporting a session (first step 2.0.0-beta.6, WF-3a beta.7, WF-3b beta.8; WF-3c to WF-3f todo)
 
 Research and the proposed model: `docs/research/session-close-and-resume.md`. Seven decisions there need the product owner before WF-3b.
 

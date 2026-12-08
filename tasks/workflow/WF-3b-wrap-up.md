@@ -1,4 +1,4 @@
-# WF-3b: Session wrap-up, and the session-closing settings (done, unreleased)
+# WF-3b: Session wrap-up, and the session-closing settings (done in 2.0.0-beta.8)
 
 Part of [WF-3](WF-3-end-of-session.md). Design: `docs/research/session-close-and-resume.md` §1, §3.
 Decisions used: 1 (reopen window, stored here, used by WF-3c), 2 (wrap-up optional, outstanding until an expiry), 7 and the

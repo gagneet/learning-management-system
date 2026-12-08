@@ -343,7 +343,7 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
-## v2 Changes (unreleased: WF-3b, session wrap-up and ending-sessions settings)
+## v2 Changes (2.0.0-beta.8: WF-3b, session wrap-up and ending-sessions settings)
 
 #### POST /api/academic/sessions/[sessionId]/wrap-up
 Saves the wrap-up for students whose part of the session has ended (session `COMPLETED`, or the student's `endedAt` set). Body: `{ students: [{ studentId, familyNote?, outcomes: [{ ageLessonId: string | null, outcome: "ADVANCE" | "REPEAT" | "CONTINUE" | "NOT_ASSESSED", reason? }] }] }`, one outcome per level lesson in the student's plan (`null` = work without a level lesson). Replaces the students' earlier outcomes; `suggested` is computed on the server. Sets `wrapUpAt`, `wrapUpById`, `familyNote`. Audited as `UPDATE SessionWrapUp`.
