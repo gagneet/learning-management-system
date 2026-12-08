@@ -10,7 +10,7 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { auditUpdate } from "@/lib/audit";
-import { lessonGroups, needsWrapUp, PASS_MARK, scorePercent, suggestOutcome, wrapUpDeadline, type WrapUpItem } from "@/lib/tutoring/wrap-up";
+import { lessonGroups, needsWrapUp, scorePercent, suggestOutcome, wrapUpDeadline, type WrapUpItem } from "@/lib/tutoring/wrap-up";
 import { centreDay, runSheetChecks, type RunSheetSession } from "@/lib/tutoring/run-sheet";
 import { POST as wrapUp } from "@/app/api/academic/sessions/[sessionId]/wrap-up/route";
 import { carryAfterWrapUp } from "@/lib/tutoring/carry-over";
@@ -27,6 +27,9 @@ vi.mock("@/lib/tutoring/session-report-db", () => ({
   ReportReleasedError: class extends Error {},
 }));
 vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn() }));
+vi.mock("@/lib/tutoring/mastery-rules-db", () => ({
+  masteryRulesFor: vi.fn(async (_c: string, ids: string[]) => new Map(ids.map((id) => [id, { passMark: 80, timeFactor: 1.5 }]))),
+}));
 vi.mock("@/lib/tutoring/close-settings", () => ({ closeSettingsFor: vi.fn().mockResolvedValue({ reopenMinutes: 5, wrapUpDays: 7 }) }));
 vi.mock("@/lib/prisma", () => {
   const client = {
@@ -62,7 +65,6 @@ describe("suggestOutcome", () => {
   const base = { attended: true, items: [item()], attempts: [graded(9)] };
 
   it("Advance when the score is at the pass mark and the time within 1.5× planned", () => {
-    expect(PASS_MARK).toBe(80);
     expect(suggestOutcome(base)).toBe("ADVANCE");
     expect(suggestOutcome({ ...base, attempts: [graded(8)] })).toBe("ADVANCE");
   });

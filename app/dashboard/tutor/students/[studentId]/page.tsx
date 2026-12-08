@@ -1,6 +1,7 @@
 // @featuretrace:tutor-student-profile — A student's record (template C): header with levels and a star, subject level cards, notes timeline, plan and recognition history.
+// @featuretrace:mastery-rules — "Advance or repeat for this student": the tutor's pass mark / time factor for one student (WF-3g).
 // Layer: frontend
-// Data flow: tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL)
+// Data flow: tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)
 // Related: app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx
 //          components/tutoring/GiveStar.tsx
 //          lib/tutor-students.ts
@@ -14,7 +15,10 @@ import { isTutorsStudent } from "@/lib/tutor-student-access";
 import { badgeAwardArgs, toBadgeView } from "@/lib/gamification-utils";
 import { starsForStudent } from "@/lib/rewards/load";
 import { chronoAge, levelCards, schoolYearLabel } from "@/lib/tutor-students";
-import { PageBody, RecordHeader, secondaryButton } from "@/components/templates";
+import { FormSection, PageBody, RecordHeader, secondaryButton } from "@/components/templates";
+import MasteryRulesForm from "@/components/tutoring/MasteryRulesForm";
+import { readOverride, studentBand } from "@/lib/tutoring/mastery-rules";
+import { centreMasteryRules } from "@/lib/tutoring/mastery-rules-db";
 import { SubjectChip } from "@/components/ui/Chip";
 import GiveStar from "@/components/tutoring/GiveStar";
 import { StudentProfileClient } from "./StudentProfileClient";
@@ -334,7 +338,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
   const completedHomework = homeworkAssignments.filter((h) => h.status === "GRADED").length;
 
   const now = new Date();
-  const timeZone = await centreTimezone(user.centerId);
+  const [timeZone, mastery] = await Promise.all([centreTimezone(user.centerId), centreMasteryRules(user.centerId)]);
   const cards = levelCards(placements, student.dateOfBirth, now);
   const year = schoolYearLabel(student.dateOfBirth, now);
   const age = student.dateOfBirth ? Math.floor(chronoAge(student.dateOfBirth, now)) : null;
@@ -381,6 +385,15 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
           completedHomework,
         }}
       />
+      <FormSection as="section" id="advance-or-repeat" title="Advance or repeat for this student" description="When the wrap-up suggests moving on">
+        <MasteryRulesForm
+          scope="student"
+          studentId={student.id}
+          initial={readOverride(academicProfile?.masteryRules ?? null)}
+          band={studentBand(mastery.org, mastery.rules)}
+          standard={mastery.rules}
+        />
+      </FormSection>
     </PageBody>
   );
 }

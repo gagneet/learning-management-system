@@ -91,7 +91,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return bad(`The wrap-up closed ${wrapUpDays} day${wrapUpDays === 1 ? "" : "s"} after the session. Ask a supervisor to complete it.`, 409);
       }
     }
-    const students = await loadWrapUp(s.id, { studentIds: input.map((i) => i.studentId) });
+    const students = await loadWrapUp(s.id, s.centreId, { studentIds: input.map((i) => i.studentId) });
     const byId = new Map(students.map((st) => [st.studentId, st]));
     // WF-3f: once a student's report has gone to the family, their outcomes are what the family was told.
     const released = await releasedEnrolments(students.map((st) => st.enrollmentId));

@@ -1,6 +1,6 @@
 // @featuretrace:session-wrap-up — DB side of the wrap-up: each student's plan per lesson, attempts, register and saved outcomes, with the suggestion.
 // Layer: service
-// Data flow: sessionId → StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)
+// Data flow: sessionId + centreId → StudentSessionEnrollment + masteryRulesFor (WF-3g) (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)
 // Related: lib/tutoring/wrap-up.ts
 //          app/api/academic/sessions/[sessionId]/wrap-up/route.ts
 //          app/dashboard/tutor/attendance/[sessionId]/page.tsx
@@ -8,6 +8,8 @@
 import type { AttendanceStatus, SessionOutcomeKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isAttended, lessonGroups, firstTryPercent, scorePercent, suggestOutcome, type WrapUpItem } from "@/lib/tutoring/wrap-up";
+import { DEFAULT_RULES, type MasteryRules } from "@/lib/tutoring/mastery-rules";
+import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
 
 export interface WrapUpLesson {
   ageLessonId: string | null;
@@ -29,6 +31,8 @@ export interface WrapUpStudent {
   wrapUpAt: Date | null;
   familyNote: string | null;
   attendance: AttendanceStatus | null;
+  /** WF-3g: the pass mark and time factor behind the suggestions. */
+  rules: MasteryRules;
   lessons: WrapUpLesson[];
 }
 
@@ -36,7 +40,7 @@ export interface WrapUpStudent {
  * Suggestions use the register as saved, or (`assumePresentIfJoined`, the page's pre-fill) Present for a student who joined
  * but is not marked yet.
  */
-export async function loadWrapUp(sessionId: string, opts: { studentIds?: string[]; assumePresentIfJoined?: boolean } = {}): Promise<WrapUpStudent[]> {
+export async function loadWrapUp(sessionId: string, centreId: string, opts: { studentIds?: string[]; assumePresentIfJoined?: boolean } = {}): Promise<WrapUpStudent[]> {
   const [enrolments, register] = await Promise.all([
     prisma.studentSessionEnrollment.findMany({
       where: { sessionId, ...(opts.studentIds && { studentId: { in: opts.studentIds } }) },
@@ -60,11 +64,13 @@ export async function loadWrapUp(sessionId: string, opts: { studentIds?: string[
     prisma.attendanceRecord.findMany({ where: { sessionId }, select: { studentId: true, status: true } }),
   ]);
   const marked = new Map(register.map((r) => [r.studentId, r.status]));
+  const rulesOf = await masteryRulesFor(centreId, enrolments.map((e) => e.studentId));
 
   return enrolments.map((e) => {
     const status = marked.get(e.studentId);
     const attendance = status && status !== "PENDING" ? status : null;
     const attended = attendance ? isAttended(attendance) : Boolean(opts.assumePresentIfJoined && e.joinedAt);
+    const rules = rulesOf.get(e.studentId) ?? DEFAULT_RULES;
     const items: WrapUpItem[] = e.planItems.map(({ paperWork, ...i }) => ({ ...i, unmarkedPaper: paperWork.length }));
     const lessons = lessonGroups(items).map((g): WrapUpLesson => {
       const saved = e.outcomes.find((o) => o.ageLessonId === g.ageLessonId);
@@ -75,13 +81,13 @@ export async function loadWrapUp(sessionId: string, opts: { studentIds?: string[
         total: g.items.length,
         score: scorePercent(g.items, e.exerciseAttempts),
         firstTry: firstTryPercent(g.items, e.exerciseAttempts),
-        suggested: suggestOutcome({ attended, items: g.items, attempts: e.exerciseAttempts }),
+        suggested: suggestOutcome({ attended, items: g.items, attempts: e.exerciseAttempts, rules }),
         saved: saved ? { outcome: saved.outcome, reason: saved.reason } : null,
       };
     });
     return {
       enrollmentId: e.id, studentId: e.studentId, name: e.student.name ?? "Student",
-      endedAt: e.endedAt, joinedAt: e.joinedAt, wrapUpAt: e.wrapUpAt, familyNote: e.familyNote, attendance, lessons,
+      endedAt: e.endedAt, joinedAt: e.joinedAt, wrapUpAt: e.wrapUpAt, familyNote: e.familyNote, attendance, rules, lessons,
     };
   });
 }

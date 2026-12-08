@@ -411,6 +411,15 @@ and each way to pay from the invoice centre's `settings.payment`, with the invoi
 #### POST /api/academic/sessions/[sessionId]/attendance
 Each record may carry `location: "IN_ROOM" | "ONLINE"` (stored on `AttendanceRecord.location`; another value → 400). Absent, Excused and Cancelled clear it; Present or Late without one keeps what was recorded. The live console's one-tap presence (In room / Online / Not here) and "Mark late" post here. While the session is `LIVE`, an Absent mark makes no catch-up; the response's `catchUpsAtEnd` counts them, and they are made when the session ends.
 
+#### GET/PUT /api/academic/platform-settings/mastery-rules
+Super admin only (WF-3g). The organisation's band per rule: PUT `{ passMark: { min, max }, timeFactor: { min, max } }` (pass mark whole % 10–100, time factor 0.5–4 in steps of 0.1, min ≤ max, else 400) → `PlatformSetting` `masteryRules`, audited. Default 80–100 % and 1.5–2×; the minimum is the standard every centre starts at.
+
+#### GET/PUT /api/academic/centre-settings/mastery-rules
+`SESSION_CLOSE_SETTINGS_MANAGE`. GET → `{ organisation, band, override, rules }`. PUT `{ passMark: number | null, timeFactor: number | null }` (null = the organisation's minimum); allowed from 80 % of the organisation's minimum up to its maximum, else 400. Stored in `Center.settings.masteryRules`, audited.
+
+#### GET/PUT /api/academic/students/[studentId]/mastery-rules
+The student's tutor (`isTutorsStudent`), centre admin, supervisor, super admin; another centre's student → 404. GET → `{ centre, band, override, rules }`. PUT `{ passMark, timeFactor }` (null = the centre's); allowed 50 % either side of the centre's value, never above the organisation's maximum, else 400. Stored in `AcademicProfile.masteryRules`, audited. The wrap-up suggestion (`suggestOutcome`) uses the student's rules.
+
 #### POST /api/academic/attendance/bulk
 While the session is `LIVE`, Absent makes no catch-up yet; `results.catchUpsAtEnd` counts them.
 

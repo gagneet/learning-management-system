@@ -7,11 +7,9 @@
 //          docs/research/session-close-and-resume.md (§3)
 // Tests: tests/api/session-wrap-up.test.ts
 import type { AttemptStatus, PlanItemKind, PlanItemStatus, SessionOutcomeKind, SessionStatus } from "@prisma/client";
-import { STUCK_FACTOR } from "@/lib/tutoring/console";
 import { sessionEnd } from "@/lib/tutoring/my-day";
+import { DEFAULT_RULES, type MasteryRules } from "@/lib/tutoring/mastery-rules";
 
-// ponytail: one fixed pass mark until decision 3 (is 80% right, may a centre change it?); then a centre setting.
-export const PASS_MARK = 80;
 export const OUTCOMES: readonly SessionOutcomeKind[] = ["ADVANCE", "REPEAT", "CONTINUE", "NOT_ASSESSED"];
 export const OUTCOME_LABEL: Record<SessionOutcomeKind, string> = {
   ADVANCE: "Advance",
@@ -120,7 +118,14 @@ export function firstTryPercent(items: WrapUpItem[], attempts: WrapUpAttempt[]):
  * The suggestion for one lesson (research §3, Kumon pattern). Null = nothing to go on yet (work waiting for marking);
  * the tutor decides either way.
  */
-export function suggestOutcome(w: { attended: boolean; items: WrapUpItem[]; attempts: WrapUpAttempt[] }): SessionOutcomeKind | null {
+export function suggestOutcome(w: {
+  attended: boolean;
+  items: WrapUpItem[];
+  attempts: WrapUpAttempt[];
+  /** WF-3g: the student's pass mark and time factor (organisation → centre → student). */
+  rules?: MasteryRules;
+}): SessionOutcomeKind | null {
+  const rules = w.rules ?? DEFAULT_RULES;
   if (!w.attended) return "NOT_ASSESSED";
   if (w.items.some((i) => i.status === "TODO" || i.status === "IN_PROGRESS")) return "CONTINUE";
   const latest = latestAttempts(w.items, w.attempts);
@@ -131,8 +136,8 @@ export function suggestOutcome(w: { attended: boolean; items: WrapUpItem[]; atte
   // tutor-led time is the tutor's). With no computer items the suggestion rests on the score alone (research §3).
   const timed = w.items.filter((i) => i.kind === "COMPUTER" && i.status === "DONE" && i.startedAt && i.completedAt);
   const spent = timed.reduce((n, i) => n + (i.completedAt!.getTime() - i.startedAt!.getTime()), 0);
-  const allowed = timed.reduce((n, i) => n + i.plannedMinutes * 60_000 * STUCK_FACTOR, 0);
-  return score >= PASS_MARK && spent <= allowed ? "ADVANCE" : "REPEAT";
+  const allowed = timed.reduce((n, i) => n + i.plannedMinutes * 60_000 * rules.timeFactor, 0);
+  return score >= rules.passMark && spent <= allowed ? "ADVANCE" : "REPEAT";
 }
 
 /** After this, only a centre leader can save the wrap-up, and it no longer shows as outstanding. */

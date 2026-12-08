@@ -1,0 +1,445 @@
+{
+  "tag": "mastery-rules",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 9,
+  "nodes": [
+    {
+      "file": "app/admin/settings/page.tsx",
+      "tag": "mastery-rules",
+      "layer": "frontend",
+      "description": "\"Ending sessions\" → \"Advance or repeat\": the centre's pass mark and time factor; the organisation's band (super admin).",
+      "data_flow": "this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)",
+      "related": [
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/capacity.ts",
+        "components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 4
+    },
+    {
+      "file": "app/api/academic/centre-settings/mastery-rules/route.ts",
+      "tag": "mastery-rules",
+      "layer": "router",
+      "description": "A centre's pass mark and time factor: 20 % below the organisation's minimum up to its maximum (centre admin, supervisor).",
+      "data_flow": "Centre Settings → GET/PUT /api/academic/centre-settings/mastery-rules → Center.settings.masteryRules (centre-scoped)",
+      "related": [
+        "lib/tutoring/mastery-rules.ts, components/tutoring/MasteryRulesForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/mastery-rules.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/platform-settings/mastery-rules/route.ts",
+      "tag": "mastery-rules",
+      "layer": "router",
+      "description": "The organisation's band for the pass mark and time factor (super admin only).",
+      "data_flow": "Centre Settings (super admin) → GET/PUT /api/academic/platform-settings/mastery-rules → PlatformSetting \"masteryRules\" (global)",
+      "related": [
+        "lib/tutoring/mastery-rules.ts, components/tutoring/MasteryRulesForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "PlatformSetting"
+      ],
+      "tests": [
+        "tests/api/mastery-rules.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+      "tag": "mastery-rules",
+      "layer": "router",
+      "description": "One student's pass mark and time factor: 50 % either side of the centre's (their tutor, centre leaders).",
+      "data_flow": "tutor's student page → GET/PUT /api/academic/students/[studentId]/mastery-rules → AcademicProfile.masteryRules (centre-scoped)",
+      "related": [
+        "lib/tutoring/mastery-rules.ts, components/tutoring/MasteryRulesForm.tsx, lib/tutor-student-access.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "AcademicProfile"
+      ],
+      "tests": [
+        "tests/api/mastery-rules.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "tag": "mastery-rules",
+      "layer": "frontend",
+      "description": "\"Advance or repeat for this student\": the tutor's pass mark / time factor for one student (WF-3g).",
+      "data_flow": "tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+        "components/tutoring/GiveStar.tsx",
+        "lib/tutor-students.ts",
+        "lib/rewards/load.ts (starsForStudent)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/tutoring/MasteryRulesForm.tsx",
+      "tag": "mastery-rules",
+      "layer": "frontend",
+      "description": "Pass mark and time factor: the organisation's band (super admin), a centre's value, or one student's (blank = the level above).",
+      "data_flow": "this form → PUT /api/academic/platform-settings/mastery-rules (global), /api/academic/centre-settings/mastery-rules or /api/academic/students/[id]/mastery-rules (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx, app/dashboard/tutor/students/[studentId]/page.tsx, lib/tutoring/mastery-rules.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/mastery-rules-db.ts",
+      "tag": "mastery-rules",
+      "layer": "service",
+      "description": "DB side: the organisation's band, a centre's rules, and each student's (server only; the rules themselves are in mastery-rules.ts).",
+      "data_flow": "PlatformSetting \"masteryRules\" (global) + Center.settings + AcademicProfile.masteryRules → rules per student (centre-scoped)",
+      "related": [
+        "lib/tutoring/mastery-rules.ts, lib/tutoring/wrap-up-load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "PlatformSetting",
+        "Center",
+        "AcademicProfile"
+      ],
+      "tests": [
+        "tests/api/mastery-rules.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/mastery-rules.ts",
+      "tag": "mastery-rules",
+      "layer": "domain",
+      "description": "WF-3g (decision 3): pass mark and time factor for the wrap-up suggestion. Organisation band → centre value → per-student value.",
+      "data_flow": "PlatformSetting \"masteryRules\" (global) + Center.settings.masteryRules + AcademicProfile.masteryRules → masteryRulesFor → loadWrapUp → suggestOutcome (centre-scoped)",
+      "related": [
+        "lib/tutoring/mastery-rules-db.ts (loading)",
+        "app/api/academic/platform-settings/mastery-rules/route.ts",
+        "app/api/academic/centre-settings/mastery-rules/route.ts",
+        "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+        "components/tutoring/MasteryRulesForm.tsx",
+        "lib/tutoring/wrap-up.ts",
+        "tasks/workflow/WF-3g-mastery-rules.md"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "PlatformSetting",
+        "Center",
+        "AcademicProfile"
+      ],
+      "tests": [
+        "tests/api/mastery-rules.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/mastery-rules.test.ts",
+      "tag": "mastery-rules",
+      "layer": "test",
+      "description": "WF-3g (decision 3): pass mark and time factor, organisation band → centre value → per-student value.",
+      "data_flow": "tests → lib/tutoring/mastery-rules.ts, the three mastery-rules routes, suggestOutcome (global + centre-scoped)",
+      "related": [
+        "lib/tutoring/mastery-rules.ts",
+        "lib/tutoring/mastery-rules-db.ts",
+        "app/api/academic/platform-settings/mastery-rules/route.ts",
+        "app/api/academic/centre-settings/mastery-rules/route.ts",
+        "app/api/academic/students/[studentId]/mastery-rules/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "prisma.center.findUnique",
+      "type": "data_flow",
+      "label": "this page → prisma.center.findUnique"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "TutoringSettingsForm",
+      "type": "data_flow",
+      "label": "prisma.center.findUnique → TutoringSettingsForm"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "PUT /api/academic/centre-settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/centre-settings/mastery-rules/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings/mastery-rules",
+      "type": "data_flow",
+      "label": "Centre Settings → GET/PUT /api/academic/centre-settings/mastery-rules"
+    },
+    {
+      "from": "app/api/academic/centre-settings/mastery-rules/route.ts",
+      "to": "Center.settings.masteryRules (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings/mastery-rules → Center.settings.masteryRules (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/mastery-rules/route.ts",
+      "to": "lib/tutoring/mastery-rules.ts, components/tutoring/MasteryRulesForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/platform-settings/mastery-rules/route.ts",
+      "to": "GET/PUT /api/academic/platform-settings/mastery-rules",
+      "type": "data_flow",
+      "label": "Centre Settings (super admin) → GET/PUT /api/academic/platform-settings/mastery-rules"
+    },
+    {
+      "from": "app/api/academic/platform-settings/mastery-rules/route.ts",
+      "to": "PlatformSetting \"masteryRules\" (global)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/platform-settings/mastery-rules → PlatformSetting \"masteryRules\" (global)"
+    },
+    {
+      "from": "app/api/academic/platform-settings/mastery-rules/route.ts",
+      "to": "lib/tutoring/mastery-rules.ts, components/tutoring/MasteryRulesForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+      "to": "GET/PUT /api/academic/students/[studentId]/mastery-rules",
+      "type": "data_flow",
+      "label": "tutor's student page → GET/PUT /api/academic/students/[studentId]/mastery-rules"
+    },
+    {
+      "from": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+      "to": "AcademicProfile.masteryRules (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/students/[studentId]/mastery-rules → AcademicProfile.masteryRules (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+      "to": "lib/tutoring/mastery-rules.ts, components/tutoring/MasteryRulesForm.tsx, lib/tutor-student-access.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "User + placements + notes + sessions (plan items) + stars + homework / attendance …",
+      "type": "data_flow",
+      "label": "tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance …"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)",
+      "type": "data_flow",
+      "label": "User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "components/tutoring/GiveStar.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "lib/tutor-students.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
+      "to": "lib/rewards/load.ts (starsForStudent)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/MasteryRulesForm.tsx",
+      "to": "PUT /api/academic/platform-settings/mastery-rules (global), /api/academic/centre-settings/mastery-rules or /api/academic/students/[id]/mastery-rules (centre-scoped)",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/platform-settings/mastery-rules (global), /api/academic/centre-settings/mastery-rules or /api/academic/students/[id]/mastery-rules (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/MasteryRulesForm.tsx",
+      "to": "app/admin/settings/page.tsx, app/dashboard/tutor/students/[studentId]/page.tsx, lib/tutoring/mastery-rules.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/mastery-rules-db.ts",
+      "to": "rules per student (centre-scoped)",
+      "type": "data_flow",
+      "label": "PlatformSetting \"masteryRules\" (global) + Center.settings + AcademicProfile.masteryRules → rules per student (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/mastery-rules-db.ts",
+      "to": "lib/tutoring/mastery-rules.ts, lib/tutoring/wrap-up-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "masteryRulesFor",
+      "type": "data_flow",
+      "label": "PlatformSetting \"masteryRules\" (global) + Center.settings.masteryRules + AcademicProfile.masteryRules → masteryRulesFor"
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "loadWrapUp",
+      "type": "data_flow",
+      "label": "masteryRulesFor → loadWrapUp"
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "suggestOutcome (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadWrapUp → suggestOutcome (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "lib/tutoring/mastery-rules-db.ts (loading)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "app/api/academic/platform-settings/mastery-rules/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "app/api/academic/centre-settings/mastery-rules/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "components/tutoring/MasteryRulesForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "lib/tutoring/wrap-up.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/mastery-rules.ts",
+      "to": "tasks/workflow/WF-3g-mastery-rules.md",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/mastery-rules.test.ts",
+      "to": "lib/tutoring/mastery-rules.ts, the three mastery-rules routes, suggestOutcome (global + centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/mastery-rules.ts, the three mastery-rules routes, suggestOutcome (global + centre-scoped)"
+    },
+    {
+      "from": "tests/api/mastery-rules.test.ts",
+      "to": "lib/tutoring/mastery-rules.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/mastery-rules.test.ts",
+      "to": "lib/tutoring/mastery-rules-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/mastery-rules.test.ts",
+      "to": "app/api/academic/platform-settings/mastery-rules/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/mastery-rules.test.ts",
+      "to": "app/api/academic/centre-settings/mastery-rules/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/mastery-rules.test.ts",
+      "to": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "AcademicProfile",
+      "Center",
+      "PlatformSetting"
+    ]
+  },
+  "feature_toggles": []
+}

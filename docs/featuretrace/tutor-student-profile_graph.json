@@ -25,7 +25,7 @@
       "tag": "tutor-student-profile",
       "layer": "frontend",
       "description": "A student's record (template C): header with levels and a star, subject level cards, notes timeline, plan and recognition history.",
-      "data_flow": "tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL)",
+      "data_flow": "tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)",
       "related": [
         "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx",
         "components/tutoring/GiveStar.tsx",
@@ -84,9 +84,9 @@
     },
     {
       "from": "app/dashboard/tutor/students/[studentId]/page.tsx",
-      "to": "RecordHeader + StudentProfileClient (tabs in the URL)",
+      "to": "RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)",
       "type": "data_flow",
-      "label": "User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL)"
+      "label": "User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)"
     },
     {
       "from": "app/dashboard/tutor/students/[studentId]/page.tsx",

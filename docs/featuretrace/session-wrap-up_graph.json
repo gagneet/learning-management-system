@@ -139,7 +139,7 @@
       "tag": "session-wrap-up",
       "layer": "service",
       "description": "DB side of the wrap-up: each student's plan per lesson, attempts, register and saved outcomes, with the suggestion.",
-      "data_flow": "sessionId → StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)",
+      "data_flow": "sessionId + centreId → StudentSessionEnrollment + masteryRulesFor (WF-3g) (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)",
       "related": [
         "lib/tutoring/wrap-up.ts",
         "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
@@ -355,15 +355,15 @@
     },
     {
       "from": "lib/tutoring/wrap-up-load.ts",
-      "to": "StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord",
+      "to": "StudentSessionEnrollment + masteryRulesFor (WF-3g) (plan items, paper, attempts, outcomes) + AttendanceRecord",
       "type": "data_flow",
-      "label": "sessionId → StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord"
+      "label": "sessionId + centreId → StudentSessionEnrollment + masteryRulesFor (WF-3g) (plan items, paper, attempts, outcomes) + AttendanceRecord"
     },
     {
       "from": "lib/tutoring/wrap-up-load.ts",
       "to": "WrapUpStudent[] (centre-scoped by the caller)",
       "type": "data_flow",
-      "label": "StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)"
+      "label": "StudentSessionEnrollment + masteryRulesFor (WF-3g) (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)"
     },
     {
       "from": "lib/tutoring/wrap-up-load.ts",

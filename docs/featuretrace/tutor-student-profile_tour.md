@@ -34,7 +34,7 @@
 
 > A student's record (template C): header with levels and a star, subject level cards, notes timeline, plan and recognition history.
 
-**Data flow:** tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL)
+**Data flow:** tenancy guard → User + placements + notes + sessions (plan items) + stars + homework / attendance … → RecordHeader + StudentProfileClient (tabs in the URL) (centre-scoped)
 
 **Related files:**
 - `app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx`

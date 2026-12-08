@@ -40,6 +40,7 @@
 | `marketing-site` | 24 | domain, frontend, test | — | — |
 | `marking-ownership` | 6 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
+| `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |
 | `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |

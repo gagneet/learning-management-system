@@ -211,6 +211,89 @@
         ]
       }
     },
+    "/api/academic/centre-settings/mastery-rules": {
+      "get": {
+        "operationId": "get_api_academic_centre_settings_mastery_rules",
+        "summary": "Handled by GET (app/api/academic/centre-settings/mastery-rules/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/mastery-rules/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_centre_settings_mastery_rules",
+        "summary": "Handled by PUT (app/api/academic/centre-settings/mastery-rules/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/mastery-rules/route.ts",
+          "line": 30
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/academic/centre-settings/payment": {
       "get": {
         "operationId": "get_api_academic_centre_settings_payment",
@@ -1643,6 +1726,81 @@
         ]
       }
     },
+    "/api/academic/platform-settings/mastery-rules": {
+      "get": {
+        "operationId": "get_api_academic_platform_settings_mastery_rules",
+        "summary": "Handled by GET (app/api/academic/platform-settings/mastery-rules/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/platform-settings/mastery-rules/route.ts",
+          "line": 16
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_platform_settings_mastery_rules",
+        "summary": "Handled by PUT (app/api/academic/platform-settings/mastery-rules/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/platform-settings/mastery-rules/route.ts",
+          "line": 23
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/academic/platform-settings/session-close": {
       "get": {
         "operationId": "get_api_academic_platform_settings_session_close",
@@ -2629,6 +2787,10 @@
         ],
         "x-repolens-stores": [
           {
+            "name": "AcademicProfile",
+            "kind": "postgres_table"
+          },
+          {
             "name": "AgeAssessmentLesson",
             "kind": "postgres_table"
           },
@@ -2682,6 +2844,123 @@
           },
           {
             "name": "TutorStar",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/students/{studentId}/mastery-rules": {
+      "get": {
+        "operationId": "get_api_academic_students_studentId_mastery_rules",
+        "summary": "Handled by GET (app/api/academic/students/[studentId]/mastery-rules/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+          "line": 44
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AcademicProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_students_studentId_mastery_rules",
+        "summary": "Handled by PUT (app/api/academic/students/[studentId]/mastery-rules/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+          "line": 52
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AcademicProfile",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
             "kind": "postgres_table"
           },
           {
