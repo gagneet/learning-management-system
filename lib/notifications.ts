@@ -26,7 +26,9 @@ export type NotificationType =
   | 'ASSESSMENT_LESSON_SUBMITTED'
   | 'ASSESSMENT_PROMOTED'
   // Parent reports an absence (tutor is told)
-  | 'ABSENCE_REPORTED';
+  | 'ABSENCE_REPORTED'
+  // WF-3f: a session report is released to the family
+  | 'SESSION_REPORT_READY';
 
 export interface Notification {
   id: string;
@@ -163,6 +165,13 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}`,
     priority: 'MEDIUM',
   },
+  SESSION_REPORT_READY: {
+    type: 'SESSION_REPORT_READY',
+    title: '📝 Session report ready',
+    getMessage: (data) => `${data.studentName}'s report for "${data.sessionTitle}" on ${data.sessionDate} is ready to read.`,
+    getLink: (data) => `/dashboard/parent/reports/${data.reportId}`,
+    priority: 'MEDIUM',
+  },
 };
 
 /**
@@ -207,6 +216,7 @@ export function getNotificationIcon(type: NotificationType): string {
     ASSESSMENT_LESSON_SUBMITTED: '📖',
     ASSESSMENT_PROMOTED: '🏆',
     ABSENCE_REPORTED: '📅',
+    SESSION_REPORT_READY: '📝',
   };
 
   return icons[type];

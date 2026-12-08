@@ -231,6 +231,12 @@ export function getActionCardsForRole(
           href: "/dashboard/supervisor/today",
         },
         {
+          title: "Session reports",
+          description: "Read wrap-up reports and send them to families",
+          icon: createElement(FileText, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/reports",
+        },
+        {
           title: "Manage Users",
           description: "Add and edit staff/students",
           icon: createElement(Users, { className: "w-6 h-6" }),

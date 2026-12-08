@@ -1,0 +1,587 @@
+{
+  "tag": "session-report",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 12,
+  "nodes": [
+    {
+      "file": "app/api/academic/centre-settings/session-reports/route.ts",
+      "tag": "session-report",
+      "layer": "router",
+      "description": "WF-3f: the centre switch \"review session reports before families see them\" (default on).",
+      "data_flow": "admin settings page → PUT /api/academic/centre-settings/session-reports → Center.settings.reviewSessionReports (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-report.ts",
+        "components/tutoring/ReviewReportsForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/session-report.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/session-reports/[id]/route.ts",
+      "tag": "session-report",
+      "layer": "router",
+      "description": "WF-3f: a centre leader edits a held report's family note and releases it to the family.",
+      "data_flow": "supervisor reports page → PATCH /api/academic/session-reports/[id] {familyNote?, release?} → SessionReport;",
+      "related": [
+        "lib/tutoring/session-report-db.ts",
+        "app/dashboard/supervisor/reports/page.tsx",
+        "components/tutoring/ReportReview.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-report.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "tag": "session-report",
+      "layer": "router",
+      "description": "WF-3f: saving the wrap-up builds each family's report (held for review by default).",
+      "data_flow": "wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)",
+      "related": [
+        "lib/tutoring/wrap-up.ts",
+        "lib/tutoring/wrap-up-load.ts",
+        "lib/tutoring/carry-over.ts",
+        "lib/tutoring/outcome-progress.ts",
+        "lib/tutoring/session-report-db.ts",
+        "lib/tutoring/close-settings.ts (wrapUpDays)",
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "SessionOutcome",
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/session-wrap-up.test.ts"
+      ],
+      "line_no": 4
+    },
+    {
+      "file": "app/dashboard/parent/reports/[id]/page.tsx",
+      "tag": "session-report",
+      "layer": "frontend",
+      "description": "WF-3f: a parent reads their child's released session report (linked from the notification and email).",
+      "data_flow": "auth() (PARENT) → SessionReport (RELEASED, own child only) → SessionReportView (centre-scoped by the child)",
+      "related": [
+        "components/tutoring/SessionReportView.tsx",
+        "lib/tutoring/session-report-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/reports/page.tsx",
+      "tag": "session-report",
+      "layer": "frontend",
+      "description": "WF-3f: reports waiting for review (edit the note, send to the family), and the ones sent lately.",
+      "data_flow": "auth() (centre leaders) → SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session → SessionReportView + ReportReview (centre-scoped)",
+      "related": [
+        "components/tutoring/SessionReportView.tsx",
+        "components/tutoring/ReportReview.tsx",
+        "app/api/academic/session-reports/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/ReportReview.tsx",
+      "tag": "session-report",
+      "layer": "frontend",
+      "description": "WF-3f: the reviewer edits the family note and releases the report.",
+      "data_flow": "supervisor reports page → PATCH /api/academic/session-reports/[id] → router.refresh (centre-scoped)",
+      "related": [
+        "app/api/academic/session-reports/[id]/route.ts",
+        "app/dashboard/supervisor/reports/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-report.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/tutoring/ReviewReportsForm.tsx",
+      "tag": "session-report",
+      "layer": "frontend",
+      "description": "WF-3f: Centre Settings switch \"review session reports before families see them\".",
+      "data_flow": "admin settings page → PUT /api/academic/centre-settings/session-reports (centre-scoped)",
+      "related": [
+        "app/api/academic/centre-settings/session-reports/route.ts",
+        "app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/tutoring/SessionReportView.tsx",
+      "tag": "session-report",
+      "layer": "frontend",
+      "description": "WF-3f: one session report as the family reads it (also the reviewer's preview).",
+      "data_flow": "SessionReport.body (readReportBody) + familyNote → this view (centre-scoped by the page)",
+      "related": [
+        "lib/tutoring/session-report.ts",
+        "app/dashboard/parent/reports/[id]/page.tsx",
+        "app/dashboard/supervisor/reports/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-report.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/email.ts",
+      "tag": "session-report",
+      "layer": "service",
+      "description": "Outgoing email (WF-3f: a released session report); sends only when EMAIL_SERVER_HOST is set.",
+      "data_flow": "lib/tutoring/session-report-db.ts notifyReleased → sendEmail → SMTP (global)",
+      "related": [
+        "lib/tutoring/session-report-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-report.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/session-report-db.ts",
+      "tag": "session-report",
+      "layer": "service",
+      "description": "WF-3f: session reports in the database: saved with the wrap-up, released by a reviewer",
+      "data_flow": "wrap-up save → saveReports → SessionReport; release → notifyReleased → Notification + sendEmail to the parent (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-report.ts",
+        "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+        "app/api/academic/session-reports/[id]/route.ts",
+        "lib/email.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "SessionReport"
+      ],
+      "tests": [
+        "tests/api/session-report.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/session-report.ts",
+      "tag": "session-report",
+      "layer": "domain",
+      "description": "WF-3f: what a family is told about one session, in plain words, built from the wrap-up.",
+      "data_flow": "wrap-up (register, lessons, outcomes, stars, family note) → ReportBody (client-safe; no database)",
+      "related": [
+        "lib/tutoring/session-report-db.ts",
+        "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+        "components/tutoring/SessionReportView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-report.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/session-report.test.ts",
+      "tag": "session-report",
+      "layer": "test",
+      "description": "WF-3f: session reports: built from the wrap-up, held for review, released to the family.",
+      "data_flow": "tests → lib/tutoring/session-report.ts, session-report-db.ts, PATCH /api/academic/session-reports/[id],",
+      "related": [
+        "lib/tutoring/session-report.ts",
+        "lib/tutoring/session-report-db.ts",
+        "app/api/academic/session-reports/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/centre-settings/session-reports/route.ts",
+      "to": "PUT /api/academic/centre-settings/session-reports",
+      "type": "data_flow",
+      "label": "admin settings page → PUT /api/academic/centre-settings/session-reports"
+    },
+    {
+      "from": "app/api/academic/centre-settings/session-reports/route.ts",
+      "to": "Center.settings.reviewSessionReports (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/session-reports → Center.settings.reviewSessionReports (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/session-reports/route.ts",
+      "to": "lib/tutoring/session-report.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/centre-settings/session-reports/route.ts",
+      "to": "components/tutoring/ReviewReportsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/session-reports/[id]/route.ts",
+      "to": "PATCH /api/academic/session-reports/[id] {familyNote?, release?}",
+      "type": "data_flow",
+      "label": "supervisor reports page → PATCH /api/academic/session-reports/[id] {familyNote?, release?}"
+    },
+    {
+      "from": "app/api/academic/session-reports/[id]/route.ts",
+      "to": "SessionReport;",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/session-reports/[id] {familyNote?, release?} → SessionReport;"
+    },
+    {
+      "from": "app/api/academic/session-reports/[id]/route.ts",
+      "to": "lib/tutoring/session-report-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/session-reports/[id]/route.ts",
+      "to": "app/dashboard/supervisor/reports/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/session-reports/[id]/route.ts",
+      "to": "components/tutoring/ReportReview.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "POST /api/academic/sessions/[sessionId]/wrap-up",
+      "type": "data_flow",
+      "label": "wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/wrap-up.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/wrap-up-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/carry-over.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/outcome-progress.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/session-report-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/close-settings.ts (wrapUpDays)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/reports/[id]/page.tsx",
+      "to": "SessionReport (RELEASED, own child only)",
+      "type": "data_flow",
+      "label": "auth() (PARENT) → SessionReport (RELEASED, own child only)"
+    },
+    {
+      "from": "app/dashboard/parent/reports/[id]/page.tsx",
+      "to": "SessionReportView (centre-scoped by the child)",
+      "type": "data_flow",
+      "label": "SessionReport (RELEASED, own child only) → SessionReportView (centre-scoped by the child)"
+    },
+    {
+      "from": "app/dashboard/parent/reports/[id]/page.tsx",
+      "to": "components/tutoring/SessionReportView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/reports/[id]/page.tsx",
+      "to": "lib/tutoring/session-report-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session",
+      "type": "data_flow",
+      "label": "auth() (centre leaders) → SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session"
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "SessionReportView + ReportReview (centre-scoped)",
+      "type": "data_flow",
+      "label": "SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session → SessionReportView + ReportReview (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "components/tutoring/SessionReportView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "components/tutoring/ReportReview.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "app/api/academic/session-reports/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ReportReview.tsx",
+      "to": "PATCH /api/academic/session-reports/[id]",
+      "type": "data_flow",
+      "label": "supervisor reports page → PATCH /api/academic/session-reports/[id]"
+    },
+    {
+      "from": "components/tutoring/ReportReview.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/session-reports/[id] → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/ReportReview.tsx",
+      "to": "app/api/academic/session-reports/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ReportReview.tsx",
+      "to": "app/dashboard/supervisor/reports/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ReviewReportsForm.tsx",
+      "to": "PUT /api/academic/centre-settings/session-reports (centre-scoped)",
+      "type": "data_flow",
+      "label": "admin settings page → PUT /api/academic/centre-settings/session-reports (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/ReviewReportsForm.tsx",
+      "to": "app/api/academic/centre-settings/session-reports/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ReviewReportsForm.tsx",
+      "to": "app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/SessionReportView.tsx",
+      "to": "this view (centre-scoped by the page)",
+      "type": "data_flow",
+      "label": "SessionReport.body (readReportBody) + familyNote → this view (centre-scoped by the page)"
+    },
+    {
+      "from": "components/tutoring/SessionReportView.tsx",
+      "to": "lib/tutoring/session-report.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/SessionReportView.tsx",
+      "to": "app/dashboard/parent/reports/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/SessionReportView.tsx",
+      "to": "app/dashboard/supervisor/reports/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/email.ts",
+      "to": "sendEmail",
+      "type": "data_flow",
+      "label": "lib/tutoring/session-report-db.ts notifyReleased → sendEmail"
+    },
+    {
+      "from": "lib/email.ts",
+      "to": "SMTP (global)",
+      "type": "data_flow",
+      "label": "sendEmail → SMTP (global)"
+    },
+    {
+      "from": "lib/email.ts",
+      "to": "lib/tutoring/session-report-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-report-db.ts",
+      "to": "saveReports",
+      "type": "data_flow",
+      "label": "wrap-up save → saveReports"
+    },
+    {
+      "from": "lib/tutoring/session-report-db.ts",
+      "to": "SessionReport; release",
+      "type": "data_flow",
+      "label": "saveReports → SessionReport; release"
+    },
+    {
+      "from": "lib/tutoring/session-report-db.ts",
+      "to": "notifyReleased",
+      "type": "data_flow",
+      "label": "SessionReport; release → notifyReleased"
+    },
+    {
+      "from": "lib/tutoring/session-report-db.ts",
+      "to": "Notification + sendEmail to the parent (centre-scoped)",
+      "type": "data_flow",
+      "label": "notifyReleased → Notification + sendEmail to the parent (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/session-report-db.ts",
+      "to": "lib/tutoring/session-report.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-report-db.ts",
+      "to": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-report-db.ts",
+      "to": "app/api/academic/session-reports/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-report-db.ts",
+      "to": "lib/email.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-report.ts",
+      "to": "ReportBody (client-safe; no database)",
+      "type": "data_flow",
+      "label": "wrap-up (register, lessons, outcomes, stars, family note) → ReportBody (client-safe; no database)"
+    },
+    {
+      "from": "lib/tutoring/session-report.ts",
+      "to": "lib/tutoring/session-report-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-report.ts",
+      "to": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-report.ts",
+      "to": "components/tutoring/SessionReportView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-report.test.ts",
+      "to": "lib/tutoring/session-report.ts, session-report-db.ts, PATCH /api/academic/session-reports/[id],",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/session-report.ts, session-report-db.ts, PATCH /api/academic/session-reports/[id],"
+    },
+    {
+      "from": "tests/api/session-report.test.ts",
+      "to": "lib/tutoring/session-report.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-report.test.ts",
+      "to": "lib/tutoring/session-report-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-report.test.ts",
+      "to": "app/api/academic/session-reports/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center",
+      "SessionOutcome",
+      "SessionReport",
+      "StudentSessionEnrollment"
+    ]
+  },
+  "feature_toggles": []
+}

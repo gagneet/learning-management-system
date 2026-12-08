@@ -20,7 +20,7 @@ student finished, nothing decided whether they repeat or move on, and the parent
 | WF-3c ✅ | **Reopen** (ended by mistake, or back after a break): session or one student, until the wrap-up is saved, audited | done: `WF-3c-reopen.md` |
 | WF-3d ✅ | **Continue next time**: unfinished plan items are held and start the student's next plan, or go out as homework | done: `WF-3d-carry-over.md` (automatic; homework button later) |
 | WF-3e ✅ | **Outcome drives the next plan**: Repeat → same lesson, Advance → next, in `generateSessionPlans`; first-try accuracy kept (WF-7) | done: `WF-3e-outcome-drives-plan.md` |
-| WF-3f | **Session report** per student for the parent (and a session summary for the supervisor), optional review before release, notification | `SessionReport`; decision 5; WF-14 |
+| WF-3f ✅ | **Session report** per student for the parent (and a session summary for the supervisor), optional review before release, notification | done: `WF-3f-session-report.md` (summary and the parent's session list in WF-14) |
 
 **Acceptance (whole feature)**
 - A tutor can end one student or everyone; either leads to the same wrap-up; nothing a student did is lost when a session ends
