@@ -166,17 +166,17 @@ describe("catchUpRows — repair your week", () => {
 
 describe("lessonMap — the level's lessons as a path", () => {
   const lessons = [1, 2, 3, 4].map((n) => ({ id: `l${n}`, lessonNumber: n, title: `Lesson ${n}` }));
-  it("marked lessons are done, submitted ones wait for marking, the first other one is next", () => {
-    const map = lessonMap(lessons, [
-      { lessonId: "l1", status: "MARKED" },
-      { lessonId: "l2", status: "SUBMITTED" },
-      { lessonId: "l3", status: "NEEDS_REVISION" },
-    ]);
-    expect(map.map((l) => l.state)).toEqual(["done", "waiting", "next", "todo"]);
+  const c = (lessonId: string, status: string, pct: number | null = 90) => ({ lessonId, status, percentageScore: pct, score: pct, maxScore: 100 });
+  it("mastered lessons are done, submitted ones wait, sent back needs another go, the first other one is next", () => {
+    const map = lessonMap(lessons, [c("l1", "MARKED"), c("l2", "SUBMITTED"), c("l3", "NEEDS_REVISION")], 80);
+    expect(map.map((l) => l.state)).toEqual(["done", "waiting", "again", "next"]);
   });
-  it("edge: nothing started → lesson 1 is next; all marked → none is next", () => {
-    expect(lessonMap(lessons, []).map((l) => l.state)).toEqual(["next", "todo", "todo", "todo"]);
-    expect(lessonMap(lessons, lessons.map((l) => ({ lessonId: l.id, status: "MARKED" }))).every((l) => l.state === "done")).toBe(true);
+  it("R2-1: marked below the pass mark needs another go, not mastered", () => {
+    expect(lessonMap(lessons, [c("l1", "MARKED", 57)], 80)[0].state).toBe("again");
+  });
+  it("edge: nothing started → lesson 1 is next; all mastered → none is next", () => {
+    expect(lessonMap(lessons, [], 80).map((l) => l.state)).toEqual(["next", "todo", "todo", "todo"]);
+    expect(lessonMap(lessons, lessons.map((l) => c(l.id, "MARKED")), 80).every((l) => l.state === "done")).toBe(true);
   });
 });
 

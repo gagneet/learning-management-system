@@ -17,7 +17,7 @@
       ],
       "callers": [
         "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383",
-        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171"
+        "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172"
       ],
       "stores": [
         "ActivityLog",
@@ -216,7 +216,7 @@
         "served": true,
         "static_chain": [
           "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383",
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171",
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172",
           "POST /api/v1/tutor-notes",
           "app/api/v1/tutor-notes/route.ts:141",
           "ActivityLog",
@@ -227,7 +227,7 @@
         ],
         "caller_locations": [
           "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383",
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171"
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172"
         ],
         "handler_locations": [
           "app/api/v1/tutor-notes/route.ts:141"

@@ -21,7 +21,6 @@ flowchart LR
     style n_router fill:#bfdbfe,color:#1e3a5f
 
     subgraph n_domain["🏛 Domain"]
-        n_lib_academic_lesson_progress_ts{{"lesson-progress.ts<br/><small>After a level lesson is marked: recount the level'…</small>"}}
         n_lib_marking_claim_ts{{"claim.ts<br/><small>Persist a WorkMark so that a release happens at mo…</small>"}}
         n_lib_marking_load_ts{{"load.ts<br/><small>DB side of the queue: gather markable work across …</small>"}}
         n_lib_marking_queue_ts{{"queue.ts<br/><small>Pure queue logic: one shape for every markable ite…</small>"}}
@@ -82,10 +81,6 @@ flowchart LR
     n_flow_n_app_dashboard_assessor_rubrics_page_tsx_1 --> n_lib_marking_rubrics_ts
     n_flow_n_app_dashboard_assessor_rubrics_page_tsx_3["cards with criterion tables"]
     n_lib_marking_rubrics_ts --> n_flow_n_app_dashboard_assessor_rubrics_page_tsx_3
-    n_flow_n_lib_academic_lesson_progress_ts_1["refreshLessonProgress"]
-    n_lib_marking_load_ts --> n_flow_n_lib_academic_lesson_progress_ts_1
-    n_flow_n_lib_academic_lesson_progress_ts_2["StudentAgeAssessment (+ notify the placing tutor)"]
-    n_flow_n_lib_academic_lesson_progress_ts_1 --> n_flow_n_lib_academic_lesson_progress_ts_2
     n_flow_n_lib_marking_claim_ts_0["saveMark"]
     n_flow_n_lib_marking_claim_ts_1["persistMark: create (unique kind+itemId) or compare-and-set DRAFT"]
     n_flow_n_lib_marking_claim_ts_0 --> n_flow_n_lib_marking_claim_ts_1
@@ -107,7 +102,6 @@ flowchart LR
     n_app_dashboard_assessor_AssessorQueue_tsx -.- n_app_api_v1_marking_queue_marks_route_ts
     n_app_dashboard_assessor_page_tsx -.- n_lib_marking_load_ts
     n_app_dashboard_assessor_page_tsx -.- n_lib_marking_queue_ts
-    n_lib_academic_lesson_progress_ts -.- n_lib_marking_load_ts
     n_lib_marking_claim_ts -.- n_lib_marking_load_ts
     n_lib_marking_load_ts -.- n_lib_marking_queue_ts
     n_lib_marking_load_ts -.- n_lib_marking_rubrics_ts
@@ -127,7 +121,7 @@ flowchart LR
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_v1_marking_queue_marks_route_ts,n_app_api_v1_marking_queue_route_ts,n_app_dashboard_assessor_page_tsx,n_app_dashboard_assessor_promotions_page_tsx,n_app_dashboard_assessor_rubrics_page_tsx routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_academic_lesson_progress_ts,n_lib_marking_claim_ts,n_lib_marking_load_ts,n_lib_marking_queue_ts,n_lib_marking_rubrics_ts domainClass
+    class n_lib_marking_claim_ts,n_lib_marking_load_ts,n_lib_marking_queue_ts,n_lib_marking_rubrics_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
     class n_tests_api_marking_claim_test_ts,n_tests_api_marking_queue_test_ts,n_tests_assessor_queue_spec_ts testClass
 ```

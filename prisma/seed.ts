@@ -3546,9 +3546,9 @@ async function main() {
         placedById:         teacher1.id,
         placementMethod:    p.method,
         placementNotes:     `Initial placement via ${p.method.toLowerCase().replace(/_/g, ' ')}.`,
-        // WF-12: "ready for the level test" follows the centre's rule (25 lessons at the level), recounted after the term is seeded
-        status:             p.lessonsCompleted >= 25 ? 'PROMOTION_PENDING' : 'ACTIVE',
-        readyForPromotion:  p.lessonsCompleted >= 25,
+        // R2-1: readiness follows the centre's rule (every lesson of the level mastered), recounted after the term is seeded
+        status:             'ACTIVE',
+        readyForPromotion:  false,
         placedAt:           JOINED,
         centreId:           center1.id,
       },

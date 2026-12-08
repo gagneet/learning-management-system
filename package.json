@@ -31,7 +31,8 @@
     "job:escalateTickets": "tsx scripts/escalateTickets.ts",
     "job:updateOverdueCatchups": "tsx scripts/updateOverdueCatchups.ts",
     "job:closeExpiredSessions": "tsx scripts/closeExpiredSessions.ts",
-    "job:remindUnresolvedSessions": "tsx scripts/remindUnresolvedSessions.ts"
+    "job:remindUnresolvedSessions": "tsx scripts/remindUnresolvedSessions.ts",
+    "job:recountLessonProgress": "tsx scripts/recountLessonProgress.ts"
   },
   "repository": {
     "type": "git",

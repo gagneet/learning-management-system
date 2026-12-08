@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatInZone } from "@/lib/academic/timezone";
+import { curriculumGap } from "@/lib/academic/promotion-readiness";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, X, Plus, Save, Pencil } from "lucide-react";
 
@@ -43,6 +44,8 @@ type Placement = {
   id: string;
   subject: string;
   lessonsCompleted: number;
+  /** Lessons the placement's level has for its centre (R2-1). */
+  lessonsRequired: number;
   currentLessonNumber: number;
   readyForPromotion: boolean;
   status: string;
@@ -418,8 +421,11 @@ function LessonInlineEditPanel({
 
 function LessonsTab({
   lessonsBySubject: initialLessonsBySubject,
+  testSubjects,
 }: {
   lessonsBySubject: Record<string, Lesson[]>;
+  /** Subjects with a promotion test at this level (R2-1 curriculum check). */
+  testSubjects: string[];
 }) {
   const [lessonsBySubject, setLessonsBySubject] = useState<Record<string, Lesson[]>>(
     initialLessonsBySubject
@@ -431,7 +437,7 @@ function LessonsTab({
   const [expandedLessonId, setExpandedLessonId] = useState<string | null>(null);
 
   const lessons = lessonsBySubject[selectedSubject] ?? [];
-  const progressPct = Math.min((lessons.length / 25) * 100, 100);
+  const selectedGap = curriculumGap(lessons.length, testSubjects.includes(selectedSubject));
 
   function toggleLesson(lessonId: string) {
     setExpandedLessonId((prev) => (prev === lessonId ? null : lessonId));
@@ -483,34 +489,19 @@ function LessonsTab({
         })}
       </div>
 
-      {/* Progress bar */}
+      {/* R2-1: what a student needs at this level: every lesson, then the promotion test */}
       <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            {SUBJECT_SHORT[selectedSubject] ?? selectedSubject} Lesson Coverage
+            {SUBJECT_SHORT[selectedSubject] ?? selectedSubject} at this level
           </span>
           <span className="text-sm font-semibold text-gray-900 dark:text-white">
-            {lessons.length} / 25 lessons
+            {lessons.length} lesson{lessons.length !== 1 ? "s" : ""}
           </span>
         </div>
-        <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-3">
-          <div
-            className={`h-3 rounded-full transition-all duration-500 ${
-              lessons.length >= 25
-                ? "bg-green-500"
-                : lessons.length >= 15
-                ? "bg-blue-500"
-                : lessons.length >= 5
-                ? "bg-yellow-500"
-                : "bg-red-400"
-            }`}
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-        <p className="text-xs text-gray-400 mt-1.5">
-          {lessons.length >= 25
-            ? "Complete — all 25 lessons added."
-            : `${25 - lessons.length} more lesson${25 - lessons.length !== 1 ? "s" : ""} needed to complete this level.`}
+        <p className={`text-xs mt-1.5 ${selectedGap ? "text-amber-700 dark:text-amber-300" : "text-gray-500 dark:text-gray-400"}`}>
+          {selectedGap ??
+            `A student who masters all ${lessons.length} lesson${lessons.length !== 1 ? "s" : ""} is ready for the promotion test.`}
         </p>
       </div>
 
@@ -1169,12 +1160,12 @@ function StudentsTab({ placements }: { placements: Placement[] }) {
                           <div
                             className="bg-blue-500 h-1.5 rounded-full"
                             style={{
-                              width: `${Math.min((placement.lessonsCompleted / 25) * 100, 100)}%`,
+                              width: `${placement.lessonsRequired > 0 ? Math.min((placement.lessonsCompleted / placement.lessonsRequired) * 100, 100) : 0}%`,
                             }}
                           />
                         </div>
                         <span className="text-xs text-gray-600 dark:text-gray-400 tabular-nums">
-                          {placement.lessonsCompleted}/25
+                          {placement.lessonsCompleted}/{placement.lessonsRequired}
                         </span>
                       </div>
                     </td>
@@ -1297,33 +1288,20 @@ export function AssessmentLevelDetailClient({ level, timeZone }: { level: LevelD
         {/* Per-subject lesson coverage summary */}
         <div className="mt-5 pt-5 border-t border-gray-100 dark:border-gray-700">
           <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
-            Lesson coverage by subject
+            Lessons and promotion test by subject
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
             {SUBJECTS.map((subject) => {
               const count = level.lessonsBySubject[subject]?.length ?? 0;
-              const pct = Math.min((count / 25) * 100, 100);
+              const gap = curriculumGap(count, level.promotionTests.some((t) => t.subject === subject));
               return (
                 <div key={subject} className="text-center">
-                  <div
-                    className={`text-xs font-semibold px-2 py-0.5 rounded-full mb-1.5 ${SUBJECT_COLORS[subject] ?? ""}`}
-                  >
-                    {SUBJECT_SHORT[subject]}: {count}/25
+                  <div className={`text-xs font-semibold px-2 py-0.5 rounded-full mb-1.5 ${SUBJECT_COLORS[subject] ?? ""}`}>
+                    {SUBJECT_SHORT[subject]}: {count} lesson{count !== 1 ? "s" : ""}
                   </div>
-                  <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1.5">
-                    <div
-                      className={`h-1.5 rounded-full ${
-                        count >= 25
-                          ? "bg-green-500"
-                          : count >= 15
-                          ? "bg-blue-500"
-                          : count >= 5
-                          ? "bg-yellow-400"
-                          : "bg-red-400"
-                      }`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
+                  <p className={`text-[11px] ${gap ? "text-amber-700 dark:text-amber-300" : "text-green-700 dark:text-green-300"}`}>
+                    {gap ?? "Test set"}
+                  </p>
                 </div>
               );
             })}
@@ -1362,7 +1340,7 @@ export function AssessmentLevelDetailClient({ level, timeZone }: { level: LevelD
       {/* Tab content */}
       <div>
         {activeTab === "lessons" && (
-          <LessonsTab lessonsBySubject={level.lessonsBySubject} />
+          <LessonsTab lessonsBySubject={level.lessonsBySubject} testSubjects={level.promotionTests.map((t) => t.subject)} />
         )}
         {activeTab === "promotionTests" && (
           <PromotionTestsTab levelId={level.id} promotionTests={level.promotionTests} timeZone={timeZone} />

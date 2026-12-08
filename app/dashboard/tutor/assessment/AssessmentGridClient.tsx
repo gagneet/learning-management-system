@@ -73,7 +73,7 @@ function PlacementCell({ placement, subject }: { placement: PlacementData; subje
         {placement.ageGap !== null && ` · ${placement.ageGap >= 0 ? "+" : ""}${placement.ageGap} yr`}
       </span>
       <span className="font-mono text-[11px] text-ink-2 dark:text-gray-300">
-        L{placement.currentLessonNumber}/25{placement.australianYear ? ` · ${placement.australianYear}` : ""}
+        Lesson {placement.currentLessonNumber}{placement.australianYear ? ` · ${placement.australianYear}` : ""}
       </span>
       {placement.readyForPromotion && (
         <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B2D8A] dark:text-purple-300">

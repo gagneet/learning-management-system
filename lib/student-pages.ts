@@ -4,6 +4,7 @@
 // Related: lib/student-home.ts (dates in the centre's zone, homework rows, subject levels)
 //          lib/student-band.ts (age tier)
 // Tests: tests/api/student-pages.test.ts
+import { lessonVerdict, type CompletionForMastery } from "@/lib/academic/promotion-readiness";
 import type { CatchUpStatus, HomeworkStatus, PromotionOutcome, SessionMode, SessionStatus } from "@prisma/client";
 import type { StudentTier } from "@/lib/student-band";
 import { dayDiff, dayKey, dueWords, longDate } from "@/lib/student-home";
@@ -206,21 +207,22 @@ export function catchUpRows(list: CatchUpInput[], now: Date, tz: string): CatchU
 
 // ── Levels ────────────────────────────────────────────────────────────────────
 
-export type LessonState = "done" | "waiting" | "next" | "todo";
-export const LESSON_STATE_LABEL: Record<LessonState, string> = { done: "Mastered", waiting: "Waiting for marking", next: "Next", todo: "Not yet" };
+export type LessonState = "done" | "again" | "waiting" | "next" | "todo";
+export const LESSON_STATE_LABEL: Record<LessonState, string> = { done: "Mastered", again: "Needs another go", waiting: "Waiting for marking", next: "Next", todo: "Not yet" };
 
-/** A level's lessons in order: marked → done, submitted → waiting, the first other one → next. */
+/** R2-1: a lesson is done only when mastered at the pass mark; marked below it (or sent back) needs another go. */
 export function lessonMap<L extends { id: string; lessonNumber: number; title: string }>(
   lessons: L[],
-  completions: { lessonId: string; status: string }[],
+  completions: (CompletionForMastery & { lessonId: string })[],
+  passMark: number,
 ): (L & { state: LessonState })[] {
-  const status = new Map(completions.map((c) => [c.lessonId, c.status]));
+  const verdict = new Map(completions.map((c) => [c.lessonId, lessonVerdict(c, passMark)]));
   let nextFound = false;
   return [...lessons]
     .sort((a, b) => a.lessonNumber - b.lessonNumber)
     .map((l) => {
-      const s = status.get(l.id);
-      let state: LessonState = s === "MARKED" ? "done" : s === "SUBMITTED" ? "waiting" : "todo";
+      const v = verdict.get(l.id) ?? null;
+      let state: LessonState = v === "mastered" ? "done" : v ?? "todo";
       if (state === "todo" && !nextFound) {
         state = "next";
         nextFound = true;

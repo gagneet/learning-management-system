@@ -5,6 +5,7 @@
 // Related: lib/supervisor/assessment-analytics.ts, app/dashboard/tutor/_home/MyDayView.tsx (the same chart),
 //          app/dashboard/supervisor/class-assessment/page.tsx
 // Tests: tests/api/assessment-analytics.test.ts, tests/assessment-phase5-6.spec.ts
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Star, Users } from "lucide-react";
@@ -60,6 +61,8 @@ export default async function ClassAssessmentDetailPage({
                 select: {
                   id: true,
                   subject: true,
+                  centreId: true,
+                  currentAgeId: true,
                   lessonsCompleted: true,
                   readyForPromotion: true,
                   currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
@@ -80,6 +83,8 @@ export default async function ClassAssessmentDetailPage({
 
   const now = new Date();
   const base = `/dashboard/supervisor/class-assessment/${classData.id}`;
+  // R2-1: each placement counts to the lessons its level has.
+  const required = new Map((await withLessonsRequired(classData.members.flatMap((m) => m.student.studentAgeAssessments))).map((p) => [p.id, p.lessonsRequired]));
   const students = classData.members.map((m) => m.student);
   const present = SUBJECTS.filter((s) => students.some((st) => st.studentAgeAssessments.some((p) => p.subject === s)));
   const subject = present.find((s) => s === sp.subject) ?? null;
@@ -172,7 +177,7 @@ export default async function ClassAssessmentDetailPage({
                           <span className="flex flex-col">
                             <span className="font-medium">{p.currentAge.displayLabel}{p.currentAge.australianYear ? ` · ${p.currentAge.australianYear}` : ""}</span>
                             <span className="flex items-center gap-1 text-xs text-ink-2 dark:text-gray-300">
-                              {p.lessonsCompleted}/25 lessons
+                              {p.lessonsCompleted}/{required.get(p.id) ?? 0} lessons
                               {p.readyForPromotion && (
                                 <>
                                   <Star className="h-3 w-3 text-[#4E43B8] dark:text-indigo-300" aria-hidden="true" />

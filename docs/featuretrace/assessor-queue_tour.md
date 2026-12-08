@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/marking-claim.test.ts`, `tests/api/marking-queue.test.ts` |
-| Files in chain | 14 |
+| Files in chain | 13 |
 
 ---
 
@@ -93,19 +93,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 7** — `lib/academic/lesson-progress.ts`
-
-> After a level lesson is marked: recount the level's lessons and flag readiness for promotion.
-
-**Data flow:** lesson-completions route / assessor release (lib/marking/load.ts) → refreshLessonProgress → StudentAgeAssessment (+ notify the placing tutor)
-
-**Related files:**
-- `app/api/v1/student-placements/[id]/lesson-completions/route.ts`
-- `lib/marking/load.ts`
-
----
-
-**Step 8** — `lib/marking/claim.ts`
+**Step 7** — `lib/marking/claim.ts`
 
 > Persist a WorkMark so that a release happens at most once (no double write-through).
 
@@ -116,7 +104,7 @@
 
 ---
 
-**Step 9** — `lib/marking/load.ts`
+**Step 8** — `lib/marking/load.ts`
 
 > DB side of the queue: gather markable work across four sources, save drafts, release marks.
 
@@ -131,7 +119,7 @@
 
 ---
 
-**Step 10** — `lib/marking/queue.ts`
+**Step 9** — `lib/marking/queue.ts`
 
 > Pure queue logic: one shape for every markable item, oldest first, ages, SLA, KPIs.
 
@@ -144,7 +132,7 @@
 
 ---
 
-**Step 11** — `lib/marking/rubrics.ts`
+**Step 10** — `lib/marking/rubrics.ts`
 
 > Rubrics: four criteria scored 0–4 per subject, and validation of a rubric mark.
 
@@ -156,7 +144,7 @@
 
 ### 🧪 Test Layer
 
-**Step 12** — `tests/api/marking-claim.test.ts`
+**Step 11** — `tests/api/marking-claim.test.ts`
 
 > A mark is released at most once, even when two releases race (review on #89).
 
@@ -166,7 +154,7 @@
 
 ---
 
-**Step 13** — `tests/api/marking-queue.test.ts`
+**Step 12** — `tests/api/marking-queue.test.ts`
 
 > The Assessor role and its marking queue: who may see it, how it sorts, rubric totals, release.
 
@@ -180,7 +168,7 @@
 
 ---
 
-**Step 14** — `tests/assessor-queue.spec.ts`
+**Step 13** — `tests/assessor-queue.spec.ts`
 
 > E2E: the Assessor signs in to the marking queue; other roles can't open it.
 

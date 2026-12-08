@@ -1,16 +1,25 @@
-// @featuretrace:assessor-queue — After a level lesson is marked: recount the level's lessons and flag readiness for promotion.
+// @featuretrace:promotion-readiness — After a level lesson is marked: recount the level's mastered lessons and flag readiness for promotion.
 // Layer: domain
-// Data flow: lesson-completions route / assessor release (lib/marking/load.ts) → refreshLessonProgress → StudentAgeAssessment (+ notify the placing tutor)
+// Data flow: lesson-completions route / assessor release (lib/marking/load.ts) / wrap-up Advance → refreshLessonProgress
+//            → levelLessonNumbers + masteryRulesFor → StudentAgeAssessment (+ notify the placing tutor) (centre-scoped)
 // Related: app/api/v1/student-placements/[id]/lesson-completions/route.ts
 //          lib/marking/load.ts
-// (moved unchanged from the lesson-completions route so the assessor queue shares it)
+//          lib/academic/promotion-readiness.ts
+//          lib/academic/promotion-readiness-db.ts
+// Tests: tests/api/lesson-progress.test.ts
+import type { Prisma, TuitionSubject } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
+import { levelProgress, masteredLessonNumbers } from "@/lib/academic/promotion-readiness";
+import { levelKey, levelLessonNumbers } from "@/lib/academic/promotion-readiness-db";
+import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
+import { DEFAULT_RULES } from "@/lib/tutoring/mastery-rules";
 
 export interface PlacementForProgress {
   id: string;
   studentId: string;
-  subject: string;
+  centreId: string;
+  subject: TuitionSubject;
   readyForPromotion: boolean;
   currentAgeId: string;
 }
@@ -18,29 +27,31 @@ export interface PlacementForProgress {
 /** Returns true when this marking made the student ready for promotion. */
 export async function refreshLessonProgress(placement: PlacementForProgress): Promise<boolean> {
   const placementId = placement.id;
-  // Count completed/marked lessons for this placement
-  const completed = await prisma.ageLessonCompletion.findMany({
-    where: {
-      placementId,
-      status: { in: ["MARKED", "COMPLETED"] },
-      // Only the current level counts: completions from before a promotion stay as history.
-      lesson: { assessmentAgeId: placement.currentAgeId },
-    },
-    select: { lesson: { select: { lessonNumber: true } } },
-  });
-  // Distinct lesson numbers: a platform lesson and the centre lesson that later
-  // superseded it are the same step and must not count twice.
-  const completedCount = new Set(completed.map((c) => c.lesson.lessonNumber)).size;
+  const [completed, levels, rules] = await Promise.all([
+    prisma.ageLessonCompletion.findMany({
+      where: {
+        placementId,
+        status: { in: ["MARKED", "COMPLETED"] },
+        // Only the current level counts: completions from before a promotion stay as history.
+        lesson: { assessmentAgeId: placement.currentAgeId },
+      },
+      select: { status: true, percentageScore: true, score: true, maxScore: true, lesson: { select: { lessonNumber: true } } },
+    }),
+    levelLessonNumbers([placement]),
+    masteryRulesFor(placement.centreId, [placement.studentId]),
+  ]);
+  // R2-1: every lesson the level has, each at or above the student's pass mark (WF-3g).
+  const passMark = (rules.get(placement.studentId) ?? DEFAULT_RULES).passMark;
+  const level = levels.get(levelKey(placement)) ?? new Set<number>();
+  const mastered = masteredLessonNumbers(completed.map((c) => ({ ...c, lessonNumber: c.lesson.lessonNumber })), passMark, level).size;
+  const progress = levelProgress(mastered, level.size);
 
-  const placementUpdateData: Record<string, unknown> = {
-    lessonsCompleted: completedCount,
+  // A placement already flagged stays ready (its tutor has been told); only a new readiness is written.
+  const becameReady = progress.ready && !placement.readyForPromotion;
+  const placementUpdateData: Prisma.StudentAgeAssessmentUncheckedUpdateInput = {
+    lessonsCompleted: progress.mastered,
+    ...(becameReady && { readyForPromotion: true, status: "PROMOTION_PENDING" }),
   };
-
-  const becameReady = completedCount >= 25 && !placement.readyForPromotion;
-  if (becameReady) {
-    placementUpdateData.readyForPromotion = true;
-    placementUpdateData.status = "PROMOTION_PENDING";
-  }
 
   await prisma.studentAgeAssessment.update({
     where: { id: placementId },

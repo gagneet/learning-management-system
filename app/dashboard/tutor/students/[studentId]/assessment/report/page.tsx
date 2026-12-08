@@ -2,6 +2,7 @@
 // Layer: frontend
 // Data flow: RBAC + centre / parent check → StudentAgeAssessment (+ lessons, attempts, history) → AssessmentReportClient
 // Related: app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -122,10 +123,11 @@ export default async function AssessmentReportPage({ params }: Props) {
             : null,
           center: { name: student.center.name },
         }}
-        placements={placements.map((p) => ({
+        placements={(await withLessonsRequired(placements)).map((p) => ({
           id: p.id,
           subject: p.subject,
           lessonsCompleted: p.lessonsCompleted,
+          lessonsRequired: p.lessonsRequired,
           status: p.status,
           readyForPromotion: p.readyForPromotion,
           placedAt: p.placedAt.toISOString(),

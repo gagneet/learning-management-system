@@ -11,7 +11,7 @@
 | `assessment-grid` | 4 | domain, frontend, test | — | — |
 | `assessment-risk` | 4 | domain, frontend, test | — | — |
 | `assessor-moderation` | 3 | domain, router | — | — |
-| `assessor-queue` | 14 | domain, frontend, router, test | — | — |
+| `assessor-queue` | 13 | domain, frontend, router, test | — | — |
 | `assessor-turnaround` | 3 | domain, router | — | — |
 | `attendance-marking` | 4 | domain, frontend, test | — | — |
 | `audit-ip` | 2 | domain, test | — | — |
@@ -51,6 +51,7 @@
 | `parent-session` | 9 | domain, frontend, router, test | — | — |
 | `parent-sessions` | 4 | domain, frontend, test | — | — |
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
+| `promotion-readiness` | 4 | domain, script, service | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
 | `session-close-settings` | 6 | domain, frontend, router, test | — | — |
 | `session-end` | 4 | router, service, test | — | — |

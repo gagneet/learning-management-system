@@ -1,7 +1,7 @@
 {
   "tag": "assessor-queue",
   "generated_by": "repolens featuretrace map",
-  "node_count": 14,
+  "node_count": 13,
   "nodes": [
     {
       "file": "app/api/v1/marking-queue/marks/route.ts",
@@ -95,22 +95,6 @@
       "data_flow": "auth() → MARKING_QUEUE_VIEW → RUBRIC_LIBRARY (lib/marking/rubrics.ts) → cards with criterion tables",
       "related": [
         "lib/marking/rubrics.ts, app/dashboard/assessor/AssessorQueue.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
-      "file": "lib/academic/lesson-progress.ts",
-      "tag": "assessor-queue",
-      "layer": "domain",
-      "description": "After a level lesson is marked: recount the level's lessons and flag readiness for promotion.",
-      "data_flow": "lesson-completions route / assessor release (lib/marking/load.ts) → refreshLessonProgress → StudentAgeAssessment (+ notify the placing tutor)",
-      "related": [
-        "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-        "lib/marking/load.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -428,30 +412,6 @@
     {
       "from": "app/dashboard/assessor/rubrics/page.tsx",
       "to": "lib/marking/rubrics.ts, app/dashboard/assessor/AssessorQueue.tsx",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "lib/academic/lesson-progress.ts",
-      "to": "refreshLessonProgress",
-      "type": "data_flow",
-      "label": "lesson-completions route / assessor release (lib/marking/load.ts) → refreshLessonProgress"
-    },
-    {
-      "from": "lib/academic/lesson-progress.ts",
-      "to": "StudentAgeAssessment (+ notify the placing tutor)",
-      "type": "data_flow",
-      "label": "refreshLessonProgress → StudentAgeAssessment (+ notify the placing tutor)"
-    },
-    {
-      "from": "lib/academic/lesson-progress.ts",
-      "to": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "lib/academic/lesson-progress.ts",
-      "to": "lib/marking/load.ts",
       "type": "related",
       "label": ""
     },

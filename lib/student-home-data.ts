@@ -5,6 +5,7 @@
 //          components/student-home/YoungHome.tsx
 //          components/student-home/MiddleHome.tsx
 //          components/student-home/TeenHome.tsx
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import type { PlanItemKind, SessionMode, SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
@@ -131,7 +132,7 @@ export async function loadStudentHome(
     prisma.studentAgeAssessment.findMany({
       where: { studentId: user.id, centreId, status: { notIn: ["ARCHIVED", "COMPLETED"] } },
       select: {
-        id: true, subject: true, lessonsCompleted: true, status: true, readyForPromotion: true,
+        id: true, subject: true, centreId: true, currentAgeId: true, lessonsCompleted: true, status: true, readyForPromotion: true,
         currentAge: { select: { ageYear: true, ageMonth: true, australianYear: true } },
         historyLog: { select: { createdAt: true, toAge: { select: { ageYear: true, ageMonth: true } } }, orderBy: { createdAt: "asc" } },
       },
@@ -179,7 +180,7 @@ export async function loadStudentHome(
         }
       : null;
 
-  const levels = subjectLevels(placements, dob, now);
+  const levels = subjectLevels(await withLessonsRequired(placements), dob, now);
   // Maths when it has a history, else the first subject that has one.
   const withHistory = placements.filter((p) => p.historyLog.length > 0);
   const chartFrom = withHistory.find((p) => p.subject === "MATHEMATICS") ?? withHistory[0];

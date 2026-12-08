@@ -13,7 +13,7 @@ import { LevelProgress } from "@/components/ui/LevelProgress";
 import { Banner } from "@/components/ui/Banner";
 import { signed } from "@/components/charts/scale";
 import { formatInZone } from "@/lib/academic/timezone";
-import { LESSONS_PER_LEVEL, levelBand, subjectShort } from "@/lib/tutor-students";
+import { levelBand, subjectShort } from "@/lib/tutor-students";
 import type { StudentAssessmentClient } from "./StudentAssessmentClient";
 import type { ComponentProps } from "react";
 
@@ -86,13 +86,13 @@ function SubjectCard({ p, chronoAge, studentId, timeZone }: { p: Placement; chro
             <span className="rounded-full bg-subtle px-2 py-0.5 text-[11px] font-semibold text-ink-2 dark:bg-gray-700 dark:text-gray-200">{words(p.status)}</span>
           )}
         </div>
-        <LevelProgress done={Math.min(p.lessonsCompleted, LESSONS_PER_LEVEL)} total={LESSONS_PER_LEVEL} label={`${subjectShort(p.subject)} level ${p.currentAge.displayLabel}`} />
+        <LevelProgress done={Math.min(p.lessonsCompleted, p.lessonsRequired)} total={p.lessonsRequired} label={`${subjectShort(p.subject)} level ${p.currentAge.displayLabel}`} />
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2 dark:text-gray-300">
           <span>
-            Lesson {p.currentLessonNumber} of {LESSONS_PER_LEVEL}
+            Lesson {Math.min(p.currentLessonNumber, p.lessonsRequired)} of {p.lessonsRequired}
           </span>
           <span>
-            {p.lessonsCompleted} / {LESSONS_PER_LEVEL} completed
+            {p.lessonsCompleted} / {p.lessonsRequired} mastered
           </span>
           <span>{graded} graded</span>
           {p.initialAge && p.initialAge.id !== p.currentAge.id && <span>Started at {p.initialAge.displayLabel}</span>}

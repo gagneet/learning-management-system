@@ -10,9 +10,7 @@ import {
   levelByTerm,
   levelStory,
   modeLabel,
-  nextStep,
   progressTag,
-  readyForLevelTest,
   subjectName,
   termFigure,
   termPoints,
@@ -89,12 +87,10 @@ describe("labels", () => {
     expect(whenLabel(new Date("2026-12-07T05:00:00Z"), TZ)).toBe("Mon 7 Dec · 4:00 PM");
   });
 
-  it("mode, fraction, next step", () => {
+  it("mode, fraction", () => {
     expect(modeLabel("PHYSICAL")).toBe("In room");
     expect(modeLabel("ONLINE")).toBe("Online");
     expect(termFigure(11, 12, "No sessions marked this term")).toBe("11 / 12");
-    expect(nextStep(20)).toBe("5 lessons to the next level test");
-    expect(nextStep(24)).toBe("1 lesson to the next level test");
   });
 });
 
@@ -102,16 +98,6 @@ describe("WF-12: empty figures say what they mean", () => {
   it("no homework set → says so, not a dash", () => {
     expect(termFigure(0, 0, "No homework set this term")).toBe("No homework set this term");
     expect(termFigure(0, 3, "No homework set this term")).toBe("0 / 3");
-  });
-});
-
-describe("WF-12: ready for the level test follows the centre's rule (25 lessons)", () => {
-  it("6 of 25 is never ready, whatever a stored flag says; 25 is", () => {
-    expect(readyForLevelTest(6)).toBe(false);
-    expect(nextStep(6)).toBe("19 lessons to the next level test");
-    expect(readyForLevelTest(25)).toBe(true);
-    expect(nextStep(25)).toBe("Ready for the next level test");
-    expect(nextStep(31)).toBe("Ready for the next level test");
   });
 });
 

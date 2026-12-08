@@ -7,6 +7,8 @@
 //          lib/parent-child.ts
 //          app/dashboard/parent/ParentDashboardView.tsx
 //          app/dashboard/parent/ChildPills.tsx
+import { levelProgress, nextStepText } from "@/lib/academic/promotion-readiness";
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -29,8 +31,6 @@ import {
   levelByTerm,
   levelStory,
   modeLabel,
-  nextStep,
-  LESSONS_PER_LEVEL,
   progressTag,
   relativeDay,
   subjectName,
@@ -88,6 +88,10 @@ export default async function ParentDashboardPage() {
       where: { studentId: child.id, status: { not: "ARCHIVED" } },
       select: {
         subject: true,
+        centreId: true,
+        currentAgeId: true,
+        status: true,
+        readyForPromotion: true,
         lessonsCompleted: true,
         placedAt: true,
         currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
@@ -177,10 +181,11 @@ export default async function ParentDashboardPage() {
   ]);
 
   // ── How {child} is going ───────────────────────────────────────────────────
-  const subjects: ParentView["subjects"] = placements.map((p) => {
+  const subjects: ParentView["subjects"] = (await withLessonsRequired(placements)).map((p) => {
     const level = levelLabel(p.currentAge, "FAMILY");
     const gap = age === null ? null : levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth);
-    const done = Math.min(LESSONS_PER_LEVEL, p.lessonsCompleted);
+    // R2-1: every lesson the level has, each at the pass mark (same rule as the student and tutor see)
+    const lp = levelProgress(p.lessonsCompleted, p.lessonsRequired, p.readyForPromotion || p.status === "PROMOTION_PENDING");
     // WF-12: the latest change agrees with the level shown (a move back after a promotion is said, not hidden)
     const story = levelStory(
       level,
@@ -199,8 +204,9 @@ export default async function ParentDashboardPage() {
       level,
       expected: age === null ? null : `Age-expected: ${yearName(expectedYear(age))}`,
       tag: gap === null ? null : progressTag(gap),
-      done,
-      next: nextStep(p.lessonsCompleted),
+      done: lp.mastered,
+      total: lp.required,
+      next: nextStepText(lp),
       change: latestChange(story),
     };
   });

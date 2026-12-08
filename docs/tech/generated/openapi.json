@@ -6689,7 +6689,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:247"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:250"
         ],
         "x-repolens-stores": [
           {
@@ -6865,7 +6865,15 @@
         ],
         "x-repolens-stores": [
           {
+            "name": "AcademicProfile",
+            "kind": "postgres_table"
+          },
+          {
             "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgeAssessmentLesson",
             "kind": "postgres_table"
           },
           {
@@ -6982,7 +6990,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:730"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:721"
         ],
         "x-repolens-stores": [
           {
@@ -7181,7 +7189,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:145"
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:146"
         ],
         "x-repolens-stores": [
           {
@@ -7792,10 +7800,14 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:112",
           "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252"
         ],
         "x-repolens-stores": [
+          {
+            "name": "AcademicProfile",
+            "kind": "postgres_table"
+          },
           {
             "name": "AgeAssessmentLesson",
             "kind": "postgres_table"
@@ -7822,6 +7834,10 @@
           },
           {
             "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
             "kind": "postgres_table"
           },
           {
@@ -8196,6 +8212,10 @@
             "kind": "postgres_table"
           },
           {
+            "name": "AgePromotionTest",
+            "kind": "postgres_table"
+          },
+          {
             "name": "AttendanceRecord",
             "kind": "postgres_table"
           },
@@ -8313,7 +8333,7 @@
         ],
         "x-repolens-callers": [
           "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:383",
-          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:171"
+          "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172"
         ],
         "x-repolens-stores": [
           {

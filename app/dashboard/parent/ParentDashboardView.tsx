@@ -15,7 +15,7 @@ import { Armchair, BookOpen, Calculator, Cpu, FlaskConical, MonitorSmartphone, P
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { LineChart } from "@/components/charts/LineChart";
 import { SERIES } from "@/lib/design/tokens";
-import { LESSONS_PER_LEVEL, TAGS, yearShort, type ProgressTag } from "@/lib/parent-overview";
+import { TAGS, yearShort, type ProgressTag } from "@/lib/parent-overview";
 import ReportAbsenceButton from "@/components/parent/ReportAbsenceButton";
 import { ChildPills, type ChildPill } from "./ChildPills";
 
@@ -28,6 +28,8 @@ export interface SubjectCard {
   expected: string | null;
   tag: ProgressTag | null;
   done: number;
+  /** Lessons the level has (R2-1). */
+  total: number;
   next: string;
   /** WF-12: the latest level change, agreeing with `level` ("Moved up from Year 3 · 2 Dec 2026"). */
   change?: string | null;
@@ -111,7 +113,7 @@ function Subject({ s }: { s: SubjectCard }) {
         <span data-testid="level-label" className="text-[30px] font-semibold leading-tight text-ink dark:text-white">{s.level}</span>
         {s.expected && <span className="text-[13px] text-ink-2 dark:text-gray-300">{s.expected}</span>}
       </p>
-      <LevelProgress done={s.done} total={LESSONS_PER_LEVEL} label={`${s.name} lessons at ${s.level}`} color="#5B4FC4" />
+      <LevelProgress done={s.done} total={s.total} label={`${s.name} lessons at ${s.level}`} color="#5B4FC4" />
       <p className="text-[13px] text-ink-2 dark:text-gray-300">{s.next}</p>
       {s.change && <p className="text-xs text-ink-3 dark:text-gray-400">{s.change}</p>}
     </li>

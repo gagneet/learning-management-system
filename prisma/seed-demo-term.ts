@@ -13,7 +13,8 @@ import type { AttendanceStatus, SessionMode, SessionStatus, TuitionSubject } fro
 import type { prisma as Client } from '../lib/prisma';
 import { zonedParts, zonedTimeToUtc } from '../lib/academic/timezone';
 import { resolveLessons, visibleCurriculum } from '../lib/academic/curriculum';
-import { readyForLevelTest } from '../lib/parent-overview';
+import { levelProgress, masteredLessonNumbers } from '../lib/academic/promotion-readiness';
+import { DEFAULT_RULES } from '../lib/tutoring/mastery-rules';
 
 type Db = typeof Client;
 /** Back into the previous school term, so "vs last term" compares real numbers. */
@@ -247,16 +248,21 @@ async function lessonQueues(db: Db, centreId: string, studentIds: string[]) {
   return queues;
 }
 
+type SeedCompletion = { status: string; percentageScore: number | null; score: number | null; maxScore: number | null; lesson: { assessmentAgeId: string; lessonNumber: number } };
+
 /**
- * WF-12: the same rule as refreshLessonProgress (lib/academic/lesson-progress.ts): distinct marked lessons at the current
- * level only (work from before a promotion stays history), ready for the level test at 25.
+ * R2-1: the same rule as refreshLessonProgress (lib/academic/lesson-progress.ts): distinct lessons of the current level
+ * (work from before a promotion stays history) mastered at the pass mark; ready once every lesson of the level is.
  */
 export function placementProgress(
-  completions: { status: string; lesson: { assessmentAgeId: string; lessonNumber: number } }[],
+  completions: SeedCompletion[],
   currentAgeId: string,
+  levelLessons: ReadonlySet<number>,
+  passMark: number = DEFAULT_RULES.passMark,
 ): { lessonsCompleted: number; ready: boolean } {
-  const lessons = new Set(completions.filter((c) => c.status === 'MARKED' && c.lesson.assessmentAgeId === currentAgeId).map((c) => c.lesson.lessonNumber));
-  return { lessonsCompleted: lessons.size, ready: readyForLevelTest(lessons.size) };
+  const here = completions.filter((c) => c.lesson.assessmentAgeId === currentAgeId).map((c) => ({ ...c, lessonNumber: c.lesson.lessonNumber }));
+  const p = levelProgress(masteredLessonNumbers(here, passMark, levelLessons).size, levelLessons.size);
+  return { lessonsCompleted: p.mastered, ready: p.ready };
 }
 
 /** Placement counters follow the marked lessons, so level cards, the lesson count and "ready for the test" agree. */
@@ -265,19 +271,24 @@ async function syncPlacementCounts(db: Db, centreId: string) {
     where: { centreId },
     select: {
       id: true, subject: true, currentAgeId: true, status: true,
-      lessonCompletions: { select: { status: true, lesson: { select: { assessmentAgeId: true, lessonNumber: true } } } },
+      lessonCompletions: { select: { status: true, percentageScore: true, score: true, maxScore: true, lesson: { select: { assessmentAgeId: true, lessonNumber: true } } } },
     },
   });
-  // The last lesson of each level and subject this centre can see (platform or its own), so a placement never points past its level.
-  const levels = await db.ageAssessmentLesson.groupBy({
-    by: ['assessmentAgeId', 'subject'],
+  // The lessons of each level and subject this centre teaches (its own row replaces the platform's), so a placement never
+  // points past its level and "ready" means every one of them.
+  const rows = await db.ageAssessmentLesson.findMany({
     where: { isActive: true, ...visibleCurriculum(centreId) },
-    _max: { lessonNumber: true },
+    select: { assessmentAgeId: true, subject: true, lessonNumber: true, centreId: true },
   });
-  const lastOf = new Map(levels.map((l) => [`${l.assessmentAgeId}|${l.subject}`, l._max.lessonNumber ?? 1]));
+  const levelOf = new Map<string, Set<number>>();
+  for (const l of resolveLessons(rows)) {
+    const key = `${l.assessmentAgeId}|${l.subject}`;
+    levelOf.set(key, (levelOf.get(key) ?? new Set<number>()).add(l.lessonNumber));
+  }
   for (const p of placements) {
-    const { lessonsCompleted: done, ready } = placementProgress(p.lessonCompletions, p.currentAgeId);
-    const last = lastOf.get(`${p.currentAgeId}|${p.subject}`) ?? 1;
+    const level = levelOf.get(`${p.currentAgeId}|${p.subject}`) ?? new Set<number>();
+    const { lessonsCompleted: done, ready } = placementProgress(p.lessonCompletions, p.currentAgeId, level);
+    const last = Math.max(1, ...level);
     const status = ready ? 'PROMOTION_PENDING' : p.status === 'PROMOTION_PENDING' ? 'ACTIVE' : p.status;
     await db.studentAgeAssessment.update({
       where: { id: p.id },

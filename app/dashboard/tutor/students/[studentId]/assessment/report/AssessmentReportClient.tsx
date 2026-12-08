@@ -7,7 +7,6 @@
 import { useState, type CSSProperties } from "react";
 import { ArrowUpCircle, Link2, Printer } from "lucide-react";
 import { DocPage, primaryButton, secondaryButton } from "@/components/templates";
-import { LESSONS_PER_LEVEL } from "@/lib/tutor-students";
 import { formatInZone } from "@/lib/academic/timezone";
 
 
@@ -53,6 +52,8 @@ interface Placement {
   id: string;
   subject: string;
   lessonsCompleted: number;
+  /** Lessons the current level has (R2-1). */
+  lessonsRequired: number;
   status: string;
   readyForPromotion: boolean;
   placedAt: string;
@@ -107,8 +108,8 @@ const words = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g
 const formatRole = (role: string) => role.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 const label = "font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400";
 
-function LessonGrid({ lessonCompletions }: { lessonCompletions: LessonCompletion[] }) {
-  const cells = Array.from({ length: LESSONS_PER_LEVEL }, (_, i) => {
+function LessonGrid({ lessonCompletions, total }: { lessonCompletions: LessonCompletion[]; total: number }) {
+  const cells = Array.from({ length: total }, (_, i) => {
     const lc = lessonCompletions.find((l) => l.lesson.lessonNumber === i + 1);
     return { n: i + 1, status: lc?.status ?? "NOT_STARTED", title: lc?.lesson.title ?? `Lesson ${i + 1}` };
   });
@@ -119,7 +120,7 @@ function LessonGrid({ lessonCompletions }: { lessonCompletions: LessonCompletion
     .join(", ");
   return (
     <div>
-      <div role="img" aria-label={`Lessons 1 to ${LESSONS_PER_LEVEL}: ${counts}`} className="grid max-w-[260px] grid-cols-5 gap-1">
+      <div role="img" aria-label={`Lessons 1 to ${total}: ${counts}`} className="grid max-w-[260px] grid-cols-5 gap-1">
         {cells.map((c) => {
           const t = LESSON_CELL[c.status] ?? LESSON_CELL.NOT_STARTED;
           return (
@@ -163,10 +164,10 @@ function PlacementDetail({ placement, timeZone }: { placement: Placement; timeZo
             )}
           </dl>
           <p className="text-[13px] text-ink-2 dark:text-gray-300">
-            <strong className="text-ink dark:text-white">{placement.lessonsCompleted}</strong> of {LESSONS_PER_LEVEL} completed · <strong className="text-ink dark:text-white">{graded}</strong> graded
+            <strong className="text-ink dark:text-white">{placement.lessonsCompleted}</strong> of {placement.lessonsRequired} mastered · <strong className="text-ink dark:text-white">{graded}</strong> graded
           </p>
-          <p className={label}>Lesson progress (1–{LESSONS_PER_LEVEL})</p>
-          <LessonGrid lessonCompletions={placement.lessonCompletions} />
+          <p className={label}>Lesson progress (1–{placement.lessonsRequired})</p>
+          <LessonGrid lessonCompletions={placement.lessonCompletions} total={placement.lessonsRequired} />
         </div>
         <div className="flex flex-col gap-4 text-[13px]">
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-ink-2 dark:text-gray-300">
@@ -311,10 +312,10 @@ export function AssessmentReportClient({ student, placements, reportGeneratedBy,
                     {p.currentAge.australianYear && <span className="ml-2 text-xs font-normal text-ink-2 dark:text-gray-300">{p.currentAge.australianYear}</span>}
                   </p>
                   <div className="h-1.5 overflow-hidden rounded-full bg-[#EFECE5]" style={EXACT} aria-hidden="true">
-                    <span className="block h-full rounded-full bg-[#0E7C86]" style={{ width: `${Math.min(100, (p.lessonsCompleted / LESSONS_PER_LEVEL) * 100)}%`, ...EXACT }} />
+                    <span className="block h-full rounded-full bg-[#0E7C86]" style={{ width: `${Math.min(100, (p.lessonsCompleted / Math.max(1, p.lessonsRequired)) * 100)}%`, ...EXACT }} />
                   </div>
                   <p className="text-xs text-ink-2 dark:text-gray-300">
-                    {p.lessonsCompleted} / {LESSONS_PER_LEVEL} lessons · {words(p.status)}
+                    {p.lessonsCompleted} / {p.lessonsRequired} lessons · {words(p.status)}
                   </p>
                   {p.readyForPromotion && (
                     <p className="flex items-center gap-1 text-xs font-semibold text-[#1F5C39] dark:text-green-300">

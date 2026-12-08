@@ -6,6 +6,7 @@
 //          components/tutoring/LevelGapBar.tsx
 // Tests: tests/api/tutor-students.test.ts
 
+import { levelProgress } from "@/lib/academic/promotion-readiness";
 import type { Prisma } from "@prisma/client";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
@@ -102,9 +103,6 @@ const SHORT: Record<string, string> = { MATHEMATICS: "Maths" };
 /** MATHEMATICS → Maths, ENGLISH → English. */
 export const subjectShort = (s: string): string => SHORT[s] ?? s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 
-/** Lessons in one level (lib/academic/lesson-progress.ts marks a placement ready at 25). */
-export const LESSONS_PER_LEVEL = 25;
-
 export interface LevelCard {
   subject: string;
   /** "9.3". */
@@ -120,22 +118,26 @@ export interface LevelCard {
 
 /** One card per placed subject, in subject order, with lessons done and level minus age. */
 export function levelCards(
-  placements: { subject: string; lessonsCompleted: number; readyForPromotion: boolean; status: string; currentAge: { displayLabel: string; australianYear: string | null; ageYear: number; ageMonth: number } }[],
+  placements: { subject: string; lessonsCompleted: number; lessonsRequired: number; readyForPromotion: boolean; status: string; currentAge: { displayLabel: string; australianYear: string | null; ageYear: number; ageMonth: number } }[],
   dob: Date | null,
   now: Date,
 ): LevelCard[] {
   return [...placements]
     .sort((a, b) => a.subject.localeCompare(b.subject))
-    .map((p) => ({
-      subject: subjectShort(p.subject),
-      level: p.currentAge.displayLabel,
-      levelYear: p.currentAge.australianYear,
-      done: Math.min(LESSONS_PER_LEVEL, p.lessonsCompleted),
-      total: LESSONS_PER_LEVEL,
-      gap: averageGap(dob, [p.currentAge], now),
-      ready: p.readyForPromotion,
-      status: p.status,
-    }));
+    .map((p) => {
+      // R2-1: out of the lessons the level has; ready on the same rule as the student and parent see.
+      const lp = levelProgress(p.lessonsCompleted, p.lessonsRequired, p.readyForPromotion || p.status === "PROMOTION_PENDING");
+      return {
+        subject: subjectShort(p.subject),
+        level: p.currentAge.displayLabel,
+        levelYear: p.currentAge.australianYear,
+        done: lp.mastered,
+        total: lp.required,
+        gap: averageGap(dob, [p.currentAge], now),
+        ready: lp.ready,
+        status: p.status,
+      };
+    });
 }
 
 /** The assessment page's words for level vs age (same cut-offs as before the redesign). */

@@ -77,15 +77,16 @@ describe("applyAdvances", () => {
     expect(tx.sessionPlanItem.update).toHaveBeenCalledWith({ where: { id: "p1" }, data: { ageLessonId: "L4", title: "Fractions: computer practice", exerciseId: "x4" } });
   });
 
-  it("edge: a lesson already marked keeps its mark; a lesson that is not the current one, or the last, does not move the placement", async () => {
+  it("edge: a lesson already marked keeps its mark; a lesson that is not the current one, or the level's last (R2-1), does not move the placement", async () => {
     tx.ageLessonCompletion.findUnique.mockResolvedValue({ status: "MARKED" });
     tx.studentAgeAssessment.findFirst.mockResolvedValue({ ...PLACEMENT, currentLessonNumber: 7 });
     await run([change(null, "ADVANCE")]);
     expect(tx.ageLessonCompletion.upsert).not.toHaveBeenCalled();
     expect(tx.studentAgeAssessment.update).not.toHaveBeenCalled();
 
-    tx.ageAssessmentLesson.findUnique.mockResolvedValue({ ...LESSON4, lessonNumber: 25 });
-    tx.studentAgeAssessment.findFirst.mockResolvedValue({ ...PLACEMENT, currentLessonNumber: 25 });
+    tx.ageAssessmentLesson.findUnique.mockResolvedValue({ ...LESSON4, lessonNumber: 6 });
+    tx.studentAgeAssessment.findFirst.mockResolvedValue({ ...PLACEMENT, currentLessonNumber: 6 });
+    tx.ageAssessmentLesson.findMany.mockResolvedValue([]); // the level has 6 lessons
     tx.ageLessonCompletion.findUnique.mockResolvedValue(null);
     await run([change(null, "ADVANCE")]);
     expect(tx.ageLessonCompletion.upsert).toHaveBeenCalledTimes(1);
@@ -109,7 +110,7 @@ describe("applyAdvances", () => {
     expect(tx.ageLessonCompletion.upsert).not.toHaveBeenCalled();
   });
 
-  it("edge: no next session booked, or the next lesson not written yet → the placement still moves, no plan change", async () => {
+  it("edge: no next session booked → the placement still moves, no plan change; no next lesson in the level → nothing moves", async () => {
     tx.studentSessionEnrollment.findFirst.mockResolvedValue(null);
     await run([change(null, "ADVANCE")]);
     expect(tx.studentAgeAssessment.update).toHaveBeenCalled();
@@ -119,6 +120,7 @@ describe("applyAdvances", () => {
     tx.studentAgeAssessment.findFirst.mockResolvedValue(PLACEMENT);
     tx.ageAssessmentLesson.findMany.mockResolvedValue([]);
     await run([change(null, "ADVANCE")]);
+    expect(tx.studentAgeAssessment.update).not.toHaveBeenCalled();
     expect(tx.sessionPlanItem.findMany).not.toHaveBeenCalled();
   });
 });

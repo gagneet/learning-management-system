@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { gamificationFor } from "@/lib/gamification-settings";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { relativeDay, subjectLevels } from "@/lib/student-home";
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { badgeTiles, certificates, prizeState } from "@/lib/student-awards";
 import AwardsView from "@/components/student-awards/AwardsView";
 import { starLabel } from "@/lib/rewards/stars";
@@ -33,7 +34,7 @@ export default async function StudentGamificationPage() {
     prisma.badgeAward.findMany({ where: { userId: user.id }, select: { badgeId: true, awardedAt: true } }),
     prisma.studentAgeAssessment.findMany({
       where: { studentId: user.id, centreId, status: { notIn: ["ARCHIVED", "COMPLETED"] } },
-      select: { id: true, subject: true, lessonsCompleted: true, status: true, readyForPromotion: true, currentAge: { select: { ageYear: true, ageMonth: true, australianYear: true } } },
+      select: { id: true, subject: true, centreId: true, currentAgeId: true, lessonsCompleted: true, status: true, readyForPromotion: true, currentAge: { select: { ageYear: true, ageMonth: true, australianYear: true } } },
       orderBy: { subject: "asc" },
     }),
     prisma.ageAssessmentHistory.findMany({
@@ -57,7 +58,7 @@ export default async function StudentGamificationPage() {
   ]);
 
   const balance = profile?.totalXP ?? profile?.xp ?? 0;
-  const levels = subjectLevels(placements, me?.dateOfBirth ?? null, now);
+  const levels = subjectLevels(await withLessonsRequired(placements), me?.dateOfBirth ?? null, now);
   const pendingIds = new Set(pending.map((p) => p.awardId));
 
   return (

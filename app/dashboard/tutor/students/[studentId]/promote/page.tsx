@@ -3,6 +3,7 @@
 // Data flow: centre check → StudentAgeAssessment + resolvePromotionTests (centre curriculum) → PromoteStudentClient
 // Related: app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx
 //          lib/academic/curriculum.ts
+import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import type { ComponentProps } from "react";
 import { TuitionSubject } from "@prisma/client";
 import { auth } from "@/lib/auth";
@@ -127,7 +128,7 @@ export default async function PromoteStudentPage({ params, searchParams }: Props
         ) : (
           <PromoteStudentClient
             student={{ id: student.id, name: student.name ?? "Student", chronoAge }}
-            placements={placements}
+            placements={await withLessonsRequired(placements)}
             promotionTests={clientTests}
             selectedPlacementId={placementId}
             tutorId={user.id}

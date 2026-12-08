@@ -19,8 +19,8 @@ function view(over: Partial<ParentView> = {}): ParentView {
       { id: "c2", name: "Mia Patel", sub: "age 6", initials: "MP", colour: "#2F62B8" },
     ],
     subjects: [
-      { subject: "MATHEMATICS", name: "Numeracy", level: "Year 5", expected: "Age-expected: Year 5", tag: "on", done: 20, next: "5 lessons to the next level test" },
-      { subject: "READING", name: "Reading", level: "Year 4", expected: "Age-expected: Year 5", tag: "help", done: 3, next: "22 lessons to the next level test" },
+      { subject: "MATHEMATICS", name: "Numeracy", level: "Year 5", expected: "Age-expected: Year 5", tag: "on", done: 4, total: 6, next: "2 lessons to the next level test" },
+      { subject: "READING", name: "Reading", level: "Year 4", expected: "Age-expected: Year 5", tag: "help", done: 3, total: 6, next: "3 lessons to the next level test" },
     ],
     chart: { subject: "Numeracy", labels: ["Term 1", "Term 2", "Term 3", "Term 4"], level: [4, 4, 5, 5], expected: [4, 5, 5, 5], min: 3, max: 6 },
     sessions: [
@@ -57,9 +57,9 @@ describe("ParentDashboardView", () => {
     const t = text(renderToStaticMarkup(h(ParentDashboardView, { v: view() })));
     expect(t).toContain("Numeracy On track Year 5 Age-expected: Year 5");
     expect(t).toContain("Reading Extra support Year 4");
-    expect(t).toContain("5 lessons to the next level test");
+    expect(t).toContain("2 lessons to the next level test");
     const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
-    expect(html).toContain('aria-valuetext="20 of 25 lessons"');
+    expect(html).toContain('aria-valuetext="4 of 6 lessons"'); // R2-1: out of the lessons the level has
   });
 
   it("the level line has a data table with Year labels, never an assessment age", () => {

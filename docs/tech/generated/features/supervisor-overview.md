@@ -13,45 +13,47 @@ mindmap
     m3["Code: router"]
       m4["app/api/v1/supervisor-overview/export/route.ts"]
     m5["Code: service"]
-      m6["lib/academic/route-helpers.ts"]
-      m7["lib/supervisor-money.ts"]
-      m8["lib/supervisor/overview.ts"]
-    m9["Code: model"]
-      m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m11["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m12["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m13["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m14["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m15["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m16["prisma/migrations/20261201090000_paper_work/migration.sql"]
-      m17["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
-      m18["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m19["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m20["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
-      m21["prisma/schema.prisma"]
-    m22["Code: frontend"]
-      m23["app/dashboard/supervisor/SupervisorAnalyticsView.tsx"]
-    m24["Stores"]
-      m25["Center (PostgreSQL table)"]
-      m26["StudentSessionEnrollment (PostgreSQL table)"]
-      m27["Session (PostgreSQL table)"]
-      m28["AttendanceRecord (PostgreSQL table)"]
-      m29["AgeLessonCompletion (PostgreSQL table)"]
-      m30["User (PostgreSQL table)"]
-      m31["PaperWork (PostgreSQL table)"]
-      m32["HomeworkAssignment (PostgreSQL table)"]
-      m33["Refund (PostgreSQL table)"]
-      m34["Invoice (PostgreSQL table)"]
-      m35["Payment (PostgreSQL table)"]
-      m36["StudentAgeAssessment (PostgreSQL table)"]
-      m37["CatchUpPackage (PostgreSQL table)"]
+      m6["lib/academic/promotion-readiness-db.ts"]
+      m7["lib/academic/route-helpers.ts"]
+      m8["lib/supervisor-money.ts"]
+      m9["lib/supervisor/overview.ts"]
+    m10["Code: model"]
+      m11["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m12["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m13["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m14["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m15["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m16["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m17["prisma/migrations/20261201090000_paper_work/migration.sql"]
+      m18["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m19["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m20["prisma/migrations/20261209130000_attendance_location/migration.sql"]
+      m21["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
+      m22["prisma/schema.prisma"]
+    m23["Code: frontend"]
+      m24["app/dashboard/supervisor/SupervisorAnalyticsView.tsx"]
+    m25["Stores"]
+      m26["Center (PostgreSQL table)"]
+      m27["AgePromotionTest (PostgreSQL table)"]
+      m28["StudentSessionEnrollment (PostgreSQL table)"]
+      m29["Session (PostgreSQL table)"]
+      m30["AttendanceRecord (PostgreSQL table)"]
+      m31["AgeLessonCompletion (PostgreSQL table)"]
+      m32["User (PostgreSQL table)"]
+      m33["PaperWork (PostgreSQL table)"]
+      m34["HomeworkAssignment (PostgreSQL table)"]
+      m35["Refund (PostgreSQL table)"]
+      m36["Invoice (PostgreSQL table)"]
+      m37["Payment (PostgreSQL table)"]
+      m38["StudentAgeAssessment (PostgreSQL table)"]
+      m39["CatchUpPackage (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/supervisor-overview/export` | app/api/v1/supervisor-overview/export/route.ts:12 | app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384 | AgeLessonCompletion, AttendanceRecord, CatchUpPackage, Center, HomeworkAssignment, Invoice, PaperWork, Payment, Refund, Session, StudentAgeAssessment, StudentSessionEnrollment, User | exact |
+| GET | `/api/v1/supervisor-overview/export` | app/api/v1/supervisor-overview/export/route.ts:12 | app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384 | AgeLessonCompletion, AgePromotionTest, AttendanceRecord, CatchUpPackage, Center, HomeworkAssignment, Invoice, PaperWork, Payment, Refund, Session, StudentAgeAssessment, StudentSessionEnrollment, User | exact |
 
 ## Pages
 
@@ -63,6 +65,7 @@ None found.
 |---|---|
 | app/api/v1/supervisor-overview/export/route.ts | router |
 | app/dashboard/supervisor/SupervisorAnalyticsView.tsx | frontend |
+| lib/academic/promotion-readiness-db.ts | service |
 | lib/academic/route-helpers.ts | service |
 | lib/supervisor-money.ts | service |
 | lib/supervisor/overview.ts | service |
@@ -91,7 +94,7 @@ Start with `repolens analyze --query supervisor-overview`. If you add runtime te
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/supervisor-overview/export` | feature endpoint | app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384 → GET /api/v1/supervisor-overview/export → app/api/v1/supervisor-overview/export/route.ts:12 → AgeLessonCompletion → AttendanceRecord → CatchUpPackage → Center → HomeworkAssignment → Invoice → PaperWork → Payment → Refund → Session → StudentAgeAssessment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/supervisor-overview/export` | feature endpoint | app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384 → GET /api/v1/supervisor-overview/export → app/api/v1/supervisor-overview/export/route.ts:12 → AgeLessonCompletion → AgePromotionTest → AttendanceRecord → CatchUpPackage → Center → HomeworkAssignment → Invoice → PaperWork → Payment → Refund → Session → StudentAgeAssessment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

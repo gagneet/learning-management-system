@@ -12,7 +12,7 @@ import { Award, BookOpen, Calculator, Cpu, FlaskConical, PenLine, Star } from "l
 import { RecordHeader, PageBody } from "@/components/templates";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { Chip } from "@/components/ui/Chip";
-import { LESSONS_PER_LEVEL, TAGS, type LevelChange, type ProgressTag } from "@/lib/parent-overview";
+import { TAGS, type LevelChange, type ProgressTag } from "@/lib/parent-overview";
 
 export interface AssessmentSubject {
   id: string;
@@ -23,6 +23,8 @@ export interface AssessmentSubject {
   expected: string | null;
   tag: ProgressTag | null;
   done: number;
+  /** Lessons the level has (R2-1). */
+  total: number;
   next: string;
   ready: boolean;
   /** "Started at Year 3 on 3 Feb 2026". */
@@ -71,10 +73,10 @@ function SubjectPanel({ s }: { s: AssessmentSubject }) {
         <span data-testid="level-label" className="text-[30px] font-semibold leading-tight text-ink dark:text-white">{s.level}</span>
         {s.expected && <span className="text-[13px] text-ink-2 dark:text-gray-300">{s.expected}</span>}
       </p>
-      <LevelProgress done={s.done} total={LESSONS_PER_LEVEL} label={`${s.name} lessons at ${s.level}`} color="#5B4FC4" />
+      <LevelProgress done={s.done} total={s.total} label={`${s.name} lessons at ${s.level}`} color="#5B4FC4" />
       <p className="flex flex-wrap justify-between gap-2 text-[13px] text-ink-2 dark:text-gray-300">
         <span>{s.next}</span>
-        <span className="font-mono text-xs">{s.done} / {LESSONS_PER_LEVEL} lessons</span>
+        <span className="font-mono text-xs">{s.done} / {s.total} lessons</span>
       </p>
       {s.started && <p className="text-xs text-ink-3 dark:text-gray-400">{s.started}</p>}
 

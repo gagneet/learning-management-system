@@ -21,6 +21,8 @@ interface Props {
     id: string;
     subject: string;
     lessonsCompleted: number;
+    /** Lessons the level has (R2-1). */
+    lessonsRequired: number;
     readyForPromotion: boolean;
     currentAge: {
       displayLabel: string;
@@ -405,8 +407,8 @@ export function LessonDetailClient({
                 <dd className={infoValue}>{difficulty >= 75 ? "Challenging" : difficulty >= 50 ? "Moderate" : "Foundational"}</dd>
               </div>
               <div className={info}>
-                <dt className={infoLabel}>Lessons done at this level</dt>
-                <dd className={infoValue}>{placement.lessonsCompleted} of 25</dd>
+                <dt className={infoLabel}>Lessons mastered at this level</dt>
+                <dd className={infoValue}>{placement.lessonsCompleted} of {placement.lessonsRequired}</dd>
               </div>
               {lesson.strandArea && (
                 <div className={info}>

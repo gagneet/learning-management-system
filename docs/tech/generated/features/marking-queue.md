@@ -18,55 +18,61 @@ mindmap
       m8["app/api/v1/marking-queue/route.ts"]
     m9["Code: service"]
       m10["lib/academic/lesson-progress.ts"]
-      m11["lib/audit.ts"]
-      m12["lib/gamification-settings.ts"]
-      m13["lib/gamification-utils.ts"]
-      m14["lib/marking/claim.ts"]
-      m15["lib/marking/load.ts"]
-      m16["lib/marking/ownership-db.ts"]
-      m17["lib/marking/tutor-load.ts"]
-      m18["lib/tutoring/work-record.ts"]
-    m19["Code: model"]
-      m20["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m21["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m22["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m23["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m24["prisma/migrations/20261201040000_work_record/migration.sql"]
-      m25["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m26["prisma/migrations/20261201090000_paper_work/migration.sql"]
-      m27["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m28["prisma/migrations/20261202120000_assessor_role/migration.sql"]
-      m29["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
-      m30["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m31["prisma/migrations/20261208170000_attempt_first_try/migration.sql"]
-      m32["prisma/schema.prisma"]
-    m33["Code: frontend"]
-      m34["app/dashboard/assessor/AssessorQueue.tsx"]
-      m35["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
-    m36["Stores"]
-      m37["XPTransaction (PostgreSQL table)"]
-      m38["GamificationProfile (PostgreSQL table)"]
-      m39["PaperWork (PostgreSQL table)"]
-      m40["HomeworkAssignment (PostgreSQL table)"]
-      m41["AgeLessonCompletion (PostgreSQL table)"]
-      m42["AgePromotionAttempt (PostgreSQL table)"]
-      m43["StudentSessionEnrollment (PostgreSQL table)"]
-      m44["ActivityLog (PostgreSQL table)"]
-      m45["Center (PostgreSQL table)"]
-      m46["AuditEvent (PostgreSQL table)"]
-      m47["WorkMark (PostgreSQL table)"]
-      m48["User (PostgreSQL table)"]
-      m49["StudentAgeAssessment (PostgreSQL table)"]
-      m50["ExerciseAttempt (PostgreSQL table)"]
-    m51["Gaps"]
-      m52["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/marking-queue/route.ts"]
+      m11["lib/academic/promotion-readiness-db.ts"]
+      m12["lib/audit.ts"]
+      m13["lib/gamification-settings.ts"]
+      m14["lib/gamification-utils.ts"]
+      m15["lib/marking/claim.ts"]
+      m16["lib/marking/load.ts"]
+      m17["lib/marking/ownership-db.ts"]
+      m18["lib/marking/tutor-load.ts"]
+      m19["lib/tutoring/mastery-rules-db.ts"]
+      m20["lib/tutoring/work-record.ts"]
+    m21["Code: model"]
+      m22["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m23["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m24["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m25["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m26["prisma/migrations/20261201040000_work_record/migration.sql"]
+      m27["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m28["prisma/migrations/20261201090000_paper_work/migration.sql"]
+      m29["prisma/migrations/20261201150000_spelling_age/migration.sql"]
+      m30["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m31["prisma/migrations/20261202120000_assessor_role/migration.sql"]
+      m32["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m33["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m34["prisma/migrations/20261208170000_attempt_first_try/migration.sql"]
+      m35["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
+      m36["prisma/schema.prisma"]
+    m37["Code: frontend"]
+      m38["app/dashboard/assessor/AssessorQueue.tsx"]
+      m39["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
+    m40["Stores"]
+      m41["XPTransaction (PostgreSQL table)"]
+      m42["GamificationProfile (PostgreSQL table)"]
+      m43["PaperWork (PostgreSQL table)"]
+      m44["HomeworkAssignment (PostgreSQL table)"]
+      m45["AgeLessonCompletion (PostgreSQL table)"]
+      m46["AgePromotionAttempt (PostgreSQL table)"]
+      m47["AgeAssessmentLesson (PostgreSQL table)"]
+      m48["AcademicProfile (PostgreSQL table)"]
+      m49["StudentSessionEnrollment (PostgreSQL table)"]
+      m50["ActivityLog (PostgreSQL table)"]
+      m51["Center (PostgreSQL table)"]
+      m52["AuditEvent (PostgreSQL table)"]
+      m53["WorkMark (PostgreSQL table)"]
+      m54["User (PostgreSQL table)"]
+      m55["StudentAgeAssessment (PostgreSQL table)"]
+      m56["ExerciseAttempt (PostgreSQL table)"]
+    m57["Gaps"]
+      m58["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/marking-queue/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/marking-queue/marks` | app/api/v1/marking-queue/marks/route.ts:19 | app/dashboard/assessor/AssessorQueue.tsx:186 | ActivityLog, AgeLessonCompletion, AgePromotionAttempt, AuditEvent, Center, GamificationProfile, HomeworkAssignment, PaperWork, StudentAgeAssessment, StudentSessionEnrollment, User, WorkMark, XPTransaction | exact |
+| POST | `/api/v1/marking-queue/marks` | app/api/v1/marking-queue/marks/route.ts:19 | app/dashboard/assessor/AssessorQueue.tsx:186 | AcademicProfile, ActivityLog, AgeAssessmentLesson, AgeLessonCompletion, AgePromotionAttempt, AuditEvent, Center, GamificationProfile, HomeworkAssignment, PaperWork, StudentAgeAssessment, StudentSessionEnrollment, User, WorkMark, XPTransaction | exact |
 | POST | `/api/v1/marking-queue/claim` | app/api/v1/marking-queue/claim/route.ts:20 | app/dashboard/assessor/AssessorQueue.tsx:164, app/dashboard/tutor/marking/TutorMarkingQueue.tsx:215 | AgeLessonCompletion, AgePromotionAttempt, AuditEvent, HomeworkAssignment, PaperWork, User, WorkMark | exact |
 | GET | `/api/v1/marking-queue` | app/api/v1/marking-queue/route.ts:14 | none found | AgeLessonCompletion, AgePromotionAttempt, ExerciseAttempt, HomeworkAssignment, PaperWork, User, WorkMark | exact |
 
@@ -84,6 +90,7 @@ None found.
 | app/dashboard/assessor/AssessorQueue.tsx | frontend |
 | app/dashboard/tutor/marking/TutorMarkingQueue.tsx | frontend |
 | lib/academic/lesson-progress.ts | service |
+| lib/academic/promotion-readiness-db.ts | service |
 | lib/audit.ts | service |
 | lib/gamification-settings.ts | service |
 | lib/gamification-utils.ts | service |
@@ -91,6 +98,7 @@ None found.
 | lib/marking/load.ts | service |
 | lib/marking/ownership-db.ts | service |
 | lib/marking/tutor-load.ts | service |
+| lib/tutoring/mastery-rules-db.ts | service |
 | lib/tutoring/work-record.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
@@ -99,11 +107,13 @@ None found.
 | prisma/migrations/20261201040000_work_record/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/migrations/20261201090000_paper_work/migration.sql | model |
+| prisma/migrations/20261201150000_spelling_age/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/migrations/20261202120000_assessor_role/migration.sql | model |
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/migrations/20261208170000_attempt_first_try/migration.sql | model |
+| prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -120,7 +130,7 @@ Start with `repolens analyze --query marking-queue`. If you add runtime telemetr
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/marking-queue/marks` | feature endpoint | app/dashboard/assessor/AssessorQueue.tsx:186 → POST /api/v1/marking-queue/marks → app/api/v1/marking-queue/marks/route.ts:19 → ActivityLog → AgeLessonCompletion → AgePromotionAttempt → AuditEvent → Center → GamificationProfile → HomeworkAssignment → PaperWork → StudentAgeAssessment → StudentSessionEnrollment → User → WorkMark → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/marking-queue/marks` | feature endpoint | app/dashboard/assessor/AssessorQueue.tsx:186 → POST /api/v1/marking-queue/marks → app/api/v1/marking-queue/marks/route.ts:19 → AcademicProfile → ActivityLog → AgeAssessmentLesson → AgeLessonCompletion → AgePromotionAttempt → AuditEvent → Center → GamificationProfile → HomeworkAssignment → PaperWork → StudentAgeAssessment → StudentSessionEnrollment → User → WorkMark → XPTransaction | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/marking-queue/claim` | feature endpoint | app/dashboard/assessor/AssessorQueue.tsx:164 → app/dashboard/tutor/marking/TutorMarkingQueue.tsx:215 → POST /api/v1/marking-queue/claim → app/api/v1/marking-queue/claim/route.ts:20 → AgeLessonCompletion → AgePromotionAttempt → AuditEvent → HomeworkAssignment → PaperWork → User → WorkMark | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/marking-queue` | feature endpoint | no static caller found → GET /api/v1/marking-queue → app/api/v1/marking-queue/route.ts:14 → AgeLessonCompletion → AgePromotionAttempt → ExerciseAttempt → HomeworkAssignment → PaperWork → User → WorkMark | the client and handler locations, then each store boundary | exact |
 

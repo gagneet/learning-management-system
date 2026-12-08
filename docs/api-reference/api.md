@@ -345,6 +345,19 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## Review 2 changes (R2-1, promotion readiness)
+
+#### PATCH /api/v1/student-placements/[id]
+No longer sets `readyForPromotion` on its own when `lessonsCompleted >= 25`. Readiness is set only by an explicit
+`readyForPromotion` in the body or by `refreshLessonProgress` after a lesson is marked (every active lesson of the level for the
+placement's centre, each at or above the student's pass mark). `lessonsCompleted` now means lessons **mastered** at the current level.
+
+#### POST /api/v1/student-placements/[id]/lesson-completions · POST /api/v1/marking-queue/marks · POST /api/academic/sessions/[sessionId]/wrap-up
+Unchanged requests. The recount after a MARKED / COMPLETED lesson uses the rule above; a wrap-up Advance on the level's last lesson
+no longer moves the placement past it.
+
+---
+
 ## v2 Changes (2.0.0-beta.9: WF-13/WF-5, polish and sessions nobody started)
 
 #### POST /api/finance/fee-plans

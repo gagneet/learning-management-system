@@ -1,4 +1,4 @@
-# R2-1: No student can reach a level test (todo, P1)
+# R2-1: No student can reach a level test (in progress, P1)
 
 **Seen**
 - Every student, in every band: "5 of 25 lessons mastered · 20 lessons, then the promotion test", and on the same page "All 6
@@ -17,15 +17,34 @@
   mastery does not use it, so "mastered" includes lessons the marker said to repeat.
 - The platform curriculum has 6 lessons per subject per level and almost no promotion tests.
 
-**Decisions needed**
-1. What makes a student ready: all the lessons the level actually has, or a fixed number? (Recommended: every active lesson of
-   the level for that subject and centre, via `lib/academic/curriculum.ts`, so a level with 6 lessons needs 6.)
-2. Does a lesson count only at or above the pass mark (`mastery` in Centre Settings), with "needs another go" below it?
-3. A level with no promotion test: block promotion and tell the centre, or let the tutor promote on the wrap-up outcome alone?
+**Decisions (made 2026-12-08)**
+1. Ready = every active lesson of the level for that subject and centre (resolved through `lib/academic/curriculum.ts`).
+2. A lesson is mastered only at or above the pass mark WF-3g resolves (organisation → centre → student, `masteryRulesFor`);
+   below it is "needs another go".
+3. A level with no promotion test does not block: the placement becomes ready; Assessment Levels and the supervisor overview
+   flag "no test for this level".
+
+**Checked against master (2.1.0) before starting**
+- Confirmed: the literal in `refreshLessonProgress` and the three `LESSONS_PER_LEVEL = 25` copies, plus literals in
+  `PATCH /api/v1/student-placements/[id]` (auto-ready at 25), `lib/tutoring/outcome-progress.ts` (`LAST_LESSON = 25`: an Advance
+  on lesson 6 moved the placement to a lesson 7 that does not exist), the seed (`placementProgress` used the parent copy), and
+  `/25` in seven screens (tutor assessment, report, promote, grid; supervisor class assessment; student lesson detail; Assessment Levels).
+- 2.1.0 (WF-7c) gave every subject level lessons (Reading/Writing 6, STEM 4 per level), so "6 lessons" is not the only count:
+  the rule counts whatever the level has.
+- A completion with no score (the tutor's Advance in the wrap-up, `COMPLETED`) counts as mastered: the tutor applied the pass
+  mark when choosing Advance (WF-3g `suggestOutcome`).
+- "Ready" stays once set (`readyForPromotion` is sticky): a lesson added to the level later does not take it away.
+- `lessonsCompleted` is stored and now means *mastered*; data counted on the old rule needs `npm run job:recountLessonProgress`
+  once after deploy (writes to the live database: run only with the deploy).
+- Not changed: the difficulty scale in `POST /api/v1/assessment-levels/[id]/lessons` ("30 to 100 across 25 lessons") is a
+  difficulty formula, not a lesson count. The risk list's "lesson needs revision" still reads `NEEDS_REVISION` only.
+- Placement: the rule lives in `lib/academic/promotion-readiness.ts` (pure) and `promotion-readiness-db.ts`; no existing owner
+  (function lens: `refreshLessonProgress` had 3 callers; `LESSONS_PER_LEVEL` was a constant, not a function).
 
 **Scope**: one owner for the rule (`lib/academic/promotion-readiness.ts`: lessons required, lessons mastered, ready), used by
-`refreshLessonProgress`, student Home / map / awards, parent overview and levels, tutor students, supervisor KPIs and risk;
-a curriculum check on Assessment Levels ("no promotion test", "fewer lessons than required"); seed: a promotion test per level.
+`refreshLessonProgress`, student Home / map / awards, parent overview and levels, tutor students, supervisor overview;
+a curriculum check on Assessment Levels ("No lessons", "No test for this level"). Seeding a promotion test per level moves to
+R2-13 (seed content), so this PR changes no seed data beyond the readiness rule.
 
 **Acceptance**
 - No screen promises a test after more lessons than the level has

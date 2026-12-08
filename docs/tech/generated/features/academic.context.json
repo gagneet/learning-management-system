@@ -1582,6 +1582,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/academic/promotion-readiness-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/academic/route-helpers.ts",
       "layer": "service"
     },

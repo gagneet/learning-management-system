@@ -281,7 +281,7 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
         const l = await prisma.ageLessonCompletion.update({
           where: { id: input.itemId },
           data: { status: "MARKED", score: input.total, maxScore: input.max, percentageScore: pct, feedback: input.feedback, gradedById: input.markerId, gradedAt: now },
-          select: { lesson: { select: { title: true } }, placement: { select: { id: true, studentId: true, subject: true, readyForPromotion: true, currentAgeId: true } } },
+          select: { lesson: { select: { title: true } }, placement: { select: { id: true, studentId: true, centreId: true, subject: true, readyForPromotion: true, currentAgeId: true } } },
         });
         await refreshLessonProgress(l.placement);
         await payLessonMastery({ studentId: l.placement.studentId, centreId: input.centreId, completionId: input.itemId, percentage: pct, title: l.lesson.title });
