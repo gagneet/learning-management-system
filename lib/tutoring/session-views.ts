@@ -7,7 +7,7 @@
 //          app/dashboard/tutor/sessions/page.tsx
 //          app/dashboard/tutor/sessions/[id]/page.tsx
 // Tests: tests/api/tutor-session-views.test.ts
-import type { PlanItemKind, SessionMode } from "@prisma/client";
+import type { AttendanceLocation, PlanItemKind, SessionMode } from "@prisma/client";
 import { buildStudentPlan, type PlanItemDraft } from "@/lib/tutoring/plan";
 import { groupByLocation, studentLocation, type ConsoleLocation } from "@/lib/tutoring/console";
 
@@ -127,13 +127,16 @@ export function monthGrid<S extends { startTime: Date }>(
 
 // ── Session page ────────────────────────────────────────────────────────────────────────────
 
-/** In the room / Online / Location unknown, by the same rule as the live console (no guessing "in room"). */
-export function rosterGroups<T extends { id: string }>(
+/**
+ * In the room / Online / Location unknown, by the same rule as the live console (no guessing "in room"): the register's
+ * place (`marked`: the tutor's mark, or a parent's "joining online", WF-14b/c) wins over an open video join.
+ */
+export function rosterGroups<T extends { id: string; marked?: AttendanceLocation | null }>(
   mode: SessionMode,
   students: T[],
   inVideoCall: ReadonlySet<string>,
 ): { location: ConsoleLocation; title: string; tiles: (T & { location: ConsoleLocation })[] }[] {
-  return groupByLocation(students.map((s) => ({ ...s, location: studentLocation(mode, inVideoCall.has(s.id)) })));
+  return groupByLocation(students.map((s) => ({ ...s, location: studentLocation(mode, inVideoCall.has(s.id), s.marked) })));
 }
 
 export function seatsLabel(count: number, maxStudents: number | null): string {

@@ -1,5 +1,5 @@
 "use client";
-// @featuretrace:parent-absence — "Report absence": a small confirm dialog (optional reason) → POST /api/v1/absences → "Absence reported".
+// @featuretrace:parent-absence — "Absent or late?" (WF-14c; was "Report absence"): a small confirm dialog (optional reason) → POST /api/v1/absences → "Absence reported".
 // WF-14b: the same dialog says Absent, Late (optional minutes) or Joining online (hybrid sessions with a link only).
 // Accessible: role=dialog + aria-modal, focus moves in and is kept inside, Escape or Cancel closes and focus returns to the button.
 // Layer: frontend
@@ -137,8 +137,8 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
 
   return (
     <>
-      <button ref={trigger} type="button" className={TRIGGER[variant]} aria-haspopup="dialog" aria-label={`Report absence: ${sessionLabel}`} onClick={() => setOpen(true)}>
-        Report absence
+      <button ref={trigger} type="button" className={TRIGGER[variant]} aria-haspopup="dialog" aria-label={`Absent or late: ${sessionLabel}`} onClick={() => setOpen(true)}>
+        Absent or late?
       </button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={close}>

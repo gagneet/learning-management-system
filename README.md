@@ -150,7 +150,7 @@ flowchart LR
   T --> T3["Marking Queue · Help Requests · My Students · Catch-ups"]
   S --> S1["My Sessions → my session page"]
   S --> S2["Ask for help · Homework · Catch-ups · My levels"]
-  P --> P1["Sessions (Report absence) · Year levels · Payments · Tickets · Permissions"]
+  P --> P1["Sessions (Absent or late?) · Year levels · Payments · Tickets · Permissions"]
   C --> C1["Today in the centre<br/>/dashboard/supervisor/today"]
   C --> C2["Fees · Approvals · Audit log · Help inbox · Assessment analytics"]
 ```
@@ -196,7 +196,7 @@ sequenceDiagram
   Tutor->>App: Plan Session (students, time, room and/or meeting link)
   App-->>Tutor: A plan per student: computer · with tutor · written, one-to-one times staggered
   App-->>Student: Home shows today's plan
-  Parent->>App: Report absence (optional, before the start)
+  Parent->>App: Absent or late? (optional, before the start: absent, late or joining online)
   App-->>Tutor: Run-sheet: "reported absent", catch-up set
   Tutor->>App: Start session (SCHEDULED → LIVE)
   Student->>App: Open my session, Start practice
@@ -218,7 +218,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-  A["Parent: Report absence<br/>(before the session starts)"] --> R["AttendanceRecord = ABSENT"]
+  A["Parent: Absent or late? → Absent<br/>(before the session starts)"] --> R["AttendanceRecord = ABSENT"]
   B["Tutor: register, Absent"] --> R
   R --> E["ensureCatchUpForAbsence()<br/>one package per absence<br/>due = session start + 7 days"]
   E --> CU["Catch-up: PENDING"]

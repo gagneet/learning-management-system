@@ -214,6 +214,6 @@ describe("what the parent and the tutor see", () => {
     const props = { sessionId: "se1", studentId: "s1", childName: "Jane", sessionLabel: "Wed 3 Mar · Maths", reported: false };
     const html = renderToStaticMarkup(createElement(ReportAbsenceButton, { ...props, notice: "Late ~15 min" }));
     expect(html).toContain("Late ~15 min reported");
-    expect(html).not.toContain("Report absence");
+    expect(html).not.toContain("Absent or late?");
   });
 });

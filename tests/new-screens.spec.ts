@@ -73,14 +73,14 @@ test.describe("Ticket screens", () => {
 });
 
 test.describe("Parent sessions", () => {
-  test("parent: sessions page, and the Report absence dialog opens, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
+  test("parent: sessions page, and the "Absent or late?" dialog opens, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
     await login(page, "parent1@lms.com", "admin123");
     await expectRenders(page, "/dashboard/parent/sessions");
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1, name: "Sessions" })).toBeVisible();
     await expect(main.getByRole("heading", { name: "Upcoming" })).toBeVisible();
     await expect(main.getByRole("heading", { name: "Past four weeks" })).toBeVisible();
-    const report = main.getByRole("button", { name: "Report absence" }).first();
+    const report = main.getByRole("button", { name: /^Absent or late/ }).first();
     if (await report.count()) {
       await report.click();
       const dialog = page.getByRole("dialog");

@@ -31,7 +31,7 @@
       "file": "components/parent/ReportAbsenceButton.tsx",
       "tag": "parent-absence",
       "layer": "frontend",
-      "description": "\"Report absence\": a small confirm dialog (optional reason) → POST /api/v1/absences → \"Absence reported\".",
+      "description": "\"Absent or late?\" (WF-14c; was \"Report absence\"): a small confirm dialog (optional reason) → POST /api/v1/absences → \"Absence reported\".",
       "data_flow": "Next session card (ParentDashboardView) / Sessions page rows → this → POST /api/v1/absences → router.refresh() (centre-scoped)",
       "related": [
         "app/api/v1/absences/route.ts",

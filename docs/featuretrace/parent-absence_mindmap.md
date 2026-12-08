@@ -8,7 +8,7 @@ mindmap
   root((parent-absence))
     m1["🖥 Frontend"]
       m2["ReportAbsenceButton.tsx"]
-        m3["'Report absence': a small confirm dialog (optional reason) →…"]
+        m3["'Absent or late?' (WF-14c; was 'Report absence'): a small co…"]
       m4["WithdrawAbsenceButton.tsx"]
         m5["WF-14: '{child} can come after all': takes back the parent's…"]
     m6["🔌 Router"]

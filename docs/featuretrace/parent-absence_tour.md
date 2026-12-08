@@ -21,7 +21,7 @@
 
 **Step 1** — `components/parent/ReportAbsenceButton.tsx`
 
-> "Report absence": a small confirm dialog (optional reason) → POST /api/v1/absences → "Absence reported".
+> "Absent or late?" (WF-14c; was "Report absence"): a small confirm dialog (optional reason) → POST /api/v1/absences → "Absence reported".
 
 **Data flow:** Next session card (ParentDashboardView) / Sessions page rows → this → POST /api/v1/absences → router.refresh() (centre-scoped)
 

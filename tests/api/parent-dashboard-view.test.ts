@@ -101,14 +101,14 @@ describe("ParentDashboardView", () => {
     expect(t).not.toContain("Switch to online");
   });
 
-  it("next session: Report absence opens a dialog; once reported it says so in words instead", () => {
+  it("next session: Absent or late? opens a dialog; once reported it says so in words instead", () => {
     const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
-    expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>Report absence<\/button>/);
+    expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>Absent or late\?<\/button>/);
     const done = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ next: { ...view().next!, reported: true } }) })));
     expect(done).toContain("Absence reported");
-    expect(done).not.toContain("Report absence");
+    expect(done).not.toContain("Absent or late?");
     const live = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ next: { ...view().next!, canReport: false } }) })));
-    expect(live).not.toContain("Report absence");
+    expect(live).not.toContain("Absent or late?");
     // WF-14: while the child's session is LIVE the card says so
     expect(text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ next: { ...view().next!, canReport: false, live: true } }) })))).toContain("In session now");
     expect(text(renderToStaticMarkup(h(ParentDashboardView, { v: view() })))).not.toContain("In session now");

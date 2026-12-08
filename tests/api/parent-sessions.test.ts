@@ -110,11 +110,11 @@ describe("ParentSessionsView", () => {
     expect(t).toContain("Absent");
   });
 
-  it("upcoming rows get Report absence; past rows don't", () => {
+  it("upcoming rows get Absent or late?; past rows don't", () => {
     const html = renderToStaticMarkup(h(ParentSessionsView, { v }));
     // One button (its accessible name also names the session, so count the visible text).
-    expect(html.match(/>Report absence</g)).toHaveLength(1);
-    expect(html).toMatch(/aria-label="Report absence: [^"]+"/);
+    expect(html.match(/>Absent or late\?</g)).toHaveLength(1);
+    expect(html).toMatch(/aria-label="Absent or late: [^"]+"/);
   });
 
   it("WF-14: every row opens its session page; a reported absence can be taken back before the start", () => {

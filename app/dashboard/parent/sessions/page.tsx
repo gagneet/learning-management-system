@@ -1,4 +1,4 @@
-// @featuretrace:parent-sessions — Parent Sessions page: the selected child's upcoming sessions (with Report absence) and the past four weeks.
+// @featuretrace:parent-sessions — Parent Sessions page: the selected child's upcoming sessions (with "Absent or late?") and the past four weeks.
 // Layer: frontend
 // Data flow: auth (PARENT) → children → selectedChild(al_child cookie) → that child's enrolments (+ their attendance) → lib/parent-sessions → ParentSessionsView (centre-scoped)
 // Related: lib/parent-sessions.ts
