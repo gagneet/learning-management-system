@@ -61,3 +61,11 @@ it("Absent and Excused never withdraw a catch-up", async () => {
   await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "ABSENT" }, { studentId: "b", status: "EXCUSED" }] }));
   expect(withdrawCatchUpForAttendance).not.toHaveBeenCalled();
 });
+
+// Review on PR #101: a user with no name was audited with userName null.
+it("audits a nameless user by email", async () => {
+  mock(auth).mockResolvedValue({ user: { id: "t1", name: null, email: "t@x.com", role: "TEACHER", centerId: "c1" } });
+  await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "b", status: "PRESENT" }] }));
+  expect(mock(createAuditLog).mock.calls.every((c) => c[0].userName === "t@x.com")).toBe(true);
+  expect(createAuditLog).toHaveBeenCalled();
+});

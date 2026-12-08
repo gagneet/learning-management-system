@@ -3,7 +3,7 @@
 // Data flow: tests → lib/academic/timezone.ts (formatInZone) (global)
 // Related: lib/academic/timezone.ts
 //          tasks/workflow/WF-1-centre-time-everywhere.md
-import { DEFAULT_TIMEZONE, formatInZone } from "@/lib/academic/timezone";
+import { DEFAULT_TIMEZONE, formatInZone, zonedParts } from "@/lib/academic/timezone";
 
 // 4:25 pm Tuesday 8 December 2026 in Sydney (AEDT, UTC+11) is 05:25 UTC and 10:55 am in Kolkata.
 const start = new Date("2026-12-08T05:25:00Z");
@@ -43,4 +43,11 @@ describe("formatInZone", () => {
     expect(formatInZone("not a date", "Australia/Sydney")).toBe("—");
     expect(formatInZone(null, "Australia/Sydney")).toBe("—");
   });
+});
+
+// Review on PR #101: zonedParts (under zonedTimeToUtc and dayRangeInZone) threw RangeError on a bad zone.
+it("zonedParts falls back to the default zone instead of throwing on an unknown zone", () => {
+  const instant = new Date("2026-12-08T05:25:00Z");
+  expect(() => zonedParts(instant, "Not/AZone")).not.toThrow();
+  expect(zonedParts(instant, "Not/AZone")).toEqual(zonedParts(instant, "Australia/Sydney"));
 });

@@ -146,7 +146,7 @@ export async function POST(request: NextRequest) {
 
             await createAuditLog({
               userId: session.user.id,
-              userName: session.user.name!,
+              userName: session.user.name || session.user.email || "Unknown",
               userRole: session.user.role as Role,
               action: 'CREATE',
               resourceType: 'CatchUpPackage',
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
             results.catchUpsWithdrawn.push({ catchUpPackageId: withdrawn.id, studentId, studentName: enrollment.student.name });
             await createAuditLog({
               userId: session.user.id,
-              userName: session.user.name!,
+              userName: session.user.name || session.user.email || "Unknown",
               userRole: session.user.role as Role,
               action: 'DELETE',
               resourceType: 'CatchUpPackage',
@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
         // Log attendance marking
         await createAuditLog({
           userId: session.user.id,
-          userName: session.user.name!,
+          userName: session.user.name || session.user.email || "Unknown",
           userRole: session.user.role as Role,
           action: 'CREATE',
           resourceType: 'AttendanceRecord',

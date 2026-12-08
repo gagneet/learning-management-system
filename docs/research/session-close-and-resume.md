@@ -93,11 +93,14 @@ summary (who attended, outcomes, unfinished work, marking still due).
 
 ## Decisions needed from the product owner
 
-1. Reopen window: until the wrap-up is saved, or a fixed number of minutes (15?) — and may a supervisor reopen later?
-2. Is the wrap-up required to close a session, or can a tutor skip it (it then shows as outstanding)?
+1. ~~Reopen window: until the wrap-up is saved, or a fixed number of minutes (15?) — and may a supervisor reopen later?~~
+   **Decided 2026-12-08:** a fixed window after the session closes, default **5 minutes**, configurable for the organisation as a whole; a supervisor can override it for their centre, down to 1 minute.
+2. ~~Is the wrap-up required to close a session, or can a tutor skip it (it then shows as outstanding)?~~
+   **Decided 2026-12-08:** not required. A skipped wrap-up shows as outstanding and can be done later, until an expiry set per organisation (a supervisor can override it for their centre).
 3. Advance rule: are the pass mark and the 1.5× time factor right as the default suggestion? Should a centre be able to change them?
 4. Repeat: the same exercises again, or a parallel set at the same lesson?
-5. Reports: released at once by default, or held for review by default? Emailed, or in the parent's account only at first?
+5. ~~Reports: released at once by default, or held for review by default?~~ Emailed, or in the parent's account only at first?
+   **Decided 2026-12-08:** held for supervisor review by default; the supervisor can edit a report before releasing it to parents. (Email vs account-only: still open.)
 6. Carry-over: into the next booked session automatically, or offered to the tutor in the planner?
 7. May a student who "ended" rejoin on their own, or only when the tutor reopens them?
 

@@ -38,3 +38,11 @@ student finished, nothing decided whether they repeat or move on, and the parent
 - Plan items on a Completed session are still editable (Done / Skip / minutes): lock them once the wrap-up exists
 - Student Home after the end still shows "Now" / "Continue": show "Today's session has finished" with what was done
 - No component test renders the whole `TutorConsole` (confirm step): add with WF-3a
+
+## Product-owner decisions (2026-12-08)
+
+- **Reopen window**: 5 minutes after the session closes by default, configurable for the organisation; a supervisor can override it for their centre, down to 1 minute.
+- **Wrap-up**: optional to close a session. A skipped wrap-up shows as outstanding until an expiry set per organisation (supervisor override per centre).
+- **Session reports**: held for supervisor review and edit by default before parents see them.
+- Still open: questions 3, 4, 6 and 7 in `docs/research/session-close-and-resume.md`, and whether reports are emailed.
+

@@ -44,10 +44,10 @@ export function formatInZone(value: Date | string | null | undefined, timeZone: 
   return new Intl.DateTimeFormat("en-AU", { ...ZONED_FORMATS[format], timeZone: zone }).format(instant);
 }
 
-/** Calendar parts of an instant as seen in `timeZone` (month is 0-based). */
+/** Calendar parts of an instant as seen in `timeZone` (month is 0-based). Unknown zone → DEFAULT_TIMEZONE, as in formatInZone. */
 export function zonedParts(instant: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
+    timeZone: isValidTimeZone(timeZone) ? timeZone : DEFAULT_TIMEZONE,
     hourCycle: "h23",
     year: "numeric",
     month: "2-digit",
