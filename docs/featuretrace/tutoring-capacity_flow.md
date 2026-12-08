@@ -59,11 +59,13 @@ flowchart LR
     n_flow_n_app_api_academic_sessions__sessionId__studen_1b93f145["tutor/admin UI"]
     n_flow_n_app_api_academic_sessions__sessionId__studen_5d02cd0b["POST /api/academic/sessions/[sessionId]/students"]
     n_flow_n_app_api_academic_sessions__sessionId__studen_1b93f145 --> n_flow_n_app_api_academic_sessions__sessionId__studen_5d02cd0b
-    n_flow_n_app_api_academic_sessions__sessionId__studen_78d2d875["reserveSessionSeats"]
+    n_flow_n_app_api_academic_sessions__sessionId__studen_78d2d875["findConflicts (WF-10)"]
     n_flow_n_app_api_academic_sessions__sessionId__studen_5d02cd0b --> n_flow_n_app_api_academic_sessions__sessionId__studen_78d2d875
-    n_flow_n_app_api_academic_sessions__sessionId__studen_952e83b4["StudentSessionEnrollment (centre-scoped)"]
+    n_flow_n_app_api_academic_sessions__sessionId__studen_952e83b4["reserveSessionSeats"]
     n_flow_n_app_api_academic_sessions__sessionId__studen_78d2d875 --> n_flow_n_app_api_academic_sessions__sessionId__studen_952e83b4
-    n_flow_n_app_api_academic_sessions__sessionId__studen_952e83b4 --> n_tbl_StudentSessionEnrollment
+    n_flow_n_app_api_academic_sessions__sessionId__studen_26bec6d0["StudentSessionEnrollment (centre-scoped)"]
+    n_flow_n_app_api_academic_sessions__sessionId__studen_952e83b4 --> n_flow_n_app_api_academic_sessions__sessionId__studen_26bec6d0
+    n_flow_n_app_api_academic_sessions__sessionId__studen_26bec6d0 --> n_tbl_StudentSessionEnrollment
     n_flow_n_components_tutoring_GroupSizeWarning_tsx_0["group-size inputs"]
     n_flow_n_components_tutoring_GroupSizeWarning_tsx_1["GroupSizeWarning (no I/O) (global)"]
     n_flow_n_components_tutoring_GroupSizeWarning_tsx_0 --> n_flow_n_components_tutoring_GroupSizeWarning_tsx_1

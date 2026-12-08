@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Center`, `Session`, `StudentSessionEnrollment` |
-| Test files | `tests/api/tutoring-capacity-routes.test.ts`, `tests/api/tutoring-capacity.test.ts` |
+| Test files | `tests/api/tutoring-capacity-routes.test.ts`, `tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-capacity.test.ts` |
 | Files in chain | 9 |
 
 ---
@@ -80,10 +80,11 @@
 
 > List/add/remove students in a session; adds reserve a seat first.
 
-**Data flow:** tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)
+**Data flow:** tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10) → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/session-capacity.ts`
+- `lib/tutoring/booking-conflicts.ts`
 - `lib/tutoring/capacity.ts`
 
 **Tables:** `StudentSessionEnrollment`

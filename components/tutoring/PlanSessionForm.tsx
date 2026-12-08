@@ -1,12 +1,16 @@
 "use client";
 // @featuretrace:tutoring-plan — Plan-a-session workspace: session details, then three columns — students, plan items
 //                                (computer / with tutor / written, previewed live), and the level-lesson library.
+// @featuretrace:booking-conflicts — The picker marks a student who is busy at the chosen time; booking them anyway needs a tick
+//                                   (allowOverlap). A tutor or room clash comes back from the server as a 409 message.
 // Layer: frontend
 // Data flow: this form → POST /api/academic/sessions/manage (startLocal in centre time) → session plan page (centre-scoped)
 // Related: app/api/academic/sessions/manage/route.ts
 //          app/dashboard/tutor/planner/page.tsx
 //          components/tutoring/GroupSizeWarning.tsx
 //          lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)
+//          lib/tutoring/booking-conflicts.ts (overlaps — same rule as the server)
+// Tests: tests/api/booking-conflicts.test.ts
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Laptop, PencilLine, Search, User, type LucideIcon } from "lucide-react";
@@ -17,6 +21,8 @@ import { SubjectChip } from "@/components/ui/Chip";
 import { SeatBar } from "@/components/ui/SeatBar";
 import { inputClass, labelClass, primaryButton } from "@/components/templates/FormPage";
 import { planLanes, previewPlans, type PreviewStudent } from "@/lib/tutoring/session-views";
+import { overlaps } from "@/lib/tutoring/booking-conflicts";
+import { formatInZone, zonedTimeToUtc } from "@/lib/academic/timezone";
 
 export interface PlannerLesson {
   id: string;
@@ -31,6 +37,8 @@ export interface PlannerStudent {
   name: string;
   /** Subjects the student is placed in, most recently updated first, with the staff level label and current lesson. */
   placements: { subject: string; level: string; lesson?: PlannerLesson | null }[];
+  /** The student's other sessions (ISO instants), so the picker can say who is busy at the chosen time. */
+  busy: { title: string; start: string; end: string }[];
 }
 
 interface Props {
@@ -67,7 +75,8 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
   const [groupSize, setGroupSize] = useState(defaultGroupSize);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Record<string, string>>({}); // studentId → subject ("" = most recent placement)
-  const [state, setState] = useState<{ kind: "idle" | "saving" | "error"; message?: string }>({ kind: "idle" });
+  const [state, setState] = useState<{ kind: "idle" | "saving" | "error"; message?: string; canOverride?: boolean }>({ kind: "idle" });
+  const [allowOverlap, setAllowOverlap] = useState(false);
 
   const chosen = Object.keys(picked);
   const overCapacity = chosen.length > groupSize;
@@ -98,6 +107,15 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
     library.set(p.lesson.id, entry);
   }
 
+  // WF-10: the chosen time in the centre's zone, and each student's session that overlaps it.
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(startLocal);
+  const slotStart = m ? zonedTimeToUtc(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], timezone) : null;
+  const slotEnd = slotStart && new Date(slotStart.getTime() + Math.max(minutes, 0) * 60_000);
+  const busyWith = (s: PlannerStudent) =>
+    slotStart && slotEnd ? s.busy.find((b) => overlaps(slotStart, slotEnd, new Date(b.start), new Date(b.end))) ?? null : null;
+  const busyPicked = pickedStudents.filter((s) => busyWith(s));
+  const needsTick = busyPicked.length > 0 || state.canOverride === true;
+
   const q = query.trim().toLowerCase();
   const visible = q ? students.filter((s) => s.id in picked || s.name.toLowerCase().includes(q)) : students;
 
@@ -116,12 +134,13 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
         meetingLink: mode === "PHYSICAL" ? undefined : meetingLink,
         physicalLocation: mode === "ONLINE" ? undefined : location || undefined,
         maxStudents: groupSize,
+        allowOverlap: needsTick && allowOverlap,
         studentEnrollments: chosen.map((studentId) => ({ studentId, subject: picked[studentId] || null })),
       }),
     });
-    const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+    const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string; canOverride?: boolean };
     if (!res.ok || !data.id) {
-      setState({ kind: "error", message: data.error ?? "Could not create the session" });
+      setState({ kind: "error", message: data.error ?? "Could not create the session", canOverride: data.canOverride === true });
       return;
     }
     router.push(`/dashboard/tutor/sessions/${data.id}`);
@@ -197,6 +216,7 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
           <ul className="min-h-0 flex-1 overflow-y-auto">
             {visible.map((s) => {
               const on = s.id in picked;
+              const busy = busyWith(s);
               return (
                 <li key={s.id} className={`flex flex-col gap-1.5 border-b border-line-soft px-4 py-2.5 last:border-b-0 dark:border-gray-700 ${on ? "bg-[var(--role-pill,#F3F1EC)] dark:bg-gray-700" : ""}`}>
                   {/* The whole row is the label, so the touch target is ≥ 44 px (touch-targets.spec). */}
@@ -207,6 +227,11 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
                       <span className="mt-0.5 block text-xs font-normal text-ink-2 dark:text-gray-300">
                         {s.placements.length ? s.placements.map((p) => `${subjectName(p.subject)} ${p.level}`).join(" · ") : "Not placed yet"}
                       </span>
+                      {busy && (
+                        <span data-testid="busy-student" className="mt-0.5 block text-xs font-medium text-[#A8521A] dark:text-amber-300">
+                          Busy: also in “{busy.title}” {formatInZone(busy.start, timezone, "time")}–{formatInZone(busy.end, timezone, "time")}
+                        </span>
+                      )}
                     </span>
                   </label>
                   {on && s.placements.length > 1 && (
@@ -319,6 +344,15 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
       </div>
 
       {state.kind === "error" && <Banner tone="danger">{state.message}</Banner>}
+      {needsTick && (
+        <label className="flex min-h-11 items-center gap-3 rounded-card border border-line bg-white px-4 py-2 text-sm text-ink dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+          <input type="checkbox" checked={allowOverlap} onChange={(e) => setAllowOverlap(e.target.checked)} className="h-5 w-5 shrink-0 accent-[var(--role,#0E7C86)]" />
+          <span>
+            Book them anyway:{" "}
+            {busyPicked.length > 0 ? busyPicked.map((s) => s.name).join(", ") : "a student"} will be in two sessions at once.
+          </span>
+        </label>
+      )}
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur dark:border-gray-700 dark:bg-gray-800/95 sm:mx-0 sm:rounded-card sm:border">
         <p className="min-w-0 flex-1 text-[13px] text-ink-2 dark:text-gray-300" role="status">
           {chosen.length === 0 ? "No students picked yet." : `${chosen.length} student${chosen.length === 1 ? "" : "s"} · ${minutes} minutes`}

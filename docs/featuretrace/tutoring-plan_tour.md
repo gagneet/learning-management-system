@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Session`, `SessionPlanItem`, `StudentSessionEnrollment` |
-| Test files | `tests/api/tutoring-plan-routes.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts`, `tests/api/tutoring-plan.test.ts`, `tests/api/tutoring-session-plan.test.ts` |
+| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-plan-routes.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-plan.test.ts`, `tests/api/tutoring-session-plan.test.ts` |
 | Files in chain | 13 |
 
 ---
@@ -35,13 +35,14 @@
 
 > Tutor planner: students with their levels, a live preview of each plan, and the level-lesson library.
 
-**Data flow:** auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)
+**Data flow:** auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions
 
 **Related files:**
 - `app/dashboard/tutor/planner/SessionPlannerClient.tsx`
 - `components/tutoring/PlanSessionForm.tsx`
 - `lib/tutoring/session-views.ts`
 - `app/api/academic/sessions/manage/route.ts`
+- `lib/tutoring/booking-conflicts.ts`
 
 ---
 
@@ -82,6 +83,7 @@
 - `app/dashboard/tutor/planner/page.tsx`
 - `components/tutoring/GroupSizeWarning.tsx`
 - `lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)`
+- `lib/tutoring/booking-conflicts.ts (overlaps — same rule as the server)`
 
 ---
 
@@ -105,10 +107,11 @@
 
 > Create a tutoring session: students, group size, and every student's plan in one transaction.
 
-**Data flow:** tutor planner → POST /api/academic/sessions/manage → effectiveCapacity → Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)
+**Data flow:** tutor planner → POST /api/academic/sessions/manage → effectiveCapacity → findConflicts (WF-10) → Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/capacity.ts`
+- `lib/tutoring/booking-conflicts.ts`
 - `lib/tutoring/session-plan.ts`
 - `app/dashboard/tutor/planner/SessionPlannerClient.tsx`
 

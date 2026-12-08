@@ -6,7 +6,7 @@
 //            AttendanceRecord, AgeLessonCompletion, Invoice/Payment → tutor Home, My Students, supervisor overview,
 //            parent dashboard (centre-scoped)
 // Related: prisma/seed-demo-extras.ts, lib/academic/timezone.ts
-// Tests: tests/api/demo-term-seed.test.ts
+// Tests: tests/api/demo-term-seed.test.ts, tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)
 //
 // Everything is deterministic (no Math.random), so a re-seed gives the same story.
 import type { AttendanceStatus, SessionMode, SessionStatus, TuitionSubject } from '@prisma/client';
@@ -36,7 +36,8 @@ export interface Slot {
 export const TIMETABLE: Slot[] = [
   { tutor: 0, weekday: 1, hour: 16, minute: 0, minutes: 90, title: 'Maths & English — Years 3–5', mode: 'PHYSICAL', room: 'Room 2' },
   { tutor: 0, weekday: 3, hour: 16, minute: 0, minutes: 90, title: 'Maths & English — Years 5–7', mode: 'HYBRID', room: 'Room 2' },
-  { tutor: 0, weekday: 6, hour: 9, minute: 30, minutes: 60, title: 'Saturday Maths (online)', mode: 'ONLINE', room: null },
+  // 8:30, clear of the 10:00 one-off sessions in prisma/seed.ts when "today" is a Saturday (WF-10).
+  { tutor: 0, weekday: 6, hour: 8, minute: 30, minutes: 60, title: 'Saturday Maths (online)', mode: 'ONLINE', room: null },
   { tutor: 1, weekday: 2, hour: 16, minute: 30, minutes: 90, title: 'Maths — Years 6–8', mode: 'PHYSICAL', room: 'Room 1' },
   { tutor: 1, weekday: 4, hour: 16, minute: 30, minutes: 90, title: 'English & Maths — mixed levels', mode: 'HYBRID', room: 'Room 1' },
   { tutor: 1, weekday: 6, hour: 11, minute: 0, minutes: 60, title: 'Saturday English', mode: 'PHYSICAL', room: 'Room 1' },

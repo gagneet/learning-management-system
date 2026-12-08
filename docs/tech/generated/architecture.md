@@ -77,7 +77,7 @@ flowchart LR
   end
   subgraph code["Code"]
     c1["absences: 9 files"]
-    c2["academic: 66 files"]
+    c2["academic: 64 files"]
     c3["admin: 9 files"]
     c4["assessment-export: 4 files"]
     c5["assessment-grid: 6 files"]
@@ -90,8 +90,8 @@ flowchart LR
     c12["catchups: 4 files"]
     c13["consents: 5 files"]
     c15["courses: 2 files"]
-    c16["dashboard: 39 files"]
-    c18["exercises: 14 files"]
+    c16["dashboard: 38 files"]
+    c18["exercises: 13 files"]
     c20["finance: 11 files"]
     c21["gamification: 9 files"]
     c22["governance: 7 files"]
@@ -102,11 +102,11 @@ flowchart LR
     c27["marking-queue: 21 files"]
     c28["notifications: 8 files"]
     c29["promotion-tests: 13 files"]
-    c30["sessions: 15 files"]
+    c30["sessions: 17 files"]
     c31["student-goals: 7 files"]
     c32["student-placements: 16 files"]
     c33["student-traits: 4 files"]
-    c34["students: 8 files"]
+    c34["students: 7 files"]
     c35["supervisor-overview: 14 files"]
     c36["tickets: 7 files"]
     c37["tutor-notes: 9 files"]
@@ -441,6 +441,7 @@ flowchart LR
   c3 --> s7
   c30 --> s0
   c30 --> s1
+  c30 --> s2
   c30 --> s20
   c30 --> s24
   c30 --> s30

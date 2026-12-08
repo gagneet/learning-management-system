@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/demo-term-seed.test.ts`, `tests/demo-seed.spec.ts` |
+| Test files | `tests/api/demo-term-seed.test.ts, tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/demo-seed.spec.ts` |
 | Files in chain | 4 |
 
 ---

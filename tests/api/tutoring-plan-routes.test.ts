@@ -20,7 +20,7 @@ vi.mock("@/lib/tutoring/work-record", () => ({ recordWork: vi.fn() }));
 vi.mock("@/lib/tutoring/session-plan", () => ({ generateSessionPlans: vi.fn().mockResolvedValue({ warnings: [] }) }));
 vi.mock("@/lib/prisma", () => {
   const client = {
-    session: { findUnique: vi.fn(), create: vi.fn() },
+    session: { findUnique: vi.fn(), create: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
     user: { findUnique: vi.fn() },
     center: { findUnique: vi.fn() },
     studentSessionEnrollment: { createManyAndReturn: vi.fn() },

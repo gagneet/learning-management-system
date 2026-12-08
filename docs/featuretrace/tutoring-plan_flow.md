@@ -58,18 +58,20 @@ flowchart LR
     n_flow_n_app_api_academic_sessions_manage_route_ts_0 --> n_flow_n_app_api_academic_sessions_manage_route_ts_1
     n_flow_n_app_api_academic_sessions_manage_route_ts_2["effectiveCapacity"]
     n_flow_n_app_api_academic_sessions_manage_route_ts_1 --> n_flow_n_app_api_academic_sessions_manage_route_ts_2
-    n_flow_n_app_api_academic_sessions_manage_route_ts_3["Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)"]
+    n_flow_n_app_api_academic_sessions_manage_route_ts_3["findConflicts (WF-10)"]
     n_flow_n_app_api_academic_sessions_manage_route_ts_2 --> n_flow_n_app_api_academic_sessions_manage_route_ts_3
-    n_flow_n_app_api_academic_sessions_manage_route_ts_3 --> n_tbl_Session
-    n_flow_n_app_api_academic_sessions_manage_route_ts_3 --> n_tbl_StudentSessionEnrollment
-    n_flow_n_app_api_academic_sessions_manage_route_ts_3 --> n_tbl_SessionPlanItem
+    n_flow_n_app_api_academic_sessions_manage_route_ts_4["Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)"]
+    n_flow_n_app_api_academic_sessions_manage_route_ts_3 --> n_flow_n_app_api_academic_sessions_manage_route_ts_4
+    n_flow_n_app_api_academic_sessions_manage_route_ts_4 --> n_tbl_Session
+    n_flow_n_app_api_academic_sessions_manage_route_ts_4 --> n_tbl_StudentSessionEnrollment
+    n_flow_n_app_api_academic_sessions_manage_route_ts_4 --> n_tbl_SessionPlanItem
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_adef2fc8["planner page props"]
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_a7255f6a["PlanSessionForm"]
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_adef2fc8 --> n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_a7255f6a
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_c13bf0ed["POST /api/academic/sessions/manage (centre-scoped)"]
     n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_a7255f6a --> n_flow_n_app_dashboard_tutor_planner_SessionPlannerCl_c13bf0ed
     n_flow_n_app_dashboard_tutor_planner_page_tsx_0["auth()"]
-    n_flow_n_app_dashboard_tutor_planner_page_tsx_1["prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)"]
+    n_flow_n_app_dashboard_tutor_planner_page_tsx_1["prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions"]
     n_flow_n_app_dashboard_tutor_planner_page_tsx_0 --> n_flow_n_app_dashboard_tutor_planner_page_tsx_1
     n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_0["auth()"]
     n_flow_n_app_dashboard_tutor_sessions__id__page_tsx_1["prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)"]

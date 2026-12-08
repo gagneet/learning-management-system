@@ -363,6 +363,36 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 - 409: not ended, wrap-up saved, window passed ("Ask a supervisor"), wrong session status, or changed meanwhile. 400: `studentId` not a string.
 - Response: `{ reopened: string[] (enrolment ids), until: ISO | null }`. Audited (`Session` or `StudentSessionEnrollment`).
 
+---
+
+## v2 Changes (unreleased: WF-10, booking conflicts)
+
+Nobody is booked into two sessions at once. The check (`findConflicts` in `lib/tutoring/booking-conflicts.ts`) looks at the
+same centre's sessions that are not `CANCELLED`, leaving out the session being edited. Two sessions clash when one starts
+before the other ends (back-to-back is fine). A session with no `endTime` ends at start + `duration`, else start + 60 minutes.
+Rooms match on `physicalLocation` (trimmed, case-blind); online sessions have no room.
+
+- **Tutor or room clash**: blocks. 409 `{ error, blocking: string[], warnings: string[], canOverride: false, conflicts }`;
+  `error` names the clashing session and its time in the centre's zone, e.g. `The tutor is already teaching “Maths — Years 3–5” Mon 7 Dec, 4:00 pm–5:30 pm.`
+- **Student clash**: 409 `{ error, warnings, canOverride: true, conflicts }` (e.g. `Jane Smith is also in “…” …`) unless the body
+  has `allowOverlap: true`; with it the write goes ahead, the response includes `warnings`, and the audit entry records `overlapAccepted`.
+- `conflicts` = `{ tutor: Clash[], room: (Clash & { room })[], students: (Clash & { studentId, studentName })[] }`, `Clash` = `{ sessionId, title, start, end }`.
+
+#### POST /api/academic/sessions/manage
+Checks the tutor, the room (unless `ONLINE`) and every student in `studentEnrollments`. New body field `allowOverlap?: boolean`.
+Success (201) `warnings` also lists accepted student overlaps.
+
+#### PUT /api/academic/sessions/[sessionId]
+When `startTime` or `endTime` is sent (and the session is not being cancelled or already cancelled), checks the session's tutor,
+room and enrolled students at the new time. New body field `allowOverlap?: boolean`. 400 when the end is not after the start.
+Status-only changes are not checked.
+
+#### POST /api/academic/sessions/[sessionId]/students
+Checks the student being added against their other sessions. New body field `allowOverlap?: boolean`. 201 includes `warnings`
+when an overlap was accepted.
+
+---
+
 ## v2 Changes (2.0.0-beta.8: WF-3b, session wrap-up and ending-sessions settings)
 
 #### POST /api/academic/sessions/[sessionId]/wrap-up

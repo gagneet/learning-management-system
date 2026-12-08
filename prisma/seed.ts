@@ -1152,7 +1152,7 @@ async function main() {
   const todaySession2StartTime = new Date(today);
   todaySession2StartTime.setTime(atCentreTime(todaySession2StartTime, 14, 0).getTime());
   const todaySession2EndTime = new Date(today);
-  todaySession2EndTime.setTime(atCentreTime(todaySession2EndTime, 15, 30).getTime());
+  todaySession2EndTime.setTime(atCentreTime(todaySession2EndTime, 15, 0).getTime()); // WF-10: ends as Algebra (15:00) starts
 
   const todaySession2 = await prisma.session.create({
     data: {
@@ -1205,9 +1205,10 @@ async function main() {
   });
 
   const tomorrowSession2StartTime = new Date(tomorrow);
-  tomorrowSession2StartTime.setTime(atCentreTime(tomorrowSession2StartTime, 15, 0).getTime());
+  // WF-10: one-off sessions stay inside 10:00–16:00, clear of the term's after-school classes (prisma/seed-demo-term.ts).
+  tomorrowSession2StartTime.setTime(atCentreTime(tomorrowSession2StartTime, 14, 0).getTime());
   const tomorrowSession2EndTime = new Date(tomorrow);
-  tomorrowSession2EndTime.setTime(atCentreTime(tomorrowSession2EndTime, 16, 30).getTime());
+  tomorrowSession2EndTime.setTime(atCentreTime(tomorrowSession2EndTime, 15, 30).getTime());
 
   const tomorrowSession2 = await prisma.session.create({
     data: {
@@ -1260,9 +1261,9 @@ async function main() {
   });
 
   const completedSession3StartTime = new Date(lastWeek);
-  completedSession3StartTime.setTime(atCentreTime(completedSession3StartTime, 16, 0).getTime());
+  completedSession3StartTime.setTime(atCentreTime(completedSession3StartTime, 15, 0).getTime());
   const completedSession3EndTime = new Date(lastWeek);
-  completedSession3EndTime.setTime(atCentreTime(completedSession3EndTime, 17, 0).getTime());
+  completedSession3EndTime.setTime(atCentreTime(completedSession3EndTime, 16, 0).getTime());
 
   const completedSession3 = await prisma.session.create({
     data: {
@@ -3708,15 +3709,13 @@ async function main() {
   // =============================================================================
   console.log('\n🏗️  Seeding Complex Edge Cases...');
 
-  // 1. Overlapping sessions for Tutor 1
-  // A double booking the supervisor can spot: 10:30–12:00 overlaps todaySession1 (10:00–11:00).
-
+  // 1. A back-to-back session for Tutor 1: 11:00–12:00 starts as the 10:00 Q&A ends (WF-10: no double bookings in the demo).
   await prisma.session.create({
     data: {
       title: 'Programming Workshop (holiday program)',
-      description: 'Booked over the 10:00 Q&A by mistake: a clash for the supervisor to resolve',
+      description: 'Straight after the 10:00 Q&A',
       provider: 'ZOOM',
-      startTime: atCentreTime(today, 10, 30),
+      startTime: atCentreTime(today, 11, 0),
       endTime: atCentreTime(today, 12, 0),
       status: statusNow(atCentreTime(today, 12, 0)),
       tutorId: teacher1.id,

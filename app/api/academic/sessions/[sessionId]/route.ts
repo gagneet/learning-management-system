@@ -1,3 +1,9 @@
+// @featuretrace:booking-conflicts — Moving a session (PUT with a new start or end): a tutor or room overlap blocks (409); a
+//                                   student overlap needs allowOverlap. Status-only changes are not checked.
+// Layer: router
+// Data flow: PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)
+// Related: lib/tutoring/booking-conflicts.ts
+// Tests: tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -5,7 +11,9 @@ import { auth } from "@/lib/auth";
 import { auditUpdate } from "@/lib/audit";
 import { endOpenEnrolments } from "@/lib/tutoring/session-end";
 import { Role, SessionStatus } from "@prisma/client";
-import { isOneOf, parseDate } from "@/lib/academic/route-helpers";
+import { centreTimezone, isOneOf, parseDate } from "@/lib/academic/route-helpers";
+import { acceptedWarnings, conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
+import { sessionEnd } from "@/lib/tutoring/my-day";
 
 // Completed and cancelled sessions are terminal.
 const SESSION_TRANSITIONS: Record<SessionStatus, SessionStatus[]> = {
@@ -166,6 +174,7 @@ export async function PUT(
       endTime,
       status,
       recordingUrl,
+      allowOverlap,
     } = body;
 
     // Get existing session
@@ -222,6 +231,28 @@ export async function PUT(
     const parsedEnd = endTime ? parseDate(endTime) : undefined;
     if (parsedStart === null || parsedEnd === null) {
       return NextResponse.json({ error: "Invalid startTime or endTime" }, { status: 400 });
+    }
+
+    // WF-10: a new start or end is a move; check the session's tutor, room and students at the new time.
+    let overlapAccepted: string[] = [];
+    if ((parsedStart || parsedEnd) && status !== "CANCELLED" && existingSession.status !== "CANCELLED") {
+      const start = parsedStart ?? existingSession.startTime;
+      const end = sessionEnd({ startTime: start, endTime: parsedEnd ?? existingSession.endTime, duration: existingSession.duration });
+      if (end <= start) {
+        return NextResponse.json({ error: "endTime must be after startTime" }, { status: 400 });
+      }
+      const conflicts = await findConflicts(prisma, existingSession.centreId, {
+        start,
+        end,
+        tutorId: existingSession.tutorId,
+        room: existingSession.sessionMode === "ONLINE" ? null : existingSession.physicalLocation,
+        studentIds: existingSession.studentEnrollments.map((e) => e.studentId),
+        excludeSessionId: existingSession.id,
+      });
+      const timeZone = await centreTimezone(existingSession.centreId);
+      const refusal = conflictRefusal(conflicts, timeZone, allowOverlap === true);
+      if (refusal) return NextResponse.json(refusal, { status: 409 });
+      overlapAccepted = acceptedWarnings(conflicts, timeZone);
     }
 
     // Update session. WF-3a: "End session for all" ends every student still working in the same transaction; a student
@@ -287,12 +318,13 @@ export async function PUT(
         startTime: updatedSession.startTime,
         endTime: updatedSession.endTime,
         status: updatedSession.status,
+        ...(overlapAccepted.length > 0 && { overlapAccepted }),
       },
       user.centerId,
       clientIp(request)
     );
 
-    return NextResponse.json(updatedSession);
+    return NextResponse.json(overlapAccepted.length > 0 ? { ...updatedSession, warnings: overlapAccepted } : updatedSession);
   } catch (error) {
     console.error("Error updating session:", error);
     return NextResponse.json(

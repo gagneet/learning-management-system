@@ -1,11 +1,13 @@
 // @featuretrace:tutoring-plan — Create a tutoring session: students, group size, and every student's plan in one transaction.
+// @featuretrace:booking-conflicts — Creating a session: a tutor or room overlap blocks (409); a student overlap needs allowOverlap.
 // Layer: router
-// Data flow: tutor planner → POST /api/academic/sessions/manage → effectiveCapacity → Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)
+// Data flow: tutor planner → POST /api/academic/sessions/manage → effectiveCapacity → findConflicts (WF-10) → Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)
 // Related: lib/tutoring/capacity.ts
+//          lib/tutoring/booking-conflicts.ts
 //          lib/tutoring/session-plan.ts
 //          app/dashboard/tutor/planner/SessionPlannerClient.tsx
 // Table: Session, StudentSessionEnrollment, SessionPlanItem
-// Tests: tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts
+// Tests: tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { SessionMode, SessionProvider, TuitionSubject, type Role } from "@prisma/client";
@@ -18,6 +20,7 @@ import { centreTimezone, isOneOf, parseDate, tenancyErrorResponse, zonedTimeToUt
 import { checkCapacity, capacityErrorMessage, effectiveCapacity, groupSizeWarnings } from "@/lib/tutoring/capacity";
 import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { generateSessionPlans } from "@/lib/tutoring/session-plan";
+import { acceptedWarnings, conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
 
 const bad = (error: string, status = 400): NextResponse => NextResponse.json({ error }, { status });
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
@@ -113,6 +116,19 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         : settings.lessonMinutes;
     const endTime = end ?? new Date(start.getTime() + lessonMinutes * 60_000);
 
+    // WF-10: nobody is booked into two sessions at once (tutor and room block; a student needs allowOverlap).
+    const conflicts = await findConflicts(prisma, centreId, {
+      start,
+      end: endTime,
+      tutorId,
+      room: sessionMode === "ONLINE" ? null : str(body.physicalLocation),
+      studentIds: students.map((s) => s.studentId),
+    });
+    const timeZone = await centreTimezone(centreId);
+    const refusal = conflictRefusal(conflicts, timeZone, body.allowOverlap === true);
+    if (refusal) return NextResponse.json(refusal, { status: 409 });
+    const overlapAccepted = acceptedWarnings(conflicts, timeZone);
+
     const { created, planWarnings } = await prisma.$transaction(async (tx) => {
       const s = await tx.session.create({
         data: {
@@ -166,12 +182,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       user.role as Role,
       "Session",
       created.id,
-      { title, tutorId, sessionMode, startTime: start, studentCount: students.length, lessonMinutes },
+      { title, tutorId, sessionMode, startTime: start, studentCount: students.length, lessonMinutes, ...(overlapAccepted.length > 0 && { overlapAccepted }) },
       centreId,
       clientIp(request),
     );
 
-    return NextResponse.json({ ...created, warnings: [...groupSizeWarnings(capacity), ...planWarnings] }, { status: 201 });
+    return NextResponse.json({ ...created, warnings: [...groupSizeWarnings(capacity), ...planWarnings, ...overlapAccepted] }, { status: 201 });
   } catch (error) {
     console.error("Error creating session:", error);
     return bad("Failed to create session", 500);

@@ -56,7 +56,7 @@ Analysis complete: **no**
 - [promotion-tests](features/promotion-tests.md) ([context](features/promotion-tests.context.json)): 0 pages, 6 endpoints, 11 stores
 - [recordings](features/recordings.md) ([context](features/recordings.context.json)): 0 pages, 1 endpoint, 0 stores
 - [rooms](features/rooms.md) ([context](features/rooms.context.json)): 0 pages, 1 endpoint, 0 stores
-- [sessions](features/sessions.md) ([context](features/sessions.context.json)): 0 pages, 5 endpoints, 7 stores
+- [sessions](features/sessions.md) ([context](features/sessions.context.json)): 0 pages, 5 endpoints, 8 stores
 - [student-goals](features/student-goals.md) ([context](features/student-goals.context.json)): 0 pages, 5 endpoints, 5 stores
 - [student-placements](features/student-placements.md) ([context](features/student-placements.context.json)): 0 pages, 7 endpoints, 12 stores
 - [student-traits](features/student-traits.md) ([context](features/student-traits.context.json)): 0 pages, 2 endpoints, 4 stores

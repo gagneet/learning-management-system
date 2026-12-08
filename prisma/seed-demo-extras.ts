@@ -117,6 +117,19 @@ export async function seedLiveSession(db: Db, ctx: Ctx, studentIds: string[]) {
   await db.studentSessionEnrollment.createMany({
     data: studentIds.map((studentId) => ({ sessionId: session.id, studentId, centreId: ctx.centreId, joinedAt: start })),
   });
+  // WF-10: the live room sits at "now", so it can land on any seeded session of its tutor, room or students. Those step
+  // aside (a Cancelled session never conflicts), so nobody is in two sessions at once.
+  await db.session.updateMany({
+    where: {
+      centreId: ctx.centreId,
+      id: { not: session.id },
+      status: { not: 'CANCELLED' },
+      startTime: { lt: session.endTime ?? start },
+      endTime: { gt: start },
+      OR: [{ tutorId: ctx.teacherId }, { physicalLocation: 'Room 2' }, { studentEnrollments: { some: { studentId: { in: studentIds } } } }],
+    },
+    data: { status: 'CANCELLED' },
+  });
   return session;
 }
 

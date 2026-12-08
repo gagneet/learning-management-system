@@ -18,7 +18,7 @@ vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn() }));
 vi.mock("@/lib/prisma", () => {
   const client = {
-    session: { findUnique: vi.fn(), create: vi.fn() },
+    session: { findUnique: vi.fn(), create: vi.fn(), findMany: vi.fn().mockResolvedValue([]) },
     user: { findUnique: vi.fn() },
     center: { findUnique: vi.fn(), update: vi.fn() },
     course: { findUnique: vi.fn() },
@@ -55,7 +55,7 @@ beforeEach(() => {
 describe("POST /api/academic/sessions/[sessionId]/students — capacity", () => {
   beforeEach(() => {
     asUser("CENTER_ADMIN");
-    db.session.findUnique.mockResolvedValue({ id: "s1", tutorId: "t1", centreId: "c1", maxStudents: 3 });
+    db.session.findUnique.mockResolvedValue({ id: "s1", tutorId: "t1", centreId: "c1", maxStudents: 3, status: "SCHEDULED", startTime: new Date(), endTime: null, duration: 60 });
     db.user.findUnique.mockResolvedValue({ id: "st9", centerId: "c1", role: "STUDENT" });
     db.studentSessionEnrollment.findUnique.mockResolvedValue(null);
     db.center.findUnique.mockResolvedValue({ settings: { tutoring: { defaultGroupSize: 5, maxGroupSize: 25 } } });
@@ -81,7 +81,7 @@ describe("POST /api/academic/sessions/[sessionId]/students — capacity", () => 
   });
 
   it("uses the centre default when the session has no override", async () => {
-    db.session.findUnique.mockResolvedValue({ id: "s1", tutorId: "t1", centreId: "c1", maxStudents: null });
+    db.session.findUnique.mockResolvedValue({ id: "s1", tutorId: "t1", centreId: "c1", maxStudents: null, status: "SCHEDULED", startTime: new Date(), endTime: null, duration: 60 });
     db.studentSessionEnrollment.count.mockResolvedValue(5);
     const res = await addStudent(req("/api/academic/sessions/s1/students", "POST", { studentId: "st9" }), ctx("s1"));
     expect(res.status).toBe(409);

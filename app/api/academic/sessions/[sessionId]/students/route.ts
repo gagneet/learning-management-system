@@ -1,10 +1,12 @@
 // @featuretrace:tutoring-capacity — List/add/remove students in a session; adds reserve a seat first.
+// @featuretrace:booking-conflicts — Adding a student: a student already in an overlapping session needs allowOverlap (409 otherwise).
 // Layer: router
-// Data flow: tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)
+// Data flow: tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10) → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)
 // Related: lib/tutoring/session-capacity.ts
+//          lib/tutoring/booking-conflicts.ts
 //          lib/tutoring/capacity.ts
 // Table: StudentSessionEnrollment
-// Tests: tests/api/tutoring-capacity-routes.test.ts
+// Tests: tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -14,6 +16,9 @@ import { preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
 import { reserveSessionSeats, SessionFullError } from "@/lib/tutoring/session-capacity";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { acceptedWarnings, conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
+import { sessionEnd } from "@/lib/tutoring/my-day";
 
 // GET /api/sessions/[sessionId]/students - Get all students enrolled in a session
 export async function GET(
@@ -129,7 +134,7 @@ export async function POST(
     const body = await request.json();
     preventCentreIdInjection(body);
 
-    const { studentId, courseId, lessonId, exerciseContent } = body;
+    const { studentId, courseId, lessonId, exerciseContent, allowOverlap } = body;
 
     if (!studentId) {
       return NextResponse.json(
@@ -141,7 +146,10 @@ export async function POST(
     // Verify session exists
     const liveSession = await prisma.session.findUnique({
       where: { id: sessionId },
-      select: { id: true, tutorId: true, centreId: true, maxStudents: true },
+      select: {
+        id: true, tutorId: true, centreId: true, maxStudents: true,
+        status: true, startTime: true, endTime: true, duration: true,
+      },
     });
 
     if (!liveSession) {
@@ -238,6 +246,23 @@ export async function POST(
       );
     }
 
+    // WF-10: is the student already in another session at this time? Warn unless the caller ticked "book anyway".
+    let overlapAccepted: string[] = [];
+    if (liveSession.status !== "CANCELLED") {
+      const conflicts = await findConflicts(prisma, liveSession.centreId, {
+        start: liveSession.startTime,
+        end: sessionEnd(liveSession),
+        studentIds: [studentId],
+        excludeSessionId: liveSession.id,
+      });
+      if (conflicts.students.length > 0) {
+        const timeZone = await centreTimezone(liveSession.centreId);
+        const refusal = conflictRefusal(conflicts, timeZone, allowOverlap === true);
+        if (refusal) return NextResponse.json(refusal, { status: 409 });
+        overlapAccepted = acceptedWarnings(conflicts, timeZone);
+      }
+    }
+
     // Create enrollment while holding the session's seat lock, so concurrent adds cannot overfill it
     const enrollment = await prisma.$transaction(async (tx) => {
       await reserveSessionSeats(tx, {
@@ -282,12 +307,13 @@ export async function POST(
         studentName: enrollment.student.name,
         courseId,
         lessonId,
+        ...(overlapAccepted.length > 0 && { overlapAccepted }),
       },
       user.centerId,
       clientIp(request)
     );
 
-    return NextResponse.json(enrollment, { status: 201 });
+    return NextResponse.json(overlapAccepted.length > 0 ? { ...enrollment, warnings: overlapAccepted } : enrollment, { status: 201 });
   } catch (error) {
     if (error instanceof SessionFullError) {
       return NextResponse.json({ error: error.message, capacity: error.capacity }, { status: 409 });

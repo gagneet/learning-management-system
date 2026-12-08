@@ -1,0 +1,439 @@
+{
+  "tag": "booking-conflicts",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 7,
+  "nodes": [
+    {
+      "file": "app/api/academic/sessions/[sessionId]/route.ts",
+      "tag": "booking-conflicts",
+      "layer": "router",
+      "description": "Moving a session (PUT with a new start or end): a tutor or room overlap blocks (409); a",
+      "data_flow": "PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students) → Session (centre-scoped)",
+      "related": [
+        "lib/tutoring/booking-conflicts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "tag": "booking-conflicts",
+      "layer": "router",
+      "description": "Adding a student: a student already in an overlapping session needs allowOverlap (409 otherwise).",
+      "data_flow": "tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10) → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-capacity.ts",
+        "lib/tutoring/booking-conflicts.ts",
+        "lib/tutoring/capacity.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/api/academic/sessions/manage/route.ts",
+      "tag": "booking-conflicts",
+      "layer": "router",
+      "description": "Creating a session: a tutor or room overlap blocks (409); a student overlap needs allowOverlap.",
+      "data_flow": "tutor planner → POST /api/academic/sessions/manage → effectiveCapacity → findConflicts (WF-10) → Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)",
+      "related": [
+        "lib/tutoring/capacity.ts",
+        "lib/tutoring/booking-conflicts.ts",
+        "lib/tutoring/session-plan.ts",
+        "app/dashboard/tutor/planner/SessionPlannerClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Session",
+        "StudentSessionEnrollment",
+        "SessionPlanItem"
+      ],
+      "tests": [
+        "tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/planner/page.tsx",
+      "tag": "booking-conflicts",
+      "layer": "frontend",
+      "description": "The planner gets each student's sessions for the next 12 weeks, so the picker can mark who is busy.",
+      "data_flow": "auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions",
+      "related": [
+        "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
+        "components/tutoring/PlanSessionForm.tsx",
+        "lib/tutoring/session-views.ts",
+        "app/api/academic/sessions/manage/route.ts",
+        "lib/tutoring/booking-conflicts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/tutoring/PlanSessionForm.tsx",
+      "tag": "booking-conflicts",
+      "layer": "frontend",
+      "description": "The picker marks a student who is busy at the chosen time; booking them anyway needs a tick",
+      "data_flow": "this form → POST /api/academic/sessions/manage (startLocal in centre time) → session plan page (centre-scoped)",
+      "related": [
+        "app/api/academic/sessions/manage/route.ts",
+        "app/dashboard/tutor/planner/page.tsx",
+        "components/tutoring/GroupSizeWarning.tsx",
+        "lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)",
+        "lib/tutoring/booking-conflicts.ts (overlaps — same rule as the server)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts"
+      ],
+      "line_no": 4
+    },
+    {
+      "file": "lib/tutoring/booking-conflicts.ts",
+      "tag": "booking-conflicts",
+      "layer": "domain",
+      "description": "WF-10: nobody is booked into two sessions at once. A tutor or room overlap blocks; a",
+      "data_flow": "session create / move / add-a-student routes → findConflicts (one centre-scoped query) → conflictsWith (pure)",
+      "related": [
+        "lib/tutoring/my-day.ts (sessionEnd)",
+        "app/api/academic/sessions/manage/route.ts",
+        "app/api/academic/sessions/[sessionId]/route.ts",
+        "app/api/academic/sessions/[sessionId]/students/route.ts",
+        "components/tutoring/PlanSessionForm.tsx",
+        "prisma/seed-demo-term.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/booking-conflicts.test.ts",
+      "tag": "booking-conflicts",
+      "layer": "test",
+      "description": "WF-10: a tutor or room is never double-booked; a student double-booking needs a tick.",
+      "data_flow": "tests → findConflicts / conflictsWith (pure) → POST sessions/manage, PUT sessions/[sessionId],",
+      "related": [
+        "lib/tutoring/booking-conflicts.ts",
+        "app/api/academic/sessions/manage/route.ts",
+        "app/api/academic/sessions/[sessionId]/route.ts",
+        "app/api/academic/sessions/[sessionId]/students/route.ts",
+        "prisma/seed-demo-term.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "findConflicts (the session's tutor, room and students)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/sessions/[sessionId] → findConflicts (the session's tutor, room and students)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "Session (centre-scoped)",
+      "type": "data_flow",
+      "label": "findConflicts (the session's tutor, room and students) → Session (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "POST /api/academic/sessions/[sessionId]/students",
+      "type": "data_flow",
+      "label": "tutor/admin UI → POST /api/academic/sessions/[sessionId]/students"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "findConflicts (WF-10)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "reserveSessionSeats",
+      "type": "data_flow",
+      "label": "findConflicts (WF-10) → reserveSessionSeats"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "StudentSessionEnrollment (centre-scoped)",
+      "type": "data_flow",
+      "label": "reserveSessionSeats → StudentSessionEnrollment (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/session-capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "POST /api/academic/sessions/manage",
+      "type": "data_flow",
+      "label": "tutor planner → POST /api/academic/sessions/manage"
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "effectiveCapacity",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/manage → effectiveCapacity"
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "findConflicts (WF-10)",
+      "type": "data_flow",
+      "label": "effectiveCapacity → findConflicts (WF-10)"
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)",
+      "type": "data_flow",
+      "label": "findConflicts (WF-10) → Session + StudentSessionEnrollment + generateSessionPlans (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "lib/tutoring/session-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/manage/route.ts",
+      "to": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions",
+      "type": "data_flow",
+      "label": "auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions"
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "components/tutoring/PlanSessionForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "lib/tutoring/session-views.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "POST /api/academic/sessions/manage (startLocal in centre time)",
+      "type": "data_flow",
+      "label": "this form → POST /api/academic/sessions/manage (startLocal in centre time)"
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "session plan page (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/manage (startLocal in centre time) → session plan page (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "app/dashboard/tutor/planner/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "components/tutoring/GroupSizeWarning.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "lib/tutoring/booking-conflicts.ts (overlaps — same rule as the server)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "findConflicts (one centre-scoped query)",
+      "type": "data_flow",
+      "label": "session create / move / add-a-student routes → findConflicts (one centre-scoped query)"
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "conflictsWith (pure)",
+      "type": "data_flow",
+      "label": "findConflicts (one centre-scoped query) → conflictsWith (pure)"
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "lib/tutoring/my-day.ts (sessionEnd)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "components/tutoring/PlanSessionForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "prisma/seed-demo-term.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts.test.ts",
+      "to": "findConflicts / conflictsWith (pure)",
+      "type": "data_flow",
+      "label": "tests → findConflicts / conflictsWith (pure)"
+    },
+    {
+      "from": "tests/api/booking-conflicts.test.ts",
+      "to": "POST sessions/manage, PUT sessions/[sessionId],",
+      "type": "data_flow",
+      "label": "findConflicts / conflictsWith (pure) → POST sessions/manage, PUT sessions/[sessionId],"
+    },
+    {
+      "from": "tests/api/booking-conflicts.test.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts.test.ts",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts.test.ts",
+      "to": "prisma/seed-demo-term.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Session",
+      "SessionPlanItem",
+      "StudentSessionEnrollment"
+    ]
+  },
+  "feature_toggles": []
+}
