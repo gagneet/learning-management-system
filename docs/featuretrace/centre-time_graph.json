@@ -1,8 +1,76 @@
 {
   "tag": "centre-time",
   "generated_by": "repolens featuretrace map",
-  "node_count": 2,
+  "node_count": 11,
   "nodes": [
+    {
+      "file": "app/dashboard/supervisor/governance/audit/page.tsx",
+      "tag": "centre-time",
+      "layer": "unknown",
+      "description": "Audit rows stamped in the centre zone; From/To are the centre's calendar days (dayRange), not UTC days.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 6
+    },
+    {
+      "file": "components/catchups/CatchUpDetail.tsx",
+      "tag": "centre-time",
+      "layer": "frontend",
+      "description": "Catch-up detail: missed, due, follow-up and completed times on the package's centre clock.",
+      "data_flow": "app/dashboard/tutor/catchups/[id]/page.tsx (centreTimezone(pkg.centreId)) → CatchUpDetail → formatInZone (centre-scoped)",
+      "related": [
+        "lib/academic/timezone.ts",
+        "app/dashboard/tutor/catchups/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/exercises/AttemptReview.tsx",
+      "tag": "centre-time",
+      "layer": "unknown",
+      "description": "Hand-in times on the centre's clock (timeZone prop from the marking pages).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 7
+    },
+    {
+      "file": "components/tutoring/ConsentSettings.tsx",
+      "tag": "centre-time",
+      "layer": "unknown",
+      "description": "\"Allowed since\" on the centre's calendar (timeZone prop from the permissions page).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 8
+    },
+    {
+      "file": "components/tutoring/PaperMarkForm.tsx",
+      "tag": "centre-time",
+      "layer": "unknown",
+      "description": "Upload time on the centre's clock (ConsoleSession.timeZone).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 8
+    },
     {
       "file": "lib/academic/timezone.ts",
       "tag": "centre-time",
@@ -10,6 +78,51 @@
       "description": "Pure timezone helpers (no Prisma, no Next server imports) so client components can use them.",
       "data_flow": "",
       "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/list-specs.ts",
+      "tag": "centre-time",
+      "layer": "unknown",
+      "description": "dayRange: From/To filters as the centre's midnight-to-midnight (transactions, audit log).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 6
+    },
+    {
+      "file": "lib/marking/tutor-load.ts",
+      "tag": "centre-time",
+      "layer": "unknown",
+      "description": "Homework due dates in the centre zone; returns the zone for the queue's hand-in times.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 7
+    },
+    {
+      "file": "tests/api/centre-time-render.test.ts",
+      "tag": "centre-time",
+      "layer": "test",
+      "description": "WF-1: screens that took the centre's zone as a prop show the centre's calendar day and clock.",
+      "data_flow": "tests → CatchUpDetail · AttemptReview · PaperMarkForm · ConsentSettings (renderToStaticMarkup) (centre-scoped)",
+      "related": [
+        "components/catchups/CatchUpDetail.tsx",
+        "components/exercises/AttemptReview.tsx",
+        "components/tutoring/PaperMarkForm.tsx",
+        "components/tutoring/ConsentSettings.tsx",
+        "tasks/workflow/WF-1-centre-time-everywhere.md"
+      ],
       "toggle": null,
       "collections": [],
       "tables": [],
@@ -31,9 +144,88 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/centre-time.spec.ts",
+      "tag": "centre-time",
+      "layer": "test",
+      "description": "E2E (WF-1): one session shows the same start time on the register, the student's session page and",
+      "data_flow": "seeded LIVE session (teacher@lms.com) → register header · /dashboard/student/session/[id] · /dashboard/student/sessions (centre-scoped)",
+      "related": [
+        "lib/academic/timezone.ts (formatInZone)",
+        "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+        "components/tutoring/StudentWorkspace.tsx",
+        "app/dashboard/student/sessions/page.tsx",
+        "tasks/workflow/WF-1-centre-time-everywhere.md"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
+    {
+      "from": "components/catchups/CatchUpDetail.tsx",
+      "to": "CatchUpDetail",
+      "type": "data_flow",
+      "label": "app/dashboard/tutor/catchups/[id]/page.tsx (centreTimezone(pkg.centreId)) → CatchUpDetail"
+    },
+    {
+      "from": "components/catchups/CatchUpDetail.tsx",
+      "to": "formatInZone (centre-scoped)",
+      "type": "data_flow",
+      "label": "CatchUpDetail → formatInZone (centre-scoped)"
+    },
+    {
+      "from": "components/catchups/CatchUpDetail.tsx",
+      "to": "lib/academic/timezone.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/catchups/CatchUpDetail.tsx",
+      "to": "app/dashboard/tutor/catchups/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/centre-time-render.test.ts",
+      "to": "CatchUpDetail · AttemptReview · PaperMarkForm · ConsentSettings (renderToStaticMarkup) (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → CatchUpDetail · AttemptReview · PaperMarkForm · ConsentSettings (renderToStaticMarkup) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/centre-time-render.test.ts",
+      "to": "components/catchups/CatchUpDetail.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/centre-time-render.test.ts",
+      "to": "components/exercises/AttemptReview.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/centre-time-render.test.ts",
+      "to": "components/tutoring/PaperMarkForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/centre-time-render.test.ts",
+      "to": "components/tutoring/ConsentSettings.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/centre-time-render.test.ts",
+      "to": "tasks/workflow/WF-1-centre-time-everywhere.md",
+      "type": "related",
+      "label": ""
+    },
     {
       "from": "tests/api/format-in-zone.test.ts",
       "to": "lib/academic/timezone.ts (formatInZone) (global)",
@@ -48,6 +240,42 @@
     },
     {
       "from": "tests/api/format-in-zone.test.ts",
+      "to": "tasks/workflow/WF-1-centre-time-everywhere.md",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/centre-time.spec.ts",
+      "to": "register header · /dashboard/student/session/[id] · /dashboard/student/sessions (centre-scoped)",
+      "type": "data_flow",
+      "label": "seeded LIVE session (teacher@lms.com) → register header · /dashboard/student/session/[id] · /dashboard/student/sessions (centre-scoped)"
+    },
+    {
+      "from": "tests/centre-time.spec.ts",
+      "to": "lib/academic/timezone.ts (formatInZone)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/centre-time.spec.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/centre-time.spec.ts",
+      "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/centre-time.spec.ts",
+      "to": "app/dashboard/student/sessions/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/centre-time.spec.ts",
       "to": "tasks/workflow/WF-1-centre-time-everywhere.md",
       "type": "related",
       "label": ""

@@ -34,7 +34,7 @@ export interface FilterLink {
 }
 
 export default function TutorMarkingQueue({
-  header, footer, filters, current, rows, initialKey, afterMark = "next", emptyText,
+  header, footer, filters, current, rows, initialKey, afterMark = "next", emptyText, timeZone,
 }: {
   header: ReactNode;
   footer?: ReactNode;
@@ -45,6 +45,8 @@ export default function TutorMarkingQueue({
   /** "next": stay and select the next item (the queue). "queue": go back to the marking queue (the homework page). */
   afterMark?: "next" | "queue";
   emptyText: string;
+  /** The centre's zone (hand-in times). */
+  timeZone: string;
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<string | null>(initialKey && rows.some((r) => rowKey(r) === initialKey) ? initialKey : rows[0] ? rowKey(rows[0]) : null);
@@ -127,14 +129,14 @@ export default function TutorMarkingQueue({
       header={header}
       listLabel="Work to mark"
       list={list}
-      preview={row ? <WorkPreview row={row} /> : <p className="text-sm text-ink-2 dark:text-gray-300">Choose an item to see the work.</p>}
+      preview={row ? <WorkPreview row={row} timeZone={timeZone} /> : <p className="text-sm text-ink-2 dark:text-gray-300">Choose an item to see the work.</p>}
       panel={row ? <MarkPanel key={rowKey(row)} row={row} onMarked={onMarked} /> : undefined}
       footer={footer}
     />
   );
 }
 
-function WorkPreview({ row }: { row: TutorMarkRow }) {
+function WorkPreview({ row, timeZone }: { row: TutorMarkRow; timeZone: string }) {
   const who = row.studentName;
   return (
     <>
@@ -163,14 +165,14 @@ function WorkPreview({ row }: { row: TutorMarkRow }) {
             )}
           </section>
           <h3 className={h3}>What {who} did</h3>
-          <AttemptReview attempts={row.work} emptyText="No answers recorded on this lesson's exercises. Check the student's paper work or ask them before marking." />
+          <AttemptReview attempts={row.work} timeZone={timeZone} emptyText="No answers recorded on this lesson's exercises. Check the student's paper work or ask them before marking." />
         </>
       )}
 
       {row.kind === "homework" && (
         <>
           <h3 className="text-base font-semibold text-ink dark:text-white">What the student answered</h3>
-          <AttemptReview attempts={row.work} emptyText="The student hasn't submitted any answers for this homework." />
+          <AttemptReview attempts={row.work} timeZone={timeZone} emptyText="The student hasn't submitted any answers for this homework." />
         </>
       )}
 

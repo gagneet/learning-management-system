@@ -12,6 +12,7 @@ import ConsentSettings from "@/components/tutoring/ConsentSettings";
 import { CONSENT_POLICY_VERSION } from "@/lib/tutoring/consent";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { FormPage } from "@/components/templates";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 export default async function ParentPermissionsPage() {
   const session = await auth();
@@ -19,7 +20,7 @@ export default async function ParentPermissionsPage() {
   const { user } = session;
   if (user.role !== "PARENT") redirect("/dashboard");
 
-  const [children, jar] = await Promise.all([
+  const [children, jar, timeZone] = await Promise.all([
     prisma.user.findMany({
       where: { parentId: user.id, role: "STUDENT" },
       select: {
@@ -35,6 +36,7 @@ export default async function ParentPermissionsPage() {
       orderBy: { name: "asc" },
     }),
     cookies(),
+    centreTimezone(user.centerId),
   ]);
   const child = selectedChild(children.map((c) => ({ ...c, name: c.name ?? "Your child" })), jar.get(CHILD_COOKIE)?.value);
 
@@ -48,6 +50,7 @@ export default async function ParentPermissionsPage() {
         <p className="text-ink-2 dark:text-gray-300">No children are linked to your account.</p>
       ) : (
         <ConsentSettings
+          timeZone={timeZone}
           students={[
             {
               id: child.id,

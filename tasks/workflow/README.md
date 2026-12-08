@@ -11,7 +11,7 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 
 | Slice | Goal | Priority | Status after 2.0.0-beta.6 |
 |---|---|---|---|
-| [WF-1](WF-1-centre-time-everywhere.md) | Every date and time is centre time, day-first | P1 | Helper + 13 screens done; remaining screens listed |
+| [WF-1](WF-1-centre-time-everywhere.md) | Every date and time is centre time, day-first | P1 | Done: every screen, audit From/To in centre days, lint rule |
 | [WF-2](WF-2-student-join.md) | A student's Join button never dead-ends | P1 | Done |
 | [WF-3](WF-3-end-of-session.md) | Ending, resuming and reporting a session | P1 | First step done; **WF-3a done** (2.0.0-beta.7); **WF-3b done** (2.0.0-beta.8); **WF-3c, WF-3d, WF-3e done** (unreleased); decisions 1, 2, 4, 5, 6, 7 taken 2026-12-08, 3 still open |
 | [WF-4](WF-4-small-fixes.md) | Small fixes found on the way | P2 | Done |

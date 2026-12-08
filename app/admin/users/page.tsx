@@ -6,6 +6,7 @@
 import { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { DEFAULT_TIMEZONE, formatInZone } from "@/lib/academic/timezone";
 import { prisma } from "@/lib/prisma";
 import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { ADMIN_USERS_SPEC, adminUsersWhere } from "@/lib/list-specs";
@@ -43,7 +44,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     prisma.user.count({ where }),
     prisma.user.findMany({
       where,
-      select: { id: true, email: true, name: true, role: true, createdAt: true, center: { select: { id: true, name: true } } },
+      select: { id: true, email: true, name: true, role: true, createdAt: true, center: { select: { id: true, name: true, timezone: true } } },
       orderBy: ORDER[p.sort](p.dir),
       skip: p.skip,
       take: p.take,
@@ -108,7 +109,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                     <RoleChip role={u.role} />
                   </td>
                   <td className={`${TD} text-ink-2 dark:text-gray-300`}>{u.center.name}</td>
-                  <td className={`${TD} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{u.createdAt.toLocaleDateString("en-AU")}</td>
+                  <td className={`${TD} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{formatInZone(u.createdAt, u.center?.timezone ?? DEFAULT_TIMEZONE, "numericDate")}</td>
                 </tr>
               );
             })}

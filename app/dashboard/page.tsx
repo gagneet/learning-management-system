@@ -57,7 +57,8 @@ export default async function DashboardPage() {
     where: { course: centerFilter.centerId ? { centerId: centerFilter.centerId } : {} },
       include: {
         user: { select: { name: true, email: true } },
-        course: { select: { title: true } },
+        // Each row on its own centre's calendar (a super admin sees every centre).
+        course: { select: { title: true, center: { select: { timezone: true } } } },
       },
       orderBy: { enrolledAt: "desc" },
       take: 10,

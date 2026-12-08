@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Award, BookOpen, ClipboardList, Eye, EyeOff, Laptop, PenLine, Star } from "lucide-react";
 import { useUrlParam } from "@/components/list/useUrlParam";
+import { formatInZone } from "@/lib/academic/timezone";
 import { Segmented } from "@/components/ui/Segmented";
 import { Card, StatTile } from "@/components/ui/Card";
 import { LevelProgress } from "@/components/ui/LevelProgress";
@@ -280,6 +281,8 @@ interface StudentProfileClientProps {
   stars: { total: number; recent: StarView[] };
   plans: PlanEnrollment[];
   stats: Stats;
+  /** The centre's zone (centreTimezone()): every date reads on the centre's calendar. */
+  timeZone: string;
 }
 
 const TABS = ["overview", "plan", "notes", "awards", "assessments", "goals", "strengths", "activity"] as const;
@@ -328,15 +331,12 @@ function Empty({ children }: { children: React.ReactNode }) {
 const PLAN_ICON: Record<string, typeof BookOpen> = { TUTOR_LED: BookOpen, COMPUTER: Laptop, WRITTEN: PenLine };
 const PLAN_KIND: Record<string, string> = { TUTOR_LED: "With tutor", COMPUTER: "On screen", WRITTEN: "Written" };
 
-const formatDate = (date: Date | null): string =>
-  date ? new Date(date).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "—";
-const formatDateTime = (date: Date): string =>
-  new Date(date).toLocaleString("en-AU", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-
 export function StudentProfileClient({
   student, academicProfile, gamificationProfile, enrollments, assessments, goals, awards, notes, sessions,
-  homeworkAssignments, attendance, traits, levels, stars, plans, stats,
+  homeworkAssignments, attendance, traits, levels, stars, plans, stats, timeZone,
 }: StudentProfileClientProps) {
+  const formatDate = (date: Date | null): string => formatInZone(date, timeZone, "date");
+  const formatDateTime = (date: Date): string => formatInZone(date, timeZone, "dateTime");
   const router = useRouter();
   const [activeTab, setActiveTab] = useUrlParam("tab", TABS, "overview"); // in the URL so Back and links keep the tab (UX-7d)
   const [noteContent, setNoteContent] = useState("");
@@ -665,7 +665,7 @@ export function StudentProfileClient({
           {gamificationProfile && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <StatTile label="Level" value={gamificationProfile.level} />
-              <StatTile label="XP" value={gamificationProfile.xp.toLocaleString()} />
+              <StatTile label="XP" value={gamificationProfile.xp.toLocaleString("en-AU")} />
               <StatTile label="Badges" value={gamificationProfile.badges.length} />
               <StatTile label="Achievements" value={gamificationProfile.achievements.length} />
             </div>

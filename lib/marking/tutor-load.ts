@@ -4,9 +4,12 @@
 // Related: lib/marking/tutor-queue.ts
 //          app/dashboard/tutor/marking/page.tsx
 //          app/dashboard/tutor/homework/[id]/page.tsx
+// @featuretrace:centre-time — Homework due dates in the centre zone; returns the zone for the queue's hand-in times.
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { escapeLike } from "@/lib/list-params";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 import { reviewAnswers } from "@/lib/exercises";
 import type { AttemptWork } from "@/components/exercises/AttemptReview";
 import { SLA_HOURS } from "./queue";
@@ -16,7 +19,6 @@ import { sortTutorQueue, type TutorMarkRow } from "./tutor-queue";
 export const MARKING_CAP = 50;
 
 const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
-const shortDay = (d: Date) => d.toLocaleDateString("en-AU", { day: "numeric", month: "short" });
 
 /** learningObjectives is JSON: [{objective}] or [string]. */
 export function lessonObjectives(v: unknown): string[] {
@@ -50,7 +52,7 @@ const HOMEWORK_SELECT = {
 } satisfies Prisma.HomeworkAssignmentSelect;
 type HomeworkRowDb = Prisma.HomeworkAssignmentGetPayload<{ select: typeof HOMEWORK_SELECT }>;
 
-function homeworkRow(hw: HomeworkRowDb, now: Date): TutorMarkRow {
+function homeworkRow(hw: HomeworkRowDb, now: Date, timeZone: string): TutorMarkRow {
   const overdue = hw.dueDate < now && hw.status !== "GRADED";
   return {
     kind: "homework",
@@ -58,7 +60,7 @@ function homeworkRow(hw: HomeworkRowDb, now: Date): TutorMarkRow {
     studentId: hw.studentId,
     studentName: hw.student.name ?? "Student",
     title: hw.exercise.title,
-    meta: [hw.course?.title ?? "Tutoring", `${overdue && !hw.submittedAt ? "Overdue" : "Due"} ${shortDay(hw.dueDate)}`].join(" · "),
+    meta: [hw.course?.title ?? "Tutoring", `${overdue && !hw.submittedAt ? "Overdue" : "Due"} ${formatInZone(hw.dueDate, timeZone, "date")}`].join(" · "),
     subject: null,
     submittedAt: hw.submittedAt?.toISOString() ?? null,
     work: hw.attempts.map(toWork),
@@ -73,10 +75,12 @@ function homeworkRow(hw: HomeworkRowDb, now: Date): TutorMarkRow {
   };
 }
 
-/** One homework assignment as a queue row, with the centre its student belongs to (the page checks it). */
-export async function loadHomeworkRow(id: string, now: Date = new Date()): Promise<{ row: TutorMarkRow; centreId: string | null } | null> {
+/** One homework assignment as a queue row, with the centre its student belongs to (the page checks it) and that centre's zone. */
+export async function loadHomeworkRow(id: string, now: Date = new Date()): Promise<{ row: TutorMarkRow; centreId: string | null; timeZone: string } | null> {
   const hw = await prisma.homeworkAssignment.findUnique({ where: { id }, select: HOMEWORK_SELECT });
-  return hw ? { row: homeworkRow(hw, now), centreId: hw.student.centerId } : null;
+  if (!hw) return null;
+  const timeZone = await centreTimezone(hw.student.centerId);
+  return { row: homeworkRow(hw, now, timeZone), centreId: hw.student.centerId, timeZone };
 }
 
 export interface StudentToCheck {
@@ -98,6 +102,8 @@ export interface TutorMarking {
   attentionTotal: number;
   notStarted: StudentToCheck[];
   notStartedTotal: number;
+  /** The centre's zone, for showing the rows' dates and times. */
+  timeZone: string;
 }
 
 type Named = { name: { contains: string; mode: "insensitive" } } | undefined;
@@ -237,13 +243,15 @@ export async function loadTutorMarking(tutorId: string, centreId: string, q: str
     id: e.id, studentId: e.userId, name: e.user.name ?? "Student", email: e.user.email, course: e.course.title, progress: e.progress, enrolledAt: e.enrolledAt.toISOString(),
   });
 
+  const timeZone = await centreTimezone(centreId);
   return {
-    rows: sortTutorQueue([...lessonRows, ...paperRows, ...homework.map((h) => homeworkRow(h, now))]),
+    rows: sortTutorQueue([...lessonRows, ...paperRows, ...homework.map((h) => homeworkRow(h, now, timeZone))]),
     totals: { lesson: lessonTotal, paper: paperTotal, homework: homeworkTotal },
     pastSla: lateLessons + latePaper + lateHomework,
     attention: attention.map(studentToCheck),
     attentionTotal,
     notStarted: notStarted.map(studentToCheck),
     notStartedTotal,
+    timeZone,
   };
 }

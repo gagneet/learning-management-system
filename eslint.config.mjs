@@ -1,3 +1,8 @@
+// @featuretrace:centre-time — Lint rule: no toLocaleString/DateString/TimeString without a timeZone outside lib/academic/timezone.ts.
+// Layer: config
+// Data flow: eslint (app/ components/ contexts/ lib/ types/) → no-restricted-syntax (global)
+// Related: lib/academic/timezone.ts
+//          tests/api/format-in-zone.test.ts
 import nextConfig from "eslint-config-next";
 
 /** @type {import('eslint').Linter.Config[]} */
@@ -24,6 +29,38 @@ const eslintConfig = [
   {
     files: ["lib/tutoring/**", "components/tutoring/**", "app/**/tutoring/**", "tests/**/tutoring*"],
     rules: { "@typescript-eslint/no-explicit-any": "error" },
+  },
+  {
+    // WF-1: every date and time is centre time, day-first. Without a timeZone these methods use the server's zone
+    // (UTC) in server components and the device's zone in client components. Use formatInZone() from
+    // lib/academic/timezone.ts. Number formatting (toLocaleString("en-AU", { style: "currency" })) stays allowed;
+    // a bare toLocaleString() is flagged because it may be a Date (write toLocaleString("en-AU") for numbers).
+    files: ["**/*.ts", "**/*.tsx"],
+    ignores: ["lib/academic/timezone.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.property.name=/^toLocale(Date|Time)String$/]:not(:has(Property[key.name='timeZone']))",
+          message: "Dates show in the centre's zone: use formatInZone(value, timeZone, format) from lib/academic/timezone.ts.",
+        },
+        {
+          selector: "CallExpression[callee.property.name='toLocaleString'][arguments.length=0]",
+          message: "Dates: use formatInZone() from lib/academic/timezone.ts. Numbers: toLocaleString(\"en-AU\").",
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='toLocaleString']:has(Property[key.name=/^(dateStyle|timeStyle|weekday|year|month|day|hour|minute|second)$/]):not(:has(Property[key.name='timeZone']))",
+          message: "Dates show in the centre's zone: use formatInZone(value, timeZone, format) from lib/academic/timezone.ts.",
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='toLocaleString'][callee.object.type='NewExpression'][callee.object.callee.name='Date']:not(:has(Property[key.name='timeZone']))",
+          message: "Dates show in the centre's zone: use formatInZone(value, timeZone, format) from lib/academic/timezone.ts.",
+        },
+      ],
+    },
   },
 ];
 

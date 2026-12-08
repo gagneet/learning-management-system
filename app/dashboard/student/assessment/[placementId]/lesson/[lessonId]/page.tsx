@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { isEffectiveForCentre, resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
 import { LessonDetailClient } from "./LessonDetailClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 export default async function LessonDetailPage({
   params,
@@ -93,6 +94,7 @@ export default async function LessonDetailPage({
       <PageCrumb label={lesson.title} />
       <LessonDetailClient
         placementId={placementId}
+        timeZone={await centreTimezone(placement.centreId)}
         placement={{
           id: placement.id,
           subject: placement.subject,

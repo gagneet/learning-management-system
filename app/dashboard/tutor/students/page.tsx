@@ -18,6 +18,8 @@ import { DataTable, ListPage, TD, TH } from "@/components/templates";
 import { SubjectChip } from "@/components/ui/Chip";
 import { LevelGapBar } from "@/components/tutoring/LevelGapBar";
 import { averageGap, flagCountsSelect, flagsFor, schoolYearLabel, subjectShort, tutorStudentWhere, type FlagTone } from "@/lib/tutor-students";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 
 const BASE = "/dashboard/tutor/students";
 const FLAG_CLS: Record<FlagTone, string> = {
@@ -38,6 +40,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
   const { current, filtered, stateKey } = listState(p, TUTOR_STUDENTS_SPEC);
   if (!user.centerId) redirect("/dashboard");
   const mine = tutorStudentWhere(user.id, user.centerId);
+  const timeZone = await centreTimezone(user.centerId);
   const where: Prisma.UserWhereInput = {
     AND: [mine, ...(p.filters.course ? [{ enrollments: { some: { courseId: p.filters.course } } }] : [])],
     ...(p.q && {
@@ -155,7 +158,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
                   {s.last ? (
                     <>
                       <time dateTime={s.last.startTime.toISOString()} className="whitespace-nowrap">
-                        {s.last.startTime.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })}
+                        {formatInZone(s.last.startTime, timeZone, "dayDate")}
                       </time>
                       <span className="block max-w-[180px] truncate text-xs text-ink-2 dark:text-gray-300">{s.last.title}</span>
                     </>

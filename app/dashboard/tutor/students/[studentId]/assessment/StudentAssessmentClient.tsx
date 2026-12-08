@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import {
   BookOpen,
@@ -82,6 +83,8 @@ interface Props {
   placements: Placement[];
   assessmentAges: AssessmentAge[];
   canEdit?: boolean;
+  /** The centre's zone (centreTimezone()). */
+  timeZone: string;
 }
 
 const SUBJECTS = ["ENGLISH", "MATHEMATICS", "SCIENCE", "STEM", "READING", "WRITING"];
@@ -115,11 +118,13 @@ function PlacementCard({
   chronoAge,
   canEdit,
   studentId,
+  timeZone,
 }: {
   placement: Placement;
   chronoAge: number | null;
   canEdit: boolean;
   studentId?: string;
+  timeZone: string;
 }) {
   const [showLessons, setShowLessons] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -299,7 +304,7 @@ function PlacementCard({
                     </div>
                     <div className="text-right text-xs text-gray-500 dark:text-gray-400">
                       {attempt.percentageScore !== null && `${attempt.percentageScore}%`}
-                      <span className="ml-2">{new Date(attempt.startedAt).toLocaleDateString()}</span>
+                      <span className="ml-2">{formatInZone(attempt.startedAt, timeZone, "date")}</span>
                     </div>
                   </div>
                 ))}
@@ -350,7 +355,7 @@ function PlacementCard({
                     </div>
                     <div className="text-gray-400 shrink-0 text-right">
                       <div>{entry.changedBy.name}</div>
-                      <div>{new Date(entry.createdAt).toLocaleDateString()}</div>
+                      <div>{formatInZone(entry.createdAt, timeZone, "date")}</div>
                     </div>
                   </div>
                 ))}
@@ -363,7 +368,7 @@ function PlacementCard({
   );
 }
 
-export function StudentAssessmentClient({ student, placements, assessmentAges, canEdit }: Props) {
+export function StudentAssessmentClient({ student, placements, assessmentAges, canEdit, timeZone }: Props) {
   const placedSubjects = placements.map((p) => p.subject);
   const unplacedSubjects = SUBJECTS.filter((s) => !placedSubjects.includes(s));
 
@@ -417,6 +422,7 @@ export function StudentAssessmentClient({ student, placements, assessmentAges, c
               chronoAge={student.chronoAge}
               canEdit={canEdit ?? false}
               studentId={student.id}
+              timeZone={timeZone}
             />
           ))}
         </div>

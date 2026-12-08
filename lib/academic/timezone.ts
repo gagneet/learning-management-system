@@ -13,13 +13,15 @@ export function isValidTimeZone(timeZone: unknown): timeZone is string {
 }
 
 /** How formatInZone writes an instant. All are Australian (day-first) and in the given zone. */
-export type ZonedFormat = "time" | "date" | "numericDate" | "dateTime" | "dayDateTime" | "stamp";
+export type ZonedFormat = "time" | "date" | "dayDate" | "numericDate" | "dateTime" | "dayDateTime" | "stamp";
 
 const ZONED_FORMATS: Record<ZonedFormat, Intl.DateTimeFormatOptions> = {
   /** 4:25 pm */
   time: { hour: "numeric", minute: "2-digit" },
   /** 8 Dec 2026 */
   date: { day: "numeric", month: "short", year: "numeric" },
+  /** Tue 8 Dec */
+  dayDate: { weekday: "short", day: "numeric", month: "short" },
   /** 08/12/2026 */
   numericDate: { day: "2-digit", month: "2-digit", year: "numeric" },
   /** 8 Dec 2026, 4:25 pm */

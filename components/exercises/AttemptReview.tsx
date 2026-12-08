@@ -4,7 +4,9 @@
 // Related: lib/exercises.ts
 //          app/dashboard/tutor/marking/page.tsx
 //          app/dashboard/tutor/homework/[id]/page.tsx
+// @featuretrace:centre-time — Hand-in times on the centre's clock (timeZone prop from the marking pages).
 import type { AnswerReview } from "@/lib/exercises";
+import { formatInZone } from "@/lib/academic/timezone";
 
 export interface AttemptWork {
   id: string;
@@ -21,8 +23,8 @@ const VERDICT = {
   null: { mark: "?", label: "Needs your judgement", cls: "text-amber-700 dark:text-amber-400" },
 } as const;
 
-/** Staff only: includes the answer key. */
-export default function AttemptReview({ attempts, emptyText }: { attempts: AttemptWork[]; emptyText: string }) {
+/** Staff only: includes the answer key. `timeZone` is the centre's (hand-in times show on its clock). */
+export default function AttemptReview({ attempts, emptyText, timeZone }: { attempts: AttemptWork[]; emptyText: string; timeZone: string }) {
   if (attempts.length === 0) return <p className="text-sm text-ink-2 dark:text-gray-300">{emptyText}</p>;
   return (
     <div className="space-y-4">
@@ -32,7 +34,7 @@ export default function AttemptReview({ attempts, emptyText }: { attempts: Attem
             <span>{a.exerciseTitle}</span>
             <span className="font-mono text-xs font-normal text-ink-2 dark:text-gray-300">
               {a.score !== null ? `Auto score ${a.score}/${a.maxScore}` : "Not auto-scored"}
-              {a.submittedAt && ` · ${new Date(a.submittedAt).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}`}
+              {a.submittedAt && ` · ${formatInZone(a.submittedAt, timeZone, "dateTime")}`}
             </span>
           </h4>
           {a.review.length === 0 ? (

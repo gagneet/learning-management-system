@@ -490,7 +490,7 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
             <div className="flex flex-col gap-2">
               <h3 className={H3}>Paper work</h3>
               {focus.paper.map((p) => (
-                <PaperMarkForm key={p.id} paper={p} />
+                <PaperMarkForm key={p.id} paper={p} timeZone={session.timeZone} />
               ))}
               <PaperUpload enrollmentId={focused.enrollmentId} label={`Photo of ${focused.studentName}'s paper work`} />
             </div>

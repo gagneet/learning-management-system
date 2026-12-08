@@ -7,6 +7,7 @@ import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { AssessmentReportClient } from "./AssessmentReportClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 interface Props {
   params: Promise<{ studentId: string }>;
@@ -93,7 +94,10 @@ export default async function AssessmentReportPage({ params }: Props) {
     orderBy: { subject: "asc" },
   });
 
+  // The student's own centre (a super admin or parent sees it on that centre's calendar).
+  const timeZone = await centreTimezone(student.centerId);
   const reportDate = new Date().toLocaleDateString("en-AU", {
+    timeZone,
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -170,6 +174,7 @@ export default async function AssessmentReportPage({ params }: Props) {
         }))}
         reportGeneratedBy={{ name: user.name ?? null, role: user.role }}
         reportDate={reportDate}
+        timeZone={timeZone}
         canShare={user.role !== "PARENT" && student.parentId !== null}
       />
     </>
