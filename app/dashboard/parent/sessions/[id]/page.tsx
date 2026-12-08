@@ -17,6 +17,7 @@ import { childDetail, parentPhase } from "@/lib/parent-session";
 import { readReportBody } from "@/lib/tutoring/session-report";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import ParentSessionDetail from "@/components/parent/ParentSessionDetail";
+import { canJoinOnline } from "@/lib/absences";
 
 export default async function ParentSessionPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -30,9 +31,9 @@ export default async function ParentSessionPage({ params }: { params: Promise<{ 
   const s = await prisma.session.findFirst({
     where: { id, studentEnrollments: { some: mine } },
     select: {
-      id: true, title: true, status: true, startTime: true, endTime: true, duration: true, sessionMode: true, centreId: true,
+      id: true, title: true, status: true, startTime: true, endTime: true, duration: true, sessionMode: true, meetingLink: true, centreId: true,
       tutor: { select: { name: true } },
-      attendanceRecords: { where: mine, select: { studentId: true, status: true, notes: true } },
+      attendanceRecords: { where: mine, select: { studentId: true, status: true, notes: true, parentNotice: true, lateMinutes: true } },
       studentEnrollments: {
         where: mine,
         orderBy: { student: { name: "asc" } },
@@ -76,7 +77,7 @@ export default async function ParentSessionPage({ params }: { params: Promise<{ 
     <>
       <PageCrumb label={s.title} />
       <ParentSessionDetail
-        session={{ id: s.id, title: s.title, when: whenLabel(s.startTime, tz), place: placeLabel(s.sessionMode), tutor: s.tutor.name ?? "Your tutor", phase }}
+        session={{ id: s.id, title: s.title, when: whenLabel(s.startTime, tz), place: placeLabel(s.sessionMode), tutor: s.tutor.name ?? "Your tutor", phase, online: canJoinOnline(s) }}
         rows={children}
       />
     </>

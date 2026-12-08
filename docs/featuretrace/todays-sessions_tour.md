@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/todays-sessions.test.ts`, `tests/api/todays-sessions.test.ts (neverStarted, the "resolve" check), tests/api/resolve-session.test.ts (both answers, the two-step cancel, errors)`, `tests/api/unresolved-sessions-job.test.ts` |
+| Test files | `tests/api/todays-sessions.test.ts`, `tests/api/todays-sessions.test.ts (neverStarted, the "resolve" check), tests/api/resolve-session.test.ts (both answers, the two-step cancel, errors)`, `tests/api/todays-sessions.test.ts, tests/api/parent-absence-notice.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
 | Files in chain | 11 |
 
 ---

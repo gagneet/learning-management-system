@@ -30,6 +30,7 @@ import { saysFinished } from "@/lib/tutoring/plan";
 import { centreHasAssessor } from "@/lib/marking/ownership-db";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { closeSettingsFor } from "@/lib/tutoring/close-settings";
+import { noticeLabel } from "@/lib/absences";
 import { reopenCheck, sessionReopenTargets, type ReopenCheck } from "@/lib/tutoring/session-end";
 
 /** WF-3c: what the console may offer; the route re-checks. */
@@ -65,7 +66,7 @@ export default async function TutorConsolePage({
       videoRoomId: true,
       tutorId: true,
       centreId: true,
-      attendanceRecords: { select: { studentId: true, status: true, markedAt: true, location: true } },
+      attendanceRecords: { select: { studentId: true, status: true, markedAt: true, location: true, parentNotice: true, lateMinutes: true } },
       studentEnrollments: {
         select: {
           id: true,
@@ -201,6 +202,7 @@ export default async function TutorConsolePage({
         register: register && register.status !== "PENDING" ? REGISTER_WORD[register.status] : null,
         arrived: arrivedAfterAbsent(register, lastActivityAt),
         presence: currentPresence(register, s.sessionMode),
+        notice: noticeLabel(register),
         suggestPresent: s.status === "LIVE" && suggestPresent(register, lastActivityAt),
         lastVisitAt,
         helpPriority: help?.priority ?? null,

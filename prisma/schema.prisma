@@ -976,6 +976,12 @@ enum AttendanceLocation {
   ONLINE
 }
 
+/// WF-14b: a parent's word before the session, other than absent
+enum ParentNotice {
+  LATE
+  ONLINE
+}
+
 model AttendanceRecord {
   id String @id @default(cuid())
 
@@ -988,6 +994,10 @@ model AttendanceRecord {
   status AttendanceStatus @default(PENDING)
   /// WF-6: where a present student is (one-tap presence on the live console); null = not said (or not present)
   location AttendanceLocation?
+  /// WF-14b: what a parent said before the session (will be late / will join online); the status stays PENDING. Absent is status ABSENT.
+  parentNotice ParentNotice?
+  /// WF-14b: how many minutes late the parent expects (null = not said)
+  lateMinutes  Int?
 
   markedAt   DateTime?
   markedById String?

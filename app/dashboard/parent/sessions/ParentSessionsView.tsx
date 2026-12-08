@@ -41,11 +41,11 @@ function Row({ r, child }: { r: SessionRow; child: ParentSessionsData["child"] }
           <Chip bg={r.status.bg} ink={r.status.ink}>{r.status.label}</Chip>
         ) : r.canReport ? (
           <span className="flex flex-wrap items-center gap-2">
-            <ReportAbsenceButton sessionId={r.id} studentId={child.id} childName={child.first} sessionLabel={r.label} reported={r.reported} />
-            {r.reported && <WithdrawAbsenceButton sessionId={r.id} studentId={child.id} childName={child.first} />}
+            <ReportAbsenceButton sessionId={r.id} studentId={child.id} childName={child.first} sessionLabel={r.label} reported={r.reported} notice={r.notice} online={r.online} />
+            {(r.reported || r.notice) && <WithdrawAbsenceButton sessionId={r.id} studentId={child.id} childName={child.first} notice={r.reported ? null : r.notice} />}
           </span>
-        ) : r.reported ? (
-          <AbsenceReported />
+        ) : r.reported || r.notice ? (
+          <AbsenceReported notice={r.reported ? null : r.notice} />
         ) : null}
       </div>
     </li>

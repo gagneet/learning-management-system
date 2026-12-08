@@ -7,10 +7,11 @@
 //          app/api/tickets/route.ts
 //          lib/tutoring/session-report.ts (NEXT_TIME, the released report)
 // Tests: tests/api/parent-session.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-session-ticket.test.ts
-import type { AttendanceStatus, CatchUpStatus, PlanItemStatus, SessionOutcomeKind, SessionStatus } from "@prisma/client";
+import type { AttendanceStatus, CatchUpStatus, ParentNotice, PlanItemStatus, SessionOutcomeKind, SessionStatus } from "@prisma/client";
 import { attendanceWord, type Tone } from "@/lib/parent-sessions";
 import { NEXT_TIME, type ReportBody } from "@/lib/tutoring/session-report";
 import { sessionEnd } from "@/lib/tutoring/my-day";
+import { noticeLabel } from "@/lib/absences";
 
 type SessionTimes = { status: SessionStatus; startTime: Date; endTime: Date | null; duration: number | null };
 
@@ -29,7 +30,8 @@ export interface ChildInput {
   enrollmentId: string;
   studentId: string;
   name: string;
-  attendance: { status: AttendanceStatus; notes: string | null } | null;
+  /** WF-14b: parentNotice / lateMinutes = the parent said late or joining online. */
+  attendance: { status: AttendanceStatus; notes: string | null; parentNotice?: ParentNotice | null; lateMinutes?: number | null } | null;
   planItems: { title: string; status: PlanItemStatus; ageLessonId: string | null }[];
   outcomes: { ageLessonId: string | null; outcome: SessionOutcomeKind }[];
   /** EXTERNAL notes only: the page never loads INTERNAL ones. */
@@ -48,6 +50,8 @@ export interface ChildDetail {
   report: ChildInput["report"];
   canReport: boolean;
   canWithdraw: boolean;
+  /** WF-14b: "Late ~15 min" / "Joining online" the parent said; null = nothing said. */
+  notice: string | null;
 }
 
 const NEUTRAL = { bg: "#F3F1EC", ink: "#4A5260" };
@@ -64,6 +68,7 @@ export function childDetail(c: ChildInput, phase: ParentPhase, tz: string): Chil
   const status = c.attendance?.status ?? null;
   const parentReported = status === "ABSENT" && PARENT_NOTE.test(c.attendance?.notes ?? "");
   const absent = status === "ABSENT" || status === "EXCUSED";
+  const notice = noticeLabel(c.attendance);
   const attendance: Tone | null =
     phase === "cancelled"
       ? { label: "Session cancelled", ...NEUTRAL }
@@ -74,9 +79,11 @@ export function childDetail(c: ChildInput, phase: ParentPhase, tz: string): Chil
         : phase === "upcoming" || phase === "live"
           ? absent
             ? { label: "Absence reported", ...NEUTRAL }
-            : phase === "live"
-              ? { label: "In session now", ...NEUTRAL }
-              : null
+            : notice && phase === "upcoming"
+              ? { label: `${notice} reported`, ...NEUTRAL }
+              : phase === "live"
+                ? { label: "In session now", ...NEUTRAL }
+                : null
           : attendanceWord("COMPLETED", status);
   // The work: planned (upcoming), or how far it got with what happens next (done). Nothing for a session that didn't run,
   // and a released report replaces the list: it is the reviewed family view.
@@ -96,8 +103,9 @@ export function childDetail(c: ChildInput, phase: ParentPhase, tz: string): Chil
     work,
     notes: c.notes.map((n) => ({ text: n.content, by: n.tutorName ?? "Your tutor", when: shortDay(n.createdAt, tz) })),
     report: c.report,
-    canReport: phase === "upcoming" && !absent,
-    canWithdraw: phase === "upcoming" && parentReported,
+    canReport: phase === "upcoming" && !absent && !notice,
+    canWithdraw: phase === "upcoming" && (parentReported || notice !== null),
+    notice,
   };
 }
 
@@ -106,9 +114,12 @@ export type WithdrawResult = { ok: true } | { ok: false; status: 409; error: str
 /** A parent may take back their own absence report until the session starts. */
 export function withdrawCheck(
   s: { status: SessionStatus; startTime: Date },
-  record: { status: AttendanceStatus; notes: string | null } | null,
+  record: { status: AttendanceStatus; notes: string | null; parentNotice?: ParentNotice | null } | null,
   now: Date,
 ): WithdrawResult {
+  // WF-14b: a late / joining-online notice (not marked yet) may be taken back the same way.
+  const notice = record?.status === "PENDING" && !!record.parentNotice;
+  if (notice) return s.status !== "SCHEDULED" || s.startTime <= now ? { ok: false, status: 409, error: "The session has started. Please ask the centre." } : { ok: true };
   if (!record || record.status !== "ABSENT") return { ok: false, status: 409, error: "There is no absence report to withdraw." };
   if (!PARENT_NOTE.test(record.notes ?? "")) return { ok: false, status: 409, error: "The centre recorded this absence. Please ask the centre to change it." };
   if (s.status !== "SCHEDULED" || s.startTime <= now) return { ok: false, status: 409, error: "The session has started. Please ask the centre." };

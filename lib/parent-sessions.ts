@@ -6,7 +6,8 @@
 //          lib/parent-overview.ts (dayLabel, whenLabel)
 // Tests: tests/api/parent-sessions.test.ts
 import { dayLabel, whenLabel } from "@/lib/parent-overview";
-import { isAbsent } from "@/lib/absences";
+import type { ParentNotice } from "@prisma/client";
+import { canJoinOnline, isAbsent, noticeLabel } from "@/lib/absences";
 
 /** How far back the page looks. */
 export const PAST_WEEKS = 4;
@@ -20,6 +21,10 @@ export interface SessionInput {
   tutorName: string | null;
   /** The child's AttendanceRecord status for this session, if any. */
   attendance: string | null;
+  /** WF-14b: the parent said late / joining online (AttendanceRecord.parentNotice). */
+  parentNotice?: ParentNotice | null;
+  lateMinutes?: number | null;
+  meetingLink?: string | null;
 }
 
 export interface Tone {
@@ -43,6 +48,10 @@ export interface SessionRow {
   canReport: boolean;
   /** Already reported absent (or excused). */
   reported: boolean;
+  /** WF-14b: "Late ~15 min" / "Joining online" the parent said; null = nothing said. */
+  notice: string | null;
+  /** WF-14b: the report dialog may offer "joining online" (hybrid with a link). */
+  online: boolean;
   /** "Mon 7 Dec · 4:00 PM · Maths & Reading" for the dialog. */
   label: string;
 }
@@ -101,6 +110,8 @@ export function sessionRows(rows: SessionInput[], now: Date, tz: string): Sessio
       upcoming,
       canReport,
       reported: isAbsent(r.attendance),
+      notice: noticeLabel({ status: r.attendance, parentNotice: r.parentNotice, lateMinutes: r.lateMinutes }),
+      online: canJoinOnline({ sessionMode: r.sessionMode, meetingLink: r.meetingLink ?? null }),
       label: `${whenLabel(r.startTime, tz)} · ${r.title}`,
     };
   });

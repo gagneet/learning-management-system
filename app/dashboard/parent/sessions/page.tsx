@@ -52,8 +52,9 @@ export default async function ParentSessionsPage() {
         startTime: true,
         status: true,
         sessionMode: true,
+        meetingLink: true,
         tutor: { select: { name: true } },
-        attendanceRecords: { where: { studentId: child.id }, select: { status: true } },
+        attendanceRecords: { where: { studentId: child.id }, select: { status: true, parentNotice: true, lateMinutes: true } },
       },
     },
   } satisfies Prisma.StudentSessionEnrollmentSelect;
@@ -80,6 +81,9 @@ export default async function ParentSessionsPage() {
     sessionMode: e.session.sessionMode,
     tutorName: e.session.tutor.name,
     attendance: e.session.attendanceRecords[0]?.status ?? null,
+    parentNotice: e.session.attendanceRecords[0]?.parentNotice ?? null,
+    lateMinutes: e.session.attendanceRecords[0]?.lateMinutes ?? null,
+    meetingLink: e.session.meetingLink,
   });
 
   return (

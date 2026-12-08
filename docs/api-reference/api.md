@@ -304,6 +304,8 @@ Reporting the same absence again returns 200 with `"alreadyReported": true` and 
 
 **Errors:** 400 invalid body, 401, 403 (not a parent), 404 (not your child or not enrolled), 409 (session started, completed or cancelled)
 
+**Late / joining online (WF-14b):** optional `kind`: `"ABSENT"` (default), `"LATE"` (with optional `lateMinutes`, a whole number 5–120; minutes with any other kind is 400) or `"ONLINE"` (only a `HYBRID` session with a `meetingLink`, else 409). A notice is not a register mark: the record stays `PENDING` with `parentNotice` (`LATE` / `ONLINE`) and `lateMinutes`; `ONLINE` also sets `location: "ONLINE"`. No catch-up. 409 when the child is already reported absent or marked. Response 201 `{ "status": "PENDING", "notice": "LATE", "attendanceId": "...", "catchUpPackageId": null }`. The tutor is told (`ATTENDANCE_NOTICE`, with the expected arrival in centre time) and sees "Late ~15 min" / "Joining online" on the register, Today's Sessions and the live console. Reporting `ABSENT` over a notice clears it (and its place). Audited (`UPDATE AttendanceRecord`).
+
 ### Centre settings: supervisor money (D5)
 
 #### GET /api/academic/centre-settings/supervisor-money
@@ -358,7 +360,7 @@ Two new `type` values from the daily job `job:remindUnresolvedSessions`: `SESSIO
 
 ## v2 Changes (2.0.0-beta.9: WF-14, a parent's view of a session)
 
-- `DELETE /api/v1/absences` (PARENT): body `{ sessionId, studentId }`. Takes back the parent's own absence report ("Reported by parent…"). 400 bad body or `centreId` sent; 403 not a parent; 404 not their child or not booked into the session; 409 the session has started (or is LIVE / past), the absence was recorded by the centre, or nothing to withdraw. The record goes back to unmarked, the untouched catch-up is withdrawn (`withdrawCatchUpForAttendance`), and the record is deleted unless a started catch-up still hangs on it. Response `{ withdrawn, catchUpWithdrawn, recordRemoved }`. Notifies the tutor (`ABSENCE_WITHDRAWN`); audited (`DELETE AttendanceRecord`).
+- `DELETE /api/v1/absences` (PARENT): body `{ sessionId, studentId }`. Takes back the parent's own absence report ("Reported by parent…"). 400 bad body or `centreId` sent; 403 not a parent; 404 not their child or not booked into the session; 409 the session has started (or is LIVE / past), the absence was recorded by the centre, or nothing to withdraw. The record goes back to unmarked, the untouched catch-up is withdrawn (`withdrawCatchUpForAttendance`), and the record is deleted unless a started catch-up still hangs on it. Response `{ withdrawn, catchUpWithdrawn, recordRemoved }`. Notifies the tutor (`ABSENCE_WITHDRAWN`); audited (`DELETE AttendanceRecord`). WF-14b: also takes back a late / joining-online notice before the start (the `PENDING` record is deleted; tutor told with `ATTENDANCE_NOTICE`).
 - `POST /api/tickets`: `type` and `priority` are validated (400). Parents may raise `GENERAL` (shown as "Question") or `COMPLAINT` only (403 otherwise). New optional `sessionId` + `studentId` (parents only; 400 from staff): the server writes the subject ("Question about Jane's session on Wed 9 Dec · 4:00 PM") and an opening line naming child, session and tutor, assigns the ticket to the session's tutor and notifies them (`TICKET_ASKED`). 404 when the child isn't theirs, isn't booked, or the session is in another centre. Description 10–1500 characters.
 - `POST /api/tickets/[id]/comments`: a reply that isn't internal and isn't by the ticket's creator notifies the creator (`TICKET_REPLY`, linking to their own tickets page).
 

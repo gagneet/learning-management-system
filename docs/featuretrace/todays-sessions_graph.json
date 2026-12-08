@@ -120,7 +120,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/todays-sessions.test.ts"
+        "tests/api/todays-sessions.test.ts, tests/api/parent-absence-notice.test.ts"
       ],
       "line_no": 1
     },

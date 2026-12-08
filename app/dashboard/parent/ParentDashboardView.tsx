@@ -60,6 +60,10 @@ export interface ParentView {
     canReport: boolean;
     /** The child is already marked absent or excused for it. */
     reported: boolean;
+    /** WF-14b: "Late ~15 min" / "Joining online" the parent said. */
+    notice?: string | null;
+    /** WF-14b: the dialog may offer "joining online" (hybrid with a link). */
+    online?: boolean;
     /** "Mon 7 Dec · 4:00 PM · Maths & Reading" for the dialog. */
     label: string;
     /** WF-14: the session is on now (LIVE). */
@@ -225,7 +229,7 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
               <>
                 <p className="text-xl font-semibold">{v.next.when}</p>
                 <p className="text-sm">{v.next.where}</p>
-                {(v.next.canReport || v.next.reported) && (
+                {(v.next.canReport || v.next.reported || v.next.notice) && (
                   <div className="mt-1.5 flex flex-wrap gap-2">
                     <ReportAbsenceButton
                       variant="onRole"
@@ -234,6 +238,8 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
                       childName={v.child.first}
                       sessionLabel={v.next.label}
                       reported={v.next.reported}
+                      notice={v.next.notice}
+                      online={v.next.online}
                     />
                   </div>
                 )}

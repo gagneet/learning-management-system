@@ -1,7 +1,7 @@
 {
   "tag": "parent-absence",
   "generated_by": "repolens featuretrace map",
-  "node_count": 6,
+  "node_count": 7,
   "nodes": [
     {
       "file": "app/api/v1/absences/route.ts",
@@ -23,7 +23,7 @@
         "AuditEvent"
       ],
       "tests": [
-        "tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts"
+        "tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-absence-notice.test.ts"
       ],
       "line_no": 1
     },
@@ -79,8 +79,26 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/parent-absences.test.ts"
+        "tests/api/parent-absences.test.ts, tests/api/parent-absence-notice.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-absence-notice.test.ts",
+      "tag": "parent-absence",
+      "layer": "test",
+      "description": "WF-14b: a parent says the child will be late or will join online (hybrid sessions with a link):",
+      "data_flow": "POST/DELETE /api/v1/absences (mocked Prisma) → validateAbsence / noticeLabel → AttendanceRecord.parentNotice → notification → audit (centre-scoped)",
+      "related": [
+        "app/api/v1/absences/route.ts",
+        "lib/absences.ts",
+        "lib/parent-session.ts",
+        "lib/tutoring/run-sheet.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -259,6 +277,54 @@
     {
       "from": "lib/absences.ts",
       "to": "components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absence-notice.test.ts",
+      "to": "validateAbsence / noticeLabel",
+      "type": "data_flow",
+      "label": "POST/DELETE /api/v1/absences (mocked Prisma) → validateAbsence / noticeLabel"
+    },
+    {
+      "from": "tests/api/parent-absence-notice.test.ts",
+      "to": "AttendanceRecord.parentNotice",
+      "type": "data_flow",
+      "label": "validateAbsence / noticeLabel → AttendanceRecord.parentNotice"
+    },
+    {
+      "from": "tests/api/parent-absence-notice.test.ts",
+      "to": "notification",
+      "type": "data_flow",
+      "label": "AttendanceRecord.parentNotice → notification"
+    },
+    {
+      "from": "tests/api/parent-absence-notice.test.ts",
+      "to": "audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "notification → audit (centre-scoped)"
+    },
+    {
+      "from": "tests/api/parent-absence-notice.test.ts",
+      "to": "app/api/v1/absences/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absence-notice.test.ts",
+      "to": "lib/absences.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absence-notice.test.ts",
+      "to": "lib/parent-session.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absence-notice.test.ts",
+      "to": "lib/tutoring/run-sheet.ts",
       "type": "related",
       "label": ""
     },

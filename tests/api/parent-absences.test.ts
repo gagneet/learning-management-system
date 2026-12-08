@@ -50,7 +50,7 @@ beforeEach(() => {
 
 describe("validateAbsence / absenceNote", () => {
   it("needs a session and a student; the reason is optional and short", () => {
-    expect(validateAbsence({ sessionId: "a", studentId: "b" })).toEqual({ ok: true, value: { sessionId: "a", studentId: "b", reason: null } });
+    expect(validateAbsence({ sessionId: "a", studentId: "b" })).toEqual({ ok: true, value: { sessionId: "a", studentId: "b", reason: null, kind: "ABSENT", lateMinutes: null } });
     expect(validateAbsence({ sessionId: "a", studentId: "b", reason: "  sick " })).toMatchObject({ ok: true, value: { reason: "sick" } });
     expect(validateAbsence({ studentId: "b" }).ok).toBe(false);
     expect(validateAbsence({ sessionId: "a", studentId: "b", reason: "x".repeat(301) }).ok).toBe(false);

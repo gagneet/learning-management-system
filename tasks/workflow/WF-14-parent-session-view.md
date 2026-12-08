@@ -1,10 +1,10 @@
-# WF-14: What a parent can see and do about a session (done, except late / join online)
+# WF-14: What a parent can see and do about a session (done; late / join online in WF-14b)
 
 **Built (WF-14 PR):** `/dashboard/parent/sessions/[id]` (one section per child: attendance, work and next step or the released
 report, EXTERNAL tutor notes); session rows link to it; "{child} can come after all" (`DELETE /api/v1/absences`, until the start);
 "Ask about this session" (ticket to the session's tutor; parents may send a Question or a Complaint only); reply notifications on
-tickets; "In session now" on the overview; catch-up wording "will be ready after the session". Not built: late / join-online
-options (optional; needs a field on the attendance or enrolment). No supervisor CC on tickets: supervisors already see every
+tickets; "In session now" on the overview; catch-up wording "will be ready after the session". Late / join-online options:
+built in WF-14b (`WF-14b-late-online.md`: `AttendanceRecord.parentNotice` / `lateMinutes`). No supervisor CC on tickets: supervisors already see every
 ticket in their centre.
 
 **Checked on 2026-12-08** as Robert Johnson (parent of Jane, who was in the walkthrough session and marked Present).
@@ -16,7 +16,7 @@ ticket in their centre.
 | Be told | Notifications panel: "No notifications yet" after a session attended, an absence reported and a ticket raised | Notify: session report ready, absence recorded, catch-up ready, reply to a ticket |
 | Report an absence | Works for upcoming sessions (dialog, optional reason; tutor's run-sheet shows it). The overview then says "Catch-up for 9 Dec is ready" **before** the session has happened | Word it "will be ready after the session"; create the package when the session ends |
 | Undo an absence report | Not possible: the button becomes "Absence reported" | "Jane can come after all" until the session starts (withdraws the catch-up, as WF-6 does for a late arrival) |
-| Say the child will be late, or will join online instead of in the room | Not possible | Small options in the same dialog for hybrid sessions |
+| Say the child will be late, or will join online instead of in the room | Not possible | Small options in the same dialog for hybrid sessions (done, WF-14b) |
 | Ask the tutor about a session | Support Tickets only: a general form (types General, "It", Inventory, Maintenance, Complaint), not linked to the child, the session or the tutor; the ticket is Unassigned. The Subject and Description boxes have no accessible name | "Ask about this session" on the session row: a ticket (or message) pre-filled with child, session and tutor, routed to the tutor with the supervisor copied; parent-facing types only (Question, Absence, Fees, Complaint) |
 | Follow a live session | Nothing while it is live (by design: no surveillance view) | Keep; show "In session now" on the overview |
 

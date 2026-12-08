@@ -1,5 +1,6 @@
 "use client";
 // @featuretrace:parent-absence — "Report absence": a small confirm dialog (optional reason) → POST /api/v1/absences → "Absence reported".
+// WF-14b: the same dialog says Absent, Late (optional minutes) or Joining online (hybrid sessions with a link only).
 // Accessible: role=dialog + aria-modal, focus moves in and is kept inside, Escape or Cancel closes and focus returns to the button.
 // Layer: frontend
 // Data flow: Next session card (ParentDashboardView) / Sessions page rows → this → POST /api/v1/absences → router.refresh() (centre-scoped)
@@ -11,7 +12,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarX, Check } from "lucide-react";
-import { ABSENCE_REASON_MAX } from "@/lib/absences";
+import { ABSENCE_REASON_MAX, LATE_MINUTES_MAX, LATE_MINUTES_MIN, noticeLabel, type AbsenceKind } from "@/lib/absences";
 import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates/FormPage";
 
 const TRIGGER = {
@@ -34,28 +35,37 @@ export interface ReportAbsenceProps {
   sessionLabel: string;
   /** Already ABSENT/EXCUSED for this session. */
   reported: boolean;
+  /** WF-14b: "Late ~15 min" / "Joining online" already said for it. */
+  notice?: string | null;
+  /** WF-14b: offer "Joining online" (a hybrid session with an online link). */
+  online?: boolean;
   variant?: keyof typeof TRIGGER;
 }
 
-export function AbsenceReported({ variant = "row" }: { variant?: keyof typeof DONE }) {
+export function AbsenceReported({ variant = "row", notice }: { variant?: keyof typeof DONE; notice?: string | null }) {
   return (
     <span role="status" className={DONE[variant]}>
       <Check className="h-4 w-4" aria-hidden="true" />
-      Absence reported
+      {notice ? `${notice} reported` : "Absence reported"}
     </span>
   );
 }
 
-export default function ReportAbsenceButton({ sessionId, studentId, childName, sessionLabel, reported: initial, variant = "row" }: ReportAbsenceProps) {
+const KIND_LABEL: Record<AbsenceKind, string> = { ABSENT: "Absent", LATE: "Will be late", ONLINE: "Joining online instead of in the room" };
+
+export default function ReportAbsenceButton({ sessionId, studentId, childName, sessionLabel, reported: initial, notice: initialNotice = null, online = false, variant = "row" }: ReportAbsenceProps) {
   const router = useRouter();
   const [reported, setReported] = useState(initial);
+  const [notice, setNotice] = useState(initialNotice);
+  const [kind, setKind] = useState<AbsenceKind>("ABSENT");
+  const [minutes, setMinutes] = useState("");
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLTextAreaElement>(null);
+  const field = useRef<HTMLInputElement>(null);
   const id = useId();
 
   useEffect(() => {
@@ -78,7 +88,7 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
     }
     if (e.key !== "Tab" || !dialog.current) return;
     // Keep focus inside the dialog.
-    const items = dialog.current.querySelectorAll<HTMLElement>("textarea, button:not([disabled])");
+    const items = dialog.current.querySelectorAll<HTMLElement>("input, textarea, button:not([disabled])");
     if (!items.length) return;
     const first = items[0];
     const last = items[items.length - 1];
@@ -98,14 +108,21 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
       const res = await fetch("/api/v1/absences", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId, studentId, reason: reason.trim() || undefined }),
+        body: JSON.stringify({
+          sessionId,
+          studentId,
+          reason: reason.trim() || undefined,
+          kind,
+          lateMinutes: kind === "LATE" && minutes ? Number(minutes) : undefined,
+        }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
         setError(data?.error ?? "Couldn't report the absence. Please try again.");
         return;
       }
-      setReported(true);
+      if (kind === "ABSENT") setReported(true);
+      else setNotice(noticeLabel({ status: "PENDING", parentNotice: kind, lateMinutes: minutes ? Number(minutes) : null }));
       setOpen(false);
       router.refresh();
     } catch {
@@ -115,7 +132,8 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
     }
   };
 
-  if (reported) return <AbsenceReported variant={variant} />;
+  if (reported || notice) return <AbsenceReported variant={variant} notice={reported ? null : notice} />;
+  const kinds: AbsenceKind[] = online ? ["ABSENT", "LATE", "ONLINE"] : ["ABSENT", "LATE"];
 
   return (
     <>
@@ -136,17 +154,52 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
           >
             <h2 id={`${id}-title`} className="flex items-center gap-2 text-lg font-semibold">
               <CalendarX className="h-5 w-5 text-[#4E43B8] dark:text-indigo-300" aria-hidden="true" />
-              Report {childName} absent?
+              Can&apos;t make it as planned?
             </h2>
             <p id={`${id}-desc`} className="text-sm text-ink-2 dark:text-gray-300">
-              {sessionLabel}. Their tutor will be told, and a catch-up will be ready for {childName} afterwards.
+              {sessionLabel}. Their tutor will be told
+              {kind === "ABSENT" ? `, and a catch-up will be ready for ${childName} afterwards.` : "."}
             </p>
+            <fieldset className="flex flex-col gap-2">
+              <legend className={labelClass}>{childName} will be</legend>
+              {kinds.map((k, i) => (
+                <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    ref={i === 0 ? field : undefined}
+                    type="radio"
+                    name={`${id}-kind`}
+                    value={k}
+                    checked={kind === k}
+                    onChange={() => setKind(k)}
+                    className="h-4 w-4"
+                  />
+                  {KIND_LABEL[k]}
+                </label>
+              ))}
+            </fieldset>
+            {kind === "LATE" && (
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={`${id}-minutes`} className={labelClass}>
+                  About how many minutes late? (optional)
+                </label>
+                <input
+                  id={`${id}-minutes`}
+                  type="number"
+                  inputMode="numeric"
+                  min={LATE_MINUTES_MIN}
+                  max={LATE_MINUTES_MAX}
+                  step={5}
+                  value={minutes}
+                  onChange={(e) => setMinutes(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`${id}-reason`} className={labelClass}>
                 Reason (optional)
               </label>
               <textarea
-                ref={field}
                 id={`${id}-reason`}
                 value={reason}
                 maxLength={ABSENCE_REASON_MAX}
@@ -165,7 +218,7 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
                 Cancel
               </button>
               <button type="button" className={primaryButton} onClick={submit} disabled={busy}>
-                {busy ? "Reporting…" : "Report absence"}
+                {busy ? "Sending…" : kind === "ABSENT" ? "Report absence" : "Tell the tutor"}
               </button>
             </div>
           </div>

@@ -23,26 +23,27 @@ mindmap
       m13["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
       m14["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
       m15["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m16["prisma/schema.prisma"]
-    m17["Code: frontend"]
-      m18["components/parent/ReportAbsenceButton.tsx"]
-      m19["components/parent/WithdrawAbsenceButton.tsx"]
-    m20["Stores"]
-      m21["AttendanceRecord (PostgreSQL table)"]
-      m22["CatchUpPackage (PostgreSQL table)"]
-      m23["Center (PostgreSQL table)"]
-      m24["AuditEvent (PostgreSQL table)"]
-      m25["User (PostgreSQL table)"]
-      m26["StudentSessionEnrollment (PostgreSQL table)"]
-      m27["Notification (PostgreSQL table)"]
+      m16["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
+      m17["prisma/schema.prisma"]
+    m18["Code: frontend"]
+      m19["components/parent/ReportAbsenceButton.tsx"]
+      m20["components/parent/WithdrawAbsenceButton.tsx"]
+    m21["Stores"]
+      m22["AttendanceRecord (PostgreSQL table)"]
+      m23["CatchUpPackage (PostgreSQL table)"]
+      m24["Center (PostgreSQL table)"]
+      m25["AuditEvent (PostgreSQL table)"]
+      m26["Notification (PostgreSQL table)"]
+      m27["User (PostgreSQL table)"]
+      m28["StudentSessionEnrollment (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| DELETE | `/api/v1/absences` | app/api/v1/absences/route.ts:112 | components/parent/WithdrawAbsenceButton.tsx:22 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
-| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:27 | components/parent/ReportAbsenceButton.tsx:98 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+| DELETE | `/api/v1/absences` | app/api/v1/absences/route.ts:165 | components/parent/WithdrawAbsenceButton.tsx:23 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:39 | components/parent/ReportAbsenceButton.tsx:108 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
 
 ## Pages
 
@@ -63,6 +64,7 @@ None found.
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/migrations/20261209130000_attendance_location/migration.sql | model |
+| prisma/migrations/20261209140000_attendance_parent_notice/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -77,8 +79,8 @@ Start with `repolens analyze --query absences`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `DELETE /api/v1/absences` | feature endpoint | components/parent/WithdrawAbsenceButton.tsx:22 → DELETE /api/v1/absences → app/api/v1/absences/route.ts:112 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:98 → POST /api/v1/absences → app/api/v1/absences/route.ts:27 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/absences` | feature endpoint | components/parent/WithdrawAbsenceButton.tsx:23 → DELETE /api/v1/absences → app/api/v1/absences/route.ts:165 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:108 → POST /api/v1/absences → app/api/v1/absences/route.ts:39 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

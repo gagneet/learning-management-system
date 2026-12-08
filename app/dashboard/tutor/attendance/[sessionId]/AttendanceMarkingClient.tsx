@@ -15,7 +15,7 @@ import { Check, Clock, Loader2, ShieldCheck, X } from "lucide-react";
 import { Banner } from "@/components/ui/Banner";
 import { FormSection, SaveBar, primaryButton, secondaryButton } from "@/components/templates";
 import { attendanceRecords, attendanceSummary, MARKABLE, summaryLine, type AttendanceStatus, type Sheet } from "@/lib/attendance-marking";
-import { isAbsent } from "@/lib/absences";
+import { isAbsent, noticeLabel } from "@/lib/absences";
 import type { WrapUpStudent } from "@/lib/tutoring/wrap-up-load";
 import { initialDraft, WrapUpFields, wrapUpBody, type WrapUpDraft } from "./WrapUpFields";
 
@@ -155,6 +155,8 @@ export function AttendanceMarkingClient({ sessionData, wrapUp }: { sessionData: 
             {sessionData.studentEnrollments.map((e) => {
               const row = sheet[e.studentId];
               const name = e.student.name;
+              // WF-14b: what the parent said before the session ("Late ~15 min", "Joining online").
+              const notice = noticeLabel(sessionData.attendanceRecords.find((r) => r.studentId === e.studentId));
               return (
                 <li key={e.id} className="flex flex-col gap-3 py-4 first:pt-0" data-testid="attendance-row">
                   <div className="flex items-center gap-3">
@@ -162,7 +164,10 @@ export function AttendanceMarkingClient({ sessionData, wrapUp }: { sessionData: 
                       {initials(name)}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium text-ink dark:text-white">{name}</p>
+                      <p className="flex items-center gap-2 font-medium text-ink dark:text-white">
+                        <span className="truncate">{name}</span>
+                        {notice && <span className="shrink-0 rounded-full bg-[#FDF1E6] px-2 py-0.5 text-xs font-medium text-[#9A4A0C] dark:bg-amber-900/40 dark:text-amber-200">{notice}</span>}
+                      </p>
                       <p className="truncate text-xs text-ink-2 dark:text-gray-300">{e.course?.title ?? "Tutoring"}</p>
                     </div>
                   </div>

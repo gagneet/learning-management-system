@@ -187,6 +187,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261209140000_attendance_parent_notice/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }

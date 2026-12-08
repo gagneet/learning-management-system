@@ -12,11 +12,11 @@
         {
           "symbol": "DELETE",
           "file": "app/api/v1/absences/route.ts",
-          "line": 112
+          "line": 165
         }
       ],
       "callers": [
-        "components/parent/WithdrawAbsenceButton.tsx:22"
+        "components/parent/WithdrawAbsenceButton.tsx:23"
       ],
       "stores": [
         "AttendanceRecord",
@@ -39,11 +39,11 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/absences/route.ts",
-          "line": 27
+          "line": 39
         }
       ],
       "callers": [
-        "components/parent/ReportAbsenceButton.tsx:98"
+        "components/parent/ReportAbsenceButton.tsx:108"
       ],
       "stores": [
         "AttendanceRecord",
@@ -106,6 +106,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261209140000_attendance_parent_notice/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -128,15 +132,15 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Notification",
+      "kind": "postgres_table"
+    },
+    {
       "name": "User",
       "kind": "postgres_table"
     },
     {
       "name": "StudentSessionEnrollment",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Notification",
       "kind": "postgres_table"
     }
   ],
@@ -151,9 +155,9 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/parent/WithdrawAbsenceButton.tsx:22",
+          "components/parent/WithdrawAbsenceButton.tsx:23",
           "DELETE /api/v1/absences",
-          "app/api/v1/absences/route.ts:112",
+          "app/api/v1/absences/route.ts:165",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
@@ -163,10 +167,10 @@
           "User"
         ],
         "caller_locations": [
-          "components/parent/WithdrawAbsenceButton.tsx:22"
+          "components/parent/WithdrawAbsenceButton.tsx:23"
         ],
         "handler_locations": [
-          "app/api/v1/absences/route.ts:112"
+          "app/api/v1/absences/route.ts:165"
         ],
         "stores": [
           "AttendanceRecord",
@@ -187,9 +191,9 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/parent/ReportAbsenceButton.tsx:98",
+          "components/parent/ReportAbsenceButton.tsx:108",
           "POST /api/v1/absences",
-          "app/api/v1/absences/route.ts:27",
+          "app/api/v1/absences/route.ts:39",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
@@ -199,10 +203,10 @@
           "User"
         ],
         "caller_locations": [
-          "components/parent/ReportAbsenceButton.tsx:98"
+          "components/parent/ReportAbsenceButton.tsx:108"
         ],
         "handler_locations": [
-          "app/api/v1/absences/route.ts:27"
+          "app/api/v1/absences/route.ts:39"
         ],
         "stores": [
           "AttendanceRecord",

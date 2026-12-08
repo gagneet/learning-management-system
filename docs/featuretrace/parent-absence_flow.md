@@ -23,6 +23,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_parent_absence_notice_test_ts["parent-absence-notice.test.ts<br/><small>WF-14b: a parent says the child will be late or wi…</small>"]
         n_tests_api_parent_absence_withdraw_test_ts["parent-absence-withdraw.test.ts<br/><small>WF-14: a parent withdraws their own absence report…</small>"]
         n_tests_api_parent_absences_test_ts["parent-absences.test.ts<br/><small>A parent reports their child absent from an upcomi…</small>"]
     end
@@ -71,6 +72,15 @@ flowchart LR
     n_flow_n_lib_absences_ts_3 --> n_flow_n_lib_absences_ts_4
     n_flow_n_lib_absences_ts_5["tutor notification + audit (centre-scoped)"]
     n_flow_n_lib_absences_ts_4 --> n_flow_n_lib_absences_ts_5
+    n_flow_n_tests_api_parent_absence_notice_test_ts_0["POST/DELETE /api/v1/absences (mocked Prisma)"]
+    n_flow_n_tests_api_parent_absence_notice_test_ts_1["validateAbsence / noticeLabel"]
+    n_flow_n_tests_api_parent_absence_notice_test_ts_0 --> n_flow_n_tests_api_parent_absence_notice_test_ts_1
+    n_flow_n_tests_api_parent_absence_notice_test_ts_2["AttendanceRecord.parentNotice"]
+    n_flow_n_tests_api_parent_absence_notice_test_ts_1 --> n_flow_n_tests_api_parent_absence_notice_test_ts_2
+    n_flow_n_tests_api_parent_absence_notice_test_ts_3["notification"]
+    n_flow_n_tests_api_parent_absence_notice_test_ts_2 --> n_flow_n_tests_api_parent_absence_notice_test_ts_3
+    n_flow_n_tests_api_parent_absence_notice_test_ts_4["audit (centre-scoped)"]
+    n_flow_n_tests_api_parent_absence_notice_test_ts_3 --> n_flow_n_tests_api_parent_absence_notice_test_ts_4
     n_flow_n_tests_api_parent_absence_withdraw_test_ts_0["DELETE /api/v1/absences (mocked Prisma)"]
     n_flow_n_tests_api_parent_absence_withdraw_test_ts_1["withdrawCheck"]
     n_flow_n_tests_api_parent_absence_withdraw_test_ts_0 --> n_flow_n_tests_api_parent_absence_withdraw_test_ts_1
@@ -96,6 +106,8 @@ flowchart LR
     n_components_parent_ReportAbsenceButton_tsx -.- n_lib_absences_ts
     n_components_parent_WithdrawAbsenceButton_tsx -.- n_app_api_v1_absences_route_ts
     n_components_parent_WithdrawAbsenceButton_tsx -.- n_components_parent_ReportAbsenceButton_tsx
+    n_tests_api_parent_absence_notice_test_ts -.- n_app_api_v1_absences_route_ts
+    n_tests_api_parent_absence_notice_test_ts -.- n_lib_absences_ts
     n_tests_api_parent_absence_withdraw_test_ts -.- n_app_api_v1_absences_route_ts
     n_tests_api_parent_absences_test_ts -.- n_app_api_v1_absences_route_ts
     n_tests_api_parent_absences_test_ts -.- n_lib_absences_ts
@@ -108,5 +120,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_absences_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_parent_absence_withdraw_test_ts,n_tests_api_parent_absences_test_ts testClass
+    class n_tests_api_parent_absence_notice_test_ts,n_tests_api_parent_absence_withdraw_test_ts,n_tests_api_parent_absences_test_ts testClass
 ```

@@ -95,7 +95,7 @@ export async function loadTodaysSessions(
           _count: { select: { paperWork: { where: { markedAt: null } } } },
         },
       },
-      attendanceRecords: { select: { studentId: true, status: true } },
+      attendanceRecords: { select: { studentId: true, status: true, parentNotice: true, lateMinutes: true } },
     },
   });
   const studentIds = [...new Set(sessions.flatMap((s) => s.studentEnrollments.map((e) => e.student.id)))];
