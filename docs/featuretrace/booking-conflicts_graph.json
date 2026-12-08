@@ -1,8 +1,58 @@
 {
   "tag": "booking-conflicts",
   "generated_by": "repolens featuretrace map",
-  "node_count": 7,
+  "node_count": 11,
   "nodes": [
+    {
+      "file": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "tag": "booking-conflicts",
+      "layer": "unknown",
+      "description": "Shows a schedule's 409 (the clashing sessions); a student clash offers \"Schedule them anyway\".",
+      "data_flow": "fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render), or the 409",
+      "related": [
+        "app/admin/classes/[id]/schedule/page.tsx, app/api/academic/classes/[id]/schedule/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 4
+    },
+    {
+      "file": "app/api/academic/classes/[id]/schedule/route.ts",
+      "tag": "booking-conflicts",
+      "layer": "router",
+      "description": "A class schedule rule creates its sessions only when no occurrence double-books the class's",
+      "data_flow": "ScheduleRuleForm → POST /api/academic/classes/[id]/schedule → weeklyOccurrences → bookingsFor (one query over",
+      "related": [
+        "lib/tutoring/booking-conflicts.ts",
+        "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts-schedule.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/sessions/[sessionId]/mode/route.ts",
+      "tag": "booking-conflicts",
+      "layer": "router",
+      "description": "Changing a session's mode or room: a room already booked at that time is refused (WF-10b).",
+      "data_flow": "PATCH /api/academic/sessions/[sessionId]/mode → findConflicts (room only, not itself) → 409 or Session update",
+      "related": [
+        "lib/tutoring/booking-conflicts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts-schedule.test.ts"
+      ],
+      "line_no": 1
+    },
     {
       "file": "app/api/academic/sessions/[sessionId]/route.ts",
       "tag": "booking-conflicts",
@@ -118,6 +168,8 @@
         "app/api/academic/sessions/manage/route.ts",
         "app/api/academic/sessions/[sessionId]/route.ts",
         "app/api/academic/sessions/[sessionId]/students/route.ts",
+        "app/api/academic/classes/[id]/schedule/route.ts (bookingsFor + conflictsWithAny, WF-10b)",
+        "app/api/academic/sessions/[sessionId]/mode/route.ts (room only, WF-10b)",
         "components/tutoring/PlanSessionForm.tsx",
         "prisma/seed-demo-term.ts"
       ],
@@ -125,8 +177,25 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/booking-conflicts.test.ts"
+        "tests/api/booking-conflicts.test.ts, tests/api/booking-conflicts-schedule.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/booking-conflicts-schedule.test.ts",
+      "tag": "booking-conflicts",
+      "layer": "test",
+      "description": "WF-10b: a class schedule and a room change are checked for clashes too.",
+      "data_flow": "tests → POST classes/[id]/schedule (bookingsFor + conflictsWithAny over every occurrence, one transaction),",
+      "related": [
+        "lib/tutoring/booking-conflicts.ts",
+        "app/api/academic/classes/[id]/schedule/route.ts",
+        "app/api/academic/sessions/[sessionId]/mode/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -150,6 +219,72 @@
     }
   ],
   "edges": [
+    {
+      "from": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "to": "POST /api/academic/classes/[id]/schedule",
+      "type": "data_flow",
+      "label": "fields → POST /api/academic/classes/[id]/schedule"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "to": "router.refresh() (calendar + rules re-render), or the 409",
+      "type": "data_flow",
+      "label": "POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render), or the 409"
+    },
+    {
+      "from": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "to": "app/admin/classes/[id]/schedule/page.tsx, app/api/academic/classes/[id]/schedule/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/classes/[id]/schedule/route.ts",
+      "to": "POST /api/academic/classes/[id]/schedule",
+      "type": "data_flow",
+      "label": "ScheduleRuleForm → POST /api/academic/classes/[id]/schedule"
+    },
+    {
+      "from": "app/api/academic/classes/[id]/schedule/route.ts",
+      "to": "weeklyOccurrences",
+      "type": "data_flow",
+      "label": "POST /api/academic/classes/[id]/schedule → weeklyOccurrences"
+    },
+    {
+      "from": "app/api/academic/classes/[id]/schedule/route.ts",
+      "to": "bookingsFor (one query over",
+      "type": "data_flow",
+      "label": "weeklyOccurrences → bookingsFor (one query over"
+    },
+    {
+      "from": "app/api/academic/classes/[id]/schedule/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/classes/[id]/schedule/route.ts",
+      "to": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/mode/route.ts",
+      "to": "findConflicts (room only, not itself)",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/sessions/[sessionId]/mode → findConflicts (room only, not itself)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/mode/route.ts",
+      "to": "409 or Session update",
+      "type": "data_flow",
+      "label": "findConflicts (room only, not itself) → 409 or Session update"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/mode/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
     {
       "from": "app/api/academic/sessions/[sessionId]/route.ts",
       "to": "findConflicts (the session's tutor, room and students)",
@@ -374,6 +509,18 @@
     },
     {
       "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "app/api/academic/classes/[id]/schedule/route.ts (bookingsFor + conflictsWithAny, WF-10b)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
+      "to": "app/api/academic/sessions/[sessionId]/mode/route.ts (room only, WF-10b)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/booking-conflicts.ts",
       "to": "components/tutoring/PlanSessionForm.tsx",
       "type": "related",
       "label": ""
@@ -381,6 +528,30 @@
     {
       "from": "lib/tutoring/booking-conflicts.ts",
       "to": "prisma/seed-demo-term.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts-schedule.test.ts",
+      "to": "POST classes/[id]/schedule (bookingsFor + conflictsWithAny over every occurrence, one transaction),",
+      "type": "data_flow",
+      "label": "tests → POST classes/[id]/schedule (bookingsFor + conflictsWithAny over every occurrence, one transaction),"
+    },
+    {
+      "from": "tests/api/booking-conflicts-schedule.test.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts-schedule.test.ts",
+      "to": "app/api/academic/classes/[id]/schedule/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/booking-conflicts-schedule.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/mode/route.ts",
       "type": "related",
       "label": ""
     },

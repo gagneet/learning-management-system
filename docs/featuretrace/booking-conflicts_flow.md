@@ -13,6 +13,8 @@ flowchart LR
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_router["🔌 Router"]
+        n_app_api_academic_classes__id__schedule_route_ts["route.ts<br/><small>A class schedule rule creates its sessions only wh…</small>"]
+        n_app_api_academic_sessions__sessionId__mode_route_ts["route.ts<br/><small>Changing a session's mode or room: a room already …</small>"]
         n_app_api_academic_sessions__sessionId__route_ts["route.ts<br/><small>Moving a session (PUT with a new start or end): a …</small>"]
         n_app_api_academic_sessions__sessionId__students_route_ts["route.ts<br/><small>Adding a student: a student already in an overlapp…</small>"]
         n_app_api_academic_sessions_manage_route_ts["route.ts<br/><small>Creating a session: a tutor or room overlap blocks…</small>"]
@@ -25,9 +27,15 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_booking_conflicts_schedule_test_ts["booking-conflicts-schedule.test.ts<br/><small>WF-10b: a class schedule and a room change are che…</small>"]
         n_tests_api_booking_conflicts_test_ts["booking-conflicts.test.ts<br/><small>WF-10: a tutor or room is never double-booked; a s…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
+
+    subgraph n_unknown["📦 Unknown"]
+        n_app_admin_classes__id__schedule_ScheduleRuleForm_tsx["ScheduleRuleForm.tsx<br/><small>Shows a schedule's 409 (the clashing sessions); a …</small>"]
+    end
+    style n_unknown fill:#f3f4f6,color:#1f2937
 
     subgraph n_data["🗄 Data Stores"]
         n_tbl_StudentSessionEnrollment[("StudentSessionEnrollment<br/><small>Table</small>")]
@@ -37,6 +45,23 @@ flowchart LR
     style n_data fill:#dbeafe,color:#1e3a5f
 
     %% ── Data flow edges ──────────────────────────────
+    n_flow_n_app_admin_classes__id__schedule_ScheduleRule_03055c27["fields"]
+    n_flow_n_app_admin_classes__id__schedule_ScheduleRule_150843a7["POST /api/academic/classes/[id]/schedule"]
+    n_flow_n_app_admin_classes__id__schedule_ScheduleRule_03055c27 --> n_flow_n_app_admin_classes__id__schedule_ScheduleRule_150843a7
+    n_flow_n_app_admin_classes__id__schedule_ScheduleRule_78eb9a2d["router.refresh() (calendar + rules re-render), or the 409"]
+    n_flow_n_app_admin_classes__id__schedule_ScheduleRule_150843a7 --> n_flow_n_app_admin_classes__id__schedule_ScheduleRule_78eb9a2d
+    n_flow_n_app_api_academic_classes__id__schedule_route_ts_0["ScheduleRuleForm"]
+    n_flow_n_app_api_academic_classes__id__schedule_route_ts_1["POST /api/academic/classes/[id]/schedule"]
+    n_flow_n_app_api_academic_classes__id__schedule_route_ts_0 --> n_flow_n_app_api_academic_classes__id__schedule_route_ts_1
+    n_flow_n_app_api_academic_classes__id__schedule_route_ts_2["weeklyOccurrences"]
+    n_flow_n_app_api_academic_classes__id__schedule_route_ts_1 --> n_flow_n_app_api_academic_classes__id__schedule_route_ts_2
+    n_flow_n_app_api_academic_classes__id__schedule_route_ts_3["bookingsFor (one query over"]
+    n_flow_n_app_api_academic_classes__id__schedule_route_ts_2 --> n_flow_n_app_api_academic_classes__id__schedule_route_ts_3
+    n_flow_n_app_api_academic_sessions__sessionId__mode_route_ts_0["PATCH /api/academic/sessions/[sessionId]/mode"]
+    n_flow_n_app_api_academic_sessions__sessionId__mode_route_ts_1["findConflicts (room only, not itself)"]
+    n_flow_n_app_api_academic_sessions__sessionId__mode_route_ts_0 --> n_flow_n_app_api_academic_sessions__sessionId__mode_route_ts_1
+    n_flow_n_app_api_academic_sessions__sessionId__mode_route_ts_2["409 or Session update"]
+    n_flow_n_app_api_academic_sessions__sessionId__mode_route_ts_1 --> n_flow_n_app_api_academic_sessions__sessionId__mode_route_ts_2
     n_flow_n_app_api_academic_sessions__sessionId__route_ts_0["PUT /api/academic/sessions/[sessionId]"]
     n_flow_n_app_api_academic_sessions__sessionId__route_ts_1["findConflicts (the session's tutor, room and students)"]
     n_flow_n_app_api_academic_sessions__sessionId__route_ts_0 --> n_flow_n_app_api_academic_sessions__sessionId__route_ts_1
@@ -77,6 +102,9 @@ flowchart LR
     n_flow_n_lib_tutoring_booking_conflicts_ts_0 --> n_flow_n_lib_tutoring_booking_conflicts_ts_1
     n_flow_n_lib_tutoring_booking_conflicts_ts_2["conflictsWith (pure)"]
     n_flow_n_lib_tutoring_booking_conflicts_ts_1 --> n_flow_n_lib_tutoring_booking_conflicts_ts_2
+    n_flow_n_tests_api_booking_conflicts_schedule_test_ts_0["tests"]
+    n_flow_n_tests_api_booking_conflicts_schedule_test_ts_1["POST classes/[id]/schedule (bookingsFor + conflictsWithAny over every occurrence, one transaction),"]
+    n_flow_n_tests_api_booking_conflicts_schedule_test_ts_0 --> n_flow_n_tests_api_booking_conflicts_schedule_test_ts_1
     n_flow_n_tests_api_booking_conflicts_test_ts_0["tests"]
     n_flow_n_tests_api_booking_conflicts_test_ts_1["findConflicts / conflictsWith (pure)"]
     n_flow_n_tests_api_booking_conflicts_test_ts_0 --> n_flow_n_tests_api_booking_conflicts_test_ts_1
@@ -84,6 +112,9 @@ flowchart LR
     n_flow_n_tests_api_booking_conflicts_test_ts_1 --> n_flow_n_tests_api_booking_conflicts_test_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
+    n_app_api_academic_classes__id__schedule_route_ts -.- n_lib_tutoring_booking_conflicts_ts
+    n_app_api_academic_classes__id__schedule_route_ts -.- n_app_admin_classes__id__schedule_ScheduleRuleForm_tsx
+    n_app_api_academic_sessions__sessionId__mode_route_ts -.- n_lib_tutoring_booking_conflicts_ts
     n_app_api_academic_sessions__sessionId__route_ts -.- n_lib_tutoring_booking_conflicts_ts
     n_app_api_academic_sessions__sessionId__students_route_ts -.- n_lib_tutoring_booking_conflicts_ts
     n_app_api_academic_sessions_manage_route_ts -.- n_lib_tutoring_booking_conflicts_ts
@@ -92,6 +123,9 @@ flowchart LR
     n_app_dashboard_tutor_planner_page_tsx -.- n_lib_tutoring_booking_conflicts_ts
     n_components_tutoring_PlanSessionForm_tsx -.- n_app_api_academic_sessions_manage_route_ts
     n_components_tutoring_PlanSessionForm_tsx -.- n_lib_tutoring_booking_conflicts_ts
+    n_tests_api_booking_conflicts_schedule_test_ts -.- n_lib_tutoring_booking_conflicts_ts
+    n_tests_api_booking_conflicts_schedule_test_ts -.- n_app_api_academic_classes__id__schedule_route_ts
+    n_tests_api_booking_conflicts_schedule_test_ts -.- n_app_api_academic_sessions__sessionId__mode_route_ts
     n_tests_api_booking_conflicts_test_ts -.- n_lib_tutoring_booking_conflicts_ts
     n_tests_api_booking_conflicts_test_ts -.- n_app_api_academic_sessions_manage_route_ts
     n_tests_api_booking_conflicts_test_ts -.- n_app_api_academic_sessions__sessionId__route_ts
@@ -101,9 +135,11 @@ flowchart LR
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_dashboard_tutor_planner_page_tsx,n_components_tutoring_PlanSessionForm_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_academic_sessions__sessionId__route_ts,n_app_api_academic_sessions__sessionId__students_route_ts,n_app_api_academic_sessions_manage_route_ts routerClass
+    class n_app_api_academic_classes__id__schedule_route_ts,n_app_api_academic_sessions__sessionId__mode_route_ts,n_app_api_academic_sessions__sessionId__route_ts,n_app_api_academic_sessions__sessionId__students_route_ts,n_app_api_academic_sessions_manage_route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_tutoring_booking_conflicts_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_booking_conflicts_test_ts testClass
+    class n_tests_api_booking_conflicts_schedule_test_ts,n_tests_api_booking_conflicts_test_ts testClass
+    classDef unknownClass fill:#f3f4f6,stroke:#9ca3af,color:#1f2937
+    class n_app_admin_classes__id__schedule_ScheduleRuleForm_tsx unknownClass
 ```

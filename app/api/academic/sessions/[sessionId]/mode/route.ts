@@ -1,3 +1,9 @@
+// @featuretrace:booking-conflicts — Changing a session's mode or room: a room already booked at that time is refused (WF-10b).
+// Layer: router
+// Data flow: PATCH /api/academic/sessions/[sessionId]/mode → findConflicts (room only, not itself) → 409 or Session update
+//            (centre-scoped)
+// Related: lib/tutoring/booking-conflicts.ts
+// Tests: tests/api/booking-conflicts-schedule.test.ts
 import { clientIp } from "@/lib/request-ip";
 /**
  * Session Mode API - Update session mode (ONLINE/PHYSICAL)
@@ -16,6 +22,9 @@ import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { auditUpdate } from "@/lib/audit";
 import { Role } from "@prisma/client";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { conflictRefusal, findConflicts } from "@/lib/tutoring/booking-conflicts";
+import { sessionEnd } from "@/lib/tutoring/my-day";
 
 /**
  * PATCH /api/sessions/[sessionId]/mode
@@ -117,6 +126,19 @@ export async function PATCH(
       // For PHYSICAL mode, set location and clear meeting link
       updateData.physicalLocation = body.physicalLocation || existingSession.physicalLocation;
       updateData.meetingLink = null;
+    }
+
+    // WF-10b: a room is never double-booked. Only the room changes here, so only the room is checked (not against itself).
+    const room = body.sessionMode === "PHYSICAL" ? (updateData.physicalLocation as string | null | undefined) : null;
+    if (room?.trim() && existingSession.status !== "CANCELLED") {
+      const conflicts = await findConflicts(prisma, sessionCentreId, {
+        start: existingSession.startTime,
+        end: sessionEnd(existingSession),
+        room,
+        excludeSessionId: existingSession.id,
+      });
+      const refusal = conflictRefusal(conflicts, await centreTimezone(sessionCentreId), false);
+      if (refusal) return NextResponse.json(refusal, { status: 409 });
     }
 
     // Capture before state for audit

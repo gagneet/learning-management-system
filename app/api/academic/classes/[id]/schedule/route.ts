@@ -1,10 +1,19 @@
+// @featuretrace:booking-conflicts — A class schedule rule creates its sessions only when no occurrence double-books the class's
+//                                   tutor; a student clash needs allowOverlap (WF-10b, SCH-4).
+// Layer: router
+// Data flow: ScheduleRuleForm → POST /api/academic/classes/[id]/schedule → weeklyOccurrences → bookingsFor (one query over
+//            the span) + conflictsWithAny → 409, or ClassScheduleRule + Session rows in one transaction (centre-scoped)
+// Related: lib/tutoring/booking-conflicts.ts
+//          app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx
+// Tests: tests/api/booking-conflicts-schedule.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditCreate } from "@/lib/audit";
 import type { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { RecurrenceType } from "@prisma/client";
+import { RecurrenceType, type Prisma } from "@prisma/client";
+import { acceptedWarnings, bookingsFor, conflictRefusal, conflictsWithAny } from "@/lib/tutoring/booking-conflicts";
 import {
   centreTimezone,
   isOneOf,
@@ -83,7 +92,7 @@ export async function POST(
     // Class must exist and belong to the caller's centre
     const classCohort = await prisma.classCohort.findUnique({
       where: { id },
-      select: { centreId: true },
+      select: { centreId: true, teacherId: true, name: true },
     });
 
     if (!classCohort) {
@@ -138,6 +147,10 @@ export async function POST(
       return NextResponse.json({ error: "daysOfWeek must be integers 0-6" }, { status: 400 });
     }
 
+    if (recurrence === "WEEKLY" && daysOfWeek.length === 0) {
+      return NextResponse.json({ error: "Pick at least one day of the week" }, { status: 400 });
+    }
+
     if (!Number.isInteger(durationMin) || durationMin < 1 || durationMin > 24 * 60) {
       return NextResponse.json({ error: "durationMin must be a positive integer" }, { status: 400 });
     }
@@ -146,98 +159,94 @@ export async function POST(
       return NextResponse.json({ error: "Invalid timezone" }, { status: 400 });
     }
 
-    const newRule = await prisma.classScheduleRule.create({
-      data: {
-        classId: id,
-        centreId: classCohort.centreId,
-        recurrence,
-        startDate: parsedStart,
-        endDate: parsedEnd,
-        daysOfWeek,
-        startTime,
-        durationMin,
-        timezone,
-      },
-    });
+    const tutorId = classCohort.teacherId;
+    const centreId = classCohort.centreId;
+    const slots = recurrence === "WEEKLY" ? weeklyOccurrences(parsedStart, parsedEnd, daysOfWeek, startTime, durationMin, timezone) : [];
 
-    // Trigger session generation (Async/Background or inline for now)
-    // For now, let's do it inline to show it works
-    await generateSessionsFromRule(newRule.id);
+    // One transaction: check every occurrence (WF-10b), then write the rule and its sessions — all or nothing.
+    const result = await prisma.$transaction(async (tx) => {
+      // Occurrences the class already has at the same start are skipped (as before), so they never clash with themselves.
+      const existing = slots.length
+        ? await tx.session.findMany({ where: { classId: id, startTime: { in: slots.map((s) => s.start) } }, select: { startTime: true } })
+        : [];
+      const taken = new Set(existing.map((e) => e.startTime.getTime()));
+      const fresh = slots.filter((s) => !taken.has(s.start.getTime()));
+
+      const members = await tx.classMembership.findMany({ where: { classId: id, status: "ACTIVE" }, select: { studentId: true } });
+      const studentIds = members.map((m) => m.studentId);
+      // ponytail: generated sessions have no room, so only the tutor and the class's students are checked.
+      const bookings = fresh.length
+        ? await bookingsFor(tx, centreId, { start: fresh[0].start, end: fresh[fresh.length - 1].end, tutorId, studentIds })
+        : [];
+      const conflicts = conflictsWithAny(fresh.map((s) => ({ ...s, tutorId, studentIds })), bookings);
+      const refusal = conflictRefusal(conflicts, timezone, body.allowOverlap === true);
+      if (refusal) return { refusal };
+
+      const rule = await tx.classScheduleRule.create({
+        data: {
+          classId: id,
+          centreId,
+          recurrence,
+          startDate: parsedStart,
+          endDate: parsedEnd,
+          daysOfWeek,
+          startTime,
+          durationMin,
+          timezone,
+        },
+      });
+      if (fresh.length) {
+        await tx.session.createMany({
+          data: fresh.map((s): Prisma.SessionCreateManyInput => ({
+            centreId,
+            classId: id,
+            tutorId,
+            title: `${classCohort.name} - Session`,
+            startTime: s.start,
+            endTime: s.end,
+            status: "SCHEDULED",
+            sessionMode: "PHYSICAL",
+            provider: "OTHER",
+            timezone,
+          })),
+        });
+      }
+      return { rule, overlapAccepted: acceptedWarnings(conflicts, timezone) };
+    });
+    if ("refusal" in result) return NextResponse.json(result.refusal, { status: 409 });
+    const { rule: newRule, overlapAccepted } = result;
 
     await auditCreate(user.id, user.name ?? "", user.role as Role, "ClassScheduleRule", newRule.id,
-      { classId: id, recurrence: newRule.recurrence }, classCohort.centreId, clientIp(request));
-    return NextResponse.json({ success: true, data: newRule }, { status: 201 });
+      { classId: id, recurrence: newRule.recurrence, ...(overlapAccepted.length > 0 && { overlapAccepted }) },
+      centreId, clientIp(request));
+    return NextResponse.json({ success: true, data: newRule, warnings: overlapAccepted }, { status: 201 });
   } catch (error) {
     console.error("Error creating schedule rule:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
-async function generateSessionsFromRule(ruleId: string) {
-  const rule = await prisma.classScheduleRule.findUnique({
-    where: { id: ruleId },
-    include: { class: true },
-  });
-
-  if (!rule || rule.recurrence !== "WEEKLY" || !rule.daysOfWeek.length) return;
-
-  const sessions = [];
-  const tz = rule.timezone;
-  const [hours, minutes] = rule.startTime.split(":").map(Number);
-  // Walk calendar days in the rule's timezone, not the server's.
-  const first = zonedParts(rule.startDate, tz);
-  // Generate sessions for the next 12 weeks or until endDate
-  const endLimit = rule.endDate
-    ? new Date(rule.endDate)
-    : new Date(rule.startDate.getTime() + 12 * 7 * 24 * 60 * 60 * 1000);
-
-  // Safety check to prevent infinite loop or excessive iterations
-  const maxIterations = 365;
-
-  for (let i = 0; i < maxIterations; i++) {
+/** Every occurrence of a weekly rule: calendar days walked in the rule's timezone (not the server's), 12 weeks or to endDate. */
+function weeklyOccurrences(
+  startDate: Date,
+  endDate: Date | null,
+  daysOfWeek: number[],
+  startTime: string,
+  durationMin: number,
+  tz: string,
+): { start: Date; end: Date }[] {
+  const out: { start: Date; end: Date }[] = [];
+  const [hours, minutes] = startTime.split(":").map(Number);
+  const first = zonedParts(startDate, tz);
+  const endLimit = endDate ?? new Date(startDate.getTime() + 12 * 7 * 24 * 60 * 60 * 1000);
+  // At most a year of days, so a far-off endDate cannot loop for ever.
+  for (let i = 0; i < 365; i++) {
     const dayStart = zonedTimeToUtc(first.year, first.month, first.day + i, 0, 0, tz);
     if (dayStart > endLimit) break;
-
     const weekday = new Date(Date.UTC(first.year, first.month, first.day + i)).getUTCDay();
-    if (rule.daysOfWeek.includes(weekday)) {
-      const sessionStart = zonedTimeToUtc(first.year, first.month, first.day + i, hours, minutes, tz);
-      const sessionEnd = new Date(sessionStart.getTime() + rule.durationMin * 60 * 1000);
-
-      sessions.push({
-        centreId: rule.centreId,
-        classId: rule.classId,
-        tutorId: rule.class.teacherId,
-        title: `${rule.class.name} - Session`,
-        startTime: sessionStart,
-        endTime: sessionEnd,
-        status: "SCHEDULED",
-        sessionMode: "PHYSICAL", // Default
-        provider: "OTHER",
-        timezone: tz,
-      });
-    }
+    if (!daysOfWeek.includes(weekday)) continue;
+    const start = zonedTimeToUtc(first.year, first.month, first.day + i, hours, minutes, tz);
+    out.push({ start, end: new Date(start.getTime() + durationMin * 60 * 1000) });
   }
-
-  // Bulk create sessions (skipDuplicates to avoid overlaps if schema supported it,
-  // but here we manually filter against existing sessions)
-  if (sessions.length > 0) {
-    // Basic uniqueness guard: check existing sessions for this class and startTimes
-    const startTimes = sessions.map(s => s.startTime);
-    const existing = await prisma.session.findMany({
-      where: {
-        classId: rule.classId,
-        startTime: { in: startTimes }
-      },
-      select: { startTime: true }
-    });
-
-    const existingTimes = new Set(existing.map(e => e.startTime.getTime()));
-    const newSessions = sessions.filter(s => !existingTimes.has(s.startTime.getTime()));
-
-    if (newSessions.length > 0) {
-      await prisma.session.createMany({
-        data: newSessions as any,
-      });
-    }
-  }
+  return out;
 }

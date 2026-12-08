@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Class schedules and room changes are checked for clashes** (WF-10b): adding a schedule rule to a class (`POST /api/academic/classes/[id]/schedule`) checks every session it would create against the centre's other sessions. A clash for the class's tutor on any date is refused (409, naming each clashing session and its date) and nothing is created, not even the rule; a clash for one of the class's students warns, and the form offers "Schedule them anyway" (`allowOverlap`, recorded in the audit). Changing a session's room (`PATCH /api/academic/sessions/[sessionId]/mode`) is refused when that room is already booked at the time; switching to online checks nothing.
+
 ## [2.0.0-beta.9] - 2026-12-08
 
 WF-3c to WF-3f (reopen, carry-over, outcome drives the next plan, session reports), WF-1, WF-5/WF-13, WF-6/WF-8, WF-7/WF-11, WF-10, WF-12 and WF-14 from the all-roles workflow review. Migrations: `20261208160000_plan_item_carry_over`, `20261208170000_attempt_first_try`, `20261208180000_session_report`, `20261209120000_fee_plan_currency_aud`, `20261209130000_attendance_location`.

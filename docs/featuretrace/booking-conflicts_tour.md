@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Session`, `SessionPlanItem`, `StudentSessionEnrollment` |
-| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts`, `tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts` |
-| Files in chain | 7 |
+| Test files | `tests/api/booking-conflicts-schedule.test.ts`, `tests/api/booking-conflicts.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/booking-conflicts-schedule.test.ts`, `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts`, `tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts`, `tests/api/tutoring-plan-routes.test.ts, tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts` |
+| Files in chain | 11 |
 
 ---
 
@@ -51,7 +51,30 @@
 
 ### 🔌 Router Layer
 
-**Step 3** — `app/api/academic/sessions/[sessionId]/route.ts`
+**Step 3** — `app/api/academic/classes/[id]/schedule/route.ts`
+
+> A class schedule rule creates its sessions only when no occurrence double-books the class's
+
+**Data flow:** ScheduleRuleForm → POST /api/academic/classes/[id]/schedule → weeklyOccurrences → bookingsFor (one query over
+
+**Related files:**
+- `lib/tutoring/booking-conflicts.ts`
+- `app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx`
+
+---
+
+**Step 4** — `app/api/academic/sessions/[sessionId]/mode/route.ts`
+
+> Changing a session's mode or room: a room already booked at that time is refused (WF-10b).
+
+**Data flow:** PATCH /api/academic/sessions/[sessionId]/mode → findConflicts (room only, not itself) → 409 or Session update
+
+**Related files:**
+- `lib/tutoring/booking-conflicts.ts`
+
+---
+
+**Step 5** — `app/api/academic/sessions/[sessionId]/route.ts`
 
 > Moving a session (PUT with a new start or end): a tutor or room overlap blocks (409); a
 
@@ -62,7 +85,7 @@
 
 ---
 
-**Step 4** — `app/api/academic/sessions/[sessionId]/students/route.ts`
+**Step 6** — `app/api/academic/sessions/[sessionId]/students/route.ts`
 
 > Adding a student: a student already in an overlapping session needs allowOverlap (409 otherwise).
 
@@ -77,7 +100,7 @@
 
 ---
 
-**Step 5** — `app/api/academic/sessions/manage/route.ts`
+**Step 7** — `app/api/academic/sessions/manage/route.ts`
 
 > Creating a session: a tutor or room overlap blocks (409); a student overlap needs allowOverlap.
 
@@ -95,7 +118,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 6** — `lib/tutoring/booking-conflicts.ts`
+**Step 8** — `lib/tutoring/booking-conflicts.ts`
 
 > WF-10: nobody is booked into two sessions at once. A tutor or room overlap blocks; a
 
@@ -106,6 +129,8 @@
 - `app/api/academic/sessions/manage/route.ts`
 - `app/api/academic/sessions/[sessionId]/route.ts`
 - `app/api/academic/sessions/[sessionId]/students/route.ts`
+- `app/api/academic/classes/[id]/schedule/route.ts (bookingsFor + conflictsWithAny, WF-10b)`
+- `app/api/academic/sessions/[sessionId]/mode/route.ts (room only, WF-10b)`
 - `components/tutoring/PlanSessionForm.tsx`
 - `prisma/seed-demo-term.ts`
 
@@ -113,7 +138,20 @@
 
 ### 🧪 Test Layer
 
-**Step 7** — `tests/api/booking-conflicts.test.ts`
+**Step 9** — `tests/api/booking-conflicts-schedule.test.ts`
+
+> WF-10b: a class schedule and a room change are checked for clashes too.
+
+**Data flow:** tests → POST classes/[id]/schedule (bookingsFor + conflictsWithAny over every occurrence, one transaction),
+
+**Related files:**
+- `lib/tutoring/booking-conflicts.ts`
+- `app/api/academic/classes/[id]/schedule/route.ts`
+- `app/api/academic/sessions/[sessionId]/mode/route.ts`
+
+---
+
+**Step 10** — `tests/api/booking-conflicts.test.ts`
 
 > WF-10: a tutor or room is never double-booked; a student double-booking needs a tick.
 
@@ -125,5 +163,13 @@
 - `app/api/academic/sessions/[sessionId]/route.ts`
 - `app/api/academic/sessions/[sessionId]/students/route.ts`
 - `prisma/seed-demo-term.ts`
+
+---
+
+### 📦 Uncategorised (add `Layer:` to improve this tour)
+
+**Step 11** — `app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx`
+
+> Shows a schedule's 409 (the clashing sessions); a student clash offers "Schedule them anyway".
 
 ---

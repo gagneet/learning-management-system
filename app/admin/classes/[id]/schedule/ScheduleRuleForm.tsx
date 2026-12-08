@@ -1,8 +1,10 @@
 "use client";
 // @featuretrace:p7-admin — Add a weekly schedule rule (days, time, length, dates); the API generates the class's sessions.
 // Layer: frontend
-// Data flow: fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render)
-// Related: app/admin/classes/[id]/schedule/page.tsx
+// @featuretrace:booking-conflicts — Shows a schedule's 409 (the clashing sessions); a student clash offers "Schedule them anyway".
+// Data flow: fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render), or the 409
+//            message; the tick resends with allowOverlap (centre-scoped)
+// Related: app/admin/classes/[id]/schedule/page.tsx, app/api/academic/classes/[id]/schedule/route.ts
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, labelClass, primaryButton } from "@/components/templates";
@@ -15,6 +17,9 @@ export function ScheduleRuleForm({ classId }: ScheduleRuleFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // WF-10b: set when the server warned about a student clash; the tick sends allowOverlap.
+  const [canOverride, setCanOverride] = useState(false);
+  const [allowOverlap, setAllowOverlap] = useState(false);
 
   const [formData, setFormData] = useState({
     recurrence: "WEEKLY",
@@ -51,13 +56,17 @@ export function ScheduleRuleForm({ classId }: ScheduleRuleFormProps) {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, allowOverlap: canOverride && allowOverlap }),
       });
 
       if (!response.ok) {
-        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        const data = (await response.json().catch(() => ({}))) as { error?: string; canOverride?: boolean };
+        setCanOverride(data.canOverride === true);
+        setAllowOverlap(false);
         throw new Error(data.error || "Failed to add schedule rule");
       }
+      setCanOverride(false);
+      setAllowOverlap(false);
 
       router.refresh();
       setFormData({
@@ -132,6 +141,13 @@ export function ScheduleRuleForm({ classId }: ScheduleRuleFormProps) {
         End date (optional)
         <input type="date" value={formData.endDate} onChange={(e) => setFormData({ ...formData, endDate: e.target.value })} className={`${inputClass} mt-1`} />
       </label>
+
+      {canOverride && (
+        <label className="flex items-start gap-2 text-sm text-ink dark:text-gray-200">
+          <input type="checkbox" checked={allowOverlap} onChange={(e) => setAllowOverlap(e.target.checked)} className="mt-0.5 h-4 w-4" />
+          Schedule them anyway: these students will be in two sessions at once.
+        </label>
+      )}
 
       <button type="submit" disabled={isLoading} className={primaryButton}>
         {isLoading ? "Saving…" : "Add rule & generate sessions"}
