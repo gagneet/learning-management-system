@@ -15,14 +15,14 @@ vi.mock("@/lib/prisma", () => ({
     session: { findMany: vi.fn() },
     user: { findMany: vi.fn() },
     center: { findMany: vi.fn(), findUnique: vi.fn() },
-    notification: { createMany: vi.fn() },
+    notification: { createMany: vi.fn(), findMany: vi.fn() },
   },
 }));
 const db = prisma as unknown as {
   session: { findMany: Mock };
   user: { findMany: Mock };
   center: { findMany: Mock; findUnique: Mock };
-  notification: { createMany: Mock };
+  notification: { createMany: Mock; findMany: Mock };
 };
 
 const NOW = new Date("2026-12-09T22:00:00Z"); // 9 am Thu 10 Dec Sydney
@@ -44,6 +44,7 @@ beforeEach(() => {
     { id: "adm1", centerId: "c1" },
   ]);
   db.notification.createMany.mockResolvedValue({ count: 0 });
+  db.notification.findMany.mockResolvedValue([]);
 });
 
 describe("remindUnresolvedSessions", () => {
@@ -103,6 +104,30 @@ describe("remindUnresolvedSessions", () => {
     // 27 h ago + 90 min = 25.5 h past its end
     expect(sent().map((n) => n.userId)).toEqual(["t1", "sup2"]);
     expect(db.user.findMany.mock.calls[0][0].where.centerId).toEqual({ in: ["c2"] });
+  });
+});
+
+describe("remindUnresolvedSessions: once a day", () => {
+  it("a second run the same day sends nothing new (tutor per session, leader per centre)", async () => {
+    const old = { startTime: new Date(NOW.getTime() - 30 * HOUR), endTime: new Date(NOW.getTime() - 29 * HOUR) };
+    db.session.findMany.mockResolvedValue([session({ id: "s1", ...old }), session({ id: "s2", tutorId: "t2", ...old })]);
+    db.notification.findMany.mockResolvedValue([
+      { userId: "t1", type: "SESSION_UNRESOLVED", link: "/dashboard/tutor/sessions/s1" },
+      { userId: "sup1", type: "SESSIONS_UNRESOLVED_CENTRE", link: "/dashboard/supervisor/today" },
+    ]);
+    const r = await remindUnresolvedSessions(NOW);
+    expect(db.notification.findMany).toHaveBeenCalledWith({
+      where: { type: { in: ["SESSION_UNRESOLVED", "SESSIONS_UNRESOLVED_CENTRE"] }, createdAt: { gte: new Date(NOW.getTime() - 20 * HOUR) } },
+      select: { userId: true, type: true, link: true },
+    });
+    expect(sent().map((n) => n.userId).sort()).toEqual(["adm1", "t2"]);
+    expect(r).toEqual({ sessions: 2, tutors: 2, leaders: 1 });
+  });
+  it("edge: nothing new at all → no insert", async () => {
+    db.session.findMany.mockResolvedValue([session({})]);
+    db.notification.findMany.mockResolvedValue([{ userId: "t1", type: "SESSION_UNRESOLVED", link: "/dashboard/tutor/sessions/s1" }]);
+    await remindUnresolvedSessions(NOW);
+    expect(db.notification.createMany).not.toHaveBeenCalled();
   });
 });
 

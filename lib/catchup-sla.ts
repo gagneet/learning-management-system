@@ -29,7 +29,7 @@ function centreDaysUntil(due: Date, now: Date, timeZone: string): number {
 
 /**
  * The chip. Overdue is by the centre's calendar day: a package due at 4 pm is "Due today" all of that day, and
- * "Overdue 1 day" from midnight. (The nightly job marks OVERDUE on the same rule; the calendar wins over a stale status.)
+ * "Overdue 1 day" from midnight. (The nightly job marks OVERDUE on the same rule; a status set by hand still shows Overdue.)
  */
 export function catchupSla(
   cp: { status: CatchUpStatus; dueDate: Date; slaDueAt: Date | null },
@@ -39,6 +39,8 @@ export function catchupSla(
   if (cp.status === "COMPLETED") return { tone: "done", label: "Completed" };
   const days = centreDaysUntil(cp.dueDate, now, timeZone);
   if (days < 0) return { tone: "overdue", label: `Overdue ${-days} day${days === -1 ? "" : "s"}` };
+  // Marked OVERDUE before its due day ended (a tutor's "Mark overdue"): the explicit status stands.
+  if (cp.status === "OVERDUE") return { tone: "overdue", label: "Overdue" };
   if (cp.status === "PENDING" && cp.slaDueAt && cp.slaDueAt < now) return { tone: "late", label: "Not started in 48 h" };
   if (days === 0) return { tone: "soon", label: "Due today" };
   if (days === 1) return { tone: "soon", label: "Due tomorrow" };

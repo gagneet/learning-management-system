@@ -24,8 +24,10 @@ describe("catchupSla", () => {
     // 4 pm Wed 2 Dec Sydney: five hours ago, same centre day
     const sla = catchupSla({ status: "IN_PROGRESS", dueDate: new Date("2026-12-02T05:00:00Z"), slaDueAt: null }, now, TZ);
     expect(sla).toMatchObject({ tone: "soon", label: "Due today" });
-    // marked OVERDUE by an earlier job run that compared instants: the calendar day still decides
-    expect(catchupSla({ status: "OVERDUE", dueDate: new Date("2026-12-02T05:00:00Z"), slaDueAt: null }, now, TZ).label).toBe("Due today");
+  });
+  it("a package marked OVERDUE (by the tutor's \"Mark overdue\", or the job) stays overdue on its due day", () => {
+    expect(catchupSla({ status: "OVERDUE", dueDate: new Date("2026-12-02T05:00:00Z"), slaDueAt: null }, now, TZ)).toMatchObject({ tone: "overdue", label: "Overdue" });
+    expect(catchupSla({ status: "OVERDUE", dueDate: at(3 * day), slaDueAt: null }, now, TZ)).toMatchObject({ tone: "overdue", label: "Overdue" });
   });
   it("edge: the centre's day, not the server's (UTC is still on 2 Dec at 2 am Sydney on 3 Dec)", () => {
     const early = new Date("2026-12-02T15:00:00Z"); // 2 am Thu 3 Dec Sydney

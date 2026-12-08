@@ -23,7 +23,8 @@ parent's Sessions page "Not marked" for five sessions that day, the student's pa
   Scheduled with no attendance; a reported absence still reads "Absent"; a session that ran without a register is still "Not marked"
 - Daily reminder `job:remindUnresolvedSessions` (08:00): every never-started session of the last 7 days gets a notification to its
   tutor (link: the session page with "It ran / It did not run"); once a session is 24 h past its end, each centre admin and supervisor
-  gets one notification with the centre's count (link: Today in the centre). Nothing is changed by the job
+  gets one notification with the centre's count (link: Today in the centre). At most once a day each (a re-run within 20 h sends
+  nothing new). Nothing is changed by the job
 - Today in the centre lists "Not started on earlier days: did they run?" (last 7 days) with the resolve buttons, so the leaders'
   reminder leads somewhere they can act
 - `tests/api/resolve-session.test.ts`: both answers, the two-step cancel (Back changes nothing), the register redirect, a refused save

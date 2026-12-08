@@ -7,7 +7,7 @@
 //          components/tutoring/ResolveSession.tsx
 // Tests: tests/api/unresolved-sessions-job.test.ts
 /**
- * Remind whoever can resolve a session that was never started. Nothing is changed: a never-started session is resolved by a
+ * Remind whoever can resolve a session that was never started, at most once a day each (tutor per session, leader per centre). Nothing is changed: a never-started session is resolved by a
  * person (decision 2026-12-08, WF-5), not auto-completed, because only they know whether it ran on paper.
  *
  * Schedule: daily 08:00 — `npm run job:remindUnresolvedSessions`
@@ -22,6 +22,8 @@ import { sessionEnd } from "../lib/tutoring/my-day";
 import { UNRESOLVED_LOOKBACK_DAYS } from "../lib/tutoring/run-sheet-load";
 
 const DAY = 86_400_000;
+/** A run within this long of an earlier one (a re-run, or cron firing twice) sends nothing new. */
+const ONCE_A_DAY_MS = 20 * 3_600_000;
 /** The same week Today in the centre lists. ponytail: older ones get no reminder; a reminder a week on is noise, not help. */
 export const REMIND_LOOKBACK_DAYS = UNRESOLVED_LOOKBACK_DAYS;
 
@@ -51,7 +53,6 @@ export async function remindUnresolvedSessions(now = new Date()): Promise<{ sess
   // A day past its end: the centre's leaders are told too, once per centre, with the count.
   const perCentre = new Map<string, number>();
   for (const s of due) if (sessionEnd(s).getTime() <= now.getTime() - DAY) perCentre.set(s.centreId, (perCentre.get(s.centreId) ?? 0) + 1);
-  let leaders = 0;
   if (perCentre.size > 0) {
     const staff = await prisma.user.findMany({
       where: { role: { in: ["CENTER_ADMIN", "CENTER_SUPERVISOR"] }, centerId: { in: [...perCentre.keys()] } },
@@ -61,11 +62,19 @@ export async function remindUnresolvedSessions(now = new Date()): Promise<{ sess
       const count = perCentre.get(u.centerId);
       if (!count) continue;
       push(createNotification("SESSIONS_UNRESOLVED_CENTRE", u.id, { count }), { count });
-      leaders++;
     }
   }
 
-  await prisma.notification.createMany({ data: out });
+  // Once a day: skip anyone already told about the same thing by an earlier run in the last 20 h.
+  const already = await prisma.notification.findMany({
+    where: { type: { in: ["SESSION_UNRESOLVED", "SESSIONS_UNRESOLVED_CENTRE"] }, createdAt: { gte: new Date(now.getTime() - ONCE_A_DAY_MS) } },
+    select: { userId: true, type: true, link: true },
+  });
+  const key = (n: { userId: string; type: string; link?: string | null }) => `${n.userId}|${n.type}|${n.link ?? ""}`;
+  const seen = new Set(already.map(key));
+  const fresh = out.filter((n) => !seen.has(key(n)));
+  const leaders = fresh.filter((n) => n.type === "SESSIONS_UNRESOLVED_CENTRE").length;
+  if (fresh.length > 0) await prisma.notification.createMany({ data: fresh });
   const tutors = new Set(due.map((s) => s.tutorId)).size;
   console.log(`Unresolved sessions: ${due.length}; tutors reminded: ${tutors}; centre leaders told: ${leaders}`);
   return { sessions: due.length, tutors, leaders };
