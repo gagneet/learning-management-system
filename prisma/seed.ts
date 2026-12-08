@@ -6,7 +6,7 @@ import { approveRefund } from '../app/api/finance/_lib/shared';
 import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
-import { levelExercises, scienceLessons } from './seed-level-exercises';
+import { CONTENT_SUBJECTS, contentLessons, lessonDescription, levelExercises } from './seed-level-exercises';
 import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { calculateLevel } from '../lib/config/gamification';
@@ -3408,7 +3408,7 @@ async function main() {
   }
   console.log(`  ✅ ${AGE_LEVEL_DEFS.length} assessment age levels created`);
 
-  // ── 2. Assessment Lessons (6 per level for ENGLISH, MATHEMATICS & SCIENCE) ─
+  // ── 2. Assessment Lessons (6 per level: ENGLISH, MATHEMATICS, SCIENCE, READING, WRITING; 4 STEM) ─
   const SEEDED_SUBJECTS = ['ENGLISH', 'MATHEMATICS'] as const;
   const LESSON_TITLES: Record<string, string[]> = {
     ENGLISH: [
@@ -3448,14 +3448,14 @@ async function main() {
       totalLessonsCreated += lessons.length;
     }
   }
-  // WF-7b: Science lessons per band (F–2, 3–5, 6–8), so a Science placement plans a real lesson and exercise.
-  for (const def of AGE_LEVEL_DEFS) {
-    const lessons = scienceLessons(def.ageYear).map((l, idx, all) => ({
+  // WF-7b/WF-7c: Science, Reading, Writing (and STEM projects) per band (F–2, 3–5, 6–8), so those placements plan a real lesson and exercise.
+  for (const def of AGE_LEVEL_DEFS) for (const subject of CONTENT_SUBJECTS) {
+    const lessons = contentLessons(subject, def.ageYear).map((l, idx, all) => ({
       assessmentAgeId:    ageLevelMap[`${def.ageYear}-${def.ageMonth}`],
-      subject:            'SCIENCE' as const,
+      subject,
       lessonNumber:       idx + 1,
       title:              `${def.australianYear} — ${l.title}`,
-      description:        `Lesson ${idx + 1} of the science curriculum for ${def.australianYear} (${l.strand}).`,
+      description:        lessonDescription(subject, def.australianYear, idx, l),
       learningObjectives: l.objectives.map((objective) => ({ objective, bloomsLevel: 'Comprehension' })),
       strandArea:         l.strand,
       difficultyScore:    Math.round(((idx + 1) / all.length) * 60 + def.ageYear * 3),
@@ -3465,7 +3465,7 @@ async function main() {
     await prisma.ageAssessmentLesson.createMany({ data: lessons, skipDuplicates: true });
     totalLessonsCreated += lessons.length;
   }
-  console.log(`  ✅ ${totalLessonsCreated} assessment lessons created (6 per level × 3 subjects × 9 levels)`);
+  console.log(`  ✅ ${totalLessonsCreated} assessment lessons created (9 levels × 6 each for 5 subjects + 4 STEM projects)`);
 
   // Centre-authored override: center1 replaces the platform ENGLISH lesson 1 at age 8.
   await prisma.ageAssessmentLesson.create({
@@ -3485,11 +3485,11 @@ async function main() {
 
   // Exercises live on the level lessons (computer practice in session plans, homework).
   const levelLessons = await prisma.ageAssessmentLesson.findMany({
-    where: { subject: { in: ['ENGLISH', 'MATHEMATICS', 'SCIENCE'] } },
+    where: { subject: { in: ['ENGLISH', 'MATHEMATICS', ...CONTENT_SUBJECTS] } },
     select: { id: true, subject: true, lessonNumber: true, assessmentAge: { select: { ageYear: true } } },
   });
   const levelExerciseRows = levelLessons.flatMap((l) =>
-    levelExercises(l.subject as 'ENGLISH' | 'MATHEMATICS' | 'SCIENCE', l.assessmentAge.ageYear, l.lessonNumber - 1).map((e) => ({ ...e, ageLessonId: l.id })),
+    levelExercises(l.subject as Parameters<typeof levelExercises>[0], l.assessmentAge.ageYear, l.lessonNumber - 1).map((e) => ({ ...e, ageLessonId: l.id })),
   );
   await prisma.exercise.createMany({ data: levelExerciseRows });
   console.log(`  ✅ ${levelExerciseRows.length} level-lesson exercises created`);

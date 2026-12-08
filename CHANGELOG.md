@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Reading, Writing and STEM level lessons** (WF-7c): the seed now has platform lessons for every subject at every assessment age 5–13, in the same three Australian Curriculum bands as Science (Foundation–Year 2, Years 3–5, Years 6–8). Reading: 6 lessons per level, from letter sounds, blending and story parts to word roots, inference with evidence, author's purpose and reliable sources, with short passages in the questions. Writing: 6 lessons per level, from capital letters and joining words to paragraphs, narrative and persuasive structure, punctuation and editing; each names a written piece the tutor marks on paper, and the auto-graded check covers the mechanics. STEM: 4 project lessons per level (STEM has no level sequence), such as a paper bridge tested with coins, a water filter, a balloon car, a truss bridge and a solar oven, each with a project brief and a check on the science and maths behind it. Every lesson has objectives, a strand and a 3-question multiple-choice check. 306 platform lessons in all (was 162); an existing database gets them on its next seed.
+
 ### Changed
 - **"Absent or late?"** (WF-14c): the parent's button for an upcoming session was "Report absence", though its dialog also offers Will be late and Joining online. The tutor's session page now shows the parent's notice ("Late ~15 min", "Joining online") on the roster, and places a student by the register (a parent's "joining online" or the tutor's mark) as the live console does, instead of "Location unknown".
 - Sign-in timed on the deployed 2.0.0: 1.19–1.24 s from Sign In to the dashboard heading at 150 ms latency (0.56–0.69 s without), as estimated in WF-13b.

@@ -21,7 +21,7 @@ The redesign is signed off. Since 2.0.0-beta.6, from the all-roles workflow revi
 - **Flexible pass mark and time factor:** the organisation sets a band, a centre picks its value (down to 20 % below the organisation's standard), and a tutor can adjust it for one student (±50 %), e.g. extra time as an adjustment
 - **No double bookings:** tutors and rooms can't be booked twice (single sessions, class schedules, room changes); a student clash warns
 - **Parents:** a page per session, take back a reported absence, say a child will be **late or join online**, "Ask about this session", how to pay an invoice
-- **Science** level lessons at every age 5–13; the planner says when a subject has no lessons yet
+- **Science, Reading and Writing** level lessons at every age 5–13, plus STEM projects per band; the planner says when a subject has no lessons yet
 - **Marking:** one owner per item (tutor or assessor), the right rubric; first-try accuracy alongside the score
 - **Faster sign-in** (one page load), centre time everywhere, and the version in the footer
 
@@ -64,7 +64,7 @@ From a walkthrough of one live session in every role (`tasks/workflow/`):
 - **Promotion Workflow UI**: Tutors can conduct promotion tests directly from the student assessment page — select a placement, choose a promotion test, enter answers/scores, and record the outcome (PROMOTED / LEVEL_SKIPPED / BORDERLINE / FAILED) in one page
 - **CSV Export**: The Assessment Grid now has an "Export CSV" button to download filtered student×subject data (age levels, age gaps, bands, lesson counts, readiness)
 - **Assessment Analytics** (`/dashboard/supervisor/assessment-analytics`): Centre-wide analytics for supervisors and admins showing KPI cards, age-band distribution bar chart, per-subject breakdown table, and 30-day activity feed
-- **Demo Seed Data**: Phase 3 seeds 9 assessment age levels (Foundation–Year 8), 162 lessons (6 per level × English, Maths and Science), 10 student placements across 4 students showing all 5 age bands, lesson completions, promotion test, and history
+- **Demo Seed Data**: Phase 3 seeds 9 assessment age levels (Foundation–Year 8), 306 lessons (6 per level × English, Maths, Science, Reading and Writing, plus 4 STEM projects per level), 10 student placements across 4 students showing all 5 age bands, lesson completions, promotion test, and history
 
 **New UI Pages (Phase 3):**
 - `/dashboard/tutor/students/[id]/promote` — Promotion Assessment workflow

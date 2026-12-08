@@ -182,7 +182,7 @@
       "file": "prisma/seed-level-exercises.ts",
       "tag": "tutoring-plan",
       "layer": "seed",
-      "description": "Seeded level curriculum content: exercises for English/Maths, Science lessons and exercises.",
+      "description": "Seeded level curriculum content: exercises for English/Maths; Science, Reading, Writing and STEM lessons and exercises.",
       "data_flow": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)",
       "related": [
         "prisma/seed.ts",
