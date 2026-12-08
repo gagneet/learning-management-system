@@ -4,7 +4,7 @@
 // Related: lib/tutoring/console.ts
 //          app/api/academic/sessions/[sessionId]/visits/route.ts
 import type { Mock } from "vitest";
-import { minutesSince, sortByNeed, studentState, type StateInput } from "@/lib/tutoring/console";
+import { arrivedAfterAbsent, minutesSince, sortByNeed, studentState, type StateInput } from "@/lib/tutoring/console";
 
 const start = new Date("2026-12-01T05:00:00Z");
 const at = (min: number): Date => new Date(start.getTime() + min * 60_000);
@@ -19,6 +19,15 @@ describe("studentState", () => {
   it("is help for an URGENT or HIGH help request, whatever else is going on", () => {
     expect(studentState({ ...base, openHelp: { priority: "HIGH" } }, at(10)).state).toBe("help");
     expect(studentState({ ...base, current: null, openHelp: { priority: "URGENT" } }, at(10)).state).toBe("help");
+  });
+
+  it("outside a live session nobody is Working or Idle: the tile says where the session is", () => {
+    expect(studentState({ ...base, sessionStatus: "SCHEDULED" }, at(-5))).toEqual({ state: "on_track", reason: "Session not started" });
+    // Long after the end, with no heartbeat: still not Idle.
+    expect(studentState({ ...base, lastActiveAt: null, sessionStatus: "COMPLETED" }, at(300))).toEqual({ state: "on_track", reason: "Session ended, plan not finished" });
+    expect(studentState({ ...base, current: null, sessionStatus: "COMPLETED" }, at(300)).state).toBe("done");
+    // Edge: LIVE given explicitly behaves as before.
+    expect(studentState({ ...base, lastActiveAt: at(7), sessionStatus: "LIVE" }, at(10)).state).toBe("idle");
   });
 
   it("is done when nothing is left in the plan", () => {
@@ -153,5 +162,22 @@ describe("POST /api/academic/sessions/[sessionId]/visits", () => {
   it("requires an enrollmentId", async () => {
     as("TEACHER");
     expect((await visit({})).status).toBe(400);
+  });
+});
+
+describe("arrivedAfterAbsent (WF-6)", () => {
+  const marked = at(3);
+  it("positive: marked Absent, then active in the session", () => {
+    expect(arrivedAfterAbsent({ status: "ABSENT", markedAt: marked }, at(4))).toBe(true);
+  });
+  it("negative: no activity since the mark, not absent, or not marked", () => {
+    expect(arrivedAfterAbsent({ status: "ABSENT", markedAt: marked }, at(2))).toBe(false);
+    expect(arrivedAfterAbsent({ status: "ABSENT", markedAt: marked }, null)).toBe(false);
+    expect(arrivedAfterAbsent({ status: "EXCUSED", markedAt: marked }, at(9))).toBe(false);
+    expect(arrivedAfterAbsent({ status: "PRESENT", markedAt: marked }, at(9))).toBe(false);
+    expect(arrivedAfterAbsent(null, at(9))).toBe(false);
+  });
+  it("edge: an absence reported before the session (no mark time) is not an arrival until the register is taken", () => {
+    expect(arrivedAfterAbsent({ status: "ABSENT", markedAt: null }, at(9))).toBe(false);
   });
 });

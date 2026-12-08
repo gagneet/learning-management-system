@@ -11,7 +11,10 @@ import { prisma } from "@/lib/prisma";
 import TutorConsole, { type ConsoleFocus, type ConsoleTile } from "@/components/tutoring/TutorConsole";
 import { sessionTimesLabel } from "@/components/tutoring/ConsoleParts";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
-import { canRunConsole, minutesSince, sortByNeed, studentLocation, studentState, waitMinutes } from "@/lib/tutoring/console";
+import { arrivedAfterAbsent, canRunConsole, minutesSince, sortByNeed, studentLocation, studentState, waitMinutes } from "@/lib/tutoring/console";
+import type { AttendanceStatus } from "@prisma/client";
+
+const REGISTER_WORD: Record<AttendanceStatus, string> = { PENDING: "Not marked", PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused", CANCELLED: "Cancelled" };
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import PageCrumb from "@/components/navigation/PageCrumb";
@@ -44,6 +47,7 @@ export default async function TutorConsolePage({
       videoRoomId: true,
       tutorId: true,
       centreId: true,
+      attendanceRecords: { select: { studentId: true, status: true, markedAt: true } },
       studentEnrollments: {
         select: {
           id: true,
@@ -60,6 +64,7 @@ export default async function TutorConsolePage({
               plannedMinutes: true,
               status: true,
               startedAt: true,
+              completedAt: true,
               ageLesson: { select: { title: true } },
             },
             orderBy: { order: "asc" },
@@ -109,16 +114,23 @@ export default async function TutorConsolePage({
   const inVideoCall = new Set(inCall.map((v) => v.userId));
   const lastVisit = new Map(visits.map((v) => [v.enrollmentId, v.timestamp]));
 
+  const registerOf = new Map(s.attendanceRecords.map((a) => [a.studentId, a]));
   const now = new Date();
   const tiles = sortByNeed(
     s.studentEnrollments.map((e) => {
       const current = currentPlanItem(e.planItems);
       const help = e.helpRequests[0] ?? null;
       const { state, reason } = studentState(
-        { sessionStart: s.startTime, current, lastActiveAt: e.lastActiveAt, openHelp: help },
+        { sessionStart: s.startTime, current, lastActiveAt: e.lastActiveAt, openHelp: help, sessionStatus: s.status },
         now,
       );
       const lastVisitAt = lastVisit.get(e.id) ?? null;
+      const register = registerOf.get(e.student.id) ?? null;
+      // Latest sign of the student in this session: heartbeat, or a plan item started or finished.
+      const lastActivityAt = [e.lastActiveAt, ...e.planItems.flatMap((i) => [i.startedAt, i.completedAt])].reduce<Date | null>(
+        (latest, d) => (d && (!latest || d > latest) ? d : latest),
+        null,
+      );
       const planned = e.planItems.filter((i) => i.status !== "SKIPPED");
       return {
         enrollmentId: e.id,
@@ -139,6 +151,8 @@ export default async function TutorConsolePage({
         ),
         planDone: planned.filter((i) => i.status === "DONE").length,
         planTotal: planned.length,
+        register: register && register.status !== "PENDING" ? REGISTER_WORD[register.status] : null,
+        arrived: arrivedAfterAbsent(register, lastActivityAt),
         lastVisitAt,
         helpPriority: help?.priority ?? null,
       };
@@ -185,6 +199,7 @@ export default async function TutorConsolePage({
             title: s.title,
             status: s.status,
             timesLabel: sessionTimesLabel(s, timeZone),
+            timeZone,
             liveMinutes: s.status === "LIVE" ? Math.max(0, minutesSince(s.startTime, now) ?? 0) : null,
             videoHref: s.videoRoomId ? `/dashboard/tutor/sessions/${s.id}/video` : s.meetingLink,
           }}

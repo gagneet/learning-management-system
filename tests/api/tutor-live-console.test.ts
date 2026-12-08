@@ -61,6 +61,10 @@ describe("roomSummary", () => {
     expect(s.avgWaitMinutes).toBe(3);
     expect(roomSummary([t("c", "on_track", null)]).avgWaitMinutes).toBeNull();
   });
+  it("a medium-priority request (shown as Stuck) is still someone waiting; a stuck student who never asked is not", () => {
+    expect(roomSummary([{ ...t("m", "stuck", 6), help: { id: "h" } }]).avgWaitMinutes).toBe(6);
+    expect(roomSummary([{ ...t("s", "stuck", 30), help: null }]).avgWaitMinutes).toBeNull();
+  });
 });
 
 describe("groupByLocation", () => {

@@ -3,12 +3,13 @@ import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { ensureCatchUpForAbsence } from "@/lib/catchups";
+import { ensureCatchUpForAbsence, withdrawCatchUpForAttendance } from "@/lib/catchups";
+import { createAuditLog } from "@/lib/audit";
 import { POST } from "@/app/api/academic/attendance/bulk/route";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn() }));
-vi.mock("@/lib/catchups", () => ({ ensureCatchUpForAbsence: vi.fn() }));
+vi.mock("@/lib/catchups", () => ({ ensureCatchUpForAbsence: vi.fn(), withdrawCatchUpForAttendance: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { session: { findUnique: vi.fn() }, attendanceRecord: { upsert: vi.fn() } },
 }));
@@ -43,4 +44,20 @@ it("lists no one when the absence already had a catch-up (re-saving the register
   mock(ensureCatchUpForAbsence).mockResolvedValue(null);
   const data = await (await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "ABSENT" }] }))).json();
   expect(data.details.catchUpsGenerated).toEqual([]);
+});
+
+// WF-6: marked absent, then the student arrived.
+it("Present or Late withdraws the untouched catch-up made for the absence, names the student and audits the removal", async () => {
+  mock(withdrawCatchUpForAttendance).mockImplementation((id: string) => Promise.resolve(id === "att-a" ? { id: "cu1", status: "PENDING", studentId: "a", sessionId: "s1" } : null));
+  const data = await (await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "LATE" }, { studentId: "b", status: "PRESENT" }] }))).json();
+  expect(data.details.catchUpsWithdrawn).toEqual([{ catchUpPackageId: "cu1", studentId: "a", studentName: "Ava" }]);
+  expect(data.results.catchUpsWithdrawn).toBe(1);
+  expect(mock(createAuditLog).mock.calls.map((c) => [c[0].action, c[0].resourceType])).toContainEqual(["DELETE", "CatchUpPackage"]);
+  expect(ensureCatchUpForAbsence).not.toHaveBeenCalled();
+});
+
+it("Absent and Excused never withdraw a catch-up", async () => {
+  mock(ensureCatchUpForAbsence).mockResolvedValue(null);
+  await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "ABSENT" }, { studentId: "b", status: "EXCUSED" }] }));
+  expect(withdrawCatchUpForAttendance).not.toHaveBeenCalled();
 });

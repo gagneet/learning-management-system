@@ -43,6 +43,8 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [catchUps, setCatchUps] = useState<{ catchUpPackageId: string; studentId: string; studentName: string }[]>([]);
+  /** Students changed from Absent to Present or Late whose untouched catch-up was withdrawn (WF-6). */
+  const [withdrawn, setWithdrawn] = useState<string[]>([]);
   const [sheet, setSheet] = useState<Sheet>(() =>
     Object.fromEntries(
       sessionData.studentEnrollments.map((e) => {
@@ -80,10 +82,11 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionId: sessionData.id, attendanceRecords: records }),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string; details?: { catchUpsGenerated?: { catchUpPackageId: string; studentId: string; studentName: string }[] } };
+      const data = (await response.json().catch(() => ({}))) as { error?: string; details?: { catchUpsGenerated?: { catchUpPackageId: string; studentId: string; studentName: string }[]; catchUpsWithdrawn?: { studentName: string | null }[] } };
       if (!response.ok) throw new Error(data.error || "Couldn't save attendance.");
       setSaved(true);
       setCatchUps(data.details?.catchUpsGenerated ?? []);
+      setWithdrawn((data.details?.catchUpsWithdrawn ?? []).map((c) => c.studentName ?? "Student"));
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save attendance.");
@@ -112,6 +115,7 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
               .
             </>
           )}
+          {withdrawn.length > 0 && <> Catch-up withdrawn for {withdrawn.join(", ")}: they attended after all.</>}
         </Banner>
       )}
       {error && <Banner tone="danger">{error}</Banner>}
@@ -176,7 +180,7 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
                       className="min-h-11 w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
                     />
                   </div>
-                  {row?.status === "ABSENT" && <p className="text-xs text-ink-2 dark:text-gray-300">A catch-up will be created when you save.</p>}
+                  {row?.status === "ABSENT" && <p className="text-xs text-ink-2 dark:text-gray-300">Saving creates a catch-up for this session, unless one already exists.</p>}
                 </li>
               );
             })}
