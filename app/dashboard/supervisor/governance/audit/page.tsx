@@ -13,6 +13,8 @@ import { badge, button, card, label, primaryFill } from "@/components/tickets/ti
 import { field, fieldLabel, textLink } from "@/components/list/ListToolbar";
 import EmptyState from "@/components/list/EmptyState";
 import { DataTable, ListPage, TH } from "@/components/templates";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 
 const ACTIONS = ["CREATE", "UPDATE", "DELETE", "APPROVE", "REJECT", "ESCALATE"] as const satisfies readonly AuditAction[];
 const PER_PAGE = 50;
@@ -37,6 +39,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   if (!session) redirect("/login");
   const { user } = session;
   if (!hasPermission(session, Permissions.AUDIT_VIEW)) redirect("/dashboard");
+  const timeZone = await centreTimezone(user.centerId);
 
   const f = await searchParams;
   const action = ACTIONS.find((a) => a === f.action);
@@ -154,7 +157,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
               const changed = keys.filter((k) => show(before[k]) !== show(after[k]));
               return (
                 <tr key={e.id}>
-                  <td className={`${DENSE} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{e.createdAt.toLocaleString()}</td>
+                  <td className={`${DENSE} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{formatInZone(e.createdAt, timeZone, "stamp")}</td>
                   <td className={DENSE}><span className={`${badge} ${actionTone[e.action] ?? "bg-subtle text-ink-2"}`}>{label(e.action)}</span></td>
                   <td className={DENSE}>
                     <span className="font-medium">{e.resourceType}</span>

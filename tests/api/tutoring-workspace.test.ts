@@ -39,6 +39,7 @@ describe("loadStudentWorkspace", () => {
       meetingLink: null,
       videoRoomUrl: null,
       tutor: { name: "Ms Tutor" },
+      centre: { timezone: "Australia/Perth" },
     },
     planItems: [
       { id: "p2", order: 1, kind: "TUTOR_LED", title: "With the tutor", startMinute: 15, plannedMinutes: 15, status: "TODO", exerciseId: null, exercise: null, ageLesson: { title: "Fractions" } },
@@ -74,6 +75,13 @@ describe("loadStudentWorkspace", () => {
     expect(ws?.items[0]).toMatchObject({ exerciseId: "x1", exerciseTitle: "Quick practice" });
     expect(ws?.openHelpRequest).toEqual({ id: "h1", status: "PENDING" });
     expect(ws?.session).toMatchObject({ title: "Tuesday Maths", tutorName: "Ms Tutor", startTime: "2026-12-01T05:00:00.000Z" });
+  });
+
+  it("carries the centre's timezone so the screen shows centre time; an invalid one falls back to the default", async () => {
+    findFirst.mockResolvedValue(row);
+    expect((await loadStudentWorkspace(db, student, "sess1"))?.session.timeZone).toBe("Australia/Perth");
+    findFirst.mockResolvedValue({ ...row, session: { ...row.session, centre: { timezone: "Nowhere/Land" } } });
+    expect((await loadStudentWorkspace(db, student, "sess1"))?.session.timeZone).toBe("Australia/Sydney");
   });
 
   it("only asks for help requests that are still open", async () => {

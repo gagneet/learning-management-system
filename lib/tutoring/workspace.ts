@@ -6,6 +6,7 @@
 //          lib/tutoring/plan.ts
 // Tests: tests/api/tutoring-workspace.test.ts
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
+import { DEFAULT_TIMEZONE, isValidTimeZone } from "@/lib/academic/timezone";
 import type { PlanItemKind, PlanItemStatus, Prisma, PrismaClient, SessionMode, SessionStatus } from "@prisma/client";
 
 
@@ -35,6 +36,8 @@ export interface StudentWorkspaceView {
     title: string;
     status: SessionStatus;
     startTime: string;
+    /** The centre's IANA zone: times on the student's screen are centre time, not the device's. */
+    timeZone: string;
     sessionMode: SessionMode;
     meetingLink: string | null;
     videoRoomUrl: string | null;
@@ -58,6 +61,7 @@ const SELECT = {
       meetingLink: true,
       videoRoomUrl: true,
       tutor: { select: { name: true } },
+      centre: { select: { timezone: true } },
     },
   },
   planItems: {
@@ -117,6 +121,7 @@ export async function loadStudentWorkspace(
       title: s.title,
       status: s.status,
       startTime: s.startTime.toISOString(),
+      timeZone: isValidTimeZone(s.centre.timezone) ? s.centre.timezone : DEFAULT_TIMEZONE,
       sessionMode: s.sessionMode,
       meetingLink: s.meetingLink,
       videoRoomUrl: s.videoRoomUrl,

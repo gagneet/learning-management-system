@@ -36,7 +36,7 @@ const PLAIN: Record<ConsentKind, { Icon: typeof Video; shares: string; seenBy: s
   },
 };
 
-const dateLabel = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 
 export default function ConsentSettings({ students }: { students: ChildConsents[] }) {
   const router = useRouter();
