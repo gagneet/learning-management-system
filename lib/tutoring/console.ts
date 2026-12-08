@@ -55,7 +55,8 @@ export function studentState(s: StateInput, now: Date): { state: NeedState; reas
     if (!c) return { state: "done", reason: "Plan finished" };
     return { state: "on_track", reason: s.sessionStatus === "SCHEDULED" ? "Session not started" : s.sessionStatus === "CANCELLED" ? "Session cancelled" : "Session ended, plan not finished" };
   }
-  if (s.arrived === false) return { state: "away", reason: "Not here yet" };
+  // An open help request (any priority) means they are here: it stays visible as help or stuck.
+  if (s.arrived === false && !s.openHelp) return { state: "away", reason: "Not here yet" };
   if (!c) return s.openHelp ? { state: "stuck", reason: "Asked for help" } : { state: "done", reason: "Plan finished" };
 
   const t = now.getTime();

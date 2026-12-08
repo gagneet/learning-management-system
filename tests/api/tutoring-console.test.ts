@@ -78,6 +78,9 @@ describe("studentState", () => {
     expect(studentState(tutorFirst, at(5)).state).toBe("waiting");
     // Edge: an urgent help request means they are here.
     expect(studentState({ ...tutorFirst, arrived: false, openHelp: { priority: "HIGH" } }, at(5)).state).toBe("help");
+    // Review on #106: a MEDIUM or LOW request means they are here too, and stays Stuck · Asked for help.
+    expect(studentState({ ...tutorFirst, arrived: false, openHelp: { priority: "MEDIUM" } }, at(5))).toEqual({ state: "stuck", reason: "Asked for help" });
+    expect(studentState({ ...tutorFirst, arrived: false, current: null, openHelp: { priority: "LOW" } }, at(5)).state).toBe("stuck");
   });
 
   it("is stuck when an item runs 50% over its planned time, or the student asked for routine help", () => {
