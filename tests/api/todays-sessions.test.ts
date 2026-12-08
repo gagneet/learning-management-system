@@ -5,7 +5,7 @@
 //          lib/tutoring/run-sheet-load.ts
 //          app/dashboard/tutor/my-day/page.tsx
 import { prisma } from "@/lib/prisma";
-import { centreDay, runSheetChecks, rosterRows, sheetSummary, type RunSheetSession } from "@/lib/tutoring/run-sheet";
+import { centreDay, neverStarted, runSheetChecks, rosterRows, sheetSummary, type RunSheetSession } from "@/lib/tutoring/run-sheet";
 import { loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
 import { upNext } from "@/lib/tutoring/my-day";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
@@ -75,6 +75,20 @@ describe("runSheetChecks: after a session", () => {
   it("a session that ran past its end without being closed counts as after", () => {
     const s = session({ startTime: at(-2), endTime: at(-1) });
     expect(runSheetChecks(s, new Set(), now).map((x) => x.key)).toContain("register");
+  });
+  it("WF-5: a session nobody started asks first whether it ran; a completed or live one never does", () => {
+    const missed = session({ startTime: at(-2), endTime: at(-1) });
+    expect(neverStarted(missed, now)).toBe(true);
+    expect(runSheetChecks(missed, new Set(), now)[0]).toEqual({ key: "resolve", tone: "warn", label: "Not started: say whether it ran", href: "/dashboard/tutor/sessions/s1" });
+    // Negative: ended properly, still running late, or not due yet.
+    for (const s of [session({ status: "COMPLETED", startTime: at(-2), endTime: at(-1) }), session({ status: "LIVE", startTime: at(-2), endTime: at(-1) }), session()]) {
+      expect(neverStarted(s, now)).toBe(false);
+      expect(runSheetChecks(s, new Set(), now).some((c) => c.key === "resolve")).toBe(false);
+    }
+    // Edge: no end time → start + duration, else 60 min.
+    expect(neverStarted(session({ startTime: at(-0.5), endTime: null, duration: null }), now)).toBe(false);
+    expect(neverStarted(session({ startTime: at(-1.5), endTime: null, duration: 60 }), now)).toBe(true);
+    expect(centreDay([missed, session()], now).unresolved).toBe(1);
   });
   it("counts unmarked paper", () => {
     const s = session({ status: "COMPLETED", startTime: at(-2), endTime: at(-1), studentEnrollments: [enrol("a", "Ava", [], 3)] });
@@ -150,7 +164,7 @@ describe("Today in the centre (supervisors)", () => {
       session({ id: "next", startTime: at(1), endTime: at(2), tutor: { id: "t-tess", name: "Tess" }, attendanceRecords: [{ studentId: "a", status: "ABSENT" }] }),
       session({ id: "off", status: "CANCELLED", startTime: at(2), endTime: at(3), tutor: { id: "t-tom", name: "Tom" } }),
     ];
-    expect(centreDay(list, now)).toEqual({ live: 1, registersOpen: 1, noPlan: 2, absent: 1, tutors: 2 });
+    expect(centreDay(list, now)).toEqual({ live: 1, registersOpen: 1, noPlan: 2, absent: 1, tutors: 2, unresolved: 0 });
     // Two tutors who share a name are still two tutors.
     const twins = list.map((s, i) => ({ ...s, tutor: { id: `t${i}`, name: "Sam" } }));
     expect(centreDay(twins, now).tutors).toBe(3); // the cancelled session's tutor isn't working

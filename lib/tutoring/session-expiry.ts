@@ -10,6 +10,7 @@
 import type { SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sessionEnd } from "@/lib/tutoring/my-day";
+import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
 export { sessionEnd };
 
@@ -38,13 +39,36 @@ export async function closeExpiredSessions(now: Date = new Date(), centreId?: st
   return ids;
 }
 
+/**
+ * WF-5: a help request is a call for the tutor during a session. Once that session is Completed or Cancelled, or its
+ * time (plus the grace) has passed without it ever running, nobody can answer it, so it is closed (CANCELLED,
+ * resolvedAt = now) instead of sitting in the tutor's and supervisor's counts as "waiting 9 h". Returns how many were closed.
+ * The update re-checks that each is still open, so a tutor's own Helped in between wins. Not audited (scheduled job).
+ */
+export async function closeHelpForEndedSessions(now: Date = new Date(), centreId?: string): Promise<number> {
+  const open = await prisma.helpRequest.findMany({
+    where: { status: { in: [...OPEN_HELP_STATUSES] }, ...(centreId && { centreId }), session: { status: { not: "LIVE" }, startTime: { lt: now } } },
+    select: { id: true, session: { select: { status: true, startTime: true, endTime: true, duration: true } } },
+  });
+  const over = (s: Timed): boolean =>
+    s.status === "COMPLETED" || s.status === "CANCELLED" || sessionEnd(s).getTime() + SESSION_GRACE_MIN * 60_000 <= now.getTime();
+  const ids = open.filter((h) => over(h.session)).map((h) => h.id);
+  if (ids.length === 0) return 0;
+  const { count } = await prisma.helpRequest.updateMany({
+    where: { id: { in: ids }, status: { in: [...OPEN_HELP_STATUSES] } },
+    data: { status: "CANCELLED", resolvedAt: now },
+  });
+  return count;
+}
+
 let lastRun = 0;
-/** For proxy.ts: close expired sessions (every centre) at most once a minute per server process. Never throws. */
+/** For proxy.ts: close expired sessions, then the help requests left on ended ones (every centre), at most once a minute per server process. Never throws. */
 export async function closeExpiredThrottled(now: Date = new Date()): Promise<void> {
   if (now.getTime() - lastRun < 60_000) return;
   lastRun = now.getTime();
   try {
     await closeExpiredSessions(now);
+    await closeHelpForEndedSessions(now);
   } catch (e) {
     console.error("closeExpiredSessions failed:", e);
   }

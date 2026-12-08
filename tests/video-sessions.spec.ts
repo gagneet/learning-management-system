@@ -140,7 +140,7 @@ test.describe("Tutor Session Details Page - Start Session Button", () => {
     if (await detailsLink.isVisible({ timeout: 5000 }).catch(() => false)) {
       await detailsLink.click();
       await page.waitForURL(/\/dashboard\/tutor\/sessions\/[^/]+$/);
-      await expect(page.getByText("Total Registered")).toBeVisible();
+      await expect(page.getByText("Register marked")).toBeVisible();
       await expect(page.getByText("Attendance Rate")).toBeVisible();
       await expect(page.getByRole("heading", { name: /^Attendance \(\d+\)/ })).toBeVisible();
     }

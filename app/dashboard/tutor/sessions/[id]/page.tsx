@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { PlanItemKind } from "@prisma/client";
-import { CalendarDays, ExternalLink, Play, Printer, Video } from "lucide-react";
+import { CalendarDays, ClipboardCheck, ExternalLink, Play, Printer, Video } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
@@ -18,6 +18,9 @@ import { levelLabel } from "@/lib/tutoring/levels";
 import { LOCATION_LABEL } from "@/lib/tutoring/console";
 import { rosterGroups, seatsLabel } from "@/lib/tutoring/session-views";
 import PlanEditor from "@/components/tutoring/PlanEditor";
+import ResolveSession from "@/components/tutoring/ResolveSession";
+import { neverStarted } from "@/lib/tutoring/run-sheet";
+import { Banner } from "@/components/ui/Banner";
 import { KIND, LOCATION_ICON } from "@/components/tutoring/ConsoleParts";
 import { ACTION_PRIMARY, ACTION_SECONDARY, ModeChip, StatusChip, sessionMinutes } from "@/components/tutoring/SessionListParts";
 import { PageBody, RecordHeader } from "@/components/templates";
@@ -105,11 +108,15 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
   const present = s.attendanceRecords.filter((a) => a.status === "PRESENT").length;
   const absent = s.attendanceRecords.filter((a) => a.status === "ABSENT").length;
   const total = s.attendanceRecords.length;
-  const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+  // A late student still attended.
+  const attended = s.attendanceRecords.filter((a) => a.status === "PRESENT" || a.status === "LATE").length;
+  const rate = total > 0 ? Math.round((attended / total) * 100) : 0;
 
   const mins = sessionMinutes(s);
   const when = s.startTime.toLocaleString("en-AU", { timeZone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
   const live = s.status === "LIVE";
+  // Ended or cancelled: nothing left to start. The next job is the register.
+  const over = s.status === "COMPLETED" || s.status === "CANCELLED";
   const video = s.sessionMode === "ONLINE" || s.sessionMode === "HYBRID";
   const studentCount = s.studentEnrollments.length;
 
@@ -136,7 +143,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
         }
         actions={
           <>
-            {video && (
+            {video && !over && (
               <Link href={`/dashboard/tutor/sessions/${s.id}/video`} className={ACTION_SECONDARY}>
                 <Video className="h-4 w-4" aria-hidden="true" />
                 {live ? "Live video session" : "Start video session"}
@@ -146,10 +153,19 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
               <Printer className="h-4 w-4" aria-hidden="true" />
               Paper labels
             </Link>
-            <Link href={`/dashboard/tutor/sessions/${s.id}/live`} className={ACTION_PRIMARY}>
-              <Play className="h-4 w-4" aria-hidden="true" />
-              {live ? "Open tutor console" : "Start session"}
-            </Link>
+            {over ? (
+              s.status === "COMPLETED" && (
+                <Link href={`/dashboard/tutor/attendance/${s.id}`} className={ACTION_PRIMARY}>
+                  <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                  {total < studentCount ? "Take register" : "Edit register"}
+                </Link>
+              )
+            ) : (
+              <Link href={`/dashboard/tutor/sessions/${s.id}/live`} className={ACTION_PRIMARY}>
+                <Play className="h-4 w-4" aria-hidden="true" />
+                {live ? "Open tutor console" : "Start session"}
+              </Link>
+            )}
           </>
         }
       />
@@ -172,11 +188,18 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
         </div>
       )}
 
+      {neverStarted(s, new Date()) && (
+        <Banner tone="warning" testId="never-started" title="This session's time has passed and it was never started.">
+          <p className="mb-2">Say whether it ran, so the register, parents and students are not left waiting.</p>
+          <ResolveSession sessionId={s.id} title={s.title} registerHref={`/dashboard/tutor/attendance/${s.id}`} />
+        </Banner>
+      )}
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatTile value={total} label="Total Registered" />
+        <StatTile value={`${total} of ${studentCount}`} label="Register marked" />
         <StatTile value={present} label="Present" />
         <StatTile value={absent} label="Absent" tone={absent > 0 ? "warning" : "default"} />
-        <StatTile value={`${rate}%`} label="Attendance Rate" />
+        <StatTile value={total > 0 ? `${rate}%` : "—"} label="Attendance Rate" />
       </div>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">

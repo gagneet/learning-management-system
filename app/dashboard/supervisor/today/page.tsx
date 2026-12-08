@@ -11,7 +11,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
-import { centreDay, runSheetChecks, sheetSummary } from "@/lib/tutoring/run-sheet";
+import { centreDay, neverStarted, runSheetChecks, sheetSummary } from "@/lib/tutoring/run-sheet";
+import ResolveSession from "@/components/tutoring/ResolveSession";
 import { clock, dateEyebrow, sessionStatusLabel } from "@/lib/tutoring/my-day";
 import { seatsLabel } from "@/lib/tutoring/session-views";
 import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
@@ -41,6 +42,8 @@ export default async function TodayInCentrePage() {
     { label: "Live now", value: day.live },
     { label: "Tutors working", value: day.tutors },
     { label: "Registers to mark", value: day.registersOpen, trend: day.registersOpen ? "bad" : "none" },
+    // WF-5: sessions whose time passed without anyone pressing Start. Their tutor (or you, from the session page) says whether they ran.
+    ...(day.unresolved ? [{ label: "Not started, to resolve", value: day.unresolved, trend: "bad" as const }] : []),
     { label: "Students without a plan", value: day.noPlan, trend: day.noPlan ? "bad" : "none" },
     { label: "Reported absent", value: day.absent },
     { label: "Open help requests", value: <Link href="/dashboard/supervisor/help" className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2">{openHelp}<span className="sr-only"> open help requests: open the help inbox</span></Link> },
@@ -83,7 +86,7 @@ export default async function TodayInCentrePage() {
                     {s.title}
                     <span className="mt-1 flex flex-wrap items-center gap-2 font-normal">
                       <StatusChip status={s.status} />
-                      <span className="text-xs text-ink-3 dark:text-gray-400">{sessionStatusLabel(s, now)}</span>
+                      {(s.status === "SCHEDULED" || s.status === "LIVE") && <span className="text-xs text-ink-3 dark:text-gray-400">{sessionStatusLabel(s, now)}</span>}
                     </span>
                   </th>
                   <td className={TD}>{s.tutor?.name ?? "—"}</td>
@@ -102,6 +105,11 @@ export default async function TodayInCentrePage() {
                         {todo.map((c) => (
                           <li key={c.key} className={c.tone === "warn" ? "text-[#A8521A] dark:text-amber-300" : "text-ink-2 dark:text-gray-300"}>{c.label}</li>
                         ))}
+                        {neverStarted(s, now) && (
+                          <li className="pt-1">
+                            <ResolveSession sessionId={s.id} title={s.title} />
+                          </li>
+                        )}
                       </ul>
                     )}
                   </td>
