@@ -812,7 +812,12 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.4...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.9...HEAD
+[2.0.0-beta.9]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.8...v2.0.0-beta.9
+[2.0.0-beta.8]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.7...v2.0.0-beta.8
+[2.0.0-beta.7]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.6...v2.0.0-beta.7
+[2.0.0-beta.6]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.5...v2.0.0-beta.6
+[2.0.0-beta.5]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.4...v2.0.0-beta.5
 [2.0.0-beta.4]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.3...v2.0.0-beta.4
 [2.0.0-beta.3]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.2...v2.0.0-beta.3
 [2.0.0-beta.2]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.1...v2.0.0-beta.2
