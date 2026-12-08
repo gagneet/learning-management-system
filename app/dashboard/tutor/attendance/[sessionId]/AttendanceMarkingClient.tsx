@@ -116,7 +116,7 @@ export function AttendanceMarkingClient({ sessionData, wrapUp }: { sessionData: 
 
   return (
     <>
-      <Banner tone="info">Marking a student absent creates a catch-up package with this session&apos;s work, due in 7 days.</Banner>
+      <Banner tone="info">Marking a student absent creates a catch-up package with this session&apos;s work, due in 7 days. While the session is live, it is made when the session ends.</Banner>
 
       {saved && (
         <Banner tone="success" title={wrapUp ? "Wrap-up saved." : "Attendance saved."}>

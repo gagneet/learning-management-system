@@ -40,25 +40,25 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_0["auth()"]
     n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_1["canRunConsole"]
     n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_0 --> n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_1
-    n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_2["Session + enrolments + plans + help + ActivityLog + open video joins"]
+    n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_2["Session + enrolments + plans + help + ActivityLog + open video joins + register"]
     n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_1 --> n_flow_n_app_dashboard_tutor_sessions__id__live_page_tsx_2
-    n_flow_n_components_tutoring_ConsoleParts_tsx_0["console page tiles (studentState, studentLocation, waitMinutes)"]
+    n_flow_n_components_tutoring_ConsoleParts_tsx_0["console page tiles (studentState, studentLocation, waitMinutes, suggestPresent)"]
     n_flow_n_components_tutoring_ConsoleParts_tsx_1["TutorConsole"]
     n_flow_n_components_tutoring_ConsoleParts_tsx_0 --> n_flow_n_components_tutoring_ConsoleParts_tsx_1
     n_flow_n_components_tutoring_ConsoleParts_tsx_2["these parts"]
     n_flow_n_components_tutoring_ConsoleParts_tsx_1 --> n_flow_n_components_tutoring_ConsoleParts_tsx_2
     n_flow_n_components_tutoring_TutorConsole_tsx_0["console page props"]
-    n_flow_n_components_tutoring_TutorConsole_tsx_1["POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen"]
+    n_flow_n_components_tutoring_TutorConsole_tsx_1["POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,"]
     n_flow_n_components_tutoring_TutorConsole_tsx_0 --> n_flow_n_components_tutoring_TutorConsole_tsx_1
-    n_flow_n_components_tutoring_TutorConsole_tsx_2["router.refresh (centre-scoped)"]
-    n_flow_n_components_tutoring_TutorConsole_tsx_1 --> n_flow_n_components_tutoring_TutorConsole_tsx_2
     n_flow_n_lib_tutoring_console_ts_0["console page"]
-    n_flow_n_lib_tutoring_console_ts_1["studentState/sortByNeed"]
+    n_flow_n_lib_tutoring_console_ts_1["studentState/sortByNeed/hasArrived/suggestPresent"]
     n_flow_n_lib_tutoring_console_ts_0 --> n_flow_n_lib_tutoring_console_ts_1
-    n_flow_n_lib_tutoring_console_ts_2["tiles; visits route"]
+    n_flow_n_lib_tutoring_console_ts_2["tiles; presence"]
     n_flow_n_lib_tutoring_console_ts_1 --> n_flow_n_lib_tutoring_console_ts_2
-    n_flow_n_lib_tutoring_console_ts_3["recordWork(TUTOR_VISIT) (centre-scoped)"]
+    n_flow_n_lib_tutoring_console_ts_3["POST sessions/[sessionId]/attendance; visits route"]
     n_flow_n_lib_tutoring_console_ts_2 --> n_flow_n_lib_tutoring_console_ts_3
+    n_flow_n_lib_tutoring_console_ts_4["recordWork(TUTOR_VISIT) (centre-scoped)"]
+    n_flow_n_lib_tutoring_console_ts_3 --> n_flow_n_lib_tutoring_console_ts_4
     n_flow_n_tests_api_tutoring_console_test_ts_0["tests"]
     n_flow_n_tests_api_tutoring_console_test_ts_0 --> n_lib_tutoring_console_ts
     n_flow_n_tests_tutoring_console_spec_ts_0["tutor browser"]

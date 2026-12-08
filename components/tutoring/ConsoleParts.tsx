@@ -1,6 +1,6 @@
 // @featuretrace:tutoring-console — Console view parts (no hooks): student tile, "Needs you now" queue, "Room at a glance".
 // Layer: frontend
-// Data flow: console page tiles (studentState, studentLocation, waitMinutes) → TutorConsole → these parts
+// Data flow: console page tiles (studentState, studentLocation, waitMinutes, suggestPresent) → TutorConsole → these parts
 // Related: lib/tutoring/console.ts
 //          components/tutoring/TutorConsole.tsx
 //          app/dashboard/tutor/sessions/[id]/live/page.tsx
@@ -10,7 +10,7 @@ import type { HelpRequestStatus, PlanItemKind, SessionMode } from "@prisma/clien
 import { Armchair, Coffee, HelpCircle, Laptop, PencilLine, User, Video, type LucideIcon } from "lucide-react";
 import { NeedChip } from "@/components/ui/NeedChip";
 import { clock } from "@/lib/tutoring/my-day";
-import { LOCATION_LABEL, NEED_LABEL, roomSummary, type ConsoleLocation, type NeedState } from "@/lib/tutoring/console";
+import { LOCATION_LABEL, NEED_LABEL, roomSummary, type ConsoleLocation, type NeedState, type Presence } from "@/lib/tutoring/console";
 
 export interface ConsoleTile {
   enrollmentId: string;
@@ -34,6 +34,10 @@ export interface ConsoleTile {
   register?: string | null;
   /** Marked Absent but active since (lib/tutoring/console.ts arrivedAfterAbsent). */
   arrived?: boolean;
+  /** WF-6: the register read back for one-tap presence (currentPresence); null or absent = not marked. */
+  presence?: Presence | null;
+  /** WF-6: active in the session with no register mark (suggestPresent). */
+  suggestPresent?: boolean;
   /** WF-3a: when the tutor ended the session for this student (ISO); null or absent = still working. */
   endedAt?: string | null;
   /** WF-3c: the server allows "Reopen for [student]" now; `until` (ISO) ends the tutor's window, null = no limit (a leader). */
@@ -51,7 +55,9 @@ const TILE_CLS: Record<NeedState, string> = {
   help: "border-[#C2362B] bg-[#FDECEA] dark:border-red-500 dark:bg-red-950/40",
   idle: "border-[#E3A26B] bg-[#FDF1E6] dark:border-orange-500 dark:bg-orange-950/30",
   stuck: "border-[#E2C35E] bg-[#FCF5DD] dark:border-amber-500 dark:bg-amber-950/30",
+  waiting: "border-[#A9C0E6] bg-[#EAF0FA] dark:border-blue-500 dark:bg-blue-950/30",
   on_track: "border-[#CFE6D8] bg-white dark:border-green-800 dark:bg-gray-800",
+  away: "border-dashed border-[#CFC6DC] bg-[#F3F0F7] dark:border-purple-700 dark:bg-gray-800/60",
   done: "border-[#E3E1DC] bg-[#F5F4F1] dark:border-gray-600 dark:bg-gray-800/60",
 };
 /** Queue row tint (on-track rows never appear in the queue). */
@@ -59,7 +65,9 @@ const ROW_CLS: Record<NeedState, string> = {
   help: "bg-[#FDECEA] dark:bg-red-950/40",
   idle: "bg-[#FDF1E6] dark:bg-orange-950/30",
   stuck: "bg-[#FCF5DD] dark:bg-amber-950/30",
+  waiting: "bg-[#EAF0FA] dark:bg-blue-950/30",
   on_track: "bg-[#F5F4F1] dark:bg-gray-700",
+  away: "bg-[#F5F4F1] dark:bg-gray-700",
   done: "bg-[#F5F4F1] dark:bg-gray-700",
 };
 /** State word colour on its tint, ≥ 4.5:1. */
@@ -67,12 +75,14 @@ const STATE_INK: Record<NeedState, string> = {
   help: "text-[#C2362B] dark:text-red-200",
   idle: "text-[#A8521A] dark:text-orange-200",
   stuck: "text-[#6B4E05] dark:text-amber-200",
+  waiting: "text-[#1E4A94] dark:text-blue-200",
   on_track: "text-[#276B43] dark:text-green-200",
+  away: "text-[#4E3F66] dark:text-purple-200",
   done: "text-ink-2 dark:text-gray-300",
 };
 /** Bar and legend swatches (graphics, 3:1 is enough). */
-const SWATCH: Record<NeedState, string> = { help: "#C2362B", idle: "#C0601A", stuck: "#C9970F", on_track: "#2E7D4F", done: "#B8BCC4" };
-const STATES: NeedState[] = ["help", "idle", "stuck", "on_track", "done"];
+const SWATCH: Record<NeedState, string> = { help: "#C2362B", idle: "#C0601A", stuck: "#C9970F", waiting: "#1E4A94", on_track: "#2E7D4F", away: "#8E7BAA", done: "#B8BCC4" };
+const STATES: NeedState[] = ["help", "idle", "stuck", "waiting", "on_track", "away", "done"];
 
 const CARD = "rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800";
 const BTN = "inline-flex h-8 items-center justify-center whitespace-nowrap rounded-lg border border-black/10 bg-white px-3 text-xs font-medium text-ink transition-colors duration-150 ease-out hover:bg-subtle focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 [@media(pointer:coarse)]:h-11";
@@ -155,6 +165,7 @@ export function ConsoleTileButton({ tile: t, selected, onOpen }: { tile: Console
           {t.arrived && " · has arrived"}
         </span>
       )}
+      {t.suggestPresent && <span className="w-full text-left font-mono text-[11px] font-semibold text-[#1E4A94] dark:text-blue-300">Here, not on the register</span>}
     </button>
   );
 }

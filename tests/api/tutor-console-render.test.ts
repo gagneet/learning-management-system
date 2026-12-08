@@ -14,6 +14,7 @@ const SESSION: ConsoleSession = {
   id: "sess1",
   title: "Tuesday Maths",
   status: "LIVE",
+  mode: "HYBRID",
   timesLabel: "4:00 – 5:00 pm",
   timeZone: "Australia/Sydney",
   liveMinutes: 30,
@@ -79,5 +80,42 @@ describe("TutorConsole (WF-3a)", () => {
       renderToStaticMarkup(createElement(TutorConsole, { session: { ...SESSION, status: "COMPLETED", reopen }, tiles: [tile(ended)], focusId: null, focus: null }));
     expect(done(null)).not.toContain("Reopen session");
     expect(done({ until: "2026-12-08T05:45:00.000Z" })).toContain("Reopen session (until 4:45 pm)");
+  });
+});
+
+describe("TutorConsole (WF-6 presence, WF-8 header)", () => {
+  it("the focus panel has one-tap presence for a hybrid session: In room, Online, Not here, the current one pressed", () => {
+    const html = render([tile({ presence: "online" })], "e1");
+    expect(html).toContain('aria-label="Register for Ava Brown"');
+    expect(html).toMatch(/aria-pressed="false"[^>]*>In room</);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Online</);
+    expect(html).toMatch(/aria-pressed="false"[^>]*>Not here</);
+  });
+
+  it("an in-room session offers In room and Not here only", () => {
+    const html = renderToStaticMarkup(createElement(TutorConsole, { session: { ...SESSION, mode: "PHYSICAL" }, tiles: [tile({})], focusId: "e1", focus: FOCUS }));
+    expect(html).toContain(">In room<");
+    expect(html).not.toContain(">Online<");
+    expect(html).toContain(">Not here<");
+  });
+
+  it("suggests Present for a student active with no register mark", () => {
+    const html = render([tile({ suggestPresent: true, location: "online" })], "e1");
+    expect(html).toContain("Active in the session but not on the register.");
+  });
+
+  it("no presence control outside a live session", () => {
+    expect(render([tile({})], "e1", "SCHEDULED")).not.toContain("Register for Ava Brown");
+  });
+
+  it("the arrival warning offers Mark late for each student", () => {
+    const html = render([tile({ register: "Absent", arrived: true, studentName: "Leo Okafor" })]);
+    expect(html).toContain("Mark Leo late");
+  });
+
+  it("the header summary is shown only while the session is live", () => {
+    expect(render([tile({})])).toContain("1 on track");
+    expect(render([tile({})], null, "SCHEDULED")).not.toContain("1 on track");
+    expect(render([tile({})], null, "COMPLETED")).not.toContain("1 on track");
   });
 });

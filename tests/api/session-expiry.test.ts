@@ -19,6 +19,8 @@ vi.mock("@/lib/prisma", () => {
   client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
   return { prisma: client };
 });
+vi.mock("@/lib/catchups", () => ({ ensureCatchUpsForSessions: vi.fn().mockResolvedValue([]) }));
+import { ensureCatchUpsForSessions } from "@/lib/catchups";
 const m = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 
 const now = new Date("2026-12-07T08:00:00Z");
@@ -62,12 +64,15 @@ describe("closeExpiredSessions", () => {
     expect(m(prisma.studentSessionEnrollment.updateMany).mock.calls[0][0]).toEqual({ where: { sessionId: { in: ["old"] }, endedAt: null }, data: { endedAt: now, endedById: null } });
     // Review on #102: the sessions and their enrolments close in one transaction.
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    // WF-6: absences marked while it ran get their catch-ups now.
+    expect(ensureCatchUpsForSessions).toHaveBeenCalledWith(["old"]);
   });
   it("writes nothing when nothing has expired", async () => {
     m(prisma.session.findMany).mockResolvedValue([{ id: "now", status: "LIVE", startTime: ago(20), endTime: null, duration: 90 }]);
     expect(await closeExpiredSessions(now)).toEqual([]);
     expect(prisma.session.updateMany).not.toHaveBeenCalled();
     expect(prisma.studentSessionEnrollment.updateMany).not.toHaveBeenCalled();
+    expect(ensureCatchUpsForSessions).not.toHaveBeenCalled();
     expect(m(prisma.session.findMany).mock.calls[0][0].where).toEqual({ status: "LIVE", startTime: { lt: now } }); // the job: every centre
   });
 });

@@ -45,7 +45,7 @@ export const ROLE_TINTS: Record<string, RoleTintTokens> = {
   SUPER_ADMIN: { bar: "#6E4FB0", pill: "#F1ECFA", ink: "#4E3590" },
 };
 
-export type NeedStateId = "help" | "idle" | "stuck" | "on_track" | "done";
+export type NeedStateId = "help" | "idle" | "stuck" | "waiting" | "on_track" | "away" | "done";
 
 export interface NeedStateTokens {
   label: string;
@@ -62,7 +62,9 @@ export const NEED_STATES: Record<NeedStateId, NeedStateTokens> = {
   help: { label: "Needs help", solid: "#C2362B", tint: "#FDECEA", border: "#C2362B" },
   idle: { label: "Idle", solid: "#C0601A", tint: "#FDF1E6", border: "#E3A26B" },
   stuck: { label: "Stuck", solid: "#A87A0B", tint: "#FCF5DD", border: "#E2C35E" },
+  waiting: { label: "Waiting for you", solid: "#1E4A94", tint: "#EAF0FA", border: "#A9C0E6" },
   on_track: { label: "On track", solid: "#2E7D4F", tint: "#E9F5EE", border: "#CFE6D8" },
+  away: { label: "Not here yet", solid: "#6E5A8A", tint: "#F3F0F7", border: "#CFC6DC" },
   done: { label: "Done", solid: "#8A9099", tint: "#F5F4F1", border: "#E3E1DC" },
 };
 

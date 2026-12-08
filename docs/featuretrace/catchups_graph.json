@@ -8,11 +8,13 @@
       "tag": "catchups",
       "layer": "service",
       "description": "Catch-up packages: one per absence, made here only; withdrawn here when the student turns out to have attended.",
-      "data_flow": "attendance routes / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)",
+      "data_flow": "attendance routes (not while LIVE) / session end (ensureCatchUpsForSessions) / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)",
       "related": [
         "app/api/academic/attendance/bulk/route.ts",
         "app/api/academic/sessions/[sessionId]/attendance/route.ts",
-        "scripts/generateCatchups.ts"
+        "scripts/generateCatchups.ts",
+        "lib/tutoring/session-expiry.ts",
+        "app/api/academic/sessions/[sessionId]/route.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -44,7 +46,7 @@
       "from": "lib/catchups.ts",
       "to": "ensureCatchUpForAbsence | withdrawCatchUpForAttendance",
       "type": "data_flow",
-      "label": "attendance routes / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance"
+      "label": "attendance routes (not while LIVE) / session end (ensureCatchUpsForSessions) / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance"
     },
     {
       "from": "lib/catchups.ts",
@@ -67,6 +69,18 @@
     {
       "from": "lib/catchups.ts",
       "to": "scripts/generateCatchups.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/catchups.ts",
+      "to": "lib/tutoring/session-expiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/catchups.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
       "type": "related",
       "label": ""
     },

@@ -22,12 +22,14 @@
 
 > Catch-up packages: one per absence, made here only; withdrawn here when the student turns out to have attended.
 
-**Data flow:** attendance routes / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)
+**Data flow:** attendance routes (not while LIVE) / session end (ensureCatchUpsForSessions) / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)
 
 **Related files:**
 - `app/api/academic/attendance/bulk/route.ts`
 - `app/api/academic/sessions/[sessionId]/attendance/route.ts`
 - `scripts/generateCatchups.ts`
+- `lib/tutoring/session-expiry.ts`
+- `app/api/academic/sessions/[sessionId]/route.ts`
 
 ---
 

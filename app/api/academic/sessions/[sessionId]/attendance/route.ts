@@ -5,7 +5,9 @@ import { clientIp } from "@/lib/request-ip";
  * POST /api/sessions/[sessionId]/attendance - Mark attendance for multiple students
  *
  * This endpoint allows teachers to mark attendance for all students in a session.
- * When a student is marked as ABSENT, it automatically generates a CatchUpPackage.
+ * When a student is marked as ABSENT, it automatically generates a CatchUpPackage, except while the session is LIVE:
+ * then the catch-up is made when the session ends (WF-6: the student may still arrive).
+ * The live console's one-tap presence posts here too, with `location` (IN_ROOM / ONLINE) for a present student.
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -14,17 +16,20 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { auditCreate, auditDelete } from "@/lib/audit";
-import { AttendanceStatus, Role } from "@prisma/client";
+import { AttendanceLocation, AttendanceStatus, Role } from "@prisma/client";
 import { ensureCatchUpForAbsence, withdrawCatchUpForAttendance } from "@/lib/catchups";
 
 const ATTENDANCE_STATUSES = Object.values(AttendanceStatus);
+const LOCATIONS = Object.values(AttendanceLocation);
+/** Away or excused: no place to record. */
+const NOT_THERE: ReadonlySet<AttendanceStatus> = new Set<AttendanceStatus>(["ABSENT", "EXCUSED", "CANCELLED"]);
 
 /**
  * POST /api/sessions/[sessionId]/attendance
  * Mark attendance for students in bulk
  *
  * Body:
- * - attendance: Array<{ studentId: string, status: AttendanceStatus, notes?: string }>
+ * - attendance: Array<{ studentId: string, status: AttendanceStatus, notes?: string, location?: "IN_ROOM" | "ONLINE" }>
  */
 export async function POST(
   request: NextRequest,
@@ -57,6 +62,7 @@ export async function POST(
       select: {
         centreId: true,
         tutorId: true,
+        status: true,
         studentEnrollments: { select: { studentId: true } },
       },
     });
@@ -72,12 +78,15 @@ export async function POST(
 
     const enrolled = new Set(liveSession.studentEnrollments.map((e) => e.studentId));
     const invalid = body.attendance.filter(
-      (r: { studentId?: string; status?: string }) =>
-        !r.studentId || !enrolled.has(r.studentId) || !ATTENDANCE_STATUSES.includes(r.status as AttendanceStatus)
+      (r: { studentId?: string; status?: string; location?: unknown }) =>
+        !r.studentId ||
+        !enrolled.has(r.studentId) ||
+        !ATTENDANCE_STATUSES.includes(r.status as AttendanceStatus) ||
+        (r.location != null && !LOCATIONS.includes(r.location as AttendanceLocation))
     );
     if (invalid.length > 0) {
       return NextResponse.json(
-        { error: "Each record needs a studentId enrolled in this session and a valid status", invalid },
+        { error: "Each record needs a studentId enrolled in this session, a valid status and, if given, a valid location", invalid },
         { status: 400 }
       );
     }
@@ -87,12 +96,16 @@ export async function POST(
     const results = [];
     const catchUpPackages = [];
     const catchUpsWithdrawn: string[] = [];
+    let catchUpsAtEnd = 0;
 
-    for (const record of body.attendance as { studentId: string; status: AttendanceStatus; notes?: string }[]) {
+    for (const record of body.attendance as { studentId: string; status: AttendanceStatus; notes?: string; location?: AttendanceLocation | null }[]) {
+      // Away or excused has no place; a present student without one keeps what was recorded (undefined = unchanged).
+      const location = NOT_THERE.has(record.status) ? null : record.location ?? undefined;
       const attendanceRecord = await prisma.attendanceRecord.upsert({
         where: { sessionId_studentId: { sessionId, studentId: record.studentId } },
         update: {
           status: record.status,
+          location,
           notes: record.notes,
           markedAt: new Date(),
           markedById: session.user.id,
@@ -101,6 +114,7 @@ export async function POST(
           sessionId,
           studentId: record.studentId,
           status: record.status,
+          location,
           notes: record.notes,
           markedAt: new Date(),
           markedById: session.user.id,
@@ -110,7 +124,9 @@ export async function POST(
       });
       results.push(attendanceRecord);
 
-      if (record.status === "ABSENT") {
+      // WF-6: while the session is LIVE the student may still arrive; the catch-up is made when it ends.
+      if (record.status === "ABSENT" && liveSession.status === "LIVE") catchUpsAtEnd += 1;
+      else if (record.status === "ABSENT") {
         const catchUp = await ensureCatchUpForAbsence(attendanceRecord.id);
         if (catchUp) {
           catchUpPackages.push(catchUp);
@@ -151,7 +167,7 @@ export async function POST(
         session.user.role as Role,
         "AttendanceRecord",
         attendanceRecord.id,
-        { sessionId, studentId: record.studentId, status: record.status, notes: record.notes },
+        { sessionId, studentId: record.studentId, status: record.status, location: location ?? null, notes: record.notes },
         liveSession.centreId,
         ip
       );
@@ -162,6 +178,7 @@ export async function POST(
       attendance: results,
       catchUpPackages: catchUpPackages,
       catchUpsWithdrawn,
+      catchUpsAtEnd,
       message: `Marked attendance for ${results.length} student(s). Generated ${catchUpPackages.length} catch-up package(s).`,
     });
   } catch (error: unknown) {

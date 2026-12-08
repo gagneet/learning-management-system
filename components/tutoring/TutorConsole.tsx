@@ -2,7 +2,8 @@
 // @featuretrace:tutoring-console — Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
 // @featuretrace:help-request — Focus panel: one-tap help steps + quick reply + link to the request's detail page.
 // Layer: frontend
-// Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)
+// Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,
+//            POST sessions/[sessionId]/attendance (one-tap presence, Mark late) → router.refresh (centre-scoped)
 // Related: lib/tutoring/console.ts
 //          components/tutoring/ConsoleParts.tsx
 //          app/dashboard/tutor/sessions/[id]/live/page.tsx
@@ -10,10 +11,21 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { PlanItemStatus, SessionStatus } from "@prisma/client";
+import type { PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
 import { Armchair, Check, CheckCircle2, ClipboardCheck, HelpCircle, LayoutGrid, Printer, Video, X, type LucideIcon } from "lucide-react";
 import PlanEditor, { type StudentPlanView } from "@/components/tutoring/PlanEditor";
-import { groupByLocation, LOCATION_LABEL, NEED_LABEL, needsYouNow, type ConsoleLocation, type NeedState } from "@/lib/tutoring/console";
+import {
+  groupByLocation,
+  LOCATION_LABEL,
+  NEED_LABEL,
+  needsYouNow,
+  PRESENCE_LABEL,
+  presenceChoices,
+  presenceRecord,
+  type ConsoleLocation,
+  type NeedState,
+  type Presence,
+} from "@/lib/tutoring/console";
 import { EFFECTIVE_GROUP_SIZE, GROUP_SIZE_WARNING_TEXT, groupSizeWarnings } from "@/lib/tutoring/capacity";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import PaperMarkForm, { type PaperView } from "@/components/tutoring/PaperMarkForm";
@@ -40,6 +52,8 @@ export interface ConsoleSession {
   id: string;
   title: string;
   status: SessionStatus;
+  /** In room / Online / Hybrid: which one-tap presence choices the focus panel offers (WF-6). */
+  mode: SessionMode;
   /** "4:00 – 5:30 PM · Room 2 + Online" (centre timezone, from the server). */
   timesLabel: string;
   /** The centre's IANA zone, for the work record's clock times. */
@@ -83,14 +97,18 @@ const FOCUS_BOX: Record<NeedState, string> = {
   help: "bg-[#FDECEA] dark:bg-red-950/40",
   idle: "bg-[#FDF1E6] dark:bg-orange-950/30",
   stuck: "bg-[#FCF5DD] dark:bg-amber-950/30",
+  waiting: "bg-[#EAF0FA] dark:bg-blue-950/30",
   on_track: "bg-[#E9F5EE] dark:bg-green-950/30",
+  away: "bg-[#F3F0F7] dark:bg-gray-700",
   done: "bg-[#F5F4F1] dark:bg-gray-700",
 };
 const FOCUS_INK: Record<NeedState, string> = {
   help: "text-[#C2362B] dark:text-red-200",
   idle: "text-[#A8521A] dark:text-orange-200",
   stuck: "text-[#6B4E05] dark:text-amber-200",
+  waiting: "text-[#1E4A94] dark:text-blue-200",
   on_track: "text-[#276B43] dark:text-green-200",
+  away: "text-[#4E3F66] dark:text-purple-200",
   done: "text-ink-2 dark:text-gray-200",
 };
 const OUTLINE_BTN =
@@ -179,6 +197,10 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
     if (await call(`/api/academic/sessions/${session.id}/reopen`, "POST", studentId ? { studentId } : {})) router.refresh();
   }
   const until = (r: { until: string | null }): string => (r.until ? ` (until ${formatInZone(r.until, session.timeZone, "time")})` : "");
+  /** WF-6: one tap writes the register (the register route keeps its catch-up rules and audit). */
+  async function mark(t: ConsoleTile, record: { status: string; location?: string | null }): Promise<void> {
+    if (await call(`/api/academic/sessions/${session.id}/attendance`, "POST", { attendance: [{ studentId: t.studentId, ...record }] })) router.refresh();
+  }
   async function setStatus(status: SessionStatus): Promise<void> {
     if (await call(`/api/academic/sessions/${session.id}`, "PUT", { status })) router.refresh();
   }
@@ -223,12 +245,15 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
             <span className="font-mono text-xs text-ink-3 dark:text-gray-400">{session.timesLabel}</span>
           </div>
           <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-ink dark:text-white">{session.title}</h1>
-          <p className="sr-only" aria-live="polite">
-            {(Object.keys(NEED_LABEL) as NeedState[])
-              .filter((s) => counts[s])
-              .map((s) => `${counts[s]} ${NEED_LABEL[s].toLowerCase()}`)
-              .join(" · ") || "No students"}
-          </p>
+          {/* WF-8: "3 on track" only means something while the session runs. */}
+          {session.status === "LIVE" && (
+            <p className="sr-only" aria-live="polite">
+              {(Object.keys(NEED_LABEL) as NeedState[])
+                .filter((s) => counts[s])
+                .map((s) => `${counts[s]} ${NEED_LABEL[s].toLowerCase()}`)
+                .join(" · ") || "No students"}
+            </p>
+          )}
         </div>
         <Segmented<View>
           label="View"
@@ -284,9 +309,18 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
           testId="arrived-after-absent"
           title={`${arrivals.map((t) => t.studentName).join(", ")} ${arrivals.length === 1 ? "was" : "were"} marked absent but ${arrivals.length === 1 ? "is" : "are"} working.`}
           className="rounded-none border-x-0 border-t-0 px-4 sm:px-7"
-          action={<Link href={`/dashboard/tutor/attendance/${session.id}`}>Change the register</Link>}
+          action={
+            <span className="flex flex-wrap items-center gap-3">
+              {arrivals.map((t) => (
+                <button key={t.enrollmentId} type="button" disabled={busy} onClick={() => void mark(t, { status: "LATE" })} className="font-semibold underline underline-offset-4 disabled:opacity-50">
+                  Mark {t.studentName.split(" ")[0]} late
+                </button>
+              ))}
+              <Link href={`/dashboard/tutor/attendance/${session.id}`}>Register</Link>
+            </span>
+          }
         >
-          Marking Late or Present withdraws the catch-up made for the absence.
+          Marking Late or Present withdraws the catch-up made for the absence, unless they have started it.
         </Banner>
       )}
 
@@ -380,6 +414,11 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                 </>
               )}
             </div>
+
+            {/* WF-6: one-tap presence writes the register; the register page stays for corrections. */}
+            {session.status === "LIVE" && (
+              <PresenceControl tile={focused} mode={session.mode} busy={busy} onMark={(p) => void mark(focused, presenceRecord(p))} />
+            )}
 
             {/* WF-3a: end this student's part while the others keep working. */}
             {session.status === "LIVE" &&
@@ -556,5 +595,41 @@ function PlanChecklist({ items }: { items: StudentPlanView["items"] }) {
           );
         })}
     </ol>
+  );
+}
+
+/** WF-6: In room / Online / Not here (as the session's mode allows); the register's own word is pressed, a suggestion is outlined. */
+function PresenceControl({ tile, mode, busy, onMark }: { tile: ConsoleTile; mode: SessionMode; busy: boolean; onMark: (p: Presence) => void }) {
+  const choices = presenceChoices(mode);
+  const suggested: Presence | null = tile.suggestPresent ? (choices.find((c) => c === tile.location) ?? choices[0]) : null;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <h3 className={H3}>Here today?</h3>
+      <div role="group" aria-label={`Register for ${tile.studentName}`} className="flex flex-wrap gap-1.5">
+        {choices.map((p) => {
+          const on = tile.presence === p;
+          return (
+            <button
+              key={p}
+              type="button"
+              aria-pressed={on}
+              disabled={busy}
+              onClick={() => onMark(p)}
+              className={`h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 [@media(pointer:coarse)]:h-11 ${
+                on
+                  ? p === "absent"
+                    ? "border-[#9B2A20] bg-[#9B2A20] text-white"
+                    : "border-role-tutor bg-role-tutor text-white"
+                  : `bg-white text-ink hover:bg-subtle dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 ${suggested === p ? "border-2 border-role-tutor" : "border-line-hover dark:border-gray-600"}`
+              }`}
+            >
+              {PRESENCE_LABEL[p]}
+            </button>
+          );
+        })}
+      </div>
+      {suggested && <p className="text-xs text-ink-2 dark:text-gray-300">Active in the session but not on the register. Suggested: {PRESENCE_LABEL[suggested]}.</p>}
+      {tile.presence === "absent" && <p className="text-xs text-ink-2 dark:text-gray-300">If they don&apos;t arrive, their catch-up is made when the session ends.</p>}
+    </div>
   );
 }

@@ -92,6 +92,20 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
         )}
       </header>
 
+      {/* WF-6: the register says Absent. Tell them, and link the catch-up once it is made (when a live session ends). */}
+      {ws.absence && (
+        <p data-testid="marked-absent" className="rounded-xl border border-[#F2C4BF] bg-[#FDECEA] px-4 py-3 text-[#8A2F28] dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
+          Your tutor has marked you absent from this session.{" "}
+          {ws.absence.catchUpId ? (
+            <Link href={`/dashboard/student/catchups/${ws.absence.catchUpId}`} className="font-semibold underline underline-offset-4">
+              Open your catch-up work
+            </Link>
+          ) : live ? (
+            "If you are here, tell your tutor."
+          ) : null}
+        </p>
+      )}
+
       {error && (
         <p role="alert" className="rounded-xl border border-[#F2C4BF] bg-[#FDECEA] px-4 py-3 text-[#8A2F28] dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
           {error}

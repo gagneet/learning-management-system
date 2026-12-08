@@ -1,11 +1,11 @@
 // @featuretrace:tutoring-console — How much each student needs the tutor right now, and who may run the console.
 // Layer: domain
-// Data flow: console page → studentState/sortByNeed → tiles; visits route → recordWork(TUTOR_VISIT) (centre-scoped)
+// Data flow: console page → studentState/sortByNeed/hasArrived/suggestPresent → tiles; presence → POST sessions/[sessionId]/attendance; visits route → recordWork(TUTOR_VISIT) (centre-scoped)
 // Related: app/dashboard/tutor/sessions/[id]/live/page.tsx
 //          components/tutoring/TutorConsole.tsx
 //          app/api/academic/sessions/[sessionId]/visits/route.ts
 // Tests: tests/api/tutoring-console.test.ts, tests/api/tutor-live-console.test.ts
-import type { PlanItemKind, PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
+import type { AttendanceLocation, PlanItemKind, PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
 
 /** No heartbeat for this long during computer work = the student has left the device. */
 export const IDLE_AFTER_MS = 2 * 60_000;
@@ -14,13 +14,16 @@ export const LATE_START_MS = 3 * 60_000;
 /** An item running this much longer than planned = stuck. */
 export const STUCK_FACTOR = 1.5;
 
-export type NeedState = "help" | "idle" | "stuck" | "on_track" | "done";
-export const NEED_RANK: Record<NeedState, number> = { help: 0, idle: 1, stuck: 2, on_track: 3, done: 4 };
+/** WF-8: `waiting` = a tutor-led item past its planned start; `away` = in a live session, not arrived yet (WF-6). */
+export type NeedState = "help" | "idle" | "stuck" | "waiting" | "on_track" | "away" | "done";
+export const NEED_RANK: Record<NeedState, number> = { help: 0, idle: 1, stuck: 2, waiting: 3, on_track: 4, away: 5, done: 6 };
 export const NEED_LABEL: Record<NeedState, string> = {
   help: "Needs help",
   idle: "Idle",
   stuck: "Stuck",
+  waiting: "Waiting for you",
   on_track: "On track",
+  away: "Not here yet",
   done: "Done",
 };
 const HELP_RANK: Record<string, number> = { URGENT: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
@@ -40,6 +43,8 @@ export interface StateInput {
   sessionStatus?: SessionStatus;
   /** WF-3a: the tutor ended the session for this student; nothing is asked of the tutor until the wrap-up. */
   endedAt?: Date | null;
+  /** WF-6: false = no activity, no Present/Late mark and no video join yet (hasArrived). Omitted = arrived. */
+  arrived?: boolean;
 }
 
 export function studentState(s: StateInput, now: Date): { state: NeedState; reason: string } {
@@ -50,6 +55,8 @@ export function studentState(s: StateInput, now: Date): { state: NeedState; reas
     if (!c) return { state: "done", reason: "Plan finished" };
     return { state: "on_track", reason: s.sessionStatus === "SCHEDULED" ? "Session not started" : s.sessionStatus === "CANCELLED" ? "Session cancelled" : "Session ended, plan not finished" };
   }
+  // An open help request (any priority) means they are here: it stays visible as help or stuck.
+  if (s.arrived === false && !s.openHelp) return { state: "away", reason: "Not here yet" };
   if (!c) return s.openHelp ? { state: "stuck", reason: "Asked for help" } : { state: "done", reason: "Plan finished" };
 
   const t = now.getTime();
@@ -67,7 +74,12 @@ export function studentState(s: StateInput, now: Date): { state: NeedState; reas
     return { state: "stuck", reason: "Taking much longer than planned" };
   }
   if (s.openHelp) return { state: "stuck", reason: "Asked for help" };
-  return { state: "on_track", reason: c.kind === "TUTOR_LED" ? "Waiting for you" : "Working" };
+  if (c.kind === "TUTOR_LED") {
+    // WF-8: in progress = the tutor is with them; still to do past its start = waiting on the tutor.
+    if (c.status === "IN_PROGRESS") return { state: "on_track", reason: "With you" };
+    return t > due ? { state: "waiting", reason: "Waiting for you" } : { state: "on_track", reason: "With you next" };
+  }
+  return { state: "on_track", reason: "Working" };
 }
 
 /** Most in need first; URGENT help before HIGH; then whoever the tutor has not visited for longest (never first). */
@@ -104,21 +116,26 @@ export const LOCATION_LABEL: Record<ConsoleLocation, string> = { room: "In room"
 const GROUP_TITLE: Record<ConsoleLocation, string> = { room: "In the room", online: "Online", unknown: "Location unknown" };
 
 /**
- * The session's mode says where an in-room or online student is. In a hybrid session a student with an open
- * video-call join is online; anyone else is unknown — presence heartbeats only say the workspace is open, and
- * there is no seat check-in, so we never guess "in room".
+ * The session's mode says where an in-room or online student is. In a hybrid session the register's place (WF-6:
+ * one-tap presence) wins, then an open video-call join means online; anyone else is unknown — presence heartbeats
+ * only say the workspace is open, so we never guess "in room".
  */
-export function studentLocation(mode: SessionMode, inVideoCall: boolean): ConsoleLocation {
+export function studentLocation(mode: SessionMode, inVideoCall: boolean, marked?: AttendanceLocation | null): ConsoleLocation {
   if (mode === "PHYSICAL") return "room";
   if (mode === "ONLINE") return "online";
+  if (marked) return marked === "IN_ROOM" ? "room" : "online";
   return inVideoCall ? "online" : "unknown";
 }
 
-/** Minutes the student has been waiting in their state: help since the request, idle since last activity, stuck on the item. */
+/**
+ * Minutes the student has been waiting in their state: help since the request, idle since last activity, stuck on the
+ * item, waiting for the tutor since the item's planned start (`dueAt`).
+ */
 export function waitMinutes(
-  s: { state: NeedState; helpCreatedAt: Date | null; lastActiveAt: Date | null; startedAt: Date | null },
+  s: { state: NeedState; helpCreatedAt: Date | null; lastActiveAt: Date | null; startedAt: Date | null; dueAt?: Date | null },
   now: Date,
 ): number | null {
+  if (s.state === "waiting") return minutesSince(s.dueAt ?? null, now);
   if (s.state === "help" || (s.state === "stuck" && s.helpCreatedAt)) return minutesSince(s.helpCreatedAt, now);
   if (s.state === "idle") {
     const since = Math.max(s.lastActiveAt?.getTime() ?? -Infinity, s.startedAt?.getTime() ?? -Infinity);
@@ -128,9 +145,9 @@ export function waitMinutes(
   return null;
 }
 
-const NEEDS_YOU: ReadonlySet<NeedState> = new Set<NeedState>(["help", "idle", "stuck"]);
+const NEEDS_YOU: ReadonlySet<NeedState> = new Set<NeedState>(["help", "idle", "stuck", "waiting"]);
 
-/** "Needs you now": help, idle and stuck students, most in need first, then longest wait (unknown waits last). */
+/** "Needs you now": help, idle, stuck and waiting-for-you students, most in need first, then longest wait (unknown waits last). */
 export function needsYouNow<T extends { state: NeedState; waitMinutes: number | null }>(tiles: T[]): T[] {
   return tiles
     .filter((t) => NEEDS_YOU.has(t.state))
@@ -147,7 +164,7 @@ export interface RoomSummary {
 }
 
 export function roomSummary(tiles: { state: NeedState; location: ConsoleLocation; waitMinutes: number | null; help?: object | null }[]): RoomSummary {
-  const counts: Record<NeedState, number> = { help: 0, idle: 0, stuck: 0, on_track: 0, done: 0 };
+  const counts: Record<NeedState, number> = { help: 0, idle: 0, stuck: 0, waiting: 0, on_track: 0, away: 0, done: 0 };
   const where: Record<ConsoleLocation, number> = { room: 0, online: 0, unknown: 0 };
   const waits: number[] = [];
   for (const t of tiles) {
@@ -177,4 +194,44 @@ export function arrivedAfterAbsent(
 ): boolean {
   if (!register || register.status !== "ABSENT" || !register.markedAt || !lastActivityAt) return false;
   return lastActivityAt.getTime() > register.markedAt.getTime();
+}
+
+// ── WF-6: the register on the console ──────────────────────────────────────────────────────
+
+/** One-tap presence: where the student is, or not here. */
+export type Presence = "room" | "online" | "absent";
+export const PRESENCE_LABEL: Record<Presence, string> = { room: "In room", online: "Online", absent: "Not here" };
+
+/** The choices a session's mode allows: an in-room session has no Online, an online one no In room. */
+export function presenceChoices(mode: SessionMode): Presence[] {
+  if (mode === "PHYSICAL") return ["room", "absent"];
+  if (mode === "ONLINE") return ["online", "absent"];
+  return ["room", "online", "absent"];
+}
+
+/** What one tap writes to the register: Present with the place, or Absent. Late stays on the register page and the arrival prompt. */
+export function presenceRecord(p: Presence): { status: "PRESENT" | "ABSENT"; location: AttendanceLocation | null } {
+  if (p === "absent") return { status: "ABSENT", location: null };
+  return { status: "PRESENT", location: p === "room" ? "IN_ROOM" : "ONLINE" };
+}
+
+/** The register read back as a presence choice; null = not marked, excused, or a hybrid Present with no place. */
+export function currentPresence(register: { status: string; location: AttendanceLocation | null } | null | undefined, mode: SessionMode): Presence | null {
+  if (!register) return null;
+  if (register.status === "ABSENT") return "absent";
+  if (register.status !== "PRESENT" && register.status !== "LATE") return null;
+  if (register.location) return register.location === "IN_ROOM" ? "room" : "online";
+  return mode === "PHYSICAL" ? "room" : mode === "ONLINE" ? "online" : null;
+}
+
+const HERE: ReadonlySet<string> = new Set(["PRESENT", "LATE"]);
+
+/** The student is in the session: marked Present or Late, any sign of them in it, or an open video join. */
+export function hasArrived(register: { status: string } | null | undefined, lastActivityAt: Date | null, inVideoCall: boolean): boolean {
+  return HERE.has(register?.status ?? "") || lastActivityAt !== null || inVideoCall;
+}
+
+/** Active in this session but not on the register yet: suggest Present. A mark (even Excused or Absent) is never second-guessed here. */
+export function suggestPresent(register: { status: string } | null | undefined, lastActivityAt: Date | null): boolean {
+  return (!register || register.status === "PENDING") && lastActivityAt !== null;
 }

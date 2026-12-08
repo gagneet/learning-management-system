@@ -14,7 +14,7 @@ mindmap
       m6["LevelProgress.tsx"]
         m7["Progress through a level's lessons: segmented bar (9+), step…"]
       m8["NeedChip.tsx"]
-        m9["Need state as colour plus word (Needs help, Idle, Stuck, On …"]
+        m9["Need state as colour plus word (Needs help, Idle, Stuck, Wai…"]
       m10["PageHeader.tsx"]
         m11["Page header: mono eyebrow, H1 (30/600, −0.02em), optional de…"]
       m12["SeatBar.tsx"]

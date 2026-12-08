@@ -11,7 +11,8 @@ import { createAuditLog } from "../lib/audit";
 
 export async function generateCatchups() {
   const absent = await prisma.attendanceRecord.findMany({
-    where: { status: "ABSENT", catchUpPackage: null },
+    // WF-6: an absence in a session still LIVE gets its catch-up when the session ends.
+    where: { status: "ABSENT", catchUpPackage: null, session: { status: { not: "LIVE" } } },
     select: { id: true },
   });
 

@@ -2,7 +2,7 @@
 //                                "Live session", students' live links and help requests all read status LIVE.
 // Layer: service
 // Data flow: proxy.ts (closeExpiredThrottled, before any page or API route; once a minute per process) + scripts/closeExpiredSessions.ts (cron)
-//            → Session LIVE → COMPLETED (centre-scoped)
+//            → Session LIVE → COMPLETED → ensureCatchUpsForSessions (absences marked while LIVE) (centre-scoped)
 // Related: lib/tutoring/my-day.ts (sessionEnd)
 //          proxy.ts
 //          scripts/closeExpiredSessions.ts
@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { sessionEnd } from "@/lib/tutoring/my-day";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { endOpenEnrolments } from "@/lib/tutoring/session-end";
+import { ensureCatchUpsForSessions } from "@/lib/catchups";
 
 export { sessionEnd };
 
@@ -42,6 +43,8 @@ export async function closeExpiredSessions(now: Date = new Date(), centreId?: st
       await tx.session.updateMany({ where: { id: { in: ids }, status: "LIVE" }, data: { status: "COMPLETED" } });
       await endOpenEnrolments(tx, ids, now, null);
     });
+    // WF-6: absences marked while these ran get their catch-ups now (not audited, like the other scheduled jobs).
+    await ensureCatchUpsForSessions(ids);
   }
   return ids;
 }

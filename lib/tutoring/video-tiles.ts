@@ -48,7 +48,16 @@ export function compactTiles(
       state,
       reason,
       current: current && { kind: current.kind, title: current.title },
-      waitMinutes: waitMinutes({ state, helpCreatedAt: e.help?.createdAt ?? null, lastActiveAt: e.lastActiveAt, startedAt: current?.startedAt ?? null }, now),
+      waitMinutes: waitMinutes(
+        {
+          state,
+          helpCreatedAt: e.help?.createdAt ?? null,
+          lastActiveAt: e.lastActiveAt,
+          startedAt: current?.startedAt ?? null,
+          dueAt: current && new Date(session.sessionStart.getTime() + current.startMinute * 60_000),
+        },
+        now,
+      ),
       location: studentLocation(session.mode, session.inVideoCall.has(e.student.id)),
       planDone: planned.filter((i) => i.status === "DONE").length,
       planTotal: planned.length,

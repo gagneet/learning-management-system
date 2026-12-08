@@ -21,17 +21,18 @@ mindmap
       m11["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
       m12["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
       m13["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m14["prisma/schema.prisma"]
-    m15["Code: frontend"]
-      m16["components/parent/ReportAbsenceButton.tsx"]
-    m17["Stores"]
-      m18["Center (PostgreSQL table)"]
-      m19["User (PostgreSQL table)"]
-      m20["StudentSessionEnrollment (PostgreSQL table)"]
-      m21["AttendanceRecord (PostgreSQL table)"]
-      m22["Notification (PostgreSQL table)"]
-      m23["AuditEvent (PostgreSQL table)"]
-      m24["CatchUpPackage (PostgreSQL table)"]
+      m14["prisma/migrations/20261209130000_attendance_location/migration.sql"]
+      m15["prisma/schema.prisma"]
+    m16["Code: frontend"]
+      m17["components/parent/ReportAbsenceButton.tsx"]
+    m18["Stores"]
+      m19["Center (PostgreSQL table)"]
+      m20["User (PostgreSQL table)"]
+      m21["StudentSessionEnrollment (PostgreSQL table)"]
+      m22["AttendanceRecord (PostgreSQL table)"]
+      m23["Notification (PostgreSQL table)"]
+      m24["AuditEvent (PostgreSQL table)"]
+      m25["CatchUpPackage (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -57,6 +58,7 @@ None found.
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
+| prisma/migrations/20261209130000_attendance_location/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

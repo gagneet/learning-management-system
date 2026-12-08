@@ -30,6 +30,14 @@ describe("studentLocation", () => {
     expect(studentLocation("HYBRID", true)).toBe("online");
     expect(studentLocation("HYBRID", false)).toBe("unknown");
   });
+  it("WF-6: in a hybrid session the register's place wins over the video join", () => {
+    expect(studentLocation("HYBRID", false, "IN_ROOM")).toBe("room");
+    expect(studentLocation("HYBRID", true, "IN_ROOM")).toBe("room");
+    expect(studentLocation("HYBRID", false, "ONLINE")).toBe("online");
+    expect(studentLocation("HYBRID", true, null)).toBe("online");
+    // The session's own mode is never overridden.
+    expect(studentLocation("PHYSICAL", false, "ONLINE")).toBe("room");
+  });
 });
 
 describe("waitMinutes", () => {
@@ -42,6 +50,11 @@ describe("waitMinutes", () => {
     expect(waitMinutes({ ...base, state: "stuck", helpCreatedAt: at(8), startedAt: at(0) }, at(10))).toBe(2);
     expect(waitMinutes({ ...base, state: "on_track", startedAt: at(0) }, at(10))).toBeNull();
   });
+  it("WF-8: waiting for the tutor counts from the item's planned start", () => {
+    expect(waitMinutes({ ...base, state: "waiting", dueAt: at(5) }, at(17))).toBe(12);
+    expect(waitMinutes({ ...base, state: "waiting" }, at(17))).toBeNull();
+    expect(waitMinutes({ ...base, state: "away", dueAt: at(5) }, at(17))).toBeNull();
+  });
 });
 
 const t = (id: string, state: NeedState, wait: number | null, location: ConsoleLocation = "room") => ({ id, state, waitMinutes: wait, location });
@@ -51,12 +64,16 @@ describe("needsYouNow", () => {
     const q = needsYouNow([t("o", "on_track", 3), t("s1", "stuck", 16), t("h1", "help", 2), t("i", "idle", 6), t("h2", "help", 4), t("s2", "stuck", null), t("d", "done", 0), t("s3", "stuck", 20)]);
     expect(q.map((x) => x.id)).toEqual(["h2", "h1", "i", "s3", "s1", "s2"]);
   });
+  it("WF-8: students waiting for the tutor are listed too, after help, idle and stuck, longest first; not-here-yet is not", () => {
+    const q = needsYouNow([t("w1", "waiting", 3), t("a", "away", null), t("s", "stuck", 4), t("w2", "waiting", 12), t("o", "on_track", null)]);
+    expect(q.map((x) => x.id)).toEqual(["s", "w2", "w1"]);
+  });
 });
 
 describe("roomSummary", () => {
   it("counts each state and each location; average wait is over open help requests", () => {
     const s = roomSummary([t("a", "help", 4), t("b", "help", 2, "online"), t("c", "on_track", null, "online"), t("d", "done", null, "unknown")]);
-    expect(s.counts).toEqual({ help: 2, idle: 0, stuck: 0, on_track: 1, done: 1 });
+    expect(s.counts).toEqual({ help: 2, idle: 0, stuck: 0, waiting: 0, on_track: 1, away: 0, done: 1 });
     expect([s.room, s.online, s.unknown]).toEqual([1, 2, 1]);
     expect(s.avgWaitMinutes).toBe(3);
     expect(roomSummary([t("c", "on_track", null)]).avgWaitMinutes).toBeNull();
@@ -120,6 +137,14 @@ describe("ConsoleTileButton", () => {
     expect(done).toContain("not visited yet");
     expect(done).toContain("Location unknown");
   });
+  it("WF-6: active but not on the register says so; not here yet reads as a word, not On track", () => {
+    const suggested = renderToStaticMarkup(h(ConsoleTileButton, { tile: tile({ state: "on_track", help: null, suggestPresent: true }), selected: false, onOpen: () => undefined }));
+    expect(suggested).toContain("Here, not on the register");
+    const away = renderToStaticMarkup(h(ConsoleTileButton, { tile: tile({ state: "away", reason: "Not here yet", help: null, minutesOnItem: null }), selected: false, onOpen: () => undefined }));
+    expect(away).toContain("Not here yet");
+    expect(away).not.toContain("On track");
+    expect(away).not.toContain("Here, not on the register");
+  });
 });
 
 describe("NeedsYouNow", () => {
@@ -138,6 +163,13 @@ describe("NeedsYouNow", () => {
     expect(html).toContain("Go to seat");
     expect(html).toContain('href="/dashboard/tutor/sessions/x/video"');
     expect(html).toContain("Join video");
+  });
+  it("WF-8: a student waiting for a tutor-led item reads 'Waiting for you · N min'", () => {
+    const html = renderToStaticMarkup(
+      h(NeedsYouNow, { tiles: [tile({ state: "waiting", reason: "Waiting for you", help: null, waitMinutes: 12, current: { kind: "TUTOR_LED", title: "Fractions with you" } })], videoHref: null, onOpen: () => undefined }),
+    );
+    expect(html).toContain("Waiting for you · 12 min");
+    expect(html).not.toContain("Nobody needs you right now.");
   });
   it("says when nobody is waiting", () => {
     expect(renderToStaticMarkup(h(NeedsYouNow, { tiles: [], videoHref: null, onOpen: () => undefined }))).toContain("Nobody needs you right now.");

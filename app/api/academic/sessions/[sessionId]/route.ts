@@ -8,7 +8,8 @@ import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { auditUpdate } from "@/lib/audit";
+import { auditCreate, auditUpdate } from "@/lib/audit";
+import { ensureCatchUpsForSessions } from "@/lib/catchups";
 import { endOpenEnrolments } from "@/lib/tutoring/session-end";
 import { Role, SessionStatus } from "@prisma/client";
 import { centreTimezone, isOneOf, parseDate } from "@/lib/academic/route-helpers";
@@ -323,6 +324,22 @@ export async function PUT(
       user.centerId,
       clientIp(request)
     );
+
+    // WF-6: absences marked while the session ran get their catch-ups now that it has ended.
+    if (endingForAll) {
+      for (const pkg of await ensureCatchUpsForSessions([sessionId])) {
+        await auditCreate(
+          user.id,
+          user.name || "Unknown",
+          user.role as Role,
+          "CatchUpPackage",
+          pkg.id,
+          { studentId: pkg.studentId, sessionId, status: pkg.status, dueDate: pkg.dueDate },
+          existingSession.centreId,
+          clientIp(request)
+        );
+      }
+    }
 
     return NextResponse.json(overlapAccepted.length > 0 ? { ...updatedSession, warnings: overlapAccepted } : updatedSession);
   } catch (error) {

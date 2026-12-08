@@ -8,14 +8,16 @@ import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { auditUpdate } from "@/lib/audit";
+import { auditCreate, auditUpdate } from "@/lib/audit";
+import { ensureCatchUpsForSessions } from "@/lib/catchups";
 import { endOpenEnrolments, studentCanWork } from "@/lib/tutoring/session-end";
 import { studentState } from "@/lib/tutoring/console";
 import { POST as endStudent } from "@/app/api/academic/sessions/[sessionId]/students/[studentId]/end/route";
 import { GET as getSession, PUT as putSession } from "@/app/api/academic/sessions/[sessionId]/route";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
-vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn(), createAuditLog: vi.fn() }));
+vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn(), auditCreate: vi.fn(), createAuditLog: vi.fn() }));
+vi.mock("@/lib/catchups", () => ({ ensureCatchUpsForSessions: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/lib/prisma", () => {
   const client = {
     session: { findUnique: vi.fn(), update: vi.fn() },
@@ -171,6 +173,28 @@ describe("End for all", () => {
     db.session.update.mockResolvedValue({ ...SESSION, status: "CANCELLED", title: "Maths" });
     expect((await put("CANCELLED")).status).toBe(200);
     expect(db.studentSessionEnrollment.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("WF-6: ending for all makes the catch-ups for absences marked during the session, audited by the tutor", async () => {
+    as("TEACHER", "t1");
+    db.session.findUnique.mockResolvedValue({ ...SESSION, title: "Maths", startTime: new Date(), endTime: null, studentEnrollments: [] });
+    db.session.update.mockResolvedValue({ ...SESSION, status: "COMPLETED", title: "Maths" });
+    (ensureCatchUpsForSessions as Mock).mockResolvedValue([{ id: "cu1", studentId: "s2", sessionId: "sess1", status: "PENDING", dueDate: new Date() }]);
+    const put = (status: string): Promise<Response> =>
+      putSession(new NextRequest("http://x/api/academic/sessions/sess1", { method: "PUT", body: JSON.stringify({ status }) }), {
+        params: Promise.resolve({ sessionId: "sess1" }),
+      });
+    expect((await put("COMPLETED")).status).toBe(200);
+    expect(ensureCatchUpsForSessions).toHaveBeenCalledWith(["sess1"]);
+    expect((auditCreate as Mock).mock.calls.map((c) => [c[0], c[3], c[4]])).toEqual([["t1", "CatchUpPackage", "cu1"]]);
+    // Negative: a title change (no end) makes none.
+    vi.clearAllMocks();
+    db.session.findUnique.mockResolvedValue({ ...SESSION, title: "Maths", startTime: new Date(), endTime: null, studentEnrollments: [] });
+    db.session.update.mockResolvedValue({ ...SESSION, title: "Maths 2" });
+    await putSession(new NextRequest("http://x/api/academic/sessions/sess1", { method: "PUT", body: JSON.stringify({ title: "Maths 2" }) }), {
+      params: Promise.resolve({ sessionId: "sess1" }),
+    });
+    expect(ensureCatchUpsForSessions).not.toHaveBeenCalled();
   });
 });
 

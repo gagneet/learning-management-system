@@ -26,7 +26,7 @@
       "tag": "tutoring-console",
       "layer": "frontend",
       "description": "Live tutor console: loads every enrolled student's state; ?focus= opens one student.",
-      "data_flow": "auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins",
+      "data_flow": "auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins + register",
       "related": [
         "lib/tutoring/console.ts",
         "components/tutoring/TutorConsole.tsx",
@@ -43,7 +43,7 @@
       "tag": "tutoring-console",
       "layer": "frontend",
       "description": "Console view parts (no hooks): student tile, \"Needs you now\" queue, \"Room at a glance\".",
-      "data_flow": "console page tiles (studentState, studentLocation, waitMinutes) → TutorConsole → these parts",
+      "data_flow": "console page tiles (studentState, studentLocation, waitMinutes, suggestPresent) → TutorConsole → these parts",
       "related": [
         "lib/tutoring/console.ts",
         "components/tutoring/TutorConsole.tsx",
@@ -62,7 +62,7 @@
       "tag": "tutoring-console",
       "layer": "frontend",
       "description": "Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.",
-      "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)",
+      "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,",
       "related": [
         "lib/tutoring/console.ts",
         "components/tutoring/ConsoleParts.tsx",
@@ -80,7 +80,7 @@
       "tag": "tutoring-console",
       "layer": "domain",
       "description": "How much each student needs the tutor right now, and who may run the console.",
-      "data_flow": "console page → studentState/sortByNeed → tiles; visits route → recordWork(TUTOR_VISIT) (centre-scoped)",
+      "data_flow": "console page → studentState/sortByNeed/hasArrived/suggestPresent → tiles; presence → POST sessions/[sessionId]/attendance; visits route → recordWork(TUTOR_VISIT) (centre-scoped)",
       "related": [
         "app/dashboard/tutor/sessions/[id]/live/page.tsx",
         "components/tutoring/TutorConsole.tsx",
@@ -192,9 +192,9 @@
     },
     {
       "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
-      "to": "Session + enrolments + plans + help + ActivityLog + open video joins",
+      "to": "Session + enrolments + plans + help + ActivityLog + open video joins + register",
       "type": "data_flow",
-      "label": "canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins"
+      "label": "canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins + register"
     },
     {
       "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
@@ -218,7 +218,7 @@
       "from": "components/tutoring/ConsoleParts.tsx",
       "to": "TutorConsole",
       "type": "data_flow",
-      "label": "console page tiles (studentState, studentLocation, waitMinutes) → TutorConsole"
+      "label": "console page tiles (studentState, studentLocation, waitMinutes, suggestPresent) → TutorConsole"
     },
     {
       "from": "components/tutoring/ConsoleParts.tsx",
@@ -246,15 +246,9 @@
     },
     {
       "from": "components/tutoring/TutorConsole.tsx",
-      "to": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen",
+      "to": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,",
       "type": "data_flow",
-      "label": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen"
-    },
-    {
-      "from": "components/tutoring/TutorConsole.tsx",
-      "to": "router.refresh (centre-scoped)",
-      "type": "data_flow",
-      "label": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)"
+      "label": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,"
     },
     {
       "from": "components/tutoring/TutorConsole.tsx",
@@ -282,21 +276,27 @@
     },
     {
       "from": "lib/tutoring/console.ts",
-      "to": "studentState/sortByNeed",
+      "to": "studentState/sortByNeed/hasArrived/suggestPresent",
       "type": "data_flow",
-      "label": "console page → studentState/sortByNeed"
+      "label": "console page → studentState/sortByNeed/hasArrived/suggestPresent"
     },
     {
       "from": "lib/tutoring/console.ts",
-      "to": "tiles; visits route",
+      "to": "tiles; presence",
       "type": "data_flow",
-      "label": "studentState/sortByNeed → tiles; visits route"
+      "label": "studentState/sortByNeed/hasArrived/suggestPresent → tiles; presence"
+    },
+    {
+      "from": "lib/tutoring/console.ts",
+      "to": "POST sessions/[sessionId]/attendance; visits route",
+      "type": "data_flow",
+      "label": "tiles; presence → POST sessions/[sessionId]/attendance; visits route"
     },
     {
       "from": "lib/tutoring/console.ts",
       "to": "recordWork(TUTOR_VISIT) (centre-scoped)",
       "type": "data_flow",
-      "label": "tiles; visits route → recordWork(TUTOR_VISIT) (centre-scoped)"
+      "label": "POST sessions/[sessionId]/attendance; visits route → recordWork(TUTOR_VISIT) (centre-scoped)"
     },
     {
       "from": "lib/tutoring/console.ts",

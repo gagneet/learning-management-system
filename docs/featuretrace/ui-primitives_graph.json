@@ -56,7 +56,7 @@
       "file": "components/ui/NeedChip.tsx",
       "tag": "ui-primitives",
       "layer": "frontend",
-      "description": "Need state as colour plus word (Needs help, Idle, Stuck, On track, Done).",
+      "description": "Need state as colour plus word (Needs help, Idle, Stuck, Waiting for you, On track, Not here yet, Done).",
       "data_flow": "",
       "related": [
         "lib/design/tokens.ts (NEED_STATES), lib/tutoring/console.ts (NEED_LABEL)"

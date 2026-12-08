@@ -1,9 +1,11 @@
 // @featuretrace:catchups — Catch-up packages: one per absence, made here only; withdrawn here when the student turns out to have attended.
 // Layer: service
-// Data flow: attendance routes / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)
+// Data flow: attendance routes (not while LIVE) / session end (ensureCatchUpsForSessions) / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)
 // Related: app/api/academic/attendance/bulk/route.ts
 //          app/api/academic/sessions/[sessionId]/attendance/route.ts
 //          scripts/generateCatchups.ts
+//          lib/tutoring/session-expiry.ts
+//          app/api/academic/sessions/[sessionId]/route.ts
 // Tests: tests/api/catchups-withdraw.test.ts, tests/api/attendance-bulk-catchups.test.ts, tests/api/session-attendance-withdraw.test.ts
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -86,4 +88,23 @@ export async function withdrawCatchUpForAttendance(attendanceId: string) {
   // Conditional on PENDING, so a student who opens it at the same moment keeps it.
   const { count } = await prisma.catchUpPackage.deleteMany({ where: { id: pkg.id, status: "PENDING" } });
   return count === 1 ? pkg : null;
+}
+
+/**
+ * WF-6: an absence marked while the session is LIVE gets no catch-up at the moment of marking (the student may still
+ * arrive); this makes them when the session ends (End for all, the expiry job). Absences already holding one, or
+ * corrected to Present or Late in between, are skipped. Returns the packages made (for the caller's audit log).
+ */
+export async function ensureCatchUpsForSessions(sessionIds: string[]) {
+  if (sessionIds.length === 0) return [];
+  const absent = await prisma.attendanceRecord.findMany({
+    where: { sessionId: { in: sessionIds }, status: "ABSENT", catchUpPackage: null },
+    select: { id: true },
+  });
+  const made = [];
+  for (const { id } of absent) {
+    const pkg = await ensureCatchUpForAbsence(id);
+    if (pkg) made.push(pkg);
+  }
+  return made;
 }

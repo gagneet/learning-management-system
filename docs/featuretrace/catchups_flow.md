@@ -17,7 +17,7 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_lib_catchups_ts_0["attendance routes / nightly job"]
+    n_flow_n_lib_catchups_ts_0["attendance routes (not while LIVE) / session end (ensureCatchUpsForSessions) / nightly job"]
     n_flow_n_lib_catchups_ts_1["ensureCatchUpForAbsence | withdrawCatchUpForAttendance"]
     n_flow_n_lib_catchups_ts_0 --> n_flow_n_lib_catchups_ts_1
     n_flow_n_lib_catchups_ts_2["CatchUpPackage (centre-scoped: tenant from the attendance record)"]
