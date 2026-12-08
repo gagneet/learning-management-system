@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
+import { version } from "./package.json";
 
 const nextConfig: NextConfig = {
+  // The version shown in the footers and /api/health (lib/version.ts).
+  env: { NEXT_PUBLIC_APP_VERSION: version },
   images: {
     // Disable image optimization in production (serve images directly)
     unoptimized: true,

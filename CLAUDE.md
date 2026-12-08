@@ -10,7 +10,7 @@ This is a **Learning Management System (LMS)** built with Next.js 16, React 19, 
 
 ## Engineering Workflow (required)
 
-- **Versioning**: tags `vMAJOR.MINOR.PATCH`; 1.x = original build, 2.x = AetherLearn redesign, in `2.0.0-beta.N` until the redesign is signed off. Each tag gets a root `CHANGELOG.md` entry and a matching `package.json` version.
+- **Versioning**: tags `vMAJOR.MINOR.PATCH`; 1.x = original build, 2.x = AetherLearn redesign, signed off as `2.0.0` (2026-12-08; pre-releases were `2.0.0-beta.N`). Fixes ship as `2.0.N`, features as `2.N.0`. The version shown in the app (footers, `/api/health`) comes from `package.json` via `lib/version.ts`. Each tag gets a root `CHANGELOG.md` entry and a matching `package.json` version.
 - **FeatureTrace layers**: `frontend`, `router`, `service`, `domain`, `model`, `config`, `seed`, `test`, `script` (others render as "unknown"). Every marker's `Data flow:` names its scope (`centre-scoped` / `global`). After feature work: regenerate `docs/featuretrace/` and run `repolens owners`, `repolens lens` and `repolens docs generate --out docs/tech/generated`.
 
 - **TDD**: write the failing test first. Vitest unit/API tests in `tests/api/` or `tests/db/` (`npx vitest run`; `vi.fn`/`vi.mock`, globals on), Playwright E2E in `tests/*.spec.ts`. All tests live under `tests/`.

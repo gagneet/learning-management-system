@@ -12,7 +12,7 @@
         {
           "symbol": "GET",
           "file": "app/api/health/route.ts",
-          "line": 22
+          "line": 23
         }
       ],
       "callers": [],
@@ -50,11 +50,11 @@
         "static_chain": [
           "no static caller found",
           "GET /api/health",
-          "app/api/health/route.ts:22"
+          "app/api/health/route.ts:23"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/health/route.ts:22"
+          "app/api/health/route.ts:23"
         ],
         "stores": [],
         "resolution": [

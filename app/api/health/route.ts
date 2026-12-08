@@ -1,3 +1,4 @@
+import { APP_VERSION } from "@/lib/version";
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
@@ -16,7 +17,7 @@ export const revalidate = 0;
  *   timestamp: ISO 8601 timestamp,
  *   database: "connected" | "disconnected",
  *   uptime: process uptime in seconds,
- *   version: NODE_ENV
+ *   version: the application version (package.json), environment: NODE_ENV
  * }
  */
 export async function GET() {
@@ -33,7 +34,8 @@ export async function GET() {
       timestamp: new Date().toISOString(),
       database: 'connected',
       uptime: process.uptime(),
-      version: process.env.NODE_ENV || 'development',
+      version: APP_VERSION,
+      environment: process.env.NODE_ENV || 'development',
       responseTime: `${responseTime}ms`
     }, {
       status: 200,
@@ -51,7 +53,8 @@ export async function GET() {
       timestamp: new Date().toISOString(),
       database: 'disconnected',
       uptime: process.uptime(),
-      version: process.env.NODE_ENV || 'development',
+      version: APP_VERSION,
+      environment: process.env.NODE_ENV || 'development',
     }, {
       status: 503,
       headers: {

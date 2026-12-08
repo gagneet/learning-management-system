@@ -1,0 +1,94 @@
+{
+  "tag": "app-version",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "lib/version.ts",
+      "tag": "app-version",
+      "layer": "config",
+      "description": "The application's version, from package.json at build time (next.config.ts env).",
+      "data_flow": "package.json → next.config.ts env NEXT_PUBLIC_APP_VERSION → APP_VERSION → Footer, /api/health (global)",
+      "related": [
+        "next.config.ts, components/Footer.tsx, app/api/health/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/app-version.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/app-version.test.ts",
+      "tag": "app-version",
+      "layer": "test",
+      "description": "The version people see (footers, /api/health) is package.json's, set at build time.",
+      "data_flow": "package.json → next.config.ts env NEXT_PUBLIC_APP_VERSION → lib/version.ts → Footer, /api/health (global)",
+      "related": [
+        "next.config.ts, lib/version.ts, components/Footer.tsx, app/api/health/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/version.ts",
+      "to": "next.config.ts env NEXT_PUBLIC_APP_VERSION",
+      "type": "data_flow",
+      "label": "package.json → next.config.ts env NEXT_PUBLIC_APP_VERSION"
+    },
+    {
+      "from": "lib/version.ts",
+      "to": "APP_VERSION",
+      "type": "data_flow",
+      "label": "next.config.ts env NEXT_PUBLIC_APP_VERSION → APP_VERSION"
+    },
+    {
+      "from": "lib/version.ts",
+      "to": "Footer, /api/health (global)",
+      "type": "data_flow",
+      "label": "APP_VERSION → Footer, /api/health (global)"
+    },
+    {
+      "from": "lib/version.ts",
+      "to": "next.config.ts, components/Footer.tsx, app/api/health/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/app-version.test.ts",
+      "to": "next.config.ts env NEXT_PUBLIC_APP_VERSION",
+      "type": "data_flow",
+      "label": "package.json → next.config.ts env NEXT_PUBLIC_APP_VERSION"
+    },
+    {
+      "from": "tests/api/app-version.test.ts",
+      "to": "lib/version.ts",
+      "type": "data_flow",
+      "label": "next.config.ts env NEXT_PUBLIC_APP_VERSION → lib/version.ts"
+    },
+    {
+      "from": "tests/api/app-version.test.ts",
+      "to": "Footer, /api/health (global)",
+      "type": "data_flow",
+      "label": "lib/version.ts → Footer, /api/health (global)"
+    },
+    {
+      "from": "tests/api/app-version.test.ts",
+      "to": "next.config.ts, lib/version.ts, components/Footer.tsx, app/api/health/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

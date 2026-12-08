@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-08
+
+**First stable release of the AetherLearn redesign** (2.x, previously `2.0.0-beta.1` to `2.0.0-beta.9`). It closes the all-roles workflow review (WF-1 to WF-14): WF-3 decision 3 (flexible pass mark and time factor), WF-7 Science content, WF-10 class schedules and room changes, WF-13 sign-in speed and line endings, and WF-14 late / joining online. Migrations: `20261209140000_attendance_parent_notice`, `20261209143000_academic_profile_mastery_rules` (both add nullable columns and one enum; nothing is rewritten). Science lessons arrive with the seed: an existing database gets them on its next seed.
+
 ### Added
+- Research note `docs/research/mobile-app-options.md`: a phone app for parents and supervisors (installable PWA + Web Push first; store wrappers only if needed).
+- **The version is shown**: the app footer reads "© 2026 AetherLearn · v2.0.0", the public footer "Version 2.0.0", and `/api/health` returns `version` (the application's) and `environment` (was `version: NODE_ENV`). Set from `package.json` at build time (`next.config.ts` → `NEXT_PUBLIC_APP_VERSION`, `lib/version.ts`).
 - **Class schedules and room changes are checked for clashes** (WF-10b): adding a schedule rule to a class (`POST /api/academic/classes/[id]/schedule`) checks every session it would create against the centre's other sessions. A clash for the class's tutor on any date is refused (409, naming each clashing session and its date) and nothing is created, not even the rule; a clash for one of the class's students warns, and the form offers "Schedule them anyway" (`allowOverlap`, recorded in the audit). Changing a session's room (`PATCH /api/academic/sessions/[sessionId]/mode`) is refused when that room is already booked at the time; switching to online checks nothing.
 - **Science level lessons** (WF-7b): the seed now has 6 platform Science lessons at every assessment age 5–13, in three Australian Curriculum bands (Foundation–Year 2, Years 3–5, Years 6–8) across the biological, chemical, earth and space, physical sciences and science inquiry strands, each with objectives, a strand and an auto-graded multiple-choice check (3 questions). A Science placement now plans a real lesson and exercise instead of generic "Tutor-led teaching" / "Computer practice" items. STEM, Reading and Writing stay unseeded (STEM is project work with no level sequence).
 - **Late or joining online** (WF-14b): the parent's report dialog for an upcoming session now offers Absent, Will be late (optionally about how many minutes) or, for a hybrid session with an online link, Joining online instead of in the room. Late and online are not register marks and never create a catch-up; joining online pre-sets the student's place to Online for the console. The tutor is told (with the expected arrival in centre time) and sees "Late ~15 min" / "Joining online" on the register, Today's Sessions (roster and a "Told us" line) and the live console tile. The parent sees "Late ~15 min reported" and can take it back until the start, like an absence. `AttendanceRecord.parentNotice` / `lateMinutes` (migration `20261209140000_attendance_parent_notice`); `POST /api/v1/absences` takes `kind` and `lateMinutes`.
@@ -822,7 +828,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.9...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.9...v2.0.0
 [2.0.0-beta.9]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.8...v2.0.0-beta.9
 [2.0.0-beta.8]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.7...v2.0.0-beta.8
 [2.0.0-beta.7]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.6...v2.0.0-beta.7

@@ -6,6 +6,7 @@
 | Tag | Files | Layers | Toggles | Collections |
 |-----|-------|--------|---------|-------------|
 | `app-shell` | 16 | domain, frontend, test | — | — |
+| `app-version` | 2 | config, test | — | — |
 | `assessment-analytics` | 7 | domain, frontend, test | — | — |
 | `assessment-grid` | 4 | domain, frontend, test | — | — |
 | `assessment-risk` | 4 | domain, frontend, test | — | — |
