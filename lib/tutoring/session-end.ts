@@ -1,11 +1,13 @@
 // @featuretrace:session-end — WF-3a: a tutor ends the session for one student, or for all; the enrolment keeps when and by whom.
+// @featuretrace:session-reopen — WF-3c: the one rule for reopening (window, wrap-up saved) and which students a session reopen brings back.
 // Layer: service
 // Data flow: end route / session PUT (COMPLETED) / expiry job → StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)
 // Related: app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts
 //          app/api/academic/sessions/[sessionId]/route.ts
 //          lib/tutoring/session-expiry.ts
 //          components/tutoring/TutorConsole.tsx
-// Tests: tests/api/session-end.test.ts
+//          app/api/academic/sessions/[sessionId]/reopen/route.ts
+// Tests: tests/api/session-end.test.ts, tests/api/session-reopen.test.ts
 import type { Prisma, SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
@@ -55,4 +57,28 @@ export async function endOpenEnrolments(db: Prisma.TransactionClient, sessionIds
     where: { sessionId: { in: sessionIds }, status: { in: [...OPEN_HELP_STATUSES] } },
     data: { status: "CANCELLED", resolvedAt: now },
   });
+}
+
+export type ReopenCheck = { ok: true; until: Date | null } | { ok: false; error: string };
+
+/**
+ * WF-3c: may an ended part be reopened now? `minutes` is the tutor's reopen window (`closeSettingsFor().reopenMinutes`);
+ * null = a centre leader, no time limit. Never once the wrap-up is saved. `until` null = no limit.
+ */
+export function reopenCheck(endedAt: Date | null, wrapUpAt: Date | null, minutes: number | null, now: Date): ReopenCheck {
+  if (!endedAt) return { ok: false, error: "The session has not ended" };
+  if (wrapUpAt) return { ok: false, error: "The wrap-up is saved, so it can't be reopened" };
+  if (minutes === null) return { ok: true, until: null };
+  const until = new Date(endedAt.getTime() + minutes * 60_000);
+  return until > now ? { ok: true, until } : { ok: false, error: `The ${minutes}-minute reopen window has passed. Ask a supervisor.` };
+}
+
+/**
+ * WF-3c: reopening a session brings back the students ended at its end (the latest `endedAt`: "End session for all" or the
+ * expiry job), not those ended earlier one by one, and not those already wrapped up.
+ */
+export function sessionReopenTargets(enrolments: { id: string; endedAt: Date | null; wrapUpAt: Date | null }[]): { latest: Date | null; ids: string[] } {
+  const latest = enrolments.reduce<Date | null>((max, e) => (e.endedAt && (!max || e.endedAt > max) ? e.endedAt : max), null);
+  const ids = enrolments.filter((e) => latest && e.endedAt?.getTime() === latest.getTime() && !e.wrapUpAt).map((e) => e.id);
+  return { latest, ids };
 }

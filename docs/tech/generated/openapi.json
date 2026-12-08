@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.0.0-beta.7",
+    "version": "2.0.0-beta.8",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -1937,6 +1937,68 @@
           },
           {
             "name": "Session",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/{sessionId}/reopen": {
+      "post": {
+        "operationId": "post_api_academic_sessions_sessionId_reopen",
+        "summary": "Handled by POST (app/api/academic/sessions/[sessionId]/reopen/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+          "line": 24
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
             "kind": "postgres_table"
           }
         ],

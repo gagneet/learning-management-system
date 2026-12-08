@@ -69,4 +69,15 @@ describe("TutorConsole (WF-3a)", () => {
     expect(html).not.toContain("End session for Ava");
     expect(html).not.toContain("End session for all");
   });
+
+  it("WF-3c: Reopen is offered only when the server allows it, with the tutor's deadline in centre time", () => {
+    const ended = { endedAt: "2026-12-08T05:40:00.000Z" };
+    expect(render([tile(ended)], "e1")).not.toContain("Reopen for Ava");
+    expect(render([tile({ ...ended, reopen: { until: "2026-12-08T05:45:00.000Z" } })], "e1")).toContain("Reopen for Ava (until 4:45 pm)");
+    expect(render([tile({ ...ended, reopen: { until: null } })], "e1")).toMatch(/Reopen for Ava<\/button>/);
+    const done = (reopen: ConsoleSession["reopen"]): string =>
+      renderToStaticMarkup(createElement(TutorConsole, { session: { ...SESSION, status: "COMPLETED", reopen }, tiles: [tile(ended)], focusId: null, focus: null }));
+    expect(done(null)).not.toContain("Reopen session");
+    expect(done({ until: "2026-12-08T05:45:00.000Z" })).toContain("Reopen session (until 4:45 pm)");
+  });
 });

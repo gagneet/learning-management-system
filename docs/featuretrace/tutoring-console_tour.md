@@ -48,7 +48,7 @@
 
 > Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
 
-**Data flow:** console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status → router.refresh (centre-scoped)
+**Data flow:** console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen → router.refresh (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/console.ts`

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Reopen** (WF-3c): "Reopen session" on the console's ended banner and "Reopen for [student]" on an ended student's panel. The session's tutor can reopen within the centre's reopen window (default 5 minutes after the end, shown as "until 4:45 pm"); a centre admin or supervisor can reopen at any time until the wrap-up is saved. Reopening the session brings back the students ended at its end (students ended earlier one by one stay ended); a student whose wrap-up is saved is never reopened. A session reopened after its planned end gets 15 more minutes before the automatic close. `POST /api/academic/sessions/[sessionId]/reopen` (`{}` or `{ studentId }`), audited.
+
 ## [2.0.0-beta.8] - 2026-12-08
 
 ### Added

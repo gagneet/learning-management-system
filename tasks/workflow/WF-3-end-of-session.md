@@ -17,7 +17,7 @@ student finished, nothing decided whether they repeat or move on, and the parent
 |---|---|---|
 | WF-3a ✅ | **End session for all** (rename) and **End session for [student]** on the student's panel: sets `endedAt`, the student's screen says it has finished for them, tile moves to "Finished" | done: `WF-3a-end-for-one.md` (`endedAt`, `endedById`; `wrapUpAt` moves to WF-3b) |
 | WF-3b ✅ | **Wrap-up** opened by either end: register pre-filled from presence, what each student did, outcome per lesson (suggested, tutor confirms), a note for the family; "wrap-up outstanding" on Today's Sessions and Today in the centre | done: `WF-3b-wrap-up.md` (pass mark fixed at 80% until decision 3; decision 4 moves to WF-3e) |
-| WF-3c | **Reopen** (ended by mistake, or back after a break): session or one student, until the wrap-up is saved, audited | decisions 1, 7 |
+| WF-3c ✅ | **Reopen** (ended by mistake, or back after a break): session or one student, until the wrap-up is saved, audited | done: `WF-3c-reopen.md` |
 | WF-3d | **Continue next time**: unfinished plan items are held and start the student's next plan, or go out as homework | `SessionPlanItem.carriedFromId`; decision 6 |
 | WF-3e | **Outcome drives the next plan**: Repeat → same lesson, Advance → next, in `generateSessionPlans`; first-try accuracy kept (WF-7) | WF-3b |
 | WF-3f | **Session report** per student for the parent (and a session summary for the supervisor), optional review before release, notification | `SessionReport`; decision 5; WF-14 |
@@ -46,5 +46,9 @@ student finished, nothing decided whether they repeat or move on, and the parent
 - **Session reports**: held for supervisor review and edit by default before parents see them.
 - **Rejoin**: an ended student comes back only when the tutor or a centre leader reopens them.
 - **Settings**: organisation default (super admin, platform settings) with a per-centre override (Centre Settings); the centre's reopen window is 1 minute up to the organisation's value.
-- Still open: questions 3, 4 and 6 in `docs/research/session-close-and-resume.md`, and whether reports are emailed.
+- **Reopen defaults** (confirmed): a centre leader may reopen at any time until the wrap-up is saved; a saved wrap-up is never reopened.
+- **Carry-over** (decision 6): automatic into the student's next booked session, first in the plan.
+- **Repeat** (decision 4): the same lesson with the same exercises.
+- **Reports**: in the parent's account and also emailed on release.
+- Still open: question 3 (pass mark and time factor stay fixed at 80% / 1.5× until decided).
 

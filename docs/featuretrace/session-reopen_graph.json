@@ -1,0 +1,172 @@
+{
+  "tag": "session-reopen",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "tag": "session-reopen",
+      "layer": "router",
+      "description": "WF-3c: \"Reopen session\" / \"Reopen for [student]\" from the tutor console.",
+      "data_flow": "POST {studentId?} → reopenCheck (closeSettingsFor reopen window; leaders unlimited) → Session COMPLETED → LIVE and/or",
+      "related": [
+        "lib/tutoring/session-end.ts",
+        "lib/tutoring/close-settings.ts",
+        "components/tutoring/TutorConsole.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-reopen.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/session-end.ts",
+      "tag": "session-reopen",
+      "layer": "service",
+      "description": "WF-3c: the one rule for reopening (window, wrap-up saved) and which students a session reopen brings back.",
+      "data_flow": "end route / session PUT (COMPLETED) / expiry job → StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)",
+      "related": [
+        "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+        "app/api/academic/sessions/[sessionId]/route.ts",
+        "lib/tutoring/session-expiry.ts",
+        "components/tutoring/TutorConsole.tsx",
+        "app/api/academic/sessions/[sessionId]/reopen/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-end.test.ts, tests/api/session-reopen.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/session-reopen.test.ts",
+      "tag": "session-reopen",
+      "layer": "test",
+      "description": "WF-3c: the tutor (within the reopen window) or a centre leader reopens a session, or one student.",
+      "data_flow": "tests → POST sessions/[sessionId]/reopen → Session COMPLETED → LIVE, StudentSessionEnrollment.endedAt cleared (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-end.ts",
+        "app/api/academic/sessions/[sessionId]/reopen/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "to": "reopenCheck (closeSettingsFor reopen window; leaders unlimited)",
+      "type": "data_flow",
+      "label": "POST {studentId?} → reopenCheck (closeSettingsFor reopen window; leaders unlimited)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "to": "Session COMPLETED",
+      "type": "data_flow",
+      "label": "reopenCheck (closeSettingsFor reopen window; leaders unlimited) → Session COMPLETED"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "to": "LIVE and/or",
+      "type": "data_flow",
+      "label": "Session COMPLETED → LIVE and/or"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "to": "lib/tutoring/session-end.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "to": "lib/tutoring/close-settings.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)",
+      "type": "data_flow",
+      "label": "end route / session PUT (COMPLETED) / expiry job → StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "lib/tutoring/session-expiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-reopen.test.ts",
+      "to": "POST sessions/[sessionId]/reopen",
+      "type": "data_flow",
+      "label": "tests → POST sessions/[sessionId]/reopen"
+    },
+    {
+      "from": "tests/api/session-reopen.test.ts",
+      "to": "Session COMPLETED",
+      "type": "data_flow",
+      "label": "POST sessions/[sessionId]/reopen → Session COMPLETED"
+    },
+    {
+      "from": "tests/api/session-reopen.test.ts",
+      "to": "LIVE, StudentSessionEnrollment.endedAt cleared (centre-scoped)",
+      "type": "data_flow",
+      "label": "Session COMPLETED → LIVE, StudentSessionEnrollment.endedAt cleared (centre-scoped)"
+    },
+    {
+      "from": "tests/api/session-reopen.test.ts",
+      "to": "lib/tutoring/session-end.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-reopen.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/reopen/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

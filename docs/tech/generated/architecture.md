@@ -42,7 +42,7 @@ flowchart LR
   end
   subgraph api["API"]
     a1["absences: 1 endpoint"]
-    a2["academic: 48 endpoints"]
+    a2["academic: 49 endpoints"]
     a4["assessment-export: 1 endpoint"]
     a5["assessment-grid: 1 endpoint"]
     a6["assessment-kpis: 1 endpoint"]
@@ -77,7 +77,7 @@ flowchart LR
   end
   subgraph code["Code"]
     c1["absences: 9 files"]
-    c2["academic: 60 files"]
+    c2["academic: 61 files"]
     c3["admin: 9 files"]
     c4["assessment-export: 4 files"]
     c5["assessment-grid: 6 files"]

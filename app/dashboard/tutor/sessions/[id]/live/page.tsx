@@ -16,6 +16,11 @@ import type { AttendanceStatus } from "@prisma/client";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { closeSettingsFor } from "@/lib/tutoring/close-settings";
+import { reopenCheck, sessionReopenTargets, type ReopenCheck } from "@/lib/tutoring/session-end";
+
+/** WF-3c: what the console may offer; the route re-checks. */
+const reopenView = (c: ReopenCheck): { until: string | null } | null => (c.ok ? { until: c.until?.toISOString() ?? null } : null);
 
 
 const REGISTER_WORD: Record<AttendanceStatus, string> = { PENDING: "Not marked", PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused", CANCELLED: "Cancelled" };
@@ -54,6 +59,7 @@ export default async function TutorConsolePage({
           activeMs: true,
           lastActiveAt: true,
           endedAt: true,
+          wrapUpAt: true,
           student: { select: { id: true, name: true } },
           planItems: {
             select: {
@@ -84,7 +90,7 @@ export default async function TutorConsolePage({
 
   const enrollmentIds = s.studentEnrollments.map((e) => e.id);
   const focusId = focusParam && enrollmentIds.includes(focusParam) ? focusParam : null;
-  const [visits, workRecord, paper, inCall, timeZone] = await Promise.all([
+  const [visits, workRecord, paper, inCall, timeZone, reopenMinutes] = await Promise.all([
     prisma.activityLog.findMany({
       where: { enrollmentId: { in: enrollmentIds }, activityType: "TUTOR_VISIT" },
       select: { enrollmentId: true, timestamp: true },
@@ -111,6 +117,8 @@ export default async function TutorConsolePage({
       ? prisma.videoParticipant.findMany({ where: { sessionId: s.id, leftAt: null }, select: { userId: true } })
       : Promise.resolve([]),
     centreTimezone(s.centreId),
+    // WF-3c: the tutor has the centre's reopen window; a leader has no time limit.
+    user.role === "TEACHER" ? closeSettingsFor(s.centreId).then((c) => c.reopenMinutes) : Promise.resolve(null),
   ]);
   const inVideoCall = new Set(inCall.map((v) => v.userId));
   const lastVisit = new Map(visits.map((v) => [v.enrollmentId, v.timestamp]));
@@ -157,9 +165,14 @@ export default async function TutorConsolePage({
         lastVisitAt,
         helpPriority: help?.priority ?? null,
         endedAt: e.endedAt?.toISOString() ?? null,
+        reopen: s.status === "LIVE" ? reopenView(reopenCheck(e.endedAt, e.wrapUpAt, reopenMinutes, now)) : null,
       };
     }),
   );
+
+  const targets = sessionReopenTargets(s.studentEnrollments);
+  const sessionReopen =
+    s.status === "COMPLETED" ? reopenView(reopenCheck(targets.latest, targets.ids.length ? null : targets.latest, reopenMinutes, now)) : null;
 
   const focusEnrolment = s.studentEnrollments.find((e) => e.id === focusId);
   const focus: ConsoleFocus | null = focusEnrolment
@@ -204,6 +217,7 @@ export default async function TutorConsolePage({
             timeZone,
             liveMinutes: s.status === "LIVE" ? Math.max(0, minutesSince(s.startTime, now) ?? 0) : null,
             videoHref: s.videoRoomId ? `/dashboard/tutor/sessions/${s.id}/video` : s.meetingLink,
+            reopen: sessionReopen,
           }}
           tiles={tiles.map(({ lastVisitAt: _v, helpPriority: _p, ...t }): ConsoleTile => t)}
           focusId={focusId}

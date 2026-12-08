@@ -343,6 +343,15 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-3c, reopen)
+
+`POST /api/academic/sessions/[sessionId]/reopen`, body `{}` (the session) or `{ "studentId": "..." }` (one student).
+- Who: the session's tutor within `reopenMinutes` of the end (`closeSettingsFor`), or a centre leader (CENTER_ADMIN / CENTER_SUPERVISOR of the centre, SUPER_ADMIN) with no time limit. Others → 403 (another centre too).
+- Session: must be COMPLETED → LIVE; brings back the enrolments ended at the latest `endedAt` and not wrapped up. Past the planned end, `endTime` moves to now.
+- One student: the session must be LIVE; clears `endedAt` / `endedById`.
+- 409: not ended, wrap-up saved, window passed ("Ask a supervisor"), wrong session status, or changed meanwhile. 400: `studentId` not a string.
+- Response: `{ reopened: string[] (enrolment ids), until: ISO | null }`. Audited (`Session` or `StudentSessionEnrollment`).
+
 ## v2 Changes (2.0.0-beta.8: WF-3b, session wrap-up and ending-sessions settings)
 
 #### POST /api/academic/sessions/[sessionId]/wrap-up

@@ -48,7 +48,7 @@ flowchart LR
     n_flow_n_components_tutoring_ConsoleParts_tsx_2["these parts"]
     n_flow_n_components_tutoring_ConsoleParts_tsx_1 --> n_flow_n_components_tutoring_ConsoleParts_tsx_2
     n_flow_n_components_tutoring_TutorConsole_tsx_0["console page props"]
-    n_flow_n_components_tutoring_TutorConsole_tsx_1["POST visits, PATCH help-requests, POST tutor-notes, PUT session status"]
+    n_flow_n_components_tutoring_TutorConsole_tsx_1["POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen"]
     n_flow_n_components_tutoring_TutorConsole_tsx_0 --> n_flow_n_components_tutoring_TutorConsole_tsx_1
     n_flow_n_components_tutoring_TutorConsole_tsx_2["router.refresh (centre-scoped)"]
     n_flow_n_components_tutoring_TutorConsole_tsx_1 --> n_flow_n_components_tutoring_TutorConsole_tsx_2
