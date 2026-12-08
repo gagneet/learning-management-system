@@ -9,7 +9,7 @@ super admin and assessor screens. Each slice is one PR. Featuretrace tags touche
 What works well and should not change: the planner's staggered one-to-one times; help request → console in under 15 s; the reply
 and "Kept trying" star reaching the student; the absent → catch-up chain; the parent absence dialog; role redirects.
 
-| Slice | Goal | Priority | Status after 2.0.0 |
+| Slice | Goal | Priority | Status after 2.1.0 |
 |---|---|---|---|
 | [WF-1](WF-1-centre-time-everywhere.md) | Every date and time is centre time, day-first | P1 | Done: every screen, audit From/To in centre days, lint rule |
 | [WF-2](WF-2-student-join.md) | A student's Join button never dead-ends | P1 | Done |
@@ -26,9 +26,15 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 | [WF-13](WF-13-polish.md) | Counts, labels and names (polish list) | P3 | Done in the WF-13/WF-5 PR; sign-in timing (1.2 s at 150 ms, measured on 2.0.0) and `.gitattributes` in [WF-13b](WF-13b-signin-and-line-endings.md) |
 | [WF-14](WF-14-parent-session-view.md) | What a parent can see and do about a session | P1 | Done (late / join online in [WF-14b](WF-14b-late-online.md); "Absent or late?" and the session-page chip in [WF-14c](WF-14c-absent-or-late.md)) |
 
-Left after 2.0.0: a Playwright E2E pass on a non-production database (WF-10 one-off seed sessions tested in [WF-10c](WF-10c-seed-sessions.md)).
+Left after 2.1.0: a Playwright E2E pass on a non-production database (WF-10 one-off seed sessions tested in [WF-10c](WF-10c-seed-sessions.md)).
 
 Next session: [NEXT-SESSION.md](NEXT-SESSION.md).
+
+## Verified for 2.1.0
+
+On the release branch (master with #122–#124 merged): `npx tsc --noEmit` clean; `npx vitest run` 1900 passed, 1 skipped;
+`npm run lint` 0 errors; `next build` OK; featuretrace maps and index current. **Not run**: Playwright E2E (needs a
+non-production database).
 
 ## Verified for 2.0.0
 

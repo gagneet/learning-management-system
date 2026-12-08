@@ -1,7 +1,7 @@
 # 📚 LMS Documentation Index
 
 **Last Updated**: December 8, 2026
-**LMS Version**: 2.0.0 (AetherLearn redesign, released 2026-12-08)
+**LMS Version**: 2.1.0 (AetherLearn redesign; 2.0.0 and 2.1.0 released 2026-12-08)
 **Production URL**: https://lms.gagneet.com
 
 ---
