@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   fractionsIn,
   goalMessage,
+  isFractionQuestion,
   goalTarget,
   itemFeedback,
   lessonPath,
@@ -50,6 +51,20 @@ describe("lib/exercise-player", () => {
     expect(fractionsIn("3/4 and 3/4 again")).toEqual([{ numerator: 3, denominator: 4 }]);
     expect(fractionsIn("5/3 or 1/40 or 12/12/2026")).toEqual([]);
     expect(fractionsIn("No fractions here")).toEqual([]);
+  });
+
+  it("fraction tools only for a question about fractions (WF-13)", () => {
+    expect(isFractionQuestion({ question: "What is 1/2 + 1/4?" })).toBe(true);
+    expect(isFractionQuestion({ question: "Shade the shape", type: "fraction" })).toBe(true);
+    // negative: a numeric question with no fraction in it (Year 2 skip counting)
+    expect(isFractionQuestion({ question: "Count by 5s: 5, 10, 15, __" })).toBe(false);
+    expect(isFractionQuestion(undefined)).toBe(false);
+  });
+
+  it("a right number without an explanation says something about the working, not a tautology (WF-13)", () => {
+    const fb = itemFeedback({ exerciseType: "NUMERICAL", question: "6 x 7" }, { gradable: true, correct: true, explanation: null });
+    expect(fb.body).not.toBe("That number is the answer to the question.");
+    expect(fb.body).toMatch(/working|method/i);
   });
 
   it("feedback explains the task and a strategy, never the child", () => {
@@ -184,7 +199,8 @@ describe("screens", () => {
     expect(text(html)).toContain("2 QUESTIONS · 10 MARKS");
     expect(html).toMatch(/<button[^>]*data-primary[^>]*>Start/);
     expect(text(html)).toContain("Get 2 of 2 right");
-    expect(text(html)).toContain("Fraction strips");
+    // WF-13: fraction strips come with a fraction question, not with the start screen
+    expect(text(html)).not.toContain("Fraction strips");
     expect(html).toContain('href="/dashboard/student/homework"');
   });
 

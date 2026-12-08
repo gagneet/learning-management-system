@@ -1,23 +1,41 @@
 {
   "tag": "catchup-sla",
   "generated_by": "repolens featuretrace map",
-  "node_count": 2,
+  "node_count": 4,
   "nodes": [
     {
       "file": "lib/catchup-sla.ts",
       "tag": "catchup-sla",
       "layer": "domain",
-      "description": "SLA chip for a catch-up package: completed / overdue / not started in 48 h / due soon / on time.",
-      "data_flow": "tutor catch-ups page → catchupSla(package, now) → chip (global)",
+      "description": "SLA chip for a catch-up package: completed / overdue (by the centre's calendar day) / not started in 48 h / due soon / on time.",
+      "data_flow": "tutor catch-ups page → catchupSla(package, now, centre zone) → chip (global)",
       "related": [
         "lib/catchups.ts (due = session start + 7 days, SLA = start + 48 h)",
-        "app/dashboard/tutor/catchups/page.tsx"
+        "app/dashboard/tutor/catchups/page.tsx",
+        "scripts/updateOverdueCatchups.ts (the nightly OVERDUE mark, same day rule)"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/catchup-sla.test.ts"
+        "tests/api/catchup-sla.test.ts, tests/api/overdue-catchups-job.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "scripts/updateOverdueCatchups.ts",
+      "tag": "catchup-sla",
+      "layer": "script",
+      "description": "Nightly job: open catch-ups whose due day has passed in their centre's timezone → OVERDUE.",
+      "data_flow": "cron → updateOverdueCatchups() → per centre: CatchUpPackage due before today's midnight (centre zone) → OVERDUE (global: every centre)",
+      "related": [
+        "lib/catchup-sla.ts (the chip uses the same day rule)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/overdue-catchups-job.test.ts"
       ],
       "line_no": 1
     },
@@ -25,11 +43,27 @@
       "file": "tests/api/catchup-sla.test.ts",
       "tag": "catchup-sla",
       "layer": "test",
-      "description": "The tutor catch-up list's SLA chip: completed, overdue, 48 h start SLA, due soon.",
+      "description": "The tutor catch-up list's SLA chip: completed, overdue (by the centre's calendar day), 48 h start SLA, due soon.",
       "data_flow": "tests → lib/catchup-sla.ts (global)",
       "related": [
         "lib/catchup-sla.ts",
         "app/dashboard/tutor/catchups/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/overdue-catchups-job.test.ts",
+      "tag": "catchup-sla",
+      "layer": "test",
+      "description": "Nightly job: a catch-up turns OVERDUE once its due day has passed in its centre's timezone, not during it.",
+      "data_flow": "tests → scripts/updateOverdueCatchups.ts (global: every centre, each in its own timezone)",
+      "related": [
+        "scripts/updateOverdueCatchups.ts",
+        "lib/catchup-sla.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -41,15 +75,15 @@
   "edges": [
     {
       "from": "lib/catchup-sla.ts",
-      "to": "catchupSla(package, now)",
+      "to": "catchupSla(package, now, centre zone)",
       "type": "data_flow",
-      "label": "tutor catch-ups page → catchupSla(package, now)"
+      "label": "tutor catch-ups page → catchupSla(package, now, centre zone)"
     },
     {
       "from": "lib/catchup-sla.ts",
       "to": "chip (global)",
       "type": "data_flow",
-      "label": "catchupSla(package, now) → chip (global)"
+      "label": "catchupSla(package, now, centre zone) → chip (global)"
     },
     {
       "from": "lib/catchup-sla.ts",
@@ -60,6 +94,36 @@
     {
       "from": "lib/catchup-sla.ts",
       "to": "app/dashboard/tutor/catchups/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/catchup-sla.ts",
+      "to": "scripts/updateOverdueCatchups.ts (the nightly OVERDUE mark, same day rule)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "scripts/updateOverdueCatchups.ts",
+      "to": "updateOverdueCatchups()",
+      "type": "data_flow",
+      "label": "cron → updateOverdueCatchups()"
+    },
+    {
+      "from": "scripts/updateOverdueCatchups.ts",
+      "to": "per centre: CatchUpPackage due before today's midnight (centre zone)",
+      "type": "data_flow",
+      "label": "updateOverdueCatchups() → per centre: CatchUpPackage due before today's midnight (centre zone)"
+    },
+    {
+      "from": "scripts/updateOverdueCatchups.ts",
+      "to": "OVERDUE (global: every centre)",
+      "type": "data_flow",
+      "label": "per centre: CatchUpPackage due before today's midnight (centre zone) → OVERDUE (global: every centre)"
+    },
+    {
+      "from": "scripts/updateOverdueCatchups.ts",
+      "to": "lib/catchup-sla.ts (the chip uses the same day rule)",
       "type": "related",
       "label": ""
     },
@@ -78,6 +142,24 @@
     {
       "from": "tests/api/catchup-sla.test.ts",
       "to": "app/dashboard/tutor/catchups/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/overdue-catchups-job.test.ts",
+      "to": "scripts/updateOverdueCatchups.ts (global: every centre, each in its own timezone)",
+      "type": "data_flow",
+      "label": "tests → scripts/updateOverdueCatchups.ts (global: every centre, each in its own timezone)"
+    },
+    {
+      "from": "tests/api/overdue-catchups-job.test.ts",
+      "to": "scripts/updateOverdueCatchups.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/overdue-catchups-job.test.ts",
+      "to": "lib/catchup-sla.ts",
       "type": "related",
       "label": ""
     }

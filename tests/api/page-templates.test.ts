@@ -41,9 +41,19 @@ describe("page templates", () => {
     );
     expect(html).toContain("max-w-[640px]");
     expect(html).toMatch(/<legend[^>]*>Group size<\/legend>/);
+    // WF-13: one name, heard once: the legend is the visible title (no hidden copy beside a second, visible one)
+    expect(html.match(/Group size/g)).toHaveLength(1);
+    expect(html.slice(html.indexOf("<fieldset"), html.indexOf("</fieldset>"))).not.toContain("sr-only");
     expect(html).toContain('aria-current="step"');
     expect(html).toContain("(done)");
     expect(html).toMatch(/role="status"[^>]*>Saved/);
+  });
+  it("FormSection's description is linked to the fieldset and not hidden from screen readers", () => {
+    const html = renderToStaticMarkup(h(FormSection, { title: "Students", description: "3 enrolled." }, h("input")));
+    expect(html.match(/Students/g)).toHaveLength(1);
+    expect(html).toMatch(/<fieldset[^>]*aria-describedby="students-desc"/);
+    expect(html).toMatch(/<p id="students-desc"[^>]*>3 enrolled\.<\/p>/);
+    expect(html).not.toContain("aria-hidden");
   });
   it("AnalyticsPage (G): KPI strip as a description list", () => {
     const html = renderToStaticMarkup(h(AnalyticsPage, { title: "Assessment KPIs", kpis: [{ label: "Attendance", value: "92%", delta: "+2 % vs last term", trend: "good" }] }));

@@ -43,6 +43,11 @@ export function fractionsIn(text: string): Fraction[] {
   return out;
 }
 
+/** A question about fractions: marked as one, or with a fraction written in it. Fraction tools are offered only for these. */
+export function isFractionQuestion(q: { question: string; type?: unknown } | undefined): boolean {
+  return !!q && (q.type === "fraction" || fractionsIn(q.question).length > 0);
+}
+
 export type FeedbackTone = "correct" | "incorrect" | "saved";
 export interface Feedback {
   tone: FeedbackTone;
@@ -58,7 +63,7 @@ export function itemFeedback(
   if (!check.gradable || check.correct === null) {
     return { tone: "saved", title: "Answer saved", body: "Your tutor will check this one." };
   }
-  const fractions = item.type === "fraction" || fractionsIn(item.question).length > 0;
+  const fractions = isFractionQuestion(item);
   if (check.correct) {
     const why =
       check.explanation ??
@@ -66,7 +71,7 @@ export function itemFeedback(
         ? "That option answers what the question asks."
         : item.exerciseType === "FILL_IN_BLANK"
           ? "That word makes the sentence complete."
-          : "That number is the answer to the question.");
+          : "That's the right number. Your working got you there.");
     return { tone: "correct", title: "Yes, that's it!", body: why };
   }
   const strategy =

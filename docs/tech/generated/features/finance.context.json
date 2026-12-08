@@ -98,7 +98,7 @@
         {
           "symbol": "POST",
           "file": "app/api/finance/fee-plans/route.ts",
-          "line": 67
+          "line": 68
         }
       ],
       "callers": [],
@@ -219,7 +219,7 @@
         {
           "symbol": "GET",
           "file": "app/api/finance/fee-plans/route.ts",
-          "line": 22
+          "line": 23
         }
       ],
       "callers": [],
@@ -291,6 +291,10 @@
     },
     {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209120000_fee_plan_currency_aud/migration.sql",
       "layer": "model"
     },
     {
@@ -522,13 +526,13 @@
         "static_chain": [
           "no static caller found",
           "POST /api/finance/fee-plans",
-          "app/api/finance/fee-plans/route.ts:67",
+          "app/api/finance/fee-plans/route.ts:68",
           "AuditEvent",
           "FeePlan"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/fee-plans/route.ts:67"
+          "app/api/finance/fee-plans/route.ts:68"
         ],
         "stores": [
           "AuditEvent",
@@ -668,12 +672,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/finance/fee-plans",
-          "app/api/finance/fee-plans/route.ts:22",
+          "app/api/finance/fee-plans/route.ts:23",
           "FeePlan"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/finance/fee-plans/route.ts:22"
+          "app/api/finance/fee-plans/route.ts:23"
         ],
         "stores": [
           "FeePlan"

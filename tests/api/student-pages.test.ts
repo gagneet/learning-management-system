@@ -14,6 +14,7 @@ import {
   joinOpen,
   lessonMap,
   nextExerciseId,
+  pastAttendance,
   placeOf,
   promotionText,
   sessionDays,
@@ -185,5 +186,19 @@ describe("promotionText", () => {
     expect(promotionText({ promotionNext: true, nextText: "Promotion test next" }, null)).toBe("Promotion test next · ask your tutor for the date");
     expect(promotionText({ promotionNext: true, nextText: "Promotion test next" }, "PENDING")).toBe("Promotion test done · waiting for marking");
     expect(promotionText({ promotionNext: false, nextText: "25 lessons, then the promotion test" }, "PROMOTED")).toBe("25 lessons, then the promotion test · you passed your last test");
+  });
+});
+
+describe("pastAttendance (WF-5)", () => {
+  it("a past session nobody started is waiting for the centre, not \"Not marked\"", () => {
+    expect(pastAttendance("SCHEDULED", undefined)).toBe("Waiting for the centre to confirm");
+    expect(pastAttendance("SCHEDULED", "PENDING")).toBe("Waiting for the centre to confirm");
+    expect(pastAttendance("SCHEDULED", "ABSENT")).toBe("Absent");
+  });
+  it("otherwise attendance in words, cancelled first", () => {
+    expect(pastAttendance("COMPLETED", "PRESENT")).toBe("Present");
+    expect(pastAttendance("COMPLETED", "LATE")).toBe("Late");
+    expect(pastAttendance("COMPLETED", undefined)).toBe("Not marked");
+    expect(pastAttendance("CANCELLED", "PRESENT")).toBe("Cancelled");
   });
 });

@@ -13,6 +13,7 @@ import { ArrowRight, Lightbulb } from "lucide-react";
 import { AUTO_GRADABLE_TYPES, type PublicQuestion } from "@/lib/exercises";
 import {
   fractionsIn,
+  isFractionQuestion,
   goalMessage,
   goalTarget,
   itemFeedback,
@@ -121,8 +122,8 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
         },
     { label: "Hand it in", state: result ? "done" : attemptId && goalMet ? "current" : "todo" },
   ];
-  const usesFractions =
-    exercise.exerciseType === "NUMERICAL" || exercise.questions.some((q) => q.type === "fraction" || fractionsIn(q.question).length > 0);
+  // Fraction strips only while a question about fractions is on screen (WF-13), not on every numeric question.
+  const usesFractions = attemptId !== null && !result && isFractionQuestion(exercise.questions[index]);
   const side = (
     <aside className="flex flex-col gap-5" aria-label="Goals and tools">
       <GoalsCard goals={goals} />

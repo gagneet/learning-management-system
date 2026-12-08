@@ -58,14 +58,17 @@ export const TUTOR_CATCHUPS_SPEC: ListSpec<"due" | "student", "status"> = {
   filters: { status: { allowed: ["open", "overdue", "COMPLETED"] } },
 };
 
-/** This tutor's sessions only. Overdue = not completed and (marked OVERDUE by the nightly job, or already past due). */
-export function tutorCatchupsWhere(tutorId: string, p: ListParams<"due" | "student", "status">, now: Date): Prisma.CatchUpPackageWhereInput {
+/**
+ * This tutor's sessions only. Overdue = not completed and (marked OVERDUE by the nightly job, or due before `todayStart`:
+ * midnight today in the centre's zone, so a package is not overdue during its due day).
+ */
+export function tutorCatchupsWhere(tutorId: string, p: ListParams<"due" | "student", "status">, todayStart: Date): Prisma.CatchUpPackageWhereInput {
   const status = p.filters.status;
   return {
     session: { tutorId },
     ...(status === "COMPLETED" && { status: "COMPLETED" }),
     ...((status === "open" || status === "overdue") && { status: { not: "COMPLETED" } }),
-    ...(status === "overdue" && { OR: [{ status: "OVERDUE" }, { dueDate: { lt: now } }] }),
+    ...(status === "overdue" && { OR: [{ status: "OVERDUE" }, { dueDate: { lt: todayStart } }] }),
     ...(p.q && { AND: [{ OR: [{ student: { name: like(p.q) } }, { session: { title: like(p.q) } }] }] }),
   };
 }

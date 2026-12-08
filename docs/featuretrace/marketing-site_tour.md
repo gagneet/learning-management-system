@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/marketing-pages.test.ts`, `tests/api/marketing-pages.test.ts, tests/home.spec.ts`, `tests/home.spec.ts`, `tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)`, `tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)` |
+| Test files | `tests/api/marketing-pages.test.ts`, `tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts (seats = default group size), tests/home.spec.ts`, `tests/home.spec.ts`, `tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)`, `tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)` |
 | Files in chain | 23 |
 
 ---

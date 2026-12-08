@@ -173,7 +173,7 @@
 **Data flow:** app/dashboard/student/sessions/page.tsx (own enrolments) → SessionsView (pure, no hooks)
 
 **Related files:**
-- `lib/student-pages.ts (joinOpen, sessionDays, placeOf)`
+- `lib/student-pages.ts (joinOpen, sessionDays, placeOf, pastAttendance: "Waiting for the centre to confirm", WF-5)`
 
 ---
 

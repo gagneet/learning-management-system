@@ -63,10 +63,15 @@ const WORDS: Record<string, Tone> = {
   EXCUSED: { label: "Excused", bg: "#EEECFA", ink: "#4E43B8" },
 };
 
-/** Attendance for a past (or cancelled) session, always as a word. */
+/**
+ * Attendance for a past (or cancelled) session, always as a word. A session still SCHEDULED after its start was never
+ * started in the system (WF-5): until its tutor or the centre says whether it ran, it is "Waiting for the centre to confirm".
+ */
 export function attendanceWord(sessionStatus: string, attendance: string | null): Tone {
   if (sessionStatus === "CANCELLED" || attendance === "CANCELLED") return { label: "Session cancelled", ...NEUTRAL };
-  return (attendance && WORDS[attendance]) || { label: "Not marked", ...NEUTRAL };
+  const word = attendance ? WORDS[attendance] : undefined;
+  if (word) return word;
+  return { label: sessionStatus === "SCHEDULED" ? "Waiting for the centre to confirm" : "Not marked", ...NEUTRAL };
 }
 
 /**

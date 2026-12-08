@@ -253,7 +253,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/marketing-pages.test.ts, tests/home.spec.ts"
+        "tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts (seats = default group size), tests/home.spec.ts"
       ],
       "line_no": 1
     },

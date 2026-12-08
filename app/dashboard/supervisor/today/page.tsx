@@ -1,7 +1,8 @@
 // @featuretrace:todays-sessions — /dashboard/supervisor/today: Today in the centre. Every tutor's sessions today with room, seats, status and what's
 //                                  outstanding (plans, registers, paper); KPI strip for the day. Home stays the centre's period analytics.
 // Layer: frontend
-// Data flow: auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count; refreshed every 60 s (centre-scoped)
+// Data flow: auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count;
+//            loadEarlierUnresolved → "Not started on earlier days" with ResolveSession (WF-5); refreshed every 60 s (centre-scoped)
 // Related: lib/tutoring/run-sheet.ts
 //          lib/tutoring/run-sheet-load.ts
 //          app/dashboard/tutor/my-day/page.tsx (the tutor's own run-sheet)
@@ -11,10 +12,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
-import { loadEarlierWrapUps, loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
+import { loadEarlierUnresolved, loadEarlierWrapUps, loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
 import { EarlierWrapUps } from "@/components/tutoring/EarlierWrapUps";
 import { centreDay, neverStarted, runSheetChecks, sheetSummary } from "@/lib/tutoring/run-sheet";
 import ResolveSession from "@/components/tutoring/ResolveSession";
+import { formatInZone } from "@/lib/academic/timezone";
 import { clock, dateEyebrow, sessionStatusLabel } from "@/lib/tutoring/my-day";
 import { seatsLabel } from "@/lib/tutoring/session-views";
 import { EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
@@ -34,10 +36,11 @@ export default async function TodayInCentrePage() {
   if (!ROLES.includes(user.role) || !user.centerId) redirect("/dashboard");
 
   const now = new Date();
-  const [{ sessions, timeZone }, openHelp, earlier] = await Promise.all([
+  const [{ sessions, timeZone }, openHelp, earlier, unresolvedEarlier] = await Promise.all([
     loadTodaysSessions(null, user.centerId, now),
     prisma.helpRequest.count({ where: { centreId: user.centerId, status: { in: [...OPEN_HELP_STATUSES] } } }),
     loadEarlierWrapUps(null, user.centerId, now),
+    loadEarlierUnresolved(user.centerId, now),
   ]);
   const day = centreDay(sessions, now);
   const { sessions: n, students } = sheetSummary(sessions);
@@ -125,6 +128,23 @@ export default async function TodayInCentrePage() {
             })}
           </tbody>
         </DataTable>
+      )}
+      {unresolvedEarlier.length > 0 && (
+        // WF-5: where the daily reminder sends centre leaders. Sessions from earlier days nobody started: say whether they ran.
+        <Card className="flex flex-col gap-2">
+          <h2 className="text-[15px] font-semibold text-ink dark:text-white">Not started on earlier days: did they run?</h2>
+          <ul className="flex flex-col divide-y divide-line-soft text-sm dark:divide-gray-700">
+            {unresolvedEarlier.map((r) => (
+              <li key={r.id} className="flex flex-col gap-2 py-2">
+                <span>
+                  <span className="font-medium text-ink dark:text-white">{r.title}</span>
+                  <span className="text-ink-2 dark:text-gray-300">, {formatInZone(r.startTime, timeZone, "dayDateTime")}{r.tutorName ? ` · ${r.tutorName}` : ""}</span>
+                </span>
+                <ResolveSession sessionId={r.id} title={r.title} />
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
       <EarlierWrapUps rows={earlier} timeZone={timeZone} showTutor />
     </PageBody>

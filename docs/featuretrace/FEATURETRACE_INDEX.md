@@ -16,7 +16,7 @@
 | `audit-ip` | 2 | domain, test | — | — |
 | `booking-conflicts` | 7 | domain, frontend, router, test | — | — |
 | `carry-over` | 5 | frontend, router, service, test | — | — |
-| `catchup-sla` | 2 | domain, test | — | — |
+| `catchup-sla` | 4 | domain, script, test | — | — |
 | `catchups` | 2 | service, test | — | — |
 | `centre-privacy` | 4 | frontend, router, service, test | — | — |
 | `centre-time` | 11 | frontend, test, unknown | — | — |
@@ -65,8 +65,8 @@
 | `supervisor-money` | 4 | frontend, router, service, test | — | — |
 | `supervisor-risk` | 1 | domain | — | — |
 | `theme-mode` | 4 | frontend, test | — | — |
-| `tickets` | 7 | frontend, test | — | — |
-| `todays-sessions` | 7 | domain, frontend, service, test | — | — |
+| `tickets` | 8 | frontend, test | — | — |
+| `todays-sessions` | 11 | domain, frontend, script, service, test | — | — |
 | `touch-targets` | 1 | test | — | — |
 | `tutor-assessment` | 4 | frontend | — | — |
 | `tutor-assessment-create` | 2 | frontend | — | — |

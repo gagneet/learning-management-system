@@ -30,7 +30,8 @@
     "job:generateCatchups": "tsx scripts/generateCatchups.ts",
     "job:escalateTickets": "tsx scripts/escalateTickets.ts",
     "job:updateOverdueCatchups": "tsx scripts/updateOverdueCatchups.ts",
-    "job:closeExpiredSessions": "tsx scripts/closeExpiredSessions.ts"
+    "job:closeExpiredSessions": "tsx scripts/closeExpiredSessions.ts",
+    "job:remindUnresolvedSessions": "tsx scripts/remindUnresolvedSessions.ts"
   },
   "repository": {
     "type": "git",

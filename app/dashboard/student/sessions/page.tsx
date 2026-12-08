@@ -8,11 +8,9 @@ import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { studentContext } from "@/lib/student-context";
-import { JOIN_LEAD_MINUTES, joinOpen, placeOf, sessionDays, studentJoin } from "@/lib/student-pages";
+import { JOIN_LEAD_MINUTES, joinOpen, pastAttendance, placeOf, sessionDays, studentJoin } from "@/lib/student-pages";
 import { relativeDay, timeText } from "@/lib/student-home";
 import SessionsView, { type PastRow, type UpcomingRow } from "@/components/student-pages/SessionsView";
-
-const ATTENDANCE: Record<string, PastRow["attendance"]> = { PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused" };
 
 function select(studentId: string) {
   return {
@@ -80,7 +78,7 @@ export default async function StudentSessionsPage() {
     subtitle: subtitle(s),
     tutorName: s.tutor.name ?? "Your tutor",
     whenText: `${relativeDay(s.startTime, now, ctx.tz)} · ${timeText(s.startTime, ctx.tz)}`.replace(/^./, (c) => c.toUpperCase()),
-    attendance: s.status === "CANCELLED" ? "Cancelled" : (ATTENDANCE[s.attendanceRecords[0]?.status ?? ""] ?? "Not marked"),
+    attendance: pastAttendance(s.status, s.attendanceRecords[0]?.status),
   }));
 
   return <SessionsView audience={ctx.audience} upcoming={sessionDays(upcomingRows, now, ctx.tz)} past={pastRows} />;

@@ -1,3 +1,8 @@
+// @featuretrace:todays-sessions — Notification templates; WF-5 adds SESSION_UNRESOLVED (tutor) and SESSIONS_UNRESOLVED_CENTRE (leaders after 24 h).
+// Layer: domain
+// Data flow: callers (routes, scheduled jobs) → createNotification(type, userId, data) → prisma.notification rows (global templates)
+// Related: scripts/remindUnresolvedSessions.ts
+// Tests: tests/api/unresolved-sessions-job.test.ts
 /**
  * Notification System
  *
@@ -32,7 +37,10 @@ export type NotificationType =
   // Parent reports an absence (tutor is told)
   | 'ABSENCE_REPORTED'
   // WF-3f: a session report is released to the family
-  | 'SESSION_REPORT_READY';
+  | 'SESSION_REPORT_READY'
+  // WF-5: a session nobody started (daily: the tutor; after 24 h: the centre's admins and supervisors)
+  | 'SESSION_UNRESOLVED'
+  | 'SESSIONS_UNRESOLVED_CENTRE';
 
 export interface Notification {
   id: string;
@@ -197,6 +205,22 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getLink: (data) => `/dashboard/parent/reports/${data.reportId}`,
     priority: 'MEDIUM',
   },
+  SESSION_UNRESOLVED: {
+    type: 'SESSION_UNRESOLVED',
+    title: 'Session not started',
+    getMessage: (data) =>
+      `"${data.sessionTitle}" on ${data.sessionDate} was never started. Did it run? Say so on the session page, so the register, parents and catch-ups can move on.`,
+    getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}`,
+    priority: 'HIGH',
+  },
+  SESSIONS_UNRESOLVED_CENTRE: {
+    type: 'SESSIONS_UNRESOLVED_CENTRE',
+    title: 'Sessions not resolved',
+    getMessage: (data) =>
+      `${data.count} session${data.count === 1 ? "" : "s"} ended more than a day ago without being started, and nobody has said whether ${data.count === 1 ? "it" : "they"} ran. They are listed on Today in the centre.`,
+    getLink: () => "/dashboard/supervisor/today",
+    priority: 'HIGH',
+  },
 };
 
 /**
@@ -245,6 +269,8 @@ export function getNotificationIcon(type: NotificationType): string {
     ASSESSMENT_PROMOTED: '🏆',
     ABSENCE_REPORTED: '📅',
     SESSION_REPORT_READY: '📝',
+    SESSION_UNRESOLVED: '⏰',
+    SESSIONS_UNRESOLVED_CENTRE: '⏰',
   };
 
   return icons[type];

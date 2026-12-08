@@ -1,4 +1,4 @@
-# WF-13: Counts, labels and names (polish list; minor items done in 2.0.0-beta.6)
+# WF-13: Counts, labels and names (polish list; minor items done in 2.0.0-beta.6, the rest in the WF-13/WF-5 PR)
 
 Checked line by line on 2026-12-08; several of the first list were wrong or by design and are marked so.
 
@@ -17,19 +17,32 @@ Checked line by line on 2026-12-08; several of the first list were wrong or by d
 - Student My Sessions lesson titles come from each session's own plan; the demo seed plans the same lesson every week
 - Tutor "Class Assessment" under a supervisor URL: one shared page, both roles allowed
 
-**Still to do**
-- A catch-up reads "Overdue" during its due day (the due date is an instant: session start + 7 days): compare by the centre's calendar day
-- Catch-ups status column repeats the chip's word for Completed and Overdue
-- Planner group size 5 (centre setting) while the public site says 6: align the demo centre or the copy
-- Screen readers hear "Students" twice on the register and "New Help Request" twice on the student help page (hidden legend plus a visible heading)
-- Exercise player: "Fraction strips" offered on every numeric question; feedback "That number is the answer to the question."
-- Exercise page has "Back" (to Homework) and "Exit" (to the session) side by side
-- Parent ticket form: Subject and Description have no accessible name (WF-14)
-- Super admin Home is still the old design and offers "Centre Settings… for your centre"
-- `FeePlan.currency` defaults to "USD" in the schema (needs a migration)
-- Sign-in takes 4–6 s from Sign In to the dashboard on the demo server: measure
+**Done in the WF-13/WF-5 PR** (unreleased)
+- Catch-up "Overdue" is by the centre's calendar day: `catchupSla(cp, now, timeZone)` says "Due today" all of the due day and
+  "Overdue 1 day" from midnight; the tutor list's Overdue filter and count use midnight today in the centre's zone; the nightly
+  `job:updateOverdueCatchups` marks OVERDUE per centre from that centre's midnight (it compared instants, so at 03:00 UTC = 2 pm
+  Sydney it marked packages due that morning)
+- Catch-ups list: the Status column is now "Progress" (Not started / In progress), blank for Completed and Overdue, which the chip says
+- Group size: the public illustration shows 5 students ("1 tutor · 5 students"), the size every centre starts with
+  (`DEFAULT_TUTORING_SETTINGS.defaultGroupSize`). The smaller change: moving the platform default to 6 would change every centre's
+  planner and the capacity tests, while the "6 or fewer" line is the research threshold and stays
+- `FormSection` (every form fieldset, incl. the register's "Students" and the student help page's "New Help Request"): the visible
+  title is the legend itself (floated into the card), so the name is in the page once; the description is no longer `aria-hidden` and
+  is tied to the fieldset with `aria-describedby`
+- Exercise player: "Fraction strips" only while a question about fractions is on screen (`isFractionQuestion`); a right number with no
+  explanation reads "That's the right number. Your working got you there."
+- One way out of the exercise and level-lesson players: the shell's Back pill is not shown there (`backFor`), the player's Exit stays
+- Ticket form: Subject and Description are labelled with `for`/`id`
+- Super admin Home: the card reads "Settings: organisation defaults for all centres, and your home centre's settings"; the page says whose
+  settings it shows. The old-design Home itself is unchanged (a redesign is out of scope)
+- `FeePlan.currency` defaults to "AUD" (migration `20261209120000_fee_plan_currency_aud`); the create route and the seed too. Existing
+  rows keep their currency (the UI never offered one, but an API caller could have set USD on purpose)
 
-**Repository**
+**Not done here**
+- Sign-in takes 4–6 s on the demo server: needs a running server to measure
+- The level-lesson page still offers fraction strips on every maths lesson (it has no single question on screen)
+
+**Repository** (not done: a `.gitattributes` change touches every file's line endings, so it belongs in its own PR)
 - The index is LF and this Windows working folder is CRLF (`core.autocrlf`). A git client without that setting sees every file as
   modified; with `-c core.autocrlf=true` only real changes show. A `.gitattributes` (`* text=auto eol=lf`) would make every machine,
   CI and code agent agree

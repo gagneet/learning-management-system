@@ -128,7 +128,7 @@
       "tag": "list-toolkit",
       "layer": "frontend",
       "description": "Tutor catch-ups (template B): tiles link to filtered lists; search student/session, sort, pages;",
-      "data_flow": "searchParams → parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions) → catchupSla → table",
+      "data_flow": "searchParams → parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions, centre day) → catchupSla → table",
       "related": [
         "lib/list-specs.ts, components/list/*, app/dashboard/tutor/catchups/[id]/page.tsx, lib/catchup-sla.ts"
       ],
@@ -574,15 +574,15 @@
     },
     {
       "from": "app/dashboard/tutor/catchups/page.tsx",
-      "to": "tutorCatchupsWhere (own sessions)",
+      "to": "tutorCatchupsWhere (own sessions, centre day)",
       "type": "data_flow",
-      "label": "parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions)"
+      "label": "parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions, centre day)"
     },
     {
       "from": "app/dashboard/tutor/catchups/page.tsx",
       "to": "catchupSla",
       "type": "data_flow",
-      "label": "tutorCatchupsWhere (own sessions) → catchupSla"
+      "label": "tutorCatchupsWhere (own sessions, centre day) → catchupSla"
     },
     {
       "from": "app/dashboard/tutor/catchups/page.tsx",

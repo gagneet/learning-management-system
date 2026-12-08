@@ -1251,7 +1251,7 @@ erDiagram
 | `Enrollment` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Exercise` | PostgreSQL table | 17 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `ExerciseAttempt` | PostgreSQL table | 17 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261208170000_attempt_first_try/migration.sql | yes |
-| `FeePlan` | PostgreSQL table | 12 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `FeePlan` | PostgreSQL table | 12 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261209120000_fee_plan_currency_aud/migration.sql | yes |
 | `GamificationProfile` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261202090000_gamification_consolidate/migration.sql | yes |
 | `GradeLevel` | PostgreSQL table | 3 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `GroupGoal` | PostgreSQL table | 8 | prisma/migrations/20261202150000_rewards_mastery/migration.sql, prisma/migrations/20261202170000_rewards_keep_history/migration.sql | yes |

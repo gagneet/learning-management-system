@@ -33,7 +33,7 @@ describe("tutorCatchupsWhere", () => {
   it("positive: open = not completed", () => {
     expect(w({ status: "open" }).status).toEqual({ not: "COMPLETED" });
   });
-  it("positive: overdue = not completed and (marked OVERDUE or past due)", () => {
+  it("positive: overdue = not completed and (marked OVERDUE or due before today, the centre day the caller passes)", () => {
     const o = w({ status: "overdue" });
     expect(o.status).toEqual({ not: "COMPLETED" });
     expect(o.OR).toEqual([{ status: "OVERDUE" }, { dueDate: { lt: now } }]);

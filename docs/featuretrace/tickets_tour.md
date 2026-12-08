@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/ticket-ui.test.ts`, `tests/api/ticket-ui.test.ts, tests/ux-lists.spec.ts` |
-| Files in chain | 7 |
+| Test files | `tests/api/ticket-ui.test.ts`, `tests/api/ticket-ui.test.ts, tests/ux-lists.spec.ts`, `tests/api/wf13-polish.test.ts (Subject and Description labelled by for/id)` |
+| Files in chain | 8 |
 
 ---
 
@@ -84,5 +84,18 @@
 
 **Related files:**
 - `components/tickets/ticketUi.ts`
+
+---
+
+**Step 8** — `tests/api/wf13-polish.test.ts`
+
+> WF-13 polish: the ticket form's fields have their own labels; the super admin's settings card fits a super
+
+**Data flow:** tests → TicketCreateForm, dashboardActions (SUPER_ADMIN), HomeContent (renderToStaticMarkup) (global)
+
+**Related files:**
+- `components/tickets/TicketCreateForm.tsx`
+- `components/dashboard/config/dashboardActions.ts`
+- `components/marketing/HomeContent.tsx`
 
 ---

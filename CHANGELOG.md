@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening an item claims it (`POST /api/v1/marking-queue/claim`, an empty draft mark); the other marker sees "Being marked by …" and the item read-only. A draft left by a role that no longer owns the item doesn't block the new owner.
 - The assessor sees the same answer review as the tutor (each question, the answer, the key) on online lessons and homework.
 - WF-7: the console's focus checklist shows "Says finished" on written work the student marked finished with no photo of it.
+- **Reminder for sessions nobody started** (WF-5): `npm run job:remindUnresolvedSessions` (daily, 08:00) tells a session's tutor each day that a session in the last week was never started and asks whether it ran (link to the session page); after 24 h past its end, each centre admin and supervisor gets one notice with the centre's count. Today in the centre lists those earlier sessions with "It ran" / "It did not run". Never-started sessions are still resolved by a person, not auto-completed.
 
 ### Changed
 - Once a Completed session's wrap-up is saved, its plan can no longer be changed (`PATCH /api/academic/plan-items/[id]` → 409).
@@ -45,9 +46,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An auto-marked item asks the assessor only for a score check and feedback: the rubric is optional, and an unscored rubric releases the auto score.
 - Tutor marking routes (paper, homework grading, lesson marking) refuse an item the assessor owns (403) or someone else is marking (409). In the console, paper at a centre with an assessor shows "The assessor marks paper work at your centre." instead of the mark form.
 - WF-7: the planner starts a picked student on a subject that has a lesson ready when their most recent subject has none.
+- Parents and students read "Waiting for the centre to confirm" instead of "Not marked" for a past session nobody started (WF-5).
+- Catch-ups: "Overdue" is decided by the centre's calendar day, so a catch-up is "Due today" for all of its due day (chip, the Overdue filter and count, and the nightly job, which now runs per centre in its timezone). The list's Status column is "Progress" and no longer repeats the chip (WF-13).
+- Every form section's visible title is its legend, so screen readers hear it once (the register's "Students", the help page's "New Help Request"); section descriptions are now read too (WF-13).
+- Exercise player: "Fraction strips" only on a fraction question; the shell's Back pill is gone from the exercise and lesson players, which keep their own Exit (WF-13).
+- Public home page: the hybrid illustration shows 5 students, the group size a centre starts with (WF-13).
+- Super admin Home: the settings card says "Settings" (organisation defaults and your home centre) instead of "for your centre" (WF-13).
+- `FeePlan.currency` defaults to AUD (migration `20261209120000_fee_plan_currency_aud`); existing fee plans keep theirs (WF-13).
 
 ### Fixed
 - Audit log From/To filters took the days as UTC days, so in Sydney "From 8 Dec" started at 11 am; they now run from the centre's midnight to the midnight after the To day.
+- A right numeric answer without an explanation no longer says "That number is the answer to the question." (WF-13).
+- The new-ticket form's Subject and Description have accessible names on every screen reader (explicit labels) (WF-13).
 
 ## [2.0.0-beta.8] - 2026-12-08
 

@@ -63,7 +63,7 @@ mindmap
 | GET | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:24 | none found | Ticket | exact |
 | GET | `/api/tickets` | app/api/tickets/route.ts:45 | none found | Ticket | exact |
 | PUT | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:100 | none found | AuditEvent, Ticket, User | exact |
-| POST | `/api/tickets` | app/api/tickets/route.ts:144 | components/parent/AskAboutSession.tsx:35, components/tickets/TicketCreateForm.tsx:24 | AuditEvent, Center, Notification, SLAConfig, StudentSessionEnrollment, Ticket, User | exact |
+| POST | `/api/tickets` | app/api/tickets/route.ts:144 | components/parent/AskAboutSession.tsx:35, components/tickets/TicketCreateForm.tsx:26 | AuditEvent, Center, Notification, SLAConfig, StudentSessionEnrollment, Ticket, User | exact |
 | DELETE | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:221 | none found | AuditEvent, Ticket | exact |
 
 ## Pages
@@ -114,7 +114,7 @@ Start with `repolens analyze --query tickets`. If you add runtime telemetry, car
 | `GET /api/tickets/{id}` | feature endpoint | no static caller found → GET /api/tickets/{id} → app/api/tickets/[id]/route.ts:24 → Ticket | the client and handler locations, then each store boundary | exact |
 | `GET /api/tickets` | feature endpoint | no static caller found → GET /api/tickets → app/api/tickets/route.ts:45 → Ticket | the client and handler locations, then each store boundary | exact |
 | `PUT /api/tickets/{id}` | feature endpoint | no static caller found → PUT /api/tickets/{id} → app/api/tickets/[id]/route.ts:100 → AuditEvent → Ticket → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/tickets` | feature endpoint | components/parent/AskAboutSession.tsx:35 → components/tickets/TicketCreateForm.tsx:24 → POST /api/tickets → app/api/tickets/route.ts:144 → AuditEvent → Center → Notification → SLAConfig → StudentSessionEnrollment → Ticket → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/tickets` | feature endpoint | components/parent/AskAboutSession.tsx:35 → components/tickets/TicketCreateForm.tsx:26 → POST /api/tickets → app/api/tickets/route.ts:144 → AuditEvent → Center → Notification → SLAConfig → StudentSessionEnrollment → Ticket → User | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/tickets/{id}` | feature endpoint | no static caller found → DELETE /api/tickets/{id} → app/api/tickets/[id]/route.ts:221 → AuditEvent → Ticket | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

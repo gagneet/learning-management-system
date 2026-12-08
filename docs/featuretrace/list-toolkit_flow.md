@@ -112,7 +112,7 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_catchups_page_tsx_0["searchParams"]
     n_flow_n_app_dashboard_tutor_catchups_page_tsx_1["parseListParams(TUTOR_CATCHUPS_SPEC)"]
     n_flow_n_app_dashboard_tutor_catchups_page_tsx_0 --> n_flow_n_app_dashboard_tutor_catchups_page_tsx_1
-    n_flow_n_app_dashboard_tutor_catchups_page_tsx_2["tutorCatchupsWhere (own sessions)"]
+    n_flow_n_app_dashboard_tutor_catchups_page_tsx_2["tutorCatchupsWhere (own sessions, centre day)"]
     n_flow_n_app_dashboard_tutor_catchups_page_tsx_1 --> n_flow_n_app_dashboard_tutor_catchups_page_tsx_2
     n_flow_n_app_dashboard_tutor_catchups_page_tsx_3["catchupSla"]
     n_flow_n_app_dashboard_tutor_catchups_page_tsx_2 --> n_flow_n_app_dashboard_tutor_catchups_page_tsx_3
