@@ -43,7 +43,7 @@
 | `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |
-| `parent-absence` | 6 | domain, frontend, router, test | — | — |
+| `parent-absence` | 7 | domain, frontend, router, test | — | — |
 | `parent-assessment` | 3 | frontend, test | — | — |
 | `parent-overview` | 6 | domain, frontend, test | — | — |
 | `parent-session` | 9 | domain, frontend, router, test | — | — |

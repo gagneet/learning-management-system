@@ -23,6 +23,8 @@ export interface ParentSessionHead {
   place: string;
   tutor: string;
   phase: ParentPhase;
+  /** WF-14b: the report dialog may offer "joining online" (hybrid with a link). */
+  online?: boolean;
 }
 
 const CARD = "flex flex-col gap-4 rounded-card border border-line bg-white px-5 py-5 dark:border-gray-700 dark:bg-gray-800";
@@ -84,9 +86,9 @@ function ChildSection({ s, c }: { s: ParentSessionHead; c: ChildDetail }) {
 
       <div className="flex flex-wrap items-start gap-2">
         {c.canReport && (
-          <ReportAbsenceButton sessionId={s.id} studentId={c.studentId} childName={c.first} sessionLabel={`${s.when} · ${s.title}`} reported={false} />
+          <ReportAbsenceButton sessionId={s.id} studentId={c.studentId} childName={c.first} sessionLabel={`${s.when} · ${s.title}`} reported={false} online={s.online} />
         )}
-        {c.canWithdraw && <WithdrawAbsenceButton sessionId={s.id} studentId={c.studentId} childName={c.first} />}
+        {c.canWithdraw && <WithdrawAbsenceButton sessionId={s.id} studentId={c.studentId} childName={c.first} notice={c.notice} />}
         <AskAboutSession sessionId={s.id} studentId={c.studentId} childName={c.first} />
       </div>
     </section>

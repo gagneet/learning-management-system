@@ -35,25 +35,26 @@ mindmap
       m25["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
       m26["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
       m27["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m28["prisma/schema.prisma"]
-    m29["Stores"]
-      m30["Session (PostgreSQL table)"]
-      m31["User (PostgreSQL table)"]
-      m32["AuditEvent (PostgreSQL table)"]
-      m33["GuardianConsent (PostgreSQL table)"]
-      m34["Center (PostgreSQL table)"]
-      m35["AttendanceRecord (PostgreSQL table)"]
-      m36["CatchUpPackage (PostgreSQL table)"]
-      m37["StudentSessionEnrollment (PostgreSQL table)"]
-      m38["HelpRequest (PostgreSQL table)"]
-      m39["VideoParticipant (PostgreSQL table)"]
-    m40["Gaps"]
-      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
-      m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
+      m28["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
+      m29["prisma/schema.prisma"]
+    m30["Stores"]
+      m31["Session (PostgreSQL table)"]
+      m32["User (PostgreSQL table)"]
+      m33["AuditEvent (PostgreSQL table)"]
+      m34["GuardianConsent (PostgreSQL table)"]
+      m35["Center (PostgreSQL table)"]
+      m36["AttendanceRecord (PostgreSQL table)"]
+      m37["CatchUpPackage (PostgreSQL table)"]
+      m38["StudentSessionEnrollment (PostgreSQL table)"]
+      m39["HelpRequest (PostgreSQL table)"]
+      m40["VideoParticipant (PostgreSQL table)"]
+    m41["Gaps"]
+      m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
       m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
-      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
       m45["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
-      m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
+      m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m47["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
 ```
 
 ## Endpoints
@@ -92,6 +93,7 @@ None found.
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/migrations/20261209130000_attendance_location/migration.sql | model |
+| prisma/migrations/20261209140000_attendance_parent_notice/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

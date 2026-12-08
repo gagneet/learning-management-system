@@ -4891,13 +4891,13 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/v1/absences/route.ts",
-          "line": 112
+          "line": 166
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/parent/WithdrawAbsenceButton.tsx:22"
+          "components/parent/WithdrawAbsenceButton.tsx:23"
         ],
         "x-repolens-stores": [
           {
@@ -4951,13 +4951,13 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/absences/route.ts",
-          "line": 27
+          "line": 39
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/parent/ReportAbsenceButton.tsx:98"
+          "components/parent/ReportAbsenceButton.tsx:108"
         ],
         "x-repolens-stores": [
           {

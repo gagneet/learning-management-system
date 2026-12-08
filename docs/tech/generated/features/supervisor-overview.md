@@ -27,23 +27,24 @@ mindmap
       m17["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
       m18["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
       m19["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m20["prisma/schema.prisma"]
-    m21["Code: frontend"]
-      m22["app/dashboard/supervisor/SupervisorAnalyticsView.tsx"]
-    m23["Stores"]
-      m24["Center (PostgreSQL table)"]
-      m25["StudentSessionEnrollment (PostgreSQL table)"]
-      m26["Session (PostgreSQL table)"]
-      m27["AttendanceRecord (PostgreSQL table)"]
-      m28["AgeLessonCompletion (PostgreSQL table)"]
-      m29["User (PostgreSQL table)"]
-      m30["PaperWork (PostgreSQL table)"]
-      m31["HomeworkAssignment (PostgreSQL table)"]
-      m32["Refund (PostgreSQL table)"]
-      m33["Invoice (PostgreSQL table)"]
-      m34["Payment (PostgreSQL table)"]
-      m35["StudentAgeAssessment (PostgreSQL table)"]
-      m36["CatchUpPackage (PostgreSQL table)"]
+      m20["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
+      m21["prisma/schema.prisma"]
+    m22["Code: frontend"]
+      m23["app/dashboard/supervisor/SupervisorAnalyticsView.tsx"]
+    m24["Stores"]
+      m25["Center (PostgreSQL table)"]
+      m26["StudentSessionEnrollment (PostgreSQL table)"]
+      m27["Session (PostgreSQL table)"]
+      m28["AttendanceRecord (PostgreSQL table)"]
+      m29["AgeLessonCompletion (PostgreSQL table)"]
+      m30["User (PostgreSQL table)"]
+      m31["PaperWork (PostgreSQL table)"]
+      m32["HomeworkAssignment (PostgreSQL table)"]
+      m33["Refund (PostgreSQL table)"]
+      m34["Invoice (PostgreSQL table)"]
+      m35["Payment (PostgreSQL table)"]
+      m36["StudentAgeAssessment (PostgreSQL table)"]
+      m37["CatchUpPackage (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -75,6 +76,7 @@ None found.
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/migrations/20261209130000_attendance_location/migration.sql | model |
+| prisma/migrations/20261209140000_attendance_parent_notice/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

@@ -15,7 +15,7 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel } from "@/lib/tutoring/levels";
 import { starsForStudent } from "@/lib/rewards/load";
-import { isAbsent } from "@/lib/absences";
+import { canJoinOnline, isAbsent, noticeLabel } from "@/lib/absences";
 import { recentAttendance } from "@/lib/parent-sessions";
 import { catchUpLine } from "@/lib/parent-session";
 import { chronoAge, expectedYear, levelGap, periodRanges } from "@/lib/supervisor-analytics";
@@ -142,8 +142,9 @@ export default async function ParentDashboardPage() {
             startTime: true,
             sessionMode: true,
             physicalLocation: true,
+            meetingLink: true,
             tutor: { select: { name: true } },
-            attendanceRecords: { where: { studentId: child.id }, select: { status: true } },
+            attendanceRecords: { where: { studentId: child.id }, select: { status: true, parentNotice: true, lateMinutes: true } },
           },
         },
       },
@@ -244,6 +245,8 @@ export default async function ParentDashboardPage() {
         sessionId: s.id,
         canReport: s.status === "SCHEDULED" && s.startTime > now,
         reported: isAbsent(s.attendanceRecords[0]?.status),
+        notice: noticeLabel(s.attendanceRecords[0]),
+        online: canJoinOnline(s),
         label: `${whenLabel(s.startTime, tz)} · ${s.title}`,
         live: s.status === "LIVE",
       }

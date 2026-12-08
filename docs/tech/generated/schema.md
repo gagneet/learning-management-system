@@ -207,6 +207,8 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
     attendancelocation location
+    int lateMinutes
+    parentnotice parentNotice
   }
   e14["AuditEvent"] {
     text id PK
@@ -1234,7 +1236,7 @@ erDiagram
 | `ApprovalRequest` | PostgreSQL table | 16 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `AssessmentAge` | PostgreSQL table | 8 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
 | `AssessmentRubric` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `AttendanceRecord` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261209130000_attendance_location/migration.sql | yes |
+| `AttendanceRecord` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261209130000_attendance_location/migration.sql, prisma/migrations/20261209140000_attendance_parent_notice/migration.sql | yes |
 | `AuditEvent` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Award` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `AwardRedemption` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |

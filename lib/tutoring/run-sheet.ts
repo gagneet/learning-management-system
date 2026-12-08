@@ -4,9 +4,10 @@
 // Related: lib/tutoring/run-sheet-load.ts
 //          app/dashboard/tutor/my-day/page.tsx
 //          lib/tutoring/my-day.ts (sessionPhase, upNext)
-// Tests: tests/api/todays-sessions.test.ts
-import type { AttendanceStatus, PlanItemKind, PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
-import { isAbsent } from "@/lib/absences";
+// WF-14b: a parent's late / joining-online notice shows as a roster chip and a "Told us" line (noticeLabel).
+// Tests: tests/api/todays-sessions.test.ts, tests/api/parent-absence-notice.test.ts
+import type { AttendanceStatus, ParentNotice, PlanItemKind, PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
+import { isAbsent, noticeLabel } from "@/lib/absences";
 import { sessionEnd, sessionPhase } from "@/lib/tutoring/my-day";
 import { needsWrapUp } from "@/lib/tutoring/wrap-up";
 
@@ -33,12 +34,13 @@ export interface RunSheetSession {
     /** WF-3b: wrap-up saved (null on an ended session: outstanding). */
     wrapUpAt: Date | null;
   }[];
-  attendanceRecords: { studentId: string; status: AttendanceStatus }[];
+  /** parentNotice / lateMinutes (WF-14b): the parent said late or joining online. */
+  attendanceRecords: { studentId: string; status: AttendanceStatus; parentNotice?: ParentNotice | null; lateMinutes?: number | null }[];
 }
 
 export type CheckTone = "ok" | "warn" | "info";
 export interface Check {
-  key: "plans" | "labels" | "absent" | "catchups" | "resolve" | "register" | "wrapup" | "paper";
+  key: "plans" | "labels" | "absent" | "notices" | "catchups" | "resolve" | "register" | "wrapup" | "paper";
   label: string;
   tone: CheckTone;
   href?: string;
@@ -117,6 +119,11 @@ export function runSheetChecks(s: RunSheetSession, withCatchUp: Set<string>, now
   }
   const away = enrolments.filter((e) => absent.has(e.student.id)).map(nameOf);
   if (away.length) out.push({ key: "absent", tone: "info", label: `${away.join(", ")} reported absent` });
+  const told = enrolments.flatMap((e) => {
+    const notice = noticeLabel(s.attendanceRecords.find((a) => a.studentId === e.student.id));
+    return notice ? [`${nameOf(e)} ${notice[0].toLowerCase()}${notice.slice(1)}`] : [];
+  });
+  if (told.length) out.push({ key: "notices", tone: "info", label: `Told us: ${told.join(" · ")}` });
   const catchUps = coming.filter((e) => withCatchUp.has(e.student.id)).length;
   if (catchUps) out.push({ key: "catchups", tone: "info", label: `${catchUps} coming with a catch-up open`, href: "/dashboard/tutor/catchups" });
   return out;
@@ -132,11 +139,14 @@ export interface RosterRow {
   planDone: number;
   attendance: string;
   catchUp: boolean;
+  /** WF-14b: "Late ~15 min" / "Joining online" from the parent; null = nothing said. */
+  notice: string | null;
 }
 
 /** Who is booked, what each is doing, and where the register stands. */
 export function rosterRows(s: RunSheetSession, withCatchUp: Set<string>): RosterRow[] {
   const att = new Map(s.attendanceRecords.map((a) => [a.studentId, a.status]));
+  const records = new Map(s.attendanceRecords.map((a) => [a.studentId, a]));
   return s.studentEnrollments.map((e) => {
     const items = planned(e.planItems);
     return {
@@ -146,6 +156,7 @@ export function rosterRows(s: RunSheetSession, withCatchUp: Set<string>): Roster
       planDone: items.filter((i) => i.status === "DONE").length,
       attendance: ATTENDANCE_LABEL[att.get(e.student.id) ?? "PENDING"],
       catchUp: withCatchUp.has(e.student.id),
+      notice: noticeLabel(records.get(e.student.id)),
     };
   });
 }

@@ -122,6 +122,7 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
                     <th scope="row" className="py-2 pr-4 font-medium text-ink dark:text-white">
                       <Link href={`/dashboard/tutor/students/${r.id}`} className="inline-flex min-h-11 items-center hover:underline">{r.name}</Link>
                       {r.catchUp && <span className="ml-2 text-xs font-normal text-ink-3 dark:text-gray-400">catch-up open</span>}
+                      {r.notice && <span className="ml-2 rounded-full bg-[#FDF1E6] px-2 py-0.5 text-xs font-medium text-[#9A4A0C] dark:bg-amber-900/40 dark:text-amber-200">{r.notice}</span>}
                     </th>
                     <td className="py-2 pr-4 text-ink-2 dark:text-gray-300">
                       {r.plan.length === 0 ? (

@@ -10,7 +10,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { secondaryButton } from "@/components/templates/FormPage";
 
-export default function WithdrawAbsenceButton({ sessionId, studentId, childName }: { sessionId: string; studentId: string; childName: string }) {
+/** `notice` (WF-14b): the parent said late / joining online; the button takes that back instead. */
+export default function WithdrawAbsenceButton({ sessionId, studentId, childName, notice }: { sessionId: string; studentId: string; childName: string; notice?: string | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export default function WithdrawAbsenceButton({ sessionId, studentId, childName 
   return (
     <span className="flex flex-col items-start gap-1">
       <button type="button" onClick={withdraw} disabled={busy} className={secondaryButton}>
-        {busy ? "Saving…" : `${childName} can come after all`}
+        {busy ? "Saving…" : notice ? `Take back "${notice}"` : `${childName} can come after all`}
       </button>
       {error && (
         <span role="alert" className="text-[13px] text-[#B42318] dark:text-red-300">

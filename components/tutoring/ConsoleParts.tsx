@@ -36,6 +36,8 @@ export interface ConsoleTile {
   arrived?: boolean;
   /** WF-6: the register read back for one-tap presence (currentPresence); null or absent = not marked. */
   presence?: Presence | null;
+  /** WF-14b: what the parent said before the session ("Late ~15 min", "Joining online"); null or absent = nothing. */
+  notice?: string | null;
   /** WF-6: active in the session with no register mark (suggestPresent). */
   suggestPresent?: boolean;
   /** WF-3a: when the tutor ended the session for this student (ISO); null or absent = still working. */
@@ -165,6 +167,7 @@ export function ConsoleTileButton({ tile: t, selected, onOpen }: { tile: Console
           {t.arrived && " · has arrived"}
         </span>
       )}
+      {t.notice && <span className="w-full text-left font-mono text-[11px] font-semibold text-[#9A4A0C] dark:text-amber-300">Parent: {t.notice}</span>}
       {t.suggestPresent && <span className="w-full text-left font-mono text-[11px] font-semibold text-[#1E4A94] dark:text-blue-300">Here, not on the register</span>}
     </button>
   );

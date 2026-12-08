@@ -36,6 +36,8 @@ export type NotificationType =
   | 'ASSESSMENT_PROMOTED'
   // Parent reports an absence (tutor is told)
   | 'ABSENCE_REPORTED'
+  // WF-14b: a parent says the child will be late or join online (or takes that back)
+  | 'ATTENDANCE_NOTICE'
   // WF-3f: a session report is released to the family
   | 'SESSION_REPORT_READY'
   // WF-5: a session nobody started (daily: the tutor; after 24 h: the centre's admins and supervisors)
@@ -198,6 +200,13 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}`,
     priority: 'MEDIUM',
   },
+  ATTENDANCE_NOTICE: {
+    type: 'ATTENDANCE_NOTICE',
+    title: 'Message about attendance',
+    getMessage: (data) => `${data.studentName}'s parent says they ${data.what} "${data.sessionTitle}" on ${data.sessionDate}${data.reason ? `: ${data.reason}` : "."}`,
+    getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}`,
+    priority: 'MEDIUM',
+  },
   SESSION_REPORT_READY: {
     type: 'SESSION_REPORT_READY',
     title: '📝 Session report ready',
@@ -268,6 +277,7 @@ export function getNotificationIcon(type: NotificationType): string {
     ASSESSMENT_LESSON_SUBMITTED: '📖',
     ASSESSMENT_PROMOTED: '🏆',
     ABSENCE_REPORTED: '📅',
+    ATTENDANCE_NOTICE: '📅',
     SESSION_REPORT_READY: '📝',
     SESSION_UNRESOLVED: '⏰',
     SESSIONS_UNRESOLVED_CENTRE: '⏰',
