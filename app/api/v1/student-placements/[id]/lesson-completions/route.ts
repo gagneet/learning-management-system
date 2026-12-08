@@ -257,8 +257,9 @@ export async function POST(
     const key = { studentId_placementId_lessonId: { studentId: placement.studentId, placementId, lessonId } };
     const verdict = isGrader && (status === "MARKED" || status === "NEEDS_REVISION");
     const prior = verdict ? await prisma.ageLessonCompletion.findUnique({ where: key, select: { id: true } }) : null;
-    if (prior) {
-      const block = await markBlock(user, "LESSON", prior.id, placement.centreId);
+    if (verdict) {
+      // No completion row yet: still the owner check (no draft can exist for it).
+      const block = await markBlock(user, "LESSON", prior?.id ?? null, placement.centreId);
       if (block) return NextResponse.json({ success: false, error: block.error }, { status: block.status });
     }
 

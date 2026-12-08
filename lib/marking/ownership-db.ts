@@ -22,10 +22,11 @@ export interface MarkState {
   released: boolean;
 }
 
-export async function markState(kind: MarkKind, itemId: string, centreId: string): Promise<MarkState> {
+/** `itemId` null = no record yet (e.g. a lesson marked before it was ever submitted): owner only, no draft to find. */
+export async function markState(kind: MarkKind, itemId: string | null, centreId: string): Promise<MarkState> {
   const [hasAssessor, found] = await Promise.all([
     centreHasAssessor(centreId),
-    prisma.workMark.findUnique({
+    itemId === null ? null : prisma.workMark.findUnique({
       where: { kind_itemId: { kind, itemId } },
       select: { centreId: true, status: true, moderation: true, markerId: true, marker: { select: { name: true, role: true } } },
     }),
@@ -42,7 +43,7 @@ export async function markState(kind: MarkKind, itemId: string, centreId: string
 export type MarkBlock = { status: 403 | 409; error: string; markerName?: string } | null;
 
 /** Why this user may not mark the item now: another role owns it (403) or someone else holds it (409). Null = go ahead. */
-export async function markBlock(user: { id: string; role: string }, kind: MarkKind, itemId: string, centreId: string): Promise<MarkBlock> {
+export async function markBlock(user: { id: string; role: string }, kind: MarkKind, itemId: string | null, centreId: string): Promise<MarkBlock> {
   return blockFor(user, await markState(kind, itemId, centreId));
 }
 

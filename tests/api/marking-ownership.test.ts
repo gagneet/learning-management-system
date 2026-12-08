@@ -243,3 +243,12 @@ describe("POST /api/v1/marking-queue/marks — ownership", () => {
     expect(await res.json()).toEqual({ error: "Being marked by John Teacher." });
   });
 });
+
+describe("markBlock with no record yet (review on #110)", () => {
+  it("checks the owner without looking for a draft", async () => {
+    db.user.count.mockResolvedValue(1);
+    expect(await markBlock({ id: "a1", role: "ASSESSOR" }, "LESSON", null, "c1")).toEqual({ status: 403, error: "The tutor checks this work." });
+    expect(await markBlock({ id: "t1", role: "TEACHER" }, "LESSON", null, "c1")).toBeNull();
+    expect(db.workMark.findUnique).not.toHaveBeenCalled();
+  });
+});
