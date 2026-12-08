@@ -1,3 +1,7 @@
+import { InvoiceStatus } from "@prisma/client";
+import { invoiceStatusWhere } from "@/lib/finance/display";
+import { dayRangeInZone } from "@/lib/academic/timezone";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 import { clientIp } from "@/lib/request-ip";
 /**
  * Invoices API
@@ -40,7 +44,7 @@ export async function GET(request: NextRequest) {
     const studentId = searchParams.get("studentId");
     const status = searchParams.get("status");
 
-    const where: any = { centreId };
+    const where: Prisma.InvoiceWhereInput = { centreId };
 
     if (canViewOwn && !canViewAll) {
       if (session.user.role === "PARENT") {
@@ -60,8 +64,9 @@ export async function GET(request: NextRequest) {
       where.studentId = studentId;
     }
 
-    if (status) {
-      where.status = status;
+    // R2-3: "OVERDUE" is derived from the due date by the centre's day; unknown statuses are ignored
+    if (status && (Object.values(InvoiceStatus) as string[]).includes(status)) {
+      Object.assign(where, invoiceStatusWhere(status, dayRangeInZone(new Date(), await centreTimezone(centreId)).start));
     }
 
     const invoices = await prisma.invoice.findMany({
@@ -168,12 +173,12 @@ export async function POST(request: NextRequest) {
     }
 
     const lines: { description: string; quantity: number; unitPrice: Prisma.Decimal; amount: Prisma.Decimal; order: number }[] = [];
-    for (const [index, item] of (body.lineItems as any[]).entries()) {
+    for (const [index, item] of (body.lineItems as { description?: string; quantity?: number; unitPrice?: string | number }[]).entries()) {
       const quantity = item.quantity ?? 1;
       if (!Number.isInteger(quantity) || quantity <= 0) {
         return NextResponse.json({ error: "Line item quantity must be a positive integer" }, { status: 400 });
       }
-      const unitPrice = new Decimal(item.unitPrice);
+      const unitPrice = new Decimal(item.unitPrice ?? NaN);
       if (unitPrice.isNaN() || unitPrice.lt(0)) {
         return NextResponse.json({ error: "Line item unitPrice must be >= 0" }, { status: 400 });
       }

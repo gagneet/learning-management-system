@@ -19,6 +19,8 @@ export interface ParentInvoice {
   balance: number;
   items: { id: string; description: string; quantity: number; amount: number }[];
   payments: { id: string; amount: number; method: PaymentMethod; date: Date; reference: string | null }[];
+  /** R2-3: approved refunds (they already came off `paid`), so receipts − refunds = paid so far. */
+  refunds: { id: string; amount: number; date: Date }[];
   centreSettings: unknown;
   timeZone: string | null;
 }
@@ -40,7 +42,13 @@ export async function loadParentInvoice(parentId: string, invoiceId: string): Pr
       balance: true,
       studentId: true,
       lineItems: { orderBy: { order: "asc" }, select: { id: true, description: true, quantity: true, amount: true } },
-      payments: { orderBy: { paymentDate: "desc" }, select: { id: true, amount: true, method: true, paymentDate: true, reference: true } },
+      payments: {
+        orderBy: { paymentDate: "desc" },
+        select: {
+          id: true, amount: true, method: true, paymentDate: true, reference: true,
+          refunds: { where: { status: { in: ["APPROVED", "PROCESSED"] } }, select: { id: true, amount: true, approvedAt: true, processedDate: true, createdAt: true } },
+        },
+      },
       centre: { select: { settings: true, timezone: true } },
     },
   });
@@ -58,6 +66,7 @@ export async function loadParentInvoice(parentId: string, invoiceId: string): Pr
     balance: inv.balance.toNumber(),
     items: inv.lineItems.map((l) => ({ id: l.id, description: l.description, quantity: l.quantity, amount: l.amount.toNumber() })),
     payments: inv.payments.map((p) => ({ id: p.id, amount: p.amount.toNumber(), method: p.method, date: p.paymentDate, reference: p.reference })),
+    refunds: inv.payments.flatMap((p) => p.refunds.map((r) => ({ id: r.id, amount: r.amount.toNumber(), date: r.processedDate ?? r.approvedAt ?? r.createdAt }))),
     centreSettings: inv.centre.settings,
     timeZone: inv.centre.timezone,
   };

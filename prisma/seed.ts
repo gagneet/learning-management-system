@@ -1916,9 +1916,10 @@ async function main() {
       studentId: student2.id,
       feePlanId: feePlan1.id,
       issueDate: new Date(Date.now() - TEN_DAYS_MS),
-      dueDate: new Date(Date.now()),
+      dueDate: new Date(Date.now() - TEN_DAYS_MS / 2),
       sentAt: new Date(Date.now() - TEN_DAYS_MS),
-      status: 'OVERDUE',
+      // R2-3: overdue is derived from the due date; the stored status is what was paid
+      status: 'PARTIAL',
       subtotal: 450.00,
       tax: 0.00,
       total: 450.00,
@@ -1992,7 +1993,7 @@ async function main() {
       issueDate: new Date(Date.now() - EIGHTY_DAYS_MS),
       dueDate: new Date(Date.now() - SEVENTY_DAYS_MS),
       sentAt: new Date(Date.now() - EIGHTY_DAYS_MS),
-      status: 'OVERDUE',
+      status: 'PARTIAL', // R2-3: overdue by date; $350 of $850 paid
       subtotal: 850.00,
       tax: 0.00,
       total: 850.00,
@@ -3165,7 +3166,7 @@ async function main() {
   console.log('\n💰 FINANCE DATA:');
   console.log('  • 4 fee plans: WEEKLY ($75), MONTHLY ($250), TERM ($850), ANNUAL ($2,550)');
   console.log('  • 4 student accounts with realistic balances');
-  console.log('  • 8 invoices with line items (PAID, PARTIAL, SENT, OVERDUE)');
+  console.log('  • 8 invoices with line items (PAID, PARTIAL, SENT; two past due)');
   console.log('  • 7 payment records (CASH, CHECK, CARD, BANK_TRANSFER)');
   console.log('  • 2 refund requests (1 approved, 1 pending)');
   console.log('  • 17 legacy financial transactions (90-day history)');

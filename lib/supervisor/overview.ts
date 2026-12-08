@@ -5,6 +5,8 @@
 // Layer: service
 // Data flow: session + period → periodRanges (centre timezone) → Prisma (centre-scoped) → lib/supervisor-analytics → SupervisorView
 // Related: app/dashboard/supervisor/page.tsx, app/dashboard/supervisor/export/route.ts, lib/supervisor/export.ts
+import { dayRangeInZone } from "@/lib/academic/timezone";
+import { isOverdue, UNPAID_STATUSES } from "@/lib/finance/display";
 import { levelKey, levelsWithoutTest } from "@/lib/academic/promotion-readiness-db";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import type { Prisma } from "@prisma/client";
@@ -42,7 +44,6 @@ const BASE = "/dashboard/supervisor";
 /** Roles that may open the centre overview (and its export). */
 export const OVERVIEW_ROLES: readonly string[] = ["CENTER_SUPERVISOR", "CENTER_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN"];
 const DAY = 24 * 60 * 60 * 1000;
-const UNPAID = ["SENT", "PARTIAL", "OVERDUE"] as const;
 const yearName = (n: number) => (n === 0 ? "Foundation" : `Year ${n}`);
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const minutesOf = (s: { duration: number | null; startTime: Date; endTime: Date | null }) =>
@@ -114,7 +115,7 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
       select: { submittedAt: true, updatedAt: true, assignedById: true },
     }),
     prisma.refund.count({ where: { ...centre, status: "PENDING" } }),
-    prisma.invoice.count({ where: { ...centre, status: { in: [...UNPAID] } } }),
+    prisma.invoice.count({ where: { ...centre, status: { in: [...UNPAID_STATUSES] } } }),
   ]);
 
   // ── KPIs ────────────────────────────────────────────────────────────────────
@@ -154,7 +155,7 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
     const since = new Date(Math.min(buckets[0].start.getTime(), previous.start.getTime()));
     const [payments, unpaid] = await Promise.all([
       prisma.payment.findMany({ where: { ...centre, paymentDate: { gte: since } }, select: { amount: true, paymentDate: true } }),
-      prisma.invoice.findMany({ where: { ...centre, status: { in: [...UNPAID] } }, select: { balance: true, dueDate: true, status: true } }),
+      prisma.invoice.findMany({ where: { ...centre, status: { in: [...UNPAID_STATUSES] } }, select: { balance: true, dueDate: true, status: true } }),
     ]);
     // Decimal isn't serialisable (and not a number): convert once here
     const paid = payments.map((p) => ({ at: p.paymentDate, amount: p.amount.toNumber() }));
@@ -162,7 +163,9 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
     const [revNow] = sumIntoBuckets([current], paid);
     const [revPrev] = sumIntoBuckets([previous], paid);
     const outstanding = owed.reduce((a, o) => a + o.amount, 0);
-    const overdue = unpaid.filter((i) => i.status === "OVERDUE").length;
+    // R2-3: by the centre's day, the same rule as the fees chart and "Overdue" filter
+    const todayStart = dayRangeInZone(now, tz).start;
+    const overdue = unpaid.filter((i) => isOverdue({ status: i.status, balance: i.balance.toNumber(), dueDate: i.dueDate }, todayStart)).length;
     const collected = sumIntoBuckets(buckets, paid);
     // Outstanding stacks on the month it falls due (earlier/later dues on the edge columns), so the bars add up to the KPI.
     const outstandingBy = sumIntoBuckets(buckets, owed, true);

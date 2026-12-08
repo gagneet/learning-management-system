@@ -11,11 +11,12 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { loadParentInvoice } from "@/lib/parent-invoice";
 import { howToPay, readPaymentInstructions } from "@/lib/payment-instructions";
-import { DEFAULT_TIMEZONE } from "@/lib/academic/timezone";
+import { dayRangeInZone, DEFAULT_TIMEZONE } from "@/lib/academic/timezone";
+import { invoiceDisplay, isOverdue, UNPAID_STATUSES } from "@/lib/finance/display";
 import { card, money, num, shortDate, statusClass, statusLabel, td, th } from "@/components/finance/format";
 import { PageBody } from "@/components/templates";
 
-const OWING = new Set(["SENT", "PARTIAL", "OVERDUE"]);
+const OWING = new Set<string>(UNPAID_STATUSES);
 const H2 = "text-[17px] font-semibold text-ink dark:text-white";
 const ROWS = "[&_tr]:border-t [&_tr]:border-line-soft dark:[&_tr]:border-gray-700";
 
@@ -29,6 +30,10 @@ export default async function ParentInvoicePage({ params }: { params: Promise<{ 
 
   const tz = inv.timeZone ?? DEFAULT_TIMEZONE;
   const owing = OWING.has(inv.status) && inv.balance > 0;
+  // R2-3: overdue by the centre's day, never a stored status
+  const todayStart = dayRangeInZone(new Date(), tz).start;
+  const display = invoiceDisplay(inv, todayStart);
+  const late = isOverdue(inv, todayStart);
   const ways = owing ? howToPay(readPaymentInstructions(inv.centreSettings), inv.number) : [];
 
   return (
@@ -40,10 +45,10 @@ export default async function ParentInvoicePage({ params }: { params: Promise<{ 
         <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400">{inv.childName}</p>
         <h1 className="flex flex-wrap items-center gap-3 text-[30px] font-semibold tracking-[-0.02em] text-ink dark:text-white">
           Invoice {inv.number}
-          <span className={statusClass(inv.status)}>{statusLabel(inv.status)}</span>
+          <span className={statusClass(display.key)}>{display.label}</span>
         </h1>
         <p className="text-sm text-ink-2 dark:text-gray-300">
-          Issued {shortDate(inv.issueDate, tz)} · Due {shortDate(inv.dueDate, tz)}
+          Issued {shortDate(inv.issueDate, tz)} · {late ? "Was due" : "Due"} {shortDate(inv.dueDate, tz)}
         </p>
       </header>
 
@@ -116,6 +121,13 @@ export default async function ParentInvoicePage({ params }: { params: Promise<{ 
                 </td>
                 <td className={td}>{statusLabel(p.method)}</td>
                 <td className={`${td} ${num}`}>{money(p.amount)}</td>
+              </tr>
+            ))}
+            {inv.refunds.map((r) => (
+              <tr key={r.id}>
+                <td className={td}>{shortDate(r.date, tz)}</td>
+                <td className={td}>Refund</td>
+                <td className={`${td} ${num}`}>−{money(r.amount)}</td>
               </tr>
             ))}
           </tbody>

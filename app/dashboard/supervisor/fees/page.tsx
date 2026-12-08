@@ -12,7 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { listHref, listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { INVOICES_SPEC, invoicesWhere } from "@/lib/list-specs";
-import { agingBuckets } from "@/lib/finance/display";
+import { agingBuckets, invoiceDisplay, UNPAID_STATUSES } from "@/lib/finance/display";
+import { dayRangeInZone } from "@/lib/academic/timezone";
 import ListToolbar, { textLink } from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
@@ -51,7 +52,9 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   const p = parseListParams(await searchParams, INVOICES_SPEC);
   const { current, filtered, stateKey } = listState(p, INVOICES_SPEC);
   const statusFilter = p.filters.status as InvoiceStatus | undefined;
-  const where = invoicesWhere(centreId, p);
+  // R2-3: one centre day for the filter, the chart and every chip
+  const todayStart = dayRangeInZone(new Date(), tz).start;
+  const where = invoicesWhere(centreId, p, todayStart);
 
   const [feePlans, invoices, students, total, unpaid] = await Promise.all([
     prisma.feePlan.findMany({
@@ -75,12 +78,12 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       : Promise.resolve([]),
     prisma.invoice.count({ where }),
     prisma.invoice.findMany({
-      where: { centreId, status: { in: ["SENT", "PARTIAL", "OVERDUE"] } },
+      where: { centreId, status: { in: [...UNPAID_STATUSES] } },
       select: { dueDate: true, balance: true, status: true },
     }),
   ]);
 
-  const aging = agingBuckets(unpaid.map((i) => ({ dueDate: i.dueDate, balance: i.balance.toNumber(), status: i.status })), new Date());
+  const aging = agingBuckets(unpaid.map((i) => ({ dueDate: i.dueDate, balance: i.balance.toNumber(), status: i.status })), todayStart);
   const owed = aging.reduce((s, b) => s + b.amount, 0);
   const late = aging.slice(1).reduce((s, b) => s + b.amount, 0);
 
@@ -160,7 +163,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
               </tr>
             </thead>
             <tbody>
-              {invoices.map((inv) => (
+              {invoices.map((i) => ({ ...i, display: invoiceDisplay({ status: i.status, balance: i.balance.toNumber(), dueDate: i.dueDate }, todayStart) })).map((inv) => (
                 <tr key={inv.id}>
                   <td className={TD}>
                     <Link href={`${BASE}/invoices/${inv.id}`} className="inline-flex min-h-11 items-center font-mono font-semibold text-[var(--role-ink,#0E6E78)] underline-offset-4 hover:underline dark:text-blue-300">
@@ -171,7 +174,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                   <td className={`${TD} font-mono text-xs`}>{shortDate(inv.dueDate, tz)}</td>
                   <td className={`${TD} ${num}`}>{money(inv.total.toNumber())}</td>
                   <td className={`${TD} ${num} font-semibold`}>{money(inv.balance.toNumber())}</td>
-                  <td className={TD}><span className={statusClass(inv.status)}>{statusLabel(inv.status)}</span></td>
+                  <td className={TD}><span className={statusClass(inv.display.key)}>{inv.display.label}</span></td>
                   <td className={TD}>
                     {canInvoice && inv.status === "DRAFT" && (
                       <ActionButton url={`/api/finance/invoices/${inv.id}`} method="PATCH" body={{ status: "SENT" }}>

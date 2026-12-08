@@ -16,6 +16,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `refreshLessonProgress`, student Home / levels / awards, parent overview and levels, tutor student pages, promote, report,
   class assessment and Assessment Levels. The three `LESSONS_PER_LEVEL = 25` constants and the literals are gone.
 - A wrap-up Advance on the last lesson of a level keeps that lesson current (it moved to a lesson 7 that did not exist).
+- **Overdue invoices are derived, not stored** (R2-3): nothing ever set an invoice to OVERDUE, so the supervisor overview counted
+  the seeded ones (3) while the ageing chart went by due date (4). One rule in `lib/finance/display.ts` (`isOverdue`,
+  `overdueWhere`, `daysPastDue`, `invoiceDisplay`, `invoiceStatusWhere`): unpaid, something owing, and the due day ended in the
+  centre's zone. The overview count, the ageing chart, the fees "Overdue" filter, `GET /api/finance/invoices?status=OVERDUE`,
+  the staff and parent invoice chips ("Overdue", "Part paid · overdue") and the parent's "Was due …" all use it; an invoice due
+  today is not overdue until the day ends. Migration `20261210090000_invoice_overdue_derived` (data only) sets stored OVERDUE
+  rows back to PARTIAL or SENT; the seed no longer stores OVERDUE.
+- The parent's invoice lists approved refunds under Receipts, so receipts − refunds = "Paid so far" on the page.
+- Parent Home's payments card said "Was due today" on the due day; it now says "Due today".
 - Assessment Levels shows, per subject, the number of lessons and "No lessons" / "No test for this level" instead of "6/25 …
   19 more lessons needed". The supervisor overview's at-risk list names a ready student whose level has no test ("ready in
   Maths, but no test for this level") at once, instead of "promotion test overdue" a week later.

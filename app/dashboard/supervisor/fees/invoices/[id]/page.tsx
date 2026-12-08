@@ -3,6 +3,8 @@
 // Layer: frontend
 // Data flow: auth (FINANCE_INVOICE_VIEW_ALL) → invoice (centre-checked) → Decimal → numbers → DocPage
 // Related: components/templates/DocPage.tsx, components/finance/FinanceForms.tsx, components/finance/format.ts
+import { invoiceDisplay, UNPAID_STATUSES } from "@/lib/finance/display";
+import { dayRangeInZone } from "@/lib/academic/timezone";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import { notFound, redirect } from "next/navigation";
 import { Prisma } from "@prisma/client";
@@ -45,10 +47,12 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
 
   if (!invoice || (user.role !== "SUPER_ADMIN" && invoice.centreId !== user.centerId)) notFound();
   const tz = await centreTimezone(invoice.centreId);
+  // R2-3: overdue by the centre's day
+  const display = invoiceDisplay({ status: invoice.status, balance: invoice.balance.toNumber(), dueDate: invoice.dueDate }, dayRangeInZone(new Date(), tz).start);
 
   const canPay =
     hasPermission(session, Permissions.FINANCE_PAYMENT_CREATE) &&
-    ["SENT", "PARTIAL", "OVERDUE"].includes(invoice.status) &&
+    (UNPAID_STATUSES as readonly string[]).includes(invoice.status) &&
     invoice.balance.gt(0);
   const canRefund = hasPermission(session, Permissions.FINANCE_REFUND_REQUEST);
   const canSend = hasPermission(session, Permissions.FINANCE_INVOICE_CREATE) && invoice.status === "DRAFT";
@@ -61,7 +65,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         title={invoice.invoiceNumber}
         meta={
           <span className="flex flex-wrap items-center gap-2">
-            <span className={statusClass(invoice.status)}>{statusLabel(invoice.status)}</span>
+            <span className={statusClass(display.key)}>{display.label}</span>
             Issued {shortDate(invoice.issueDate, tz)} · Due {shortDate(invoice.dueDate, tz)}
           </span>
         }

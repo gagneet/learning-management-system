@@ -11,7 +11,7 @@ mindmap
         m3["Invoice (template H): a printable document (bill-to, dates, …"]
     m4["🏛 Domain"]
       m5["display.ts"]
-        m6["Aging buckets, status words and outstanding totals for the f…"]
+        m6["Aging buckets, status words, outstanding totals and (R2-3) d…"]
     m7["🧪 Test"]
       m8["finance-display.test.ts"]
         m9["Aging buckets, status words and outstanding totals for the f…"]

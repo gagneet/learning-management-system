@@ -33,7 +33,7 @@
 
 **Step 2** — `lib/finance/display.ts`
 
-> Aging buckets, status words and outstanding totals for the fees, transactions and parent payments pages.
+> Aging buckets, status words, outstanding totals and (R2-3) derived overdue for the fees, transactions and parent payments pages.
 
 **Related files:**
 - `app/dashboard/supervisor/fees/page.tsx, app/dashboard/parent/payments/page.tsx, components/finance/format.ts`
