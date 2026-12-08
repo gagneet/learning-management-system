@@ -46,9 +46,10 @@
       "tag": "tutoring-capacity",
       "layer": "router",
       "description": "List/add/remove students in a session; adds reserve a seat first.",
-      "data_flow": "tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)",
+      "data_flow": "tutor/admin UI → POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10) → reserveSessionSeats → StudentSessionEnrollment (centre-scoped)",
       "related": [
         "lib/tutoring/session-capacity.ts",
+        "lib/tutoring/booking-conflicts.ts",
         "lib/tutoring/capacity.ts"
       ],
       "toggle": null,
@@ -57,7 +58,7 @@
         "StudentSessionEnrollment"
       ],
       "tests": [
-        "tests/api/tutoring-capacity-routes.test.ts"
+        "tests/api/tutoring-capacity-routes.test.ts, tests/api/booking-conflicts.test.ts"
       ],
       "line_no": 1
     },
@@ -251,9 +252,15 @@
     },
     {
       "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "findConflicts (WF-10)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/[sessionId]/students → findConflicts (WF-10)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
       "to": "reserveSessionSeats",
       "type": "data_flow",
-      "label": "POST /api/academic/sessions/[sessionId]/students → reserveSessionSeats"
+      "label": "findConflicts (WF-10) → reserveSessionSeats"
     },
     {
       "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
@@ -264,6 +271,12 @@
     {
       "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
       "to": "lib/tutoring/session-capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/route.ts",
+      "to": "lib/tutoring/booking-conflicts.ts",
       "type": "related",
       "label": ""
     },

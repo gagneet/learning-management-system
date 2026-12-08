@@ -1,11 +1,14 @@
 // @featuretrace:tutoring-plan — Tutor planner: students with their levels, a live preview of each plan, and the level-lesson library.
+// @featuretrace:booking-conflicts — The planner gets each student's sessions for the next 12 weeks, so the picker can mark who is busy.
 // Layer: frontend
-// Data flow: auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings)
-//            → SessionPlannerClient → PlanSessionForm (centre-scoped)
+// Data flow: auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions
+//            for the next 12 weeks) → SessionPlannerClient → PlanSessionForm (centre-scoped)
 // Related: app/dashboard/tutor/planner/SessionPlannerClient.tsx
 //          components/tutoring/PlanSessionForm.tsx
 //          lib/tutoring/session-views.ts
 //          app/api/academic/sessions/manage/route.ts
+//          lib/tutoring/booking-conflicts.ts
+// Tests: tests/api/booking-conflicts.test.ts
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +16,11 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
 import { readTutoringSettings } from "@/lib/tutoring/capacity";
 import { levelLabel } from "@/lib/tutoring/levels";
+import { sessionEnd } from "@/lib/tutoring/my-day";
+
+const DAY_MS = 24 * 60 * 60_000;
+/** How far ahead the picker knows a student's other sessions. */
+const BUSY_WINDOW_DAYS = 84;
 import SessionPlannerClient from "./SessionPlannerClient";
 
 export default async function SessionPlannerPage() {
@@ -22,7 +30,8 @@ export default async function SessionPlannerPage() {
   if (user.role !== "TEACHER" || !user.centerId) redirect("/dashboard");
   const centreId = user.centerId;
 
-  const [timezone, students, centre] = await Promise.all([
+  const now = new Date();
+  const [timezone, students, centre, bookings] = await Promise.all([
     centreTimezone(centreId),
     prisma.user.findMany({
       where: { role: "STUDENT", centerId: centreId },
@@ -43,7 +52,23 @@ export default async function SessionPlannerPage() {
       orderBy: { name: "asc" },
     }),
     prisma.center.findUnique({ where: { id: centreId }, select: { settings: true } }),
+    // WF-10: every student's sessions from yesterday to 12 weeks ahead (not Cancelled).
+    prisma.studentSessionEnrollment.findMany({
+      where: {
+        centreId,
+        session: {
+          centreId,
+          status: { not: "CANCELLED" },
+          startTime: { gte: new Date(now.getTime() - DAY_MS), lt: new Date(now.getTime() + BUSY_WINDOW_DAYS * DAY_MS) },
+        },
+      },
+      select: { studentId: true, session: { select: { title: true, startTime: true, endTime: true, duration: true } } },
+    }),
   ]);
+  const busyOf = (studentId: string) =>
+    bookings
+      .filter((b) => b.studentId === studentId)
+      .map((b) => ({ title: b.session.title, start: b.session.startTime.toISOString(), end: sessionEnd(b.session).toISOString() }));
   const settings = readTutoringSettings(centre?.settings ?? null);
 
   // The library: each placement's current level lesson (centre rows supersede platform rows), with its exercises.
@@ -80,6 +105,7 @@ export default async function SessionPlannerPage() {
       students={students.map((s) => ({
         id: s.id,
         name: s.name ?? "Unnamed student",
+        busy: busyOf(s.id),
         placements: s.studentAgeAssessments.map((p) => {
           const l = lessonFor(p);
           return {

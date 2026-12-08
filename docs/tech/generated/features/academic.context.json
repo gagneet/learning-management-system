@@ -234,7 +234,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 19
+          "line": 27
         }
       ],
       "callers": [],
@@ -358,7 +358,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
-          "line": 19
+          "line": 24
         }
       ],
       "callers": [],
@@ -378,11 +378,11 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/manage/route.ts",
-          "line": 34
+          "line": 37
         }
       ],
       "callers": [
-        "components/tutoring/PlanSessionForm.tsx:108"
+        "components/tutoring/PlanSessionForm.tsx:129"
       ],
       "stores": [
         "AgeAssessmentLesson",
@@ -634,7 +634,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
-          "line": 111
+          "line": 116
         }
       ],
       "callers": [],
@@ -726,7 +726,7 @@
         {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 142
+          "line": 150
         }
       ],
       "callers": [
@@ -735,6 +735,7 @@
       ],
       "stores": [
         "AuditEvent",
+        "Center",
         "HelpRequest",
         "Session",
         "StudentSessionEnrollment"
@@ -1345,6 +1346,10 @@
     },
     {
       "path": "lib/marking/tutor-load.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/booking-conflicts.ts",
       "layer": "service"
     },
     {
@@ -2018,13 +2023,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:19",
+          "app/api/academic/sessions/[sessionId]/route.ts:27",
           "Session",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:19"
+          "app/api/academic/sessions/[sessionId]/route.ts:27"
         ],
         "stores": [
           "Session",
@@ -2166,13 +2171,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/sessions/{sessionId}/students",
-          "app/api/academic/sessions/[sessionId]/students/route.ts:19",
+          "app/api/academic/sessions/[sessionId]/students/route.ts:24",
           "Session",
           "StudentSessionEnrollment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/students/route.ts:19"
+          "app/api/academic/sessions/[sessionId]/students/route.ts:24"
         ],
         "stores": [
           "Session",
@@ -2188,9 +2193,9 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/PlanSessionForm.tsx:108",
+          "components/tutoring/PlanSessionForm.tsx:129",
           "POST /api/academic/sessions/manage",
-          "app/api/academic/sessions/manage/route.ts:34",
+          "app/api/academic/sessions/manage/route.ts:37",
           "AgeAssessmentLesson",
           "AuditEvent",
           "Center",
@@ -2202,10 +2207,10 @@
           "User"
         ],
         "caller_locations": [
-          "components/tutoring/PlanSessionForm.tsx:108"
+          "components/tutoring/PlanSessionForm.tsx:129"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/manage/route.ts:34"
+          "app/api/academic/sessions/manage/route.ts:37"
         ],
         "stores": [
           "AgeAssessmentLesson",
@@ -2510,7 +2515,7 @@
         "static_chain": [
           "no static caller found",
           "POST /api/academic/sessions/{sessionId}/students",
-          "app/api/academic/sessions/[sessionId]/students/route.ts:111",
+          "app/api/academic/sessions/[sessionId]/students/route.ts:116",
           "AuditEvent",
           "Center",
           "Course",
@@ -2521,7 +2526,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/students/route.ts:111"
+          "app/api/academic/sessions/[sessionId]/students/route.ts:116"
         ],
         "stores": [
           "AuditEvent",
@@ -2629,8 +2634,9 @@
           "components/tutoring/ResolveSession.tsx:39",
           "components/tutoring/SessionCloseSettingsForm.tsx:35",
           "PUT /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:142",
+          "app/api/academic/sessions/[sessionId]/route.ts:150",
           "AuditEvent",
+          "Center",
           "HelpRequest",
           "Session",
           "StudentSessionEnrollment"
@@ -2640,10 +2646,11 @@
           "components/tutoring/SessionCloseSettingsForm.tsx:35"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:142"
+          "app/api/academic/sessions/[sessionId]/route.ts:150"
         ],
         "stores": [
           "AuditEvent",
+          "Center",
           "HelpRequest",
           "Session",
           "StudentSessionEnrollment"

@@ -59,6 +59,7 @@
       "callers": [],
       "stores": [
         "AuditEvent",
+        "Center",
         "HelpRequest",
         "Session",
         "StudentSessionEnrollment"
@@ -128,7 +129,15 @@
       "layer": "router"
     },
     {
+      "path": "lib/academic/route-helpers.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/booking-conflicts.ts",
       "layer": "service"
     },
     {
@@ -187,6 +196,10 @@
     },
     {
       "name": "GuardianConsent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
       "kind": "postgres_table"
     },
     {
@@ -304,6 +317,7 @@
           "PUT /api/sessions/{id}",
           "app/api/sessions/[id]/route.ts:17",
           "AuditEvent",
+          "Center",
           "HelpRequest",
           "Session",
           "StudentSessionEnrollment"
@@ -314,6 +328,7 @@
         ],
         "stores": [
           "AuditEvent",
+          "Center",
           "HelpRequest",
           "Session",
           "StudentSessionEnrollment"

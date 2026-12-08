@@ -20,7 +20,7 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 | [WF-7](WF-7-plan-item-integrity.md) | "Done" means done; every student has real work | P1 | Server guard and planner warning done; first-try results todo |
 | [WF-8](WF-8-console-wording.md) | Console states say one thing each | P2 | Wording and summary done; "Waiting for you" queue needs a decision |
 | [WF-9](WF-9-demo-logins.md) | The public demo does not hand out a super admin | P0 | **Left as is by decision (2026-12-08)** |
-| [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | Todo |
+| [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | **Done (unreleased)**: tutor/room block, student warns; planner marks busy students; seed clean. Class schedule generator (SCH-4) and room change on `/mode` still unchecked |
 | [WF-11](WF-11-marking-ownership.md) | One owner per item to mark; the right rubric | P2 | Todo, needs a decision (write-up corrected) |
 | [WF-12](WF-12-parent-gaps.md) | Parent: paying, never-run sessions, level story | P2 | Wording and attendance on the overview done; rest todo |
 | [WF-13](WF-13-polish.md) | Counts, labels and names (polish list) | P3 | Minor items done; five of the first list were not defects |

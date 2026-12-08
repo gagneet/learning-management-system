@@ -12,9 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **First-try accuracy**: the first Check of each question is kept (`ExerciseAttempt.firstTry`, migration `20261208170000_attempt_first_try`); the wrap-up shows "90% (first try 70%)".
 - **Carry-over** (WF-3d): lessons marked "Continue next time" in the wrap-up carry their unfinished items into the student's next booked session, first in the plan, shown to the tutor as "Carried over from Tue 8 Dec". A session booked later picks the work up when its plan is made; saving the wrap-up again with a different outcome takes back copies nobody has started. `SessionPlanItem.carriedFromId` (migration `20261208160000_plan_item_carry_over`).
 - **Reopen** (WF-3c): "Reopen session" on the console's ended banner and "Reopen for [student]" on an ended student's panel. The session's tutor can reopen within the centre's reopen window (default 5 minutes after the end, shown as "until 4:45 pm"); a centre admin or supervisor can reopen at any time until the wrap-up is saved. Reopening the session brings back the students ended at its end (students ended earlier one by one stay ended); a student whose wrap-up is saved is never reopened. A session reopened after its planned end gets 15 more minutes before the automatic close. `POST /api/academic/sessions/[sessionId]/reopen` (`{}` or `{ studentId }`), audited.
+- **Booking conflicts** (WF-10): nobody is booked into two sessions at once. Creating a session, moving one (new start or end) or adding a student checks the centre's other sessions (not Cancelled). A tutor or room clash is refused (409, naming the clashing session and its time); a student clash is a warning that needs a tick (`allowOverlap`), recorded in the audit log. Back-to-back sessions are fine; a session with no end time counts as its duration, else 60 minutes. Shared check: `lib/tutoring/booking-conflicts.ts`.
+- The planner marks a student who is busy at the chosen time ("Busy: also in …") and asks for a tick before booking them anyway.
 
 ### Changed
 - Once a Completed session's wrap-up is saved, its plan can no longer be changed (`PATCH /api/academic/plan-items/[id]` → 409).
+- Demo seed (WF-10): no tutor, room or student is double-booked. The 10:30 "Programming Workshop" clash is now 11:00–12:00, a few one-off sessions moved to stay inside 10:00–4:00 pm, "Saturday Maths (online)" starts at 8:30 am, and seeded sessions that overlap the live room are cancelled.
+- `PUT /api/academic/sessions/[sessionId]` refuses an end time before the start (400).
 
 ## [2.0.0-beta.8] - 2026-12-08
 

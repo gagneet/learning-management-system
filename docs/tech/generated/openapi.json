@@ -1636,13 +1636,13 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/manage/route.ts",
-          "line": 34
+          "line": 37
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/PlanSessionForm.tsx:108"
+          "components/tutoring/PlanSessionForm.tsx:129"
         ],
         "x-repolens-stores": [
           {
@@ -1758,7 +1758,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 19
+          "line": 27
         },
         "x-repolens-resolution": [
           "exact"
@@ -1805,7 +1805,7 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 142
+          "line": 150
         },
         "x-repolens-resolution": [
           "exact"
@@ -1817,6 +1817,10 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
@@ -2036,7 +2040,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
-          "line": 19
+          "line": 24
         },
         "x-repolens-resolution": [
           "exact"
@@ -2083,7 +2087,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/students/route.ts",
-          "line": 111
+          "line": 116
         },
         "x-repolens-resolution": [
           "exact"
@@ -3939,6 +3943,10 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
             "kind": "postgres_table"
           },
           {
