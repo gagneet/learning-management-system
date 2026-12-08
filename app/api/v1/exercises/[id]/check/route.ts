@@ -63,7 +63,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   // WF-3e: keep the first verdict per question, so the tutor sees first-try accuracy beside the final score.
   // ponytail: read-then-write; two checks of the same question at the same instant could both record (the first wins on read).
   const firstTry = Array.isArray(attempt.firstTry) ? (attempt.firstTry as { questionIndex?: unknown }[]) : [];
-  if (gradable && !firstTry.some((f) => f?.questionIndex === questionIndex)) {
+  // Only the student's own checks count (a super admin previewing does not).
+  if (gradable && attempt.studentId === user.id && !firstTry.some((f) => f?.questionIndex === questionIndex)) {
     await prisma.exerciseAttempt.updateMany({
       where: { id: attemptId, status: "IN_PROGRESS" },
       data: { firstTry: [...firstTry, { questionIndex, correct }] as Prisma.InputJsonValue },

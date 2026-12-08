@@ -39,8 +39,8 @@ beforeEach(() => {
   tx.ageLessonCompletion.findUnique.mockResolvedValue(null);
   tx.studentSessionEnrollment.findFirst.mockResolvedValue({ id: "next" });
   tx.sessionPlanItem.findMany.mockResolvedValue([
-    { id: "p1", kind: "COMPUTER", title: "Fractions: computer practice" },
-    { id: "p2", kind: "TUTOR_LED", title: "Fractions: with the tutor" },
+    { id: "p1", kind: "COMPUTER", title: "Fractions: computer practice", exerciseId: "x4" },
+    { id: "p2", kind: "TUTOR_LED", title: "Fractions: with the tutor", exerciseId: null },
   ]);
 });
 
@@ -70,7 +70,7 @@ describe("applyAdvances", () => {
   it("changed from Advance: the session's completion removed, placement and next plan moved back", async () => {
     tx.studentAgeAssessment.findFirst.mockResolvedValue({ ...PLACEMENT, currentLessonNumber: 5 });
     tx.ageLessonCompletion.findUnique.mockResolvedValue(null);
-    tx.sessionPlanItem.findMany.mockResolvedValue([{ id: "p1", kind: "COMPUTER", title: "Decimals: computer practice" }]);
+    tx.sessionPlanItem.findMany.mockResolvedValue([{ id: "p1", kind: "COMPUTER", title: "Decimals: computer practice", exerciseId: "x5" }]);
     await run([change("ADVANCE", "REPEAT")]);
     expect(tx.ageLessonCompletion.deleteMany).toHaveBeenCalledWith({ where: { placementId: "pl1", lessonId: "L4", sessionId: "sess1", status: "COMPLETED" } });
     expect(tx.studentAgeAssessment.update).toHaveBeenCalledWith({ where: { id: "pl1" }, data: { currentLessonNumber: 4 } });
@@ -90,6 +90,17 @@ describe("applyAdvances", () => {
     await run([change(null, "ADVANCE")]);
     expect(tx.ageLessonCompletion.upsert).toHaveBeenCalledTimes(1);
     expect(tx.studentAgeAssessment.update).not.toHaveBeenCalled();
+  });
+
+  it("edge: several computer items keep their place in the lesson's exercise list", async () => {
+    tx.ageAssessmentLesson.findUnique.mockResolvedValue({ ...LESSON4, exercises: [{ id: "x4" }, { id: "x4b" }] });
+    tx.ageAssessmentLesson.findMany.mockResolvedValue([{ ...LESSON5, exercises: [{ id: "x5" }, { id: "x5b" }] }]);
+    tx.sessionPlanItem.findMany.mockResolvedValue([
+      { id: "p1", kind: "COMPUTER", title: "Fractions: computer practice", exerciseId: "x4" },
+      { id: "p3", kind: "COMPUTER", title: "Fractions: more practice", exerciseId: "x4b" },
+    ]);
+    await run([change(null, "ADVANCE")]);
+    expect(tx.sessionPlanItem.update.mock.calls.map((c) => c[0].data.exerciseId)).toEqual(["x5", "x5b"]);
   });
 
   it("edge: no active placement for that level in this centre → nothing", async () => {
@@ -142,6 +153,13 @@ describe("POST /api/v1/exercises/[id]/check: first try kept", () => {
     const res = await post();
     expect(res.status).toBe(200);
     expect(attempt.updateMany).toHaveBeenCalledWith({ where: { id: "a1", status: "IN_PROGRESS" }, data: { firstTry: [{ questionIndex: 0, correct: false }] } });
+  });
+
+  it("a super admin previewing someone else's attempt records nothing", async () => {
+    (auth as Mock).mockResolvedValue({ user: { id: "admin", role: "SUPER_ADMIN" } });
+    attempt.findUnique.mockResolvedValue({ studentId: "s1", exerciseId: "x1", status: "IN_PROGRESS", firstTry: null, exercise: MCQ });
+    expect((await post()).status).toBe(200);
+    expect(attempt.updateMany).not.toHaveBeenCalled();
   });
 
   it("a second check of the same question changes nothing", async () => {

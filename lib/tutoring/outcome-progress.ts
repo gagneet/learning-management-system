@@ -53,15 +53,17 @@ async function repointNextPlan(tx: Prisma.TransactionClient, centreId: string, s
   if (!next) return;
   const items = await tx.sessionPlanItem.findMany({
     where: { enrollmentId: next.id, ageLessonId: from.id, carriedFromId: null, status: "TODO" },
-    select: { id: true, kind: true, title: true },
+    select: { id: true, kind: true, title: true, exerciseId: true },
   });
   for (const i of items) {
+    // The same place in the new lesson's exercise list (a plan made by generateSessionPlans uses the first).
+    const at = i.exerciseId ? Math.max(0, from.exerciseIds.indexOf(i.exerciseId)) : 0;
     await tx.sessionPlanItem.update({
       where: { id: i.id },
       data: {
         ageLessonId: to.id,
         title: i.title.startsWith(from.title) ? to.title + i.title.slice(from.title.length) : i.title,
-        ...(i.kind === "COMPUTER" && { exerciseId: to.exerciseIds[0] ?? null }),
+        ...(i.kind === "COMPUTER" && { exerciseId: to.exerciseIds[at] ?? to.exerciseIds[0] ?? null }),
       },
     });
   }
