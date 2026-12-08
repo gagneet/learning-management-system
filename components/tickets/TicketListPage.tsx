@@ -99,7 +99,7 @@ export default async function TicketListPage({
       description={canViewAll ? "All tickets for your centre, most urgent first." : "Tickets you raised or that are assigned to you."}
       toolbar={
         <>
-          {canCreate && <TicketCreateForm />}
+          {canCreate && <TicketCreateForm parent={user.role === "PARENT"} />}
           <ListToolbar
             id="tickets"
             label="Tickets"

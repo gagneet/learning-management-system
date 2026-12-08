@@ -5,9 +5,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { TICKET_PRIORITIES, TICKET_TYPES, button, card, input, label, primaryFill, secondaryFill } from "./ticketUi";
+import { PARENT_TICKET_TYPES, TICKET_PRIORITIES, TICKET_TYPES, button, card, input, label, primaryFill, secondaryFill, ticketTypeWord } from "./ticketUi";
 
-export default function TicketCreateForm() {
+/** `parent`: offer only the parent-facing types (WF-14; the API refuses the rest from parents). */
+export default function TicketCreateForm({ parent = false }: { parent?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export default function TicketCreateForm() {
         <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">
           Type
           <select name="type" defaultValue="GENERAL" className={input}>
-            {TICKET_TYPES.map((t) => <option key={t} value={t}>{label(t)}</option>)}
+            {(parent ? PARENT_TICKET_TYPES : TICKET_TYPES).map((t) => <option key={t} value={t}>{ticketTypeWord(t, parent)}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-[13px] font-medium text-ink-2 dark:text-gray-200">

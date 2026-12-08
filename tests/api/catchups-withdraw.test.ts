@@ -27,6 +27,11 @@ describe("withdrawCatchUpForAttendance", () => {
     expect(await withdrawCatchUpForAttendance("att1")).not.toBeNull();
   });
 
+  it("positive (WF-14): an absence withdrawn by the parent (record back to not marked) removes the pending catch-up", async () => {
+    m(prisma.attendanceRecord.findUnique).mockResolvedValue({ status: "PENDING", catchUpPackage: pkg("PENDING") });
+    expect(await withdrawCatchUpForAttendance("att1")).toEqual(pkg("PENDING"));
+  });
+
   it("negative: still Absent, Excused, no catch-up, or no record → nothing is removed", async () => {
     for (const record of [
       { status: "ABSENT", catchUpPackage: pkg("PENDING") },

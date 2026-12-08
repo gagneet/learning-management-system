@@ -17,6 +17,10 @@ export type NotificationType =
   | 'SESSION_STARTING'
   | 'SESSION_CANCELLED'
   | 'PARENT_MESSAGE'
+  // WF-14: a parent takes back an absence (tutor told); asks about a session (tutor told); a reply on a ticket (asker told)
+  | 'ABSENCE_WITHDRAWN'
+  | 'TICKET_ASKED'
+  | 'TICKET_REPLY'
   | 'TUTOR_NOTE'
   | 'GOAL_ACHIEVED'
   | 'AWARD_REDEEMED'
@@ -101,6 +105,27 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     title: '💬 Message from Tutor',
     getMessage: (data) => `${data.tutorName} sent you a message about ${data.studentName}`,
     getLink: () => `/dashboard/parent`,
+    priority: 'MEDIUM',
+  },
+  ABSENCE_WITHDRAWN: {
+    type: 'ABSENCE_WITHDRAWN',
+    title: 'Coming after all',
+    getMessage: (data) => `${data.studentName}'s parent says they can come to "${data.sessionTitle}" on ${data.sessionDate} after all.`,
+    getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}`,
+    priority: 'MEDIUM',
+  },
+  TICKET_ASKED: {
+    type: 'TICKET_ASKED',
+    title: 'Question from a parent',
+    getMessage: (data) => `${data.parentName} asked about ${data.studentName}'s session "${data.sessionTitle}" on ${data.sessionDate}.`,
+    getLink: (data) => `/dashboard/tutor/tickets/${data.ticketId}`,
+    priority: 'MEDIUM',
+  },
+  TICKET_REPLY: {
+    type: 'TICKET_REPLY',
+    title: 'Reply to your question',
+    getMessage: (data) => `${data.replierName} replied to "${data.subject}".`,
+    getLink: (data) => `${data.basePath}/${data.ticketId}`,
     priority: 'MEDIUM',
   },
   TUTOR_NOTE: {
@@ -208,6 +233,9 @@ export function getNotificationIcon(type: NotificationType): string {
     SESSION_STARTING: '🔔',
     SESSION_CANCELLED: '❌',
     PARENT_MESSAGE: '💬',
+    ABSENCE_WITHDRAWN: '📅',
+    TICKET_ASKED: '💬',
+    TICKET_REPLY: '💬',
     TUTOR_NOTE: '📋',
     GOAL_ACHIEVED: '🎯',
     AWARD_REDEEMED: '🎁',

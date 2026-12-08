@@ -18,6 +18,8 @@ mindmap
       m10["ticketUi.ts"]
         m11["Shared ticket vocabulary and redesign styles (status / prior…"]
     m12["🧪 Test"]
-      m13["ticket-ui.test.ts"]
-        m14["SLA escalation chip: escalated, past SLA, due within a day, …"]
+      m13["ticket-form-parent.test.ts"]
+        m14["WF-14: a parent's general ticket form offers only parent-fac…"]
+      m15["ticket-ui.test.ts"]
+        m16["SLA escalation chip: escalated, past SLA, due within a day, …"]
 ```

@@ -8,6 +8,7 @@ flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
         n_components_parent_ReportAbsenceButton_tsx["ReportAbsenceButton.tsx<br/><small>'Report absence': a small confirm dialog (optional…</small>"]
+        n_components_parent_WithdrawAbsenceButton_tsx["WithdrawAbsenceButton.tsx<br/><small>WF-14: '{child} can come after all': takes back th…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -22,6 +23,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_parent_absence_withdraw_test_ts["parent-absence-withdraw.test.ts<br/><small>WF-14: a parent withdraws their own absence report…</small>"]
         n_tests_api_parent_absences_test_ts["parent-absences.test.ts<br/><small>A parent reports their child absent from an upcomi…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -53,6 +55,11 @@ flowchart LR
     n_flow_n_components_parent_ReportAbsenceButton_tsx_1 --> n_flow_n_components_parent_ReportAbsenceButton_tsx_2
     n_flow_n_components_parent_ReportAbsenceButton_tsx_3["router.refresh() (centre-scoped)"]
     n_flow_n_components_parent_ReportAbsenceButton_tsx_2 --> n_flow_n_components_parent_ReportAbsenceButton_tsx_3
+    n_flow_n_components_parent_WithdrawAbsenceButton_tsx_0["ParentSessionDetail / ParentSessionsView rows"]
+    n_flow_n_components_parent_WithdrawAbsenceButton_tsx_1["DELETE /api/v1/absences {sessionId, studentId}"]
+    n_flow_n_components_parent_WithdrawAbsenceButton_tsx_0 --> n_flow_n_components_parent_WithdrawAbsenceButton_tsx_1
+    n_flow_n_components_parent_WithdrawAbsenceButton_tsx_2["router.refresh() (centre-scoped)"]
+    n_flow_n_components_parent_WithdrawAbsenceButton_tsx_1 --> n_flow_n_components_parent_WithdrawAbsenceButton_tsx_2
     n_flow_n_lib_absences_ts_0["ReportAbsenceButton"]
     n_flow_n_lib_absences_ts_1["POST /api/v1/absences"]
     n_flow_n_lib_absences_ts_0 --> n_flow_n_lib_absences_ts_1
@@ -64,6 +71,15 @@ flowchart LR
     n_flow_n_lib_absences_ts_3 --> n_flow_n_lib_absences_ts_4
     n_flow_n_lib_absences_ts_5["tutor notification + audit (centre-scoped)"]
     n_flow_n_lib_absences_ts_4 --> n_flow_n_lib_absences_ts_5
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_0["DELETE /api/v1/absences (mocked Prisma)"]
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_1["withdrawCheck"]
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_0 --> n_flow_n_tests_api_parent_absence_withdraw_test_ts_1
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_2["AttendanceRecord"]
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_1 --> n_flow_n_tests_api_parent_absence_withdraw_test_ts_2
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_3["withdrawCatchUpForAttendance"]
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_2 --> n_flow_n_tests_api_parent_absence_withdraw_test_ts_3
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_4["audit (centre-scoped)"]
+    n_flow_n_tests_api_parent_absence_withdraw_test_ts_3 --> n_flow_n_tests_api_parent_absence_withdraw_test_ts_4
     n_flow_n_tests_api_parent_absences_test_ts_0["POST /api/v1/absences (mocked Prisma)"]
     n_flow_n_tests_api_parent_absences_test_ts_1["AttendanceRecord ABSENT"]
     n_flow_n_tests_api_parent_absences_test_ts_0 --> n_flow_n_tests_api_parent_absences_test_ts_1
@@ -78,16 +94,19 @@ flowchart LR
     n_app_api_v1_absences_route_ts -.- n_lib_absences_ts
     n_app_api_v1_absences_route_ts -.- n_components_parent_ReportAbsenceButton_tsx
     n_components_parent_ReportAbsenceButton_tsx -.- n_lib_absences_ts
+    n_components_parent_WithdrawAbsenceButton_tsx -.- n_app_api_v1_absences_route_ts
+    n_components_parent_WithdrawAbsenceButton_tsx -.- n_components_parent_ReportAbsenceButton_tsx
+    n_tests_api_parent_absence_withdraw_test_ts -.- n_app_api_v1_absences_route_ts
     n_tests_api_parent_absences_test_ts -.- n_app_api_v1_absences_route_ts
     n_tests_api_parent_absences_test_ts -.- n_lib_absences_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_components_parent_ReportAbsenceButton_tsx frontendClass
+    class n_components_parent_ReportAbsenceButton_tsx,n_components_parent_WithdrawAbsenceButton_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_v1_absences_route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_absences_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_parent_absences_test_ts testClass
+    class n_tests_api_parent_absence_withdraw_test_ts,n_tests_api_parent_absences_test_ts testClass
 ```

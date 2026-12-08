@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/ticket-ui.test.ts`, `tests/api/ticket-ui.test.ts, tests/ux-lists.spec.ts` |
-| Files in chain | 6 |
+| Files in chain | 7 |
 
 ---
 
@@ -66,7 +66,19 @@
 
 ### 🧪 Test Layer
 
-**Step 6** — `tests/api/ticket-ui.test.ts`
+**Step 6** — `tests/api/ticket-form-parent.test.ts`
+
+> WF-14: a parent's general ticket form offers only parent-facing types (Question, Complaint); staff keep all.
+
+**Data flow:** tests → components/tickets/TicketCreateForm.tsx (opened via a useState shim, renderToStaticMarkup) (global)
+
+**Related files:**
+- `components/tickets/TicketCreateForm.tsx`
+- `components/tickets/ticketUi.ts (PARENT_TICKET_TYPES)`
+
+---
+
+**Step 7** — `tests/api/ticket-ui.test.ts`
 
 > SLA escalation chip: escalated, past SLA, due within a day, or nothing; never colour alone.
 

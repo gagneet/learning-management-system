@@ -4370,7 +4370,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/tickets/route.ts",
-          "line": 31
+          "line": 45
         },
         "x-repolens-resolution": [
           "exact"
@@ -4404,13 +4404,14 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/tickets/route.ts",
-          "line": 128
+          "line": 144
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tickets/TicketCreateForm.tsx:23"
+          "components/parent/AskAboutSession.tsx:35",
+          "components/tickets/TicketCreateForm.tsx:24"
         ],
         "x-repolens-stores": [
           {
@@ -4418,11 +4419,27 @@
             "kind": "postgres_table"
           },
           {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
             "name": "SLAConfig",
             "kind": "postgres_table"
           },
           {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
             "name": "Ticket",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -4603,7 +4620,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/tickets/[id]/comments/route.ts",
-          "line": 22
+          "line": 31
         },
         "x-repolens-resolution": [
           "exact"
@@ -4650,7 +4667,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/tickets/[id]/comments/route.ts",
-          "line": 84
+          "line": 93
         },
         "x-repolens-resolution": [
           "exact"
@@ -4659,6 +4676,10 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
             "kind": "postgres_table"
           },
           {
@@ -4847,6 +4868,66 @@
       }
     },
     "/api/v1/absences": {
+      "delete": {
+        "operationId": "delete_api_v1_absences",
+        "summary": "Handled by DELETE (app/api/v1/absences/route.ts)",
+        "tags": [
+          "absences"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/v1/absences/route.ts",
+          "line": 112
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/parent/WithdrawAbsenceButton.tsx:22"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AttendanceRecord",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "CatchUpPackage",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "absences",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
       "post": {
         "operationId": "post_api_v1_absences",
         "summary": "Handled by POST (app/api/v1/absences/route.ts)",
@@ -4862,7 +4943,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/absences/route.ts",
-          "line": 23
+          "line": 27
         },
         "x-repolens-resolution": [
           "exact"
@@ -8323,7 +8404,6 @@
   "x-repolens-build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
   "x-repolens-complete": false,
   "x-repolens-incomplete-reasons": [
-    "JAVASCRIPT_PARSE_ERROR x1 (e.g. tests/api/parent-absences.test.ts:19)",
     "SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)"
   ],
   "x-repolens-unserved-calls": [

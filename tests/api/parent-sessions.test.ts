@@ -108,6 +108,16 @@ describe("ParentSessionsView", () => {
     expect(html).toMatch(/aria-label="Report absence: [^"]+"/);
   });
 
+  it("WF-14: every row opens its session page; a reported absence can be taken back before the start", () => {
+    const html = renderToStaticMarkup(h(ParentSessionsView, { v }));
+    expect(html).toContain('href="/dashboard/parent/sessions/se1"');
+    expect(html).toContain('href="/dashboard/parent/sessions/se3"');
+    const reported = sessionRows([row({ attendance: "ABSENT" })], NOW, TZ);
+    const t = text(renderToStaticMarkup(h(ParentSessionsView, { v: { ...v, upcoming: groupByDay(reported, NOW, TZ) } })));
+    expect(t).toContain("Absence reported");
+    expect(t).toContain("Aarav can come after all");
+  });
+
   it("empty states in words", () => {
     const t = text(renderToStaticMarkup(h(ParentSessionsView, { v: { ...v, upcoming: [], past: [] } })));
     expect(t).toContain("No upcoming sessions for Aarav.");

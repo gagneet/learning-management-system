@@ -27,7 +27,8 @@
 **Related files:**
 - `app/dashboard/parent/sessions/page.tsx`
 - `lib/parent-sessions.ts`
-- `components/parent/ReportAbsenceButton.tsx`
+- `components/parent/ReportAbsenceButton.tsx, components/parent/WithdrawAbsenceButton.tsx`
+- `app/dashboard/parent/sessions/[id]/page.tsx (WF-14: each row links to its session page)`
 
 ---
 

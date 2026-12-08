@@ -1,3 +1,9 @@
+// @featuretrace:parent-session — WF-14: POST with {sessionId, studentId} from a parent = "Ask about this session": own child only,
+// server-written subject and context, assigned to the session's tutor (told by notification); parents limited to PARENT_TICKET_TYPES.
+// Layer: router
+// Data flow: AskAboutSession / TicketCreateForm → POST /api/tickets → Ticket (centre from the session) → Notification TICKET_ASKED → audit (centre-scoped)
+// Related: lib/parent-session.ts, components/parent/AskAboutSession.tsx, components/tickets/ticketUi.ts
+// Tests: tests/api/parent-session-ticket.test.ts
 import { clientIp } from "@/lib/request-ip";
 /**
  * Tickets API - Operations Support Ticketing System
@@ -16,6 +22,14 @@ import { auditCreate } from "@/lib/audit";
 import { Role, TicketPriority, TicketStatus, TicketType } from "@prisma/client";
 import { isOneOf } from "@/lib/academic/route-helpers";
 import { createWithUniqueNumber, errorToResponse } from "@/app/api/finance/_lib/shared";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { whenLabel } from "@/lib/parent-overview";
+import { sessionTicketText } from "@/lib/parent-session";
+import { createNotification } from "@/lib/notifications";
+import { PARENT_TICKET_TYPES } from "@/components/tickets/ticketUi";
+
+/** Longest question a parent sends with "Ask about this session" (the server adds a line naming the session). */
+const ASK_MAX = 1500;
 
 /**
  * GET /api/tickets
@@ -124,6 +138,8 @@ export async function GET(request: NextRequest) {
  * - description: string (required)
  * - type: TicketType (required)
  * - priority: TicketPriority (required)
+ * - sessionId + studentId (WF-14, parents only): "Ask about this session". The server writes the subject and the opening line
+ *   (child, session, tutor), assigns the ticket to the session's tutor and tells them. Parents may raise PARENT_TICKET_TYPES only.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -137,26 +153,74 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const body = await request.json();
+    const body = (await request.json().catch(() => null)) as {
+      subject?: string; title?: string; description?: string; type?: string; priority?: string; [key: string]: unknown;
+    } | null;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+    }
 
     // Security: Prevent centreId injection
     preventCentreIdInjection(body);
 
     // Validate required fields
-    const subject = body.subject || body.title;
-    if (!subject || !body.description || !body.type || !body.priority) {
+    let subject: string = body.subject || body.title || "";
+    let description: string = body.description ?? "";
+    if ((!subject && !body.sessionId) || !body.description || !body.type || !body.priority) {
       return NextResponse.json(
         { error: "Missing required fields: subject, description, type, priority" },
         { status: 400 }
       );
+    }
+    if (!isOneOf(TicketType, body.type) || !isOneOf(TicketPriority, body.priority)) {
+      return NextResponse.json({ error: "Invalid type or priority" }, { status: 400 });
+    }
+    const type: TicketType = body.type;
+    const priority: TicketPriority = body.priority;
+    const isParent = session.user.role === "PARENT";
+    // WF-14: IT, inventory and maintenance are the centre's own work, not something a family raises.
+    if (isParent && !(PARENT_TICKET_TYPES as readonly TicketType[]).includes(type)) {
+      return NextResponse.json({ error: "Parents can send a question or a complaint." }, { status: 403 });
+    }
+
+    // WF-14: "Ask about this session". Only the parent's own child, in a session of the parent's centre; anything else is not found.
+    let assignedToId: string | null = null;
+    let asked: { tutorId: string; studentName: string; sessionTitle: string; sessionDate: string } | null = null;
+    if (body.sessionId !== undefined) {
+      if (!isParent) return NextResponse.json({ error: "sessionId is for parents' questions" }, { status: 400 });
+      if (typeof body.sessionId !== "string" || typeof body.studentId !== "string" || typeof description !== "string") {
+        return NextResponse.json({ error: "sessionId, studentId and description are required" }, { status: 400 });
+      }
+      description = description.trim();
+      if (description.length < 10 || description.length > ASK_MAX) {
+        return NextResponse.json({ error: `Write between 10 and ${ASK_MAX} characters.` }, { status: 400 });
+      }
+      const student = await prisma.user.findUnique({ where: { id: body.studentId }, select: { name: true, role: true, parentId: true } });
+      const enrolment =
+        student && student.role === "STUDENT" && student.parentId === session.user.id
+          ? await prisma.studentSessionEnrollment.findUnique({
+              where: { sessionId_studentId: { sessionId: body.sessionId, studentId: body.studentId } },
+              select: { session: { select: { title: true, startTime: true, centreId: true, tutorId: true, tutor: { select: { name: true } } } } },
+            })
+          : null;
+      if (!student || !enrolment || enrolment.session.centreId !== session.user.centerId) {
+        return NextResponse.json({ error: "Not found" }, { status: 404 });
+      }
+      const s = enrolment.session;
+      const when = whenLabel(s.startTime, await centreTimezone(s.centreId));
+      const text = sessionTicketText({ child: student.name, title: s.title, when, tutor: s.tutor.name ?? "the tutor" });
+      subject = text.subject;
+      description = `${text.context}\n\n${description}`;
+      assignedToId = s.tutorId;
+      asked = { tutorId: s.tutorId, studentName: student.name, sessionTitle: s.title, sessionDate: when };
     }
 
     // Get SLA config for this ticket type and priority
     const slaConfig = await prisma.sLAConfig.findFirst({
       where: {
         centreId: session.user.centerId,
-        ticketType: body.type,
-        priority: body.priority,
+        ticketType: type,
+        priority,
       },
     });
 
@@ -175,10 +239,11 @@ export async function POST(request: NextRequest) {
       data: {
         ticketNumber,
         subject,
-        description: body.description,
-        type: body.type,
-        priority: body.priority,
+        description,
+        type,
+        priority,
         status: "OPEN",
+        assignedToId,
         slaDueAt,
         centreId,
         createdById: session.user.id,
@@ -210,6 +275,24 @@ export async function POST(request: NextRequest) {
       session.user.centerId,
       clientIp(request)
     );
+
+    // The tutor hears about a parent's question straight away; the ticket is there either way.
+    if (asked) {
+      const n = createNotification("TICKET_ASKED", asked.tutorId, {
+        parentName: session.user.name ?? "A parent",
+        studentName: asked.studentName,
+        sessionTitle: asked.sessionTitle,
+        sessionDate: asked.sessionDate,
+        ticketId: ticket.id,
+      });
+      try {
+        await prisma.notification.create({
+          data: { type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { ticketId: ticket.id } },
+        });
+      } catch (e) {
+        console.error("Ticket notification failed:", e);
+      }
+    }
 
     return NextResponse.json({ ticket }, { status: 201 });
   } catch (error) {

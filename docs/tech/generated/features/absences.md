@@ -9,37 +9,40 @@ A feature group is a route area named by its first path segment, not a business 
 mindmap
   root(("absences"))
     m1["API"]
-      m2["POST /api/v1/absences"]
-    m3["Code: router"]
-      m4["app/api/v1/absences/route.ts"]
-    m5["Code: service"]
-      m6["lib/academic/route-helpers.ts"]
-      m7["lib/audit.ts"]
-      m8["lib/catchups.ts"]
-    m9["Code: model"]
-      m10["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m11["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m12["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
-      m13["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m14["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m15["prisma/schema.prisma"]
-    m16["Code: frontend"]
-      m17["components/parent/ReportAbsenceButton.tsx"]
-    m18["Stores"]
-      m19["Center (PostgreSQL table)"]
-      m20["User (PostgreSQL table)"]
-      m21["StudentSessionEnrollment (PostgreSQL table)"]
-      m22["AttendanceRecord (PostgreSQL table)"]
-      m23["Notification (PostgreSQL table)"]
+      m2["DELETE /api/v1/absences"]
+      m3["POST /api/v1/absences"]
+    m4["Code: router"]
+      m5["app/api/v1/absences/route.ts"]
+    m6["Code: service"]
+      m7["lib/academic/route-helpers.ts"]
+      m8["lib/audit.ts"]
+      m9["lib/catchups.ts"]
+    m10["Code: model"]
+      m11["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m12["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m13["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m14["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m15["prisma/migrations/20261209130000_attendance_location/migration.sql"]
+      m16["prisma/schema.prisma"]
+    m17["Code: frontend"]
+      m18["components/parent/ReportAbsenceButton.tsx"]
+      m19["components/parent/WithdrawAbsenceButton.tsx"]
+    m20["Stores"]
+      m21["AttendanceRecord (PostgreSQL table)"]
+      m22["CatchUpPackage (PostgreSQL table)"]
+      m23["Center (PostgreSQL table)"]
       m24["AuditEvent (PostgreSQL table)"]
-      m25["CatchUpPackage (PostgreSQL table)"]
+      m25["User (PostgreSQL table)"]
+      m26["StudentSessionEnrollment (PostgreSQL table)"]
+      m27["Notification (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:23 | components/parent/ReportAbsenceButton.tsx:98 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+| DELETE | `/api/v1/absences` | app/api/v1/absences/route.ts:112 | components/parent/WithdrawAbsenceButton.tsx:22 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:27 | components/parent/ReportAbsenceButton.tsx:98 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
 
 ## Pages
 
@@ -51,6 +54,7 @@ None found.
 |---|---|
 | app/api/v1/absences/route.ts | router |
 | components/parent/ReportAbsenceButton.tsx | frontend |
+| components/parent/WithdrawAbsenceButton.tsx | frontend |
 | lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
 | lib/catchups.ts | service |
@@ -73,7 +77,8 @@ Start with `repolens analyze --query absences`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:98 → POST /api/v1/absences → app/api/v1/absences/route.ts:23 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/absences` | feature endpoint | components/parent/WithdrawAbsenceButton.tsx:22 → DELETE /api/v1/absences → app/api/v1/absences/route.ts:112 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:98 → POST /api/v1/absences → app/api/v1/absences/route.ts:27 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

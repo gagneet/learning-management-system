@@ -1,7 +1,7 @@
 {
   "tag": "tickets",
   "generated_by": "repolens featuretrace map",
-  "node_count": 6,
+  "node_count": 7,
   "nodes": [
     {
       "file": "components/tickets/TicketCreateForm.tsx",
@@ -84,6 +84,22 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/ticket-form-parent.test.ts",
+      "tag": "tickets",
+      "layer": "test",
+      "description": "WF-14: a parent's general ticket form offers only parent-facing types (Question, Complaint); staff keep all.",
+      "data_flow": "tests → components/tickets/TicketCreateForm.tsx (opened via a useState shim, renderToStaticMarkup) (global)",
+      "related": [
+        "components/tickets/TicketCreateForm.tsx",
+        "components/tickets/ticketUi.ts (PARENT_TICKET_TYPES)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/ticket-ui.test.ts",
       "tag": "tickets",
       "layer": "test",
@@ -133,6 +149,24 @@
     {
       "from": "components/tickets/ticketUi.ts",
       "to": "app/dashboard/supervisor/governance/* (reuses badge / card / input / button)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ticket-form-parent.test.ts",
+      "to": "components/tickets/TicketCreateForm.tsx (opened via a useState shim, renderToStaticMarkup) (global)",
+      "type": "data_flow",
+      "label": "tests → components/tickets/TicketCreateForm.tsx (opened via a useState shim, renderToStaticMarkup) (global)"
+    },
+    {
+      "from": "tests/api/ticket-form-parent.test.ts",
+      "to": "components/tickets/TicketCreateForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/ticket-form-parent.test.ts",
+      "to": "components/tickets/ticketUi.ts (PARENT_TICKET_TYPES)",
       "type": "related",
       "label": ""
     },

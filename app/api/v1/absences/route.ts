@@ -7,14 +7,18 @@
 //          lib/catchups.ts
 //          components/parent/ReportAbsenceButton.tsx
 // Table: AttendanceRecord, CatchUpPackage, Notification, AuditEvent
-// Tests: tests/api/parent-absences.test.ts
+// DELETE (WF-14): the parent takes back their own report before the session starts ("{child} can come after all"):
+//            withdrawCheck → record back to unmarked → withdrawCatchUpForAttendance → record removed (if no started catch-up hangs on it)
+//            → tutor Notification → audit
+// Tests: tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import type { Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
-import { ensureCatchUpForAbsence } from "@/lib/catchups";
+import { ensureCatchUpForAbsence, withdrawCatchUpForAttendance } from "@/lib/catchups";
+import { withdrawCheck } from "@/lib/parent-session";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { createNotification } from "@/lib/notifications";
 import { whenLabel } from "@/lib/parent-overview";
@@ -102,4 +106,72 @@ export async function POST(request: NextRequest) {
   });
 
   return NextResponse.json({ status: "ABSENT", alreadyReported: false, attendanceId: record.id, catchUpPackageId: catchUp?.id ?? null }, { status: 201 });
+}
+
+/** DELETE {sessionId, studentId}: withdraw this parent's own absence report, until the session starts (then 409). */
+export async function DELETE(request: NextRequest) {
+  const session = await auth();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const { user } = session;
+  if (user.role !== "PARENT") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid body" }, { status: 400 });
+  if ("centreId" in body || "centerId" in body) return NextResponse.json({ error: "centreId cannot be sent" }, { status: 400 });
+  const v = validateAbsence(body);
+  if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
+  const { sessionId, studentId } = v.value;
+
+  const student = await prisma.user.findUnique({ where: { id: studentId }, select: { id: true, name: true, role: true, parentId: true } });
+  if (!student || student.role !== "STUDENT" || student.parentId !== user.id) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const enrolment = await prisma.studentSessionEnrollment.findUnique({
+    where: { sessionId_studentId: { sessionId, studentId } },
+    select: { session: { select: { id: true, title: true, status: true, startTime: true, centreId: true, tutorId: true } } },
+  });
+  if (!enrolment) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const s = enrolment.session;
+
+  const record = await prisma.attendanceRecord.findUnique({
+    where: { sessionId_studentId: { sessionId, studentId } },
+    select: { id: true, status: true, notes: true },
+  });
+  const check = withdrawCheck(s, record, new Date());
+  if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
+  const rec = record!;
+
+  // Back to "not marked" first, so the catch-up rule sees no absence; then remove the record unless a catch-up the child
+  // already started still hangs on it (that work is never thrown away).
+  await prisma.attendanceRecord.update({ where: { id: rec.id }, data: { status: "PENDING", notes: null } });
+  const withdrawn = await withdrawCatchUpForAttendance(rec.id);
+  const recordRemoved = (await prisma.catchUpPackage.count({ where: { attendanceId: rec.id } })) === 0;
+  if (recordRemoved) await prisma.attendanceRecord.delete({ where: { id: rec.id } });
+
+  const n = createNotification("ABSENCE_WITHDRAWN", s.tutorId, {
+    studentName: student.name,
+    sessionTitle: s.title,
+    sessionDate: whenLabel(s.startTime, await centreTimezone(s.centreId)),
+    sessionId: s.id,
+  });
+  try {
+    await prisma.notification.create({
+      data: { type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { sessionId: s.id, studentId } },
+    });
+  } catch (e) {
+    console.error("Absence withdrawal notification failed:", e);
+  }
+
+  await createAuditLog({
+    userId: user.id,
+    userName: user.name ?? "",
+    userRole: user.role as Role,
+    action: "DELETE",
+    resourceType: "AttendanceRecord",
+    resourceId: rec.id,
+    beforeState: { status: rec.status, notes: rec.notes },
+    afterState: { status: recordRemoved ? null : "PENDING", sessionId, studentId, catchUpPackageWithdrawn: withdrawn?.id ?? null },
+    centreId: s.centreId,
+    ipAddress: clientIp(request),
+  });
+
+  return NextResponse.json({ withdrawn: true, catchUpWithdrawn: withdrawn !== null, recordRemoved });
 }

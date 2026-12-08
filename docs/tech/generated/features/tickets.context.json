@@ -33,7 +33,7 @@
         {
           "symbol": "GET",
           "file": "app/api/tickets/[id]/comments/route.ts",
-          "line": 22
+          "line": 31
         }
       ],
       "callers": [],
@@ -53,12 +53,13 @@
         {
           "symbol": "POST",
           "file": "app/api/tickets/[id]/comments/route.ts",
-          "line": 84
+          "line": 93
         }
       ],
       "callers": [],
       "stores": [
         "AuditEvent",
+        "Notification",
         "Ticket",
         "TicketComment"
       ],
@@ -93,7 +94,7 @@
         {
           "symbol": "GET",
           "file": "app/api/tickets/route.ts",
-          "line": 31
+          "line": 45
         }
       ],
       "callers": [],
@@ -133,16 +134,21 @@
         {
           "symbol": "POST",
           "file": "app/api/tickets/route.ts",
-          "line": 128
+          "line": 144
         }
       ],
       "callers": [
-        "components/tickets/TicketCreateForm.tsx:23"
+        "components/parent/AskAboutSession.tsx:35",
+        "components/tickets/TicketCreateForm.tsx:24"
       ],
       "stores": [
         "AuditEvent",
+        "Center",
+        "Notification",
         "SLAConfig",
-        "Ticket"
+        "StudentSessionEnrollment",
+        "Ticket",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -188,8 +194,16 @@
       "layer": "router"
     },
     {
+      "path": "components/parent/AskAboutSession.tsx",
+      "layer": "frontend"
+    },
+    {
       "path": "components/tickets/TicketCreateForm.tsx",
       "layer": "frontend"
+    },
+    {
+      "path": "lib/academic/route-helpers.ts",
+      "layer": "service"
     },
     {
       "path": "lib/audit.ts",
@@ -197,6 +211,18 @@
     },
     {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208120000_enrollment_ended/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208140000_session_wrap_up/migration.sql",
       "layer": "model"
     },
     {
@@ -218,11 +244,23 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Notification",
+      "kind": "postgres_table"
+    },
+    {
       "name": "User",
       "kind": "postgres_table"
     },
     {
+      "name": "StudentSessionEnrollment",
+      "kind": "postgres_table"
+    },
+    {
       "name": "SLAConfig",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
       "kind": "postgres_table"
     }
   ],
@@ -308,13 +346,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/tickets/{id}/comments",
-          "app/api/tickets/[id]/comments/route.ts:22",
+          "app/api/tickets/[id]/comments/route.ts:31",
           "Ticket",
           "TicketComment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/[id]/comments/route.ts:22"
+          "app/api/tickets/[id]/comments/route.ts:31"
         ],
         "stores": [
           "Ticket",
@@ -332,17 +370,19 @@
         "static_chain": [
           "no static caller found",
           "POST /api/tickets/{id}/comments",
-          "app/api/tickets/[id]/comments/route.ts:84",
+          "app/api/tickets/[id]/comments/route.ts:93",
           "AuditEvent",
+          "Notification",
           "Ticket",
           "TicketComment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/[id]/comments/route.ts:84"
+          "app/api/tickets/[id]/comments/route.ts:93"
         ],
         "stores": [
           "AuditEvent",
+          "Notification",
           "Ticket",
           "TicketComment"
         ],
@@ -380,12 +420,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/tickets",
-          "app/api/tickets/route.ts:31",
+          "app/api/tickets/route.ts:45",
           "Ticket"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/tickets/route.ts:31"
+          "app/api/tickets/route.ts:45"
         ],
         "stores": [
           "Ticket"
@@ -426,23 +466,33 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tickets/TicketCreateForm.tsx:23",
+          "components/parent/AskAboutSession.tsx:35",
+          "components/tickets/TicketCreateForm.tsx:24",
           "POST /api/tickets",
-          "app/api/tickets/route.ts:128",
+          "app/api/tickets/route.ts:144",
           "AuditEvent",
+          "Center",
+          "Notification",
           "SLAConfig",
-          "Ticket"
+          "StudentSessionEnrollment",
+          "Ticket",
+          "User"
         ],
         "caller_locations": [
-          "components/tickets/TicketCreateForm.tsx:23"
+          "components/parent/AskAboutSession.tsx:35",
+          "components/tickets/TicketCreateForm.tsx:24"
         ],
         "handler_locations": [
-          "app/api/tickets/route.ts:128"
+          "app/api/tickets/route.ts:144"
         ],
         "stores": [
           "AuditEvent",
+          "Center",
+          "Notification",
           "SLAConfig",
-          "Ticket"
+          "StudentSessionEnrollment",
+          "Ticket",
+          "User"
         ],
         "resolution": [
           "exact"
