@@ -1,10 +1,12 @@
 // @featuretrace:session-wrap-up — Save the wrap-up for students whose part of the session has ended: outcome per lesson, a note for the family.
 // @featuretrace:carry-over — WF-3d: saving the wrap-up carries Continue work into the next booked plan (carryAfterWrapUp).
+// @featuretrace:outcome-progress — WF-3e: saving the wrap-up applies Advance (next lesson, next plan re-pointed).
 // Layer: router
 // Data flow: wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)
 // Related: lib/tutoring/wrap-up.ts
 //          lib/tutoring/wrap-up-load.ts
 //          lib/tutoring/carry-over.ts
+//          lib/tutoring/outcome-progress.ts
 //          lib/tutoring/close-settings.ts (wrapUpDays)
 //          app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx
 // Table: SessionOutcome, StudentSessionEnrollment
@@ -19,6 +21,8 @@ import { closeSettingsFor } from "@/lib/tutoring/close-settings";
 import { FAMILY_NOTE_MAX, needsWrapUp, OUTCOMES, wrapUpDeadline } from "@/lib/tutoring/wrap-up";
 import { loadWrapUp } from "@/lib/tutoring/wrap-up-load";
 import { carryAfterWrapUp } from "@/lib/tutoring/carry-over";
+import { applyAdvances, type OutcomeChange } from "@/lib/tutoring/outcome-progress";
+import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 
 const LEADERS = ["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"];
 const REASON_MAX = 500;
@@ -105,7 +109,16 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       });
     }
 
-    await prisma.$transaction(async (tx) => {
+    // WF-3e: what each outcome was before this save, so only changes to or from Advance move the placement.
+    const changes: OutcomeChange[] = rows.flatMap((r) =>
+      r.outcomes.map((o) => ({
+        studentId: r.studentId,
+        ageLessonId: o.ageLessonId,
+        before: byId.get(r.studentId)?.lessons.find((l) => l.ageLessonId === o.ageLessonId)?.saved?.outcome ?? null,
+        after: o.outcome,
+      })),
+    );
+    const advanced = await prisma.$transaction(async (tx) => {
       await tx.sessionOutcome.deleteMany({ where: { enrollmentId: { in: rows.map((r) => r.enrollmentId) } } });
       await tx.sessionOutcome.createMany({
         data: rows.flatMap((r) =>
@@ -120,7 +133,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }
       // WF-3d: Continue work starts the student's next booked plan (or waits for it).
       await carryAfterWrapUp(tx, { centreId: s.centreId, now, students: rows });
+      // WF-3e: Advance moves the student to the next lesson; Repeat and Continue keep it.
+      return applyAdvances(tx, { centreId: s.centreId, sessionId: s.id, now, byId: user.id, changes });
     });
+    for (const p of advanced) await refreshLessonProgress(p);
 
     await auditUpdate(
       user.id,

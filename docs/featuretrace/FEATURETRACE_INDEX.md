@@ -38,6 +38,7 @@
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
 | `marketing-site` | 23 | domain, frontend, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
+| `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |
 | `parent-absence` | 4 | domain, frontend, router, test | — | — |

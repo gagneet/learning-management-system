@@ -3,9 +3,10 @@
 // Data flow: lesson player Check → POST /api/v1/exercises/[id]/check → checkOneAnswer (gradeAnswers) → { correct, explanation? }
 // Related: lib/exercises.ts
 //          components/exercises/ExercisePlayer.tsx
-// Table: ExerciseAttempt (read only)
+// Table: ExerciseAttempt (firstTry: the first verdict per question)
 // Tests: tests/api/exercise-grading.test.ts
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { checkOneAnswer, type StudentAnswer } from "@/lib/exercises";
@@ -21,7 +22,7 @@ function toAnswer(value: unknown): StudentAnswer {
   };
 }
 
-// POST /api/v1/exercises/:id/check — grade one item of the caller's in-progress attempt (nothing is saved).
+// POST /api/v1/exercises/:id/check — grade one item of the caller's in-progress attempt; only the first verdict per question is kept.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       studentId: true,
       exerciseId: true,
       status: true,
+      firstTry: true,
       exercise: { select: { exerciseType: true, questions: true, expectedAnswers: true } },
     },
   });
@@ -58,5 +60,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (questionIndex >= count) return bad("No such question");
 
   const { gradable, correct, explanation } = checkOneAnswer(attempt.exercise, questionIndex, toAnswer(answer));
+  // WF-3e: keep the first verdict per question, so the tutor sees first-try accuracy beside the final score.
+  // ponytail: read-then-write; two checks of the same question at the same instant could both record (the first wins on read).
+  const firstTry = Array.isArray(attempt.firstTry) ? (attempt.firstTry as { questionIndex?: unknown }[]) : [];
+  if (gradable && !firstTry.some((f) => f?.questionIndex === questionIndex)) {
+    await prisma.exerciseAttempt.updateMany({
+      where: { id: attemptId, status: "IN_PROGRESS" },
+      data: { firstTry: [...firstTry, { questionIndex, correct }] as Prisma.InputJsonValue },
+    });
+  }
   return NextResponse.json({ success: true, data: { questionIndex, gradable, correct, explanation } });
 }

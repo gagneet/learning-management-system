@@ -120,6 +120,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261208170000_attempt_first_try/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }

@@ -44,6 +44,10 @@ export interface WrapUpAttempt {
   maxScore: number;
   status: AttemptStatus;
   submittedAt: Date | null;
+  /** Final answers, [{questionIndex, isCorrect?}] (ExerciseAttempt.answers). */
+  answers?: unknown;
+  /** First Check verdicts, [{questionIndex, correct}] (ExerciseAttempt.firstTry). */
+  firstTry?: unknown;
 }
 export interface LessonGroup {
   ageLessonId: string | null;
@@ -84,6 +88,32 @@ export function scorePercent(items: WrapUpItem[], attempts: WrapUpAttempt[]): nu
   const graded = latestAttempts(items, attempts).filter((a) => GRADED.includes(a.status) && a.score !== null);
   const max = graded.reduce((n, a) => n + a.maxScore, 0);
   return max > 0 ? Math.round((graded.reduce((n, a) => n + (a.score ?? 0), 0) / max) * 100) : null;
+}
+
+type Verdict = { questionIndex: number; ok: boolean };
+function verdicts(value: unknown, key: "isCorrect" | "correct"): Verdict[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((v: unknown) => {
+    const r = v as Record<string, unknown> | null;
+    return r && typeof r.questionIndex === "number" && typeof r[key] === "boolean" ? [{ questionIndex: r.questionIndex, ok: r[key] as boolean }] : [];
+  });
+}
+
+/**
+ * WF-3e (WF-7): share of questions right the first time, over the same latest graded attempts as `scorePercent`. A question
+ * the student checked counts by its first Check; one never checked counts by its final answer. Null with no marked answers.
+ */
+export function firstTryPercent(items: WrapUpItem[], attempts: WrapUpAttempt[]): number | null {
+  let right = 0;
+  let total = 0;
+  for (const a of latestAttempts(items, attempts).filter((x) => GRADED.includes(x.status))) {
+    const first = new Map(verdicts(a.firstTry, "correct").map((v) => [v.questionIndex, v.ok]));
+    for (const f of verdicts(a.answers, "isCorrect")) {
+      total += 1;
+      if (first.get(f.questionIndex) ?? f.ok) right += 1;
+    }
+  }
+  return total > 0 ? Math.round((right / total) * 100) : null;
 }
 
 /**

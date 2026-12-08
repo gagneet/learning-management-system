@@ -57,7 +57,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/exercises/[id]/check/route.ts",
-          "line": 25
+          "line": 26
         }
       ],
       "callers": [
@@ -149,6 +149,10 @@
     },
     {
       "path": "prisma/migrations/20261208160000_plan_item_carry_over/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208170000_attempt_first_try/migration.sql",
       "layer": "model"
     },
     {
@@ -262,14 +266,14 @@
         "static_chain": [
           "components/exercises/ExercisePlayer.tsx:211",
           "POST /api/v1/exercises/{id}/check",
-          "app/api/v1/exercises/[id]/check/route.ts:25",
+          "app/api/v1/exercises/[id]/check/route.ts:26",
           "ExerciseAttempt"
         ],
         "caller_locations": [
           "components/exercises/ExercisePlayer.tsx:211"
         ],
         "handler_locations": [
-          "app/api/v1/exercises/[id]/check/route.ts:25"
+          "app/api/v1/exercises/[id]/check/route.ts:26"
         ],
         "stores": [
           "ExerciseAttempt"

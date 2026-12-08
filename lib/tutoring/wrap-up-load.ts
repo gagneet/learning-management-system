@@ -7,7 +7,7 @@
 // Tests: tests/api/session-wrap-up.test.ts
 import type { AttendanceStatus, SessionOutcomeKind } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { isAttended, lessonGroups, scorePercent, suggestOutcome, type WrapUpItem } from "@/lib/tutoring/wrap-up";
+import { isAttended, lessonGroups, firstTryPercent, scorePercent, suggestOutcome, type WrapUpItem } from "@/lib/tutoring/wrap-up";
 
 export interface WrapUpLesson {
   ageLessonId: string | null;
@@ -15,6 +15,8 @@ export interface WrapUpLesson {
   done: number;
   total: number;
   score: number | null;
+  /** WF-3e: questions right the first time, as a percentage (firstTryPercent). */
+  firstTry: number | null;
   suggested: SessionOutcomeKind | null;
   saved: { outcome: SessionOutcomeKind; reason: string | null } | null;
 }
@@ -51,7 +53,7 @@ export async function loadWrapUp(sessionId: string, opts: { studentIds?: string[
             paperWork: { where: { markedAt: null }, select: { id: true } },
           },
         },
-        exerciseAttempts: { select: { exerciseId: true, score: true, maxScore: true, status: true, submittedAt: true } },
+        exerciseAttempts: { select: { exerciseId: true, score: true, maxScore: true, status: true, submittedAt: true, answers: true, firstTry: true } },
         outcomes: { select: { ageLessonId: true, outcome: true, reason: true } },
       },
     }),
@@ -72,6 +74,7 @@ export async function loadWrapUp(sessionId: string, opts: { studentIds?: string[
         done: g.items.filter((i) => i.status === "DONE").length,
         total: g.items.length,
         score: scorePercent(g.items, e.exerciseAttempts),
+        firstTry: firstTryPercent(g.items, e.exerciseAttempts),
         suggested: suggestOutcome({ attended, items: g.items, attempts: e.exerciseAttempts }),
         saved: saved ? { outcome: saved.outcome, reason: saved.reason } : null,
       };

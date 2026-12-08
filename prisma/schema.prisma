@@ -1537,6 +1537,8 @@ model ExerciseAttempt {
   autoGraded           Boolean       @default(false)
   timeSpent            Int? // seconds
   questionTimes        Json? // [{questionIndex, timeSpentSeconds}]
+  /// WF-3e: the first Check verdict per question, [{questionIndex, correct}]; later checks do not change it.
+  firstTry             Json?
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
 
