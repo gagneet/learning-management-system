@@ -6,7 +6,7 @@
 //          lib/tutoring/session-expiry.ts
 //          components/tutoring/TutorConsole.tsx
 // Tests: tests/api/session-end.test.ts
-import type { SessionStatus } from "@prisma/client";
+import type { Prisma, SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 
@@ -28,23 +28,31 @@ export async function endForStudent(
   byId: string,
   now: Date = new Date(),
 ): Promise<Date | null> {
-  const { count } = await prisma.studentSessionEnrollment.updateMany({ where: { id: e.id, endedAt: null }, data: { endedAt: now, endedById: byId } });
-  if (count !== 1) return null;
-  await prisma.helpRequest.updateMany({
-    where: { sessionId: e.sessionId, studentId: e.studentId, status: { in: [...OPEN_HELP_STATUSES] } },
-    data: { status: "CANCELLED", resolvedAt: now },
+  // One transaction: an ended student never keeps a help request nobody will answer.
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.studentSessionEnrollment.updateMany({ where: { id: e.id, endedAt: null }, data: { endedAt: now, endedById: byId } });
+    if (count !== 1) return null;
+    await tx.helpRequest.updateMany({
+      where: { sessionId: e.sessionId, studentId: e.studentId, status: { in: [...OPEN_HELP_STATUSES] } },
+      data: { status: "CANCELLED", resolvedAt: now },
+    });
+    return now;
   });
-  return now;
 }
 
 /**
- * "End session for all" and the expiry job: every enrolment of these sessions still open ends now. One ended earlier keeps its
- * own time and who ended it. `byId` null = the scheduled job.
+ * "End session for all" and the expiry job: every enrolment of these sessions still open ends now, and their open help
+ * requests close. One ended earlier keeps its own time and who ended it. `byId` null = the scheduled job. Pass the
+ * transaction that completes the sessions, so the session and its students end together.
  */
-export async function endOpenEnrolments(sessionIds: string[], now: Date, byId: string | null): Promise<void> {
+export async function endOpenEnrolments(db: Prisma.TransactionClient, sessionIds: string[], now: Date, byId: string | null): Promise<void> {
   if (sessionIds.length === 0) return;
-  await prisma.studentSessionEnrollment.updateMany({
+  await db.studentSessionEnrollment.updateMany({
     where: { sessionId: { in: sessionIds }, endedAt: null },
     data: { endedAt: now, endedById: byId },
+  });
+  await db.helpRequest.updateMany({
+    where: { sessionId: { in: sessionIds }, status: { in: [...OPEN_HELP_STATUSES] } },
+    data: { status: "CANCELLED", resolvedAt: now },
   });
 }

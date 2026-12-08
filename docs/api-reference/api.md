@@ -351,7 +351,10 @@ Ends one student's part of a **LIVE** session while the others keep working. All
 - 403 student, parent, finance admin, another tutor, another centre · 404 unknown session or student not in it · 409 session not LIVE, or already ended for that student
 
 #### PUT /api/academic/sessions/[sessionId]
-`→ COMPLETED` ("End session for all") also sets `endedAt` / `endedById` on every enrolment still open; a student ended earlier keeps their own time. The session-expiry check does the same with `endedById` null.
+`→ COMPLETED` ("End session for all") also sets `endedAt` / `endedById` on every enrolment still open and cancels the session's open help requests, in the same transaction as the status change; a student ended earlier keeps their own time. The session-expiry check does the same with `endedById` null.
+
+#### GET /api/academic/sessions/[sessionId] (security fix)
+A **student** now receives only their own `studentEnrollments` and `attendanceRecords` row, and a **parent** only their children's. Before, both received every classmate's enrolment (tutor `notes`, `assessmentData`) and register row, with only the email removed. Staff responses are unchanged.
 
 #### Student routes once ended for that student
 `PATCH /api/academic/plan-items/[id]` (student), `POST /api/v1/help-requests` and `POST /api/academic/paper-work` (student) return **409** `"Your tutor has finished this session for you."`. Staff are unaffected.

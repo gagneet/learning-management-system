@@ -102,7 +102,7 @@ flowchart LR
     c27["marking-queue: 20 files"]
     c28["notifications: 7 files"]
     c29["promotion-tests: 13 files"]
-    c30["sessions: 13 files"]
+    c30["sessions: 14 files"]
     c31["student-goals: 7 files"]
     c32["student-placements: 16 files"]
     c33["student-traits: 4 files"]
@@ -144,17 +144,17 @@ flowchart LR
     s27["Award (PostgreSQL table)"]
     s28["AwardRedemption (PostgreSQL table)"]
     s29["Enrollment (PostgreSQL table)"]
-    s30["Lesson (PostgreSQL table)"]
-    s31["Payment (PostgreSQL table)"]
-    s32["StudentAccount (PostgreSQL table)"]
-    s33["SubjectAssessment (PostgreSQL table)"]
-    s34["AcademicProfileLog (PostgreSQL table)"]
-    s35["ApprovalRequest (PostgreSQL table)"]
-    s36["BadgeAward (PostgreSQL table)"]
-    s37["BadgeDefinition (PostgreSQL table)"]
-    s38["FeePlan (PostgreSQL table)"]
-    s39["GroupGoal (PostgreSQL table)"]
-    s40["HelpRequest (PostgreSQL table)"]
+    s30["HelpRequest (PostgreSQL table)"]
+    s31["Lesson (PostgreSQL table)"]
+    s32["Payment (PostgreSQL table)"]
+    s33["StudentAccount (PostgreSQL table)"]
+    s34["SubjectAssessment (PostgreSQL table)"]
+    s35["AcademicProfileLog (PostgreSQL table)"]
+    s36["ApprovalRequest (PostgreSQL table)"]
+    s37["BadgeAward (PostgreSQL table)"]
+    s38["BadgeDefinition (PostgreSQL table)"]
+    s39["FeePlan (PostgreSQL table)"]
+    s40["GroupGoal (PostgreSQL table)"]
     s41["SessionPlanItem (PostgreSQL table)"]
     s42["StudentGoal (PostgreSQL table)"]
     s43["StudentStrengthWeakness (PostgreSQL table)"]
@@ -290,7 +290,7 @@ flowchart LR
   c13 --> s0
   c13 --> s1
   c13 --> s20
-  c15 --> s30
+  c15 --> s31
   c15 --> s7
   c16 --> s0
   c16 --> s1
@@ -315,10 +315,10 @@ flowchart LR
   c16 --> s28
   c16 --> s29
   c16 --> s3
-  c16 --> s31
+  c16 --> s30
   c16 --> s32
   c16 --> s33
-  c16 --> s35
+  c16 --> s34
   c16 --> s36
   c16 --> s37
   c16 --> s38
@@ -361,8 +361,8 @@ flowchart LR
   c2 --> s24
   c2 --> s3
   c2 --> s30
+  c2 --> s31
   c2 --> s4
-  c2 --> s40
   c2 --> s41
   c2 --> s5
   c2 --> s52
@@ -376,25 +376,25 @@ flowchart LR
   c20 --> s1
   c20 --> s21
   c20 --> s23
-  c20 --> s31
   c20 --> s32
-  c20 --> s38
+  c20 --> s33
+  c20 --> s39
   c21 --> s0
   c21 --> s1
   c21 --> s2
   c21 --> s3
-  c21 --> s36
   c21 --> s37
+  c21 --> s38
   c21 --> s6
   c22 --> s0
   c22 --> s21
   c22 --> s23
-  c22 --> s32
-  c22 --> s35
+  c22 --> s33
+  c22 --> s36
   c23 --> s0
   c23 --> s13
-  c23 --> s39
-  c24 --> s30
+  c23 --> s40
+  c24 --> s31
   c24 --> s56
   c24 --> s57
   c24 --> s7
@@ -441,6 +441,7 @@ flowchart LR
   c30 --> s1
   c30 --> s20
   c30 --> s24
+  c30 --> s30
   c30 --> s47
   c30 --> s5
   c31 --> s0
@@ -467,8 +468,8 @@ flowchart LR
   c34 --> s0
   c34 --> s1
   c34 --> s19
-  c34 --> s33
   c34 --> s34
+  c34 --> s35
   c34 --> s54
   c34 --> s7
   c35 --> s1
@@ -480,7 +481,7 @@ flowchart LR
   c35 --> s22
   c35 --> s23
   c35 --> s24
-  c35 --> s31
+  c35 --> s32
   c35 --> s4
   c35 --> s5
   c35 --> s8
@@ -514,8 +515,8 @@ flowchart LR
   c7 --> s9
   c8 --> s0
   c8 --> s1
-  c8 --> s33
   c8 --> s34
+  c8 --> s35
   c8 --> s7
   %% 11 more groups not drawn (--max-groups 40)
   %% 2 more stores not drawn

@@ -1643,7 +1643,7 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 137
+          "line": 142
         },
         "x-repolens-resolution": [
           "exact"
@@ -1654,6 +1654,10 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HelpRequest",
             "kind": "postgres_table"
           },
           {
@@ -3618,6 +3622,10 @@
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HelpRequest",
             "kind": "postgres_table"
           },
           {

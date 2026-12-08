@@ -12,7 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `StudentSessionEnrollment.endedAt` / `endedById` (migration `20261208120000_enrollment_ended`). "End session for all" and the session-expiry check stamp every enrolment still open.
 
 ### Changed
-- The console's "End session" button reads "End session for all".
+- The console's "End session" button reads "End session for all"; it now also closes the session's open help requests straight away, in one transaction with the end.
+
+### Security
+- `GET /api/academic/sessions/[sessionId]`: students and parents receive only their own (their child's) enrolment and register row. Before, they received every classmate's tutor notes, assessment data and attendance (email was already removed).
 
 ## [2.0.0-beta.6] - 2026-12-08
 

@@ -619,7 +619,7 @@
         {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 137
+          "line": 142
         }
       ],
       "callers": [
@@ -627,6 +627,7 @@
       ],
       "stores": [
         "AuditEvent",
+        "HelpRequest",
         "Session",
         "StudentSessionEnrollment"
       ],
@@ -2279,8 +2280,9 @@
         "static_chain": [
           "components/tutoring/ResolveSession.tsx:39",
           "PUT /api/academic/sessions/{sessionId}",
-          "app/api/academic/sessions/[sessionId]/route.ts:137",
+          "app/api/academic/sessions/[sessionId]/route.ts:142",
           "AuditEvent",
+          "HelpRequest",
           "Session",
           "StudentSessionEnrollment"
         ],
@@ -2288,10 +2290,11 @@
           "components/tutoring/ResolveSession.tsx:39"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/route.ts:137"
+          "app/api/academic/sessions/[sessionId]/route.ts:142"
         ],
         "stores": [
           "AuditEvent",
+          "HelpRequest",
           "Session",
           "StudentSessionEnrollment"
         ],

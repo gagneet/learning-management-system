@@ -59,6 +59,7 @@
       "callers": [],
       "stores": [
         "AuditEvent",
+        "HelpRequest",
         "Session",
         "StudentSessionEnrollment"
       ],
@@ -143,6 +144,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20261201030000_tutoring_group_size/migration.sql",
       "layer": "model"
     },
@@ -182,6 +187,10 @@
     },
     {
       "name": "StudentSessionEnrollment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "HelpRequest",
       "kind": "postgres_table"
     },
     {
@@ -291,6 +300,7 @@
           "PUT /api/sessions/{id}",
           "app/api/sessions/[id]/route.ts:17",
           "AuditEvent",
+          "HelpRequest",
           "Session",
           "StudentSessionEnrollment"
         ],
@@ -300,6 +310,7 @@
         ],
         "stores": [
           "AuditEvent",
+          "HelpRequest",
           "Session",
           "StudentSessionEnrollment"
         ],
