@@ -44,7 +44,7 @@
 
 **Step 4** — `components/ui/NeedChip.tsx`
 
-> Need state as colour plus word (Needs help, Idle, Stuck, On track, Done).
+> Need state as colour plus word (Needs help, Idle, Stuck, Waiting for you, On track, Not here yet, Done).
 
 **Related files:**
 - `lib/design/tokens.ts (NEED_STATES), lib/tutoring/console.ts (NEED_LABEL)`

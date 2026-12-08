@@ -1,4 +1,4 @@
-# WF-8: Console states say one thing each (partly done in 2.0.0-beta.6)
+# WF-8: Console states say one thing each (done: beta.6 + unreleased)
 
 **Seen**
 - Mia asked for help: header "1 stuck", tile "Stuck · Asked for help", but Room at a glance "Needs help 0" and "Nobody waiting",
@@ -17,10 +17,12 @@
 - The Needs-you-now row keeps its two-line layout until 1280 px, so the reason and the button no longer overlap in the narrow column
 - Tests: `tests/api/tutoring-console.test.ts`, `tests/api/tutor-live-console.test.ts`
 
-**Still to do** (each changes what the tutor is asked to do, so wants a decision)
-- A student whose current item is tutor-led and who has waited past its planned start: list in "Needs you now" as "Waiting for you · N min"
-- "Not here yet" for students who have not arrived (with WF-6)
-- Header summary ("3 on track") outside a live session
+**Done after beta.8 (unreleased, branch `wf-6-presence`; defaults taken)**
+- New need state `waiting` ("Waiting for you"): the current item is tutor-led, still to do, and its planned start has passed.
+  It is listed in "Needs you now" as "Waiting for you · N min" (minutes since the planned start), longest first, after help, idle
+  and stuck. A tutor-led item in progress is "With you" (the student the tutor is with); before its start, "With you next"
+- New need state `away` ("Not here yet") with WF-6
+- The header summary ("3 on track") is shown only while the session is LIVE
 
 **Scope**: `lib/tutoring/console.ts`, `components/tutoring/ConsoleParts.tsx`, `lib/design/tokens.ts` (need states).
 

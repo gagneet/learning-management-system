@@ -4,7 +4,7 @@
 // Related: lib/tutoring/console.ts
 //          app/api/academic/sessions/[sessionId]/visits/route.ts
 import type { Mock } from "vitest";
-import { arrivedAfterAbsent, minutesSince, sortByNeed, studentState, type StateInput } from "@/lib/tutoring/console";
+import { arrivedAfterAbsent, currentPresence, hasArrived, minutesSince, presenceChoices, presenceRecord, sortByNeed, studentState, suggestPresent, type StateInput } from "@/lib/tutoring/console";
 
 const start = new Date("2026-12-01T05:00:00Z");
 const at = (min: number): Date => new Date(start.getTime() + min * 60_000);
@@ -53,9 +53,31 @@ describe("studentState", () => {
     expect(studentState(todo, at(24)).state).toBe("idle");
   });
 
-  it("never calls a student idle for waiting on the tutor", () => {
+  it("never calls a student idle for waiting on the tutor: past the planned start they are Waiting for you (WF-8)", () => {
     const waiting = { ...base, current: { kind: "TUTOR_LED" as const, status: "TODO" as const, startMinute: 0, plannedMinutes: 15, startedAt: null } };
-    expect(studentState(waiting, at(30)).state).toBe("on_track");
+    expect(studentState(waiting, at(30))).toEqual({ state: "waiting", reason: "Waiting for you" });
+  });
+
+  it("WF-8: a tutor-led item before its start is 'With you next'; in progress, 'With you' (the student the tutor is with)", () => {
+    const tutorLed = { kind: "TUTOR_LED" as const, status: "TODO" as const, startMinute: 20, plannedMinutes: 10, startedAt: null };
+    expect(studentState({ ...base, current: tutorLed }, at(10))).toEqual({ state: "on_track", reason: "With you next" });
+    // Edge: exactly at the planned start nobody has waited yet.
+    expect(studentState({ ...base, current: tutorLed }, at(20)).state).toBe("on_track");
+    expect(studentState({ ...base, current: { ...tutorLed, status: "IN_PROGRESS", startedAt: at(20) } }, at(25))).toEqual({ state: "on_track", reason: "With you" });
+    // Edge: help on a tutor-led item is still help.
+    expect(studentState({ ...base, current: tutorLed, openHelp: { priority: "URGENT" } }, at(30)).state).toBe("help");
+  });
+
+  it("WF-6/WF-8: a student who has not arrived is 'Not here yet', only while the session is live", () => {
+    const tutorFirst = { ...base, lastActiveAt: null, current: { kind: "TUTOR_LED" as const, status: "TODO" as const, startMinute: 0, plannedMinutes: 15, startedAt: null } };
+    expect(studentState({ ...tutorFirst, arrived: false }, at(5))).toEqual({ state: "away", reason: "Not here yet" });
+    expect(studentState({ ...base, arrived: false, sessionStatus: "LIVE" }, at(10)).state).toBe("away");
+    // Negative: before the start the tile says the session has not started; arrived (or not given) behaves as before.
+    expect(studentState({ ...tutorFirst, arrived: false, sessionStatus: "SCHEDULED" }, at(-5)).reason).toBe("Session not started");
+    expect(studentState({ ...tutorFirst, arrived: true }, at(5)).state).toBe("waiting");
+    expect(studentState(tutorFirst, at(5)).state).toBe("waiting");
+    // Edge: an urgent help request means they are here.
+    expect(studentState({ ...tutorFirst, arrived: false, openHelp: { priority: "HIGH" } }, at(5)).state).toBe("help");
   });
 
   it("is stuck when an item runs 50% over its planned time, or the student asked for routine help", () => {
@@ -73,9 +95,17 @@ describe("sortByNeed", () => {
     helpPriority: priority ?? null,
   });
 
-  it("orders help > idle > stuck > on track > done", () => {
-    const sorted = sortByNeed([tile("d", "done", null), tile("o", "on_track", null), tile("s", "stuck", null), tile("i", "idle", null), tile("h", "help", null, "HIGH")]);
-    expect(sorted.map((t) => t.id)).toEqual(["h", "i", "s", "o", "d"]);
+  it("orders help > idle > stuck > waiting > on track > not here yet > done", () => {
+    const sorted = sortByNeed([
+      tile("d", "done", null),
+      tile("a", "away", null),
+      tile("o", "on_track", null),
+      tile("w", "waiting", null),
+      tile("s", "stuck", null),
+      tile("i", "idle", null),
+      tile("h", "help", null, "HIGH"),
+    ]);
+    expect(sorted.map((t) => t.id)).toEqual(["h", "i", "s", "w", "o", "a", "d"]);
   });
 
   it("puts URGENT help before HIGH, and within a state the student not visited longest first", () => {
@@ -179,5 +209,50 @@ describe("arrivedAfterAbsent (WF-6)", () => {
   });
   it("edge: an absence reported before the session (no mark time) is not an arrival until the register is taken", () => {
     expect(arrivedAfterAbsent({ status: "ABSENT", markedAt: null }, at(9))).toBe(false);
+  });
+});
+
+describe("presence (WF-6)", () => {
+  it("hasArrived: Present or Late on the register, any activity in the session, or an open video join", () => {
+    expect(hasArrived({ status: "PRESENT" }, null, false)).toBe(true);
+    expect(hasArrived({ status: "LATE" }, null, false)).toBe(true);
+    expect(hasArrived(null, at(2), false)).toBe(true);
+    expect(hasArrived(null, null, true)).toBe(true);
+    // Negative: nothing yet, or marked away with no sign of them since.
+    expect(hasArrived(null, null, false)).toBe(false);
+    expect(hasArrived({ status: "ABSENT" }, null, false)).toBe(false);
+    expect(hasArrived({ status: "EXCUSED" }, null, false)).toBe(false);
+  });
+
+  it("suggestPresent: active in this session with no mark on the register", () => {
+    expect(suggestPresent(null, at(2))).toBe(true);
+    expect(suggestPresent({ status: "PENDING" }, at(2))).toBe(true);
+    // Negative: no activity; already marked; EXCUSED (or ABSENT) is never overridden by activity.
+    expect(suggestPresent(null, null)).toBe(false);
+    expect(suggestPresent({ status: "PRESENT" }, at(2))).toBe(false);
+    expect(suggestPresent({ status: "EXCUSED" }, at(2))).toBe(false);
+    expect(suggestPresent({ status: "ABSENT" }, at(2))).toBe(false);
+  });
+
+  it("presenceChoices follow the session's mode", () => {
+    expect(presenceChoices("PHYSICAL")).toEqual(["room", "absent"]);
+    expect(presenceChoices("ONLINE")).toEqual(["online", "absent"]);
+    expect(presenceChoices("HYBRID")).toEqual(["room", "online", "absent"]);
+  });
+
+  it("presenceRecord: one tap marks Present with the place, or Absent with none", () => {
+    expect(presenceRecord("room")).toEqual({ status: "PRESENT", location: "IN_ROOM" });
+    expect(presenceRecord("online")).toEqual({ status: "PRESENT", location: "ONLINE" });
+    expect(presenceRecord("absent")).toEqual({ status: "ABSENT", location: null });
+  });
+
+  it("currentPresence reads the register back; a hybrid Present with no place is not guessed", () => {
+    expect(currentPresence({ status: "LATE", location: "ONLINE" }, "HYBRID")).toBe("online");
+    expect(currentPresence({ status: "PRESENT", location: null }, "PHYSICAL")).toBe("room");
+    expect(currentPresence({ status: "PRESENT", location: null }, "ONLINE")).toBe("online");
+    expect(currentPresence({ status: "PRESENT", location: null }, "HYBRID")).toBeNull();
+    expect(currentPresence({ status: "ABSENT", location: null }, "HYBRID")).toBe("absent");
+    expect(currentPresence({ status: "EXCUSED", location: null }, "HYBRID")).toBeNull();
+    expect(currentPresence(null, "HYBRID")).toBeNull();
   });
 });

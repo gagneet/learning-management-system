@@ -967,6 +967,12 @@ enum AttendanceStatus {
   CANCELLED
 }
 
+/// WF-6: where a present student attended from (a hybrid session's In room / Online)
+enum AttendanceLocation {
+  IN_ROOM
+  ONLINE
+}
+
 model AttendanceRecord {
   id String @id @default(cuid())
 
@@ -977,6 +983,8 @@ model AttendanceRecord {
   student   User   @relation("AttendanceRecords", fields: [studentId], references: [id], onDelete: Cascade)
 
   status AttendanceStatus @default(PENDING)
+  /// WF-6: where a present student is (one-tap presence on the live console); null = not said (or not present)
+  location AttendanceLocation?
 
   markedAt   DateTime?
   markedById String?

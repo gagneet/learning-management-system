@@ -1,6 +1,6 @@
 // @featuretrace:tutoring-workspace — Loads one student's own session: their plan, the item to work on now, open help request.
 // Layer: service
-// Data flow: /dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem (centre-scoped)
+// Data flow: /dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)
 // Related: app/dashboard/student/session/[sessionId]/page.tsx
 //          components/tutoring/StudentWorkspace.tsx
 //          lib/tutoring/plan.ts
@@ -49,6 +49,8 @@ export interface StudentWorkspaceView {
   openHelpRequest: { id: string; status: string; responseText: string | null } | null;
   /** WF-3a: when the tutor ended the session for this student (ISO); null while they are still working. */
   endedAt: string | null;
+  /** WF-6: the register says Absent; the catch-up once it exists (made when a live session ends). Null = not marked absent. */
+  absence: { catchUpId: string | null } | null;
 }
 
 const SELECT = {
@@ -99,7 +101,16 @@ export async function loadStudentWorkspace(
   if (!student.centerId) return null; // every student belongs to a centre; without one there is nothing to show
   const row = await db.studentSessionEnrollment.findFirst({
     where: { sessionId, studentId: student.id, centreId: student.centerId },
-    select: SELECT,
+    select: {
+      ...SELECT,
+      session: {
+        select: {
+          ...SELECT.session.select,
+          // WF-6: only this student's own register row.
+          attendanceRecords: { where: { studentId: student.id }, select: { status: true, catchUpPackage: { select: { id: true } } } },
+        },
+      },
+    },
   });
   if (!row) return null;
 
@@ -117,6 +128,7 @@ export async function loadStudentWorkspace(
       exerciseTitle: i.exercise?.isActive ? i.exercise.title : null,
     }));
   const s = row.session;
+  const register = s.attendanceRecords?.[0];
   return {
     enrollmentId: row.id,
     session: {
@@ -135,5 +147,6 @@ export async function loadStudentWorkspace(
     currentItemId: currentPlanItem(items)?.id ?? null,
     openHelpRequest: row.helpRequests[0] ?? null,
     endedAt: row.endedAt?.toISOString() ?? null,
+    absence: register?.status === "ABSENT" ? { catchUpId: register.catchUpPackage?.id ?? null } : null,
   };
 }

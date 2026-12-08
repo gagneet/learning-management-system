@@ -1,7 +1,7 @@
 // @featuretrace:tutoring-console — Live tutor console: loads every enrolled student's state; ?focus= opens one student.
 // Layer: frontend
-// Data flow: auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins
-//            → studentState/sortByNeed/studentLocation/waitMinutes → TutorConsole (centre-scoped)
+// Data flow: auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins + register
+//            → studentState/sortByNeed/studentLocation/waitMinutes/hasArrived/suggestPresent/currentPresence → TutorConsole (centre-scoped)
 // Related: lib/tutoring/console.ts
 //          components/tutoring/TutorConsole.tsx
 //          components/tutoring/ConsoleParts.tsx
@@ -11,7 +11,18 @@ import { prisma } from "@/lib/prisma";
 import TutorConsole, { type ConsoleFocus, type ConsoleTile } from "@/components/tutoring/TutorConsole";
 import { sessionTimesLabel } from "@/components/tutoring/ConsoleParts";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
-import { arrivedAfterAbsent, canRunConsole, minutesSince, sortByNeed, studentLocation, studentState, waitMinutes } from "@/lib/tutoring/console";
+import {
+  arrivedAfterAbsent,
+  canRunConsole,
+  currentPresence,
+  hasArrived,
+  minutesSince,
+  sortByNeed,
+  studentLocation,
+  studentState,
+  suggestPresent,
+  waitMinutes,
+} from "@/lib/tutoring/console";
 import type { AttendanceStatus } from "@prisma/client";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import { centreTimezone } from "@/lib/academic/route-helpers";
@@ -52,7 +63,7 @@ export default async function TutorConsolePage({
       videoRoomId: true,
       tutorId: true,
       centreId: true,
-      attendanceRecords: { select: { studentId: true, status: true, markedAt: true } },
+      attendanceRecords: { select: { studentId: true, status: true, markedAt: true, location: true } },
       studentEnrollments: {
         select: {
           id: true,
@@ -129,17 +140,26 @@ export default async function TutorConsolePage({
     s.studentEnrollments.map((e) => {
       const current = currentPlanItem(e.planItems);
       const help = e.helpRequests[0] ?? null;
-      const { state, reason } = studentState(
-        { sessionStart: s.startTime, current, lastActiveAt: e.lastActiveAt, openHelp: help, sessionStatus: s.status, endedAt: e.endedAt },
-        now,
-      );
-      const lastVisitAt = lastVisit.get(e.id) ?? null;
       const register = registerOf.get(e.student.id) ?? null;
+      const inCallNow = inVideoCall.has(e.student.id);
       // Latest sign of the student in this session: heartbeat, or a plan item started or finished.
       const lastActivityAt = [e.lastActiveAt, ...e.planItems.flatMap((i) => [i.startedAt, i.completedAt])].reduce<Date | null>(
         (latest, d) => (d && (!latest || d > latest) ? d : latest),
         null,
       );
+      const { state, reason } = studentState(
+        {
+          sessionStart: s.startTime,
+          current,
+          lastActiveAt: e.lastActiveAt,
+          openHelp: help,
+          sessionStatus: s.status,
+          endedAt: e.endedAt,
+          arrived: hasArrived(register, lastActivityAt, inCallNow),
+        },
+        now,
+      );
+      const lastVisitAt = lastVisit.get(e.id) ?? null;
       const planned = e.planItems.filter((i) => i.status !== "SKIPPED");
       return {
         enrollmentId: e.id,
@@ -153,15 +173,23 @@ export default async function TutorConsolePage({
         activeMinutes: Math.floor(e.activeMs / 60_000),
         minutesSinceVisit: minutesSince(lastVisitAt, now),
         help: help && { id: help.id, status: help.status, priority: help.priority, message: help.message },
-        location: studentLocation(s.sessionMode, inVideoCall.has(e.student.id)),
+        location: studentLocation(s.sessionMode, inCallNow, register?.location),
         waitMinutes: waitMinutes(
-          { state, helpCreatedAt: help?.createdAt ?? null, lastActiveAt: e.lastActiveAt, startedAt: current?.startedAt ?? null },
+          {
+            state,
+            helpCreatedAt: help?.createdAt ?? null,
+            lastActiveAt: e.lastActiveAt,
+            startedAt: current?.startedAt ?? null,
+            dueAt: current && new Date(s.startTime.getTime() + current.startMinute * 60_000),
+          },
           now,
         ),
         planDone: planned.filter((i) => i.status === "DONE").length,
         planTotal: planned.length,
         register: register && register.status !== "PENDING" ? REGISTER_WORD[register.status] : null,
         arrived: arrivedAfterAbsent(register, lastActivityAt),
+        presence: currentPresence(register, s.sessionMode),
+        suggestPresent: s.status === "LIVE" && suggestPresent(register, lastActivityAt),
         lastVisitAt,
         helpPriority: help?.priority ?? null,
         endedAt: e.endedAt?.toISOString() ?? null,
@@ -213,6 +241,7 @@ export default async function TutorConsolePage({
             id: s.id,
             title: s.title,
             status: s.status,
+            mode: s.sessionMode,
             timesLabel: sessionTimesLabel(s, timeZone),
             timeZone,
             liveMinutes: s.status === "LIVE" ? Math.max(0, minutesSince(s.startTime, now) ?? 0) : null,

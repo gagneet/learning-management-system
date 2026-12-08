@@ -5,10 +5,10 @@
 //          app/api/academic/attendance/bulk/route.ts
 import type { Mock } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { withdrawCatchUpForAttendance } from "@/lib/catchups";
+import { ensureCatchUpsForSessions, withdrawCatchUpForAttendance } from "@/lib/catchups";
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { attendanceRecord: { findUnique: vi.fn() }, catchUpPackage: { deleteMany: vi.fn() } },
+  prisma: { attendanceRecord: { findUnique: vi.fn(), findMany: vi.fn() }, catchUpPackage: { deleteMany: vi.fn(), create: vi.fn() } },
 }));
 const m = (f: unknown): Mock => f as Mock;
 const pkg = (status: string) => ({ id: "cu1", status, studentId: "st1", sessionId: "s1" });
@@ -52,5 +52,36 @@ describe("withdrawCatchUpForAttendance", () => {
     m(prisma.attendanceRecord.findUnique).mockResolvedValue({ status: "LATE", catchUpPackage: pkg("PENDING") });
     m(prisma.catchUpPackage.deleteMany).mockResolvedValue({ count: 0 });
     expect(await withdrawCatchUpForAttendance("att1")).toBeNull();
+  });
+});
+
+// WF-6: absences marked while the session was LIVE get their catch-up when it ends.
+describe("ensureCatchUpsForSessions", () => {
+  const absentRecord = (id: string) => ({
+    id,
+    studentId: `st-${id}`,
+    sessionId: "s1",
+    centreId: "c1",
+    status: "ABSENT",
+    catchUpPackage: null,
+    session: { title: "Maths", startTime: new Date("2026-12-08T05:00:00Z"), studentEnrollments: [] },
+  });
+
+  it("positive: makes one for each absence of the ended sessions that has none, and returns them", async () => {
+    m(prisma.attendanceRecord.findMany).mockResolvedValue([{ id: "a1" }, { id: "a2" }]);
+    m(prisma.attendanceRecord.findUnique).mockImplementation(({ where }: { where: { id: string } }) => Promise.resolve(absentRecord(where.id)));
+    m(prisma.catchUpPackage.create).mockImplementation(({ data }: { data: { attendanceId: string } }) => Promise.resolve({ id: `cu-${data.attendanceId}`, ...data }));
+    const made = await ensureCatchUpsForSessions(["s1"]);
+    expect(made.map((p) => p.id)).toEqual(["cu-a1", "cu-a2"]);
+    expect(m(prisma.attendanceRecord.findMany).mock.calls[0][0].where).toEqual({ sessionId: { in: ["s1"] }, status: "ABSENT", catchUpPackage: null });
+  });
+
+  it("negative: no sessions → no query; an absence corrected in between (no longer Absent) gets none", async () => {
+    expect(await ensureCatchUpsForSessions([])).toEqual([]);
+    expect(prisma.attendanceRecord.findMany).not.toHaveBeenCalled();
+    m(prisma.attendanceRecord.findMany).mockResolvedValue([{ id: "a1" }]);
+    m(prisma.attendanceRecord.findUnique).mockResolvedValue({ ...absentRecord("a1"), status: "LATE" });
+    expect(await ensureCatchUpsForSessions(["s1"])).toEqual([]);
+    expect(prisma.catchUpPackage.create).not.toHaveBeenCalled();
   });
 });

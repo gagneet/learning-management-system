@@ -43,7 +43,7 @@
       "tag": "tutoring-workspace",
       "layer": "service",
       "description": "Loads one student's own session: their plan, the item to work on now, open help request.",
-      "data_flow": "/dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem (centre-scoped)",
+      "data_flow": "/dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)",
       "related": [
         "app/dashboard/student/session/[sessionId]/page.tsx",
         "components/tutoring/StudentWorkspace.tsx",
@@ -165,9 +165,9 @@
     },
     {
       "from": "lib/tutoring/workspace.ts",
-      "to": "StudentSessionEnrollment + SessionPlanItem (centre-scoped)",
+      "to": "StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)",
       "type": "data_flow",
-      "label": "loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem (centre-scoped)"
+      "label": "loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)"
     },
     {
       "from": "lib/tutoring/workspace.ts",

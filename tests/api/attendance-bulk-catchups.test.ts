@@ -86,3 +86,14 @@ it("a supervisor or centre admin of the same centre may mark the register; anoth
     expect((await POST(post(body))).status).toBe(403);
   }
 });
+
+// WF-6: an absence marked while the session is LIVE gets its catch-up when the session ends, not now.
+it("LIVE session: Absent makes no catch-up yet and counts it as made at the end", async () => {
+  mock(prisma.session.findUnique).mockResolvedValue({
+    id: "s1", tutorId: "t1", centreId: "c1", status: "LIVE",
+    studentEnrollments: [{ studentId: "a", student: { id: "a", name: "Ava" } }],
+  });
+  const data = await (await POST(post({ sessionId: "s1", attendanceRecords: [{ studentId: "a", status: "ABSENT" }] }))).json();
+  expect(ensureCatchUpForAbsence).not.toHaveBeenCalled();
+  expect(data.results.catchUpsAtEnd).toBe(1);
+});

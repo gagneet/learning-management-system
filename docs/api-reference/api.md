@@ -343,6 +343,19 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-6/WF-8, one-tap presence and console states)
+
+#### POST /api/academic/sessions/[sessionId]/attendance
+Each record may carry `location: "IN_ROOM" | "ONLINE"` (stored on `AttendanceRecord.location`; another value → 400). Absent, Excused and Cancelled clear it; Present or Late without one keeps what was recorded. The live console's one-tap presence (In room / Online / Not here) and "Mark late" post here. While the session is `LIVE`, an Absent mark makes no catch-up; the response's `catchUpsAtEnd` counts them, and they are made when the session ends.
+
+#### POST /api/academic/attendance/bulk
+While the session is `LIVE`, Absent makes no catch-up yet; `results.catchUpsAtEnd` counts them.
+
+#### PUT /api/academic/sessions/[sessionId]
+`status: "COMPLETED"` (End for all) also makes the catch-ups for absences marked while the session ran, each audited as `CREATE CatchUpPackage` by the tutor. The session-expiry job does the same (not audited, like the other scheduled jobs). `POST /api/v1/absences` (parent-reported) still makes its catch-up at once.
+
+---
+
 ## v2 Changes (unreleased: WF-3e, outcome drives the next plan)
 
 - `POST /api/academic/sessions/[sessionId]/wrap-up`: an outcome changed to ADVANCE completes the level lesson (`AgeLessonCompletion` COMPLETED, `sessionId`), moves the active placement's `currentLessonNumber` on (not past 25) and re-points the student's next SCHEDULED plan items of that lesson (TODO, not carried) to the next lesson; changed away from ADVANCE undoes it. REPEAT and CONTINUE leave the placement.

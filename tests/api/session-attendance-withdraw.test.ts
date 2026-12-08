@@ -45,3 +45,41 @@ it("Absent and Excused never withdraw", async () => {
   expect(withdrawCatchUpForAttendance).not.toHaveBeenCalled();
   expect(auditDelete).not.toHaveBeenCalled();
 });
+
+// WF-6: one-tap presence on the console writes here, with where the student is.
+describe("location (one-tap presence)", () => {
+  it("positive: Present with a place stores it", async () => {
+    const res = await post([{ studentId: "a", status: "PRESENT", location: "ONLINE" }]);
+    expect(res.status).toBe(200);
+    const arg = mock(prisma.attendanceRecord.upsert).mock.calls[0][0];
+    expect(arg.create.location).toBe("ONLINE");
+    expect(arg.update.location).toBe("ONLINE");
+  });
+  it("negative: an unknown place is refused, nothing written", async () => {
+    expect((await post([{ studentId: "a", status: "PRESENT", location: "MOON" }])).status).toBe(400);
+    expect(prisma.attendanceRecord.upsert).not.toHaveBeenCalled();
+  });
+  it("edge: Absent or Excused clears the place; Present without one leaves it as it was", async () => {
+    mock(ensureCatchUpForAbsence).mockResolvedValue(null);
+    await post([{ studentId: "a", status: "ABSENT", location: "IN_ROOM" }, { studentId: "b", status: "PRESENT" }]);
+    const [absent, present] = mock(prisma.attendanceRecord.upsert).mock.calls.map((c) => c[0]);
+    expect(absent.update.location).toBeNull();
+    expect(present.update.location).toBeUndefined();
+  });
+});
+
+// WF-6: an absence marked while the session is LIVE gets its catch-up when the session ends.
+describe("absence during a live session", () => {
+  it("LIVE: no catch-up now (it is made at the end), and the response says so", async () => {
+    mock(prisma.session.findUnique).mockResolvedValue({ centreId: "c1", tutorId: "t1", status: "LIVE", studentEnrollments: [{ studentId: "a" }] });
+    const data = await (await post([{ studentId: "a", status: "ABSENT" }])).json();
+    expect(ensureCatchUpForAbsence).not.toHaveBeenCalled();
+    expect(data.catchUpsAtEnd).toBe(1);
+  });
+  it("after the session (wrap-up): the catch-up is made at once", async () => {
+    mock(prisma.session.findUnique).mockResolvedValue({ centreId: "c1", tutorId: "t1", status: "COMPLETED", studentEnrollments: [{ studentId: "a" }] });
+    mock(ensureCatchUpForAbsence).mockResolvedValue({ id: "cu1", studentId: "a", status: "PENDING", dueDate: new Date() });
+    await post([{ studentId: "a", status: "ABSENT" }]);
+    expect(ensureCatchUpForAbsence).toHaveBeenCalledWith("att-a");
+  });
+});

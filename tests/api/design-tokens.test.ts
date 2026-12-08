@@ -33,7 +33,7 @@ describe("design tokens", () => {
   });
 
   it("names every need state with a label (colour is never alone)", () => {
-    expect(Object.keys(NEED_STATES)).toEqual(["help", "idle", "stuck", "on_track", "done"]);
+    expect(Object.keys(NEED_STATES)).toEqual(["help", "idle", "stuck", "waiting", "on_track", "away", "done"]);
     expect(NEED_STATES.help).toMatchObject({ label: "Needs help", solid: "#C2362B", tint: "#FDECEA" });
     expect(NEED_STATES.done.label).toBe("Done");
   });

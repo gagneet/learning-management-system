@@ -5,6 +5,12 @@
 //          app/dashboard/student/session/[sessionId]/page.tsx
 import { currentPlanItem, loadStudentWorkspace } from "@/lib/tutoring/workspace";
 import type { PrismaClient } from "@prisma/client";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import StudentWorkspace from "@/components/tutoring/StudentWorkspace";
+import type { StudentWorkspaceView } from "@/lib/tutoring/workspace";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 
 type Item = { id: string; order: number; status: "TODO" | "IN_PROGRESS" | "DONE" | "SKIPPED" };
 const item = (id: string, order: number, status: Item["status"]): Item => ({ id, order, status });
@@ -84,6 +90,22 @@ describe("loadStudentWorkspace", () => {
     expect((await loadStudentWorkspace(db, student, "sess1"))?.endedAt).toBe("2026-12-01T05:40:00.000Z");
   });
 
+  it("WF-6: tells a student marked Absent, with the catch-up once it exists; only their own register row is read", async () => {
+    findFirst.mockResolvedValue(null);
+    await loadStudentWorkspace(db, student, "sess1");
+    expect(findFirst.mock.calls[0][0].select.session.select.attendanceRecords.where).toEqual({ studentId: "s1" });
+    findFirst.mockResolvedValue(row);
+    expect((await loadStudentWorkspace(db, student, "sess1"))?.absence).toBeNull();
+    const withRegister = (status: string, catchUpPackage: { id: string } | null) => ({ ...row, session: { ...row.session, attendanceRecords: [{ status, catchUpPackage }] } });
+    findFirst.mockResolvedValue(withRegister("ABSENT", null));
+    expect((await loadStudentWorkspace(db, student, "sess1"))?.absence).toEqual({ catchUpId: null });
+    findFirst.mockResolvedValue(withRegister("ABSENT", { id: "cu1" }));
+    expect((await loadStudentWorkspace(db, student, "sess1"))?.absence).toEqual({ catchUpId: "cu1" });
+    // Negative: Present, Late or Excused is not an absence to tell them about here.
+    findFirst.mockResolvedValue(withRegister("EXCUSED", { id: "cu1" }));
+    expect((await loadStudentWorkspace(db, student, "sess1"))?.absence).toBeNull();
+  });
+
   it("carries the centre's timezone so the screen shows centre time; an invalid one falls back to the default", async () => {
     findFirst.mockResolvedValue(row);
     expect((await loadStudentWorkspace(db, student, "sess1"))?.session.timeZone).toBe("Australia/Perth");
@@ -104,5 +126,44 @@ describe("loadStudentWorkspace", () => {
     });
     const ws = await loadStudentWorkspace(db, student, "sess1");
     expect(ws?.items[0].exerciseId).toBeNull();
+  });
+});
+
+// WF-6: the student's own screen says they were marked absent, linking the catch-up once it exists.
+describe("StudentWorkspace: marked absent", () => {
+  const ws = (absence: { catchUpId: string | null } | null): StudentWorkspaceView => ({
+    enrollmentId: "e1",
+    session: {
+      id: "sess1",
+      title: "Tuesday Maths",
+      status: "LIVE",
+      startTime: "2026-12-01T05:00:00.000Z",
+      timeZone: "Australia/Sydney",
+      sessionMode: "PHYSICAL",
+      meetingLink: null,
+      videoRoomUrl: null,
+      tutorName: "Ms Tutor",
+    },
+    lessonTitle: null,
+    items: [],
+    currentItemId: null,
+    openHelpRequest: null,
+    endedAt: null,
+    absence,
+  });
+  const html = (a: { catchUpId: string | null } | null): string => renderToStaticMarkup(createElement(StudentWorkspace, { ws: ws(a) }));
+
+  it("positive: marked absent, with the catch-up linked", () => {
+    const out = html({ catchUpId: "cu1" });
+    expect(out).toContain("Your tutor has marked you absent from this session.");
+    expect(out).toContain('href="/dashboard/student/catchups/cu1"');
+  });
+  it("edge: no catch-up yet (made when the session ends): tells them to speak up if they are here", () => {
+    const out = html({ catchUpId: null });
+    expect(out).toContain("Your tutor has marked you absent from this session.");
+    expect(out).toContain("If you are here, tell your tutor.");
+  });
+  it("negative: not absent, no message", () => {
+    expect(html(null)).not.toContain("marked you absent");
   });
 });

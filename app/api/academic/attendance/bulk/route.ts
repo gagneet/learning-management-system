@@ -9,7 +9,7 @@ import { AttendanceStatus, Role, type AttendanceRecord } from '@prisma/client';
  * POST /api/academic/attendance/bulk
  *
  * Mark attendance for multiple students in a session
- * Auto-generates CatchUpPackage when marking student as ABSENT
+ * Auto-generates CatchUpPackage when marking student as ABSENT (while the session is LIVE: when it ends, WF-6)
  *
  * Body: {
  *   sessionId: string,
@@ -81,6 +81,7 @@ export async function POST(request: NextRequest) {
       catchUpsGenerated: [] as { catchUpPackageId: string; studentId: string; studentName: string | null }[],
       catchUpsWithdrawn: [] as { catchUpPackageId: string; studentId: string; studentName: string | null }[],
       errors: [] as { studentId: string | undefined; error: string }[],
+      catchUpsAtEnd: 0,
     };
 
     // Process each attendance record
@@ -136,7 +137,9 @@ export async function POST(request: NextRequest) {
 
         results.created.push(attendanceRecord);
 
-        if (status === 'ABSENT') {
+        // WF-6: while the session is LIVE the student may still arrive; the catch-up is made when it ends.
+        if (status === 'ABSENT' && sessionData.status === 'LIVE') results.catchUpsAtEnd += 1;
+        else if (status === 'ABSENT') {
           const catchUpPackage = await ensureCatchUpForAbsence(attendanceRecord.id);
           if (catchUpPackage) {
             results.catchUpsGenerated.push({
@@ -207,6 +210,7 @@ export async function POST(request: NextRequest) {
         failed: results.errors.length,
         catchUpsGenerated: results.catchUpsGenerated.length,
         catchUpsWithdrawn: results.catchUpsWithdrawn.length,
+        catchUpsAtEnd: results.catchUpsAtEnd,
       },
       details: results,
     });

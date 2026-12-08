@@ -37,7 +37,7 @@ flowchart LR
     n_flow_n_lib_tutoring_workspace_ts_0["/dashboard/student/session/[sessionId]"]
     n_flow_n_lib_tutoring_workspace_ts_1["loadStudentWorkspace"]
     n_flow_n_lib_tutoring_workspace_ts_0 --> n_flow_n_lib_tutoring_workspace_ts_1
-    n_flow_n_lib_tutoring_workspace_ts_2["StudentSessionEnrollment + SessionPlanItem (centre-scoped)"]
+    n_flow_n_lib_tutoring_workspace_ts_2["StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)"]
     n_flow_n_lib_tutoring_workspace_ts_1 --> n_flow_n_lib_tutoring_workspace_ts_2
     n_flow_n_tests_api_tutoring_workspace_test_ts_0["tests"]
     n_flow_n_tests_api_tutoring_workspace_test_ts_0 --> n_lib_tutoring_workspace_ts

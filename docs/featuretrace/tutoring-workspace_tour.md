@@ -51,7 +51,7 @@
 
 > Loads one student's own session: their plan, the item to work on now, open help request.
 
-**Data flow:** /dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem (centre-scoped)
+**Data flow:** /dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)
 
 **Related files:**
 - `app/dashboard/student/session/[sessionId]/page.tsx`
