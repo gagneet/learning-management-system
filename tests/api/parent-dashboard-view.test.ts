@@ -76,14 +76,22 @@ describe("ParentDashboardView", () => {
     expect(text(html)).toContain("With Marcus Lee");
   });
 
-  it("next session, this term with catch-up, and payments with Pay now", () => {
+  it("WF-12: a recent session says whether the child was there once the register is taken, and nothing before", () => {
+    const v = view();
+    const withWord = { ...v, sessions: v.sessions.map((s, i) => ({ ...s, attendance: i === 0 ? "Attended" : null })) };
+    const html = renderToStaticMarkup(h(ParentDashboardView, { v: withWord }));
+    expect(text(html).match(/· Attended/g)).toHaveLength(1);
+    expect(text(renderToStaticMarkup(h(ParentDashboardView, { v })))).not.toContain("Not marked");
+  });
+
+  it("next session, this term with catch-up, and a link to what is owing (there is no online payment yet)", () => {
     const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
     const t = text(html);
     expect(t).toContain("Next session Mon 7 Dec · 4:00 PM");
     expect(t).toContain("sessions attended 11 / 12");
     expect(t).toContain("Catch-up for 18 Nov is ready, due 9 Dec.");
     expect(t).toContain("$480.00");
-    expect(html).toMatch(/href="\/dashboard\/parent\/payments\?show=owing"[^>]*>Pay now</);
+    expect(html).toMatch(/href="\/dashboard\/parent\/payments\?show=owing"[^>]*>See what is owing</);
     expect(html).toContain('href="/dashboard/parent/assessment"');
   });
 

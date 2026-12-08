@@ -103,7 +103,9 @@ describe("ParentSessionsView", () => {
 
   it("upcoming rows get Report absence; past rows don't", () => {
     const html = renderToStaticMarkup(h(ParentSessionsView, { v }));
-    expect(html.match(/Report absence/g)).toHaveLength(1);
+    // One button (its accessible name also names the session, so count the visible text).
+    expect(html.match(/>Report absence</g)).toHaveLength(1);
+    expect(html).toMatch(/aria-label="Report absence: [^"]+"/);
   });
 
   it("empty states in words", () => {

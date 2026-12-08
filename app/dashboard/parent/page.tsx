@@ -15,6 +15,7 @@ import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel } from "@/lib/tutoring/levels";
 import { starsForStudent } from "@/lib/rewards/load";
 import { isAbsent } from "@/lib/absences";
+import { attendanceWord } from "@/lib/parent-sessions";
 import { chronoAge, expectedYear, levelGap, periodRanges } from "@/lib/supervisor-analytics";
 import {
   dayLabel,
@@ -93,7 +94,16 @@ export default async function ParentDashboardPage() {
       where: { studentId: child.id, session: { startTime: { lte: now }, status: { not: "CANCELLED" } } },
       select: {
         id: true,
-        session: { select: { title: true, startTime: true, sessionMode: true, tutor: { select: { name: true } } } },
+        session: {
+          select: {
+            title: true,
+            startTime: true,
+            sessionMode: true,
+            status: true,
+            tutor: { select: { name: true } },
+            attendanceRecords: { where: { studentId: child.id }, select: { status: true }, take: 1 },
+          },
+        },
         // Parents only ever get notes the tutor shared with them
         tutorNotes: {
           where: { visibility: "EXTERNAL" },
@@ -188,6 +198,8 @@ export default async function ParentDashboardPage() {
       title: e.session.title,
       note: note ? { text: note.content, by: note.tutor.name ?? "Your tutor" } : null,
       tutor: e.session.tutor.name ?? "their tutor",
+      // WF-12: whether the child was there. A live or not-yet-marked session says nothing rather than "Not marked".
+      attendance: e.session.attendanceRecords[0] && e.session.attendanceRecords[0].status !== "PENDING" ? attendanceWord(e.session.status, e.session.attendanceRecords[0].status).label : null,
     };
   });
   const s = next?.session;

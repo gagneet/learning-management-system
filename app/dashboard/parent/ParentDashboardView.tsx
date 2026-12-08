@@ -39,6 +39,8 @@ export interface RecentSession {
   /** Only notes shared with parents (EXTERNAL). */
   note: { text: string; by: string } | null;
   tutor: string;
+  /** "Attended", "Late", "Absent", "Excused" once the register is taken; null before. */
+  attendance?: string | null;
 }
 
 export interface ParentView {
@@ -170,7 +172,10 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
                         </span>
                       </div>
                       <div className="flex flex-col gap-1.5">
-                        <span className="text-sm font-medium text-ink dark:text-white">{s.title}</span>
+                        <span className="text-sm font-medium text-ink dark:text-white">
+                          {s.title}
+                          {s.attendance && <span className="ml-2 text-xs font-normal text-ink-2 dark:text-gray-300">· {s.attendance}</span>}
+                        </span>
                         {s.note ? (
                           <>
                             <p className="font-read text-[15px] leading-normal text-[#33394A] dark:text-gray-200">{s.note.text}</p>
@@ -268,7 +273,7 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
                   href="/dashboard/parent/payments?show=owing"
                   className="flex h-[46px] items-center justify-center rounded-xl bg-ink text-sm font-medium text-white hover:bg-[#0F151E] dark:bg-white dark:text-ink dark:hover:bg-gray-100"
                 >
-                  Pay now
+                  See what is owing
                 </Link>
               </>
             ) : (

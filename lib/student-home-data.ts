@@ -168,7 +168,12 @@ export async function loadStudentHome(
           title: focus.title,
           tutorName: focus.tutor.name ?? "your tutor",
           timeText: timeText(focus.startTime, tz),
-          placeText: focus.sessionMode === "PHYSICAL" ? (focus.physicalLocation ?? "At the centre") : "Online",
+          placeText:
+            focus.sessionMode === "PHYSICAL"
+              ? (focus.physicalLocation ?? "At the centre")
+              : focus.sessionMode === "HYBRID"
+                ? `${focus.physicalLocation ?? "At the centre"} or online`
+                : "Online",
           status: focus.status,
           ...planSteps(enrollment.planItems, { sessionId: focus.id, enrollmentId: enrollment.id }),
         }

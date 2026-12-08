@@ -55,7 +55,7 @@ export default function TeenHome({ view }: { view: StudentHomeView }) {
               <strong className="text-lg font-semibold text-ink dark:text-white">{nextSession.title}</strong>
               <span className="flex items-center gap-1.5 text-[13px] text-ink-2 dark:text-gray-300">
                 {nextSession.mode === "PHYSICAL" ? <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> : <Video className="h-3.5 w-3.5" aria-hidden="true" />}
-                {nextSession.mode === "PHYSICAL" ? "At the centre" : "Online"} · {nextSession.whenText} · {nextSession.tutorName}
+                {nextSession.mode === "PHYSICAL" ? "At the centre" : nextSession.mode === "HYBRID" ? "At the centre or online" : "Online"} · {nextSession.whenText} · {nextSession.tutorName}
               </span>
               <a
                 href={nextSession.joinHref}

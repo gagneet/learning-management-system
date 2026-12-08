@@ -65,7 +65,8 @@ export default function PlanEditor({ plans }: { plans: StudentPlanView[] }) {
         <section key={p.enrollmentId} aria-label={`Plan for ${p.studentName}`} className="rounded-card border border-line bg-white px-4 py-4 dark:border-gray-700 dark:bg-gray-800">
           <h3 className="text-sm font-semibold text-ink dark:text-white">
             {p.studentName}
-            {p.level && <span className="ml-2 text-xs font-normal capitalize text-ink-2 dark:text-gray-300">{p.level}</span>}
+            {/* The space keeps the name and level apart for screen readers and copied text ("Leo Okafor mathematics…"). */}
+            {p.level && <>{" "}<span className="ml-2 text-xs font-normal capitalize text-ink-2 dark:text-gray-300">{p.level}</span></>}
           </h3>
           <ol className="mt-3 flex flex-col gap-2">
             {p.items.map((item, n) => (
@@ -91,11 +92,11 @@ export default function PlanEditor({ plans }: { plans: StudentPlanView[] }) {
                 <button type="button" className={btn} disabled={busy !== null || n === 0} onClick={() => patch(item.id, { move: "up" })} aria-label={`Move ${item.title} up`}><ArrowUp className="h-3.5 w-3.5" aria-hidden="true" /></button>
                 <button type="button" className={btn} disabled={busy !== null || n === p.items.length - 1} onClick={() => patch(item.id, { move: "down" })} aria-label={`Move ${item.title} down`}><ArrowDown className="h-3.5 w-3.5" aria-hidden="true" /></button>
                 {item.status === "SKIPPED" ? (
-                  <button type="button" className={btn} disabled={busy !== null} onClick={() => patch(item.id, { status: "TODO" })}>Restore</button>
+                  <button type="button" className={btn} disabled={busy !== null} aria-label={`Restore: ${item.title}, ${p.studentName}`} onClick={() => patch(item.id, { status: "TODO" })}>Restore</button>
                 ) : item.status !== "DONE" ? (
                   <>
-                    <button type="button" className={btn} disabled={busy !== null} onClick={() => patch(item.id, { status: "DONE" })}>Done</button>
-                    <button type="button" className={btn} disabled={busy !== null} onClick={() => patch(item.id, { status: "SKIPPED" })}>Skip</button>
+                    <button type="button" className={btn} disabled={busy !== null} aria-label={`Done: ${item.title}, ${p.studentName}`} onClick={() => patch(item.id, { status: "DONE" })}>Done</button>
+                    <button type="button" className={btn} disabled={busy !== null} aria-label={`Skip: ${item.title}, ${p.studentName}`} onClick={() => patch(item.id, { status: "SKIPPED" })}>Skip</button>
                   </>
                 ) : null}
               </li>

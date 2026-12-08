@@ -119,7 +119,7 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
 
   return (
     <>
-      <button ref={trigger} type="button" className={TRIGGER[variant]} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button ref={trigger} type="button" className={TRIGGER[variant]} aria-haspopup="dialog" aria-label={`Report absence: ${sessionLabel}`} onClick={() => setOpen(true)}>
         Report absence
       </button>
       {open && (
