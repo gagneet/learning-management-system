@@ -15,7 +15,9 @@
 | `attendance-marking` | 4 | domain, frontend, test | — | — |
 | `audit-ip` | 2 | domain, test | — | — |
 | `catchup-sla` | 2 | domain, test | — | — |
+| `catchups` | 2 | service, test | — | — |
 | `centre-privacy` | 4 | frontend, router, service, test | — | — |
+| `centre-time` | 2 | test, unknown | — | — |
 | `charts` | 8 | domain, frontend, test | — | — |
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
@@ -53,7 +55,7 @@
 | `supervisor-risk` | 1 | domain | — | — |
 | `theme-mode` | 4 | frontend, test | — | — |
 | `tickets` | 6 | frontend, test | — | — |
-| `todays-sessions` | 6 | domain, frontend, service, test | — | — |
+| `todays-sessions` | 7 | domain, frontend, service, test | — | — |
 | `touch-targets` | 1 | test | — | — |
 | `tutor-assessment` | 4 | frontend | — | — |
 | `tutor-assessment-create` | 2 | frontend | — | — |

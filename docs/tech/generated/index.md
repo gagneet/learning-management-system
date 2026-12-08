@@ -19,7 +19,7 @@ Analysis complete: **no**
 
 - [about](features/about.md) ([context](features/about.context.json)): 1 page, 0 endpoints, 0 stores
 - [absences](features/absences.md) ([context](features/absences.context.json)): 0 pages, 1 endpoint, 7 stores
-- [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 42 endpoints, 26 stores
+- [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 42 endpoints, 27 stores
 - [admin](features/admin.md) ([context](features/admin.context.json)): 11 pages, 0 endpoints, 7 stores
 - [assessment-export](features/assessment-export.md) ([context](features/assessment-export.context.json)): 0 pages, 1 endpoint, 1 store
 - [assessment-grid](features/assessment-grid.md) ([context](features/assessment-grid.context.json)): 0 pages, 1 endpoint, 3 stores

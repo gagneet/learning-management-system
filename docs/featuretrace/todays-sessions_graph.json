@@ -1,7 +1,7 @@
 {
   "tag": "todays-sessions",
   "generated_by": "repolens featuretrace map",
-  "node_count": 6,
+  "node_count": 7,
   "nodes": [
     {
       "file": "app/dashboard/supervisor/today/page.tsx",
@@ -48,6 +48,25 @@
       "collections": [],
       "tables": [],
       "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/tutoring/ResolveSession.tsx",
+      "tag": "todays-sessions",
+      "layer": "frontend",
+      "description": "WF-5: a session whose time passed without anyone pressing Start. Its tutor (session page) or a centre",
+      "data_flow": "button → PUT /api/academic/sessions/[id] {status} (SCHEDULED → COMPLETED | CANCELLED, audited) → register page or router.refresh (centre-scoped)",
+      "related": [
+        "lib/tutoring/run-sheet.ts (neverStarted)",
+        "app/dashboard/tutor/sessions/[id]/page.tsx",
+        "app/dashboard/supervisor/today/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/todays-sessions.test.ts (neverStarted, the \"resolve\" check)"
+      ],
       "line_no": 2
     },
     {
@@ -175,6 +194,42 @@
     {
       "from": "app/dashboard/tutor/my-day/page.tsx",
       "to": "app/dashboard/tutor/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ResolveSession.tsx",
+      "to": "PUT /api/academic/sessions/[id] {status} (SCHEDULED",
+      "type": "data_flow",
+      "label": "button → PUT /api/academic/sessions/[id] {status} (SCHEDULED"
+    },
+    {
+      "from": "components/tutoring/ResolveSession.tsx",
+      "to": "COMPLETED | CANCELLED, audited)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/sessions/[id] {status} (SCHEDULED → COMPLETED | CANCELLED, audited)"
+    },
+    {
+      "from": "components/tutoring/ResolveSession.tsx",
+      "to": "register page or router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "COMPLETED | CANCELLED, audited) → register page or router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/ResolveSession.tsx",
+      "to": "lib/tutoring/run-sheet.ts (neverStarted)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ResolveSession.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ResolveSession.tsx",
+      "to": "app/dashboard/supervisor/today/page.tsx",
       "type": "related",
       "label": ""
     },

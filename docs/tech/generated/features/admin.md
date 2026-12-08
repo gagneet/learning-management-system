@@ -102,10 +102,10 @@ None found.
 - `PATCH /api/academic/classes/{dynamic}`
 - `POST /api/academic/classes/{dynamic}/schedule`
 - `POST /api/academic/classes`
-- `PUT /api/academic/centre-settings/gamification`
-- `PUT /api/academic/centre-settings`
 - `PUT /api/academic/centre-settings/supervisor-money`
 - `PUT /api/academic/centre-settings/privacy`
+- `PUT /api/academic/centre-settings/gamification`
+- `PUT /api/academic/centre-settings`
 - `POST /api/v1/promotion-tests`
 
 ## Gaps
@@ -126,10 +126,10 @@ Start with `repolens analyze --query admin`. If you add runtime telemetry, carry
 | `PATCH /api/academic/classes/{id}` | outbound request | no static caller found → PATCH /api/academic/classes/{id} → app/api/academic/classes/[id]/route.ts:12 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes/{id}/schedule` | outbound request | no static caller found → POST /api/academic/classes/{id}/schedule → app/api/academic/classes/[id]/schedule/route.ts:65 → AuditEvent → Center → ClassCohort → ClassScheduleRule → Session | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes` | outbound request | no static caller found → POST /api/academic/classes → app/api/academic/classes/route.ts:68 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/gamification` | outbound request | no static caller found → PUT /api/academic/centre-settings/gamification → app/api/academic/centre-settings/gamification/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings` | outbound request | no static caller found → PUT /api/academic/centre-settings → app/api/academic/centre-settings/route.ts:38 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/supervisor-money` | outbound request | no static caller found → PUT /api/academic/centre-settings/supervisor-money → app/api/academic/centre-settings/supervisor-money/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/privacy` | outbound request | no static caller found → PUT /api/academic/centre-settings/privacy → app/api/academic/centre-settings/privacy/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/gamification` | outbound request | no static caller found → PUT /api/academic/centre-settings/gamification → app/api/academic/centre-settings/gamification/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings` | outbound request | no static caller found → PUT /api/academic/centre-settings → app/api/academic/centre-settings/route.ts:38 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/promotion-tests` | outbound request | no static caller found → POST /api/v1/promotion-tests → app/api/v1/promotion-tests/route.ts:134 → AgePromotionTest → AssessmentAge → AuditEvent | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

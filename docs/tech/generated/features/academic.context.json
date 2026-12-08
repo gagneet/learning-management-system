@@ -600,7 +600,9 @@
           "line": 136
         }
       ],
-      "callers": [],
+      "callers": [
+        "components/tutoring/ResolveSession.tsx:39"
+      ],
       "stores": [
         "AuditEvent",
         "Session"
@@ -821,6 +823,7 @@
       "stores": [
         "ActivityLog",
         "AuditEvent",
+        "ExerciseAttempt",
         "SessionPlanItem",
         "StudentSessionEnrollment"
       ],
@@ -862,7 +865,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:78"
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80"
       ],
       "stores": [
         "AttendanceRecord",
@@ -1117,6 +1120,10 @@
       "layer": "frontend"
     },
     {
+      "path": "components/tutoring/ResolveSession.tsx",
+      "layer": "frontend"
+    },
+    {
       "path": "components/tutoring/TutoringSettingsForm.tsx",
       "layer": "frontend"
     },
@@ -1317,6 +1324,10 @@
     {
       "name": "Exercise",
       "kind": "postgres_table"
+    },
+    {
+      "name": "ExerciseAttempt",
+      "kind": "postgres_table"
     }
   ],
   "calls_to_other_groups": [],
@@ -1421,12 +1432,6 @@
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/academic/sessions/{dynamic}.",
-      "evidence": "app/api/academic/sessions/[sessionId]/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
-      "message": "No static frontend caller was found for PUT /api/academic/sessions/{dynamic}.",
       "evidence": "app/api/academic/sessions/[sessionId]/route.ts"
     },
     {
@@ -2203,13 +2208,15 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "no static caller found",
+          "components/tutoring/ResolveSession.tsx:39",
           "PUT /api/academic/sessions/{sessionId}",
           "app/api/academic/sessions/[sessionId]/route.ts:136",
           "AuditEvent",
           "Session"
         ],
-        "caller_locations": [],
+        "caller_locations": [
+          "components/tutoring/ResolveSession.tsx:39"
+        ],
         "handler_locations": [
           "app/api/academic/sessions/[sessionId]/route.ts:136"
         ],
@@ -2474,6 +2481,7 @@
           "app/api/academic/plan-items/[id]/route.ts:25",
           "ActivityLog",
           "AuditEvent",
+          "ExerciseAttempt",
           "SessionPlanItem",
           "StudentSessionEnrollment"
         ],
@@ -2486,6 +2494,7 @@
         "stores": [
           "ActivityLog",
           "AuditEvent",
+          "ExerciseAttempt",
           "SessionPlanItem",
           "StudentSessionEnrollment"
         ],
@@ -2525,7 +2534,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:78",
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80",
           "POST /api/academic/attendance/bulk",
           "app/api/academic/attendance/bulk/route.ts:25",
           "AttendanceRecord",
@@ -2534,7 +2543,7 @@
           "Session"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:78"
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80"
         ],
         "handler_locations": [
           "app/api/academic/attendance/bulk/route.ts:25"

@@ -1,0 +1,103 @@
+{
+  "tag": "catchups",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "lib/catchups.ts",
+      "tag": "catchups",
+      "layer": "service",
+      "description": "Catch-up packages: one per absence, made here only; withdrawn here when the student turns out to have attended.",
+      "data_flow": "attendance routes / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)",
+      "related": [
+        "app/api/academic/attendance/bulk/route.ts",
+        "app/api/academic/sessions/[sessionId]/attendance/route.ts",
+        "scripts/generateCatchups.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/catchups-withdraw.test.ts, tests/api/attendance-bulk-catchups.test.ts, tests/api/session-attendance-withdraw.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/catchups-withdraw.test.ts",
+      "tag": "catchups",
+      "layer": "test",
+      "description": "WF-6: a catch-up made for an absence is withdrawn when the register is corrected to Present or Late, only while untouched.",
+      "data_flow": "tests → lib/catchups.ts (withdrawCatchUpForAttendance) → CatchUpPackage (centre-scoped via the attendance record)",
+      "related": [
+        "lib/catchups.ts",
+        "app/api/academic/attendance/bulk/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/catchups.ts",
+      "to": "ensureCatchUpForAbsence | withdrawCatchUpForAttendance",
+      "type": "data_flow",
+      "label": "attendance routes / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance"
+    },
+    {
+      "from": "lib/catchups.ts",
+      "to": "CatchUpPackage (centre-scoped: tenant from the attendance record)",
+      "type": "data_flow",
+      "label": "ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)"
+    },
+    {
+      "from": "lib/catchups.ts",
+      "to": "app/api/academic/attendance/bulk/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/catchups.ts",
+      "to": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/catchups.ts",
+      "to": "scripts/generateCatchups.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/catchups-withdraw.test.ts",
+      "to": "lib/catchups.ts (withdrawCatchUpForAttendance)",
+      "type": "data_flow",
+      "label": "tests → lib/catchups.ts (withdrawCatchUpForAttendance)"
+    },
+    {
+      "from": "tests/api/catchups-withdraw.test.ts",
+      "to": "CatchUpPackage (centre-scoped via the attendance record)",
+      "type": "data_flow",
+      "label": "lib/catchups.ts (withdrawCatchUpForAttendance) → CatchUpPackage (centre-scoped via the attendance record)"
+    },
+    {
+      "from": "tests/api/catchups-withdraw.test.ts",
+      "to": "lib/catchups.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/catchups-withdraw.test.ts",
+      "to": "app/api/academic/attendance/bulk/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

@@ -37,6 +37,8 @@ Sixth pre-release of the AetherLearn redesign: fixes from a walkthrough of one l
 - Screen readers: plan editor Done / Skip / Restore name their item and student; each parent "Report absence" names its session; a student's name and level no longer run together.
 - The register no longer says "A catch-up will be created when you save" after saving.
 - `app/api/academic/attendance/bulk/route.ts`: typed results (no `any`).
+- The second register route (`POST /api/academic/sessions/[sessionId]/attendance`) now withdraws the untouched catch-up too when an absence is corrected to Present or Late (audited), as the bulk route does. It returns the withdrawn ids in `catchUpsWithdrawn`.
+- Finance dates (fees, invoice, transactions, parent payments) are written on the centre's own calendar day (`centreTimezone()`), not always Sydney's.
 
 ### Known, not changed
 - The public demo login list still includes the super admin account (`tasks/workflow/WF-9-demo-logins.md`); left as is by decision.

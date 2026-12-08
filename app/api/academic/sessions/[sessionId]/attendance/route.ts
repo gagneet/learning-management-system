@@ -13,9 +13,9 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
-import { auditCreate } from "@/lib/audit";
+import { auditCreate, auditDelete } from "@/lib/audit";
 import { AttendanceStatus, Role } from "@prisma/client";
-import { ensureCatchUpForAbsence } from "@/lib/catchups";
+import { ensureCatchUpForAbsence, withdrawCatchUpForAttendance } from "@/lib/catchups";
 
 const ATTENDANCE_STATUSES = Object.values(AttendanceStatus);
 
@@ -86,6 +86,7 @@ export async function POST(
     const actorName = session.user.name || session.user.email || "Unknown";
     const results = [];
     const catchUpPackages = [];
+    const catchUpsWithdrawn: string[] = [];
 
     for (const record of body.attendance as { studentId: string; status: AttendanceStatus; notes?: string }[]) {
       const attendanceRecord = await prisma.attendanceRecord.upsert({
@@ -126,6 +127,24 @@ export async function POST(
         }
       }
 
+      // WF-6: marked away, then arrived. Present or Late withdraws the untouched catch-up made for the absence.
+      if (record.status === "PRESENT" || record.status === "LATE") {
+        const withdrawn = await withdrawCatchUpForAttendance(attendanceRecord.id);
+        if (withdrawn) {
+          catchUpsWithdrawn.push(withdrawn.id);
+          await auditDelete(
+            session.user.id,
+            actorName,
+            session.user.role as Role,
+            "CatchUpPackage",
+            withdrawn.id,
+            { studentId: withdrawn.studentId, sessionId, status: withdrawn.status },
+            liveSession.centreId,
+            ip
+          );
+        }
+      }
+
       await auditCreate(
         session.user.id,
         actorName,
@@ -142,14 +161,16 @@ export async function POST(
       success: true,
       attendance: results,
       catchUpPackages: catchUpPackages,
+      catchUpsWithdrawn,
       message: `Marked attendance for ${results.length} student(s). Generated ${catchUpPackages.length} catch-up package(s).`,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error marking attendance:", error);
-    if (error.message === "UNAUTHORIZED" || error.message === "FORBIDDEN") {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "UNAUTHORIZED" || message === "FORBIDDEN") {
       return NextResponse.json(
-        { error: error.message },
-        { status: error.message === "UNAUTHORIZED" ? 401 : 403 }
+        { error: message },
+        { status: message === "UNAUTHORIZED" ? 401 : 403 }
       );
     }
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

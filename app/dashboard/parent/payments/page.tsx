@@ -10,6 +10,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { outstandingTotal } from "@/lib/finance/display";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 import { money, num, shortDate, statusClass, statusLabel, td, th } from "@/components/finance/format";
 import { ListPage, PageBody } from "@/components/templates";
 import { Segmented } from "@/components/ui/Segmented";
@@ -32,6 +33,7 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
   if (!session) redirect("/login");
   const { user } = session;
   if (user.role !== "PARENT") redirect("/dashboard");
+  const tz = await centreTimezone(user.centerId);
   const { show: raw } = await searchParams;
   const show: Show = raw && raw in SHOW ? (raw as Show) : "all";
   const statuses: readonly InvoiceStatus[] | null = SHOW[show].statuses;
@@ -104,7 +106,7 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
             {nextDue && (
               <StatTile
                 label="Next payment due"
-                value={shortDate(nextDue.dueDate)}
+                value={shortDate(nextDue.dueDate, tz)}
                 delta={`${money(nextDue.balance)} on ${nextDue.number}${nextDue.status === "OVERDUE" ? " · overdue" : ""}`}
                 tone={nextDue.status === "OVERDUE" ? "warning" : "default"}
               />
@@ -129,8 +131,8 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
               <details>
                 <summary className="grid min-h-11 cursor-pointer grid-cols-2 items-center gap-x-4 gap-y-1 rounded-card-student px-5 py-4 text-[13px] text-ink-2 hover:bg-paper sm:grid-cols-[minmax(8rem,1fr)_repeat(4,auto)_7rem] dark:text-gray-300 dark:hover:bg-gray-700">
                   <span className="font-mono text-sm font-semibold text-ink dark:text-white">{inv.number}</span>
-                  <span>Issued {shortDate(inv.issueDate)}</span>
-                  <span>Due {shortDate(inv.dueDate)}</span>
+                  <span>Issued {shortDate(inv.issueDate, tz)}</span>
+                  <span>Due {shortDate(inv.dueDate, tz)}</span>
                   <span className="tabular-nums">Total {money(inv.total)}</span>
                   <span className="tabular-nums">
                     Balance <strong className="text-ink dark:text-white">{money(inv.balance)}</strong>
@@ -165,7 +167,7 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
                       {inv.payments.map((p) => (
                         <tr key={p.id}>
                           <td className={td}>
-                            {shortDate(p.date)}
+                            {shortDate(p.date, tz)}
                             {p.reference && <span className="block font-mono text-[11px] text-ink-3 dark:text-gray-400">Ref {p.reference}</span>}
                           </td>
                           <td className={td}>{statusLabel(p.method)}</td>

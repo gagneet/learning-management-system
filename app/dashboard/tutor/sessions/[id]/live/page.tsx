@@ -13,12 +13,12 @@ import { sessionTimesLabel } from "@/components/tutoring/ConsoleParts";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { arrivedAfterAbsent, canRunConsole, minutesSince, sortByNeed, studentLocation, studentState, waitMinutes } from "@/lib/tutoring/console";
 import type { AttendanceStatus } from "@prisma/client";
-
-const REGISTER_WORD: Record<AttendanceStatus, string> = { PENDING: "Not marked", PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused", CANCELLED: "Cancelled" };
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import PageCrumb from "@/components/navigation/PageCrumb";
 
+
+const REGISTER_WORD: Record<AttendanceStatus, string> = { PENDING: "Not marked", PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused", CANCELLED: "Cancelled" };
 
 export default async function TutorConsolePage({
   params,

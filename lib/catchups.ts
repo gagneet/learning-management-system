@@ -2,8 +2,9 @@
 // Layer: service
 // Data flow: attendance routes / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)
 // Related: app/api/academic/attendance/bulk/route.ts
+//          app/api/academic/sessions/[sessionId]/attendance/route.ts
 //          scripts/generateCatchups.ts
-// Tests: tests/api/catchups-withdraw.test.ts, tests/api/attendance-bulk-catchups.test.ts
+// Tests: tests/api/catchups-withdraw.test.ts, tests/api/attendance-bulk-catchups.test.ts, tests/api/session-attendance-withdraw.test.ts
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
