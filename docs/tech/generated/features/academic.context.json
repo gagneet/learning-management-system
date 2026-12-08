@@ -48,6 +48,26 @@
       "served": true
     },
     {
+      "method": "GET",
+      "path": "/api/academic/centre-settings/mastery-rules",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/mastery-rules/route.ts",
+          "line": 22
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Center",
+        "PlatformSetting"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "POST",
       "path": "/api/academic/sessions/{sessionId}/reopen",
       "handlers": [
@@ -200,6 +220,26 @@
         "HelpRequest",
         "Session",
         "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academic/platform-settings/mastery-rules",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/platform-settings/mastery-rules/route.ts",
+          "line": 23
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "PlatformSetting"
       ],
       "resolution": [
         "exact"
@@ -913,6 +953,29 @@
       "served": true
     },
     {
+      "method": "PUT",
+      "path": "/api/academic/students/{studentId}/mastery-rules",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+          "line": 52
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AcademicProfile",
+        "AuditEvent",
+        "Center",
+        "PlatformSetting",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "GET",
       "path": "/api/academic/classes/{id}/schedule",
       "handlers": [
@@ -926,6 +989,27 @@
       "stores": [
         "ClassCohort",
         "ClassScheduleRule"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academic/centre-settings/mastery-rules",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/mastery-rules/route.ts",
+          "line": 30
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AuditEvent",
+        "Center",
+        "PlatformSetting"
       ],
       "resolution": [
         "exact"
@@ -1021,6 +1105,28 @@
       "served": true
     },
     {
+      "method": "GET",
+      "path": "/api/academic/students/{studentId}/mastery-rules",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
+          "line": 44
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "AcademicProfile",
+        "Center",
+        "PlatformSetting",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "POST",
       "path": "/api/academic/sessions/{sessionId}/wrap-up",
       "handlers": [
@@ -1034,6 +1140,7 @@
         "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
       ],
       "stores": [
+        "AcademicProfile",
         "AgeAssessmentLesson",
         "AgeLessonCompletion",
         "AttendanceRecord",
@@ -1141,6 +1248,25 @@
     },
     {
       "method": "GET",
+      "path": "/api/academic/platform-settings/mastery-rules",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/platform-settings/mastery-rules/route.ts",
+          "line": 16
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "PlatformSetting"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
       "path": "/api/academic/help-requests",
       "handlers": [
         {
@@ -1232,6 +1358,10 @@
       "layer": "router"
     },
     {
+      "path": "app/api/academic/centre-settings/mastery-rules/route.ts",
+      "layer": "router"
+    },
+    {
       "path": "app/api/academic/centre-settings/payment/route.ts",
       "layer": "router"
     },
@@ -1308,6 +1438,10 @@
       "layer": "router"
     },
     {
+      "path": "app/api/academic/platform-settings/mastery-rules/route.ts",
+      "layer": "router"
+    },
+    {
       "path": "app/api/academic/platform-settings/session-close/route.ts",
       "layer": "router"
     },
@@ -1361,6 +1495,10 @@
     },
     {
       "path": "app/api/academic/sessions/presence/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/students/[studentId]/mastery-rules/route.ts",
       "layer": "router"
     },
     {
@@ -1476,6 +1614,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/booking-conflicts.ts",
       "layer": "service"
     },
@@ -1489,6 +1631,10 @@
     },
     {
       "path": "lib/tutoring/consent.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/mastery-rules-db.ts",
       "layer": "service"
     },
     {
@@ -1560,6 +1706,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261201150000_spelling_age/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20261202090000_gamification_consolidate/migration.sql",
       "layer": "model"
     },
@@ -1604,6 +1754,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -1626,15 +1780,15 @@
       "kind": "postgres_table"
     },
     {
+      "name": "PlatformSetting",
+      "kind": "postgres_table"
+    },
+    {
       "name": "Session",
       "kind": "postgres_table"
     },
     {
       "name": "StudentSessionEnrollment",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "PlatformSetting",
       "kind": "postgres_table"
     },
     {
@@ -1726,6 +1880,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "AcademicProfile",
+      "kind": "postgres_table"
+    },
+    {
       "name": "ExerciseAttempt",
       "kind": "postgres_table"
     },
@@ -1745,6 +1903,18 @@
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/academic/centre-settings/gamification.",
       "evidence": "app/api/academic/centre-settings/gamification/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/centre-settings/mastery-rules.",
+      "evidence": "app/api/academic/centre-settings/mastery-rules/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PUT /api/academic/centre-settings/mastery-rules.",
+      "evidence": "app/api/academic/centre-settings/mastery-rules/route.ts"
     },
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
@@ -1839,6 +2009,18 @@
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/platform-settings/mastery-rules.",
+      "evidence": "app/api/academic/platform-settings/mastery-rules/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PUT /api/academic/platform-settings/mastery-rules.",
+      "evidence": "app/api/academic/platform-settings/mastery-rules/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
       "message": "No static frontend caller was found for GET /api/academic/platform-settings/session-close.",
       "evidence": "app/api/academic/platform-settings/session-close/route.ts"
     },
@@ -1907,6 +2089,18 @@
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/academic/sessions/by-date.",
       "evidence": "app/api/academic/sessions/by-date/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/students/{dynamic}/mastery-rules.",
+      "evidence": "app/api/academic/students/[studentId]/mastery-rules/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for PUT /api/academic/students/{dynamic}/mastery-rules.",
+      "evidence": "app/api/academic/students/[studentId]/mastery-rules/route.ts"
     }
   ],
   "debugging": {
@@ -1957,6 +2151,30 @@
         "stores": [
           "HomeworkAssignment",
           "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/centre-settings/mastery-rules",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/centre-settings/mastery-rules",
+          "app/api/academic/centre-settings/mastery-rules/route.ts:22",
+          "Center",
+          "PlatformSetting"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/mastery-rules/route.ts:22"
+        ],
+        "stores": [
+          "Center",
+          "PlatformSetting"
         ],
         "resolution": [
           "exact"
@@ -2159,6 +2377,30 @@
           "HelpRequest",
           "Session",
           "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/platform-settings/mastery-rules",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/platform-settings/mastery-rules",
+          "app/api/academic/platform-settings/mastery-rules/route.ts:23",
+          "AuditEvent",
+          "PlatformSetting"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/platform-settings/mastery-rules/route.ts:23"
+        ],
+        "stores": [
+          "AuditEvent",
+          "PlatformSetting"
         ],
         "resolution": [
           "exact"
@@ -3050,6 +3292,36 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "PUT /api/academic/students/{studentId}/mastery-rules",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/students/{studentId}/mastery-rules",
+          "app/api/academic/students/[studentId]/mastery-rules/route.ts:52",
+          "AcademicProfile",
+          "AuditEvent",
+          "Center",
+          "PlatformSetting",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/students/[studentId]/mastery-rules/route.ts:52"
+        ],
+        "stores": [
+          "AcademicProfile",
+          "AuditEvent",
+          "Center",
+          "PlatformSetting",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "GET /api/academic/classes/{id}/schedule",
         "direction": "feature endpoint",
         "served": true,
@@ -3067,6 +3339,32 @@
         "stores": [
           "ClassCohort",
           "ClassScheduleRule"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/centre-settings/mastery-rules",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PUT /api/academic/centre-settings/mastery-rules",
+          "app/api/academic/centre-settings/mastery-rules/route.ts:30",
+          "AuditEvent",
+          "Center",
+          "PlatformSetting"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/mastery-rules/route.ts:30"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center",
+          "PlatformSetting"
         ],
         "resolution": [
           "exact"
@@ -3182,6 +3480,34 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "GET /api/academic/students/{studentId}/mastery-rules",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/students/{studentId}/mastery-rules",
+          "app/api/academic/students/[studentId]/mastery-rules/route.ts:44",
+          "AcademicProfile",
+          "Center",
+          "PlatformSetting",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/students/[studentId]/mastery-rules/route.ts:44"
+        ],
+        "stores": [
+          "AcademicProfile",
+          "Center",
+          "PlatformSetting",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/academic/sessions/{sessionId}/wrap-up",
         "direction": "feature endpoint",
         "served": true,
@@ -3189,6 +3515,7 @@
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102",
           "POST /api/academic/sessions/{sessionId}/wrap-up",
           "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70",
+          "AcademicProfile",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AttendanceRecord",
@@ -3212,6 +3539,7 @@
           "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70"
         ],
         "stores": [
+          "AcademicProfile",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AttendanceRecord",
@@ -3327,6 +3655,28 @@
         ],
         "stores": [
           "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/platform-settings/mastery-rules",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/platform-settings/mastery-rules",
+          "app/api/academic/platform-settings/mastery-rules/route.ts:16",
+          "PlatformSetting"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/platform-settings/mastery-rules/route.ts:16"
+        ],
+        "stores": [
+          "PlatformSetting"
         ],
         "resolution": [
           "exact"
