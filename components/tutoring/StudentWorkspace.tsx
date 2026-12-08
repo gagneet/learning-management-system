@@ -15,6 +15,7 @@ import DeviceCheck from "@/components/tutoring/DeviceCheck";
 import { PanelCard } from "@/components/exercises/player/parts";
 import { Chip } from "@/components/ui/Chip";
 import { PLACE_LABEL, placeOf } from "@/lib/student-pages";
+import { formatInZone } from "@/lib/academic/timezone";
 import type { PlanItemKind, PlanItemStatus } from "@prisma/client";
 import type { StudentWorkspaceView, WorkspaceItem } from "@/lib/tutoring/workspace";
 
@@ -63,7 +64,8 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
     }).then(() => setHelpText(""));
 
   const joinUrl = online ? ws.session.videoRoomUrl ?? ws.session.meetingLink : null;
-  const startText = new Date(ws.session.startTime).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" });
+  // Centre time, as on My Sessions: the device's own zone showed a 4:25 pm session as 10:55 am to a student overseas.
+  const startText = formatInZone(ws.session.startTime, ws.session.timeZone, "time");
 
   return (
     <div className="flex flex-col gap-7">
@@ -133,10 +135,13 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
                         Start
                       </button>
                     )}
-                    <button type="button" disabled={!live || busy} onClick={() => setStatus(current, "DONE")} className={SECONDARY}>
-                      <Check className="h-5 w-5" aria-hidden="true" />
-                      I&apos;ve finished
-                    </button>
+                    {/* Practice with an exercise finishes itself when it is handed in (WF-7); the server refuses "finished" without it. */}
+                    {!(current.kind === "COMPUTER" && current.exerciseId) && (
+                      <button type="button" disabled={!live || busy} onClick={() => setStatus(current, "DONE")} className={SECONDARY}>
+                        <Check className="h-5 w-5" aria-hidden="true" />
+                        I&apos;ve finished
+                      </button>
+                    )}
                   </div>
                 )}
                 {current.kind === "WRITTEN" && (

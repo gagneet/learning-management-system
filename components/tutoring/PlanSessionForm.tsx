@@ -153,12 +153,14 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
               <option value="HYBRID">Both</option>
             </select>
           </div>
-          {mode !== "PHYSICAL" ? (
+          {/* "Both" needs both: the room for students at the centre and the link for those at home. */}
+          {mode !== "PHYSICAL" && (
             <div>
               <label htmlFor="ps-link" className={labelClass}>Meeting link</label>
               <input id="ps-link" type="url" required value={meetingLink} onChange={(e) => setMeetingLink(e.target.value)} className={`mt-1 ${inputClass}`} placeholder="https://teams.microsoft.com/…" />
             </div>
-          ) : (
+          )}
+          {mode !== "ONLINE" && (
             <div>
               <label htmlFor="ps-room" className={labelClass}>Room (optional)</label>
               <input id="ps-room" value={location} onChange={(e) => setLocation(e.target.value)} className={`mt-1 ${inputClass}`} />
@@ -216,9 +218,17 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
                     >
                       <option value="">Most recent subject</option>
                       {s.placements.map((p) => (
-                        <option key={p.subject} value={p.subject}>{subjectName(p.subject)}</option>
+                        <option key={p.subject} value={p.subject}>{subjectName(p.subject)}{p.lesson ? "" : " (no lesson ready)"}</option>
                       ))}
                     </select>
+                  )}
+                  {/* WF-7: say so before the session exists, not when the student opens an empty plan. */}
+                  {on && !placementOf(s)?.lesson && (
+                    <p role="status" data-testid="no-lesson-warning" className="ml-8 text-xs text-[#A8521A] dark:text-amber-300">
+                      {s.placements.length === 0
+                        ? "Not placed in a subject yet: the plan will be general practice with no lesson or exercise."
+                        : `No ${subjectName(placementOf(s)?.subject ?? "")} lesson ready at this level: the plan will have no lesson or exercise.${s.placements.some((p) => p.lesson) ? " Pick another subject above." : ""}`}
+                    </p>
                   )}
                 </li>
               );

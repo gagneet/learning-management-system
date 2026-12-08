@@ -68,6 +68,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (isEdit) return bad("Only the tutor can change the plan", 403);
     if (!STUDENT_KINDS.includes(item.kind)) return bad("The tutor marks tutor-led work", 403);
     if (s.status !== "LIVE") return bad("The session is not running", 409);
+    // WF-7: "I've finished" on computer practice needs the practice handed in. Handing it in marks the item done itself;
+    // the tutor can still mark it Done or Skip. Items with no exercise attached can be finished by the student.
+    if (status === "DONE" && item.kind === "COMPUTER" && item.exerciseId) {
+      const handedIn = await prisma.exerciseAttempt.findFirst({
+        where: { studentId: user.id, exerciseId: item.exerciseId, sessionEnrollmentId: item.enrollmentId, status: { not: "IN_PROGRESS" } },
+        select: { id: true },
+      });
+      if (!handedIn) return bad("Finish the practice and hand it in first. If you can't, ask your tutor.", 409);
+    }
   }
   if (status !== undefined && !canTransition(item.status, status)) {
     return bad(`Cannot change ${item.status} to ${status}`, 409);
