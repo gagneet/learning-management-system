@@ -19,6 +19,7 @@ import {
   conflictsWith,
   findConflicts,
   overlaps,
+  overrideTick,
   type Booking,
 } from "@/lib/tutoring/booking-conflicts";
 import { POST as createSession } from "@/app/api/academic/sessions/manage/route";
@@ -135,6 +136,29 @@ describe("overlaps / conflictsWith (pure)", () => {
     expect(warn).toMatchObject({ canOverride: true });
     expect(warn?.warnings[0]).toMatch(/^Jane is also in “Introduction to Programming”/);
     expect(conflictRefusal(studentClash, "UTC", true)).toBeNull();
+  });
+});
+
+describe("overrideTick (planner)", () => {
+  it("asks for a tick naming the busy students", () => {
+    expect(overrideTick(["Jane", "Leo"], null, "k1")).toBe("Book them anyway: Jane, Leo will be in two sessions at once.");
+  });
+  it("asks after the server warned for this exact booking, even if the picker saw nothing", () => {
+    expect(overrideTick([], "k1", "k1")).toMatch(/^Book them anyway: a student/);
+  });
+  it("forgets a server warning once the time, length or students change (review on #107)", () => {
+    expect(overrideTick([], "k1", "k2")).toBeNull();
+  });
+});
+
+describe("clashingPairs: the early stop never hides a clash (review on #107)", () => {
+  it("finds a1 × b when a short session sits between them", () => {
+    const pairs = clashingPairs([
+      booking({ id: "a1", startTime: at("09:00"), endTime: at("13:00") }),
+      booking({ id: "a2", startTime: at("10:00"), endTime: at("11:00"), tutorId: "t2" }),
+      booking({ id: "b", startTime: at("12:30"), endTime: at("13:30") }),
+    ]);
+    expect(pairs).toEqual([["a1", "b"]]);
   });
 });
 

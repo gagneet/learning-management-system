@@ -135,6 +135,15 @@ export function conflictRefusal(c: Conflicts, timeZone: string, allowOverlap: bo
 export const acceptedWarnings = (c: Conflicts, timeZone: string): string[] =>
   conflictRefusal({ ...c, tutor: [], room: [] }, timeZone, false)?.warnings ?? [];
 
+/**
+ * The planner's "book anyway" tick: shown while a picked student is busy at the chosen time, or when the server warned about
+ * this exact booking (`warnedKey` = the booking key it warned for). A server warning is forgotten once the key changes.
+ */
+export function overrideTick(busyNames: string[], warnedKey: string | null, currentKey: string): string | null {
+  if (busyNames.length === 0 && warnedKey !== currentKey) return null;
+  return `Book them anyway: ${busyNames.length ? busyNames.join(", ") : "a student"} will be in two sessions at once.`;
+}
+
 const DAY_MS = 24 * 60 * 60_000;
 type Db = { session: Pick<Prisma.TransactionClient["session"], "findMany"> };
 

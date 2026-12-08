@@ -21,7 +21,7 @@ import { SubjectChip } from "@/components/ui/Chip";
 import { SeatBar } from "@/components/ui/SeatBar";
 import { inputClass, labelClass, primaryButton } from "@/components/templates/FormPage";
 import { planLanes, previewPlans, type PreviewStudent } from "@/lib/tutoring/session-views";
-import { overlaps } from "@/lib/tutoring/booking-conflicts";
+import { overlaps, overrideTick } from "@/lib/tutoring/booking-conflicts";
 import { formatInZone, zonedTimeToUtc } from "@/lib/academic/timezone";
 
 export interface PlannerLesson {
@@ -75,7 +75,7 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
   const [groupSize, setGroupSize] = useState(defaultGroupSize);
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Record<string, string>>({}); // studentId → subject ("" = most recent placement)
-  const [state, setState] = useState<{ kind: "idle" | "saving" | "error"; message?: string; canOverride?: boolean }>({ kind: "idle" });
+  const [state, setState] = useState<{ kind: "idle" | "saving" | "error"; message?: string; warnedKey?: string }>({ kind: "idle" });
   const [allowOverlap, setAllowOverlap] = useState(false);
 
   const chosen = Object.keys(picked);
@@ -114,7 +114,10 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
   const busyWith = (s: PlannerStudent) =>
     slotStart && slotEnd ? s.busy.find((b) => overlaps(slotStart, slotEnd, new Date(b.start), new Date(b.end))) ?? null : null;
   const busyPicked = pickedStudents.filter((s) => busyWith(s));
-  const needsTick = busyPicked.length > 0 || state.canOverride === true;
+  // The server's student-clash warning holds only for the booking it saw (review on #107: no stale tick after a change).
+  const bookingKey = `${startLocal}|${minutes}|${chosen.join(",")}`;
+  const tickLabel = overrideTick(busyPicked.map((s) => s.name), state.warnedKey ?? null, bookingKey);
+  const needsTick = tickLabel !== null;
 
   const q = query.trim().toLowerCase();
   const visible = q ? students.filter((s) => s.id in picked || s.name.toLowerCase().includes(q)) : students;
@@ -140,7 +143,7 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
     });
     const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string; canOverride?: boolean };
     if (!res.ok || !data.id) {
-      setState({ kind: "error", message: data.error ?? "Could not create the session", canOverride: data.canOverride === true });
+      setState({ kind: "error", message: data.error ?? "Could not create the session", warnedKey: data.canOverride === true ? bookingKey : undefined });
       return;
     }
     router.push(`/dashboard/tutor/sessions/${data.id}`);
@@ -347,10 +350,7 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
       {needsTick && (
         <label className="flex min-h-11 items-center gap-3 rounded-card border border-line bg-white px-4 py-2 text-sm text-ink dark:border-gray-700 dark:bg-gray-800 dark:text-white">
           <input type="checkbox" checked={allowOverlap} onChange={(e) => setAllowOverlap(e.target.checked)} className="h-5 w-5 shrink-0 accent-[var(--role,#0E7C86)]" />
-          <span>
-            Book them anyway:{" "}
-            {busyPicked.length > 0 ? busyPicked.map((s) => s.name).join(", ") : "a student"} will be in two sessions at once.
-          </span>
+          <span>{tickLabel}</span>
         </label>
       )}
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-line bg-white/95 px-4 py-3 backdrop-blur dark:border-gray-700 dark:bg-gray-800/95 sm:mx-0 sm:rounded-card sm:border">
