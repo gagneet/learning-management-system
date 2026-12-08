@@ -8691,7 +8691,7 @@
   "x-repolens-build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
   "x-repolens-complete": false,
   "x-repolens-incomplete-reasons": [
-    "JAVASCRIPT_PARSE_ERROR x4 (e.g. tests/new-screens.spec.ts:75, tests/new-screens.spec.ts:76, tests/new-screens.spec.ts:93)",
+    "JAVASCRIPT_PARSE_ERROR x4 (e.g. tests/new-screens.spec.ts:75, tests/new-screens.spec.ts:76, tests/new-screens.spec.ts:95)",
     "SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)"
   ],
   "x-repolens-unserved-calls": [

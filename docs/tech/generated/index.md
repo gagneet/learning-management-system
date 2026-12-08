@@ -4,7 +4,7 @@
 Drafted from static evidence by `repolens docs generate`. Review before publishing; regenerate after the code changes.
 
 Analysis complete: **no**
-- JAVASCRIPT_PARSE_ERROR x4 (e.g. tests/new-screens.spec.ts:75, tests/new-screens.spec.ts:76, tests/new-screens.spec.ts:93)
+- JAVASCRIPT_PARSE_ERROR x4 (e.g. tests/new-screens.spec.ts:75, tests/new-screens.spec.ts:76, tests/new-screens.spec.ts:95)
 - SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)
 
 | Output | What it holds | Limit |
