@@ -182,6 +182,29 @@
       "served": true
     },
     {
+      "method": "PUT",
+      "path": "/api/academic/centre-settings/session-close",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/session-close/route.ts",
+          "line": 39
+        }
+      ],
+      "callers": [
+        "components/tutoring/SessionCloseSettingsForm.tsx:35"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Center",
+        "PlatformSetting"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "GET",
       "path": "/api/academic/sessions/{sessionId}",
       "handlers": [
@@ -421,6 +444,25 @@
       "served": true
     },
     {
+      "method": "GET",
+      "path": "/api/academic/platform-settings/session-close",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/platform-settings/session-close/route.ts",
+          "line": 15
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "PlatformSetting"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "PATCH",
       "path": "/api/academic/paper-work/{id}",
       "handlers": [
@@ -439,6 +481,48 @@
         "AuditEvent",
         "PaperWork",
         "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/academic/centre-settings/session-close",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/session-close/route.ts",
+          "line": 31
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Center",
+        "PlatformSetting"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academic/platform-settings/session-close",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/platform-settings/session-close/route.ts",
+          "line": 22
+        }
+      ],
+      "callers": [
+        "components/tutoring/SessionCloseSettingsForm.tsx:35"
+      ],
+      "stores": [
+        "AuditEvent",
+        "PlatformSetting"
       ],
       "resolution": [
         "exact"
@@ -623,7 +707,8 @@
         }
       ],
       "callers": [
-        "components/tutoring/ResolveSession.tsx:39"
+        "components/tutoring/ResolveSession.tsx:39",
+        "components/tutoring/SessionCloseSettingsForm.tsx:35"
       ],
       "stores": [
         "AuditEvent",
@@ -857,6 +942,33 @@
       "served": true
     },
     {
+      "method": "POST",
+      "path": "/api/academic/sessions/{sessionId}/wrap-up",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+          "line": 58
+        }
+      ],
+      "callers": [
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
+      ],
+      "stores": [
+        "AttendanceRecord",
+        "AuditEvent",
+        "Center",
+        "PlatformSetting",
+        "Session",
+        "SessionOutcome",
+        "StudentSessionEnrollment"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "PATCH",
       "path": "/api/academic/help-requests/{id}",
       "handlers": [
@@ -889,7 +1001,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80"
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90"
       ],
       "stores": [
         "AttendanceRecord",
@@ -1000,6 +1112,10 @@
       "layer": "router"
     },
     {
+      "path": "app/api/academic/centre-settings/session-close/route.ts",
+      "layer": "router"
+    },
+    {
       "path": "app/api/academic/centre-settings/supervisor-money/route.ts",
       "layer": "router"
     },
@@ -1056,6 +1172,10 @@
       "layer": "router"
     },
     {
+      "path": "app/api/academic/platform-settings/session-close/route.ts",
+      "layer": "router"
+    },
+    {
       "path": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
       "layer": "router"
     },
@@ -1081,6 +1201,10 @@
     },
     {
       "path": "app/api/academic/sessions/[sessionId]/visits/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
       "layer": "router"
     },
     {
@@ -1152,6 +1276,10 @@
       "layer": "frontend"
     },
     {
+      "path": "components/tutoring/SessionCloseSettingsForm.tsx",
+      "layer": "frontend"
+    },
+    {
       "path": "components/tutoring/TutoringSettingsForm.tsx",
       "layer": "frontend"
     },
@@ -1184,6 +1312,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutoring/close-settings.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/consent.ts",
       "layer": "service"
     },
@@ -1201,6 +1333,10 @@
     },
     {
       "path": "lib/tutoring/work-record.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/wrap-up-load.ts",
       "layer": "service"
     },
     {
@@ -1249,6 +1385,10 @@
     },
     {
       "path": "prisma/migrations/20261208120000_enrollment_ended/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208140000_session_wrap_up/migration.sql",
       "layer": "model"
     },
     {
@@ -1318,6 +1458,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "PlatformSetting",
+      "kind": "postgres_table"
+    },
+    {
       "name": "ClassCohort",
       "kind": "postgres_table"
     },
@@ -1364,6 +1508,10 @@
     {
       "name": "ExerciseAttempt",
       "kind": "postgres_table"
+    },
+    {
+      "name": "SessionOutcome",
+      "kind": "postgres_table"
     }
   ],
   "calls_to_other_groups": [],
@@ -1385,6 +1533,12 @@
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/academic/centre-settings.",
       "evidence": "app/api/academic/centre-settings/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/centre-settings/session-close.",
+      "evidence": "app/api/academic/centre-settings/session-close/route.ts"
     },
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
@@ -1451,6 +1605,12 @@
       "severity": "info",
       "message": "No static frontend caller was found for POST /api/academic/homework.",
       "evidence": "app/api/academic/homework/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/platform-settings/session-close.",
+      "evidence": "app/api/academic/platform-settings/session-close/route.ts"
     },
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
@@ -1729,6 +1889,34 @@
           "HelpRequest",
           "Session",
           "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/centre-settings/session-close",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/tutoring/SessionCloseSettingsForm.tsx:35",
+          "PUT /api/academic/centre-settings/session-close",
+          "app/api/academic/centre-settings/session-close/route.ts:39",
+          "AuditEvent",
+          "Center",
+          "PlatformSetting"
+        ],
+        "caller_locations": [
+          "components/tutoring/SessionCloseSettingsForm.tsx:35"
+        ],
+        "handler_locations": [
+          "app/api/academic/centre-settings/session-close/route.ts:39"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center",
+          "PlatformSetting"
         ],
         "resolution": [
           "exact"
@@ -2028,6 +2216,28 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "GET /api/academic/platform-settings/session-close",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/platform-settings/session-close",
+          "app/api/academic/platform-settings/session-close/route.ts:15",
+          "PlatformSetting"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/platform-settings/session-close/route.ts:15"
+        ],
+        "stores": [
+          "PlatformSetting"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "PATCH /api/academic/paper-work/{id}",
         "direction": "feature endpoint",
         "served": true,
@@ -2053,6 +2263,56 @@
           "AuditEvent",
           "PaperWork",
           "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/centre-settings/session-close",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/centre-settings/session-close",
+          "app/api/academic/centre-settings/session-close/route.ts:31",
+          "Center",
+          "PlatformSetting"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/session-close/route.ts:31"
+        ],
+        "stores": [
+          "Center",
+          "PlatformSetting"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/platform-settings/session-close",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/tutoring/SessionCloseSettingsForm.tsx:35",
+          "PUT /api/academic/platform-settings/session-close",
+          "app/api/academic/platform-settings/session-close/route.ts:22",
+          "AuditEvent",
+          "PlatformSetting"
+        ],
+        "caller_locations": [
+          "components/tutoring/SessionCloseSettingsForm.tsx:35"
+        ],
+        "handler_locations": [
+          "app/api/academic/platform-settings/session-close/route.ts:22"
+        ],
+        "stores": [
+          "AuditEvent",
+          "PlatformSetting"
         ],
         "resolution": [
           "exact"
@@ -2279,6 +2539,7 @@
         "served": true,
         "static_chain": [
           "components/tutoring/ResolveSession.tsx:39",
+          "components/tutoring/SessionCloseSettingsForm.tsx:35",
           "PUT /api/academic/sessions/{sessionId}",
           "app/api/academic/sessions/[sessionId]/route.ts:142",
           "AuditEvent",
@@ -2287,7 +2548,8 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/tutoring/ResolveSession.tsx:39"
+          "components/tutoring/ResolveSession.tsx:39",
+          "components/tutoring/SessionCloseSettingsForm.tsx:35"
         ],
         "handler_locations": [
           "app/api/academic/sessions/[sessionId]/route.ts:142"
@@ -2578,6 +2840,42 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "POST /api/academic/sessions/{sessionId}/wrap-up",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102",
+          "POST /api/academic/sessions/{sessionId}/wrap-up",
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:58",
+          "AttendanceRecord",
+          "AuditEvent",
+          "Center",
+          "PlatformSetting",
+          "Session",
+          "SessionOutcome",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
+        ],
+        "handler_locations": [
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:58"
+        ],
+        "stores": [
+          "AttendanceRecord",
+          "AuditEvent",
+          "Center",
+          "PlatformSetting",
+          "Session",
+          "SessionOutcome",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "PATCH /api/academic/help-requests/{id}",
         "direction": "feature endpoint",
         "served": true,
@@ -2608,7 +2906,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80",
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90",
           "POST /api/academic/attendance/bulk",
           "app/api/academic/attendance/bulk/route.ts:25",
           "AttendanceRecord",
@@ -2617,7 +2915,7 @@
           "Session"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80"
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90"
         ],
         "handler_locations": [
           "app/api/academic/attendance/bulk/route.ts:25"

@@ -6,7 +6,7 @@
 //          app/dashboard/tutor/my-day/page.tsx
 import { prisma } from "@/lib/prisma";
 import { centreDay, neverStarted, runSheetChecks, rosterRows, sheetSummary, type RunSheetSession } from "@/lib/tutoring/run-sheet";
-import { loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
+import { loadEarlierWrapUps, loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
 import { upNext } from "@/lib/tutoring/my-day";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 
@@ -14,6 +14,7 @@ vi.mock("@/lib/academic/route-helpers", async () => ({
   ...(await vi.importActual<object>("@/lib/academic/route-helpers")),
   centreTimezone: vi.fn().mockResolvedValue("Australia/Sydney"),
 }));
+vi.mock("@/lib/tutoring/close-settings", () => ({ closeSettingsFor: vi.fn().mockResolvedValue({ reopenMinutes: 5, wrapUpDays: 7 }) }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { session: { findMany: vi.fn() }, catchUpPackage: { findMany: vi.fn() } },
 }));
@@ -27,6 +28,8 @@ const enrol = (id: string, name: string, items: { kind: "TUTOR_LED" | "COMPUTER"
   student: { id, name },
   planItems: items.map((i) => ({ kind: i.kind, title: i.title, status: i.status ?? "TODO" })),
   _count: { paperWork: unmarkedPaper },
+  endedAt: null,
+  wrapUpAt: null,
 });
 
 const session = (over: Partial<RunSheetSession> = {}): RunSheetSession => ({
@@ -164,7 +167,7 @@ describe("Today in the centre (supervisors)", () => {
       session({ id: "next", startTime: at(1), endTime: at(2), tutor: { id: "t-tess", name: "Tess" }, attendanceRecords: [{ studentId: "a", status: "ABSENT" }] }),
       session({ id: "off", status: "CANCELLED", startTime: at(2), endTime: at(3), tutor: { id: "t-tom", name: "Tom" } }),
     ];
-    expect(centreDay(list, now)).toEqual({ live: 1, registersOpen: 1, noPlan: 2, absent: 1, tutors: 2, unresolved: 0 });
+    expect(centreDay(list, now)).toEqual({ live: 1, registersOpen: 1, wrapUpsOpen: 1, noPlan: 2, absent: 1, tutors: 2, unresolved: 0 });
     // Two tutors who share a name are still two tutors.
     const twins = list.map((s, i) => ({ ...s, tutor: { id: `t${i}`, name: "Sam" } }));
     expect(centreDay(twins, now).tutors).toBe(3); // the cancelled session's tutor isn't working
@@ -187,5 +190,21 @@ describe("Today in the centre (supervisors)", () => {
     for (const role of ["FINANCE_ADMIN", "STUDENT", "PARENT", "ASSESSOR"] as const) {
       expect(getActionCardsForRole(role).map((c) => c.href), role).not.toContain("/dashboard/supervisor/today");
     }
+  });
+});
+
+// WF-3b: a skipped wrap-up stays on Today's Sessions until it expires.
+describe("loadEarlierWrapUps", () => {
+  it("lists completed sessions before today with wrap-ups outstanding, until the centre's expiry", async () => {
+    const day = 24 * 3_600_000;
+    m(prisma.session.findMany).mockResolvedValue([
+      { id: "old", title: "Maths", startTime: new Date(now.getTime() - 8 * day), endTime: new Date(now.getTime() - 8 * day + 3_600_000), duration: 60, tutor: { name: "T" }, _count: { studentEnrollments: 2 } },
+      { id: "recent", title: "English", startTime: new Date(now.getTime() - 2 * day), endTime: new Date(now.getTime() - 2 * day + 3_600_000), duration: 60, tutor: { name: "T" }, _count: { studentEnrollments: 1 } },
+    ]);
+    const rows = await loadEarlierWrapUps("t1", "c1", now);
+    expect(rows.map((r) => [r.id, r.open])).toEqual([["recent", 1]]);
+    const where = m(prisma.session.findMany).mock.calls.at(-1)![0].where;
+    expect(where).toMatchObject({ tutorId: "t1", centreId: "c1", status: "COMPLETED", studentEnrollments: { some: { wrapUpAt: null } } });
+    expect(where.startTime.lt.getTime()).toBeLessThanOrEqual(now.getTime());
   });
 });

@@ -5,12 +5,14 @@
 // Related: lib/tutoring/run-sheet.ts
 //          lib/tutoring/run-sheet-load.ts
 //          app/dashboard/tutor/my-day/page.tsx (the tutor's own run-sheet)
+// @featuretrace:session-wrap-up — Today in the centre: "Wrap-ups outstanding" KPI, a link to each session's wrap-up, earlier days' list.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
-import { loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
+import { loadEarlierWrapUps, loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
+import { EarlierWrapUps } from "@/components/tutoring/EarlierWrapUps";
 import { centreDay, neverStarted, runSheetChecks, sheetSummary } from "@/lib/tutoring/run-sheet";
 import ResolveSession from "@/components/tutoring/ResolveSession";
 import { clock, dateEyebrow, sessionStatusLabel } from "@/lib/tutoring/my-day";
@@ -32,9 +34,10 @@ export default async function TodayInCentrePage() {
   if (!ROLES.includes(user.role) || !user.centerId) redirect("/dashboard");
 
   const now = new Date();
-  const [{ sessions, timeZone }, openHelp] = await Promise.all([
+  const [{ sessions, timeZone }, openHelp, earlier] = await Promise.all([
     loadTodaysSessions(null, user.centerId, now),
     prisma.helpRequest.count({ where: { centreId: user.centerId, status: { in: [...OPEN_HELP_STATUSES] } } }),
+    loadEarlierWrapUps(null, user.centerId, now),
   ]);
   const day = centreDay(sessions, now);
   const { sessions: n, students } = sheetSummary(sessions);
@@ -42,6 +45,8 @@ export default async function TodayInCentrePage() {
     { label: "Live now", value: day.live },
     { label: "Tutors working", value: day.tutors },
     { label: "Registers to mark", value: day.registersOpen, trend: day.registersOpen ? "bad" : "none" },
+    // WF-3b: sessions ended today whose wrap-up isn't saved (earlier days are listed below the table).
+    { label: "Wrap-ups outstanding", value: day.wrapUpsOpen, trend: day.wrapUpsOpen ? "bad" : "none" },
     // WF-5: sessions whose time passed without anyone pressing Start. Their tutor (or you, from the session page) says whether they ran.
     ...(day.unresolved ? [{ label: "Not started, to resolve", value: day.unresolved, trend: "bad" as const }] : []),
     { label: "Students without a plan", value: day.noPlan, trend: day.noPlan ? "bad" : "none" },
@@ -103,7 +108,9 @@ export default async function TodayInCentrePage() {
                     ) : (
                       <ul className="flex flex-col gap-0.5">
                         {todo.map((c) => (
-                          <li key={c.key} className={c.tone === "warn" ? "text-[#A8521A] dark:text-amber-300" : "text-ink-2 dark:text-gray-300"}>{c.label}</li>
+                          <li key={c.key} className={c.tone === "warn" ? "text-[#A8521A] dark:text-amber-300" : "text-ink-2 dark:text-gray-300"}>
+                            {c.key === "wrapup" && c.href ? <Link href={c.href} className="inline-flex min-h-11 items-center underline underline-offset-2">{c.label}</Link> : c.label}
+                          </li>
                         ))}
                         {neverStarted(s, now) && (
                           <li className="pt-1">
@@ -119,6 +126,7 @@ export default async function TodayInCentrePage() {
           </tbody>
         </DataTable>
       )}
+      <EarlierWrapUps rows={earlier} timeZone={timeZone} showTutor />
     </PageBody>
   );
 }

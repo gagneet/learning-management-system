@@ -10,7 +10,7 @@ flowchart LR
   subgraph frontend["Pages and clients"]
     f0["about: 1 page, 1 file"]
     f1["absences: 0 pages, 1 file"]
-    f2["academic: 0 pages, 18 files"]
+    f2["academic: 0 pages, 19 files"]
     f3["admin: 11 pages, 11 files"]
     f7["assessment-levels: 0 pages, 1 file"]
     f8["assessments: 0 pages, 1 file"]
@@ -42,7 +42,7 @@ flowchart LR
   end
   subgraph api["API"]
     a1["absences: 1 endpoint"]
-    a2["academic: 43 endpoints"]
+    a2["academic: 48 endpoints"]
     a4["assessment-export: 1 endpoint"]
     a5["assessment-grid: 1 endpoint"]
     a6["assessment-kpis: 1 endpoint"]
@@ -76,9 +76,9 @@ flowchart LR
     a39["users: 3 endpoints"]
   end
   subgraph code["Code"]
-    c1["absences: 8 files"]
-    c2["academic: 54 files"]
-    c3["admin: 7 files"]
+    c1["absences: 9 files"]
+    c2["academic: 60 files"]
+    c3["admin: 9 files"]
     c4["assessment-export: 4 files"]
     c5["assessment-grid: 6 files"]
     c6["assessment-kpis: 4 files"]
@@ -90,8 +90,8 @@ flowchart LR
     c12["catchups: 4 files"]
     c13["consents: 5 files"]
     c15["courses: 2 files"]
-    c16["dashboard: 35 files"]
-    c18["exercises: 11 files"]
+    c16["dashboard: 38 files"]
+    c18["exercises: 12 files"]
     c20["finance: 11 files"]
     c21["gamification: 9 files"]
     c22["governance: 7 files"]
@@ -99,17 +99,17 @@ flowchart LR
     c24["lesson-builder: 4 files"]
     c25["lesson-marking-queue: 4 files"]
     c26["lessons: 9 files"]
-    c27["marking-queue: 20 files"]
-    c28["notifications: 7 files"]
+    c27["marking-queue: 21 files"]
+    c28["notifications: 8 files"]
     c29["promotion-tests: 13 files"]
-    c30["sessions: 14 files"]
+    c30["sessions: 15 files"]
     c31["student-goals: 7 files"]
     c32["student-placements: 16 files"]
     c33["student-traits: 4 files"]
     c34["students: 7 files"]
-    c35["supervisor-overview: 13 files"]
+    c35["supervisor-overview: 14 files"]
     c36["tickets: 7 files"]
-    c37["tutor-notes: 8 files"]
+    c37["tutor-notes: 9 files"]
     c38["tutor-stars: 11 files"]
     c39["users: 4 files"]
   end
@@ -147,33 +147,33 @@ flowchart LR
     s30["HelpRequest (PostgreSQL table)"]
     s31["Lesson (PostgreSQL table)"]
     s32["Payment (PostgreSQL table)"]
-    s33["StudentAccount (PostgreSQL table)"]
-    s34["SubjectAssessment (PostgreSQL table)"]
-    s35["AcademicProfileLog (PostgreSQL table)"]
-    s36["ApprovalRequest (PostgreSQL table)"]
-    s37["BadgeAward (PostgreSQL table)"]
-    s38["BadgeDefinition (PostgreSQL table)"]
-    s39["FeePlan (PostgreSQL table)"]
-    s40["GroupGoal (PostgreSQL table)"]
-    s41["SessionPlanItem (PostgreSQL table)"]
-    s42["StudentGoal (PostgreSQL table)"]
-    s43["StudentStrengthWeakness (PostgreSQL table)"]
-    s44["Ticket (PostgreSQL table)"]
-    s45["TutorNote (PostgreSQL table)"]
-    s46["TutorStar (PostgreSQL table)"]
-    s47["VideoParticipant (PostgreSQL table)"]
-    s48["WorkMark (PostgreSQL table)"]
-    s49["AcademicProfile (PostgreSQL table)"]
-    s50["AdminLoginLog (PostgreSQL table)"]
-    s51["AssessmentRubric (PostgreSQL table)"]
-    s52["ClassMembership (PostgreSQL table)"]
-    s53["ClassScheduleRule (PostgreSQL table)"]
-    s54["ContentUnit (PostgreSQL table)"]
-    s55["HomeworkExercise (PostgreSQL table)"]
-    s56["LessonPlan (PostgreSQL table)"]
-    s57["Module (PostgreSQL table)"]
-    s58["SLAConfig (PostgreSQL table)"]
-    s59["SessionPresenceLog (PostgreSQL table)"]
+    s33["PlatformSetting (PostgreSQL table)"]
+    s34["StudentAccount (PostgreSQL table)"]
+    s35["SubjectAssessment (PostgreSQL table)"]
+    s36["AcademicProfileLog (PostgreSQL table)"]
+    s37["ApprovalRequest (PostgreSQL table)"]
+    s38["BadgeAward (PostgreSQL table)"]
+    s39["BadgeDefinition (PostgreSQL table)"]
+    s40["FeePlan (PostgreSQL table)"]
+    s41["GroupGoal (PostgreSQL table)"]
+    s42["SessionPlanItem (PostgreSQL table)"]
+    s43["StudentGoal (PostgreSQL table)"]
+    s44["StudentStrengthWeakness (PostgreSQL table)"]
+    s45["Ticket (PostgreSQL table)"]
+    s46["TutorNote (PostgreSQL table)"]
+    s47["TutorStar (PostgreSQL table)"]
+    s48["VideoParticipant (PostgreSQL table)"]
+    s49["WorkMark (PostgreSQL table)"]
+    s50["AcademicProfile (PostgreSQL table)"]
+    s51["AdminLoginLog (PostgreSQL table)"]
+    s52["AssessmentRubric (PostgreSQL table)"]
+    s53["ClassMembership (PostgreSQL table)"]
+    s54["ClassScheduleRule (PostgreSQL table)"]
+    s55["ContentUnit (PostgreSQL table)"]
+    s56["HomeworkExercise (PostgreSQL table)"]
+    s57["LessonPlan (PostgreSQL table)"]
+    s58["Module (PostgreSQL table)"]
+    s59["SLAConfig (PostgreSQL table)"]
   end
   a1 --> c1
   a10 --> c10
@@ -319,13 +319,13 @@ flowchart LR
   c16 --> s32
   c16 --> s33
   c16 --> s34
-  c16 --> s36
+  c16 --> s35
   c16 --> s37
   c16 --> s38
   c16 --> s39
   c16 --> s4
   c16 --> s40
-  c16 --> s42
+  c16 --> s41
   c16 --> s43
   c16 --> s44
   c16 --> s45
@@ -334,7 +334,8 @@ flowchart LR
   c16 --> s48
   c16 --> s49
   c16 --> s5
-  c16 --> s51
+  c16 --> s50
+  c16 --> s52
   c16 --> s7
   c16 --> s8
   c16 --> s9
@@ -342,9 +343,9 @@ flowchart LR
   c18 --> s14
   c18 --> s15
   c18 --> s19
-  c18 --> s41
+  c18 --> s42
   c18 --> s5
-  c18 --> s55
+  c18 --> s56
   c2 --> s0
   c2 --> s1
   c2 --> s11
@@ -362,12 +363,12 @@ flowchart LR
   c2 --> s3
   c2 --> s30
   c2 --> s31
+  c2 --> s33
   c2 --> s4
-  c2 --> s41
+  c2 --> s42
   c2 --> s5
-  c2 --> s52
   c2 --> s53
-  c2 --> s59
+  c2 --> s54
   c2 --> s6
   c2 --> s7
   c2 --> s8
@@ -377,26 +378,26 @@ flowchart LR
   c20 --> s21
   c20 --> s23
   c20 --> s32
-  c20 --> s33
-  c20 --> s39
+  c20 --> s34
+  c20 --> s40
   c21 --> s0
   c21 --> s1
   c21 --> s2
   c21 --> s3
-  c21 --> s37
   c21 --> s38
+  c21 --> s39
   c21 --> s6
   c22 --> s0
   c22 --> s21
   c22 --> s23
-  c22 --> s33
-  c22 --> s36
+  c22 --> s34
+  c22 --> s37
   c23 --> s0
   c23 --> s13
-  c23 --> s40
+  c23 --> s41
   c24 --> s31
-  c24 --> s56
   c24 --> s57
+  c24 --> s58
   c24 --> s7
   c25 --> s8
   c26 --> s0
@@ -411,7 +412,7 @@ flowchart LR
   c27 --> s22
   c27 --> s3
   c27 --> s4
-  c27 --> s48
+  c27 --> s49
   c27 --> s5
   c27 --> s6
   c27 --> s8
@@ -435,19 +436,20 @@ flowchart LR
   c3 --> s13
   c3 --> s2
   c3 --> s29
-  c3 --> s50
+  c3 --> s33
+  c3 --> s51
   c3 --> s7
   c30 --> s0
   c30 --> s1
   c30 --> s20
   c30 --> s24
   c30 --> s30
-  c30 --> s47
+  c30 --> s48
   c30 --> s5
   c31 --> s0
   c31 --> s1
   c31 --> s3
-  c31 --> s42
+  c31 --> s43
   c31 --> s6
   c32 --> s0
   c32 --> s1
@@ -463,14 +465,14 @@ flowchart LR
   c32 --> s9
   c33 --> s0
   c33 --> s1
-  c33 --> s43
+  c33 --> s44
   c33 --> s7
   c34 --> s0
   c34 --> s1
   c34 --> s19
-  c34 --> s34
   c34 --> s35
-  c34 --> s54
+  c34 --> s36
+  c34 --> s55
   c34 --> s7
   c35 --> s1
   c35 --> s12
@@ -487,18 +489,18 @@ flowchart LR
   c35 --> s8
   c36 --> s0
   c36 --> s1
-  c36 --> s44
-  c36 --> s58
+  c36 --> s45
+  c36 --> s59
   c37 --> s0
   c37 --> s1
   c37 --> s11
-  c37 --> s45
+  c37 --> s46
   c37 --> s5
   c38 --> s0
   c38 --> s1
   c38 --> s2
   c38 --> s3
-  c38 --> s46
+  c38 --> s47
   c38 --> s6
   c39 --> s1
   c4 --> s4
@@ -515,11 +517,11 @@ flowchart LR
   c7 --> s9
   c8 --> s0
   c8 --> s1
-  c8 --> s34
   c8 --> s35
+  c8 --> s36
   c8 --> s7
   %% 11 more groups not drawn (--max-groups 40)
-  %% 2 more stores not drawn
+  %% 4 more stores not drawn
 %% produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter
 ```
 

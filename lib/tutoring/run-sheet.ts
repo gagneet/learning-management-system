@@ -8,6 +8,7 @@
 import type { AttendanceStatus, PlanItemKind, PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
 import { isAbsent } from "@/lib/absences";
 import { sessionEnd, sessionPhase } from "@/lib/tutoring/my-day";
+import { needsWrapUp } from "@/lib/tutoring/wrap-up";
 
 export interface RunSheetSession {
   id: string;
@@ -27,13 +28,17 @@ export interface RunSheetSession {
     student: { id: string; name: string | null };
     planItems: { kind: PlanItemKind; title: string; status: PlanItemStatus }[];
     _count: { paperWork: number };
+    /** WF-3b: the student's part ended early (null: with the session). */
+    endedAt: Date | null;
+    /** WF-3b: wrap-up saved (null on an ended session: outstanding). */
+    wrapUpAt: Date | null;
   }[];
   attendanceRecords: { studentId: string; status: AttendanceStatus }[];
 }
 
 export type CheckTone = "ok" | "warn" | "info";
 export interface Check {
-  key: "plans" | "labels" | "absent" | "catchups" | "resolve" | "register" | "paper";
+  key: "plans" | "labels" | "absent" | "catchups" | "resolve" | "register" | "wrapup" | "paper";
   label: string;
   tone: CheckTone;
   href?: string;
@@ -66,6 +71,11 @@ function planState(s: RunSheetSession): { coming: number; noPlan: number; absent
   return { coming: coming.length, noPlan: coming.filter((e) => planned(e.planItems).length === 0).length, absent };
 }
 
+/** Students in this session whose wrap-up is due and not saved. */
+export function wrapUpsOpen(s: Pick<RunSheetSession, "status" | "studentEnrollments">): number {
+  return s.studentEnrollments.filter((e) => needsWrapUp(s.status, e.endedAt, e.wrapUpAt)).length;
+}
+
 /** The jobs for one session, in the order a tutor does them. Cancelled sessions have none. */
 export function runSheetChecks(s: RunSheetSession, withCatchUp: Set<string>, now: Date): Check[] {
   if (s.status === "CANCELLED") return [];
@@ -82,6 +92,14 @@ export function runSheetChecks(s: RunSheetSession, withCatchUp: Set<string>, now
         ? { key: "register", tone: "warn", label: `Register: ${unmarked} not marked`, href: `/dashboard/tutor/attendance/${s.id}` }
         : { key: "register", tone: "ok", label: "Register complete" },
     );
+    if (s.status === "COMPLETED") {
+      const open = wrapUpsOpen(s);
+      out.push(
+        open > 0
+          ? { key: "wrapup", tone: "warn", label: `Wrap-up: ${open} outstanding`, href: `/dashboard/tutor/attendance/${s.id}` }
+          : { key: "wrapup", tone: "ok", label: "Wrap-up done" },
+      );
+    }
     if (paper > 0) out.push({ key: "paper", tone: "warn", label: plural(paper, "paper piece to mark", "paper pieces to mark"), href: "/dashboard/tutor/marking?type=paper" });
     return out;
   }
@@ -133,7 +151,7 @@ export function rosterRows(s: RunSheetSession, withCatchUp: Set<string>): Roster
 }
 
 /** The centre's day at a glance (Today in the centre): counts behind the supervisor's KPI strip. */
-export function centreDay(list: RunSheetSession[], now: Date): { live: number; registersOpen: number; noPlan: number; absent: number; tutors: number; unresolved: number } {
+export function centreDay(list: RunSheetSession[], now: Date): { live: number; registersOpen: number; wrapUpsOpen: number; noPlan: number; absent: number; tutors: number; unresolved: number } {
   const running = list.filter((s) => s.status !== "CANCELLED");
   const before = running.filter((s) => !isAfter(s, now));
   const registersOpen = running
@@ -142,6 +160,7 @@ export function centreDay(list: RunSheetSession[], now: Date): { live: number; r
   return {
     live: running.filter((s) => s.status === "LIVE").length,
     registersOpen,
+    wrapUpsOpen: running.filter((s) => s.status === "COMPLETED" && wrapUpsOpen(s) > 0).length,
     noPlan: before.reduce((n, s) => n + planState(s).noPlan, 0),
     absent: before.reduce((n, s) => n + planState(s).absent.size, 0),
     tutors: new Set(running.map((s) => s.tutor?.id).filter((id): id is string => id !== undefined)).size,

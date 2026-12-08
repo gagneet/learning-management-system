@@ -55,6 +55,7 @@ model Center {
   centrePromotionAttempts AgePromotionAttempt[]  @relation("CentrePromotionAttempts")
   centreAssessmentHistory AgeAssessmentHistory[] @relation("CentreAssessmentHistory")
   planItems               SessionPlanItem[]
+  sessionOutcomes         SessionOutcome[]
   paperWork               PaperWork[]
   guardianConsents        GuardianConsent[]
   workMarks               WorkMark[]             @relation("CentreWorkMarks")
@@ -139,6 +140,8 @@ model User {
   // NEW: Student session enrollments (for personalized session content)
   studentSessionEnrollments StudentSessionEnrollment[] @relation("StudentEnrollments")
   endedSessionEnrollments   StudentSessionEnrollment[] @relation("EnrollmentEndedBy")
+  wrappedUpSessionEnrollments StudentSessionEnrollment[] @relation("EnrollmentWrappedUpBy")
+  sessionOutcomesDecided    SessionOutcome[]           @relation("SessionOutcomeDecidedBy")
 
   // NEW: Tutor sessions (sessions where this user is the tutor)
   tutorSessions Session[] @relation("TutorSessions")
@@ -551,6 +554,13 @@ model StudentSessionEnrollment {
   endedById String?
   endedBy   User?     @relation("EnrollmentEndedBy", fields: [endedById], references: [id], onDelete: SetNull)
 
+  // WF-3b: the wrap-up (register, outcome per lesson, a note for the family) was saved. Null on an ended session = outstanding.
+  wrapUpAt     DateTime?
+  wrapUpById   String?
+  wrapUpBy     User?     @relation("EnrollmentWrappedUpBy", fields: [wrapUpById], references: [id], onDelete: SetNull)
+  familyNote   String?   @db.Text
+  outcomes     SessionOutcome[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -571,6 +581,46 @@ model StudentSessionEnrollment {
   @@index([courseId])
   @@index([lessonId])
   @@index([endedById])
+  @@index([wrapUpById])
+}
+
+// WF-3b: what happens next for a student, per level lesson worked on in a session. Suggested by lib/tutoring/wrap-up.ts,
+// decided by the tutor. Replaced as a whole each time the wrap-up is saved.
+enum SessionOutcomeKind {
+  ADVANCE // mastered: next lesson next time
+  REPEAT // same lesson again (reason required)
+  CONTINUE // not finished: carry over
+  NOT_ASSESSED // absent, or tutor-led only
+}
+
+model SessionOutcome {
+  id           String                   @id @default(cuid())
+  centreId     String
+  centre       Center                   @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  enrollmentId String
+  enrollment   StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  // null = work not tied to a level lesson (course content, tutor-led only)
+  ageLessonId  String?
+  ageLesson    AgeAssessmentLesson?     @relation(fields: [ageLessonId], references: [id], onDelete: SetNull)
+  outcome      SessionOutcomeKind
+  // what the rule proposed (null: no suggestion, e.g. paper waiting for marking)
+  suggested    SessionOutcomeKind?
+  reason       String?
+  decidedById  String?
+  decidedBy    User?                    @relation("SessionOutcomeDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt    DateTime                 @default(now())
+
+  @@index([enrollmentId])
+  @@index([centreId])
+  @@index([ageLessonId])
+  @@index([decidedById])
+}
+
+// Organisation-wide settings (super admin). One row per key; centre overrides live in Center.settings.
+model PlatformSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
 }
 
 // Gamification Profile - XP, levels, and achievements
@@ -2032,6 +2082,7 @@ model AgeAssessmentLesson {
   assessmentAge AssessmentAge         @relation(fields: [assessmentAgeId], references: [id], onDelete: Cascade)
   completions   AgeLessonCompletion[]
   planItems     SessionPlanItem[]
+  sessionOutcomes SessionOutcome[]
 
   @@unique([assessmentAgeId, subject, lessonNumber, centreId]) // NULLS NOT DISTINCT (set in migration SQL)
   @@index([centreId])

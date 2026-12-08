@@ -1,5 +1,6 @@
 // @featuretrace:tutoring-capacity — Centre settings page: group size and lesson length.
 // @featuretrace:p7-admin — Template F: sectioned settings (tutoring, rewards switch, supervisor money (D5), privacy, devices); each section saves on its own.
+// @featuretrace:session-close-settings — "Ending sessions": the centre's reopen window and wrap-up expiry (centre admin, supervisor), organisation defaults (super admin).
 // Layer: frontend
 // Data flow: this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)
 // Related: components/tutoring/TutoringSettingsForm.tsx
@@ -20,11 +21,16 @@ import SupervisorMoneyForm from "@/components/SupervisorMoneyForm";
 import { readSupervisorMoney } from "@/lib/supervisor-money";
 import CentreDeviceToggle from "@/components/CentreDeviceToggle";
 import { FormPage, FormSection } from "@/components/templates";
+import SessionCloseSettingsForm from "@/components/tutoring/SessionCloseSettingsForm";
+import { CLOSE_LIMITS, orgCloseSettings, readCentreOverride } from "@/lib/tutoring/close-settings";
 
 export default async function CentreSettingsPage() {
   const session = await auth();
   if (!session) redirect("/login");
-  if (!hasPermission(session, Permissions.CENTRE_SETTINGS_MANAGE)) redirect("/dashboard");
+  // Supervisors manage only "Ending sessions" (WF-3); everything else needs the centre settings permission.
+  const full = hasPermission(session, Permissions.CENTRE_SETTINGS_MANAGE);
+  const closing = hasPermission(session, Permissions.SESSION_CLOSE_SETTINGS_MANAGE);
+  if (!full && !closing) redirect("/dashboard");
 
   const { user } = session;
   const centre = await prisma.center.findUnique({
@@ -32,12 +38,32 @@ export default async function CentreSettingsPage() {
     select: { name: true, settings: true },
   });
   const settings = centre?.settings ?? null;
+  const organisation = closing ? await orgCloseSettings() : null;
+  const ending = organisation && (
+    <FormSection as="section" id="ending-sessions" title="Ending sessions" description="Reopening an ended session, and how long a wrap-up stays open">
+      <SessionCloseSettingsForm limits={CLOSE_LIMITS} scope="centre" initial={readCentreOverride(settings)} organisation={organisation} />
+      {user.role === "SUPER_ADMIN" && (
+        <div className="mt-6 border-t border-line-soft pt-6 dark:border-gray-700">
+          <h3 className="mb-3 text-sm font-semibold text-ink dark:text-white">Organisation defaults (all centres)</h3>
+          <SessionCloseSettingsForm limits={CLOSE_LIMITS} scope="organisation" initial={organisation} />
+        </div>
+      )}
+    </FormSection>
+  );
+  if (!full) {
+    return (
+      <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Ending sessions: reopening and wrap-ups.">
+        {ending}
+      </FormPage>
+    );
+  }
 
   return (
     <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Tutoring groups and lessons, rewards, staff access, privacy and shared devices. Each section saves on its own.">
       <FormSection as="section" id="tutoring" title="Tutoring" description="Group sizes and lesson length">
         <TutoringSettingsForm initial={readTutoringSettings(settings)} ceiling={GROUP_SIZE_CEILING} />
       </FormSection>
+      {ending}
       <FormSection as="section" id="rewards" title="Rewards" description="XP, levels, badges and the prize shop">
         <GamificationSettingsForm initial={readGamificationSettings(settings)} />
       </FormSection>

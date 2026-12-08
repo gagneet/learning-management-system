@@ -343,6 +343,24 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (2.0.0-beta.8: WF-3b, session wrap-up and ending-sessions settings)
+
+#### POST /api/academic/sessions/[sessionId]/wrap-up
+Saves the wrap-up for students whose part of the session has ended (session `COMPLETED`, or the student's `endedAt` set). Body: `{ students: [{ studentId, familyNote?, outcomes: [{ ageLessonId: string | null, outcome: "ADVANCE" | "REPEAT" | "CONTINUE" | "NOT_ASSESSED", reason? }] }] }`, one outcome per level lesson in the student's plan (`null` = work without a level lesson). Replaces the students' earlier outcomes; `suggested` is computed on the server. Sets `wrapUpAt`, `wrapUpById`, `familyNote`. Audited as `UPDATE SessionWrapUp`.
+- Allowed: the session's tutor until `wrapUpDays` after the session's end; a centre admin / supervisor of its centre at any time (super admin: any centre).
+- 200 `{ wrappedUp: [enrollmentId], wrapUpAt }` · 400 malformed, a student not booked, an outcome missing or for a lesson not in the plan, Repeat without a reason, note over 2000 characters · 403 student, parent, another tutor · 404 unknown session or another centre · 409 the student's part hasn't ended, register not marked, or the tutor's window has closed
+
+#### GET/PUT /api/academic/centre-settings/session-close
+`SESSION_CLOSE_SETTINGS_MANAGE` (centre admin, centre supervisor). GET → `{ organisation, override, effective }`. PUT `{ reopenMinutes: number | null, wrapUpDays: number | null }` (null = use the organisation's; 1 up to the organisation's value, else 400). Stored in `Center.settings.sessionClose`, audited.
+
+#### GET/PUT /api/academic/platform-settings/session-close
+Super admin only. PUT `{ reopenMinutes: 1–60, wrapUpDays: 1–30 }` → `PlatformSetting` `sessionClose`, audited. Defaults 5 minutes and 7 days.
+
+#### POST /api/academic/attendance/bulk
+Also allowed for a centre admin or supervisor of the session's centre.
+
+---
+
 ## v2 Changes (2.0.0-beta.7: WF-3a, end the session for one student)
 
 #### POST /api/academic/sessions/[sessionId]/students/[studentId]/end

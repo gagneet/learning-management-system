@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.8] - 2026-12-08
+
+### Added
+- **Session wrap-up** (WF-3b): once a session has ended (for everyone, or for one student), its register page is the wrap-up. Students who joined start as Present; each student shows what they did per level lesson (items done, score), an outcome for next time (Advance, Repeat with a reason, Continue next time, Not assessed), suggested from the score (pass mark 80%) and time (within 1.5× planned), which the tutor confirms; and a note for the family. `POST /api/academic/sessions/[sessionId]/wrap-up`, audited. "Wrap up" replaces "Take register" on completed sessions.
+- A skipped wrap-up stays outstanding: "Wrap-up: N outstanding" on Today's Sessions, a "Wrap-ups outstanding" count and link on Today in the centre, and a list of earlier days' wrap-ups on both, until the expiry. After it, the tutor can no longer save it; a centre admin or supervisor can.
+- **Ending sessions settings**: reopen window (default 5 minutes, used by WF-3c) and how long a wrap-up stays open (default 7 days). Organisation defaults set by a super admin; a centre admin or supervisor can shorten them for their centre (Centre Settings → Ending sessions; supervisors see only that section).
+- `PlatformSetting`, `SessionOutcome`, `StudentSessionEnrollment.wrapUpAt` / `wrapUpById` / `familyNote` (migration `20261208140000_session_wrap_up`). Enrolments of sessions already Completed are marked wrapped up, so older sessions don't turn outstanding.
+
+### Changed
+- Centre admins and supervisors can mark a session's register (`POST /api/academic/attendance/bulk`) and open its register page in their centre, to complete a wrap-up after the tutor's window closes.
+
 ## [2.0.0-beta.7] - 2026-12-08
 
 ### Added

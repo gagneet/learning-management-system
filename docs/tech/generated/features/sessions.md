@@ -30,22 +30,23 @@ mindmap
       m20["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
       m21["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
       m22["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
-      m23["prisma/schema.prisma"]
-    m24["Stores"]
-      m25["Session (PostgreSQL table)"]
-      m26["User (PostgreSQL table)"]
-      m27["AuditEvent (PostgreSQL table)"]
-      m28["GuardianConsent (PostgreSQL table)"]
-      m29["StudentSessionEnrollment (PostgreSQL table)"]
-      m30["HelpRequest (PostgreSQL table)"]
-      m31["VideoParticipant (PostgreSQL table)"]
-    m32["Gaps"]
-      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
-      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
+      m23["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m24["prisma/schema.prisma"]
+    m25["Stores"]
+      m26["Session (PostgreSQL table)"]
+      m27["User (PostgreSQL table)"]
+      m28["AuditEvent (PostgreSQL table)"]
+      m29["GuardianConsent (PostgreSQL table)"]
+      m30["StudentSessionEnrollment (PostgreSQL table)"]
+      m31["HelpRequest (PostgreSQL table)"]
+      m32["VideoParticipant (PostgreSQL table)"]
+    m33["Gaps"]
+      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
       m35["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
-      m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
       m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
-      m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
+      m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
 ```
 
 ## Endpoints
@@ -79,6 +80,7 @@ None found.
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/migrations/20261201120000_guardian_consent/migration.sql | model |
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
+| prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
