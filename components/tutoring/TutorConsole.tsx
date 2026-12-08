@@ -136,10 +136,17 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   async function call(url: string, method: string, body: object): Promise<boolean> {
     setBusy(true);
     setError(null);
-    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!res.ok) setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "That didn't work");
-    setBusy(false);
-    return res.ok;
+    // A network failure must not leave every button disabled.
+    try {
+      const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!res.ok) setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "That didn't work");
+      return res.ok;
+    } catch {
+      setError("No connection. Check the network and try again.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function openFocus(t: ConsoleTile): Promise<void> {
