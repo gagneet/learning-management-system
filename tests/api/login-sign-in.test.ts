@@ -12,6 +12,8 @@ function deps(result: Awaited<ReturnType<SignInDeps["signIn"]>> | Error) {
 }
 
 describe("signInAndOpenDashboard", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("opens /dashboard once after a successful sign-in", async () => {
     const d = deps({ error: undefined, code: undefined, status: 200, ok: true, url: "https://x/login" });
     expect(await signInAndOpenDashboard("t@lms.com", "pw", d)).toBeNull();
