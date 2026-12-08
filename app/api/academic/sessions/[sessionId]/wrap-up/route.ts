@@ -70,10 +70,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const leader = LEADERS.includes(user.role);
   if (!leader && s.tutorId !== user.id) return bad("Forbidden", 403);
 
-  const input = parseBody(await request.json().catch(() => null));
-  if (typeof input === "string") return bad(input);
-
   try {
+    const input = parseBody(await request.json().catch(() => null));
+    if (typeof input === "string") return bad(input);
     if (!leader) {
       const { wrapUpDays } = await closeSettingsFor(s.centreId);
       if (Date.now() > wrapUpDeadline(s, wrapUpDays).getTime()) {

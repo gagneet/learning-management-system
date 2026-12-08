@@ -129,6 +129,14 @@ describe("centre route", () => {
     expect(auditUpdate).toHaveBeenCalled();
   });
 
+  it("null clears an earlier override: the centre's sessionClose is replaced, not merged", async () => {
+    as("CENTER_ADMIN");
+    db.center.findUnique.mockResolvedValue({ settings: { other: 1, sessionClose: { reopenMinutes: 1, wrapUpDays: 2 } } });
+    const res = await putCentre(put("http://x", { reopenMinutes: null, wrapUpDays: 3 }));
+    expect(db.center.update).toHaveBeenCalledWith({ where: { id: "c1" }, data: { settings: { other: 1, sessionClose: { wrapUpDays: 3 } } } });
+    expect(await res.json()).toMatchObject({ effective: { reopenMinutes: 5, wrapUpDays: 3 } });
+  });
+
   it("refuses a value above the organisation's", async () => {
     as("CENTER_SUPERVISOR");
     db.platformSetting.findUnique.mockResolvedValue({ value: { reopenMinutes: 5, wrapUpDays: 7 } });

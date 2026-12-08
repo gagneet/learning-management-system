@@ -189,6 +189,12 @@ describe("POST wrap-up", () => {
     expect(db.sessionOutcome.createMany).not.toHaveBeenCalled();
   });
 
+  it("a body that isn't JSON is a 400, not a 500", async () => {
+    as("TEACHER");
+    const res = await wrapUp(new NextRequest("http://x/api/academic/sessions/sess1/wrap-up", { method: "POST", body: "{nope" }), { params: Promise.resolve({ sessionId: "sess1" }) });
+    expect(res.status).toBe(400);
+  });
+
   it("Repeat with a reason is kept", async () => {
     as("TEACHER");
     await post({ students: [{ studentId: "s1", outcomes: [{ ageLessonId: "L1", outcome: "REPEAT", reason: "  Guessed the last three  " }] }] });

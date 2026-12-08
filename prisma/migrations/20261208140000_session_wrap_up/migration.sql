@@ -62,6 +62,7 @@ ALTER TABLE "SessionOutcome" ADD CONSTRAINT "SessionOutcome_decidedById_fkey" FO
 
 -- WF-3b backfill: sessions already Completed before the wrap-up existed are not outstanding.
 UPDATE "StudentSessionEnrollment" e
-SET "wrapUpAt" = COALESCE(e."endedAt", s."endTime", s."startTime")
+-- No end time recorded: the planned end (start + duration, 60 min by default), never a time before the lesson ran.
+SET "wrapUpAt" = COALESCE(e."endedAt", s."endTime", s."startTime" + make_interval(mins => COALESCE(s."duration", 60)))
 FROM "Session" s
 WHERE s."id" = e."sessionId" AND s."status" = 'COMPLETED' AND e."wrapUpAt" IS NULL;

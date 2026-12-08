@@ -97,6 +97,8 @@ export function suggestOutcome(w: { attended: boolean; items: WrapUpItem[]; atte
   if (w.items.some((i) => i.unmarkedPaper > 0) || latest.some((a) => WAITING.includes(a.status) || a.score === null)) return null;
   const score = scorePercent(w.items, w.attempts);
   if (score === null) return "NOT_ASSESSED";
+  // Time gates computer work only: it is the only kind with reliable start/finish times (written work is done on paper,
+  // tutor-led time is the tutor's). With no computer items the suggestion rests on the score alone (research §3).
   const timed = w.items.filter((i) => i.kind === "COMPUTER" && i.status === "DONE" && i.startedAt && i.completedAt);
   const spent = timed.reduce((n, i) => n + (i.completedAt!.getTime() - i.startedAt!.getTime()), 0);
   const allowed = timed.reduce((n, i) => n + i.plannedMinutes * 60_000 * STUCK_FACTOR, 0);
