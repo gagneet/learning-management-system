@@ -750,7 +750,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/help-requests/route.ts",
-          "line": 21
+          "line": 22
         },
         "x-repolens-resolution": [
           "exact"
@@ -792,7 +792,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/help-requests/route.ts",
-          "line": 147
+          "line": 148
         },
         "x-repolens-resolution": [
           "exact"
@@ -1201,7 +1201,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/paper-work/route.ts",
-          "line": 31
+          "line": 32
         },
         "x-repolens-resolution": [
           "exact"
@@ -1378,7 +1378,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/academic/plan-items/[id]/route.ts",
-          "line": 25
+          "line": 26
         },
         "x-repolens-resolution": [
           "exact"
@@ -1596,7 +1596,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 18
+          "line": 19
         },
         "x-repolens-resolution": [
           "exact"
@@ -1643,7 +1643,7 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/sessions/[sessionId]/route.ts",
-          "line": 136
+          "line": 142
         },
         "x-repolens-resolution": [
           "exact"
@@ -1657,7 +1657,15 @@
             "kind": "postgres_table"
           },
           {
+            "name": "HelpRequest",
+            "kind": "postgres_table"
+          },
+          {
             "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
             "kind": "postgres_table"
           }
         ],
@@ -2002,6 +2010,71 @@
           },
           {
             "name": "Lesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/{sessionId}/students/{studentId}/end": {
+      "post": {
+        "operationId": "post_api_academic_sessions_sessionId_students_studentId_end",
+        "summary": "Handled by POST (app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          },
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+          "line": 20
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HelpRequest",
             "kind": "postgres_table"
           },
           {
@@ -3552,7 +3625,15 @@
             "kind": "postgres_table"
           },
           {
+            "name": "HelpRequest",
+            "kind": "postgres_table"
+          },
+          {
             "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
             "kind": "postgres_table"
           }
         ],

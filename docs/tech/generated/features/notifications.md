@@ -23,17 +23,18 @@ mindmap
       m13["app/api/notifications/route.ts"]
     m14["Code: model"]
       m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m16["prisma/schema.prisma"]
-    m17["Code: frontend"]
-      m18["components/NotificationProvider.tsx"]
-    m19["Stores"]
-      m20["User (PostgreSQL table)"]
-      m21["Enrollment (PostgreSQL table)"]
-      m22["StudentSessionEnrollment (PostgreSQL table)"]
-      m23["Notification (PostgreSQL table)"]
-    m24["Gaps"]
-      m25["API_HANDLER_WITHOUT_STATIC_CALLER app/api/notifications/route.ts"]
+      m16["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m17["prisma/schema.prisma"]
+    m18["Code: frontend"]
+      m19["components/NotificationProvider.tsx"]
+    m20["Stores"]
+      m21["User (PostgreSQL table)"]
+      m22["Enrollment (PostgreSQL table)"]
+      m23["StudentSessionEnrollment (PostgreSQL table)"]
+      m24["Notification (PostgreSQL table)"]
+    m25["Gaps"]
       m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/notifications/route.ts"]
+      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/notifications/route.ts"]
 ```
 
 ## Endpoints
@@ -62,6 +63,7 @@ None found.
 | app/api/notifications/route.ts | router |
 | components/NotificationProvider.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

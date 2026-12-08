@@ -16,6 +16,7 @@ import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { HelpRequestPriority, HelpRequestStatus, type Prisma } from "@prisma/client";
 import { privacyFor } from "@/lib/centre-privacy";
 import { createNotification } from "@/lib/notifications";
+import { ENDED_FOR_STUDENT } from "@/lib/tutoring/session-end";
 
 // GET /api/v1/help-requests - List help requests
 export async function GET(request: NextRequest) {
@@ -184,6 +185,7 @@ export async function POST(request: NextRequest) {
       select: {
         studentId: true,
         centreId: true,
+        endedAt: true,
         session: {
           select: {
             id: true,
@@ -223,6 +225,11 @@ export async function POST(request: NextRequest) {
         },
         { status: 400 }
       );
+    }
+
+    // WF-3a: the tutor has ended the session for this student; nobody will answer now.
+    if (enrollment.endedAt) {
+      return NextResponse.json({ success: false, error: ENDED_FOR_STUDENT }, { status: 409 });
     }
 
     // Check if there's already a pending request for this student in this session

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { auditUpdate } from "@/lib/audit";
+import { endOpenEnrolments } from "@/lib/tutoring/session-end";
 import { Role, SessionStatus } from "@prisma/client";
 import { isOneOf, parseDate } from "@/lib/academic/route-helpers";
 
@@ -89,36 +90,41 @@ export async function GET(
       }
     }
 
-    // Participant-level access for roles that can't view every session
+    // Participant-level access for roles that can't view every session. `own` = the students whose rows this caller may see.
     const enrolledIds = liveSession.studentEnrollments.map((e) => e.studentId);
-    if (user.role === "STUDENT" && !enrolledIds.includes(user.id)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    let own: Set<string> | null = null;
+    if (user.role === "STUDENT") {
+      if (!enrolledIds.includes(user.id)) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+      own = new Set([user.id]);
     }
     if (user.role === "PARENT") {
-      const child = await prisma.user.findFirst({
+      const children = await prisma.user.findMany({
         where: { parentId: user.id, id: { in: enrolledIds } },
         select: { id: true },
       });
-      if (!child) {
+      if (children.length === 0) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });
       }
+      own = new Set(children.map((c) => c.id));
     }
     if (user.role === "FINANCE_ADMIN") {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    // Students and parents must not see other students' contact details
-    if (user.role === "STUDENT" || user.role === "PARENT") {
+    // Students and parents see only their own (their child's) enrolment and register row, never classmates' tutor notes,
+    // assessment data, attendance or end times (review on #102, CWE-200), and no email addresses.
+    if (own) {
+      const mine = own;
       return NextResponse.json({
         ...liveSession,
-        studentEnrollments: liveSession.studentEnrollments.map((e) => ({
-          ...e,
-          student: { ...e.student, email: null },
-        })),
-        attendanceRecords: liveSession.attendanceRecords.map((a) => ({
-          ...a,
-          student: { ...a.student, email: null },
-        })),
+        studentEnrollments: liveSession.studentEnrollments
+          .filter((e) => mine.has(e.studentId))
+          .map((e) => ({ ...e, student: { ...e.student, email: null } })),
+        attendanceRecords: liveSession.attendanceRecords
+          .filter((a) => mine.has(a.studentId))
+          .map((a) => ({ ...a, student: { ...a.student, email: null } })),
       });
     }
 
@@ -218,44 +224,50 @@ export async function PUT(
       return NextResponse.json({ error: "Invalid startTime or endTime" }, { status: 400 });
     }
 
-    // Update session
-    const updatedSession = await prisma.session.update({
-      where: { id: sessionId },
-      data: {
-        title,
-        description,
-        startTime: parsedStart,
-        endTime: parsedEnd,
-        status,
-        recordingUrl,
-      },
-      include: {
-        class: true,
-        studentEnrollments: {
-          include: {
-            student: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-              },
-            },
-            course: true,
-            lesson: true,
-          },
+    // Update session. WF-3a: "End session for all" ends every student still working in the same transaction; a student
+    // ended earlier keeps their own time.
+    const endingForAll = status === "COMPLETED" && existingSession.status !== "COMPLETED";
+    const updatedSession = await prisma.$transaction(async (tx) => {
+      const updated = await tx.session.update({
+        where: { id: sessionId },
+        data: {
+          title,
+          description,
+          startTime: parsedStart,
+          endTime: parsedEnd,
+          status,
+          recordingUrl,
         },
-        attendanceRecords: {
-          include: {
-            student: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
+        include: {
+          class: true,
+          studentEnrollments: {
+            include: {
+              student: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                },
               },
+              course: true,
+              lesson: true,
             },
           },
+          attendanceRecords: {
+            include: {
+              student: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                },
+              },
+            },
+          },
         },
-      },
+      });
+      if (endingForAll) await endOpenEnrolments(tx, [sessionId], new Date(), user.id);
+      return updated;
     });
 
     await auditUpdate(

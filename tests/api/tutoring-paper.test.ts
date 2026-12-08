@@ -186,6 +186,15 @@ describe("POST /api/academic/paper-work", () => {
     expect(db.paperWork.create).not.toHaveBeenCalled();
   });
 
+  it("WF-3a: a student can't add photos once the tutor has ended the session for them; the tutor still can", async () => {
+    db.studentSessionEnrollment.findUnique.mockResolvedValue({ ...ENROLMENT, endedAt: new Date() });
+    as("STUDENT", "s1");
+    expect((await upload(form(JPEG, { enrollmentId: "e1" }))).status).toBe(409);
+    expect(db.paperWork.create).not.toHaveBeenCalled();
+    as("TEACHER", "t1");
+    expect((await upload(form(JPEG, { enrollmentId: "e1" }))).status).toBe(201);
+  });
+
   it("refuses other tutors, other students, and a plan item from another enrolment", async () => {
     as("TEACHER", "t2");
     expect((await upload(form(JPEG, { enrollmentId: "e1" }))).status).toBe(404);

@@ -785,6 +785,8 @@ erDiagram
     timestamp_3 lastActiveAt
     timestamp_3 createdAt
     timestamp_3 updatedAt
+    timestamp_3 endedAt
+    text endedById FK
   }
   e57["StudentStrengthWeakness"] {
     text id PK
@@ -1136,7 +1138,7 @@ erDiagram
   e58 }o--|| e26 : "foreign key"
   e56 }o--o| e40 : "foreign key"
   e56 }o--|| e49 : "foreign key"
-  e56 }o--|| e63 : "foreign key"
+  e56 }o--o| e63 : "foreign key"
   e56 }o--|| e20 : "foreign key"
   e56 }o--o| e26 : "foreign key"
   e61 }o--|| e63 : "foreign key"
@@ -1233,7 +1235,7 @@ erDiagram
 | `StudentAccount` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `StudentAgeAssessment` | PostgreSQL table | 16 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |
 | `StudentGoal` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `StudentSessionEnrollment` | PostgreSQL table | 16 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `StudentSessionEnrollment` | PostgreSQL table | 18 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261208120000_enrollment_ended/migration.sql | yes |
 | `StudentStrengthWeakness` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `SubjectAssessment` | PostgreSQL table | 14 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201150000_spelling_age/migration.sql | yes |
 | `Ticket` | PostgreSQL table | 15 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |

@@ -40,8 +40,10 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [helpText, setHelpText] = useState("");
-  const live = ws.session.status === "LIVE";
-  const finished = ws.session.status === "COMPLETED" || ws.session.status === "CANCELLED";
+  // WF-3a: once the tutor ends the session for this student, their screen is finished even though the others keep going.
+  const endedForMe = ws.endedAt !== null;
+  const live = ws.session.status === "LIVE" && !endedForMe;
+  const finished = ws.session.status === "COMPLETED" || ws.session.status === "CANCELLED" || endedForMe;
   const current = ws.items.find((i) => i.id === ws.currentItemId) ?? null;
   const online = ws.session.sessionMode !== "PHYSICAL";
   const place = placeOf(ws.session.sessionMode);
@@ -81,7 +83,11 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
         </p>
         {!live && (
           <p className="rounded-xl border border-[#E2E8E6] bg-white px-4 py-3 text-ink-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
-            {finished ? "This session has finished. Here is what you did." : `This session starts at ${startText}. Here is your plan.`}
+            {endedForMe && ws.session.status === "LIVE"
+              ? "Your tutor has finished this session for you. Here is what you did."
+              : finished
+                ? "This session has finished. Here is what you did."
+                : `This session starts at ${startText}. Here is your plan.`}
           </p>
         )}
       </header>

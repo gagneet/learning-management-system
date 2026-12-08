@@ -16,25 +16,25 @@ mindmap
       m7["POST /api/academic/sessions/presence"]
       m8["POST /api/academic/help-requests"]
       m9["POST /api/academic/paper-work"]
-      m10["GET /api/academic/sessions/#123;sessionId#125;"]
-      m11["PUT /api/academic/centre-settings/gamification"]
-      m12["GET /api/academic/help-requests/#123;id#125;"]
-      m13["PUT /api/academic/centre-settings/privacy"]
-      m14["DELETE /api/academic/sessions/#123;sessionId#125;/students/#123;studentId#125;"]
-      m15["GET /api/academic/centre-settings/privacy"]
-      m16["GET /api/academic/sessions/#123;sessionId#125;/students"]
-      m17["POST /api/academic/sessions/manage"]
-      m18["PATCH /api/academic/classes/#123;id#125;"]
-      m19["DELETE /api/academic/classes/#123;id#125;/members"]
-      m20["GET /api/academic/classes"]
-      m21["PATCH /api/academic/paper-work/#123;id#125;"]
-      m22["GET /api/academic/paper-work/#123;id#125;/file"]
-      m23["GET /api/academic/tutor/my-day"]
-      m24["POST /api/academic/classes"]
-      m25["POST /api/academic/sessions/#123;sessionId#125;/students"]
-      m26["GET /api/academic/sessions/by-date"]
-      m27["POST /api/academic/classes/#123;id#125;/schedule"]
-      m1["… 17 more in the tables below"]
+      m10["POST /api/academic/sessions/#123;sessionId#125;/students/#123;studentId#125;/end"]
+      m11["GET /api/academic/sessions/#123;sessionId#125;"]
+      m12["PUT /api/academic/centre-settings/gamification"]
+      m13["GET /api/academic/help-requests/#123;id#125;"]
+      m14["PUT /api/academic/centre-settings/privacy"]
+      m15["DELETE /api/academic/sessions/#123;sessionId#125;/students/#123;studentId#125;"]
+      m16["GET /api/academic/centre-settings/privacy"]
+      m17["GET /api/academic/sessions/#123;sessionId#125;/students"]
+      m18["POST /api/academic/sessions/manage"]
+      m19["PATCH /api/academic/classes/#123;id#125;"]
+      m20["DELETE /api/academic/classes/#123;id#125;/members"]
+      m21["GET /api/academic/classes"]
+      m22["PATCH /api/academic/paper-work/#123;id#125;"]
+      m23["GET /api/academic/paper-work/#123;id#125;/file"]
+      m24["GET /api/academic/tutor/my-day"]
+      m25["POST /api/academic/classes"]
+      m26["POST /api/academic/sessions/#123;sessionId#125;/students"]
+      m27["GET /api/academic/sessions/by-date"]
+      m1["… 18 more in the tables below"]
     m29["Code: router"]
       m30["app/api/academic/attendance/bulk/route.ts"]
       m31["app/api/academic/centre-settings/gamification/route.ts"]
@@ -57,11 +57,11 @@ mindmap
       m48["app/api/academic/sessions/#91;sessionId#93;/attendance/route.ts"]
       m49["app/api/academic/sessions/#91;sessionId#93;/mode/route.ts"]
       m50["app/api/academic/sessions/#91;sessionId#93;/route.ts"]
-      m51["app/api/academic/sessions/#91;sessionId#93;/students/#91;studentId#93;/route.ts"]
-      m52["app/api/academic/sessions/#91;sessionId#93;/students/route.ts"]
-      m53["app/api/academic/sessions/#91;sessionId#93;/visits/route.ts"]
-      m54["app/api/academic/sessions/by-date/route.ts"]
-      m28["… 3 more in the tables below"]
+      m51["app/api/academic/sessions/#91;sessionId#93;/students/#91;studentId#93;/end/route.ts"]
+      m52["app/api/academic/sessions/#91;sessionId#93;/students/#91;studentId#93;/route.ts"]
+      m53["app/api/academic/sessions/#91;sessionId#93;/students/route.ts"]
+      m54["app/api/academic/sessions/#91;sessionId#93;/visits/route.ts"]
+      m28["… 4 more in the tables below"]
     m55["Code: service"]
       m56["lib/academic/route-helpers.ts"]
       m57["lib/academic/tutor-actions.ts"]
@@ -72,91 +72,94 @@ mindmap
       m62["lib/marking/tutor-load.ts"]
       m63["lib/tutoring/consent.ts"]
       m64["lib/tutoring/session-capacity.ts"]
-      m65["lib/tutoring/session-plan.ts"]
-      m66["lib/tutoring/work-record.ts"]
-    m67["Code: model"]
-      m68["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m69["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m70["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m71["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m72["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m73["prisma/migrations/20261201040000_work_record/migration.sql"]
-      m74["prisma/migrations/20261201050000_session_plan/migration.sql"]
-      m75["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m76["prisma/migrations/20261201090000_paper_work/migration.sql"]
-      m77["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
-      m78["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m79["prisma/schema.prisma"]
-    m80["Code: frontend"]
-      m81["app/admin/classes/#91;id#93;/edit/EditClassForm.tsx"]
-      m82["app/admin/classes/#91;id#93;/edit/StudentManagement.tsx"]
-      m83["app/admin/classes/#91;id#93;/schedule/ScheduleRuleForm.tsx"]
-      m84["app/admin/classes/create/CreateClassForm.tsx"]
-      m85["app/dashboard/tutor/_home/MyDayClient.tsx"]
-      m86["app/dashboard/tutor/attendance/#91;sessionId#93;/AttendanceMarkingClient.tsx"]
-      m87["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
-      m88["components/GamificationSettingsForm.tsx"]
-      m89["components/PrivacySettingsForm.tsx"]
-      m90["components/SupervisorMoneyForm.tsx"]
-      m91["components/help/HelpRequestActions.tsx"]
-      m92["components/tutoring/PaperMarkForm.tsx"]
-      m93["components/tutoring/PaperUpload.tsx"]
-      m94["components/tutoring/PlanEditor.tsx"]
-      m95["components/tutoring/PlanSessionForm.tsx"]
-      m96["components/tutoring/PresenceReporter.tsx"]
-      m97["components/tutoring/ResolveSession.tsx"]
-      m98["components/tutoring/TutoringSettingsForm.tsx"]
-    m100["Stores"]
-      m101["AuditEvent (PostgreSQL table)"]
-      m102["Center (PostgreSQL table)"]
-      m103["User (PostgreSQL table)"]
-      m104["HomeworkAssignment (PostgreSQL table)"]
-      m105["XPTransaction (PostgreSQL table)"]
-      m106["GamificationProfile (PostgreSQL table)"]
-      m107["StudentSessionEnrollment (PostgreSQL table)"]
-      m108["SessionPresenceLog (PostgreSQL table)"]
-      m109["HelpRequest (PostgreSQL table)"]
-      m110["Notification (PostgreSQL table)"]
-      m111["ActivityLog (PostgreSQL table)"]
-      m112["SessionPlanItem (PostgreSQL table)"]
-      m113["PaperWork (PostgreSQL table)"]
-      m114["GuardianConsent (PostgreSQL table)"]
-      m115["Session (PostgreSQL table)"]
-      m116["ClassCohort (PostgreSQL table)"]
-      m117["StudentAgeAssessment (PostgreSQL table)"]
-      m118["AgeAssessmentLesson (PostgreSQL table)"]
-      m119["ClassMembership (PostgreSQL table)"]
-      m120["AgeLessonCompletion (PostgreSQL table)"]
-      m121["Course (PostgreSQL table)"]
-      m122["Lesson (PostgreSQL table)"]
-      m123["ClassScheduleRule (PostgreSQL table)"]
-      m124["AttendanceRecord (PostgreSQL table)"]
-      m125["CatchUpPackage (PostgreSQL table)"]
-      m99["… 2 more in the tables below"]
-    m126["Gaps"]
-      m127["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/centre-settings/gamification/"]
-      m128["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/centre-settings/privacy/route"]
-      m129["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/centre-settings/route.ts"]
-      m130["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/centre-settings/supervisor-mo"]
-      m131["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/classes/#91;id#93;/schedule/route.t"]
-      m132["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/classes/route.ts"]
-      m133["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/help-requests/#91;id#93;/route.ts"]
-      m134["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/help-requests/route.ts"]
-      m135["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/help-requests/route.ts"]
-      m136["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/#91;id#93;/route.ts"]
-      m137["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/#91;id#93;/route.ts"]
-      m138["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/batch/route.ts"]
-      m139["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/route.ts"]
-      m140["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/route.ts"]
-      m141["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/attendan"]
-      m142["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/mode/rou"]
-      m143["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
-      m144["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/students"]
-      m145["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/students"]
+      m65["lib/tutoring/session-end.ts"]
+      m66["lib/tutoring/session-plan.ts"]
+      m67["lib/tutoring/work-record.ts"]
+    m68["Code: model"]
+      m69["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m70["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m71["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m72["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m73["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m74["prisma/migrations/20261201040000_work_record/migration.sql"]
+      m75["prisma/migrations/20261201050000_session_plan/migration.sql"]
+      m76["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m77["prisma/migrations/20261201090000_paper_work/migration.sql"]
+      m78["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
+      m79["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m80["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m81["prisma/schema.prisma"]
+    m82["Code: frontend"]
+      m83["app/admin/classes/#91;id#93;/edit/EditClassForm.tsx"]
+      m84["app/admin/classes/#91;id#93;/edit/StudentManagement.tsx"]
+      m85["app/admin/classes/#91;id#93;/schedule/ScheduleRuleForm.tsx"]
+      m86["app/admin/classes/create/CreateClassForm.tsx"]
+      m87["app/dashboard/tutor/_home/MyDayClient.tsx"]
+      m88["app/dashboard/tutor/attendance/#91;sessionId#93;/AttendanceMarkingClient.tsx"]
+      m89["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
+      m90["components/GamificationSettingsForm.tsx"]
+      m91["components/PrivacySettingsForm.tsx"]
+      m92["components/SupervisorMoneyForm.tsx"]
+      m93["components/help/HelpRequestActions.tsx"]
+      m94["components/tutoring/PaperMarkForm.tsx"]
+      m95["components/tutoring/PaperUpload.tsx"]
+      m96["components/tutoring/PlanEditor.tsx"]
+      m97["components/tutoring/PlanSessionForm.tsx"]
+      m98["components/tutoring/PresenceReporter.tsx"]
+      m99["components/tutoring/ResolveSession.tsx"]
+      m100["components/tutoring/TutoringSettingsForm.tsx"]
+    m102["Stores"]
+      m103["AuditEvent (PostgreSQL table)"]
+      m104["Center (PostgreSQL table)"]
+      m105["User (PostgreSQL table)"]
+      m106["HomeworkAssignment (PostgreSQL table)"]
+      m107["XPTransaction (PostgreSQL table)"]
+      m108["GamificationProfile (PostgreSQL table)"]
+      m109["StudentSessionEnrollment (PostgreSQL table)"]
+      m110["SessionPresenceLog (PostgreSQL table)"]
+      m111["HelpRequest (PostgreSQL table)"]
+      m112["Notification (PostgreSQL table)"]
+      m113["ActivityLog (PostgreSQL table)"]
+      m114["SessionPlanItem (PostgreSQL table)"]
+      m115["PaperWork (PostgreSQL table)"]
+      m116["GuardianConsent (PostgreSQL table)"]
+      m117["Session (PostgreSQL table)"]
+      m118["ClassCohort (PostgreSQL table)"]
+      m119["StudentAgeAssessment (PostgreSQL table)"]
+      m120["AgeAssessmentLesson (PostgreSQL table)"]
+      m121["ClassMembership (PostgreSQL table)"]
+      m122["AgeLessonCompletion (PostgreSQL table)"]
+      m123["Course (PostgreSQL table)"]
+      m124["Lesson (PostgreSQL table)"]
+      m125["ClassScheduleRule (PostgreSQL table)"]
+      m126["AttendanceRecord (PostgreSQL table)"]
+      m127["CatchUpPackage (PostgreSQL table)"]
+      m101["… 2 more in the tables below"]
+    m128["Gaps"]
+      m129["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/centre-settings/gamification/"]
+      m130["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/centre-settings/privacy/route"]
+      m131["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/centre-settings/route.ts"]
+      m132["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/centre-settings/supervisor-mo"]
+      m133["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/classes/#91;id#93;/schedule/route.t"]
+      m134["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/classes/route.ts"]
+      m135["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/help-requests/#91;id#93;/route.ts"]
+      m136["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/help-requests/route.ts"]
+      m137["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/help-requests/route.ts"]
+      m138["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/#91;id#93;/route.ts"]
+      m139["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/#91;id#93;/route.ts"]
+      m140["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/batch/route.ts"]
+      m141["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/route.ts"]
+      m142["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/homework/route.ts"]
+      m143["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/attendan"]
+      m144["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/mode/rou"]
+      m145["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
       m146["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/students"]
       m147["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/students"]
-      m148["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/visits/r"]
-      m149["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/by-date/route.ts"]
+      m148["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/students"]
+      m149["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/students"]
+      m150["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/students"]
+      m151["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/visits/r"]
+      m152["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/by-date/route.ts"]
 ```
 
 ## Endpoints
@@ -168,9 +171,10 @@ mindmap
 | GET | `/api/academic/centre-settings/gamification` | app/api/academic/centre-settings/gamification/route.ts:21 | none found | Center | exact |
 | PATCH | `/api/academic/homework/{id}` | app/api/academic/homework/[id]/route.ts:140 | none found | AuditEvent, GamificationProfile, HomeworkAssignment, XPTransaction | exact |
 | POST | `/api/academic/sessions/presence` | app/api/academic/sessions/presence/route.ts:20 | components/tutoring/PresenceReporter.tsx:22 | SessionPresenceLog, StudentSessionEnrollment | exact |
-| POST | `/api/academic/help-requests` | app/api/academic/help-requests/route.ts:147 | none found | ActivityLog, AuditEvent, HelpRequest, Notification, StudentSessionEnrollment | exact |
-| POST | `/api/academic/paper-work` | app/api/academic/paper-work/route.ts:31 | components/tutoring/PaperUpload.tsx:38 | ActivityLog, AuditEvent, GuardianConsent, PaperWork, SessionPlanItem, StudentSessionEnrollment | exact |
-| GET | `/api/academic/sessions/{sessionId}` | app/api/academic/sessions/[sessionId]/route.ts:18 | none found | Session, User | exact |
+| POST | `/api/academic/help-requests` | app/api/academic/help-requests/route.ts:148 | none found | ActivityLog, AuditEvent, HelpRequest, Notification, StudentSessionEnrollment | exact |
+| POST | `/api/academic/paper-work` | app/api/academic/paper-work/route.ts:32 | components/tutoring/PaperUpload.tsx:38 | ActivityLog, AuditEvent, GuardianConsent, PaperWork, SessionPlanItem, StudentSessionEnrollment | exact |
+| POST | `/api/academic/sessions/{sessionId}/students/{studentId}/end` | app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts:20 | none found | AuditEvent, HelpRequest, Session, StudentSessionEnrollment | exact |
+| GET | `/api/academic/sessions/{sessionId}` | app/api/academic/sessions/[sessionId]/route.ts:19 | none found | Session, User | exact |
 | PUT | `/api/academic/centre-settings/gamification` | app/api/academic/centre-settings/gamification/route.ts:31 | components/GamificationSettingsForm.tsx:24 | AuditEvent, Center | exact |
 | GET | `/api/academic/help-requests/{id}` | app/api/academic/help-requests/[id]/route.ts:16 | none found | Center, HelpRequest | exact |
 | PUT | `/api/academic/centre-settings/privacy` | app/api/academic/centre-settings/privacy/route.ts:31 | components/PrivacySettingsForm.tsx:21 | AuditEvent, Center | exact |
@@ -189,7 +193,7 @@ mindmap
 | GET | `/api/academic/sessions/by-date` | app/api/academic/sessions/by-date/route.ts:9 | none found | Center, Session | exact |
 | POST | `/api/academic/classes/{id}/schedule` | app/api/academic/classes/[id]/schedule/route.ts:65 | app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:49 | AuditEvent, Center, ClassCohort, ClassScheduleRule, Session | exact |
 | POST | `/api/academic/sessions/{sessionId}/attendance` | app/api/academic/sessions/[sessionId]/attendance/route.ts:29 | none found | AttendanceRecord, AuditEvent, CatchUpPackage, Session | exact |
-| PUT | `/api/academic/sessions/{sessionId}` | app/api/academic/sessions/[sessionId]/route.ts:136 | components/tutoring/ResolveSession.tsx:39 | AuditEvent, Session | exact |
+| PUT | `/api/academic/sessions/{sessionId}` | app/api/academic/sessions/[sessionId]/route.ts:142 | components/tutoring/ResolveSession.tsx:39 | AuditEvent, HelpRequest, Session, StudentSessionEnrollment | exact |
 | POST | `/api/academic/classes/{id}/members` | app/api/academic/classes/[id]/members/route.ts:12 | app/admin/classes/[id]/edit/StudentManagement.tsx:32 | AuditEvent, ClassCohort, ClassMembership, User | exact |
 | POST | `/api/academic/homework` | app/api/academic/homework/route.ts:158 | none found | AuditEvent, Course, Exercise, HomeworkAssignment, StudentSessionEnrollment, User | exact |
 | POST | `/api/academic/homework/batch` | app/api/academic/homework/batch/route.ts:24 | none found | AuditEvent, Course, Exercise, HomeworkAssignment, StudentSessionEnrollment, User | exact |
@@ -199,11 +203,11 @@ mindmap
 | GET | `/api/academic/centre-settings` | app/api/academic/centre-settings/route.ts:28 | none found | Center | exact |
 | POST | `/api/academic/sessions/{sessionId}/visits` | app/api/academic/sessions/[sessionId]/visits/route.ts:16 | none found | ActivityLog, AuditEvent, Session, StudentSessionEnrollment | exact |
 | PUT | `/api/academic/centre-settings/supervisor-money` | app/api/academic/centre-settings/supervisor-money/route.ts:31 | components/SupervisorMoneyForm.tsx:20 | AuditEvent, Center | exact |
-| PATCH | `/api/academic/plan-items/{id}` | app/api/academic/plan-items/[id]/route.ts:25 | components/tutoring/PlanEditor.tsx:47 | ActivityLog, AuditEvent, ExerciseAttempt, SessionPlanItem, StudentSessionEnrollment | exact |
+| PATCH | `/api/academic/plan-items/{id}` | app/api/academic/plan-items/[id]/route.ts:26 | components/tutoring/PlanEditor.tsx:47 | ActivityLog, AuditEvent, ExerciseAttempt, SessionPlanItem, StudentSessionEnrollment | exact |
 | PATCH | `/api/academic/help-requests/{id}` | app/api/academic/help-requests/[id]/route.ts:111 | components/help/HelpRequestActions.tsx:38 | AuditEvent, HelpRequest | exact |
 | POST | `/api/academic/attendance/bulk` | app/api/academic/attendance/bulk/route.ts:25 | app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80 | AttendanceRecord, AuditEvent, CatchUpPackage, Session | exact |
 | GET | `/api/academic/centre-settings/supervisor-money` | app/api/academic/centre-settings/supervisor-money/route.ts:21 | none found | Center | exact |
-| GET | `/api/academic/help-requests` | app/api/academic/help-requests/route.ts:21 | none found | Center, HelpRequest, User | exact |
+| GET | `/api/academic/help-requests` | app/api/academic/help-requests/route.ts:22 | none found | Center, HelpRequest, User | exact |
 | PATCH | `/api/academic/sessions/{sessionId}/students/{studentId}` | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:11 | none found | AuditEvent, Course, Lesson, Session, StudentSessionEnrollment | exact |
 
 ## Pages
@@ -239,6 +243,7 @@ None found.
 | app/api/academic/sessions/[sessionId]/attendance/route.ts | router |
 | app/api/academic/sessions/[sessionId]/mode/route.ts | router |
 | app/api/academic/sessions/[sessionId]/route.ts | router |
+| app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts | router |
 | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | router |
 | app/api/academic/sessions/[sessionId]/students/route.ts | router |
 | app/api/academic/sessions/[sessionId]/visits/route.ts | router |
@@ -269,6 +274,7 @@ None found.
 | lib/marking/tutor-load.ts | service |
 | lib/tutoring/consent.ts | service |
 | lib/tutoring/session-capacity.ts | service |
+| lib/tutoring/session-end.ts | service |
 | lib/tutoring/session-plan.ts | service |
 | lib/tutoring/work-record.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
@@ -282,6 +288,7 @@ None found.
 | prisma/migrations/20261201090000_paper_work/migration.sql | model |
 | prisma/migrations/20261201120000_guardian_consent/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
+| prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -305,6 +312,7 @@ None found.
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/attendance/route.ts | No static frontend caller was found for POST /api/academic/sessions/{dynamic}/attendance. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/mode/route.ts | No static frontend caller was found for PATCH /api/academic/sessions/{dynamic}/mode. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/route.ts | No static frontend caller was found for GET /api/academic/sessions/{dynamic}. |
+| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts | No static frontend caller was found for POST /api/academic/sessions/{dynamic}/students/{dynamic}/end. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | No static frontend caller was found for DELETE /api/academic/sessions/{dynamic}/students/{dynamic}. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts | No static frontend caller was found for PATCH /api/academic/sessions/{dynamic}/students/{dynamic}. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/academic/sessions/[sessionId]/students/route.ts | No static frontend caller was found for GET /api/academic/sessions/{dynamic}/students. |
@@ -325,9 +333,10 @@ Start with `repolens analyze --query academic`. If you add runtime telemetry, ca
 | `GET /api/academic/centre-settings/gamification` | feature endpoint | no static caller found → GET /api/academic/centre-settings/gamification → app/api/academic/centre-settings/gamification/route.ts:21 → Center | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/academic/homework/{id}` | feature endpoint | no static caller found → PATCH /api/academic/homework/{id} → app/api/academic/homework/[id]/route.ts:140 → AuditEvent → GamificationProfile → HomeworkAssignment → XPTransaction | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/sessions/presence` | feature endpoint | components/tutoring/PresenceReporter.tsx:22 → POST /api/academic/sessions/presence → app/api/academic/sessions/presence/route.ts:20 → SessionPresenceLog → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
-| `POST /api/academic/help-requests` | feature endpoint | no static caller found → POST /api/academic/help-requests → app/api/academic/help-requests/route.ts:147 → ActivityLog → AuditEvent → HelpRequest → Notification → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
-| `POST /api/academic/paper-work` | feature endpoint | components/tutoring/PaperUpload.tsx:38 → POST /api/academic/paper-work → app/api/academic/paper-work/route.ts:31 → ActivityLog → AuditEvent → GuardianConsent → PaperWork → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
-| `GET /api/academic/sessions/{sessionId}` | feature endpoint | no static caller found → GET /api/academic/sessions/{sessionId} → app/api/academic/sessions/[sessionId]/route.ts:18 → Session → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/academic/help-requests` | feature endpoint | no static caller found → POST /api/academic/help-requests → app/api/academic/help-requests/route.ts:148 → ActivityLog → AuditEvent → HelpRequest → Notification → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `POST /api/academic/paper-work` | feature endpoint | components/tutoring/PaperUpload.tsx:38 → POST /api/academic/paper-work → app/api/academic/paper-work/route.ts:32 → ActivityLog → AuditEvent → GuardianConsent → PaperWork → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `POST /api/academic/sessions/{sessionId}/students/{studentId}/end` | feature endpoint | no static caller found → POST /api/academic/sessions/{sessionId}/students/{studentId}/end → app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts:20 → AuditEvent → HelpRequest → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `GET /api/academic/sessions/{sessionId}` | feature endpoint | no static caller found → GET /api/academic/sessions/{sessionId} → app/api/academic/sessions/[sessionId]/route.ts:19 → Session → User | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/gamification` | feature endpoint | components/GamificationSettingsForm.tsx:24 → PUT /api/academic/centre-settings/gamification → app/api/academic/centre-settings/gamification/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `GET /api/academic/help-requests/{id}` | feature endpoint | no static caller found → GET /api/academic/help-requests/{id} → app/api/academic/help-requests/[id]/route.ts:16 → Center → HelpRequest | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/privacy` | feature endpoint | components/PrivacySettingsForm.tsx:21 → PUT /api/academic/centre-settings/privacy → app/api/academic/centre-settings/privacy/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
@@ -346,7 +355,7 @@ Start with `repolens analyze --query academic`. If you add runtime telemetry, ca
 | `GET /api/academic/sessions/by-date` | feature endpoint | no static caller found → GET /api/academic/sessions/by-date → app/api/academic/sessions/by-date/route.ts:9 → Center → Session | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes/{id}/schedule` | feature endpoint | app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:49 → POST /api/academic/classes/{id}/schedule → app/api/academic/classes/[id]/schedule/route.ts:65 → AuditEvent → Center → ClassCohort → ClassScheduleRule → Session | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/sessions/{sessionId}/attendance` | feature endpoint | no static caller found → POST /api/academic/sessions/{sessionId}/attendance → app/api/academic/sessions/[sessionId]/attendance/route.ts:29 → AttendanceRecord → AuditEvent → CatchUpPackage → Session | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/sessions/{sessionId}` | feature endpoint | components/tutoring/ResolveSession.tsx:39 → PUT /api/academic/sessions/{sessionId} → app/api/academic/sessions/[sessionId]/route.ts:136 → AuditEvent → Session | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/sessions/{sessionId}` | feature endpoint | components/tutoring/ResolveSession.tsx:39 → PUT /api/academic/sessions/{sessionId} → app/api/academic/sessions/[sessionId]/route.ts:142 → AuditEvent → HelpRequest → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes/{id}/members` | feature endpoint | app/admin/classes/[id]/edit/StudentManagement.tsx:32 → POST /api/academic/classes/{id}/members → app/api/academic/classes/[id]/members/route.ts:12 → AuditEvent → ClassCohort → ClassMembership → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/homework` | feature endpoint | no static caller found → POST /api/academic/homework → app/api/academic/homework/route.ts:158 → AuditEvent → Course → Exercise → HomeworkAssignment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/homework/batch` | feature endpoint | no static caller found → POST /api/academic/homework/batch → app/api/academic/homework/batch/route.ts:24 → AuditEvent → Course → Exercise → HomeworkAssignment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
@@ -356,11 +365,11 @@ Start with `repolens analyze --query academic`. If you add runtime telemetry, ca
 | `GET /api/academic/centre-settings` | feature endpoint | no static caller found → GET /api/academic/centre-settings → app/api/academic/centre-settings/route.ts:28 → Center | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/sessions/{sessionId}/visits` | feature endpoint | no static caller found → POST /api/academic/sessions/{sessionId}/visits → app/api/academic/sessions/[sessionId]/visits/route.ts:16 → ActivityLog → AuditEvent → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/supervisor-money` | feature endpoint | components/SupervisorMoneyForm.tsx:20 → PUT /api/academic/centre-settings/supervisor-money → app/api/academic/centre-settings/supervisor-money/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/academic/plan-items/{id}` | feature endpoint | components/tutoring/PlanEditor.tsx:47 → PATCH /api/academic/plan-items/{id} → app/api/academic/plan-items/[id]/route.ts:25 → ActivityLog → AuditEvent → ExerciseAttempt → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/academic/plan-items/{id}` | feature endpoint | components/tutoring/PlanEditor.tsx:47 → PATCH /api/academic/plan-items/{id} → app/api/academic/plan-items/[id]/route.ts:26 → ActivityLog → AuditEvent → ExerciseAttempt → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/academic/help-requests/{id}` | feature endpoint | components/help/HelpRequestActions.tsx:38 → PATCH /api/academic/help-requests/{id} → app/api/academic/help-requests/[id]/route.ts:111 → AuditEvent → HelpRequest | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/attendance/bulk` | feature endpoint | app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80 → POST /api/academic/attendance/bulk → app/api/academic/attendance/bulk/route.ts:25 → AttendanceRecord → AuditEvent → CatchUpPackage → Session | the client and handler locations, then each store boundary | exact |
 | `GET /api/academic/centre-settings/supervisor-money` | feature endpoint | no static caller found → GET /api/academic/centre-settings/supervisor-money → app/api/academic/centre-settings/supervisor-money/route.ts:21 → Center | the client and handler locations, then each store boundary | exact |
-| `GET /api/academic/help-requests` | feature endpoint | no static caller found → GET /api/academic/help-requests → app/api/academic/help-requests/route.ts:21 → Center → HelpRequest → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/academic/help-requests` | feature endpoint | no static caller found → GET /api/academic/help-requests → app/api/academic/help-requests/route.ts:22 → Center → HelpRequest → User | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/academic/sessions/{sessionId}/students/{studentId}` | feature endpoint | no static caller found → PATCH /api/academic/sessions/{sessionId}/students/{studentId} → app/api/academic/sessions/[sessionId]/students/[studentId]/route.ts:11 → AuditEvent → Course → Lesson → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

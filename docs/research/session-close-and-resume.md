@@ -102,7 +102,10 @@ summary (who attended, outcomes, unfinished work, marking still due).
 5. ~~Reports: released at once by default, or held for review by default?~~ Emailed, or in the parent's account only at first?
    **Decided 2026-12-08:** held for supervisor review by default; the supervisor can edit a report before releasing it to parents. (Email vs account-only: still open.)
 6. Carry-over: into the next booked session automatically, or offered to the tutor in the planner?
-7. May a student who "ended" rejoin on their own, or only when the tutor reopens them?
+7. ~~May a student who "ended" rejoin on their own, or only when the tutor reopens them?~~
+   **Decided 2026-12-08:** only when the tutor (or a centre leader) reopens them.
+
+**Where the settings live (decided 2026-12-08):** an organisation-wide default that a super admin edits (one platform settings record), and a per-centre override in Centre Settings. For the reopen window the centre value may be anything from 1 minute up to the organisation's value.
 
 ## Slices
 

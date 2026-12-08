@@ -1,0 +1,187 @@
+{
+  "tag": "session-end",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "tag": "session-end",
+      "layer": "router",
+      "description": "WF-3a: \"End session for [student]\" from the tutor console's focus panel.",
+      "data_flow": "POST → endForStudent → StudentSessionEnrollment.endedAt, endedById; open help closed; AuditLog (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-end.ts",
+        "components/tutoring/TutorConsole.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-end.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/session-end.ts",
+      "tag": "session-end",
+      "layer": "service",
+      "description": "WF-3a: a tutor ends the session for one student, or for all; the enrolment keeps when and by whom.",
+      "data_flow": "end route / session PUT (COMPLETED) / expiry job → StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)",
+      "related": [
+        "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+        "app/api/academic/sessions/[sessionId]/route.ts",
+        "lib/tutoring/session-expiry.ts",
+        "components/tutoring/TutorConsole.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-end.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/session-end.test.ts",
+      "tag": "session-end",
+      "layer": "test",
+      "description": "WF-3a: a tutor ends the session for one student, or for all; the enrolment keeps when and by whom.",
+      "data_flow": "tests → POST sessions/[sessionId]/students/[studentId]/end, PUT sessions/[sessionId] (COMPLETED) → StudentSessionEnrollment.endedAt (centre-scoped)",
+      "related": [
+        "lib/tutoring/session-end.ts",
+        "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+        "app/api/academic/sessions/[sessionId]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/tutor-console-render.test.ts",
+      "tag": "session-end",
+      "layer": "test",
+      "description": "WF-3a: the whole TutorConsole rendered on the server: \"End session for all\", the Finished group,",
+      "data_flow": "tests → components/tutoring/TutorConsole.tsx (renderToStaticMarkup) (centre-scoped)",
+      "related": [
+        "components/tutoring/TutorConsole.tsx",
+        "lib/tutoring/session-end.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "to": "endForStudent",
+      "type": "data_flow",
+      "label": "POST → endForStudent"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "to": "StudentSessionEnrollment.endedAt, endedById; open help closed; AuditLog (centre-scoped)",
+      "type": "data_flow",
+      "label": "endForStudent → StudentSessionEnrollment.endedAt, endedById; open help closed; AuditLog (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "to": "lib/tutoring/session-end.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)",
+      "type": "data_flow",
+      "label": "end route / session PUT (COMPLETED) / expiry job → StudentSessionEnrollment.endedAt, endedById; student routes ask studentCanWork (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "lib/tutoring/session-expiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/session-end.ts",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-end.test.ts",
+      "to": "POST sessions/[sessionId]/students/[studentId]/end, PUT sessions/[sessionId] (COMPLETED)",
+      "type": "data_flow",
+      "label": "tests → POST sessions/[sessionId]/students/[studentId]/end, PUT sessions/[sessionId] (COMPLETED)"
+    },
+    {
+      "from": "tests/api/session-end.test.ts",
+      "to": "StudentSessionEnrollment.endedAt (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST sessions/[sessionId]/students/[studentId]/end, PUT sessions/[sessionId] (COMPLETED) → StudentSessionEnrollment.endedAt (centre-scoped)"
+    },
+    {
+      "from": "tests/api/session-end.test.ts",
+      "to": "lib/tutoring/session-end.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-end.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/students/[studentId]/end/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-end.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-console-render.test.ts",
+      "to": "components/tutoring/TutorConsole.tsx (renderToStaticMarkup) (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → components/tutoring/TutorConsole.tsx (renderToStaticMarkup) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/tutor-console-render.test.ts",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/tutor-console-render.test.ts",
+      "to": "lib/tutoring/session-end.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

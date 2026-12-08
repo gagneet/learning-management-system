@@ -25,19 +25,20 @@ mindmap
       m15["prisma/migrations/20261201040000_work_record/migration.sql"]
       m16["prisma/migrations/20261201050000_session_plan/migration.sql"]
       m17["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m18["prisma/schema.prisma"]
-    m19["Code: frontend"]
-      m20["components/exercises/ExercisePlayer.tsx"]
-    m21["Stores"]
-      m22["StudentSessionEnrollment (PostgreSQL table)"]
-      m23["ActivityLog (PostgreSQL table)"]
-      m24["Exercise (PostgreSQL table)"]
-      m25["HomeworkAssignment (PostgreSQL table)"]
-      m26["ExerciseAttempt (PostgreSQL table)"]
-      m27["SessionPlanItem (PostgreSQL table)"]
-      m28["HomeworkExercise (PostgreSQL table)"]
-    m29["Gaps"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/exercises/#91;id#93;/route.ts"]
+      m18["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m19["prisma/schema.prisma"]
+    m20["Code: frontend"]
+      m21["components/exercises/ExercisePlayer.tsx"]
+    m22["Stores"]
+      m23["StudentSessionEnrollment (PostgreSQL table)"]
+      m24["ActivityLog (PostgreSQL table)"]
+      m25["Exercise (PostgreSQL table)"]
+      m26["HomeworkAssignment (PostgreSQL table)"]
+      m27["ExerciseAttempt (PostgreSQL table)"]
+      m28["SessionPlanItem (PostgreSQL table)"]
+      m29["HomeworkExercise (PostgreSQL table)"]
+    m30["Gaps"]
+      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/exercises/#91;id#93;/route.ts"]
 ```
 
 ## Endpoints
@@ -67,6 +68,7 @@ None found.
 | prisma/migrations/20261201040000_work_record/migration.sql | model |
 | prisma/migrations/20261201050000_session_plan/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
+| prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

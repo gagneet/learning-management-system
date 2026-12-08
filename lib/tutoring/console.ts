@@ -38,9 +38,12 @@ export interface StateInput {
   openHelp: { priority: string } | null;
   /** Omitted = LIVE. Before the start and after the end nobody is "Working" or "Idle": the tile says where the session is. */
   sessionStatus?: SessionStatus;
+  /** WF-3a: the tutor ended the session for this student; nothing is asked of the tutor until the wrap-up. */
+  endedAt?: Date | null;
 }
 
 export function studentState(s: StateInput, now: Date): { state: NeedState; reason: string } {
+  if (s.endedAt) return { state: "done", reason: "Ended for this student" };
   if (s.openHelp && HELP_RANK[s.openHelp.priority] <= 1) return { state: "help", reason: "Asked for help" };
   const c = s.current;
   if (s.sessionStatus && s.sessionStatus !== "LIVE") {

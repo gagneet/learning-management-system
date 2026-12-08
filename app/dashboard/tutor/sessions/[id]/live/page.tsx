@@ -53,6 +53,7 @@ export default async function TutorConsolePage({
           id: true,
           activeMs: true,
           lastActiveAt: true,
+          endedAt: true,
           student: { select: { id: true, name: true } },
           planItems: {
             select: {
@@ -121,7 +122,7 @@ export default async function TutorConsolePage({
       const current = currentPlanItem(e.planItems);
       const help = e.helpRequests[0] ?? null;
       const { state, reason } = studentState(
-        { sessionStart: s.startTime, current, lastActiveAt: e.lastActiveAt, openHelp: help, sessionStatus: s.status },
+        { sessionStart: s.startTime, current, lastActiveAt: e.lastActiveAt, openHelp: help, sessionStatus: s.status, endedAt: e.endedAt },
         now,
       );
       const lastVisitAt = lastVisit.get(e.id) ?? null;
@@ -155,6 +156,7 @@ export default async function TutorConsolePage({
         arrived: arrivedAfterAbsent(register, lastActivityAt),
         lastVisitAt,
         helpPriority: help?.priority ?? null,
+        endedAt: e.endedAt?.toISOString() ?? null,
       };
     }),
   );
