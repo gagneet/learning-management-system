@@ -54,6 +54,18 @@ heading at **1.12–1.37 s** (teacher 1.12–1.18 s, supervisor 1.12 s, student 
 Run the browser script in the PR description (or log in with DevTools → Network → "Slow 4G"/custom 150 ms) and compare
 "Sign In click → dashboard heading". Expected: ~1.1–1.4 s at 150 ms RTT (was ~2 s), and no second `/dashboard?_rsc` request.
 
+**Measured on 2.0.0 (deployed, 2026-12-08)**, headless Chromium against https://lms.gagneet.com, the real form:
+
+| Account | No added latency | 150 ms added |
+|---|---|---|
+| teacher@lms.com | 0.69 s (29 requests) | 1.24 s (33) |
+| parent1@lms.com | 0.56 s (28) | 1.19 s (32) |
+| supervisor@lms.com | 0.63 s (28) | 1.20 s (32) |
+
+Server side with curl: credentials callback 0.15–0.17 s, `/dashboard` → role home 0.17–0.28 s. The estimate held (about 0.8 s
+saved at 150 ms). The remaining time is next-auth's four client calls and the page itself; the one-request server sign-in
+(~0.5 s) would need a matching rate-limit rule in `config/nginx/lms` deployed with it, and is left out.
+
 ## Tests
 - `tests/api/login-sign-in.test.ts`: success opens `/dashboard` (once, no client router); wrong password → "Invalid email or
   password" and no navigation; a thrown error → the generic message and no navigation; `signIn` gets `redirect: false`.

@@ -73,19 +73,21 @@ test.describe("Ticket screens", () => {
 });
 
 test.describe("Parent sessions", () => {
-  test("parent: sessions page, and the Report absence dialog opens, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
+  test("parent: sessions page, and the "Absent or late?" dialog opens on its first choice, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
     await login(page, "parent1@lms.com", "admin123");
     await expectRenders(page, "/dashboard/parent/sessions");
     const main = page.getByRole("main");
     await expect(main.getByRole("heading", { level: 1, name: "Sessions" })).toBeVisible();
     await expect(main.getByRole("heading", { name: "Upcoming" })).toBeVisible();
     await expect(main.getByRole("heading", { name: "Past four weeks" })).toBeVisible();
-    const report = main.getByRole("button", { name: "Report absence" }).first();
+    const report = main.getByRole("button", { name: /^Absent or late/ }).first();
     if (await report.count()) {
       await report.click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByRole("textbox", { name: "Reason (optional)" })).toBeFocused();
+      // WF-14b: focus starts on the first choice (Absent), checked by default.
+      await expect(dialog.getByRole("radio", { name: "Absent" })).toBeFocused();
+      await expect(dialog.getByRole("radio", { name: "Absent" })).toBeChecked();
       await page.keyboard.press("Escape");
       await expect(dialog).toHaveCount(0);
       await expect(report).toBeFocused();

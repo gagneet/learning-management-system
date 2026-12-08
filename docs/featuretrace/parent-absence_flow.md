@@ -7,7 +7,7 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_components_parent_ReportAbsenceButton_tsx["ReportAbsenceButton.tsx<br/><small>'Report absence': a small confirm dialog (optional…</small>"]
+        n_components_parent_ReportAbsenceButton_tsx["ReportAbsenceButton.tsx<br/><small>'Absent or late?' (WF-14c; was 'Report absence'): …</small>"]
         n_components_parent_WithdrawAbsenceButton_tsx["WithdrawAbsenceButton.tsx<br/><small>WF-14: '{child} can come after all': takes back th…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d

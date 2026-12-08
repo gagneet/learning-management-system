@@ -7,7 +7,7 @@
       "file": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
       "tag": "parent-sessions",
       "layer": "frontend",
-      "description": "Parent Sessions page (template B, card rows grouped by day): upcoming with Report absence, past four weeks with attendance.",
+      "description": "Parent Sessions page (template B, card rows grouped by day): upcoming with \"Absent or late?\", past four weeks with attendance.",
       "data_flow": "page.tsx (Prisma → lib/parent-sessions) → ParentSessionsData props → this view (centre-scoped)",
       "related": [
         "app/dashboard/parent/sessions/page.tsx",
@@ -27,7 +27,7 @@
       "file": "app/dashboard/parent/sessions/page.tsx",
       "tag": "parent-sessions",
       "layer": "frontend",
-      "description": "Parent Sessions page: the selected child's upcoming sessions (with Report absence) and the past four weeks.",
+      "description": "Parent Sessions page: the selected child's upcoming sessions (with \"Absent or late?\") and the past four weeks.",
       "data_flow": "auth (PARENT) → children → selectedChild(al_child cookie) → that child's enrolments (+ their attendance) → lib/parent-sessions → ParentSessionsView (centre-scoped)",
       "related": [
         "lib/parent-sessions.ts",

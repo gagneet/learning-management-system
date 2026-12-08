@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **"Absent or late?"** (WF-14c): the parent's button for an upcoming session was "Report absence", though its dialog also offers Will be late and Joining online. The tutor's session page now shows the parent's notice ("Late ~15 min", "Joining online") on the roster, and places a student by the register (a parent's "joining online" or the tutor's mark) as the live console does, instead of "Location unknown".
+- Sign-in timed on the deployed 2.0.0: 1.19–1.24 s from Sign In to the dashboard heading at 150 ms latency (0.56–0.69 s without), as estimated in WF-13b.
+
 ## [2.0.0] - 2026-12-08
 
 **First stable release of the AetherLearn redesign** (2.x, previously `2.0.0-beta.1` to `2.0.0-beta.9`). It closes the all-roles workflow review (WF-1 to WF-14): WF-3 decision 3 (flexible pass mark and time factor), WF-7 Science content, WF-10 class schedules and room changes, WF-13 sign-in speed and line endings, and WF-14 late / joining online. Migrations: `20261209140000_attendance_parent_notice`, `20261209143000_academic_profile_mastery_rules` (both add nullable columns and one enum; nothing is rewritten). Science lessons arrive with the seed: an existing database gets them on its next seed.

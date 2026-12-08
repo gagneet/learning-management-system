@@ -74,6 +74,14 @@ describe("rosterGroups", () => {
     expect(groups.map((g) => g.title)).toEqual(["Online", "Location unknown"]);
     expect(groups[0].tiles[0].name).toBe("Ben");
   });
+  it("WF-14c: a place on the register (a parent's \"joining online\", or the tutor's mark) wins, as on the console; extra fields pass through", () => {
+    const marked = [{ id: "1", name: "Ava", marked: "ONLINE" as const, notice: "Joining online" }, { id: "2", name: "Ben", marked: "IN_ROOM" as const, notice: null }];
+    const groups = rosterGroups("HYBRID", marked, new Set());
+    expect(groups.map((g) => [g.title, g.tiles.map((t) => t.name)])).toEqual([["In the room", ["Ben"]], ["Online", ["Ava"]]]);
+    expect(groups[1].tiles[0].notice).toBe("Joining online");
+    // An in-centre session stays in the room whatever the register says.
+    expect(rosterGroups("PHYSICAL", marked, new Set()).map((g) => g.title)).toEqual(["In the room"]);
+  });
 });
 
 describe("seatsLabel", () => {

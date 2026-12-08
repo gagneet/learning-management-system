@@ -1,5 +1,5 @@
 // @featuretrace:parent-overview — Parent dashboard (design: Parent Dashboard): child pills, "How {child} is going" subject cards
-// with Year levels, level-vs-age line by term, recent sessions with shared tutor notes, next session (Report absence),
+// with Year levels, level-vs-age line by term, recent sessions with shared tutor notes, next session ("Absent or late?"),
 // tutor recognition (latest star), this term, payments.
 // Pure view: no data fetching. Never shows assessment ages, XP or ranks.
 // Layer: frontend

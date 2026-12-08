@@ -1,5 +1,6 @@
 // @featuretrace:tutoring-plan — Tutor's session page (template C): header with "Start session" into the console, attendance tiles,
 //                              the roster split in the room / online, the plan summary, every student's plan (PlanEditor) and attendance.
+//                              Roster rows show a parent's late / online notice; the register's place decides room or online (WF-14c).
 // Layer: frontend
 // Data flow: auth() → prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)
 //            → rosterGroups / PlanEditor (centre-scoped)
@@ -7,6 +8,7 @@
 //          components/tutoring/SessionListParts.tsx
 //          lib/tutoring/session-views.ts (rosterGroups — same location rule as the live console)
 //          lib/tutoring/levels.ts
+import { noticeLabel } from "@/lib/absences";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { PlanItemKind } from "@prisma/client";
@@ -84,9 +86,11 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
     return (lessonId && placementByLesson.get(lessonId)) || null;
   };
 
+  const registerOf = new Map(s.attendanceRecords.map((r) => [r.studentId, r]));
   const roster = rosterGroups(
     s.sessionMode,
     s.studentEnrollments.map((e) => {
+      const register = registerOf.get(e.student.id);
       const planned = e.planItems.filter((i) => i.status !== "SKIPPED");
       const tutor = e.planItems.find((i) => i.kind === "TUTOR_LED");
       return {
@@ -96,6 +100,9 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
         planDone: planned.filter((i) => i.status === "DONE").length,
         planTotal: planned.length,
         tutorAt: tutor ? `+${tutor.startMinute}–${tutor.startMinute + tutor.plannedMinutes}m` : null,
+        // WF-14c: the register's place (a parent's "joining online") and what the parent said ("Late ~15 min").
+        marked: register?.location ?? null,
+        notice: noticeLabel(register),
       };
     }),
     new Set(inCall.map((v) => v.userId)),
@@ -227,6 +234,9 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                             {t.name}
                           </Link>
                           {t.level && <span className="text-xs capitalize text-ink-2 dark:text-gray-300">{t.level}</span>}
+                          {t.notice && (
+                            <span className="rounded-full bg-[#FDF1E6] px-2 py-0.5 text-xs font-medium text-[#9A4A0C] dark:bg-amber-900/40 dark:text-amber-200">{t.notice}</span>
+                          )}
                           <span className="ml-auto flex items-center gap-2 font-mono text-[11px] text-ink-2 dark:text-gray-300">
                             {t.tutorAt && <span>with you {t.tutorAt}</span>}
                             <span>{t.planDone}/{t.planTotal} done</span>

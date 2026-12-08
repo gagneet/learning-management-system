@@ -20,7 +20,7 @@
 
 **Step 1** — `app/dashboard/parent/sessions/ParentSessionsView.tsx`
 
-> Parent Sessions page (template B, card rows grouped by day): upcoming with Report absence, past four weeks with attendance.
+> Parent Sessions page (template B, card rows grouped by day): upcoming with "Absent or late?", past four weeks with attendance.
 
 **Data flow:** page.tsx (Prisma → lib/parent-sessions) → ParentSessionsData props → this view (centre-scoped)
 
@@ -34,7 +34,7 @@
 
 **Step 2** — `app/dashboard/parent/sessions/page.tsx`
 
-> Parent Sessions page: the selected child's upcoming sessions (with Report absence) and the past four weeks.
+> Parent Sessions page: the selected child's upcoming sessions (with "Absent or late?") and the past four weeks.
 
 **Data flow:** auth (PARENT) → children → selectedChild(al_child cookie) → that child's enrolments (+ their attendance) → lib/parent-sessions → ParentSessionsView (centre-scoped)
 
