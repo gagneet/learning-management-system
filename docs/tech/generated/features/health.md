@@ -20,7 +20,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/health` | app/api/health/route.ts:22 | none found |  | exact |
+| GET | `/api/health` | app/api/health/route.ts:23 | none found |  | exact |
 
 ## Pages
 
@@ -46,7 +46,7 @@ Start with `repolens analyze --query health`. If you add runtime telemetry, carr
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/health` | feature endpoint | no static caller found → GET /api/health → app/api/health/route.ts:22 | the client and handler locations, then each store boundary | exact |
+| `GET /api/health` | feature endpoint | no static caller found → GET /api/health → app/api/health/route.ts:23 | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

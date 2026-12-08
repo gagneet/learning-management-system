@@ -10,7 +10,7 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 |---|---|---|---|
 | [gamification](gamification/README.md) | GAM-3 to GAM-6 (GAM-1 done, GAM-2 superseded: archived) | GAM-3, GAM-4, GAM-5 partly done; GAM-6 todo | `docs/research/gamification-young-learners.md` |
 | [scheduling](scheduling/) | SCH-1 to SCH-6: staff availability (online/physical), templates, session generation | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |
-| [workflow](workflow/README.md) | WF-1 to WF-14: issues from the all-roles live-session walkthrough of 2026-12-08 | Released in 2.0.0-beta.6: WF-2, WF-4, WF-5 done; WF-1, WF-3, WF-6, WF-7, WF-8, WF-12, WF-13 partly. WF-3 (end for one / all, wrap-up, resume, report) needs seven decisions; WF-9 left as is; WF-10, WF-11, WF-14 todo | `docs/research/session-close-and-resume.md` |
+| [workflow](workflow/README.md) | WF-1 to WF-14: issues from the all-roles live-session walkthrough of 2026-12-08 | Done in 2.0.0 (WF-9 left as is by decision); left: Playwright E2E on a non-production database, a test for the one-off seed sessions | `docs/research/session-close-and-resume.md` |
 | [staff-pay](staff-pay/) | PAY-1 to PAY-7: staff positions, rate cards, pay lines, approval/export, cost metrics dashboard | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |
 
 ## Open operational items

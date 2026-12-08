@@ -4,15 +4,26 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.0.0-beta.6`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.0.0`** (released 2026-12-08; live at https://lms.gagneet.com). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x (beta) | `v2.0.0-beta.1` – `v2.0.0-beta.6` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review) |
+| 2.x | `v2.0.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
-`2.0.0` is tagged once the redesign issues are closed; until then fixes ship as `2.0.0-beta.N`.
+Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
+
+### New in 2.0.0
+The redesign is signed off. Since 2.0.0-beta.6, from the all-roles workflow review (`tasks/workflow/`):
+- **Ending a session, properly:** end it for one student or everyone; a **wrap-up** per student (what they did, Advance / Repeat / Continue suggested from score and time, a note for the family); the tutor can **reopen** within a few minutes; unfinished work **carries over** to the next booked session; Advance moves the student on and re-points the next plan
+- **Session reports for families:** built from the wrap-up, reviewed by a supervisor (a centre setting), then sent in the app and by email
+- **Flexible pass mark and time factor:** the organisation sets a band, a centre picks its value (down to 20 % below the organisation's standard), and a tutor can adjust it for one student (±50 %), e.g. extra time as an adjustment
+- **No double bookings:** tutors and rooms can't be booked twice (single sessions, class schedules, room changes); a student clash warns
+- **Parents:** a page per session, take back a reported absence, say a child will be **late or join online**, "Ask about this session", how to pay an invoice
+- **Science** level lessons at every age 5–13; the planner says when a subject has no lessons yet
+- **Marking:** one owner per item (tutor or assessor), the right rubric; first-try accuracy alongside the score
+- **Faster sign-in** (one page load), centre time everywhere, and the version in the footer
 
 ### New in 2.0.0-beta.6
 From a walkthrough of one live session in every role (`tasks/workflow/`):
@@ -121,7 +132,7 @@ This reflects the real-world tutoring model where students are grouped by time s
 
 ## 🧭 How the application flows
 
-Diagrams of the main paths, as built in `2.0.0-beta.6`. Screens and rules are named so each box can be found in the code.
+Diagrams of the main paths, as built in `2.0.0-beta.6` (2.0.0 adds the wrap-up, reports and reopening described above). Screens and rules are named so each box can be found in the code.
 
 ### Who lands where
 

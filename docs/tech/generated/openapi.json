@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.0.0-beta.9",
+    "version": "2.0.0",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -4014,7 +4014,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/health/route.ts",
-          "line": 22
+          "line": 23
         },
         "x-repolens-resolution": [
           "exact"

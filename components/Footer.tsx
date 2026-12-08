@@ -1,11 +1,14 @@
 // @featuretrace:wayfinding — Footer: a slim strip inside the signed-in app (app / student / teen), the full site map on public pages.
 // Layer: frontend
 // Data flow: AppShell → <Footer variant="app">; public pages → <Footer> (site map) (global)
+// Shows the application version (lib/version.ts).
 // Related: components/navigation/AppShell.tsx
+//          lib/version.ts
 //          components/Header.tsx
 import Link from "next/link";
 import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
+import { APP_VERSION } from "@/lib/version";
 
 const SITE_COLUMNS: { heading: string; links: { label: string; href: string }[] }[] = [
   {
@@ -53,7 +56,7 @@ export function Footer({ variant = "site" }: { variant?: "app" | "student" | "te
       <footer className="mt-auto border-t border-line bg-white text-xs text-ink-2 print:hidden dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
         <div className="flex min-h-12 flex-col gap-x-5 gap-y-1 px-4 py-1 sm:px-7 md:flex-row md:items-center">
           <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5">
-            {variant !== "student" && <span>&copy; {year()} AetherLearn</span>}
+            {variant !== "student" && <span>&copy; {year()} AetherLearn · v{APP_VERSION}</span>}
             {(variant === "app" ? APP_LINKS : APP_LINKS.slice(0, 2)).map((l) => (
               <Link key={l.href} href={l.href} prefetch={false} className={appLink}>
                 {l.label}
@@ -110,7 +113,7 @@ export function Footer({ variant = "site" }: { variant?: "app" | "student" | "te
           ))}
         </div>
         <div className="mt-9 flex flex-col gap-2 border-t border-[#2E3845] pt-5 text-[13px] md:flex-row md:items-center md:justify-between">
-          <p>&copy; {year()} AetherLearn. All rights reserved.</p>
+          <p>&copy; {year()} AetherLearn. All rights reserved. Version {APP_VERSION}</p>
           <p className="flex items-center gap-1.5">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             Every change is recorded for security and compliance.

@@ -26,6 +26,7 @@
 
 **Related files:**
 - `components/navigation/AppShell.tsx`
+- `lib/version.ts`
 - `components/Header.tsx`
 
 ---
