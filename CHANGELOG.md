@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.9] - 2026-12-08
+
+WF-3c to WF-3f (reopen, carry-over, outcome drives the next plan, session reports), WF-1, WF-5/WF-13, WF-6/WF-8, WF-7/WF-11, WF-10, WF-12 and WF-14 from the all-roles workflow review. Migrations: `20261208160000_plan_item_carry_over`, `20261208170000_attempt_first_try`, `20261208180000_session_report`, `20261209120000_fee_plan_currency_aud`, `20261209130000_attendance_location`.
+
 ### Added
 - **A parent's view of a session** (WF-14): each session on the parent's Sessions page opens `/dashboard/parent/sessions/[id]`, with a section per child in it: attendance, what they worked on and what happens next (or the released session report), and the tutor's shared notes (never internal ones). Cancelled and never-started sessions say so. **"{child} can come after all"** takes back a reported absence until the session starts (`DELETE /api/v1/absences`; the catch-up made for it is withdrawn and the tutor is told). **"Ask about this session"** sends a question to the session's tutor as a ticket the server names and assigns; parents can raise a Question or a Complaint only (the API refuses other types from parents). Whoever raised a ticket is told when someone replies. The overview says "In session now" while the child's session is on, and "Catch-up for 9 Dec will be ready after the session" until it ends.
 - **Session reports** (WF-3f): saving a wrap-up builds each student's report for the family in plain words (attendance, what they worked on, score, what happens next time, stars, the tutor's note). Reports wait for a supervisor at **Session reports** (`/dashboard/supervisor/reports`), who can edit the note and send it; the parent is told in the app and by email and reads it at `/dashboard/parent/reports/[id]`. A centre admin can switch review off (Centre Settings → Ending sessions). Once sent, that student's wrap-up can't change. `SessionReport` (migration `20261208180000_session_report`); `PATCH /api/academic/session-reports/[id]`; email through `EMAIL_SERVER_HOST` / `_PORT` / `_USER` / `_PASSWORD` and `EMAIL_FROM` (skipped when no host is set).
@@ -808,7 +812,12 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.4...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.9...HEAD
+[2.0.0-beta.9]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.8...v2.0.0-beta.9
+[2.0.0-beta.8]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.7...v2.0.0-beta.8
+[2.0.0-beta.7]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.6...v2.0.0-beta.7
+[2.0.0-beta.6]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.5...v2.0.0-beta.6
+[2.0.0-beta.5]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.4...v2.0.0-beta.5
 [2.0.0-beta.4]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.3...v2.0.0-beta.4
 [2.0.0-beta.3]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.2...v2.0.0-beta.3
 [2.0.0-beta.2]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.1...v2.0.0-beta.2

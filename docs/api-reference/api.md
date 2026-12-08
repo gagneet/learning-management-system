@@ -343,7 +343,7 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
-## v2 Changes (unreleased: WF-13/WF-5, polish and sessions nobody started)
+## v2 Changes (2.0.0-beta.9: WF-13/WF-5, polish and sessions nobody started)
 
 #### POST /api/finance/fee-plans
 `currency` defaults to `"AUD"` when the body leaves it out (was `"USD"`); the column default is AUD too (migration `20261209120000_fee_plan_currency_aud`). Existing plans keep their currency.
@@ -356,13 +356,13 @@ Two new `type` values from the daily job `job:remindUnresolvedSessions`: `SESSIO
 
 ---
 
-## v2 Changes (unreleased: WF-14, a parent's view of a session)
+## v2 Changes (2.0.0-beta.9: WF-14, a parent's view of a session)
 
 - `DELETE /api/v1/absences` (PARENT): body `{ sessionId, studentId }`. Takes back the parent's own absence report ("Reported by parent…"). 400 bad body or `centreId` sent; 403 not a parent; 404 not their child or not booked into the session; 409 the session has started (or is LIVE / past), the absence was recorded by the centre, or nothing to withdraw. The record goes back to unmarked, the untouched catch-up is withdrawn (`withdrawCatchUpForAttendance`), and the record is deleted unless a started catch-up still hangs on it. Response `{ withdrawn, catchUpWithdrawn, recordRemoved }`. Notifies the tutor (`ABSENCE_WITHDRAWN`); audited (`DELETE AttendanceRecord`).
 - `POST /api/tickets`: `type` and `priority` are validated (400). Parents may raise `GENERAL` (shown as "Question") or `COMPLAINT` only (403 otherwise). New optional `sessionId` + `studentId` (parents only; 400 from staff): the server writes the subject ("Question about Jane's session on Wed 9 Dec · 4:00 PM") and an opening line naming child, session and tutor, assigns the ticket to the session's tutor and notifies them (`TICKET_ASKED`). 404 when the child isn't theirs, isn't booked, or the session is in another centre. Description 10–1500 characters.
 - `POST /api/tickets/[id]/comments`: a reply that isn't internal and isn't by the ticket's creator notifies the creator (`TICKET_REPLY`, linking to their own tickets page).
 
-## v2 Changes (unreleased: WF-11, marking ownership)
+## v2 Changes (2.0.0-beta.9: WF-11, marking ownership)
 
 Ownership rule (`lib/marking/ownership.ts`): a centre with no `ASSESSOR` user → every item is the tutor's; otherwise paper, promotion tests and any item whose draft is flagged for moderation → the assessor; other level lessons and homework → the tutor. The owner role marks; a centre admin, supervisor or super admin may mark either. A draft `WorkMark` by someone else holds the item while that person may still mark it.
 
@@ -381,7 +381,7 @@ Refuse with 403 when the assessor owns the item (e.g. a tutor marking paper at a
 
 ---
 
-## v2 Changes (unreleased: WF-12, parent gaps)
+## v2 Changes (2.0.0-beta.9: WF-12, parent gaps)
 
 #### GET/PUT /api/academic/centre-settings/payment
 `CENTRE_SETTINGS_MANAGE` (centre admin; super admin for their centre). GET → `{ payment }`. PUT body
@@ -396,7 +396,7 @@ and each way to pay from the invoice centre's `settings.payment`, with the invoi
 
 ---
 
-## v2 Changes (unreleased: WF-3f, session reports)
+## v2 Changes (2.0.0-beta.9: WF-3f, session reports)
 
 - `POST /api/academic/sessions/[sessionId]/wrap-up`: saves a `SessionReport` per student (AWAITING_REVIEW, or RELEASED at once when the centre's `reviewSessionReports` is false, which notifies the parent). 409 when that student's report is already RELEASED.
 - `PATCH /api/academic/session-reports/[id]` (CENTER_ADMIN, CENTER_SUPERVISOR, SUPER_ADMIN; own centre): body `{ familyNote?: string | null, release?: true }`. 400 nothing to change / bad types / note over 2000; 404 not found or another centre; 409 already released (or released by someone else meanwhile). Release sets `releasedAt` / `releasedById`, creates a `SESSION_REPORT_READY` notification for the parent and emails them. Audited (`SessionReport`).
@@ -404,7 +404,7 @@ and each way to pay from the invoice centre's `settings.payment`, with the invoi
 
 ---
 
-## v2 Changes (unreleased: WF-6/WF-8, one-tap presence and console states)
+## v2 Changes (2.0.0-beta.9: WF-6/WF-8, one-tap presence and console states)
 
 #### POST /api/academic/sessions/[sessionId]/attendance
 Each record may carry `location: "IN_ROOM" | "ONLINE"` (stored on `AttendanceRecord.location`; another value → 400). Absent, Excused and Cancelled clear it; Present or Late without one keeps what was recorded. The live console's one-tap presence (In room / Online / Not here) and "Mark late" post here. While the session is `LIVE`, an Absent mark makes no catch-up; the response's `catchUpsAtEnd` counts them, and they are made when the session ends.
@@ -417,18 +417,18 @@ While the session is `LIVE`, Absent makes no catch-up yet; `results.catchUpsAtEn
 
 ---
 
-## v2 Changes (unreleased: WF-3e, outcome drives the next plan)
+## v2 Changes (2.0.0-beta.9: WF-3e, outcome drives the next plan)
 
 - `POST /api/academic/sessions/[sessionId]/wrap-up`: an outcome changed to ADVANCE completes the level lesson (`AgeLessonCompletion` COMPLETED, `sessionId`), moves the active placement's `currentLessonNumber` on (not past 25) and re-points the student's next SCHEDULED plan items of that lesson (TODO, not carried) to the next lesson; changed away from ADVANCE undoes it. REPEAT and CONTINUE leave the placement.
 - `POST /api/v1/exercises/[id]/check`: records the first verdict per question in `ExerciseAttempt.firstTry` (`[{questionIndex, correct}]`); the response is unchanged.
 
-## v2 Changes (unreleased: WF-3d, carry-over)
+## v2 Changes (2.0.0-beta.9: WF-3d, carry-over)
 
 - `POST /api/academic/sessions/[sessionId]/wrap-up`: in the same transaction, items left TODO / IN_PROGRESS in lessons marked CONTINUE are copied (`carriedFromId`) to the start of the student's next SCHEDULED session's plan in the centre; copies from an earlier save that nobody started are removed first.
 - `POST /api/academic/sessions/manage`: a new session's plans start with each student's waiting Continue work.
 - `PATCH /api/academic/plan-items/[id]`: 409 "The wrap-up is saved, so this plan can't change" when the session is COMPLETED and the enrolment's wrap-up is saved.
 
-## v2 Changes (unreleased: WF-3c, reopen)
+## v2 Changes (2.0.0-beta.9: WF-3c, reopen)
 
 `POST /api/academic/sessions/[sessionId]/reopen`, body `{}` (the session) or `{ "studentId": "..." }` (one student).
 - Who: the session's tutor within `reopenMinutes` of the end (`closeSettingsFor`), or a centre leader (CENTER_ADMIN / CENTER_SUPERVISOR of the centre, SUPER_ADMIN) with no time limit. Others → 403 (another centre too).
@@ -439,7 +439,7 @@ While the session is `LIVE`, Absent makes no catch-up yet; `results.catchUpsAtEn
 
 ---
 
-## v2 Changes (unreleased: WF-10, booking conflicts)
+## v2 Changes (2.0.0-beta.9: WF-10, booking conflicts)
 
 Nobody is booked into two sessions at once. The check (`findConflicts` in `lib/tutoring/booking-conflicts.ts`) looks at the
 same centre's sessions that are not `CANCELLED`, leaving out the session being edited. Two sessions clash when one starts

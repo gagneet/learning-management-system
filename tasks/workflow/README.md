@@ -9,26 +9,26 @@ super admin and assessor screens. Each slice is one PR. Featuretrace tags touche
 What works well and should not change: the planner's staggered one-to-one times; help request → console in under 15 s; the reply
 and "Kept trying" star reaching the student; the absent → catch-up chain; the parent absence dialog; role redirects.
 
-| Slice | Goal | Priority | Status after 2.0.0-beta.6 |
+| Slice | Goal | Priority | Status after 2.0.0-beta.9 |
 |---|---|---|---|
 | [WF-1](WF-1-centre-time-everywhere.md) | Every date and time is centre time, day-first | P1 | Done: every screen, audit From/To in centre days, lint rule |
 | [WF-2](WF-2-student-join.md) | A student's Join button never dead-ends | P1 | Done |
-| [WF-3](WF-3-end-of-session.md) | Ending, resuming and reporting a session | P1 | First step done; **WF-3a done** (2.0.0-beta.7); **WF-3b done** (2.0.0-beta.8); **WF-3c to WF-3f done** (unreleased); decisions 1, 2, 4, 5, 6, 7 taken 2026-12-08, 3 still open |
+| [WF-3](WF-3-end-of-session.md) | Ending, resuming and reporting a session | P1 | First step done; **WF-3a done** (2.0.0-beta.7); **WF-3b done** (2.0.0-beta.8); **WF-3c to WF-3f done** (2.0.0-beta.9); decisions 1, 2, 4, 5, 6, 7 taken 2026-12-08, 3 still open |
 | [WF-4](WF-4-small-fixes.md) | Small fixes found on the way | P2 | Done |
 | [WF-5](WF-5-sessions-never-started.md) | A session nobody started is resolved, not left "Scheduled" | P1 | Done (no schema change); follow-ups done in the WF-13/WF-5 PR (parent/student wording, daily reminder, component test); auto-complete left out by decision |
-| [WF-6](WF-6-register-and-console.md) | The register and the live console agree | P1 | **Done** (beta.6 + unreleased: one-tap presence, catch-up at session end, "Not here yet", student told) |
-| [WF-7](WF-7-plan-item-integrity.md) | "Done" means done; every student has real work | P1 | Server guard and planner warning done; first-try results in WF-3e; "says finished" and planner default subject in PR #110 (unreleased); Science content todo |
-| [WF-8](WF-8-console-wording.md) | Console states say one thing each | P2 | **Done** (beta.6 + unreleased: "Waiting for you · N min" in the queue, header summary only while live; defaults taken) |
+| [WF-6](WF-6-register-and-console.md) | The register and the live console agree | P1 | **Done** (beta.6 + beta.9: one-tap presence, catch-up at session end, "Not here yet", student told) |
+| [WF-7](WF-7-plan-item-integrity.md) | "Done" means done; every student has real work | P1 | Server guard and planner warning done; first-try results in WF-3e; "says finished" and planner default subject (2.0.0-beta.9); Science content todo |
+| [WF-8](WF-8-console-wording.md) | Console states say one thing each | P2 | **Done** (beta.6 + beta.9: "Waiting for you · N min" in the queue, header summary only while live; defaults taken) |
 | [WF-9](WF-9-demo-logins.md) | The public demo does not hand out a super admin | P0 | **Left as is by decision (2026-12-08)** |
-| [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | **Done (unreleased)**: tutor/room block, student warns; planner marks busy students; seed clean. Class schedule generator (SCH-4) and room change on `/mode` still unchecked |
-| [WF-11](WF-11-marking-ownership.md) | One owner per item to mark; the right rubric | P2 | Simple rule taken as the default; built in PR #110 (unreleased) |
-| [WF-12](WF-12-parent-gaps.md) | Parent: paying, never-run sessions, level story | P2 | **Done (unreleased)**: payment instructions, level story, empty figures, "Did not run"; never-started sessions on parent lists left to WF-14 |
+| [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | **Done (2.0.0-beta.9)**: tutor/room block, student warns; planner marks busy students; seed clean. Class schedule generator (SCH-4) and room change on `/mode` still unchecked |
+| [WF-11](WF-11-marking-ownership.md) | One owner per item to mark; the right rubric | P2 | Done (2.0.0-beta.9): simple rule taken as the default |
+| [WF-12](WF-12-parent-gaps.md) | Parent: paying, never-run sessions, level story | P2 | **Done (2.0.0-beta.9)**: payment instructions, level story, empty figures, "Did not run"; never-started sessions on parent lists left to WF-14 |
 | [WF-13](WF-13-polish.md) | Counts, labels and names (polish list) | P3 | Done in the WF-13/WF-5 PR, except the sign-in timing (needs a server) and `.gitattributes` |
 | [WF-14](WF-14-parent-session-view.md) | What a parent can see and do about a session | P1 | Done (late / join online not built) |
 
-Suggested order for what is left: WF-3 decisions → WF-3a/3b → WF-14 → WF-10 → WF-6 (presence) → WF-3c–3f → WF-11 → the rest.
+Left after 2.0.0-beta.9: WF-3 decision 3 (80% pass mark and 1.5× time factor fixed?), WF-7 Science content, WF-10 class schedule generator (SCH-4) and room change on `/mode`, WF-13 sign-in timing and `.gitattributes`, WF-14 late / join-online options, and a Playwright E2E pass on a non-production database.
 
-Next session: [NEXT-SESSION.md](NEXT-SESSION.md) (prompt and slice briefs for WF-3c onwards).
+Next session: [NEXT-SESSION.md](NEXT-SESSION.md).
 
 ## Verified for 2.0.0-beta.6
 
