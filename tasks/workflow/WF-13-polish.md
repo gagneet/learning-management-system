@@ -39,10 +39,12 @@ Checked line by line on 2026-12-08; several of the first list were wrong or by d
   rows keep their currency (the UI never offered one, but an API caller could have set USD on purpose)
 
 **Not done here**
-- Sign-in takes 4–6 s on the demo server: needs a running server to measure
+- Sign-in takes 4–6 s on the demo server: measured and fixed in WF-13b (`WF-13b-signin-and-line-endings.md`): the server answers in
+  under 0.3 s per request; the client made ~8 round trips in series (incl. a duplicate `/dashboard` from `router.refresh()`).
+  Now one page load after sign-in: ~2.0 s → ~1.1–1.4 s at 150 ms RTT
 - The level-lesson page still offers fraction strips on every maths lesson (it has no single question on screen)
 
-**Repository** (not done: a `.gitattributes` change touches every file's line endings, so it belongs in its own PR)
+**Repository** (done in WF-13b, own commit: `.gitattributes` with `* text=auto eol=lf` and `binary` types)
 - The index is LF and this Windows working folder is CRLF (`core.autocrlf`). A git client without that setting sees every file as
   modified; with `-c core.autocrlf=true` only real changes show. A `.gitattributes` (`* text=auto eol=lf`) would make every machine,
   CI and code agent agree
