@@ -33,25 +33,26 @@ mindmap
       m23["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
       m24["prisma/migrations/20261202120000_assessor_role/migration.sql"]
       m25["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
-      m26["prisma/schema.prisma"]
-    m27["Code: frontend"]
-      m28["app/dashboard/assessor/AssessorQueue.tsx"]
-    m29["Stores"]
-      m30["XPTransaction (PostgreSQL table)"]
-      m31["GamificationProfile (PostgreSQL table)"]
-      m32["PaperWork (PostgreSQL table)"]
-      m33["HomeworkAssignment (PostgreSQL table)"]
-      m34["AgeLessonCompletion (PostgreSQL table)"]
-      m35["AgePromotionAttempt (PostgreSQL table)"]
-      m36["StudentSessionEnrollment (PostgreSQL table)"]
-      m37["ActivityLog (PostgreSQL table)"]
-      m38["Center (PostgreSQL table)"]
-      m39["AuditEvent (PostgreSQL table)"]
-      m40["WorkMark (PostgreSQL table)"]
-      m41["StudentAgeAssessment (PostgreSQL table)"]
-      m42["User (PostgreSQL table)"]
-    m43["Gaps"]
-      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/marking-queue/route.ts"]
+      m26["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m27["prisma/schema.prisma"]
+    m28["Code: frontend"]
+      m29["app/dashboard/assessor/AssessorQueue.tsx"]
+    m30["Stores"]
+      m31["XPTransaction (PostgreSQL table)"]
+      m32["GamificationProfile (PostgreSQL table)"]
+      m33["PaperWork (PostgreSQL table)"]
+      m34["HomeworkAssignment (PostgreSQL table)"]
+      m35["AgeLessonCompletion (PostgreSQL table)"]
+      m36["AgePromotionAttempt (PostgreSQL table)"]
+      m37["StudentSessionEnrollment (PostgreSQL table)"]
+      m38["ActivityLog (PostgreSQL table)"]
+      m39["Center (PostgreSQL table)"]
+      m40["AuditEvent (PostgreSQL table)"]
+      m41["WorkMark (PostgreSQL table)"]
+      m42["StudentAgeAssessment (PostgreSQL table)"]
+      m43["User (PostgreSQL table)"]
+    m44["Gaps"]
+      m45["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/marking-queue/route.ts"]
 ```
 
 ## Endpoints
@@ -89,6 +90,7 @@ None found.
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/migrations/20261202120000_assessor_role/migration.sql | model |
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
+| prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

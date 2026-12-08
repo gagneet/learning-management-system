@@ -5,11 +5,13 @@
 // Related: lib/tutoring/run-sheet.ts
 //          lib/tutoring/run-sheet-load.ts
 //          app/dashboard/tutor/page.tsx
+// @featuretrace:session-wrap-up — Today's Sessions: "Wrap-up: N outstanding" per completed session, and earlier days' outstanding wrap-ups.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { auth } from "@/lib/auth";
-import { loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
+import { loadEarlierWrapUps, loadTodaysSessions } from "@/lib/tutoring/run-sheet-load";
+import { EarlierWrapUps } from "@/components/tutoring/EarlierWrapUps";
 import { isAfter, rosterRows, runSheetChecks, sheetSummary, type Check, type RunSheetSession } from "@/lib/tutoring/run-sheet";
 import { clock, dateEyebrow, sessionPhase, sessionStatusLabel, upNext } from "@/lib/tutoring/my-day";
 import { seatsLabel } from "@/lib/tutoring/session-views";
@@ -58,7 +60,7 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
   const rows = rosterRows(s, withCatchUp);
   const count = s.studentEnrollments.length;
   const live = sessionPhase(s) === "live";
-  const registerHref = checks.find((c) => c.key === "register")?.href;
+  const registerHref = checks.find((c) => (c.key === "register" || c.key === "wrapup") && c.href)?.href;
   return (
     <Card className="flex flex-col gap-4" {...(live && { surface: "border-[#C9D8F0] bg-[#F5F8FD] dark:border-blue-800 dark:bg-blue-950/30" })}>
       <div className="flex flex-wrap items-start gap-x-5 gap-y-3">
@@ -87,7 +89,7 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
           <div className="flex flex-wrap gap-2">
             {after ? (
               registerHref ? (
-                <Link href={registerHref} className={ACTION_SECONDARY}>Take register<span className="sr-only">: {s.title}</span></Link>
+                <Link href={registerHref} className={ACTION_SECONDARY}>{s.status === "COMPLETED" ? "Wrap up" : "Take register"}<span className="sr-only">: {s.title}</span></Link>
               ) : (
                 <Link href={`/dashboard/tutor/sessions/${s.id}`} className={ACTION_SECONDARY}>Open session<span className="sr-only">: {s.title}</span></Link>
               )
@@ -151,7 +153,10 @@ export default async function TodaysSessionsPage() {
   if (!user.centerId) redirect("/dashboard");
 
   const now = new Date();
-  const { sessions, withCatchUp, timeZone } = await loadTodaysSessions(user.id, user.centerId, now);
+  const [{ sessions, withCatchUp, timeZone }, earlier] = await Promise.all([
+    loadTodaysSessions(user.id, user.centerId, now),
+    loadEarlierWrapUps(user.id, user.centerId, now),
+  ]);
   const { sessions: n, students } = sheetSummary(sessions);
   const focus = new Set(upNext(sessions, now).map((s) => s.id));
   const next = sessions.find((s) => s.status === "SCHEDULED" && s.startTime > now);
@@ -169,6 +174,7 @@ export default async function TodaysSessionsPage() {
         }
         actions={<Link href="/dashboard/tutor/planner" className={ACTION_SECONDARY}>Open planner</Link>}
       />
+      <EarlierWrapUps rows={earlier} timeZone={timeZone} />
       {sessions.length === 0 ? (
         <Card>
           <p className="text-sm text-ink-3 dark:text-gray-400">

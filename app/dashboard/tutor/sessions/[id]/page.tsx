@@ -157,7 +157,8 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
               s.status === "COMPLETED" && (
                 <Link href={`/dashboard/tutor/attendance/${s.id}`} className={ACTION_PRIMARY}>
                   <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-                  {total < studentCount ? "Take register" : "Edit register"}
+                  {/* WF-3b: on a completed session the register page is the wrap-up */}
+                  {s.studentEnrollments.some((e) => !e.wrapUpAt) ? "Wrap up" : "Edit wrap-up"}
                 </Link>
               )
             ) : (

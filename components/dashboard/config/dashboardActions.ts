@@ -328,6 +328,17 @@ export function getActionCardsForRole(
             },
             ]
           : []),
+          ...(role === "CENTER_SUPERVISOR"
+            ? [
+                {
+                  // WF-3: supervisors set their centre's reopen window and wrap-up expiry (the only section they see)
+                  title: "Centre Settings",
+                  description: "Reopening sessions and wrap-ups",
+                  icon: createElement(Settings, { className: "w-6 h-6" }),
+                  href: "/admin/settings",
+                },
+              ]
+            : []),
       ];
 
     case "FINANCE_ADMIN":

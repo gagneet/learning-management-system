@@ -1,12 +1,55 @@
 // @featuretrace:todays-sessions — DB side of Today's Sessions: the tutor's sessions today (centre timezone) with plans, register and unmarked paper, plus open catch-ups.
 // Layer: service
 // Data flow: tutor + centre → Session (today, own) · CatchUpPackage (open, those students) → RunSheetSession[] (centre-scoped)
+// @featuretrace:session-wrap-up — loadEarlierWrapUps: wrap-ups skipped on earlier days stay listed until the centre's expiry.
 // Related: lib/tutoring/run-sheet.ts
 //          app/dashboard/tutor/my-day/page.tsx
 // Tests: tests/api/todays-sessions.test.ts
 import { prisma } from "@/lib/prisma";
 import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
 import type { RunSheetSession } from "./run-sheet";
+import { closeSettingsFor } from "./close-settings";
+import { wrapUpDeadline } from "./wrap-up";
+
+const DAY = 24 * 60 * 60_000;
+
+export interface EarlierWrapUp {
+  id: string;
+  title: string;
+  startTime: Date;
+  tutorName: string | null;
+  /** Students whose wrap-up is outstanding. */
+  open: number;
+  deadline: Date;
+}
+
+/**
+ * WF-3b: completed sessions before today (centre timezone) with a wrap-up outstanding and still open (centre's wrapUpDays).
+ * One tutor's, or (tutorId null) the centre's.
+ */
+export async function loadEarlierWrapUps(tutorId: string | null, centreId: string, now: Date = new Date()): Promise<EarlierWrapUp[]> {
+  const [timeZone, { wrapUpDays }] = await Promise.all([centreTimezone(centreId), closeSettingsFor(centreId)]);
+  const { start } = dayRangeInZone(now, timeZone);
+  const sessions = await prisma.session.findMany({
+    where: {
+      ...(tutorId && { tutorId }),
+      centreId,
+      status: "COMPLETED",
+      // a day's margin for sessions longer than the default or ending after midnight; the deadline filter below is exact
+      startTime: { gte: new Date(start.getTime() - (wrapUpDays + 1) * DAY), lt: start },
+      studentEnrollments: { some: { wrapUpAt: null } },
+    },
+    orderBy: { startTime: "desc" },
+    select: {
+      id: true, title: true, startTime: true, endTime: true, duration: true,
+      tutor: { select: { name: true } },
+      _count: { select: { studentEnrollments: { where: { wrapUpAt: null } } } },
+    },
+  });
+  return sessions
+    .map((s) => ({ id: s.id, title: s.title, startTime: s.startTime, tutorName: s.tutor.name, open: s._count.studentEnrollments, deadline: wrapUpDeadline(s, wrapUpDays) }))
+    .filter((s) => s.deadline > now);
+}
 
 /** One tutor's sessions today, or (tutorId null) every session in the centre today. */
 export async function loadTodaysSessions(
@@ -27,6 +70,8 @@ export async function loadTodaysSessions(
         orderBy: { student: { name: "asc" } },
         select: {
           id: true,
+          endedAt: true,
+          wrapUpAt: true,
           student: { select: { id: true, name: true } },
           planItems: { orderBy: { order: "asc" }, select: { kind: true, title: true, status: true } },
           _count: { select: { paperWork: { where: { markedAt: null } } } },

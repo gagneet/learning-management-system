@@ -149,6 +149,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261208140000_session_wrap_up/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }

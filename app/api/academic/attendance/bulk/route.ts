@@ -29,8 +29,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Only tutors can mark attendance
-    if (session.user.role !== 'TEACHER') {
+    // The session's tutor, or (WF-3b: completing a wrap-up) a centre leader of the same centre
+    const leader = session.user.role === 'CENTER_ADMIN' || session.user.role === 'CENTER_SUPERVISOR';
+    if (session.user.role !== 'TEACHER' && !leader) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
@@ -71,7 +72,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Session not found' }, { status: 404 });
     }
 
-    if (sessionData.tutorId !== session.user.id) {
+    if (leader ? sessionData.centreId !== session.user.centerId : sessionData.tutorId !== session.user.id) {
       return NextResponse.json({ error: 'Not authorized for this session' }, { status: 403 });
     }
 

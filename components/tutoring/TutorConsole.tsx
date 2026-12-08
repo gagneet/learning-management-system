@@ -282,9 +282,9 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
           testId="session-ended"
           title="This session has ended."
           className="rounded-none border-x-0 border-t-0 px-4 sm:px-7"
-          action={<Link href={`/dashboard/tutor/attendance/${session.id}`}>Take the register</Link>}
+          action={<Link href={`/dashboard/tutor/attendance/${session.id}`}>Wrap up</Link>}
         >
-          Students can no longer join or ask for help. Next: the register, then any paper work to mark.
+          Students can no longer join or ask for help. Next: the wrap-up (register, what happens next, a note for the family), then any paper work to mark.
         </Banner>
       )}
 

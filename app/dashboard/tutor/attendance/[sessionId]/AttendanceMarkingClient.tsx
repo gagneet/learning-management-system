@@ -2,6 +2,8 @@
 // @featuretrace:attendance-marking — Attendance sheet (template F): large Present / Late / Absent / Excused toggles per student, notes, a sticky save bar.
 // Layer: frontend
 // Data flow: toggles → attendanceRecords → POST /api/academic/attendance/bulk → ABSENT creates a catch-up (ensureCatchUpForAbsence) → router.refresh
+// @featuretrace:session-wrap-up — On an ended session the register is the wrap-up: presence pre-fills Present, and saving also posts outcomes and family notes.
+//            Data flow: register saved → POST /api/academic/sessions/[sessionId]/wrap-up (centre-scoped)
 // Related: app/dashboard/tutor/attendance/[sessionId]/page.tsx
 //          lib/attendance-marking.ts
 //          app/api/academic/attendance/bulk/route.ts
@@ -13,6 +15,9 @@ import { Check, Clock, Loader2, ShieldCheck, X } from "lucide-react";
 import { Banner } from "@/components/ui/Banner";
 import { FormSection, SaveBar, primaryButton, secondaryButton } from "@/components/templates";
 import { attendanceRecords, attendanceSummary, MARKABLE, summaryLine, type AttendanceStatus, type Sheet } from "@/lib/attendance-marking";
+import { isAbsent } from "@/lib/absences";
+import type { WrapUpStudent } from "@/lib/tutoring/wrap-up-load";
+import { initialDraft, WrapUpFields, wrapUpBody, type WrapUpDraft } from "./WrapUpFields";
 
 /** Matches the query in ./page.tsx. */
 export type AttendanceSession = Prisma.SessionGetPayload<{
@@ -37,7 +42,8 @@ const TOGGLE: Record<AttendanceStatus, { label: string; Icon: typeof Check; on: 
 
 const initials = (name: string) => name.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "?";
 
-export function AttendanceMarkingClient({ sessionData }: { sessionData: AttendanceSession }) {
+/** `wrapUp`: students whose part has ended (session completed, or ended early); with it the page saves the wrap-up too. */
+export function AttendanceMarkingClient({ sessionData, wrapUp }: { sessionData: AttendanceSession; wrapUp?: WrapUpStudent[] }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -49,11 +55,15 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
     Object.fromEntries(
       sessionData.studentEnrollments.map((e) => {
         const existing = sessionData.attendanceRecords.find((r) => r.studentId === e.studentId);
-        // PENDING / CANCELLED aren't marked here.
-        return [e.studentId, { status: MARKABLE.find((m) => m === existing?.status) ?? "", notes: existing?.notes ?? "" }];
+        // PENDING / CANCELLED aren't marked here. Wrap-up: a student who joined and isn't marked starts as Present.
+        const joined = wrapUp?.some((w) => w.studentId === e.studentId) && e.joinedAt ? "PRESENT" : "";
+        return [e.studentId, { status: MARKABLE.find((m) => m === existing?.status) ?? joined, notes: existing?.notes ?? "" }];
       }),
     ),
   );
+
+  const [drafts, setDrafts] = useState<Record<string, WrapUpDraft>>(() => Object.fromEntries((wrapUp ?? []).map((w) => [w.studentId, initialDraft(w)])));
+  const wrapById = new Map((wrapUp ?? []).map((w) => [w.studentId, w]));
 
   const set = (studentId: string, patch: Partial<Sheet[string]>) => {
     setSaved(false);
@@ -84,6 +94,15 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string; details?: { catchUpsGenerated?: { catchUpPackageId: string; studentId: string; studentName: string }[]; catchUpsWithdrawn?: { studentName: string | null }[] } };
       if (!response.ok) throw new Error(data.error || "Couldn't save attendance.");
+      // Wrap-up for the students now on the register (one not marked yet waits until they are).
+      const ready = (wrapUp ?? []).filter((w) => sheet[w.studentId]?.status);
+      if (ready.length) {
+        const body = wrapUpBody(ready, drafts, (id) => isAbsent(sheet[id]?.status));
+        if (typeof body === "string") throw new Error(`Register saved. ${body}.`);
+        const res = await fetch(`/api/academic/sessions/${sessionData.id}/wrap-up`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        const wrapped = (await res.json().catch(() => ({}))) as { error?: string };
+        if (!res.ok) throw new Error(`Register saved. ${wrapped.error ?? "Couldn't save the wrap-up."}`);
+      }
       setSaved(true);
       setCatchUps(data.details?.catchUpsGenerated ?? []);
       setWithdrawn((data.details?.catchUpsWithdrawn ?? []).map((c) => c.studentName ?? "Student"));
@@ -100,7 +119,7 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
       <Banner tone="info">Marking a student absent creates a catch-up package with this session&apos;s work, due in 7 days.</Banner>
 
       {saved && (
-        <Banner tone="success" title="Attendance saved.">
+        <Banner tone="success" title={wrapUp ? "Wrap-up saved." : "Attendance saved."}>
           {catchUps.length > 0 && (
             <>
               Catch-ups created for:{" "}
@@ -180,6 +199,17 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
                       className="min-h-11 w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
                     />
                   </div>
+                  {wrapById.has(e.studentId) && (
+                    <WrapUpFields
+                      st={wrapById.get(e.studentId)!}
+                      draft={drafts[e.studentId]}
+                      absent={isAbsent(row?.status)}
+                      onChange={(d) => {
+                        setSaved(false);
+                        setDrafts((prev) => ({ ...prev, [e.studentId]: d }));
+                      }}
+                    />
+                  )}
                   {row?.status === "ABSENT" && <p className="text-xs text-ink-2 dark:text-gray-300">Saving creates a catch-up for this session, unless one already exists.</p>}
                 </li>
               );
@@ -191,7 +221,7 @@ export function AttendanceMarkingClient({ sessionData }: { sessionData: Attendan
       <SaveBar status={summaryLine(summary)}>
         <button type="button" onClick={handleSubmit} disabled={loading || summary.marked === 0} className={primaryButton}>
           {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-          {loading ? "Saving…" : "Save attendance"}
+          {loading ? "Saving…" : wrapUp ? "Save wrap-up" : "Save attendance"}
         </button>
         <Link href={`/dashboard/tutor/sessions/${sessionData.id}`} className={secondaryButton}>
           Cancel

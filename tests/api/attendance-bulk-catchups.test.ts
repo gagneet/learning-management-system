@@ -69,3 +69,20 @@ it("audits a nameless user by email", async () => {
   expect(mock(createAuditLog).mock.calls.every((c) => c[0].userName === "t@x.com")).toBe(true);
   expect(createAuditLog).toHaveBeenCalled();
 });
+
+// WF-3b: a centre leader completes a wrap-up (register included) after the tutor's window has closed.
+it("a supervisor or centre admin of the same centre may mark the register; another tutor, another centre or a student may not", async () => {
+  const body = { sessionId: "s1", attendanceRecords: [{ studentId: "b", status: "PRESENT" }] };
+  for (const role of ["CENTER_SUPERVISOR", "CENTER_ADMIN"]) {
+    mock(auth).mockResolvedValue({ user: { id: "sup", name: "Sup", role, centerId: "c1" } });
+    expect((await POST(post(body))).status).toBe(200);
+  }
+  for (const user of [
+    { id: "t2", role: "TEACHER", centerId: "c1" },
+    { id: "sup", role: "CENTER_SUPERVISOR", centerId: "c2" },
+    { id: "a", role: "STUDENT", centerId: "c1" },
+  ]) {
+    mock(auth).mockResolvedValue({ user: { name: "X", ...user } });
+    expect((await POST(post(body))).status).toBe(403);
+  }
+});

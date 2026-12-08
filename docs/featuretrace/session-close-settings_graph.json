@@ -1,0 +1,278 @@
+{
+  "tag": "session-close-settings",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 6,
+  "nodes": [
+    {
+      "file": "app/admin/settings/page.tsx",
+      "tag": "session-close-settings",
+      "layer": "frontend",
+      "description": "\"Ending sessions\": the centre's reopen window and wrap-up expiry (centre admin, supervisor), organisation defaults (super admin).",
+      "data_flow": "this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)",
+      "related": [
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/capacity.ts",
+        "components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "app/api/academic/centre-settings/session-close/route.ts",
+      "tag": "session-close-settings",
+      "layer": "router",
+      "description": "A centre's own reopen window and wrap-up expiry: 1 up to the organisation's value (centre admin, supervisor).",
+      "data_flow": "Centre Settings → GET/PUT /api/academic/centre-settings/session-close → Center.settings.sessionClose (centre-scoped)",
+      "related": [
+        "lib/tutoring/close-settings.ts, components/tutoring/SessionCloseSettingsForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/close-settings.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/academic/platform-settings/session-close/route.ts",
+      "tag": "session-close-settings",
+      "layer": "router",
+      "description": "The organisation's reopen window and wrap-up expiry (super admin only).",
+      "data_flow": "Centre Settings (super admin) → GET/PUT /api/academic/platform-settings/session-close → PlatformSetting \"sessionClose\" (global)",
+      "related": [
+        "lib/tutoring/close-settings.ts, components/tutoring/SessionCloseSettingsForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "PlatformSetting"
+      ],
+      "tests": [
+        "tests/api/close-settings.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/SessionCloseSettingsForm.tsx",
+      "tag": "session-close-settings",
+      "layer": "frontend",
+      "description": "Reopen window and wrap-up expiry: the organisation's values (super admin) or this centre's own (blank = the organisation's).",
+      "data_flow": "this form → PUT /api/academic/platform-settings/session-close (organisation, global) or /api/academic/centre-settings/session-close (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx, lib/tutoring/close-settings.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/close-settings.ts",
+      "tag": "session-close-settings",
+      "layer": "domain",
+      "description": "WF-3: how long a tutor may reopen an ended session, and how long a wrap-up stays outstanding.",
+      "data_flow": "PlatformSetting \"sessionClose\" (organisation) + Center.settings.sessionClose (override, never above it) → closeSettingsFor → wrap-up route, run-sheet (global + centre-scoped)",
+      "related": [
+        "app/api/academic/platform-settings/session-close/route.ts",
+        "app/api/academic/centre-settings/session-close/route.ts",
+        "components/tutoring/SessionCloseSettingsForm.tsx",
+        "lib/tutoring/wrap-up.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "PlatformSetting",
+        "Center"
+      ],
+      "tests": [
+        "tests/api/close-settings.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/close-settings.test.ts",
+      "tag": "session-close-settings",
+      "layer": "test",
+      "description": "WF-3b: reopen window and wrap-up expiry, organisation default with a centre override.",
+      "data_flow": "tests → lib/tutoring/close-settings.ts, GET/PUT platform-settings/session-close, GET/PUT centre-settings/session-close (global + centre-scoped)",
+      "related": [
+        "lib/tutoring/close-settings.ts",
+        "app/api/academic/platform-settings/session-close/route.ts",
+        "app/api/academic/centre-settings/session-close/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "prisma.center.findUnique",
+      "type": "data_flow",
+      "label": "this page → prisma.center.findUnique"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "TutoringSettingsForm",
+      "type": "data_flow",
+      "label": "prisma.center.findUnique → TutoringSettingsForm"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "PUT /api/academic/centre-settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/centre-settings/session-close/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings/session-close",
+      "type": "data_flow",
+      "label": "Centre Settings → GET/PUT /api/academic/centre-settings/session-close"
+    },
+    {
+      "from": "app/api/academic/centre-settings/session-close/route.ts",
+      "to": "Center.settings.sessionClose (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings/session-close → Center.settings.sessionClose (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/session-close/route.ts",
+      "to": "lib/tutoring/close-settings.ts, components/tutoring/SessionCloseSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/platform-settings/session-close/route.ts",
+      "to": "GET/PUT /api/academic/platform-settings/session-close",
+      "type": "data_flow",
+      "label": "Centre Settings (super admin) → GET/PUT /api/academic/platform-settings/session-close"
+    },
+    {
+      "from": "app/api/academic/platform-settings/session-close/route.ts",
+      "to": "PlatformSetting \"sessionClose\" (global)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/platform-settings/session-close → PlatformSetting \"sessionClose\" (global)"
+    },
+    {
+      "from": "app/api/academic/platform-settings/session-close/route.ts",
+      "to": "lib/tutoring/close-settings.ts, components/tutoring/SessionCloseSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/SessionCloseSettingsForm.tsx",
+      "to": "PUT /api/academic/platform-settings/session-close (organisation, global) or /api/academic/centre-settings/session-close (centre-scoped)",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/platform-settings/session-close (organisation, global) or /api/academic/centre-settings/session-close (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/SessionCloseSettingsForm.tsx",
+      "to": "app/admin/settings/page.tsx, lib/tutoring/close-settings.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/close-settings.ts",
+      "to": "closeSettingsFor",
+      "type": "data_flow",
+      "label": "PlatformSetting \"sessionClose\" (organisation) + Center.settings.sessionClose (override, never above it) → closeSettingsFor"
+    },
+    {
+      "from": "lib/tutoring/close-settings.ts",
+      "to": "wrap-up route, run-sheet (global + centre-scoped)",
+      "type": "data_flow",
+      "label": "closeSettingsFor → wrap-up route, run-sheet (global + centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/close-settings.ts",
+      "to": "app/api/academic/platform-settings/session-close/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/close-settings.ts",
+      "to": "app/api/academic/centre-settings/session-close/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/close-settings.ts",
+      "to": "components/tutoring/SessionCloseSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/close-settings.ts",
+      "to": "lib/tutoring/wrap-up.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/close-settings.test.ts",
+      "to": "lib/tutoring/close-settings.ts, GET/PUT platform-settings/session-close, GET/PUT centre-settings/session-close (global + centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/close-settings.ts, GET/PUT platform-settings/session-close, GET/PUT centre-settings/session-close (global + centre-scoped)"
+    },
+    {
+      "from": "tests/api/close-settings.test.ts",
+      "to": "lib/tutoring/close-settings.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/close-settings.test.ts",
+      "to": "app/api/academic/platform-settings/session-close/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/close-settings.test.ts",
+      "to": "app/api/academic/centre-settings/session-close/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center",
+      "PlatformSetting"
+    ]
+  },
+  "feature_toggles": []
+}

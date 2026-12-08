@@ -28,6 +28,8 @@ export const Permissions = {
 
   // Centre configuration (group size, lesson length)
   CENTRE_SETTINGS_MANAGE: "centre:settings:manage",
+  // WF-3: the centre's reopen window and wrap-up expiry (centre admins and supervisors; never above the organisation's)
+  SESSION_CLOSE_SETTINGS_MANAGE: "centre:settings:session_close",
 
   // Academic - Classes
   CLASS_CREATE: "academic:class:create",
@@ -108,6 +110,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.MARK_RELEASE,
     Permissions.MARK_MODERATE,
     Permissions.CENTRE_SETTINGS_MANAGE,
+    Permissions.SESSION_CLOSE_SETTINGS_MANAGE,
     // Governance
     Permissions.AUDIT_VIEW,
     Permissions.APPROVAL_VIEW,
@@ -157,6 +160,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.MARKING_QUEUE_VIEW,
     Permissions.MARK_RELEASE,
     Permissions.MARK_MODERATE,
+    Permissions.SESSION_CLOSE_SETTINGS_MANAGE,
     // Governance
     Permissions.AUDIT_VIEW,
     Permissions.APPROVAL_VIEW,

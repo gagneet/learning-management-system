@@ -1,0 +1,458 @@
+{
+  "tag": "session-wrap-up",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 12,
+  "nodes": [
+    {
+      "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "tag": "session-wrap-up",
+      "layer": "router",
+      "description": "Save the wrap-up for students whose part of the session has ended: outcome per lesson, a note for the family.",
+      "data_flow": "wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)",
+      "related": [
+        "lib/tutoring/wrap-up.ts",
+        "lib/tutoring/wrap-up-load.ts",
+        "lib/tutoring/close-settings.ts (wrapUpDays)",
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "SessionOutcome",
+        "StudentSessionEnrollment"
+      ],
+      "tests": [
+        "tests/api/session-wrap-up.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/today/page.tsx",
+      "tag": "session-wrap-up",
+      "layer": "unknown",
+      "description": "Today in the centre: \"Wrap-ups outstanding\" KPI, a link to each session's wrap-up, earlier days' list.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 8
+    },
+    {
+      "file": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "tag": "session-wrap-up",
+      "layer": "unknown",
+      "description": "On an ended session the register is the wrap-up: presence pre-fills Present, and saving also posts outcomes and family notes.",
+      "data_flow": "register saved → POST /api/academic/sessions/[sessionId]/wrap-up (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+        "lib/attendance-marking.ts",
+        "app/api/academic/attendance/bulk/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 5
+    },
+    {
+      "file": "app/dashboard/tutor/attendance/[sessionId]/WrapUpFields.tsx",
+      "tag": "session-wrap-up",
+      "layer": "frontend",
+      "description": "Per-student wrap-up fields under the register row: what they did per lesson, the outcome (suggested), a note for the family.",
+      "data_flow": "loadWrapUp (page) → these fields → AttendanceMarkingClient → POST /api/academic/sessions/[sessionId]/wrap-up (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+        "lib/tutoring/wrap-up.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "tag": "session-wrap-up",
+      "layer": "unknown",
+      "description": "Once the session (or a student's part) has ended, this page is the wrap-up: register, outcome per lesson, note for the family.",
+      "data_flow": "loadWrapUp(sessionId, presence pre-fill) → AttendanceMarkingClient wrapUp rows; deadline from closeSettingsFor (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 6
+    },
+    {
+      "file": "app/dashboard/tutor/my-day/page.tsx",
+      "tag": "session-wrap-up",
+      "layer": "unknown",
+      "description": "Today's Sessions: \"Wrap-up: N outstanding\" per completed session, and earlier days' outstanding wrap-ups.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 8
+    },
+    {
+      "file": "components/tutoring/EarlierWrapUps.tsx",
+      "tag": "session-wrap-up",
+      "layer": "frontend",
+      "description": "Wrap-ups skipped on earlier days, listed on Today's Sessions and Today in the centre until they expire.",
+      "data_flow": "loadEarlierWrapUps (page) → this card → the session's wrap-up page (centre-scoped)",
+      "related": [
+        "lib/tutoring/run-sheet-load.ts, app/dashboard/tutor/my-day/page.tsx, app/dashboard/supervisor/today/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/run-sheet-load.ts",
+      "tag": "session-wrap-up",
+      "layer": "unknown",
+      "description": "loadEarlierWrapUps: wrap-ups skipped on earlier days stay listed until the centre's expiry.",
+      "data_flow": "",
+      "related": [
+        "lib/tutoring/run-sheet.ts",
+        "app/dashboard/tutor/my-day/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/todays-sessions.test.ts"
+      ],
+      "line_no": 4
+    },
+    {
+      "file": "lib/tutoring/wrap-up-load.ts",
+      "tag": "session-wrap-up",
+      "layer": "service",
+      "description": "DB side of the wrap-up: each student's plan per lesson, attempts, register and saved outcomes, with the suggestion.",
+      "data_flow": "sessionId → StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)",
+      "related": [
+        "lib/tutoring/wrap-up.ts",
+        "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+        "app/dashboard/tutor/attendance/[sessionId]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-wrap-up.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/wrap-up.ts",
+      "tag": "session-wrap-up",
+      "layer": "domain",
+      "description": "WF-3b rules: which students need a wrap-up, until when, and the outcome suggested per lesson.",
+      "data_flow": "plan items + graded attempts + register → lessonGroups / suggestOutcome → wrap-up page and POST wrap-up (centre-scoped)",
+      "related": [
+        "lib/tutoring/wrap-up-load.ts",
+        "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+        "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+        "docs/research/session-close-and-resume.md (§3)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/session-wrap-up.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/session-wrap-up.test.ts",
+      "tag": "session-wrap-up",
+      "layer": "test",
+      "description": "WF-3b: after a session ends, the tutor confirms each student's register, outcome per lesson and a note for the family.",
+      "data_flow": "tests → lib/tutoring/wrap-up.ts rules, POST /api/academic/sessions/[sessionId]/wrap-up, run-sheet checks (centre-scoped)",
+      "related": [
+        "lib/tutoring/wrap-up.ts",
+        "lib/tutoring/wrap-up-load.ts",
+        "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+        "lib/tutoring/run-sheet.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/wrap-up-render.test.ts",
+      "tag": "session-wrap-up",
+      "layer": "test",
+      "description": "WF-3b: the register page in wrap-up mode (presence pre-fill, outcome per lesson, family note) and the body it sends.",
+      "data_flow": "tests → AttendanceMarkingClient + WrapUpFields (renderToStaticMarkup), wrapUpBody (centre-scoped)",
+      "related": [
+        "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+        "app/dashboard/tutor/attendance/[sessionId]/WrapUpFields.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "POST /api/academic/sessions/[sessionId]/wrap-up",
+      "type": "data_flow",
+      "label": "wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/wrap-up.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/wrap-up-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "lib/tutoring/close-settings.ts (wrapUpDays)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "POST /api/academic/sessions/[sessionId]/wrap-up (centre-scoped)",
+      "type": "data_flow",
+      "label": "register saved → POST /api/academic/sessions/[sessionId]/wrap-up (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "lib/attendance-marking.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "to": "app/api/academic/attendance/bulk/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/WrapUpFields.tsx",
+      "to": "these fields",
+      "type": "data_flow",
+      "label": "loadWrapUp (page) → these fields"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/WrapUpFields.tsx",
+      "to": "AttendanceMarkingClient",
+      "type": "data_flow",
+      "label": "these fields → AttendanceMarkingClient"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/WrapUpFields.tsx",
+      "to": "POST /api/academic/sessions/[sessionId]/wrap-up (centre-scoped)",
+      "type": "data_flow",
+      "label": "AttendanceMarkingClient → POST /api/academic/sessions/[sessionId]/wrap-up (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/WrapUpFields.tsx",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/WrapUpFields.tsx",
+      "to": "lib/tutoring/wrap-up.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "to": "AttendanceMarkingClient wrapUp rows; deadline from closeSettingsFor (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadWrapUp(sessionId, presence pre-fill) → AttendanceMarkingClient wrapUp rows; deadline from closeSettingsFor (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/EarlierWrapUps.tsx",
+      "to": "this card",
+      "type": "data_flow",
+      "label": "loadEarlierWrapUps (page) → this card"
+    },
+    {
+      "from": "components/tutoring/EarlierWrapUps.tsx",
+      "to": "the session's wrap-up page (centre-scoped)",
+      "type": "data_flow",
+      "label": "this card → the session's wrap-up page (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/EarlierWrapUps.tsx",
+      "to": "lib/tutoring/run-sheet-load.ts, app/dashboard/tutor/my-day/page.tsx, app/dashboard/supervisor/today/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/run-sheet-load.ts",
+      "to": "lib/tutoring/run-sheet.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/run-sheet-load.ts",
+      "to": "app/dashboard/tutor/my-day/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/wrap-up-load.ts",
+      "to": "StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord",
+      "type": "data_flow",
+      "label": "sessionId → StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord"
+    },
+    {
+      "from": "lib/tutoring/wrap-up-load.ts",
+      "to": "WrapUpStudent[] (centre-scoped by the caller)",
+      "type": "data_flow",
+      "label": "StudentSessionEnrollment (plan items, paper, attempts, outcomes) + AttendanceRecord → WrapUpStudent[] (centre-scoped by the caller)"
+    },
+    {
+      "from": "lib/tutoring/wrap-up-load.ts",
+      "to": "lib/tutoring/wrap-up.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/wrap-up-load.ts",
+      "to": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/wrap-up-load.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/wrap-up.ts",
+      "to": "lessonGroups / suggestOutcome",
+      "type": "data_flow",
+      "label": "plan items + graded attempts + register → lessonGroups / suggestOutcome"
+    },
+    {
+      "from": "lib/tutoring/wrap-up.ts",
+      "to": "wrap-up page and POST wrap-up (centre-scoped)",
+      "type": "data_flow",
+      "label": "lessonGroups / suggestOutcome → wrap-up page and POST wrap-up (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/wrap-up.ts",
+      "to": "lib/tutoring/wrap-up-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/wrap-up.ts",
+      "to": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/wrap-up.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/wrap-up.ts",
+      "to": "docs/research/session-close-and-resume.md (§3)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-wrap-up.test.ts",
+      "to": "lib/tutoring/wrap-up.ts rules, POST /api/academic/sessions/[sessionId]/wrap-up, run-sheet checks (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/tutoring/wrap-up.ts rules, POST /api/academic/sessions/[sessionId]/wrap-up, run-sheet checks (centre-scoped)"
+    },
+    {
+      "from": "tests/api/session-wrap-up.test.ts",
+      "to": "lib/tutoring/wrap-up.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-wrap-up.test.ts",
+      "to": "lib/tutoring/wrap-up-load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-wrap-up.test.ts",
+      "to": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/session-wrap-up.test.ts",
+      "to": "lib/tutoring/run-sheet.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/wrap-up-render.test.ts",
+      "to": "AttendanceMarkingClient + WrapUpFields (renderToStaticMarkup), wrapUpBody (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → AttendanceMarkingClient + WrapUpFields (renderToStaticMarkup), wrapUpBody (centre-scoped)"
+    },
+    {
+      "from": "tests/api/wrap-up-render.test.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/wrap-up-render.test.ts",
+      "to": "app/dashboard/tutor/attendance/[sessionId]/WrapUpFields.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "SessionOutcome",
+      "StudentSessionEnrollment"
+    ]
+  },
+  "feature_toggles": []
+}

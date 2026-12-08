@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.0.0-beta.6",
+    "version": "2.0.0-beta.7",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -28,7 +28,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80"
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90"
         ],
         "x-repolens-stores": [
           {
@@ -276,6 +276,91 @@
           },
           {
             "name": "Center",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/centre-settings/session-close": {
+      "get": {
+        "operationId": "get_api_academic_centre_settings_session_close",
+        "summary": "Handled by GET (app/api/academic/centre-settings/session-close/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/session-close/route.ts",
+          "line": 31
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_centre_settings_session_close",
+        "summary": "Handled by PUT (app/api/academic/centre-settings/session-close/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/session-close/route.ts",
+          "line": 39
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/SessionCloseSettingsForm.tsx:35"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
             "kind": "postgres_table"
           }
         ],
@@ -1418,6 +1503,83 @@
         ]
       }
     },
+    "/api/academic/platform-settings/session-close": {
+      "get": {
+        "operationId": "get_api_academic_platform_settings_session_close",
+        "summary": "Handled by GET (app/api/academic/platform-settings/session-close/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/platform-settings/session-close/route.ts",
+          "line": 15
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_platform_settings_session_close",
+        "summary": "Handled by PUT (app/api/academic/platform-settings/session-close/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/platform-settings/session-close/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/SessionCloseSettingsForm.tsx:35"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/academic/sessions/by-date": {
       "get": {
         "operationId": "get_api_academic_sessions_by_date",
@@ -1649,7 +1811,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/ResolveSession.tsx:39"
+          "components/tutoring/ResolveSession.tsx:39",
+          "components/tutoring/SessionCloseSettingsForm.tsx:35"
         ],
         "x-repolens-stores": [
           {
@@ -2137,6 +2300,78 @@
           },
           {
             "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/academic/sessions/{sessionId}/wrap-up": {
+      "post": {
+        "operationId": "post_api_academic_sessions_sessionId_wrap_up",
+        "summary": "Handled by POST (app/api/academic/sessions/[sessionId]/wrap-up/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+          "line": 58
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AttendanceRecord",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PlatformSetting",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionOutcome",
             "kind": "postgres_table"
           },
           {
