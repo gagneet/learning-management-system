@@ -14,7 +14,7 @@
 | `assessor-turnaround` | 3 | domain, router | — | — |
 | `attendance-marking` | 4 | domain, frontend, test | — | — |
 | `audit-ip` | 2 | domain, test | — | — |
-| `booking-conflicts` | 7 | domain, frontend, router, test | — | — |
+| `booking-conflicts` | 11 | domain, frontend, router, test, unknown | — | — |
 | `carry-over` | 5 | frontend, router, service, test | — | — |
 | `catchup-sla` | 4 | domain, script, test | — | — |
 | `catchups` | 2 | service, test | — | — |
@@ -85,7 +85,7 @@
 | `tutoring-console` | 9 | domain, frontend, router, test | — | — |
 | `tutoring-levels` | 3 | domain, test | — | — |
 | `tutoring-paper` | 9 | domain, frontend, router, test | — | — |
-| `tutoring-plan` | 13 | domain, frontend, router, service, test | — | — |
+| `tutoring-plan` | 14 | domain, frontend, router, seed, service, test | — | — |
 | `tutoring-presence` | 6 | domain, frontend, router, test | — | — |
 | `tutoring-work-record` | 7 | router, service, test | — | — |
 | `tutoring-workspace` | 5 | frontend, service, test | — | — |
