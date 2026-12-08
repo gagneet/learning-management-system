@@ -53,9 +53,9 @@
       "tag": "p7-admin",
       "layer": "frontend",
       "description": "Add a weekly schedule rule (days, time, length, dates); the API generates the class's sessions.",
-      "data_flow": "fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render)",
+      "data_flow": "fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render), or the 409",
       "related": [
-        "app/admin/classes/[id]/schedule/page.tsx"
+        "app/admin/classes/[id]/schedule/page.tsx, app/api/academic/classes/[id]/schedule/route.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -484,13 +484,13 @@
     },
     {
       "from": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
-      "to": "router.refresh() (calendar + rules re-render)",
+      "to": "router.refresh() (calendar + rules re-render), or the 409",
       "type": "data_flow",
-      "label": "POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render)"
+      "label": "POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render), or the 409"
     },
     {
       "from": "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx",
-      "to": "app/admin/classes/[id]/schedule/page.tsx",
+      "to": "app/admin/classes/[id]/schedule/page.tsx, app/api/academic/classes/[id]/schedule/route.ts",
       "type": "related",
       "label": ""
     },

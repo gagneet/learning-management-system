@@ -706,16 +706,17 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/classes/[id]/schedule/route.ts",
-          "line": 65
+          "line": 74
         }
       ],
       "callers": [
-        "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:49"
+        "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:54"
       ],
       "stores": [
         "AuditEvent",
         "Center",
         "ClassCohort",
+        "ClassMembership",
         "ClassScheduleRule",
         "Session"
       ],
@@ -897,12 +898,13 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/sessions/[sessionId]/mode/route.ts",
-          "line": 29
+          "line": 38
         }
       ],
       "callers": [],
       "stores": [
         "AuditEvent",
+        "Center",
         "Session"
       ],
       "resolution": [
@@ -917,7 +919,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/classes/[id]/schedule/route.ts",
-          "line": 21
+          "line": 30
         }
       ],
       "callers": [],
@@ -2774,25 +2776,27 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:49",
+          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:54",
           "POST /api/academic/classes/{id}/schedule",
-          "app/api/academic/classes/[id]/schedule/route.ts:65",
+          "app/api/academic/classes/[id]/schedule/route.ts:74",
           "AuditEvent",
           "Center",
           "ClassCohort",
+          "ClassMembership",
           "ClassScheduleRule",
           "Session"
         ],
         "caller_locations": [
-          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:49"
+          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:54"
         ],
         "handler_locations": [
-          "app/api/academic/classes/[id]/schedule/route.ts:65"
+          "app/api/academic/classes/[id]/schedule/route.ts:74"
         ],
         "stores": [
           "AuditEvent",
           "Center",
           "ClassCohort",
+          "ClassMembership",
           "ClassScheduleRule",
           "Session"
         ],
@@ -3022,16 +3026,18 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/academic/sessions/{sessionId}/mode",
-          "app/api/academic/sessions/[sessionId]/mode/route.ts:29",
+          "app/api/academic/sessions/[sessionId]/mode/route.ts:38",
           "AuditEvent",
+          "Center",
           "Session"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/mode/route.ts:29"
+          "app/api/academic/sessions/[sessionId]/mode/route.ts:38"
         ],
         "stores": [
           "AuditEvent",
+          "Center",
           "Session"
         ],
         "resolution": [
@@ -3046,13 +3052,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/classes/{id}/schedule",
-          "app/api/academic/classes/[id]/schedule/route.ts:21",
+          "app/api/academic/classes/[id]/schedule/route.ts:30",
           "ClassCohort",
           "ClassScheduleRule"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/classes/[id]/schedule/route.ts:21"
+          "app/api/academic/classes/[id]/schedule/route.ts:30"
         ],
         "stores": [
           "ClassCohort",

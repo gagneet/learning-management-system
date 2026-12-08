@@ -49,8 +49,9 @@ shows a clean timetable.
   room clash for a seed run on any day of the week
 
 **Not done (follow-ups)**
-- SCH-4: `POST /api/academic/classes/[id]/schedule` still bulk-creates a class's sessions without this check
-- `PATCH /api/academic/sessions/[sessionId]/mode` can change the room without a room check
+- ~~SCH-4: `POST /api/academic/classes/[id]/schedule` still bulk-creates a class's sessions without this check~~ done in
+  [WF-10b](WF-10b-schedule-and-room.md)
+- ~~`PATCH /api/academic/sessions/[sessionId]/mode` can change the room without a room check~~ done in WF-10b
 - The check runs just before the write, not under a lock: two people booking the same tutor in the same second can both succeed
 - The one-off sessions in `prisma/seed.ts` are checked by reasoning (all between 10:00 and 4:00 pm, apart from the live room),
-  not by a test
+  not by a test (still: they are inline in the seed's `main()`, see WF-10b)

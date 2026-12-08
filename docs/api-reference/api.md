@@ -439,6 +439,23 @@ While the session is `LIVE`, Absent makes no catch-up yet; `results.catchUpsAtEn
 
 ---
 
+## v2 Changes (Unreleased: WF-10b, class schedule and room change)
+
+Same check and 409 bodies as WF-10 below.
+
+#### POST /api/academic/classes/[id]/schedule
+Every occurrence of the new rule is checked for the class's tutor and its `ACTIVE` members (one query over the rule's span, then
+each date). A tutor clash on any date → 409 `canOverride: false`, `error` naming each clashing session with its date and time; nothing
+is written (rule and sessions are created in one transaction). A student clash → 409 `canOverride: true` unless the body has
+`allowOverlap: true`; then 201 `{ success, data, warnings }` and the audit records `overlapAccepted`. Dates the class already has a
+session at the same start are skipped, as before. Generated sessions have no room, so no room check.
+
+#### PATCH /api/academic/sessions/[sessionId]/mode
+When the result is `PHYSICAL` with a `physicalLocation`, the room is checked at the session's time (not against the session
+itself) → 409 `canOverride: false` naming the clashing session. Only the room is checked; `ONLINE` has no room.
+
+---
+
 ## v2 Changes (2.0.0-beta.9: WF-10, booking conflicts)
 
 Nobody is booked into two sessions at once. The check (`findConflicts` in `lib/tutoring/booking-conflicts.ts`) looks at the

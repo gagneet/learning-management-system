@@ -33,10 +33,10 @@
 
 > Add a weekly schedule rule (days, time, length, dates); the API generates the class's sessions.
 
-**Data flow:** fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render)
+**Data flow:** fields → POST /api/academic/classes/[id]/schedule → router.refresh() (calendar + rules re-render), or the 409
 
 **Related files:**
-- `app/admin/classes/[id]/schedule/page.tsx`
+- `app/admin/classes/[id]/schedule/page.tsx, app/api/academic/classes/[id]/schedule/route.ts`
 
 ---
 

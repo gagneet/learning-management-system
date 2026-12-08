@@ -71,7 +71,7 @@ flowchart LR
     n_flow_n_app_admin_classes__id__schedule_ScheduleRule_03055c27["fields"]
     n_flow_n_app_admin_classes__id__schedule_ScheduleRule_150843a7["POST /api/academic/classes/[id]/schedule"]
     n_flow_n_app_admin_classes__id__schedule_ScheduleRule_03055c27 --> n_flow_n_app_admin_classes__id__schedule_ScheduleRule_150843a7
-    n_flow_n_app_admin_classes__id__schedule_ScheduleRule_78eb9a2d["router.refresh() (calendar + rules re-render)"]
+    n_flow_n_app_admin_classes__id__schedule_ScheduleRule_78eb9a2d["router.refresh() (calendar + rules re-render), or the 409"]
     n_flow_n_app_admin_classes__id__schedule_ScheduleRule_150843a7 --> n_flow_n_app_admin_classes__id__schedule_ScheduleRule_78eb9a2d
     n_flow_n_app_admin_classes__id__schedule_WeekCalendar_tsx_0["page"]
     n_flow_n_app_admin_classes__id__schedule_WeekCalendar_tsx_1["weekSlots(rules, monday)"]
@@ -180,7 +180,6 @@ flowchart LR
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_admin_assessments_AssessmentAdminClient_tsx -.- n_app_admin_assessments_page_tsx
-    n_app_admin_classes__id__schedule_ScheduleRuleForm_tsx -.- n_app_admin_classes__id__schedule_page_tsx
     n_components_settings_ChoiceGroup_tsx -.- n_app_dashboard_settings_page_tsx
     n_lib_admin_week_calendar_ts -.- n_app_admin_classes__id__schedule_page_tsx
 

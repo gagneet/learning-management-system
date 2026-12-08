@@ -7,9 +7,11 @@
 //          app/api/academic/sessions/manage/route.ts
 //          app/api/academic/sessions/[sessionId]/route.ts
 //          app/api/academic/sessions/[sessionId]/students/route.ts
+//          app/api/academic/classes/[id]/schedule/route.ts (bookingsFor + conflictsWithAny, WF-10b)
+//          app/api/academic/sessions/[sessionId]/mode/route.ts (room only, WF-10b)
 //          components/tutoring/PlanSessionForm.tsx
 //          prisma/seed-demo-term.ts
-// Tests: tests/api/booking-conflicts.test.ts
+// Tests: tests/api/booking-conflicts.test.ts, tests/api/booking-conflicts-schedule.test.ts
 //
 // Client-safe: no Prisma value import (the planner imports overlaps()).
 import type { Prisma, SessionMode, SessionStatus } from "@prisma/client";
@@ -88,6 +90,18 @@ export function conflictsWith(slot: BookingSlot, bookings: Booking[]): Conflicts
   return out;
 }
 
+/** Every clash of several slots (a whole class schedule) against one list of bookings. */
+export function conflictsWithAny(slots: BookingSlot[], bookings: Booking[]): Conflicts {
+  const out: Conflicts = { tutor: [], room: [], students: [] };
+  for (const slot of slots) {
+    const c = conflictsWith(slot, bookings);
+    out.tutor.push(...c.tutor);
+    out.room.push(...c.room);
+    out.students.push(...c.students);
+  }
+  return out;
+}
+
 /** Every pair of bookings in a timetable that shares a tutor, a room or a student and overlaps (seed check). */
 export function clashingPairs(bookings: Booking[]): [string, string][] {
   const live = bookings.filter((b) => b.status !== "CANCELLED").sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
@@ -148,10 +162,11 @@ const DAY_MS = 24 * 60 * 60_000;
 type Db = { session: Pick<Prisma.TransactionClient["session"], "findMany"> };
 
 /**
- * The centre's sessions that clash with the slot: one query (same centre, not Cancelled, not the session being edited),
- * then the pure check. Sessions are assumed shorter than a day, so only those starting in the day before the slot are read.
+ * The centre's sessions that might clash with the slot: one query (same centre, not Cancelled, not the session being edited,
+ * sharing its tutor, room or a student). Sessions are assumed shorter than a day, so only those starting in the day before
+ * the slot are read. A slot may span a whole schedule (first start → last end); check each occurrence with conflictsWithAny.
  */
-export async function findConflicts(db: Db, centreId: string, slot: BookingSlot): Promise<Conflicts> {
+export async function bookingsFor(db: Db, centreId: string, slot: BookingSlot): Promise<Booking[]> {
   const ids = slot.studentIds ?? [];
   const room = slot.room?.trim() || null;
   const who: Prisma.SessionWhereInput[] = [
@@ -159,7 +174,7 @@ export async function findConflicts(db: Db, centreId: string, slot: BookingSlot)
     ...(room ? [{ physicalLocation: { equals: room, mode: "insensitive" as const } }] : []),
     ...(ids.length ? [{ studentEnrollments: { some: { studentId: { in: ids } } } }] : []),
   ];
-  if (who.length === 0) return { tutor: [], room: [], students: [] };
+  if (who.length === 0) return [];
   const rows = await db.session.findMany({
     where: {
       centreId,
@@ -181,8 +196,10 @@ export async function findConflicts(db: Db, centreId: string, slot: BookingSlot)
       studentEnrollments: { where: { studentId: { in: ids } }, select: { student: { select: { id: true, name: true } } } },
     },
   });
-  return conflictsWith(
-    slot,
-    rows.map(({ studentEnrollments, ...b }) => ({ ...b, students: studentEnrollments.map((e) => e.student) })),
-  );
+  return rows.map(({ studentEnrollments, ...b }) => ({ ...b, students: studentEnrollments.map((e) => e.student) }));
+}
+
+/** The centre's sessions that clash with the slot (bookingsFor, then the pure check). */
+export async function findConflicts(db: Db, centreId: string, slot: BookingSlot): Promise<Conflicts> {
+  return conflictsWith(slot, await bookingsFor(db, centreId, slot));
 }
