@@ -79,7 +79,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "This session already has an absence or a register mark. Take the absence back first." }, { status: 409 });
     }
     const notes = absenceNote(reason);
-    const fields = { parentNotice: kind, lateMinutes, notes, ...(kind === "ONLINE" ? { location: "ONLINE" as const } : {}) };
+    // ONLINE pre-sets the place; LATE clears one an earlier ONLINE notice set (a PENDING record has no other source of it).
+    const fields = { parentNotice: kind, lateMinutes, notes, location: kind === "ONLINE" ? ("ONLINE" as const) : null };
     const record = await prisma.attendanceRecord.upsert({
       where: { sessionId_studentId: { sessionId, studentId } },
       create: { sessionId, studentId, status: "PENDING", centreId: s.centreId, ...fields },

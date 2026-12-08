@@ -98,7 +98,8 @@ describe("POST /api/v1/absences: late / online", () => {
     const call = m(prisma.attendanceRecord.upsert).mock.calls[0][0];
     expect(call.create).toMatchObject({ status: "PENDING", parentNotice: "LATE", lateMinutes: 15, centreId: "c1", notes: "Reported by parent: Swimming" });
     expect(call.update).toMatchObject({ parentNotice: "LATE", lateMinutes: 15 });
-    expect(call.create.location).toBeUndefined();
+    expect(call.create.location).toBeNull();
+    expect(call.update.location).toBeNull(); // review: changing ONLINE → LATE must not leave the student grouped Online
     expect(ensureCatchUpForAbsence).not.toHaveBeenCalled();
     const note = m(prisma.notification.create).mock.calls[0][0].data;
     expect(note).toMatchObject({ userId: "t1", type: "ATTENDANCE_NOTICE", link: "/dashboard/tutor/sessions/se1" });
