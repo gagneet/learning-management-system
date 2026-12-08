@@ -12,6 +12,10 @@ import { loadStudentWorkspace } from "@/lib/tutoring/workspace";
 import { studentContext } from "@/lib/student-context";
 import { PageBody } from "@/components/templates";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { AutoRefresh } from "@/components/AutoRefresh";
+
+/** The student's screen follows the tutor: started, plan changed, ended. */
+const REFRESH_MS = 30_000;
 
 export default async function StudentSessionPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const session = await auth();
@@ -26,6 +30,7 @@ export default async function StudentSessionPage({ params }: { params: Promise<{
   return (
     <PageBody audience={ctx.audience} className="mx-auto w-full max-w-[1360px]" width="full">
       <PageCrumb label={ws.session.title} />
+      {ws.session.status !== "COMPLETED" && ws.session.status !== "CANCELLED" && <AutoRefresh everyMs={REFRESH_MS} />}
       <StudentWorkspace ws={ws} />
     </PageBody>
   );

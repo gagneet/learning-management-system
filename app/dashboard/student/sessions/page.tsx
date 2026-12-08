@@ -8,7 +8,7 @@ import type { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { studentContext } from "@/lib/student-context";
-import { JOIN_LEAD_MINUTES, joinOpen, placeOf, sessionDays } from "@/lib/student-pages";
+import { JOIN_LEAD_MINUTES, joinOpen, placeOf, sessionDays, studentJoin } from "@/lib/student-pages";
 import { relativeDay, timeText } from "@/lib/student-home";
 import SessionsView, { type PastRow, type UpcomingRow } from "@/components/student-pages/SessionsView";
 
@@ -17,7 +17,7 @@ const ATTENDANCE: Record<string, PastRow["attendance"]> = { PRESENT: "Present", 
 function select(studentId: string) {
   return {
     id: true, title: true, description: true, status: true, startTime: true, endTime: true, duration: true,
-    sessionMode: true, physicalLocation: true, meetingLink: true,
+    sessionMode: true, physicalLocation: true, meetingLink: true, videoRoomUrl: true,
     tutor: { select: { name: true } },
     studentEnrollments: {
       where: { studentId },
@@ -57,13 +57,7 @@ export default async function StudentSessionsPage() {
     const live = s.status === "LIVE";
     const online = s.sessionMode !== "PHYSICAL";
     const open = joinOpen(s, now);
-    const join = !open
-      ? null
-      : online
-        ? { href: `/dashboard/tutor/sessions/${s.id}/video`, external: false, label: live ? "Join live video" : "Join video" }
-        : s.meetingLink
-          ? { href: s.meetingLink, external: true, label: live ? "Join now" : "Join session" }
-          : null;
+    const join = studentJoin(s, open);
     return {
       id: s.id,
       startTime: s.startTime,

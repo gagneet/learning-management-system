@@ -17,6 +17,7 @@ import {
   placeOf,
   promotionText,
   sessionDays,
+  studentJoin,
 } from "@/lib/student-pages";
 
 const TZ = "Australia/Sydney";
@@ -42,6 +43,26 @@ describe("joinOpen — the Join button shows only from 5 minutes before the star
   });
   it("edge: an explicit end time wins over the duration", () => {
     expect(joinOpen({ status: "SCHEDULED", startTime: min(-30), endTime: min(-1), duration: 60 }, NOW)).toBe(false);
+  });
+});
+
+describe("studentJoin — the Join button never leads to a dead end", () => {
+  const s = (over: Partial<Parameters<typeof studentJoin>[0]> = {}) => ({
+    id: "s1", status: "LIVE" as const, sessionMode: "HYBRID" as const, videoRoomUrl: null, meetingLink: null, ...over,
+  });
+  it("positive: the in-built room once the tutor has opened it", () => {
+    expect(studentJoin(s({ videoRoomUrl: "https://x.daily.co/r" }), true)).toEqual({ href: "/dashboard/tutor/sessions/s1/video", external: false, label: "Join live video" });
+    expect(studentJoin(s({ status: "SCHEDULED", videoRoomUrl: "https://x.daily.co/r" }), true)?.label).toBe("Join video");
+  });
+  it("positive: no room yet → the centre's meeting link (Teams/Zoom), in a new tab", () => {
+    expect(studentJoin(s({ meetingLink: "https://teams.example/m" }), true)).toEqual({ href: "https://teams.example/m", external: true, label: "Join now" });
+  });
+  it("edge: online with neither a room nor a link → the student's own session page, not the tutor's video page", () => {
+    expect(studentJoin(s({ sessionMode: "ONLINE" }), true)).toEqual({ href: "/dashboard/student/session/s1", external: false, label: "Open my session" });
+  });
+  it("negative: join window closed, or an in-room session with no link", () => {
+    expect(studentJoin(s({ videoRoomUrl: "https://x.daily.co/r" }), false)).toBeNull();
+    expect(studentJoin(s({ sessionMode: "PHYSICAL" }), true)).toBeNull();
   });
 });
 
