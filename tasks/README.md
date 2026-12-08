@@ -11,6 +11,7 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 | [gamification](gamification/README.md) | GAM-3 to GAM-6 (GAM-1 done, GAM-2 superseded: archived) | GAM-3, GAM-4, GAM-5 partly done; GAM-6 todo | `docs/research/gamification-young-learners.md` |
 | [scheduling](scheduling/) | SCH-1 to SCH-6: staff availability (online/physical), templates, session generation | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |
 | [workflow](workflow/README.md) | WF-1 to WF-14: issues from the all-roles live-session walkthrough of 2026-12-08 | Done in 2.0.0 (WF-9 left as is by decision); left: Playwright E2E on a non-production database, a test for the one-off seed sessions | `docs/research/session-close-and-resume.md` |
+| [review2](review2/README.md) | R2-1 to R2-14: issues and enhancements from the second all-roles review of 2026-12-09 (three student bands, parent, supervisor, assessor, admin, forms, charts) | Todo (logged, not started); P1: R2-1 promotion unreachable, R2-3 overdue invoices, R2-5 people management | Sources cited in each slice; `docs/research/gamification-young-learners.md` |
 | [staff-pay](staff-pay/) | PAY-1 to PAY-7: staff positions, rate cards, pay lines, approval/export, cost metrics dashboard | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |
 
 ## Open operational items
