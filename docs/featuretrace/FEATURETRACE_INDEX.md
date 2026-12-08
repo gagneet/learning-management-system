@@ -54,7 +54,7 @@
 | `session-end` | 4 | router, service, test | — | — |
 | `session-expiry` | 3 | script, service, test | — | — |
 | `session-reopen` | 3 | router, service, test | — | — |
-| `session-report` | 11 | domain, frontend, router, service, test | — | — |
+| `session-report` | 12 | domain, frontend, router, service, test | — | — |
 | `session-wrap-up` | 12 | domain, frontend, router, service, test, unknown | — | — |
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |

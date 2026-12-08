@@ -1,7 +1,7 @@
 {
   "tag": "session-report",
   "generated_by": "repolens featuretrace map",
-  "node_count": 11,
+  "node_count": 12,
   "nodes": [
     {
       "file": "app/api/academic/centre-settings/session-reports/route.ts",
@@ -77,6 +77,23 @@
       "related": [
         "components/tutoring/SessionReportView.tsx",
         "lib/tutoring/session-report-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/reports/page.tsx",
+      "tag": "session-report",
+      "layer": "frontend",
+      "description": "WF-3f: reports waiting for review (edit the note, send to the family), and the ones sent lately.",
+      "data_flow": "auth() (centre leaders) → SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session → SessionReportView + ReportReview (centre-scoped)",
+      "related": [
+        "components/tutoring/SessionReportView.tsx",
+        "components/tutoring/ReportReview.tsx",
+        "app/api/academic/session-reports/[id]/route.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -343,6 +360,36 @@
     {
       "from": "app/dashboard/parent/reports/[id]/page.tsx",
       "to": "lib/tutoring/session-report-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session",
+      "type": "data_flow",
+      "label": "auth() (centre leaders) → SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session"
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "SessionReportView + ReportReview (centre-scoped)",
+      "type": "data_flow",
+      "label": "SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session → SessionReportView + ReportReview (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "components/tutoring/SessionReportView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "components/tutoring/ReportReview.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/reports/page.tsx",
+      "to": "app/api/academic/session-reports/[id]/route.ts",
       "type": "related",
       "label": ""
     },

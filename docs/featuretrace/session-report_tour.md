@@ -11,7 +11,7 @@
 |--------|--------|
 | Tables | `Center`, `SessionOutcome`, `SessionReport`, `StudentSessionEnrollment` |
 | Test files | `tests/api/session-report.test.ts`, `tests/api/session-wrap-up.test.ts` |
-| Files in chain | 11 |
+| Files in chain | 12 |
 
 ---
 
@@ -31,7 +31,20 @@
 
 ---
 
-**Step 2** — `components/tutoring/ReportReview.tsx`
+**Step 2** — `app/dashboard/supervisor/reports/page.tsx`
+
+> WF-3f: reports waiting for review (edit the note, send to the family), and the ones sent lately.
+
+**Data flow:** auth() (centre leaders) → SessionReport (AWAITING_REVIEW, RELEASED) + enrolment, student, session → SessionReportView + ReportReview (centre-scoped)
+
+**Related files:**
+- `components/tutoring/SessionReportView.tsx`
+- `components/tutoring/ReportReview.tsx`
+- `app/api/academic/session-reports/[id]/route.ts`
+
+---
+
+**Step 3** — `components/tutoring/ReportReview.tsx`
 
 > WF-3f: the reviewer edits the family note and releases the report.
 
@@ -43,7 +56,7 @@
 
 ---
 
-**Step 3** — `components/tutoring/ReviewReportsForm.tsx`
+**Step 4** — `components/tutoring/ReviewReportsForm.tsx`
 
 > WF-3f: Centre Settings switch "review session reports before families see them".
 
@@ -55,7 +68,7 @@
 
 ---
 
-**Step 4** — `components/tutoring/SessionReportView.tsx`
+**Step 5** — `components/tutoring/SessionReportView.tsx`
 
 > WF-3f: one session report as the family reads it (also the reviewer's preview).
 
@@ -70,7 +83,7 @@
 
 ### 🔌 Router Layer
 
-**Step 5** — `app/api/academic/centre-settings/session-reports/route.ts`
+**Step 6** — `app/api/academic/centre-settings/session-reports/route.ts`
 
 > WF-3f: the centre switch "review session reports before families see them" (default on).
 
@@ -84,7 +97,7 @@
 
 ---
 
-**Step 6** — `app/api/academic/session-reports/[id]/route.ts`
+**Step 7** — `app/api/academic/session-reports/[id]/route.ts`
 
 > WF-3f: a centre leader edits a held report's family note and releases it to the family.
 
@@ -97,7 +110,7 @@
 
 ---
 
-**Step 7** — `app/api/academic/sessions/[sessionId]/wrap-up/route.ts`
+**Step 8** — `app/api/academic/sessions/[sessionId]/wrap-up/route.ts`
 
 > WF-3f: saving the wrap-up builds each family's report (held for review by default).
 
@@ -118,7 +131,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 8** — `lib/email.ts`
+**Step 9** — `lib/email.ts`
 
 > Outgoing email (WF-3f: a released session report); sends only when EMAIL_SERVER_HOST is set.
 
@@ -129,7 +142,7 @@
 
 ---
 
-**Step 9** — `lib/tutoring/session-report-db.ts`
+**Step 10** — `lib/tutoring/session-report-db.ts`
 
 > WF-3f: session reports in the database: saved with the wrap-up, released by a reviewer
 
@@ -147,7 +160,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 10** — `lib/tutoring/session-report.ts`
+**Step 11** — `lib/tutoring/session-report.ts`
 
 > WF-3f: what a family is told about one session, in plain words, built from the wrap-up.
 
@@ -162,7 +175,7 @@
 
 ### 🧪 Test Layer
 
-**Step 11** — `tests/api/session-report.test.ts`
+**Step 12** — `tests/api/session-report.test.ts`
 
 > WF-3f: session reports: built from the wrap-up, held for review, released to the family.
 
