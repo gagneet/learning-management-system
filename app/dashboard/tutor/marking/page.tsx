@@ -10,6 +10,7 @@ import { auth } from "@/lib/auth";
 import { parseListParams, type ListSpec, type SearchParams } from "@/lib/list-params";
 import ListToolbar, { textLink } from "@/components/list/ListToolbar";
 import { DataTable, TD, TH } from "@/components/templates";
+import { formatInZone } from "@/lib/academic/timezone";
 import { loadTutorMarking, MARKING_CAP, type StudentToCheck } from "@/lib/marking/tutor-load";
 import { KIND_LABEL, parseMarkFilter, TUTOR_MARK_KINDS, type TutorMarkKind } from "@/lib/marking/tutor-queue";
 import TutorMarkingQueue, { type FilterLink } from "./TutorMarkingQueue";
@@ -89,14 +90,14 @@ export default async function TutorMarkingPage({ searchParams }: { searchParams:
       current={type ?? "all"}
       rows={rows}
       emptyText={q ? "Nothing to mark for that search." : "Nothing waiting. Submitted lessons, homework and paper work from your sessions appear here."}
-      footer={<StudentsToCheck attention={m.attention} attentionTotal={m.attentionTotal} notStarted={m.notStarted} notStartedTotal={m.notStartedTotal} />}
+      timeZone={m.timeZone}
+      footer={<StudentsToCheck attention={m.attention} attentionTotal={m.attentionTotal} notStarted={m.notStarted} notStartedTotal={m.notStartedTotal} timeZone={m.timeZone} />}
     />
   );
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
-
-function StudentsToCheck({ attention, attentionTotal, notStarted, notStartedTotal }: { attention: StudentToCheck[]; attentionTotal: number; notStarted: StudentToCheck[]; notStartedTotal: number }) {
+function StudentsToCheck({ attention, attentionTotal, notStarted, notStartedTotal, timeZone }: { attention: StudentToCheck[]; attentionTotal: number; notStarted: StudentToCheck[]; notStartedTotal: number; timeZone: string }) {
+  const day = (iso: string) => formatInZone(iso, timeZone, "date");
   const capped = (shown: number, total: number) =>
     shown < total ? <p className="text-[13px] text-ink-2 dark:text-gray-300">Showing {shown} of {total} (up to {MARKING_CAP}). Search for a student to narrow it.</p> : null;
   return (

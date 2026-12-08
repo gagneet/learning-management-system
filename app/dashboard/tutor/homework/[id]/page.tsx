@@ -53,6 +53,7 @@ export default async function HomeworkGradePage({ params }: { params: Promise<{ 
         initialKey={rowKey(row)}
         afterMark="queue"
         emptyText="Nothing waiting."
+        timeZone={found.timeZone}
       />
     </>
   );

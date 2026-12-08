@@ -18,6 +18,8 @@ import { PageBody, RecordHeader, secondaryButton } from "@/components/templates"
 import { SubjectChip } from "@/components/ui/Chip";
 import GiveStar from "@/components/tutoring/GiveStar";
 import { StudentProfileClient } from "./StudentProfileClient";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 
 interface StudentProfilePageProps {
   params: Promise<{
@@ -332,6 +334,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
   const completedHomework = homeworkAssignments.filter((h) => h.status === "GRADED").length;
 
   const now = new Date();
+  const timeZone = await centreTimezone(user.centerId);
   const cards = levelCards(placements, student.dateOfBirth, now);
   const year = schoolYearLabel(student.dateOfBirth, now);
   const age = student.dateOfBirth ? Math.floor(chronoAge(student.dateOfBirth, now)) : null;
@@ -341,7 +344,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
       <RecordHeader
         name={student.name}
         eyebrow="Student"
-        meta={[year, age !== null ? `age ${age}` : null, student.email, `joined ${student.createdAt.toLocaleDateString("en-AU", { month: "short", year: "numeric" })}`].filter(Boolean).join(" · ")}
+        meta={[year, age !== null ? `age ${age}` : null, student.email, `joined ${formatInZone(student.createdAt, timeZone, "date")}`].filter(Boolean).join(" · ")}
         chips={cards.length > 0 ? cards.map((c) => <SubjectChip key={c.subject} subject={`${c.subject} ${c.level}`} />) : undefined}
         actions={
           <>
@@ -369,6 +372,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
         levels={cards}
         stars={stars}
         plans={plans}
+        timeZone={timeZone}
         stats={{
           totalSessions,
           attendanceRate,

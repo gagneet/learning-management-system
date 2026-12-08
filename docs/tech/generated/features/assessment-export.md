@@ -24,7 +24,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/assessment-export` | app/api/v1/assessment-export/route.ts:8 | app/dashboard/supervisor/assessment-kpis/page.tsx:97 | StudentAgeAssessment | exact |
+| GET | `/api/v1/assessment-export` | app/api/v1/assessment-export/route.ts:9 | app/dashboard/supervisor/assessment-kpis/page.tsx:97 | StudentAgeAssessment | exact |
 
 ## Pages
 
@@ -51,7 +51,7 @@ Start with `repolens analyze --query assessment-export`. If you add runtime tele
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/assessment-export` | feature endpoint | app/dashboard/supervisor/assessment-kpis/page.tsx:97 → GET /api/v1/assessment-export → app/api/v1/assessment-export/route.ts:8 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/assessment-export` | feature endpoint | app/dashboard/supervisor/assessment-kpis/page.tsx:97 → GET /api/v1/assessment-export → app/api/v1/assessment-export/route.ts:9 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

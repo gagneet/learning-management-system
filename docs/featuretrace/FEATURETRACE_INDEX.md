@@ -19,7 +19,7 @@
 | `catchup-sla` | 2 | domain, test | — | — |
 | `catchups` | 2 | service, test | — | — |
 | `centre-privacy` | 4 | frontend, router, service, test | — | — |
-| `centre-time` | 2 | test, unknown | — | — |
+| `centre-time` | 11 | frontend, test, unknown | — | — |
 | `charts` | 8 | domain, frontend, test | — | — |
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |

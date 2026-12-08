@@ -12,9 +12,10 @@ import { rubricScores } from "@/lib/marking/moderation";
 import { ageLabel } from "@/lib/marking/queue";
 import { QueueLayout, queueRowClass, primaryButton } from "@/components/templates";
 import { Chip } from "@/components/ui/Chip";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 
 const KIND: Record<string, string> = { PAPER: "Paper", HOMEWORK: "Homework", LESSON: "Level lesson", PROMOTION: "Promotion test" };
-const when = (d: Date | null) => (d ? d.toLocaleString("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "–");
 
 export default async function ModerationPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   const session = await auth();
@@ -22,7 +23,8 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
   if (!hasPermission(session, Permissions.MARK_MODERATE)) redirect("/dashboard/assessor");
   const { id } = await searchParams;
 
-  const rows = await loadModeration(session.user.centerId);
+  const [rows, timeZone] = await Promise.all([loadModeration(session.user.centerId), centreTimezone(session.user.centerId)]);
+  const when = (d: Date | null) => formatInZone(d, timeZone, "dateTime");
   const current = rows.find((r) => r.id === id) ?? rows[0] ?? null;
   const drafts = rows.filter((r) => r.status === "DRAFT").length;
   const scores = current ? rubricScores(current.rubric) : [];

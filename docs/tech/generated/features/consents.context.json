@@ -36,7 +36,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/ConsentSettings.tsx:49"
+        "components/tutoring/ConsentSettings.tsx:50"
       ],
       "stores": [
         "AuditEvent",
@@ -131,7 +131,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/ConsentSettings.tsx:49",
+          "components/tutoring/ConsentSettings.tsx:50",
           "POST /api/v1/consents",
           "app/api/v1/consents/route.ts:37",
           "AuditEvent",
@@ -139,7 +139,7 @@
           "User"
         ],
         "caller_locations": [
-          "components/tutoring/ConsentSettings.tsx:49"
+          "components/tutoring/ConsentSettings.tsx:50"
         ],
         "handler_locations": [
           "app/api/v1/consents/route.ts:37"

@@ -12,6 +12,7 @@ import { DivergingBars } from "@/components/charts/DivergingBars";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { Banner } from "@/components/ui/Banner";
 import { signed } from "@/components/charts/scale";
+import { formatInZone } from "@/lib/academic/timezone";
 import { LESSONS_PER_LEVEL, levelBand, subjectShort } from "@/lib/tutor-students";
 import type { StudentAssessmentClient } from "./StudentAssessmentClient";
 import type { ComponentProps } from "react";
@@ -27,7 +28,6 @@ const CHANGE_TYPE_LABELS: Record<string, string> = {
   MANUAL_OVERRIDE: "Manual override",
 };
 const words = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 
 const gapOf = (p: Placement, chronoAge: number | null) =>
   chronoAge === null ? null : Math.round((p.currentAge.ageYear + p.currentAge.ageMonth / 12 - chronoAge) * 10) / 10;
@@ -56,7 +56,8 @@ function Disclosure({ id, icon, title, children }: { id: string; icon: React.Rea
   );
 }
 
-function SubjectCard({ p, chronoAge, studentId }: { p: Placement; chronoAge: number | null; studentId: string }) {
+function SubjectCard({ p, chronoAge, studentId, timeZone }: { p: Placement; chronoAge: number | null; studentId: string; timeZone: string }) {
+  const day = (iso: string) => formatInZone(iso, timeZone, "date");
   const gap = gapOf(p, chronoAge);
   const band = levelBand(gap);
   const graded = p.lessonCompletions.filter((lc) => ["MARKED", "COMPLETED"].includes(lc.status)).length;
@@ -163,7 +164,8 @@ function SubjectCard({ p, chronoAge, studentId }: { p: Placement; chronoAge: num
   );
 }
 
-export function TutorAssessmentView({ student, placements }: { student: { id: string; name: string; chronoAge: number | null }; placements: Placement[] }) {
+/** `timeZone`: the centre's (centreTimezone()), so attempt and history dates are the centre's calendar days. */
+export function TutorAssessmentView({ student, placements, timeZone }: { student: { id: string; name: string; chronoAge: number | null }; placements: Placement[]; timeZone: string }) {
   const unplaced = SUBJECTS.filter((s) => !placements.some((p) => p.subject === s));
   const chartRows = placements.flatMap((p) => {
     const g = gapOf(p, student.chronoAge);
@@ -205,7 +207,7 @@ export function TutorAssessmentView({ student, placements }: { student: { id: st
       ) : (
         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {placements.map((p) => (
-            <SubjectCard key={p.id} p={p} chronoAge={student.chronoAge} studentId={student.id} />
+            <SubjectCard key={p.id} p={p} chronoAge={student.chronoAge} studentId={student.id} timeZone={timeZone} />
           ))}
         </ul>
       )}

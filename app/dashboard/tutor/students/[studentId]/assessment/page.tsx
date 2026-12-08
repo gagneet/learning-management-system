@@ -12,6 +12,7 @@ import { Printer } from "lucide-react";
 import type { StudentAssessmentClient } from "./StudentAssessmentClient";
 import { TutorAssessmentView } from "./TutorAssessmentView";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 import { PageBody, RecordHeader, secondaryButton } from "@/components/templates";
 
 interface Props {
@@ -58,6 +59,8 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
   if (user.role !== "SUPER_ADMIN" && student.centerId !== user.centerId) {
     redirect("/dashboard");
   }
+  // The student's own centre (a super admin sees every centre).
+  const timeZone = await centreTimezone(student.centerId);
 
   // Fetch all placements with details
   const placements = await prisma.studentAgeAssessment.findMany({
@@ -146,7 +149,7 @@ export default async function TutorStudentAssessmentPage({ params }: Props) {
           </Link>
         }
       />
-      <TutorAssessmentView student={{ id: student.id, name: student.name ?? "Student", chronoAge }} placements={clientPlacements} />
+      <TutorAssessmentView student={{ id: student.id, name: student.name ?? "Student", chronoAge }} placements={clientPlacements} timeZone={timeZone} />
     </PageBody>
   );
 }

@@ -47,7 +47,7 @@ export function AssessmentAnalyticsView({ d }: { d: AnalyticsData }) {
   const strip: Kpi[] = [
     { label: "Active placements", value: kpis.placements, delta: `${kpis.students} student${kpis.students === 1 ? "" : "s"}`, trend: "none" },
     { label: "Ready to promote", value: kpis.ready, delta: "Waiting for a level test", trend: "none" },
-    { label: "Lessons done", value: kpis.lessons.toLocaleString("en-AU"), delta: "At current levels", trend: "none" },
+    { label: "Lessons done", value: new Intl.NumberFormat("en-AU").format(kpis.lessons), delta: "At current levels", trend: "none" },
     { label: "Promotion pass rate", value: rate === null ? "—" : `${rate}%`, delta: `${kpis.promoted} of ${kpis.attempts} tests, 30 days`, trend: "none" },
   ];
 

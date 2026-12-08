@@ -5,12 +5,14 @@
 // Data flow: switch → POST /api/v1/consents {studentId, kind, granted} → router.refresh
 // Related: app/api/v1/consents/route.ts
 //          app/dashboard/parent/permissions/page.tsx
+// @featuretrace:centre-time — "Allowed since" on the centre's calendar (timeZone prop from the permissions page).
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ConsentKind } from "@prisma/client";
 import { Camera, Video } from "lucide-react";
 import { CONSENT_KINDS, CONSENT_TEXT } from "@/lib/tutoring/consent";
 import { Banner } from "@/components/ui/Banner";
+import { formatInZone } from "@/lib/academic/timezone";
 
 export interface ChildConsents {
   id: string;
@@ -36,9 +38,8 @@ const PLAIN: Record<ConsentKind, { Icon: typeof Video; shares: string; seenBy: s
   },
 };
 
-const dateLabel = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
-
-export default function ConsentSettings({ students }: { students: ChildConsents[] }) {
+/** `timeZone`: the centre's (centreTimezone()), so "since" is the centre's calendar day. */
+export default function ConsentSettings({ students, timeZone }: { students: ChildConsents[]; timeZone: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +113,7 @@ export default function ConsentSettings({ students }: { students: ChildConsents[
               </dl>
               {since && (
                 <p className="text-xs text-ink-3 dark:text-gray-400">
-                  {on ? "Allowed" : "Not allowed"} since {dateLabel(since)}
+                  {on ? "Allowed" : "Not allowed"} since {formatInZone(since, timeZone, "date")}
                 </p>
               )}
             </section>

@@ -1,5 +1,6 @@
 import { TuitionSubject } from "@prisma/client";
 import { isOneOf } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -52,6 +53,8 @@ export async function GET(request: NextRequest) {
         },
         initialAge: { select: { displayLabel: true } },
         placedBy: { select: { name: true } },
+        // Each row's dates on its own centre's calendar (a super admin exports every centre).
+        centre: { select: { timezone: true } },
         _count: { select: { lessonCompletions: true, promotionAttempts: true } },
       },
       orderBy: [{ subject: "asc" }, { student: { name: "asc" } }],
@@ -91,7 +94,8 @@ export async function GET(request: NextRequest) {
       return [
         p.student.name ?? "",
         p.student.email,
-        dob ? new Date(dob).toLocaleDateString("en-AU") : "",
+        // A birth date is a calendar date stored at UTC midnight: read it in UTC so no zone moves it a day.
+        dob ? formatInZone(dob, "UTC", "numericDate") : "",
         chronoAge,
         p.subject,
         p.currentAge.displayLabel,
@@ -102,8 +106,8 @@ export async function GET(request: NextRequest) {
         p.status,
         p._count.promotionAttempts,
         p.placedBy?.name ?? "",
-        new Date(p.placedAt).toLocaleDateString("en-AU"),
-        new Date(p.updatedAt).toLocaleDateString("en-AU"),
+        formatInZone(p.placedAt, p.centre.timezone, "numericDate"),
+        formatInZone(p.updatedAt, p.centre.timezone, "numericDate"),
       ]
         .map((v) => {
           // Neutralise spreadsheet formula injection (=, +, -, @, tab, CR) from user-entered text

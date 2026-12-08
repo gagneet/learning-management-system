@@ -14,6 +14,7 @@ import { RoleChip } from "@/components/ui/RoleChip";
 import { Chip } from "@/components/ui/Chip";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { formatInZone } from "@/lib/academic/timezone";
 
 const BASE = "/admin/login-logs";
 
@@ -35,7 +36,8 @@ export default async function AdminLoginLogsPage({ searchParams }: { searchParam
   const where = loginLogsWhere(user, p);
   const [total, logs] = await Promise.all([
     prisma.adminLoginLog.count({ where }),
-    prisma.adminLoginLog.findMany({ where, orderBy: { createdAt: p.dir }, skip: p.skip, take: p.take }),
+    // Each row in its own centre's zone (a super admin sees every centre).
+    prisma.adminLoginLog.findMany({ where, orderBy: { createdAt: p.dir }, skip: p.skip, take: p.take, include: { centre: { select: { timezone: true } } } }),
   ]);
 
   return (
@@ -93,7 +95,7 @@ export default async function AdminLoginLogsPage({ searchParams }: { searchParam
                     </>
                   )}
                 </td>
-                <td className={`${TD} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{new Date(log.createdAt).toLocaleString("en-AU")}</td>
+                <td className={`${TD} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{formatInZone(log.createdAt, log.centre.timezone, "stamp")}</td>
               </tr>
             ))}
           </tbody>

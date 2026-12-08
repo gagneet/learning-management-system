@@ -13,9 +13,10 @@ import PageCrumb from "@/components/navigation/PageCrumb";
 import { canRunConsole } from "@/lib/tutoring/console";
 import { HELP_STAFF_ROLES, HELP_STATUS_LABEL, helpActions, helpTimeline } from "@/lib/help-requests";
 import HelpRequestActions from "./HelpRequestActions";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 
 const card = "rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800";
-const when = (d: Date) => d.toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" });
 
 /**
  * Shared by the tutor, supervisor and student dashboards. 404 for another centre's request (ids aren't
@@ -32,6 +33,9 @@ export default async function HelpRequestDetailPage({ id, allowedRoles }: { id: 
   if (!loaded || !req || (user.role !== "SUPER_ADMIN" && req.centreId !== user.centerId)) notFound();
   if (user.role === "STUDENT" && req.studentId !== user.id) redirect("/dashboard/student/help");
   const { events } = loaded;
+  // The request's own centre (a super admin sees every centre).
+  const timeZone = await centreTimezone(req.centreId);
+  const when = (d: Date) => formatInZone(d, timeZone, "dateTime");
   const steps = helpTimeline(req, events);
   const staff = HELP_STAFF_ROLES.includes(user.role);
   const consoleHref =

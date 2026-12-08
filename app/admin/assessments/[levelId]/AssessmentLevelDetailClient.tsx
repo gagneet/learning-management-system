@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, X, Plus, Save, Pencil } from "lucide-react";
 
@@ -687,9 +688,11 @@ function LessonsTab({
 function PromotionTestsTab({
   levelId,
   promotionTests: initialTests,
+  timeZone,
 }: {
   levelId: string;
   promotionTests: PromotionTest[];
+  timeZone: string;
 }) {
   const [tests, setTests] = useState<PromotionTest[]>(initialTests);
   const [showForm, setShowForm] = useState(false);
@@ -1034,11 +1037,7 @@ function PromotionTestsTab({
                 </span>
                 <span className="text-xs text-gray-400">
                   Created{" "}
-                  {new Date(test.createdAt).toLocaleDateString("en-AU", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  })}
+                  {formatInZone(test.createdAt, timeZone, "date")}
                 </span>
               </div>
             </div>
@@ -1226,7 +1225,8 @@ function StudentsTab({ placements }: { placements: Placement[] }) {
 
 type Tab = "lessons" | "promotionTests" | "students";
 
-export function AssessmentLevelDetailClient({ level }: { level: LevelData }) {
+/** `timeZone`: the viewer's centre zone (centreTimezone()). */
+export function AssessmentLevelDetailClient({ level, timeZone }: { level: LevelData; timeZone: string }) {
   const [activeTab, setActiveTab] = useState<Tab>("lessons");
 
   const tabs: { key: Tab; label: string; count: number }[] = [
@@ -1365,7 +1365,7 @@ export function AssessmentLevelDetailClient({ level }: { level: LevelData }) {
           <LessonsTab lessonsBySubject={level.lessonsBySubject} />
         )}
         {activeTab === "promotionTests" && (
-          <PromotionTestsTab levelId={level.id} promotionTests={level.promotionTests} />
+          <PromotionTestsTab levelId={level.id} promotionTests={level.promotionTests} timeZone={timeZone} />
         )}
         {activeTab === "students" && <StudentsTab placements={level.placements} />}
       </div>

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { AssessmentLevelDetailClient } from "./AssessmentLevelDetailClient";
 import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 export default async function AssessmentLevelDetailPage({
   params,
@@ -188,7 +189,7 @@ export default async function AssessmentLevelDetailPage({
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <PageCrumb label={level.australianYear ? `${level.displayLabel} (${level.australianYear})` : level.displayLabel} />
       <main className="container mx-auto px-4 py-8">
-        <AssessmentLevelDetailClient level={levelData} />
+        <AssessmentLevelDetailClient level={levelData} timeZone={await centreTimezone(user.centerId)} />
       </main>
     </div>
   );

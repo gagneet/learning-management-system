@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import CatchUpDetail from "@/components/catchups/CatchUpDetail";
 import CatchUpControls from "@/components/catchups/CatchUpControls";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 const STAFF_ROLES = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR", "TEACHER"];
 
@@ -28,6 +29,8 @@ export default async function TutorCatchUpPage({ params }: { params: Promise<{ i
     },
   });
   if (!pkg) notFound();
+  // The package's own centre (a super admin sees every centre).
+  const timeZone = await centreTimezone(pkg.centreId);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
@@ -43,6 +46,7 @@ export default async function TutorCatchUpPage({ params }: { params: Promise<{ i
           completedAt={pkg.completedAt}
           notes={pkg.notes}
           resources={pkg.resources}
+          timeZone={timeZone}
         />
         <CatchUpControls id={pkg.id} status={pkg.status} isStaff notes={pkg.notes} resources={pkg.resources} />
         <Link href={`/dashboard/tutor/students/${pkg.student.id}`} className="inline-block text-blue-600 dark:text-blue-400 hover:underline">

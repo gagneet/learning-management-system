@@ -1,5 +1,11 @@
+// @featuretrace:centre-time — Catch-up detail: missed, due, follow-up and completed times on the package's centre clock.
+// Layer: frontend
+// Data flow: app/dashboard/tutor/catchups/[id]/page.tsx (centreTimezone(pkg.centreId)) → CatchUpDetail → formatInZone (centre-scoped)
+// Related: lib/academic/timezone.ts
+//          app/dashboard/tutor/catchups/[id]/page.tsx
 import type { CatchUpStatus } from "@prisma/client";
 import { catchUpResources } from "./transitions";
+import { formatInZone } from "@/lib/academic/timezone";
 
 const STATUS_STYLE: Record<CatchUpStatus, string> = {
   PENDING: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
@@ -18,11 +24,12 @@ export interface CatchUpDetailProps {
   completedAt: Date | null;
   notes: string | null;
   resources: unknown;
+  /** The package's centre zone (centreTimezone()): times show on the centre's clock. */
+  timeZone: string;
 }
 
-const fmt = (d: Date) => d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-
 export default function CatchUpDetail(p: CatchUpDetailProps) {
+  const fmt = (d: Date) => formatInZone(d, p.timeZone, "dateTime");
   const resources = catchUpResources(p.resources);
   return (
     <section className="bg-white dark:bg-gray-800 rounded-xl shadow p-6 space-y-5">

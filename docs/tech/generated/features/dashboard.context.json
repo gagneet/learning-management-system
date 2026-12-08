@@ -972,10 +972,10 @@
     "POST /api/academic/attendance/bulk",
     "POST /api/academic/sessions/{dynamic}/wrap-up",
     "POST /api/v1/consents",
+    "GET /api/academic/paper-work/{dynamic}/file",
     "POST /api/v1/student-placements/{dynamic}/lesson-completions",
     "PATCH /api/v1/homework/{dynamic}",
     "PATCH /api/academic/paper-work/{dynamic}",
-    "GET /api/academic/paper-work/{dynamic}/file",
     "PATCH /api/academic/plan-items/{dynamic}",
     "POST /api/academic/paper-work",
     "POST /api/v1/tutor-notes",
@@ -990,8 +990,8 @@
     "GET /api/v1/assessment-export",
     "POST /api/v1/help-requests",
     "PATCH /api/catchups/{dynamic}",
-    "POST /api/v1/student-traits",
     "POST /api/v1/tutor-stars",
+    "POST /api/v1/student-traits",
     "POST /api/governance/approvals/{dynamic}/approve",
     "POST /api/governance/approvals/{dynamic}/reject",
     "POST /api/tickets",
@@ -1164,6 +1164,28 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "GET /api/academic/paper-work/{id}/file",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/paper-work/{id}/file",
+          "app/api/academic/paper-work/[id]/file/route.ts:12",
+          "PaperWork"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/paper-work/[id]/file/route.ts:12"
+        ],
+        "stores": [
+          "PaperWork"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/v1/student-placements/{id}/lesson-completions",
         "direction": "outbound request",
         "served": true,
@@ -1240,28 +1262,6 @@
           "AuditEvent",
           "PaperWork",
           "StudentSessionEnrollment"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "GET /api/academic/paper-work/{id}/file",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "GET /api/academic/paper-work/{id}/file",
-          "app/api/academic/paper-work/[id]/file/route.ts:12",
-          "PaperWork"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/paper-work/[id]/file/route.ts:12"
-        ],
-        "stores": [
-          "PaperWork"
         ],
         "resolution": [
           "exact"
@@ -1627,14 +1627,14 @@
         "static_chain": [
           "app/dashboard/supervisor/assessment-kpis/page.tsx:97",
           "GET /api/v1/assessment-export",
-          "app/api/v1/assessment-export/route.ts:8",
+          "app/api/v1/assessment-export/route.ts:9",
           "StudentAgeAssessment"
         ],
         "caller_locations": [
           "app/dashboard/supervisor/assessment-kpis/page.tsx:97"
         ],
         "handler_locations": [
-          "app/api/v1/assessment-export/route.ts:8"
+          "app/api/v1/assessment-export/route.ts:9"
         ],
         "stores": [
           "StudentAgeAssessment"
@@ -1684,34 +1684,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "POST /api/v1/student-traits",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/v1/student-traits",
-          "app/api/v1/student-traits/route.ts:9",
-          "AuditEvent",
-          "Course",
-          "StudentStrengthWeakness",
-          "User"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/v1/student-traits/route.ts:9"
-        ],
-        "stores": [
-          "AuditEvent",
-          "Course",
-          "StudentStrengthWeakness",
-          "User"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "POST /api/v1/tutor-stars",
         "direction": "outbound request",
         "served": true,
@@ -1737,6 +1709,34 @@
           "TutorStar",
           "User",
           "XPTransaction"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/student-traits",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/student-traits",
+          "app/api/v1/student-traits/route.ts:9",
+          "AuditEvent",
+          "Course",
+          "StudentStrengthWeakness",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/student-traits/route.ts:9"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Course",
+          "StudentStrengthWeakness",
+          "User"
         ],
         "resolution": [
           "exact"

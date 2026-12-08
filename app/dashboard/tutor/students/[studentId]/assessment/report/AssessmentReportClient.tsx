@@ -8,6 +8,7 @@ import { useState, type CSSProperties } from "react";
 import { ArrowUpCircle, Link2, Printer } from "lucide-react";
 import { DocPage, primaryButton, secondaryButton } from "@/components/templates";
 import { LESSONS_PER_LEVEL } from "@/lib/tutor-students";
+import { formatInZone } from "@/lib/academic/timezone";
 
 
 interface AcademicProfile {
@@ -76,6 +77,8 @@ interface Props {
   placements: Placement[];
   reportGeneratedBy: { name: string | null; role: string };
   reportDate: string;
+  /** The student's centre zone (centreTimezone()): dates are that centre's calendar days. */
+  timeZone: string;
   /** Staff viewing a student who has a parent account: offer "Share with parent". */
   canShare?: boolean;
 }
@@ -102,7 +105,6 @@ const CHANGE_TYPE_LABELS: Record<string, string> = {
 
 const words = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 const formatRole = (role: string) => role.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
-const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 const label = "font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 dark:text-gray-400";
 
 function LessonGrid({ lessonCompletions }: { lessonCompletions: LessonCompletion[] }) {
@@ -139,7 +141,8 @@ function LessonGrid({ lessonCompletions }: { lessonCompletions: LessonCompletion
   );
 }
 
-function PlacementDetail({ placement }: { placement: Placement }) {
+function PlacementDetail({ placement, timeZone }: { placement: Placement; timeZone: string }) {
+  const formatDate = (iso: string) => formatInZone(iso, timeZone, "date");
   const graded = placement.lessonCompletions.filter((lc) => ["MARKED", "COMPLETED"].includes(lc.status)).length;
   return (
     <section id={`subject-${placement.id}`} aria-labelledby={`subject-${placement.id}-title`} className="flex scroll-mt-24 flex-col gap-4 border-t border-line-soft pt-5 break-inside-avoid dark:border-gray-700">
@@ -221,7 +224,7 @@ function PlacementDetail({ placement }: { placement: Placement }) {
   );
 }
 
-export function AssessmentReportClient({ student, placements, reportGeneratedBy, reportDate, canShare = false }: Props) {
+export function AssessmentReportClient({ student, placements, reportGeneratedBy, reportDate, timeZone, canShare = false }: Props) {
   const [shared, setShared] = useState("");
   const totalCompleted = placements.reduce((sum, p) => sum + p.lessonsCompleted, 0);
   const readyCount = placements.filter((p) => p.readyForPromotion).length;
@@ -327,7 +330,7 @@ export function AssessmentReportClient({ student, placements, reportGeneratedBy,
 
         {placements.map((p, i) => (
           <div key={p.id} className={i > 0 ? "print:break-before-page" : ""}>
-            <PlacementDetail placement={p} />
+            <PlacementDetail placement={p} timeZone={timeZone} />
           </div>
         ))}
 

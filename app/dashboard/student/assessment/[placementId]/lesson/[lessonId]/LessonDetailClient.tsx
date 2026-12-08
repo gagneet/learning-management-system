@@ -9,6 +9,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Send } from "lucide-react";
 import { lessonPath, progressSegments, subjectName } from "@/lib/exercise-player";
+import { formatInZone } from "@/lib/academic/timezone";
 import { PlayerHeader } from "@/components/exercises/player/PlayerHeader";
 import { GoalsCard, PanelCard, type Goal } from "@/components/exercises/player/parts";
 import { ToolsCard } from "@/components/exercises/player/ToolsCard";
@@ -54,6 +55,8 @@ interface Props {
   totalLessons: number;
   /** The lesson's practice exercises (no questions, only how many) and whether each has been handed in. */
   exercises?: { id: string; title: string; questionCount: number; done: boolean }[];
+  /** The placement's centre zone (centreTimezone()). */
+  timeZone: string;
 }
 
 /** Status always shows as a word; colour only supports it. */
@@ -74,7 +77,6 @@ const info = "flex items-center justify-between gap-3 text-sm";
 const infoLabel = "text-ink-2 dark:text-gray-300";
 const infoValue = "font-medium text-ink dark:text-white";
 
-const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 
 export function LessonDetailClient({
   placementId,
@@ -85,7 +87,9 @@ export function LessonDetailClient({
   nextLesson,
   totalLessons,
   exercises = [],
+  timeZone,
 }: Props) {
+  const shortDate = (iso: string | null) => formatInZone(iso, timeZone, "date");
   const [currentStatus, setCurrentStatus] = useState(completion?.status ?? "NOT_STARTED");
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);

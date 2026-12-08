@@ -3,6 +3,7 @@
 // Layer: frontend
 // Data flow: searchParams → where (centre) → AuditEvent rows → table
 // Related: lib/audit.ts, app/dashboard/supervisor/governance/approvals/page.tsx
+// @featuretrace:centre-time — Audit rows stamped in the centre zone; From/To are the centre's calendar days (dayRange), not UTC days.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { AuditAction, Prisma } from "@prisma/client";
@@ -15,6 +16,7 @@ import EmptyState from "@/components/list/EmptyState";
 import { DataTable, ListPage, TH } from "@/components/templates";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
+import { dayRange } from "@/lib/list-specs";
 
 const ACTIONS = ["CREATE", "UPDATE", "DELETE", "APPROVE", "REJECT", "ESCALATE"] as const satisfies readonly AuditAction[];
 const PER_PAGE = 50;
@@ -22,13 +24,6 @@ const PER_PAGE = 50;
 const DENSE = "px-4 py-2 align-top text-[13px] text-ink dark:text-gray-100";
 
 type Filters = { action?: string; resourceType?: string; userId?: string; from?: string; to?: string; page?: string };
-
-/** YYYY-MM-DD → Date at UTC midnight, or undefined if invalid. */
-function day(v?: string) {
-  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return undefined;
-  const d = new Date(`${v}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) ? undefined : d;
-}
 
 const asRecord = (v: Prisma.JsonValue | null): Record<string, unknown> =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : v == null ? {} : { value: v };
@@ -43,8 +38,10 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
 
   const f = await searchParams;
   const action = ACTIONS.find((a) => a === f.action);
-  const from = day(f.from);
-  const to = day(f.to);
+  // From/To are the centre's calendar days (WF-1), not UTC days.
+  const createdAt = dayRange(f.from, f.to, timeZone);
+  const from = createdAt?.gte && f.from;
+  const to = createdAt?.lt && f.to;
   const page = Math.max(1, Number.parseInt(f.page ?? "1", 10) || 1);
 
   const where: Prisma.AuditEventWhereInput = {
@@ -52,9 +49,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
     ...(action && { action }),
     ...(f.resourceType && { resourceType: f.resourceType }),
     ...(f.userId && { userId: f.userId }),
-    ...((from || to) && {
-      createdAt: { ...(from && { gte: from }), ...(to && { lt: new Date(to.getTime() + 86_400_000) }) },
-    }),
+    ...(createdAt && { createdAt }),
   };
 
   const [events, total, resourceTypes, actors] = await Promise.all([
@@ -112,11 +107,11 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
             </label>
             <label className={fieldLabel}>
               From
-              <input type="date" name="from" defaultValue={from ? f.from : ""} className={`${field} mt-1 block`} />
+              <input type="date" name="from" defaultValue={from || ""} className={`${field} mt-1 block`} />
             </label>
             <label className={fieldLabel}>
               To
-              <input type="date" name="to" defaultValue={to ? f.to : ""} className={`${field} mt-1 block`} />
+              <input type="date" name="to" defaultValue={to || ""} className={`${field} mt-1 block`} />
             </label>
             <button type="submit" className={`${button} ${primaryFill}`}>Apply</button>
             {filtered && <Link href="?" className={textLink}>Clear</Link>}

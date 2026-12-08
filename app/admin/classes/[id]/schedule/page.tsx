@@ -8,6 +8,7 @@ import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 import { mondayOf, weekSlots } from "@/lib/admin/week-calendar";
 import { DataTable, PageBody, RecordHeader, TD, TH, secondaryButton } from "@/components/templates";
 import { SubjectChip } from "@/components/ui/Chip";
@@ -112,7 +113,7 @@ export default async function ClassSchedulePage({ params, searchParams }: { para
                       {rule.startTime} ({rule.durationMin} min)
                     </td>
                     <td className={`${TD} text-ink-2 dark:text-gray-300`}>
-                      {rule.startDate.toLocaleDateString("en-AU")} – {rule.endDate ? rule.endDate.toLocaleDateString("en-AU") : "Ongoing"}
+                      {formatInZone(rule.startDate, tz, "date")} – {rule.endDate ? formatInZone(rule.endDate, tz, "date") : "Ongoing"}
                     </td>
                     <td className={TD}>{rule.isActive ? "Active" : "Paused"}</td>
                   </tr>

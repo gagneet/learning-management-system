@@ -5,8 +5,10 @@
 // Related: app/api/academic/paper-work/[id]/route.ts
 //          components/tutoring/TutorConsole.tsx
 //          app/dashboard/tutor/marking/page.tsx
+// @featuretrace:centre-time — Upload time on the centre's clock (ConsoleSession.timeZone).
 import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { formatInZone } from "@/lib/academic/timezone";
 
 export interface PaperView {
   id: string;
@@ -19,7 +21,8 @@ export interface PaperView {
   feedback: string | null;
 }
 
-export default function PaperMarkForm({ paper }: { paper: PaperView }) {
+/** `timeZone`: the centre's (ConsoleSession.timeZone), so the upload time reads on the centre's clock. */
+export default function PaperMarkForm({ paper, timeZone }: { paper: PaperView; timeZone: string }) {
   const router = useRouter();
   const id = useId();
   const [busy, setBusy] = useState(false);
@@ -60,7 +63,7 @@ export default function PaperMarkForm({ paper }: { paper: PaperView }) {
       <form onSubmit={onSubmit} className="space-y-2">
         <h4 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h4>
         <p className="text-xs text-gray-600 dark:text-gray-300">
-          Uploaded {new Date(paper.createdAt).toLocaleString("en-AU", { dateStyle: "medium", timeStyle: "short" })}
+          Uploaded {formatInZone(paper.createdAt, timeZone, "dateTime")}
           {paper.score !== null && ` · Marked ${paper.score}/${paper.maxScore}`}
         </p>
         <div className="flex flex-wrap items-end gap-2">

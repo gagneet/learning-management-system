@@ -3,6 +3,7 @@
 // Related: lib/list-params.ts, app/dashboard/tutor/{students,history,sessions,catchups}/page.tsx, app/admin/users/page.tsx,
 //          components/tickets/TicketListPage.tsx
 // Tests: tests/api/list-params.test.ts, tests/api/list-rollout.test.ts
+// @featuretrace:centre-time — dayRange: From/To filters as the centre's midnight-to-midnight (transactions, audit log).
 import type { Prisma } from "@prisma/client";
 import { ApprovalStatus, ApprovalType, CourseStatus, ExerciseType, InvoiceStatus, PaymentMethod, RefundStatus, Role } from "@prisma/client";
 import { DAY, dayStart } from "@/lib/help-inbox";
@@ -83,15 +84,19 @@ export const TRANSACTIONS_SPEC: ListSpec<TxSort, TxFilter> = {
 };
 type TxParams = ListParams<TxSort, TxFilter>;
 
-/** Centre-local [from, to] day range, inclusive of both days. */
-const dayRange = (p: TxParams, tz: string) => {
-  const { from, to } = p.filters;
-  return from || to ? { ...(from && { gte: dayStart(from, tz) }), ...(to && { lt: dayStart(to, tz, 1) }) } : undefined;
-};
+/**
+ * Centre-local [from, to] day range (YYYY-MM-DD), inclusive of both days: from the centre's midnight on `from` to its
+ * midnight after `to`, never UTC midnight. A missing or malformed day leaves that end open; neither → undefined.
+ */
+export function dayRange(from: string | undefined, to: string | undefined, tz: string): { gte?: Date; lt?: Date } | undefined {
+  const f = from && DAY.test(from) ? from : undefined;
+  const t = to && DAY.test(to) ? to : undefined;
+  return f || t ? { ...(f && { gte: dayStart(f, tz) }), ...(t && { lt: dayStart(t, tz, 1) }) } : undefined;
+}
 const studentOf = (q: string) => ({ studentAccount: { student: { name: like(q) } } });
 
 export function paymentsWhere(centreId: string, p: TxParams, tz: string): Prisma.PaymentWhereInput {
-  const range = dayRange(p, tz);
+  const range = dayRange(p.filters.from, p.filters.to, tz);
   return {
     centreId,
     ...(p.filters.method && { method: p.filters.method as PaymentMethod }),
@@ -101,7 +106,7 @@ export function paymentsWhere(centreId: string, p: TxParams, tz: string): Prisma
 }
 
 export function refundsWhere(centreId: string, p: TxParams, tz: string): Prisma.RefundWhereInput {
-  const range = dayRange(p, tz);
+  const range = dayRange(p.filters.from, p.filters.to, tz);
   return {
     centreId,
     ...(p.filters.status && { status: p.filters.status as RefundStatus }),

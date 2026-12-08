@@ -6,6 +6,7 @@ import { ActionCardsSection } from "@/components/dashboard/ActionCardsSection";
 import { StatTile } from "@/components/ui/Card";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 import { ProgressBar } from "@/components/ProgressBar";
+import { formatInZone } from "@/lib/academic/timezone";
 import type { Enrollment, User, Course } from "@prisma/client";
 
 interface AdminDashboardData {
@@ -18,7 +19,7 @@ interface AdminDashboardData {
   activeStudents: number;
   recentEnrollments: (Enrollment & {
     user: Pick<User, "name" | "email">;
-    course: Pick<Course, "title">;
+    course: Pick<Course, "title"> & { center: { timezone: string } };
   })[];
 }
 
@@ -118,7 +119,7 @@ export function AdminDashboardClient({ data }: { data: AdminDashboardData }) {
                       />
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                      {new Date(enrollment.enrolledAt).toLocaleDateString("en-AU")}
+                      {formatInZone(enrollment.enrolledAt, enrollment.course.center.timezone, "numericDate")}
                     </td>
                   </tr>
                 ))}

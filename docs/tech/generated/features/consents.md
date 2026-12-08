@@ -34,7 +34,7 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | GET | `/api/v1/consents` | app/api/v1/consents/route.ts:19 | none found | GuardianConsent, User | exact |
-| POST | `/api/v1/consents` | app/api/v1/consents/route.ts:37 | components/tutoring/ConsentSettings.tsx:49 | AuditEvent, GuardianConsent, User | exact |
+| POST | `/api/v1/consents` | app/api/v1/consents/route.ts:37 | components/tutoring/ConsentSettings.tsx:50 | AuditEvent, GuardianConsent, User | exact |
 
 ## Pages
 
@@ -66,7 +66,7 @@ Start with `repolens analyze --query consents`. If you add runtime telemetry, ca
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `GET /api/v1/consents` | feature endpoint | no static caller found → GET /api/v1/consents → app/api/v1/consents/route.ts:19 → GuardianConsent → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/consents` | feature endpoint | components/tutoring/ConsentSettings.tsx:49 → POST /api/v1/consents → app/api/v1/consents/route.ts:37 → AuditEvent → GuardianConsent → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/consents` | feature endpoint | components/tutoring/ConsentSettings.tsx:50 → POST /api/v1/consents → app/api/v1/consents/route.ts:37 → AuditEvent → GuardianConsent → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

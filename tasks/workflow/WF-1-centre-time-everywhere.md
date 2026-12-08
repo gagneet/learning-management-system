@@ -1,4 +1,4 @@
-# WF-1: Every date and time is centre time, day-first (partly done in 2.0.0-beta.6)
+# WF-1: Every date and time is centre time, day-first (done: helper in 2.0.0-beta.6, the rest after 2.0.0-beta.8)
 
 **Goal**: the same session shows the same time on every screen and for every viewer. Seen on 2026-12-08 for one 4:25 pm session:
 "4:25 pm" (lists), "5:25 am" (register header: server zone, UTC), "10:55 am" (student session page and the console's work record:
@@ -19,15 +19,24 @@ components and the device's zone in client components; without a locale they use
 - `shortDate()` in `components/finance/format.ts` (parent payments, fees, invoices, transactions): day-first, centre day
 - Super admin "Recent enrollments" and parent Permissions "Allowed since": en-AU
 
-**Still to do** (each is an unzoned call found by `grep -rnE "toLocale(Date|Time)?String\(" app components lib | grep -v timeZone`)
-- `components/exercises/AttemptReview.tsx`, `components/tutoring/PaperMarkForm.tsx`, `components/catchups/CatchUpDetail.tsx`,
-  `components/help/HelpRequestDetailPage.tsx`, `app/dashboard/assessor/moderation/page.tsx`, `lib/marking/tutor-load.ts`,
-  `app/dashboard/tutor/marking/page.tsx`, `app/dashboard/tutor/students/**` (five files), `app/admin/users`, `app/admin/login-logs`,
-  `app/admin/classes/[id]/schedule`, `app/admin/assessments/[levelId]`, `app/api/v1/assessment-export`
-- Thread the centre's zone into `shortDate()` callers (it defaults to `DEFAULT_TIMEZONE` today) and into ConsentSettings
-- Audit log From/To filters parse the day as UTC midnight (`day()` in the audit page): use `dayRangeInZone`
-- Super admin sees every centre: decide whether rows show the row's centre zone or the viewer's (today: the viewer's)
-- ESLint rule (`no-restricted-syntax`) banning the three methods without a `timeZone` option outside `lib/academic/timezone.ts`
+**Done in the second slice** (the former "Still to do"; `npm run lint` now enforces it)
+- Every unzoned call moved to `formatInZone()`: `AttemptReview`, `PaperMarkForm`, `CatchUpDetail`, `HelpRequestDetailPage`,
+  assessor moderation, `lib/marking/tutor-load.ts` (returns `timeZone` for the queue), tutor marking page and homework page,
+  `app/dashboard/tutor/students/**` (list, profile, assessment view, report), student level lesson, admin Users, Login Logs,
+  class schedule, promotion tests on `app/admin/assessments/[levelId]`, super admin recent enrolments, `api/v1/assessment-export`
+- Server pages get the zone from `centreTimezone()` and pass it to client components as a `timeZone` prop
+- ConsentSettings takes `timeZone` (the parent's centre); `shortDate()` callers already passed it; the level lesson's local
+  `shortDate` now uses the placement's centre
+- Audit log From/To: `dayRange(from, to, tz)` in `lib/list-specs.ts` (shared with transactions), the centre's midnight to the
+  midnight after To (built on `zonedTimeToUtc`, the same arithmetic as `dayRangeInZone`)
+- Decision: a super admin who sees every centre gets each row in the row's own centre zone (Users, Login Logs, recent
+  enrolments, CSV export); detail pages use the record's centre (catch-up, help request, student assessment, report)
+- Birth dates in the CSV export are calendar dates stored at UTC midnight: formatted in UTC so no zone moves them a day
+- ESLint `no-restricted-syntax` in `eslint.config.mjs` (outside `lib/academic/timezone.ts`): `toLocaleDateString` /
+  `toLocaleTimeString` without `timeZone`; `toLocaleString` with fewer than two arguments (a locale alone may be a Date:
+  review on PR #109), with date options, or on `new Date(...)` without `timeZone`. Numbers with options
+  (`{ style: "currency" }`) stay allowed; plain numbers use `new Intl.NumberFormat("en-AU").format(n)`
+- New format `dayDate` ("Tue 8 Dec")
 
 **Acceptance**
 - No screen shows a time that differs from the centre's wall clock, whatever `TZ` the server runs with and whatever the device zone is
@@ -38,5 +47,10 @@ components and the device's zone in client components; without a locale they use
 - Negative: unknown zone falls back to the default; null/invalid date gives "—"
 - Positive: 05:25 UTC reads 4:25 pm in Sydney, 10:55 am in Kolkata; ISO strings accepted; stamp has seconds
 - Edge: 13:00 UTC on 17 Nov is 18 Nov in Sydney; the workspace view carries the centre zone and falls back when it is invalid
-- To add with the remaining work: a Playwright check that runs with `TZ=UTC` and a browser `timezoneId` of `Asia/Kolkata` and
-  compares the register header, the student session page and My Sessions for one seeded session
+- `tests/api/format-in-zone.test.ts`: `dayRange` (Sydney midnight, one end only, malformed → none), `dayDate`, and the lint
+  rule (flags unzoned dates; allows zoned dates, numbers with a locale, the helper's own file)
+- `tests/api/centre-time-render.test.ts`: CatchUpDetail, AttemptReview, PaperMarkForm, ConsentSettings show 18 Nov for
+  13:30 UTC 17 Nov in Sydney; edge: a UTC centre stays on the 17th
+- `tests/centre-time.spec.ts` (Playwright, browser `timezoneId` Asia/Kolkata; run the server with `TZ=UTC`): the register
+  header, the student session page and My Sessions show the same centre start time for one seeded LIVE session. Not run in
+  the PR (needs a seeded database)
