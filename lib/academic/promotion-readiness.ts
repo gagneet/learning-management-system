@@ -25,7 +25,7 @@ const DONE = new Set(["MARKED", "COMPLETED"]);
  */
 export function isMastered(c: CompletionForMastery, passMark: number): boolean {
   if (!DONE.has(c.status)) return false;
-  const pct = c.percentageScore ?? (c.score !== null && c.maxScore ? (c.score / c.maxScore) * 100 : null);
+  const pct = c.percentageScore ?? (c.score !== null && c.maxScore !== null && c.maxScore > 0 ? (c.score / c.maxScore) * 100 : null);
   return pct === null || pct >= passMark;
 }
 

@@ -3,7 +3,7 @@
 // Layer: service
 // Data flow: AgeAssessmentLesson (visibleCurriculum + resolveLessons) + AgeLessonCompletion + masteryRulesFor → lesson numbers / counts (centre-scoped)
 // Related: lib/academic/promotion-readiness.ts, lib/academic/curriculum.ts, lib/tutoring/mastery-rules-db.ts
-// Tests: tests/api/lesson-progress.test.ts
+// Tests: tests/api/lesson-progress.test.ts, tests/api/promotion-readiness-db.test.ts
 import type { TuitionSubject } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
@@ -45,7 +45,7 @@ export async function levelsWithoutTest(refs: LevelRef[]): Promise<Set<string>> 
   for (const centreId of new Set(refs.map((r) => r.centreId))) {
     const mine = refs.filter((r) => r.centreId === centreId);
     const tests = await prisma.agePromotionTest.findMany({
-      where: { isActive: true, AND: [visibleCurriculum(centreId), { assessmentAgeId: { in: [...new Set(mine.map((r) => r.currentAgeId))] } }] },
+      where: { isActive: true, AND: [visibleCurriculum(centreId), { assessmentAgeId: { in: [...new Set(mine.map((r) => r.currentAgeId))] }, subject: { in: [...new Set(mine.map((r) => r.subject))] } }] },
       select: { assessmentAgeId: true, subject: true },
     });
     for (const t of tests) missing.delete(levelKey({ centreId, currentAgeId: t.assessmentAgeId, subject: t.subject }));

@@ -16,6 +16,9 @@ describe("isMastered: a lesson counts only at or above the pass mark", () => {
     expect(isMastered({ status: "MARKED", percentageScore: null, score: 9, maxScore: 10 }, 80)).toBe(true);
     expect(isMastered({ status: "MARKED", percentageScore: null, score: 6, maxScore: 10 }, 80)).toBe(false);
   });
+  it("a mark out of 0 has no usable score: the marker's verdict stands (review on #126)", () => {
+    expect(isMastered({ status: "MARKED", percentageScore: null, score: 0, maxScore: 0 }, 80)).toBe(true);
+  });
   it("a tutor's Advance (COMPLETED, no score) is mastered: the tutor applied the pass mark in the wrap-up", () => {
     expect(isMastered({ status: "COMPLETED", percentageScore: null, score: null, maxScore: 100 }, 80)).toBe(true);
   });
