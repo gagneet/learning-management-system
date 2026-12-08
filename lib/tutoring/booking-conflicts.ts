@@ -90,14 +90,16 @@ export function conflictsWith(slot: BookingSlot, bookings: Booking[]): Conflicts
   return out;
 }
 
-/** Every clash of several slots (a whole class schedule) against one list of bookings. */
+/** Every clash of several slots (a whole class schedule) against one list of bookings, each clash once. */
 export function conflictsWithAny(slots: BookingSlot[], bookings: Booking[]): Conflicts {
   const out: Conflicts = { tutor: [], room: [], students: [] };
+  const seen = new Set<string>();
+  const once = (key: string): boolean => !seen.has(key) && Boolean(seen.add(key));
   for (const slot of slots) {
     const c = conflictsWith(slot, bookings);
-    out.tutor.push(...c.tutor);
-    out.room.push(...c.room);
-    out.students.push(...c.students);
+    out.tutor.push(...c.tutor.filter((x) => once(`t:${x.sessionId}`)));
+    out.room.push(...c.room.filter((x) => once(`r:${x.sessionId}`)));
+    out.students.push(...c.students.filter((x) => once(`s:${x.sessionId}:${x.studentId}`)));
   }
   return out;
 }

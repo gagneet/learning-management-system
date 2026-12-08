@@ -27,7 +27,7 @@ double-books the class's tutor, and a room change on `/mode` never double-books 
   (`id: { not }`); a forbidden caller writes nothing
 - Positive: tutor clash on the third week → 409 naming that session, no rule and no sessions created; student clash → 409
   `canOverride`, 201 with `allowOverlap` and the audit records it; room clash on `/mode` → 409 naming the session, no update
-- Edge: DST (Sydney, rule starting Fri 2 Oct 2026 at 16:30, the clocks change on Sun 4 Oct): occurrences stay at 4:30 pm
+- Edge: a booking overlapping two occurrences is named once; a weekly rule with no days → 400; DST (Sydney, rule starting Fri 2 Oct 2026 at 16:30, the clocks change on Sun 4 Oct): occurrences stay at 4:30 pm
   local, so the check is asked about the right instants; an existing class session at the same start is skipped, not refused
 
 **Not done**

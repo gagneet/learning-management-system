@@ -78,6 +78,13 @@ describe("conflictsWithAny (pure)", () => {
     const c = conflictsWithAny(slots, [b({ id: "x9" }), b({ id: "after16", startTime: oct(16, 17, 30), endTime: oct(16, 18, 30) })]);
     expect(c.tutor.map((x) => x.sessionId)).toEqual(["x9"]);
   });
+  it("names a booking once even when it overlaps two occurrences (review on #116)", () => {
+    const late = (d: number) => ({ start: oct(d, 23, 0), end: oct(d + 1, 1, 0), tutorId: "t1", studentIds: ["s1"] });
+    const across = b({ id: "x", startTime: oct(3, 0, 30), endTime: oct(3, 23, 30), students: [{ id: "s1", name: "Jane" }] });
+    const c = conflictsWithAny([late(2), late(3)], [across]);
+    expect(c.tutor).toHaveLength(1);
+    expect(c.students).toHaveLength(1);
+  });
 });
 
 describe("POST /api/academic/classes/[id]/schedule — conflicts (SCH-4)", () => {
@@ -151,6 +158,11 @@ describe("POST /api/academic/classes/[id]/schedule — conflicts (SCH-4)", () =>
     expect(res.status).toBe(201);
     const data = db.session.createMany.mock.calls[0][0].data as { startTime: Date }[];
     expect(data.map((s) => s.startTime)).toEqual([oct(2), oct(16)]);
+  });
+
+  it("a weekly rule with no days is refused (review on #116)", async () => {
+    expect((await post({ ...body, daysOfWeek: [] })).status).toBe(400);
+    expect(db.classScheduleRule.create).not.toHaveBeenCalled();
   });
 
   it("another centre's class is forbidden and nothing is read or written", async () => {

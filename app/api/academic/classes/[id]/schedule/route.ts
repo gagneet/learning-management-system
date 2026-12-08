@@ -147,6 +147,10 @@ export async function POST(
       return NextResponse.json({ error: "daysOfWeek must be integers 0-6" }, { status: 400 });
     }
 
+    if (recurrence === "WEEKLY" && daysOfWeek.length === 0) {
+      return NextResponse.json({ error: "Pick at least one day of the week" }, { status: 400 });
+    }
+
     if (!Number.isInteger(durationMin) || durationMin < 1 || durationMin > 24 * 60) {
       return NextResponse.json({ error: "durationMin must be a positive integer" }, { status: 400 });
     }
