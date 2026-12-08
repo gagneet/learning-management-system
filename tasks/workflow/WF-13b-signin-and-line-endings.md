@@ -60,4 +60,6 @@ Run the browser script in the PR description (or log in with DevTools → Networ
 
 ## Line endings
 - `.gitattributes`: `* text=auto eol=lf`, and `binary` for the image, font, PDF, archive and database-dump types in the repo.
-- `git add --renormalize .` result: see the commit.
+- `git add --renormalize .` changed no file: every text file in the index is already LF (`git ls-files --eol` shows no
+  `i/crlf` or `i/mixed`), and the 16 binaries (10 png, 2 ico, 2 pdf, 2 docx) are stored as `-text`. A Windows checkout with
+  `core.autocrlf=true` now still checks out LF and stops showing every file as modified.
