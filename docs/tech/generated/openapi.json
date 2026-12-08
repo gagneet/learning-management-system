@@ -1309,7 +1309,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/homework/[id]/route.ts",
-          "line": 15
+          "line": 21
         },
         "x-repolens-resolution": [
           "exact"
@@ -1356,7 +1356,7 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/academic/homework/[id]/route.ts",
-          "line": 140
+          "line": 146
         },
         "x-repolens-resolution": [
           "exact"
@@ -1373,6 +1373,14 @@
           },
           {
             "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
             "kind": "postgres_table"
           },
           {
@@ -1473,14 +1481,14 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/academic/paper-work/[id]/route.ts",
-          "line": 16
+          "line": 18
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249",
-          "components/tutoring/PaperMarkForm.tsx:38"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:264",
+          "components/tutoring/PaperMarkForm.tsx:40"
         ],
         "x-repolens-stores": [
           {
@@ -1497,6 +1505,14 @@
           },
           {
             "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
             "kind": "postgres_table"
           }
         ],
@@ -1540,9 +1556,9 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:183",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:186",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:192",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:197"
         ],
         "x-repolens-stores": [
           {
@@ -1589,7 +1605,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/PlanEditor.tsx:50"
+          "components/tutoring/PlanEditor.tsx:52"
         ],
         "x-repolens-stores": [
           {
@@ -1822,7 +1838,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/PlanSessionForm.tsx:129"
+          "components/tutoring/PlanSessionForm.tsx:131"
         ],
         "x-repolens-stores": [
           {
@@ -2730,6 +2746,10 @@
           },
           {
             "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
             "kind": "postgres_table"
           }
         ],
@@ -6343,7 +6363,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/marking-queue/route.ts",
-          "line": 13
+          "line": 14
         },
         "x-repolens-resolution": [
           "exact"
@@ -6359,11 +6379,19 @@
             "kind": "postgres_table"
           },
           {
+            "name": "ExerciseAttempt",
+            "kind": "postgres_table"
+          },
+          {
             "name": "HomeworkAssignment",
             "kind": "postgres_table"
           },
           {
             "name": "PaperWork",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           },
           {
@@ -6375,6 +6403,70 @@
         "x-repolens-gaps": [
           "authentication",
           "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/marking-queue/claim": {
+      "post": {
+        "operationId": "post_api_v1_marking_queue_claim",
+        "summary": "Handled by POST (app/api/v1/marking-queue/claim/route.ts)",
+        "tags": [
+          "marking-queue"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/marking-queue/claim/route.ts",
+          "line": 20
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/assessor/AssessorQueue.tsx:164",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:215"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeLessonCompletion",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgePromotionAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PaperWork",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "marking-queue",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
           "response schema"
         ]
       }
@@ -6395,13 +6487,13 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/marking-queue/marks/route.ts",
-          "line": 18
+          "line": 19
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/assessor/AssessorQueue.tsx:164"
+          "app/dashboard/assessor/AssessorQueue.tsx:186"
         ],
         "x-repolens-stores": [
           {
@@ -7279,7 +7371,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 14
+          "line": 20
         },
         "x-repolens-resolution": [
           "exact"
@@ -7326,14 +7418,14 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 122
+          "line": 128
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
           "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:110",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:237"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252"
         ],
         "x-repolens-stores": [
           {
@@ -7370,6 +7462,10 @@
           },
           {
             "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
             "kind": "postgres_table"
           },
           {
@@ -8255,7 +8351,7 @@
       "method": "PATCH",
       "path": "/api/v1/homework/{param1}",
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:243"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:258"
       ],
       "issues": [
         "No matching backend handler was found for PATCH /api/v1/homework/{dynamic}."

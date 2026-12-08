@@ -96,7 +96,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/homework/[id]/route.ts",
-          "line": 140
+          "line": 146
         }
       ],
       "callers": [],
@@ -104,6 +104,8 @@
         "AuditEvent",
         "GamificationProfile",
         "HomeworkAssignment",
+        "User",
+        "WorkMark",
         "XPTransaction"
       ],
       "resolution": [
@@ -382,7 +384,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/PlanSessionForm.tsx:129"
+        "components/tutoring/PlanSessionForm.tsx:131"
       ],
       "stores": [
         "AgeAssessmentLesson",
@@ -492,18 +494,20 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/paper-work/[id]/route.ts",
-          "line": 16
+          "line": 18
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249",
-        "components/tutoring/PaperMarkForm.tsx:38"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:264",
+        "components/tutoring/PaperMarkForm.tsx:40"
       ],
       "stores": [
         "ActivityLog",
         "AuditEvent",
         "PaperWork",
-        "StudentSessionEnrollment"
+        "StudentSessionEnrollment",
+        "User",
+        "WorkMark"
       ],
       "resolution": [
         "exact"
@@ -585,9 +589,9 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:183",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:186",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:192",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:197"
       ],
       "stores": [
         "PaperWork"
@@ -618,7 +622,8 @@
         "PaperWork",
         "Session",
         "StudentAgeAssessment",
-        "User"
+        "User",
+        "WorkMark"
       ],
       "resolution": [
         "exact"
@@ -872,7 +877,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/homework/[id]/route.ts",
-          "line": 15
+          "line": 21
         }
       ],
       "callers": [],
@@ -999,7 +1004,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/PlanEditor.tsx:50"
+        "components/tutoring/PlanEditor.tsx:52"
       ],
       "stores": [
         "ActivityLog",
@@ -1461,6 +1466,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/marking/ownership-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/marking/tutor-load.ts",
       "layer": "service"
     },
@@ -1553,6 +1562,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261202120000_assessor_role/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20261202150000_rewards_mastery/migration.sql",
       "layer": "model"
     },
@@ -1624,6 +1637,10 @@
     },
     {
       "name": "GamificationProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "WorkMark",
       "kind": "postgres_table"
     },
     {
@@ -1999,20 +2016,24 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/academic/homework/{id}",
-          "app/api/academic/homework/[id]/route.ts:140",
+          "app/api/academic/homework/[id]/route.ts:146",
           "AuditEvent",
           "GamificationProfile",
           "HomeworkAssignment",
+          "User",
+          "WorkMark",
           "XPTransaction"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/homework/[id]/route.ts:140"
+          "app/api/academic/homework/[id]/route.ts:146"
         ],
         "stores": [
           "AuditEvent",
           "GamificationProfile",
           "HomeworkAssignment",
+          "User",
+          "WorkMark",
           "XPTransaction"
         ],
         "resolution": [
@@ -2343,7 +2364,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/PlanSessionForm.tsx:129",
+          "components/tutoring/PlanSessionForm.tsx:131",
           "POST /api/academic/sessions/manage",
           "app/api/academic/sessions/manage/route.ts:37",
           "AgeAssessmentLesson",
@@ -2357,7 +2378,7 @@
           "User"
         ],
         "caller_locations": [
-          "components/tutoring/PlanSessionForm.tsx:129"
+          "components/tutoring/PlanSessionForm.tsx:131"
         ],
         "handler_locations": [
           "app/api/academic/sessions/manage/route.ts:37"
@@ -2485,27 +2506,31 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249",
-          "components/tutoring/PaperMarkForm.tsx:38",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:264",
+          "components/tutoring/PaperMarkForm.tsx:40",
           "PATCH /api/academic/paper-work/{id}",
-          "app/api/academic/paper-work/[id]/route.ts:16",
+          "app/api/academic/paper-work/[id]/route.ts:18",
           "ActivityLog",
           "AuditEvent",
           "PaperWork",
-          "StudentSessionEnrollment"
+          "StudentSessionEnrollment",
+          "User",
+          "WorkMark"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249",
-          "components/tutoring/PaperMarkForm.tsx:38"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:264",
+          "components/tutoring/PaperMarkForm.tsx:40"
         ],
         "handler_locations": [
-          "app/api/academic/paper-work/[id]/route.ts:16"
+          "app/api/academic/paper-work/[id]/route.ts:18"
         ],
         "stores": [
           "ActivityLog",
           "AuditEvent",
           "PaperWork",
-          "StudentSessionEnrollment"
+          "StudentSessionEnrollment",
+          "User",
+          "WorkMark"
         ],
         "resolution": [
           "exact"
@@ -2593,17 +2618,17 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:183",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:186",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:192",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:197",
           "GET /api/academic/paper-work/{id}/file",
           "app/api/academic/paper-work/[id]/file/route.ts:12",
           "PaperWork"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:183",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:186",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:192",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:197"
         ],
         "handler_locations": [
           "app/api/academic/paper-work/[id]/file/route.ts:12"
@@ -2631,7 +2656,8 @@
           "PaperWork",
           "Session",
           "StudentAgeAssessment",
-          "User"
+          "User",
+          "WorkMark"
         ],
         "caller_locations": [
           "app/dashboard/tutor/_home/MyDayClient.tsx:42"
@@ -2647,7 +2673,8 @@
           "PaperWork",
           "Session",
           "StudentAgeAssessment",
-          "User"
+          "User",
+          "WorkMark"
         ],
         "resolution": [
           "exact"
@@ -2971,13 +2998,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/homework/{id}",
-          "app/api/academic/homework/[id]/route.ts:15",
+          "app/api/academic/homework/[id]/route.ts:21",
           "HomeworkAssignment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/homework/[id]/route.ts:15"
+          "app/api/academic/homework/[id]/route.ts:21"
         ],
         "stores": [
           "HomeworkAssignment",
@@ -3117,7 +3144,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/PlanEditor.tsx:50",
+          "components/tutoring/PlanEditor.tsx:52",
           "PATCH /api/academic/plan-items/{id}",
           "app/api/academic/plan-items/[id]/route.ts:26",
           "ActivityLog",
@@ -3127,7 +3154,7 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/tutoring/PlanEditor.tsx:50"
+          "components/tutoring/PlanEditor.tsx:52"
         ],
         "handler_locations": [
           "app/api/academic/plan-items/[id]/route.ts:26"
