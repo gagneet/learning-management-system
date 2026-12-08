@@ -1,6 +1,6 @@
 // @featuretrace:parent-assessment — Year levels & progress for the selected child: converts every level to a Year level on the server.
 // Layer: frontend
-// Data flow: auth (PARENT) → children → selectedChild(al_child cookie) → placements (levelLabel FAMILY) + starsForStudent → ParentAssessmentView
+// Data flow: auth (PARENT) → children → selectedChild(al_child cookie) → placements (levelLabel FAMILY) + starsForStudent → levelStory → ParentAssessmentView (centre-scoped)
 // Related: lib/tutoring/levels.ts
 //          lib/parent-overview.ts
 //          lib/rewards/load.ts
@@ -14,18 +14,12 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel, yearLevelRange, type LevelSource } from "@/lib/tutoring/levels";
 import { chronoAge, expectedYear, levelGap } from "@/lib/supervisor-analytics";
-import { LESSONS_PER_LEVEL, nextStep, progressTag, subjectName, yearName } from "@/lib/parent-overview";
+import { CHANGE_WORDS, LESSONS_PER_LEVEL, levelStory, nextStep, progressTag, readyForLevelTest, subjectName, yearName } from "@/lib/parent-overview";
+import { formatInZone } from "@/lib/academic/timezone";
 import { starsForStudent } from "@/lib/rewards/load";
 import { PageBody } from "@/components/templates";
 import { ParentAssessmentView, type ParentAssessmentData } from "./ParentAssessmentView";
 
-const CHANGE: Record<string, string> = {
-  INITIAL_PLACEMENT: "Placed",
-  PROMOTED: "Moved up",
-  LEVEL_SKIPPED: "Skipped a level",
-  REGRESSED: "Moved back",
-  MANUAL_OVERRIDE: "Changed by the centre",
-};
 const LESSON: Record<string, string> = {
   NOT_STARTED: "Not started",
   IN_PROGRESS: "In progress",
@@ -64,7 +58,6 @@ export default async function ParentAssessmentPage() {
         id: true,
         subject: true,
         lessonsCompleted: true,
-        readyForPromotion: true,
         placedAt: true,
         currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
         initialAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
@@ -104,7 +97,7 @@ export default async function ParentAssessmentPage() {
   ]);
 
   const now = new Date();
-  const date = (d: Date) => d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: tz });
+  const date = (d: Date) => formatInZone(d, tz, "date");
   // Families see Year levels only: every level becomes a label here, so no assessment age reaches the browser.
   const family = (age: LevelSource) => levelLabel(age, "FAMILY");
   const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
@@ -128,8 +121,9 @@ export default async function ParentAssessmentPage() {
         expected: age === null ? null : `Age-expected: ${yearName(expectedYear(age))}`,
         tag: gap === null ? null : progressTag(gap),
         done,
-        next: nextStep(done, p.readyForPromotion),
-        ready: p.readyForPromotion,
+        // WF-12: the centre's rule (25 lessons at this level), not a stored flag that can disagree with the count
+        next: nextStep(p.lessonsCompleted),
+        ready: readyForLevelTest(p.lessonsCompleted),
         started: `Started at ${family(p.initialAge ?? p.currentAge)} on ${date(p.placedAt)}`,
         lessons: p.lessonCompletions.map((c) => ({
           id: c.id,
@@ -148,14 +142,18 @@ export default async function ParentAssessmentPage() {
           promotedTo: a.promotedToAge ? family(a.promotedToAge) : null,
           when: date(a.startedAt),
         })),
-        history: p.historyLog.map((h) => ({
-          id: h.id,
-          change: CHANGE[h.changeType] ?? words(h.changeType),
-          from: h.fromAge ? family(h.fromAge) : null,
-          to: family(h.toAge),
-          when: date(h.createdAt),
-          reason: h.reason,
-        })),
+        // WF-12: told so it agrees with the level shown above (newest first)
+        history: levelStory(
+          level,
+          p.historyLog.map((h) => ({
+            id: h.id,
+            change: CHANGE_WORDS[h.changeType] ?? words(h.changeType),
+            from: h.fromAge ? family(h.fromAge) : null,
+            to: family(h.toAge),
+            when: date(h.createdAt),
+            reason: h.reason,
+          })),
+        ),
       };
     }),
     stars: {

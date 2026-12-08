@@ -22,7 +22,7 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 | [WF-9](WF-9-demo-logins.md) | The public demo does not hand out a super admin | P0 | **Left as is by decision (2026-12-08)** |
 | [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | **Done (unreleased)**: tutor/room block, student warns; planner marks busy students; seed clean. Class schedule generator (SCH-4) and room change on `/mode` still unchecked |
 | [WF-11](WF-11-marking-ownership.md) | One owner per item to mark; the right rubric | P2 | Todo, needs a decision (write-up corrected) |
-| [WF-12](WF-12-parent-gaps.md) | Parent: paying, never-run sessions, level story | P2 | Wording and attendance on the overview done; rest todo |
+| [WF-12](WF-12-parent-gaps.md) | Parent: paying, never-run sessions, level story | P2 | **Done (unreleased)**: payment instructions, level story, empty figures, "Did not run"; never-started sessions on parent lists left to WF-14 |
 | [WF-13](WF-13-polish.md) | Counts, labels and names (polish list) | P3 | Minor items done; five of the first list were not defects |
 | [WF-14](WF-14-parent-session-view.md) | What a parent can see and do about a session | P1 | Todo (checked live; depends on WF-3f for the report) |
 

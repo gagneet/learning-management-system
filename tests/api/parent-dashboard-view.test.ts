@@ -38,7 +38,7 @@ function view(over: Partial<ParentView> = {}): ParentView {
     },
     recognition: { label: "Great strategy", note: "Drew it out first and caught his own mistake.", by: "Priya Sharma", when: "Tuesday", term: "3 stars this term" },
     term: { attended: "11 / 12", homework: "7 / 8", catchup: "Catch-up for 18 Nov is ready, due 9 Dec." },
-    payments: { amount: "$480.00", due: "Due Tue 9 Dec", what: "2 unpaid invoices · 2 children" },
+    payments: { amount: "$480.00", due: "Due Tue 9 Dec", what: "2 unpaid invoices · 2 children", href: "/dashboard/parent/payments/inv1", action: "Pay now" },
     ...over,
   };
 }
@@ -91,7 +91,7 @@ describe("ParentDashboardView", () => {
     expect(t).toContain("sessions attended 11 / 12");
     expect(t).toContain("Catch-up for 18 Nov is ready, due 9 Dec.");
     expect(t).toContain("$480.00");
-    expect(html).toMatch(/href="\/dashboard\/parent\/payments\?show=owing"[^>]*>See what is owing</);
+    expect(html).toMatch(/href="\/dashboard\/parent\/payments\/inv1"[^>]*>Pay now</);
     expect(html).toContain('href="/dashboard/parent/assessment"');
   });
 
@@ -129,6 +129,25 @@ describe("ParentDashboardView", () => {
   it("recent sessions link to the Sessions page", () => {
     const html = renderToStaticMarkup(h(ParentDashboardView, { v: view() }));
     expect(html).toMatch(/href="\/dashboard\/parent\/sessions"[^>]*>All sessions</);
+  });
+
+  it("WF-12: with no payment instructions the button reads View invoice, never Pay", () => {
+    const t = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ payments: { ...view().payments!, action: "View invoice" } }) })));
+    expect(t).toContain("View invoice");
+    expect(t).not.toMatch(/Pay now/);
+  });
+
+  it("WF-12: empty figures say what they mean", () => {
+    const t = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ term: { attended: "No sessions marked this term", homework: "No homework set this term", catchup: null } }) })));
+    expect(t).toContain("No homework set this term");
+    expect(t).not.toMatch(/homework done/);
+  });
+
+  it("WF-12: a subject card carries its latest level change", () => {
+    const s = { ...view().subjects[0], change: "Moved back from Year 6" };
+    const t = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ subjects: [s] }) })));
+    expect(t).toContain("Year 5");
+    expect(t).toContain("Moved back from Year 6");
   });
 
   it("empty states", () => {

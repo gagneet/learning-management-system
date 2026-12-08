@@ -1,4 +1,4 @@
-# WF-12: Parent: paying, never-run sessions, level story (partly done in 2.0.0-beta.6)
+# WF-12: Parent: paying, never-run sessions, level story (done, unreleased; first part in 2.0.0-beta.6)
 
 **Seen** (Robert Johnson, child Jane)
 - Overview: "2 unpaid invoices · Was due Wed 18 Nov · $200.00 · **Pay now**" → the Payments list filtered to "To pay". There is nothing to pay with:
@@ -16,7 +16,29 @@
 - Recent sessions on the overview say "· Attended / Late / Absent / Excused" once the register is taken
 - Payment dates are day-first and on the centre's day (WF-1); `money()` defaults to AUD in en-AU
 
-**Still to do**: payment instructions from Centre Settings on the invoice; the level card's story (seed and rule); "No homework set this term"; see also WF-14
+**Goal (this slice)**: a family can see how to pay, the level card tells one consistent story, and an empty figure says what it means.
+
+**Done (unreleased)**
+- **Payment instructions**: `lib/payment-instructions.ts` (read, validate, `howToPay`, `payLabel`); Centre Settings → Payments
+  (`components/PaymentInstructionsForm.tsx`, `GET/PUT /api/academic/centre-settings/payment`, `Center.settings.payment`, audited;
+  no migration). New parent invoice page `/dashboard/parent/payments/[id]` (`lib/parent-invoice.ts`: the parent's own children only,
+  never drafts; 404 otherwise) with the balance to pay and each way to pay, the invoice number as the reference. The overview button
+  opens the soonest unpaid invoice and reads "Pay now" only with instructions set, else "View invoice"; every invoice on Payments links
+  to its page
+- **Level story**: `readyForLevelTest()` / `nextStep()` in `lib/parent-overview.ts` follow the centre's rule (25 lessons at the level,
+  as `refreshLessonProgress`), not the stored `readyForPromotion` flag. `levelStory()` names changes by direction and, when the latest
+  recorded change ends above or below the current level, adds that move ("Moved back from Year 4", no date) instead of staying silent;
+  the overview card shows `latestChange()`. Seed: Jane's English placement moves to Year 4 after her promotion, placements start two
+  terms ago (not the seed date), and `syncPlacementCounts` recounts marked lessons at the current level only and sets ready by the rule
+  (`placementProgress()` in `prisma/seed-demo-term.ts`)
+- **Empty figures**: "No homework set this term", "No sessions marked this term" (`termFigure()`)
+- **Recent sessions**: cancelled sessions are included and read "Did not run" (`recentAttendance()` in `lib/parent-sessions.ts`)
+- Tests: `tests/api/payment-instructions.test.ts`, additions in `parent-overview`, `parent-dashboard-view`, `parent-assessment-view`,
+  `parent-sessions` and `demo-term-seed` tests
+
+**Still to do**: a session that never started still reads "Not marked" on the parent Sessions page until someone resolves it (WF-5
+follow-up, with WF-14); online payment once a provider is chosen; a BPAY customer reference with a check digit (the invoice number
+is used as is)
 
 **Scope**: `app/dashboard/parent/*`, `lib/parent-overview.ts`, `lib/parent-sessions.ts`, `prisma/seed-demo-extras.ts`, finance settings.
 

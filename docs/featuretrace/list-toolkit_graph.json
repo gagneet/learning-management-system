@@ -68,7 +68,7 @@
       "tag": "list-toolkit",
       "layer": "frontend",
       "description": "Parent billing (template B): the selected child's issued invoices, status filter in the URL (UX-7a),",
-      "data_flow": "auth (PARENT) → children → selectedChild(al_child cookie) → that child's invoices (Decimal → .toNumber()) → rows",
+      "data_flow": "auth (PARENT) → children → selectedChild(al_child cookie) → that child's invoices (Decimal → .toNumber()) → rows, each linking to its invoice page (centre-scoped)",
       "related": [
         "lib/parent-child.ts, lib/finance/display.ts, components/finance/format.ts"
       ],
@@ -460,9 +460,9 @@
     },
     {
       "from": "app/dashboard/parent/payments/page.tsx",
-      "to": "rows",
+      "to": "rows, each linking to its invoice page (centre-scoped)",
       "type": "data_flow",
-      "label": ".toNumber()) → rows"
+      "label": ".toNumber()) → rows, each linking to its invoice page (centre-scoped)"
     },
     {
       "from": "app/dashboard/parent/payments/page.tsx",

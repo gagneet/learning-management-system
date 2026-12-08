@@ -211,6 +211,83 @@
         ]
       }
     },
+    "/api/academic/centre-settings/payment": {
+      "get": {
+        "operationId": "get_api_academic_centre_settings_payment",
+        "summary": "Handled by GET (app/api/academic/centre-settings/payment/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/payment/route.ts",
+          "line": 21
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "response schema"
+        ]
+      },
+      "put": {
+        "operationId": "put_api_academic_centre_settings_payment",
+        "summary": "Handled by PUT (app/api/academic/centre-settings/payment/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/payment/route.ts",
+          "line": 29
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/PaymentInstructionsForm.tsx:29"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/academic/centre-settings/privacy": {
       "get": {
         "operationId": "get_api_academic_centre_settings_privacy",

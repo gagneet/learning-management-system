@@ -1,7 +1,7 @@
 // @featuretrace:parent-overview — Pure shaping for the parent dashboard: Year-level subject cards, the level-vs-age line by term,
 // session/payment labels. Families see Year levels only: no assessment age, XP or rank ever leaves the server.
 // Layer: domain
-// Data flow: app/dashboard/parent/page.tsx (Prisma rows) → these helpers → ParentDashboardView props
+// Data flow: app/dashboard/parent/page.tsx (Prisma rows) → these helpers → ParentDashboardView props (centre-scoped)
 // Related: app/dashboard/parent/page.tsx
 //          app/dashboard/parent/ParentDashboardView.tsx
 //          lib/tutoring/levels.ts (levelLabel FAMILY)
@@ -115,17 +115,79 @@ export function whenLabel(d: Date, tz: string): string {
 export type ModeId = "ONLINE" | "PHYSICAL" | "HYBRID";
 export const modeLabel = (m: string): string => (m === "ONLINE" ? "Online" : m === "HYBRID" ? "Hybrid" : "In room");
 
-/** "11 / 12", or "—" with nothing to count. */
-export const fraction = (n: number, d: number): string => (d > 0 ? `${n} / ${d}` : "—");
-
 export const LESSONS_PER_LEVEL = 25;
 
+/**
+ * The centre's rule (refreshLessonProgress in lib/academic/lesson-progress.ts): ready for the level test once 25 lessons at
+ * the current level are completed. WF-12: the card follows the count, not a stored flag that can disagree with it.
+ */
+export const readyForLevelTest = (lessonsCompleted: number): boolean => lessonsCompleted >= LESSONS_PER_LEVEL;
+
 /** The line under a subject card. */
-export function nextStep(lessonsCompleted: number, ready: boolean): string {
-  if (ready) return "Ready for the next level test";
-  const left = Math.max(0, LESSONS_PER_LEVEL - lessonsCompleted);
-  return left === 0 ? "Ready for the next level test" : `${left} lesson${left === 1 ? "" : "s"} to the next level test`;
+export function nextStep(lessonsCompleted: number): string {
+  if (readyForLevelTest(lessonsCompleted)) return "Ready for the next level test";
+  const left = LESSONS_PER_LEVEL - lessonsCompleted;
+  return `${left} lesson${left === 1 ? "" : "s"} to the next level test`;
 }
+
+/** Family words for AgeAssessmentHistory.changeType. */
+export const CHANGE_WORDS: Record<string, string> = {
+  INITIAL_PLACEMENT: "Placed",
+  PROMOTED: "Moved up",
+  LEVEL_SKIPPED: "Skipped a level",
+  REGRESSED: "Moved back",
+  MANUAL_OVERRIDE: "Changed by the centre",
+};
+
+export interface LevelChange {
+  id: string;
+  /** "Moved up", "Moved back", "Placed", … */
+  change: string;
+  from: string | null;
+  to: string;
+  /** Null when the date is not known (a change found only by comparing with the current level). */
+  when: string | null;
+  reason: string | null;
+}
+
+/** "Moved up" / "Moved back" when both ends are Year levels; otherwise null. */
+function direction(from: string | null, to: string): string | null {
+  const a = yearOrdinal(from);
+  const b = yearOrdinal(to);
+  if (a === null || b === null || a === b) return null;
+  return b > a ? "Moved up" : "Moved back";
+}
+
+/**
+ * WF-12: the level changes (newest first) told so they agree with the current level. A change between two Year levels is
+ * named by its direction, and when the latest recorded change ends somewhere other than the current level (say a move
+ * back after a promotion that was not logged), that move is added at the top rather than left silent.
+ */
+export function levelStory(current: string, history: LevelChange[]): LevelChange[] {
+  const told = history.map((h) => ({ ...h, change: direction(h.from, h.to) ?? h.change }));
+  const latest = told[0];
+  if (latest && latest.to !== current) {
+    told.unshift({
+      id: "current",
+      change: direction(latest.to, current) ?? "Changed",
+      from: latest.to,
+      to: current,
+      when: null,
+      reason: "Changed by the centre",
+    });
+  }
+  return told;
+}
+
+/** One line for the card: "Moved up from Year 3 · 2 Dec 2026"; null with no change since the first placement. */
+export function latestChange(story: LevelChange[]): string | null {
+  const c = story[0];
+  if (!c || !c.from) return null;
+  return `${c.change} from ${c.from}${c.when ? ` · ${c.when}` : ""}`;
+}
+
+/** "11 / 12", or what an empty figure means ("No homework set this term"). */
+export const termFigure = (n: number, d: number, none: string): string => (d > 0 ? `${n} / ${d}` : none);
 
 /** Whole-Year axis around the values with one Year of room either side (never below Foundation, at most 6 steps). */
 export function yearAxis(values: (number | null)[]): { min: number; max: number } | null {

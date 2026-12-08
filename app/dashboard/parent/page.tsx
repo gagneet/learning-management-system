@@ -1,7 +1,8 @@
 // @featuretrace:parent-overview — Parent dashboard for the selected child (header switcher / in-page pills, al_child cookie).
 // Levels are turned into Year levels here (levelLabel FAMILY), so no assessment age is serialised; no XP or ranks.
+// @featuretrace:payment-instructions — The payments card opens the soonest unpaid invoice: "Pay now" only with the centre's instructions set.
 // Layer: frontend
-// Data flow: auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview → ParentDashboardView
+// Data flow: auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)
 // Related: lib/parent-overview.ts
 //          lib/parent-child.ts
 //          app/dashboard/parent/ParentDashboardView.tsx
@@ -15,19 +16,25 @@ import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel } from "@/lib/tutoring/levels";
 import { starsForStudent } from "@/lib/rewards/load";
 import { isAbsent } from "@/lib/absences";
-import { attendanceWord } from "@/lib/parent-sessions";
+import { recentAttendance } from "@/lib/parent-sessions";
 import { chronoAge, expectedYear, levelGap, periodRanges } from "@/lib/supervisor-analytics";
+import { formatInZone } from "@/lib/academic/timezone";
+import { payLabel, readPaymentInstructions } from "@/lib/payment-instructions";
 import {
+  CHANGE_WORDS,
   dayLabel,
   dayMonth,
   expectedByTerm,
-  fraction,
+  latestChange,
   levelByTerm,
+  levelStory,
   modeLabel,
   nextStep,
+  LESSONS_PER_LEVEL,
   progressTag,
   relativeDay,
   subjectName,
+  termFigure,
   termPoints,
   whenLabel,
   yearAxis,
@@ -76,22 +83,31 @@ export default async function ParentDashboardPage() {
   const term = periodRanges("term", now, tz).current;
   const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
 
-  const [placements, recent, next, attendance, homework, catchup, unpaid, stars, termStars] = await Promise.all([
+  const [placements, recent, next, attendance, homework, catchup, unpaid, stars, termStars, centre] = await Promise.all([
     prisma.studentAgeAssessment.findMany({
       where: { studentId: child.id, status: { not: "ARCHIVED" } },
       select: {
         subject: true,
         lessonsCompleted: true,
-        readyForPromotion: true,
         placedAt: true,
         currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
         initialAge: { select: { australianYear: true } },
-        historyLog: { select: { createdAt: true, toAge: { select: { australianYear: true } } }, orderBy: { createdAt: "asc" } },
+        historyLog: {
+          select: {
+            id: true,
+            changeType: true,
+            createdAt: true,
+            fromAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
+            toAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
+          },
+          orderBy: { createdAt: "asc" },
+        },
       },
       orderBy: { subject: "asc" },
     }),
     prisma.studentSessionEnrollment.findMany({
-      where: { studentId: child.id, session: { startTime: { lte: now }, status: { not: "CANCELLED" } } },
+      // WF-12: cancelled sessions included, so the family reads "Did not run" rather than nothing
+      where: { studentId: child.id, session: { startTime: { lte: now } } },
       select: {
         id: true,
         session: {
@@ -149,19 +165,33 @@ export default async function ParentDashboardPage() {
     // The family's bill: every child's issued, unpaid invoices
     prisma.invoice.findMany({
       where: { studentId: { in: children.map((c) => c.id) }, status: { in: [...UNPAID] } },
-      select: { balance: true, dueDate: true, studentId: true },
+      select: { id: true, balance: true, dueDate: true, studentId: true },
       orderBy: { dueDate: "asc" },
     }),
     // Tutor recognition: the latest star and how many this term (no XP, no ranks)
     starsForStudent(child.id, 1),
     prisma.tutorStar.count({ where: { studentId: child.id, createdAt: { gte: term.start } } }),
+    // How families pay (WF-12): the button says "Pay now" only when the centre has said how
+    prisma.center.findUnique({ where: { id: user.centerId }, select: { settings: true } }),
   ]);
 
   // ── How {child} is going ───────────────────────────────────────────────────
   const subjects: ParentView["subjects"] = placements.map((p) => {
     const level = levelLabel(p.currentAge, "FAMILY");
     const gap = age === null ? null : levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth);
-    const done = Math.min(25, p.lessonsCompleted);
+    const done = Math.min(LESSONS_PER_LEVEL, p.lessonsCompleted);
+    // WF-12: the latest change agrees with the level shown (a move back after a promotion is said, not hidden)
+    const story = levelStory(
+      level,
+      [...p.historyLog].reverse().map((h) => ({
+        id: h.id,
+        change: CHANGE_WORDS[h.changeType] ?? "Changed",
+        from: h.fromAge ? levelLabel(h.fromAge, "FAMILY") : null,
+        to: levelLabel(h.toAge, "FAMILY"),
+        when: formatInZone(h.createdAt, tz, "date"),
+        reason: null,
+      })),
+    );
     return {
       subject: p.subject,
       name: subjectName(p.subject),
@@ -169,7 +199,8 @@ export default async function ParentDashboardPage() {
       expected: age === null ? null : `Age-expected: ${yearName(expectedYear(age))}`,
       tag: gap === null ? null : progressTag(gap),
       done,
-      next: nextStep(done, p.readyForPromotion),
+      next: nextStep(p.lessonsCompleted),
+      change: latestChange(story),
     };
   });
 
@@ -199,7 +230,7 @@ export default async function ParentDashboardPage() {
       note: note ? { text: note.content, by: note.tutor.name ?? "Your tutor" } : null,
       tutor: e.session.tutor.name ?? "their tutor",
       // WF-12: whether the child was there. A live or not-yet-marked session says nothing rather than "Not marked".
-      attendance: e.session.attendanceRecords[0] && e.session.attendanceRecords[0].status !== "PENDING" ? attendanceWord(e.session.status, e.session.attendanceRecords[0].status).label : null,
+      attendance: recentAttendance(e.session.status, e.session.attendanceRecords[0]?.status ?? null),
     };
   });
   const s = next?.session;
@@ -248,6 +279,8 @@ export default async function ParentDashboardPage() {
       amount: aud(total),
       what: `${unpaid.length} unpaid invoice${unpaid.length === 1 ? "" : "s"}${who ? ` · ${who}` : ""}`,
       due: `${soonest < now ? "Was due" : "Due"} ${dayLabel(soonest, now, tz) === "Today" ? "today" : dayLabel(soonest, now, tz)}`,
+      href: `/dashboard/parent/payments/${unpaid[0].id}`,
+      action: payLabel(readPaymentInstructions(centre?.settings ?? null)),
     };
   }
 
@@ -265,7 +298,11 @@ export default async function ParentDashboardPage() {
     sessions,
     next: nextView,
     recognition,
-    term: { attended: fraction(attended, attendance.length), homework: fraction(hwDone, homework.length), catchup: catchupText },
+    term: {
+      attended: termFigure(attended, attendance.length, "No sessions marked this term"),
+      homework: termFigure(hwDone, homework.length, "No homework set this term"),
+      catchup: catchupText,
+    },
     payments,
   };
 

@@ -29,6 +29,8 @@ export interface SubjectCard {
   tag: ProgressTag | null;
   done: number;
   next: string;
+  /** WF-12: the latest level change, agreeing with `level` ("Moved up from Year 3 · 2 Dec 2026"). */
+  change?: string | null;
 }
 
 export interface RecentSession {
@@ -63,8 +65,10 @@ export interface ParentView {
   } | null;
   /** The child's latest tutor star (null hides the card). Never XP or ranks. */
   recognition: { label: string; note: string | null; by: string; when: string; term: string | null } | null;
+  /** "11 / 12", or a sentence when there is nothing to count ("No homework set this term"). */
   term: { attended: string; homework: string; catchup: string | null };
-  payments: { amount: string; due: string | null; what: string } | null;
+  /** `action` is "Pay now" only when the centre has set payment instructions (WF-12); `href` opens the soonest invoice. */
+  payments: { amount: string; due: string | null; what: string; href: string; action: "Pay now" | "View invoice" } | null;
 }
 
 const ICONS: Record<string, ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
@@ -103,7 +107,26 @@ function Subject({ s }: { s: SubjectCard }) {
       </p>
       <LevelProgress done={s.done} total={LESSONS_PER_LEVEL} label={`${s.name} lessons at ${s.level}`} color="#5B4FC4" />
       <p className="text-[13px] text-ink-2 dark:text-gray-300">{s.next}</p>
+      {s.change && <p className="text-xs text-ink-3 dark:text-gray-400">{s.change}</p>}
     </li>
+  );
+}
+
+/** A count ("7 / 8") with its label, or the sentence that says there is nothing to count (WF-12). */
+function TermFigure({ value, label, name }: { value: string; label: string; name: string }) {
+  if (!/^\d+ \/ \d+$/.test(value)) {
+    return (
+      <div>
+        <dt className="sr-only">{name}</dt>
+        <dd className="text-[13px] text-ink-2 dark:text-gray-300">{value}</dd>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col-reverse gap-0.5">
+      <dt className="text-[13px] text-ink-2 dark:text-gray-300">{label}</dt>
+      <dd className="text-[26px] font-semibold text-ink dark:text-white">{value}</dd>
+    </div>
   );
 }
 
@@ -238,14 +261,8 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
           <section className={`${CARD} flex flex-col gap-3.5 px-6 py-[22px]`}>
             <h2 className={H2}>This term</h2>
             <dl className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col-reverse gap-0.5">
-                <dt className="text-[13px] text-ink-2 dark:text-gray-300">sessions attended</dt>
-                <dd className="text-[26px] font-semibold text-ink dark:text-white">{v.term.attended}</dd>
-              </div>
-              <div className="flex flex-col-reverse gap-0.5">
-                <dt className="text-[13px] text-ink-2 dark:text-gray-300">homework done</dt>
-                <dd className="text-[26px] font-semibold text-ink dark:text-white">{v.term.homework}</dd>
-              </div>
+              <TermFigure value={v.term.attended} label="sessions attended" name="Sessions" />
+              <TermFigure value={v.term.homework} label="homework done" name="Homework" />
             </dl>
             {v.term.catchup && (
               <p className="flex items-center gap-2.5 rounded-xl bg-[#FDF1E6] px-3.5 py-3 text-[13px] text-[#7E3D12] dark:bg-orange-950/40 dark:text-orange-100">
@@ -270,10 +287,10 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
                   <strong className="text-xl font-semibold text-ink dark:text-white">{v.payments.amount}</strong>
                 </div>
                 <Link
-                  href="/dashboard/parent/payments?show=owing"
+                  href={v.payments.href}
                   className="flex h-[46px] items-center justify-center rounded-xl bg-ink text-sm font-medium text-white hover:bg-[#0F151E] dark:bg-white dark:text-ink dark:hover:bg-gray-100"
                 >
-                  See what is owing
+                  {v.payments.action}
                 </Link>
               </>
             ) : (

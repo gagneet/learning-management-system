@@ -6,13 +6,14 @@
 //            AttendanceRecord, AgeLessonCompletion, Invoice/Payment → tutor Home, My Students, supervisor overview,
 //            parent dashboard (centre-scoped)
 // Related: prisma/seed-demo-extras.ts, lib/academic/timezone.ts
-// Tests: tests/api/demo-term-seed.test.ts, tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)
+// Tests: tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)
 //
 // Everything is deterministic (no Math.random), so a re-seed gives the same story.
 import type { AttendanceStatus, SessionMode, SessionStatus, TuitionSubject } from '@prisma/client';
 import type { prisma as Client } from '../lib/prisma';
 import { zonedParts, zonedTimeToUtc } from '../lib/academic/timezone';
 import { resolveLessons, visibleCurriculum } from '../lib/academic/curriculum';
+import { readyForLevelTest } from '../lib/parent-overview';
 
 type Db = typeof Client;
 /** Back into the previous school term, so "vs last term" compares real numbers. */
@@ -246,11 +247,26 @@ async function lessonQueues(db: Db, centreId: string, studentIds: string[]) {
   return queues;
 }
 
-/** Placement counters follow the marked lessons, so level cards and the lesson count agree. */
+/**
+ * WF-12: the same rule as refreshLessonProgress (lib/academic/lesson-progress.ts): distinct marked lessons at the current
+ * level only (work from before a promotion stays history), ready for the level test at 25.
+ */
+export function placementProgress(
+  completions: { status: string; lesson: { assessmentAgeId: string; lessonNumber: number } }[],
+  currentAgeId: string,
+): { lessonsCompleted: number; ready: boolean } {
+  const lessons = new Set(completions.filter((c) => c.status === 'MARKED' && c.lesson.assessmentAgeId === currentAgeId).map((c) => c.lesson.lessonNumber));
+  return { lessonsCompleted: lessons.size, ready: readyForLevelTest(lessons.size) };
+}
+
+/** Placement counters follow the marked lessons, so level cards, the lesson count and "ready for the test" agree. */
 async function syncPlacementCounts(db: Db, centreId: string) {
   const placements = await db.studentAgeAssessment.findMany({
     where: { centreId },
-    select: { id: true, subject: true, currentAgeId: true, _count: { select: { lessonCompletions: { where: { status: 'MARKED' } } } } },
+    select: {
+      id: true, subject: true, currentAgeId: true, status: true,
+      lessonCompletions: { select: { status: true, lesson: { select: { assessmentAgeId: true, lessonNumber: true } } } },
+    },
   });
   // The last lesson of each level and subject this centre can see (platform or its own), so a placement never points past its level.
   const levels = await db.ageAssessmentLesson.groupBy({
@@ -260,9 +276,13 @@ async function syncPlacementCounts(db: Db, centreId: string) {
   });
   const lastOf = new Map(levels.map((l) => [`${l.assessmentAgeId}|${l.subject}`, l._max.lessonNumber ?? 1]));
   for (const p of placements) {
-    const done = p._count.lessonCompletions;
+    const { lessonsCompleted: done, ready } = placementProgress(p.lessonCompletions, p.currentAgeId);
     const last = lastOf.get(`${p.currentAgeId}|${p.subject}`) ?? 1;
-    await db.studentAgeAssessment.update({ where: { id: p.id }, data: { lessonsCompleted: done, currentLessonNumber: Math.min(done + 1, last) } });
+    const status = ready ? 'PROMOTION_PENDING' : p.status === 'PROMOTION_PENDING' ? 'ACTIVE' : p.status;
+    await db.studentAgeAssessment.update({
+      where: { id: p.id },
+      data: { lessonsCompleted: done, currentLessonNumber: Math.min(done + 1, last), readyForPromotion: ready, status },
+    });
   }
 }
 

@@ -31,8 +31,10 @@ flowchart LR
     n_flow_n_app_dashboard_parent_assessment_page_tsx_1 --> n_flow_n_app_dashboard_parent_assessment_page_tsx_2
     n_flow_n_app_dashboard_parent_assessment_page_tsx_3["placements (levelLabel FAMILY) + starsForStudent"]
     n_flow_n_app_dashboard_parent_assessment_page_tsx_2 --> n_flow_n_app_dashboard_parent_assessment_page_tsx_3
-    n_flow_n_app_dashboard_parent_assessment_page_tsx_4["ParentAssessmentView"]
+    n_flow_n_app_dashboard_parent_assessment_page_tsx_4["levelStory"]
     n_flow_n_app_dashboard_parent_assessment_page_tsx_3 --> n_flow_n_app_dashboard_parent_assessment_page_tsx_4
+    n_flow_n_app_dashboard_parent_assessment_page_tsx_5["ParentAssessmentView (centre-scoped)"]
+    n_flow_n_app_dashboard_parent_assessment_page_tsx_4 --> n_flow_n_app_dashboard_parent_assessment_page_tsx_5
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_dashboard_parent_assessment_ParentAssessmentView_tsx -.- n_app_dashboard_parent_assessment_page_tsx

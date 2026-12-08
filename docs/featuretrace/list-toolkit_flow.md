@@ -78,7 +78,7 @@ flowchart LR
     n_flow_n_app_dashboard_parent_payments_page_tsx_2 --> n_flow_n_app_dashboard_parent_payments_page_tsx_3
     n_flow_n_app_dashboard_parent_payments_page_tsx_4[".toNumber())"]
     n_flow_n_app_dashboard_parent_payments_page_tsx_3 --> n_flow_n_app_dashboard_parent_payments_page_tsx_4
-    n_flow_n_app_dashboard_parent_payments_page_tsx_5["rows"]
+    n_flow_n_app_dashboard_parent_payments_page_tsx_5["rows, each linking to its invoice page (centre-scoped)"]
     n_flow_n_app_dashboard_parent_payments_page_tsx_4 --> n_flow_n_app_dashboard_parent_payments_page_tsx_5
     n_flow_n_app_dashboard_supervisor_fees_page_tsx_0["searchParams"]
     n_flow_n_app_dashboard_supervisor_fees_page_tsx_1["parseListParams(INVOICES_SPEC)"]

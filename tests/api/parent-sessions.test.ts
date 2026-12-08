@@ -5,7 +5,7 @@
 //          app/dashboard/parent/sessions/ParentSessionsView.tsx
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { attendanceWord, placeLabel, sessionRows, groupByDay, type SessionInput } from "@/lib/parent-sessions";
+import { attendanceWord, placeLabel, sessionRows, groupByDay, type SessionInput, recentAttendance } from "@/lib/parent-sessions";
 import { relativeDay } from "@/lib/parent-overview";
 import { ParentSessionsView } from "@/app/dashboard/parent/sessions/ParentSessionsView";
 
@@ -112,5 +112,16 @@ describe("ParentSessionsView", () => {
     const t = text(renderToStaticMarkup(h(ParentSessionsView, { v: { ...v, upcoming: [], past: [] } })));
     expect(t).toContain("No upcoming sessions for Aarav.");
     expect(t).toContain("No sessions in the past four weeks.");
+  });
+});
+
+describe("WF-12: recent sessions on the overview say whether the child was there", () => {
+  it("Attended / Absent once marked, Did not run when cancelled, nothing before the register", () => {
+    expect(recentAttendance("COMPLETED", "PRESENT")).toBe("Attended");
+    expect(recentAttendance("COMPLETED", "ABSENT")).toBe("Absent");
+    expect(recentAttendance("CANCELLED", null)).toBe("Did not run");
+    expect(recentAttendance("CANCELLED", "PRESENT")).toBe("Did not run");
+    expect(recentAttendance("COMPLETED", "PENDING")).toBeNull();
+    expect(recentAttendance("LIVE", null)).toBeNull();
   });
 });

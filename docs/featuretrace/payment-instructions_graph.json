@@ -1,0 +1,483 @@
+{
+  "tag": "payment-instructions",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 9,
+  "nodes": [
+    {
+      "file": "app/admin/settings/page.tsx",
+      "tag": "payment-instructions",
+      "layer": "frontend",
+      "description": "\"Payments\": how families pay their invoices (bank transfer, BPAY, at the centre).",
+      "data_flow": "this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)",
+      "related": [
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/capacity.ts",
+        "components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "app/api/academic/centre-settings/payment/route.ts",
+      "tag": "payment-instructions",
+      "layer": "router",
+      "description": "Read/update how families pay (bank transfer, BPAY, at the centre), saved in Center.settings.payment.",
+      "data_flow": "Centre Settings → GET/PUT /api/academic/centre-settings/payment → Center.settings.payment (centre-scoped)",
+      "related": [
+        "lib/payment-instructions.ts, components/PaymentInstructionsForm.tsx, app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/payment-instructions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/parent/page.tsx",
+      "tag": "payment-instructions",
+      "layer": "frontend",
+      "description": "The payments card opens the soonest unpaid invoice: \"Pay now\" only with the centre's instructions set.",
+      "data_flow": "auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)",
+      "related": [
+        "lib/parent-overview.ts",
+        "lib/parent-child.ts",
+        "app/dashboard/parent/ParentDashboardView.tsx",
+        "app/dashboard/parent/ChildPills.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "app/dashboard/parent/payments/[id]/page.tsx",
+      "tag": "payment-instructions",
+      "layer": "frontend",
+      "description": "One invoice for a parent: what is owing, the items and receipts, and how to pay it with",
+      "data_flow": "auth (PARENT) → loadParentInvoice (own children only) → readPaymentInstructions(invoice centre) → howToPay (centre-scoped)",
+      "related": [
+        "lib/parent-invoice.ts",
+        "lib/payment-instructions.ts",
+        "app/dashboard/parent/payments/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/payment-instructions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/parent/payments/page.tsx",
+      "tag": "payment-instructions",
+      "layer": "frontend",
+      "description": "Each invoice links to its own page: \"Pay now\" (how to pay) when owing and the centre",
+      "data_flow": "auth (PARENT) → children → selectedChild(al_child cookie) → that child's invoices (Decimal → .toNumber()) → rows, each linking to its invoice page (centre-scoped)",
+      "related": [
+        "lib/parent-child.ts, lib/finance/display.ts, components/finance/format.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "components/PaymentInstructionsForm.tsx",
+      "tag": "payment-instructions",
+      "layer": "frontend",
+      "description": "Centre Settings → Payments: bank transfer, BPAY and paying at the centre. Families see these",
+      "data_flow": "this form → PUT /api/academic/centre-settings/payment → Center.settings.payment (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx, lib/payment-instructions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/parent-invoice.ts",
+      "tag": "payment-instructions",
+      "layer": "service",
+      "description": "One invoice for a parent: only their own children's, never a draft; amounts as numbers.",
+      "data_flow": "app/dashboard/parent/payments/[id]/page.tsx → loadParentInvoice (parent's children → Invoice + its centre's settings)",
+      "related": [
+        "lib/payment-instructions.ts",
+        "app/dashboard/parent/payments/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/payment-instructions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/payment-instructions.ts",
+      "tag": "payment-instructions",
+      "layer": "domain",
+      "description": "WF-12: how families pay their invoices, set in Centre Settings until an online payment",
+      "data_flow": "Centre Settings form → PUT /api/academic/centre-settings/payment → Center.settings.payment → readPaymentInstructions",
+      "related": [
+        "app/api/academic/centre-settings/payment/route.ts",
+        "components/PaymentInstructionsForm.tsx",
+        "app/dashboard/parent/payments/[id]/page.tsx",
+        "app/dashboard/parent/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/payment-instructions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/payment-instructions.test.ts",
+      "tag": "payment-instructions",
+      "layer": "test",
+      "description": "WF-12: how families pay (bank transfer, BPAY, reception) from Centre Settings, shown on",
+      "data_flow": "tests → lib/payment-instructions, PUT/GET centre-settings/payment, loadParentInvoice, parent invoice page,",
+      "related": [
+        "lib/payment-instructions.ts",
+        "lib/parent-invoice.ts",
+        "app/api/academic/centre-settings/payment/route.ts",
+        "app/dashboard/parent/payments/[id]/page.tsx",
+        "app/dashboard/parent/ParentDashboardView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "prisma.center.findUnique",
+      "type": "data_flow",
+      "label": "this page → prisma.center.findUnique"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "TutoringSettingsForm",
+      "type": "data_flow",
+      "label": "prisma.center.findUnique → TutoringSettingsForm"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "PUT /api/academic/centre-settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/centre-settings/payment/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings/payment",
+      "type": "data_flow",
+      "label": "Centre Settings → GET/PUT /api/academic/centre-settings/payment"
+    },
+    {
+      "from": "app/api/academic/centre-settings/payment/route.ts",
+      "to": "Center.settings.payment (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings/payment → Center.settings.payment (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/payment/route.ts",
+      "to": "lib/payment-instructions.ts, components/PaymentInstructionsForm.tsx, app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "parent's children",
+      "type": "data_flow",
+      "label": "auth → parent's children"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "selectedChild(cookie)",
+      "type": "data_flow",
+      "label": "parent's children → selectedChild(cookie)"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "Prisma (that child only) + starsForStudent",
+      "type": "data_flow",
+      "label": "selectedChild(cookie) → Prisma (that child only) + starsForStudent"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-overview (levelStory, termFigure) + payLabel",
+      "type": "data_flow",
+      "label": "Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "ParentDashboardView (centre-scoped)",
+      "type": "data_flow",
+      "label": "lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-overview.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-child.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "app/dashboard/parent/ChildPills.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/payments/[id]/page.tsx",
+      "to": "loadParentInvoice (own children only)",
+      "type": "data_flow",
+      "label": "auth (PARENT) → loadParentInvoice (own children only)"
+    },
+    {
+      "from": "app/dashboard/parent/payments/[id]/page.tsx",
+      "to": "readPaymentInstructions(invoice centre)",
+      "type": "data_flow",
+      "label": "loadParentInvoice (own children only) → readPaymentInstructions(invoice centre)"
+    },
+    {
+      "from": "app/dashboard/parent/payments/[id]/page.tsx",
+      "to": "howToPay (centre-scoped)",
+      "type": "data_flow",
+      "label": "readPaymentInstructions(invoice centre) → howToPay (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/parent/payments/[id]/page.tsx",
+      "to": "lib/parent-invoice.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/payments/[id]/page.tsx",
+      "to": "lib/payment-instructions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/payments/[id]/page.tsx",
+      "to": "app/dashboard/parent/payments/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "children",
+      "type": "data_flow",
+      "label": "auth (PARENT) → children"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "selectedChild(al_child cookie)",
+      "type": "data_flow",
+      "label": "children → selectedChild(al_child cookie)"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "that child's invoices (Decimal",
+      "type": "data_flow",
+      "label": "selectedChild(al_child cookie) → that child's invoices (Decimal"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": ".toNumber())",
+      "type": "data_flow",
+      "label": "that child's invoices (Decimal → .toNumber())"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "rows, each linking to its invoice page (centre-scoped)",
+      "type": "data_flow",
+      "label": ".toNumber()) → rows, each linking to its invoice page (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/parent/payments/page.tsx",
+      "to": "lib/parent-child.ts, lib/finance/display.ts, components/finance/format.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/PaymentInstructionsForm.tsx",
+      "to": "PUT /api/academic/centre-settings/payment",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/centre-settings/payment"
+    },
+    {
+      "from": "components/PaymentInstructionsForm.tsx",
+      "to": "Center.settings.payment (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/payment → Center.settings.payment (centre-scoped)"
+    },
+    {
+      "from": "components/PaymentInstructionsForm.tsx",
+      "to": "app/admin/settings/page.tsx, lib/payment-instructions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-invoice.ts",
+      "to": "loadParentInvoice (parent's children",
+      "type": "data_flow",
+      "label": "app/dashboard/parent/payments/[id]/page.tsx → loadParentInvoice (parent's children"
+    },
+    {
+      "from": "lib/parent-invoice.ts",
+      "to": "Invoice + its centre's settings)",
+      "type": "data_flow",
+      "label": "loadParentInvoice (parent's children → Invoice + its centre's settings)"
+    },
+    {
+      "from": "lib/parent-invoice.ts",
+      "to": "lib/payment-instructions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-invoice.ts",
+      "to": "app/dashboard/parent/payments/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/payment-instructions.ts",
+      "to": "PUT /api/academic/centre-settings/payment",
+      "type": "data_flow",
+      "label": "Centre Settings form → PUT /api/academic/centre-settings/payment"
+    },
+    {
+      "from": "lib/payment-instructions.ts",
+      "to": "Center.settings.payment",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/payment → Center.settings.payment"
+    },
+    {
+      "from": "lib/payment-instructions.ts",
+      "to": "readPaymentInstructions",
+      "type": "data_flow",
+      "label": "Center.settings.payment → readPaymentInstructions"
+    },
+    {
+      "from": "lib/payment-instructions.ts",
+      "to": "app/api/academic/centre-settings/payment/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/payment-instructions.ts",
+      "to": "components/PaymentInstructionsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/payment-instructions.ts",
+      "to": "app/dashboard/parent/payments/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/payment-instructions.ts",
+      "to": "app/dashboard/parent/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/payment-instructions.test.ts",
+      "to": "lib/payment-instructions, PUT/GET centre-settings/payment, loadParentInvoice, parent invoice page,",
+      "type": "data_flow",
+      "label": "tests → lib/payment-instructions, PUT/GET centre-settings/payment, loadParentInvoice, parent invoice page,"
+    },
+    {
+      "from": "tests/api/payment-instructions.test.ts",
+      "to": "lib/payment-instructions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/payment-instructions.test.ts",
+      "to": "lib/parent-invoice.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/payment-instructions.test.ts",
+      "to": "app/api/academic/centre-settings/payment/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/payment-instructions.test.ts",
+      "to": "app/dashboard/parent/payments/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/payment-instructions.test.ts",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center"
+    ]
+  },
+  "feature_toggles": []
+}
