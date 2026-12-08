@@ -11,7 +11,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PlanItemStatus, SessionStatus } from "@prisma/client";
-import { Armchair, Check, ClipboardCheck, HelpCircle, LayoutGrid, Printer, Video, X, type LucideIcon } from "lucide-react";
+import { Armchair, Check, CheckCircle2, ClipboardCheck, HelpCircle, LayoutGrid, Printer, Video, X, type LucideIcon } from "lucide-react";
 import PlanEditor, { type StudentPlanView } from "@/components/tutoring/PlanEditor";
 import { groupByLocation, LOCATION_LABEL, NEED_LABEL, needsYouNow, type ConsoleLocation, type NeedState } from "@/lib/tutoring/console";
 import { EFFECTIVE_GROUP_SIZE, GROUP_SIZE_WARNING_TEXT, groupSizeWarnings } from "@/lib/tutoring/capacity";
@@ -118,8 +118,10 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   const [note, setNote] = useState("");
   const [starGiven, setStarGiven] = useState<{ enrollmentId: string; label: string } | null>(null);
   const [view, setView] = useState<View>("all");
-  /** "End session" asks once: ending closes the session for every student and can't be undone from here. */
+  /** "End session for all" asks once: ending closes the session for every student and can't be undone from here. */
   const [confirmEnd, setConfirmEnd] = useState(false);
+  /** WF-3a: "End session for [student]" asks once too; holds the enrolment being asked about. */
+  const [confirmEndFor, setConfirmEndFor] = useState<string | null>(null);
   const focused = tiles.find((t) => t.enrollmentId === focusId) ?? null;
 
   // Live view: re-read the server state while the session runs.
@@ -157,6 +159,12 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
       setStarGiven({ enrollmentId: focused.enrollmentId, label });
     }
   }
+  async function endForStudent(t: ConsoleTile): Promise<void> {
+    if (await call(`/api/academic/sessions/${session.id}/students/${t.studentId}/end`, "POST", {})) {
+      setConfirmEndFor(null);
+      router.refresh();
+    }
+  }
   async function setStatus(status: SessionStatus): Promise<void> {
     if (await call(`/api/academic/sessions/${session.id}`, "PUT", { status })) router.refresh();
   }
@@ -167,17 +175,26 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   /** WF-6: marked absent, then seen working in the session. */
   const arrivals = tiles.filter((t) => t.arrived);
   const cols = focused ? "xl:grid-cols-3" : view === "all" ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-3 xl:grid-cols-4";
-  const groups =
-    view === "all"
-      ? [{ key: "all", Icon: LayoutGrid, title: "All students", sub: " · sorted by need", label: "Students by need", tiles }]
-      : groupByLocation(tiles).map((g) => ({
+  // WF-3a: students whose session the tutor has ended leave the working groups for a "Finished" group at the end.
+  const working = tiles.filter((t) => !t.endedAt);
+  const finished = tiles.filter((t) => t.endedAt);
+  const groups = [
+    ...(view === "all"
+      ? working.length
+        ? [{ key: "all", Icon: LayoutGrid, title: finished.length ? "Still working" : "All students", sub: " · sorted by need", label: "Students by need", tiles: working }]
+        : []
+      : groupByLocation(working).map((g) => ({
           key: g.location,
           Icon: GROUP_ICON[g.location],
           title: g.title,
           sub: ` · ${g.tiles.length} student${g.tiles.length === 1 ? "" : "s"}`,
           label: g.title,
           tiles: g.tiles,
-        }));
+        }))),
+    ...(finished.length
+      ? [{ key: "finished", Icon: CheckCircle2, title: "Finished", sub: ` · ${finished.length} student${finished.length === 1 ? "" : "s"}`, label: "Finished students", tiles: finished }]
+      : []),
+  ];
 
   return (
     <div className="flex flex-col">
@@ -225,12 +242,12 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
         )}
         {session.status === "LIVE" && !confirmEnd && (
           <button type="button" disabled={busy} onClick={() => setConfirmEnd(true)} className={`${INK_BTN} bg-ink hover:bg-[#2A3442] dark:bg-gray-600 dark:hover:bg-gray-500`}>
-            End session
+            End session for all
           </button>
         )}
         {session.status === "LIVE" && confirmEnd && (
           <span role="group" aria-label="End this session for everyone?" className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium text-ink dark:text-white">End for everyone?</span>
+            <span className="text-sm font-medium text-ink dark:text-white">{finished.length ? "End for everyone still working?" : "End for everyone?"}</span>
             <button type="button" autoFocus disabled={busy} onClick={() => setConfirmEnd(false)} className={OUTLINE_BTN}>
               Keep going
             </button>
@@ -340,6 +357,30 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                 </>
               )}
             </div>
+
+            {/* WF-3a: end this student's part while the others keep working. */}
+            {session.status === "LIVE" &&
+              (focused.endedAt ? (
+                <p data-testid="ended-for-student" className="text-[13px] text-ink-2 dark:text-gray-300">
+                  Session ended for {focused.studentName.split(" ")[0]} at {formatInZone(focused.endedAt, session.timeZone, "time")}.
+                </p>
+              ) : confirmEndFor === focused.enrollmentId ? (
+                <div role="group" aria-label={`End the session for ${focused.studentName}?`} className="flex flex-wrap items-center gap-2">
+                  <span className="text-[13px] font-medium text-ink dark:text-white">
+                    End for {focused.studentName.split(" ")[0]}? They can&apos;t start work or ask for help after this.
+                  </span>
+                  <button type="button" autoFocus disabled={busy} onClick={() => setConfirmEndFor(null)} className={OUTLINE_BTN}>
+                    Keep going
+                  </button>
+                  <button type="button" disabled={busy} onClick={() => endForStudent(focused)} className={`${INK_BTN} bg-[#C2362B] hover:bg-[#9B2A20]`}>
+                    Yes, end for {focused.studentName.split(" ")[0]}
+                  </button>
+                </div>
+              ) : (
+                <button type="button" disabled={busy} onClick={() => setConfirmEndFor(focused.enrollmentId)} className={`${OUTLINE_BTN} self-start`}>
+                  End session for {focused.studentName.split(" ")[0]}
+                </button>
+              ))}
 
             {(focused.help || (focused.location === "online" && session.videoHref)) && (
               <div className="flex flex-col gap-3">

@@ -138,6 +138,7 @@ model User {
 
   // NEW: Student session enrollments (for personalized session content)
   studentSessionEnrollments StudentSessionEnrollment[] @relation("StudentEnrollments")
+  endedSessionEnrollments   StudentSessionEnrollment[] @relation("EnrollmentEndedBy")
 
   // NEW: Tutor sessions (sessions where this user is the tutor)
   tutorSessions Session[] @relation("TutorSessions")
@@ -544,6 +545,12 @@ model StudentSessionEnrollment {
   activeMs     Int       @default(0) // accumulated active time
   lastActiveAt DateTime?
 
+  // WF-3a: the tutor ended the session for this student (one student, or everyone via "End session for all" / the expiry job).
+  // Null = still open. endedById null with endedAt set = ended by the expiry job.
+  endedAt   DateTime?
+  endedById String?
+  endedBy   User?     @relation("EnrollmentEndedBy", fields: [endedById], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -563,6 +570,7 @@ model StudentSessionEnrollment {
   @@index([studentId])
   @@index([courseId])
   @@index([lessonId])
+  @@index([endedById])
 }
 
 // Gamification Profile - XP, levels, and achievements

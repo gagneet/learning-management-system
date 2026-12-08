@@ -22,25 +22,28 @@ mindmap
       m12["app/api/academic/sessions/#91;sessionId#93;/route.ts"]
       m13["lib/audit.ts"]
       m14["lib/tutoring/consent.ts"]
-    m15["Code: model"]
-      m16["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m17["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m18["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m19["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
-      m20["prisma/schema.prisma"]
-    m21["Stores"]
-      m22["Session (PostgreSQL table)"]
-      m23["User (PostgreSQL table)"]
-      m24["AuditEvent (PostgreSQL table)"]
-      m25["GuardianConsent (PostgreSQL table)"]
-      m26["VideoParticipant (PostgreSQL table)"]
-    m27["Gaps"]
-      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
-      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
-      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
-      m32["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
-      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
+      m15["lib/tutoring/session-end.ts"]
+    m16["Code: model"]
+      m17["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m18["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m19["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m20["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
+      m21["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m22["prisma/schema.prisma"]
+    m23["Stores"]
+      m24["Session (PostgreSQL table)"]
+      m25["User (PostgreSQL table)"]
+      m26["AuditEvent (PostgreSQL table)"]
+      m27["GuardianConsent (PostgreSQL table)"]
+      m28["StudentSessionEnrollment (PostgreSQL table)"]
+      m29["VideoParticipant (PostgreSQL table)"]
+    m30["Gaps"]
+      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/academic/sessions/#91;sessionId#93;/route.ts"]
+      m32["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
+      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/route.ts"]
+      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m35["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/create/route.ts"]
+      m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/sessions/#91;id#93;/video/token/route.ts"]
 ```
 
 ## Endpoints
@@ -49,7 +52,7 @@ mindmap
 |---|---|---|---|---|---|
 | GET | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:7 | none found | Session, User | exact |
 | POST | `/api/sessions/{id}/video/create` | app/api/sessions/[id]/video/create/route.ts:16 | none found | AuditEvent, GuardianConsent, Session | exact |
-| PUT | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:17 | none found | AuditEvent, Session | exact |
+| PUT | `/api/sessions/{id}` | app/api/sessions/[id]/route.ts:17 | none found | AuditEvent, Session, StudentSessionEnrollment | exact |
 | DELETE | `/api/sessions/{id}/video/create` | app/api/sessions/[id]/video/create/route.ts:155 | none found | AuditEvent, Session | exact |
 | GET | `/api/sessions/{id}/video/token` | app/api/sessions/[id]/video/token/route.ts:13 | none found | GuardianConsent, Session, VideoParticipant | exact |
 
@@ -67,10 +70,12 @@ None found.
 | app/api/sessions/[id]/video/token/route.ts | router |
 | lib/audit.ts | service |
 | lib/tutoring/consent.ts | service |
+| lib/tutoring/session-end.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201030000_tutoring_group_size/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/migrations/20261201120000_guardian_consent/migration.sql | model |
+| prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -94,7 +99,7 @@ Start with `repolens analyze --query sessions`. If you add runtime telemetry, ca
 |---|---|---|---|---|
 | `GET /api/sessions/{id}` | feature endpoint | no static caller found → GET /api/sessions/{id} → app/api/sessions/[id]/route.ts:7 → Session → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/sessions/{id}/video/create` | feature endpoint | no static caller found → POST /api/sessions/{id}/video/create → app/api/sessions/[id]/video/create/route.ts:16 → AuditEvent → GuardianConsent → Session | the client and handler locations, then each store boundary | exact |
-| `PUT /api/sessions/{id}` | feature endpoint | no static caller found → PUT /api/sessions/{id} → app/api/sessions/[id]/route.ts:17 → AuditEvent → Session | the client and handler locations, then each store boundary | exact |
+| `PUT /api/sessions/{id}` | feature endpoint | no static caller found → PUT /api/sessions/{id} → app/api/sessions/[id]/route.ts:17 → AuditEvent → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/sessions/{id}/video/create` | feature endpoint | no static caller found → DELETE /api/sessions/{id}/video/create → app/api/sessions/[id]/video/create/route.ts:155 → AuditEvent → Session | the client and handler locations, then each store boundary | exact |
 | `GET /api/sessions/{id}/video/token` | feature endpoint | no static caller found → GET /api/sessions/{id}/video/token → app/api/sessions/[id]/video/token/route.ts:13 → GuardianConsent → Session → VideoParticipant | the client and handler locations, then each store boundary | exact |
 

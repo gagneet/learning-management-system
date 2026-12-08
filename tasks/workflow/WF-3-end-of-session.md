@@ -15,7 +15,7 @@ student finished, nothing decided whether they repeat or move on, and the parent
 
 | Slice | Goal | Needs |
 |---|---|---|
-| WF-3a | **End session for all** (rename) and **End session for [student]** on the student's panel: sets `endedAt`, the student's screen says it has finished for them, tile moves to "Finished" | migration: `endedAt`, `endedById`, `wrapUpAt` on the enrolment |
+| WF-3a ✅ | **End session for all** (rename) and **End session for [student]** on the student's panel: sets `endedAt`, the student's screen says it has finished for them, tile moves to "Finished" | done: `WF-3a-end-for-one.md` (`endedAt`, `endedById`; `wrapUpAt` moves to WF-3b) |
 | WF-3b | **Wrap-up** opened by either end: register pre-filled from presence, what each student did, outcome per lesson (suggested, tutor confirms), a note for the family; "wrap-up outstanding" on Today's Sessions and Today in the centre | `SessionOutcome`; decisions 2, 3, 4 |
 | WF-3c | **Reopen** (ended by mistake, or back after a break): session or one student, until the wrap-up is saved, audited | decisions 1, 7 |
 | WF-3d | **Continue next time**: unfinished plan items are held and start the student's next plan, or go out as homework | `SessionPlanItem.carriedFromId`; decision 6 |
@@ -37,7 +37,7 @@ student finished, nothing decided whether they repeat or move on, and the parent
 **Still open from the first step**
 - Plan items on a Completed session are still editable (Done / Skip / minutes): lock them once the wrap-up exists
 - Student Home after the end still shows "Now" / "Continue": show "Today's session has finished" with what was done
-- No component test renders the whole `TutorConsole` (confirm step): add with WF-3a
+- ~~No component test renders the whole `TutorConsole`~~: `tests/api/tutor-console-render.test.ts` (WF-3a; the click-through of the confirm step is still E2E-only)
 
 ## Product-owner decisions (2026-12-08)
 

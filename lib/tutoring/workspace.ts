@@ -47,10 +47,13 @@ export interface StudentWorkspaceView {
   items: WorkspaceItem[];
   currentItemId: string | null;
   openHelpRequest: { id: string; status: string; responseText: string | null } | null;
+  /** WF-3a: when the tutor ended the session for this student (ISO); null while they are still working. */
+  endedAt: string | null;
 }
 
 const SELECT = {
   id: true,
+  endedAt: true,
   session: {
     select: {
       id: true,
@@ -131,5 +134,6 @@ export async function loadStudentWorkspace(
     items,
     currentItemId: currentPlanItem(items)?.id ?? null,
     openHelpRequest: row.helpRequests[0] ?? null,
+    endedAt: row.endedAt?.toISOString() ?? null,
   };
 }

@@ -59,7 +59,8 @@
       "callers": [],
       "stores": [
         "AuditEvent",
-        "Session"
+        "Session",
+        "StudentSessionEnrollment"
       ],
       "resolution": [
         "exact"
@@ -134,6 +135,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutoring/session-end.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
       "layer": "model"
     },
@@ -147,6 +152,10 @@
     },
     {
       "path": "prisma/migrations/20261201120000_guardian_consent/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208120000_enrollment_ended/migration.sql",
       "layer": "model"
     },
     {
@@ -169,6 +178,10 @@
     },
     {
       "name": "GuardianConsent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentSessionEnrollment",
       "kind": "postgres_table"
     },
     {
@@ -278,7 +291,8 @@
           "PUT /api/sessions/{id}",
           "app/api/sessions/[id]/route.ts:17",
           "AuditEvent",
-          "Session"
+          "Session",
+          "StudentSessionEnrollment"
         ],
         "caller_locations": [],
         "handler_locations": [
@@ -286,7 +300,8 @@
         ],
         "stores": [
           "AuditEvent",
-          "Session"
+          "Session",
+          "StudentSessionEnrollment"
         ],
         "resolution": [
           "exact"

@@ -9,7 +9,7 @@ Analysis complete: **no**
 
 | Output | What it holds | Limit |
 |---|---|---|
-| [openapi.json](openapi.json) | 152 operations, 4 unserved calls | Paths, methods and path parameters come from route declarations; request and response schemas are only named when the source declares a model, and every unresolved part is listed in `x-repolens-gaps` rather than guessed (conservatively: `authentication` and `query parameters` are listed on every operation). A route that answers every method (a Pages Router API route) is under the path-item extension `x-repolens-any-method`, which Swagger UI and client generators do not show. |
+| [openapi.json](openapi.json) | 153 operations, 4 unserved calls | Paths, methods and path parameters come from route declarations; request and response schemas are only named when the source declares a model, and every unresolved part is listed in `x-repolens-gaps` rather than guessed (conservatively: `authentication` and `query parameters` are listed on every operation). A route that answers every method (a Pages Router API route) is under the path-item extension `x-repolens-any-method`, which Swagger UI and client generators do not show. |
 | [schema.md](schema.md) ([.mmd](schema.mmd)) | 116 stores | The ER diagram shows only columns declared in scanned `CREATE TABLE`/`ALTER TABLE` DDL or a PostgreSQL Prisma schema, and relationships declared as foreign keys; MongoDB fields are not inferred. SQL files apply in path order, with `DROP TABLE`, `DROP COLUMN`, `RENAME` and `SET`/`DROP NOT NULL` applied; a dropped constraint is not, and `public.t` and `t` are separate tables. |
 | [architecture.md](architecture.md) ([.mmd](architecture.mmd)) | 51 feature groups | Feature groups are route areas named by their first path segment, not business features, and the edges are static evidence, not observed traffic. |
 | [debugging.md](debugging.md) | static trace plans for 51 feature groups | Trace points are candidates from static evidence. Repository Lens installs no runtime instrumentation and cannot prove which path executes in production. |
@@ -19,7 +19,7 @@ Analysis complete: **no**
 
 - [about](features/about.md) ([context](features/about.context.json)): 1 page, 0 endpoints, 0 stores
 - [absences](features/absences.md) ([context](features/absences.context.json)): 0 pages, 1 endpoint, 7 stores
-- [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 42 endpoints, 27 stores
+- [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 43 endpoints, 27 stores
 - [admin](features/admin.md) ([context](features/admin.context.json)): 11 pages, 0 endpoints, 7 stores
 - [assessment-export](features/assessment-export.md) ([context](features/assessment-export.context.json)): 0 pages, 1 endpoint, 1 store
 - [assessment-grid](features/assessment-grid.md) ([context](features/assessment-grid.context.json)): 0 pages, 1 endpoint, 3 stores
@@ -56,7 +56,7 @@ Analysis complete: **no**
 - [promotion-tests](features/promotion-tests.md) ([context](features/promotion-tests.context.json)): 0 pages, 6 endpoints, 11 stores
 - [recordings](features/recordings.md) ([context](features/recordings.context.json)): 0 pages, 1 endpoint, 0 stores
 - [rooms](features/rooms.md) ([context](features/rooms.context.json)): 0 pages, 1 endpoint, 0 stores
-- [sessions](features/sessions.md) ([context](features/sessions.context.json)): 0 pages, 5 endpoints, 5 stores
+- [sessions](features/sessions.md) ([context](features/sessions.context.json)): 0 pages, 5 endpoints, 6 stores
 - [student-goals](features/student-goals.md) ([context](features/student-goals.context.json)): 0 pages, 5 endpoints, 5 stores
 - [student-placements](features/student-placements.md) ([context](features/student-placements.context.json)): 0 pages, 7 endpoints, 12 stores
 - [student-traits](features/student-traits.md) ([context](features/student-traits.context.json)): 0 pages, 2 endpoints, 4 stores

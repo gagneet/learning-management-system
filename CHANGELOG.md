@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **End the session for one student** (WF-3a): the console's focus panel has "End session for [name]" (asks once). That student's tile moves to a "Finished" group, their screen says "Your tutor has finished this session for you", and they can no longer start or finish work, ask for help or add photos; the rest of the group keeps working. `POST /api/academic/sessions/[sessionId]/students/[studentId]/end`, audited.
+- `StudentSessionEnrollment.endedAt` / `endedById` (migration `20261208120000_enrollment_ended`). "End session for all" and the session-expiry check stamp every enrolment still open.
+
+### Changed
+- The console's "End session" button reads "End session for all".
+
 ## [2.0.0-beta.6] - 2026-12-08
 
 Sixth pre-release of the AetherLearn redesign: fixes from a walkthrough of one live session in every role (tutor and two students at once, then parent, supervisor, super admin, assessor). The findings and what is left are in `tasks/workflow/` (WF-1 to WF-14).

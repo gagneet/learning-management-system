@@ -101,6 +101,7 @@ export const PAPER_ENROLMENT_SELECT = {
   centreId: true,
   studentId: true,
   sessionId: true,
+  endedAt: true,
   session: { select: { tutorId: true, status: true } },
   student: { select: { parentId: true } },
 } as const;

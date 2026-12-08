@@ -146,6 +146,15 @@ describe("PATCH /api/academic/plan-items/[id]", () => {
     expect(auditUpdate).not.toHaveBeenCalled();
   });
 
+  it("WF-3a: once the tutor has ended the session for a student, the student can't change their plan", async () => {
+    asUser("STUDENT", "st1");
+    db.sessionPlanItem.findUnique.mockResolvedValue(item({ enrollment: { studentId: "st1", endedAt: new Date(), session: { tutorId: "t1", status: "LIVE", centreId: "c1" } } }));
+    const refused = await patchItem(req("/x", "PATCH", { status: "IN_PROGRESS" }), ctx("i1"));
+    expect(refused.status).toBe(409);
+    expect(((await refused.json()) as { error: string }).error).toMatch(/finished this session for you/);
+    expect(db.sessionPlanItem.updateMany).not.toHaveBeenCalled();
+  });
+
   it("WF-7: a student cannot finish computer practice without handing the exercise in; the tutor still can", async () => {
     asUser("STUDENT", "st1");
     db.sessionPlanItem.findUnique.mockResolvedValue(item({ exerciseId: "x1" }));

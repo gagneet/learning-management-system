@@ -13,7 +13,7 @@ and "Kept trying" star reaching the student; the absent → catch-up chain; the 
 |---|---|---|---|
 | [WF-1](WF-1-centre-time-everywhere.md) | Every date and time is centre time, day-first | P1 | Helper + 13 screens done; remaining screens listed |
 | [WF-2](WF-2-student-join.md) | A student's Join button never dead-ends | P1 | Done |
-| [WF-3](WF-3-end-of-session.md) | Ending, resuming and reporting a session | P1 | First step done; WF-3a to WF-3f specified, **seven decisions needed** (`docs/research/session-close-and-resume.md`) |
+| [WF-3](WF-3-end-of-session.md) | Ending, resuming and reporting a session | P1 | First step done; **WF-3a done** (unreleased); decisions 1, 2, 5 taken 2026-12-08, 3, 4, 6, 7 still open |
 | [WF-4](WF-4-small-fixes.md) | Small fixes found on the way | P2 | Done |
 | [WF-5](WF-5-sessions-never-started.md) | A session nobody started is resolved, not left "Scheduled" | P1 | Done (no schema change); follow-ups listed |
 | [WF-6](WF-6-register-and-console.md) | The register and the live console agree | P1 | Arrival warning and catch-up withdrawal done; one-tap presence todo |

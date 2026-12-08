@@ -779,6 +779,8 @@ erDiagram
     timestamp_3 lastActiveAt
     timestamp_3 createdAt
     timestamp_3 updatedAt
+    timestamp_3 endedAt
+    text endedById FK
   }
   e57["StudentStrengthWeakness"] {
     text id PK
@@ -1130,7 +1132,7 @@ erDiagram
   e58 }o--|| e26 : "foreign key"
   e56 }o--o| e40 : "foreign key"
   e56 }o--|| e49 : "foreign key"
-  e56 }o--|| e63 : "foreign key"
+  e56 }o--o| e63 : "foreign key"
   e56 }o--|| e20 : "foreign key"
   e56 }o--o| e26 : "foreign key"
   e61 }o--|| e63 : "foreign key"

@@ -15,6 +15,7 @@ import { preventCentreIdInjection } from "@/lib/tenancy";
 import { isOneOf, tenancyErrorResponse } from "@/lib/academic/route-helpers";
 import { canTransition } from "@/lib/tutoring/plan";
 import { recordWork } from "@/lib/tutoring/work-record";
+import { ENDED_FOR_STUDENT } from "@/lib/tutoring/session-end";
 
 const STAFF: readonly string[] = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR", "TEACHER"];
 const STUDENT_KINDS: readonly PlanItemKind[] = ["COMPUTER", "WRITTEN"];
@@ -49,7 +50,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const item = await prisma.sessionPlanItem.findUnique({
     where: { id },
-    include: { enrollment: { select: { studentId: true, session: { select: { tutorId: true, status: true, centreId: true } } } } },
+    include: { enrollment: { select: { studentId: true, endedAt: true, session: { select: { tutorId: true, status: true, centreId: true } } } } },
   });
   // Not visible to this user → 404 (do not reveal other students' or centres' plans)
   const { session: s, studentId } = item?.enrollment ?? { session: null, studentId: null };
@@ -68,6 +69,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (isEdit) return bad("Only the tutor can change the plan", 403);
     if (!STUDENT_KINDS.includes(item.kind)) return bad("The tutor marks tutor-led work", 403);
     if (s.status !== "LIVE") return bad("The session is not running", 409);
+    if (item.enrollment.endedAt) return bad(ENDED_FOR_STUDENT, 409);
     // WF-7: "I've finished" on computer practice needs the practice handed in. Handing it in marks the item done itself;
     // the tutor can still mark it Done or Skip. Items with no exercise attached can be finished by the student.
     if (status === "DONE" && item.kind === "COMPUTER" && item.exerciseId) {

@@ -44,6 +44,7 @@
 | `parent-overview` | 6 | domain, frontend, test | — | — |
 | `parent-sessions` | 4 | domain, frontend, test | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
+| `session-end` | 4 | router, service, test | — | — |
 | `session-expiry` | 3 | script, service, test | — | — |
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |

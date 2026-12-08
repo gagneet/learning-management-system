@@ -63,6 +63,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261208120000_enrollment_ended/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }

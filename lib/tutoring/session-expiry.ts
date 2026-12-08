@@ -11,6 +11,7 @@ import type { SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sessionEnd } from "@/lib/tutoring/my-day";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
+import { endOpenEnrolments } from "@/lib/tutoring/session-end";
 
 export { sessionEnd };
 
@@ -35,7 +36,10 @@ export async function closeExpiredSessions(now: Date = new Date(), centreId?: st
     select: { id: true, status: true, startTime: true, endTime: true, duration: true },
   });
   const ids = live.filter((s) => isExpired(s, now)).map((s) => s.id);
-  if (ids.length) await prisma.session.updateMany({ where: { id: { in: ids }, status: "LIVE" }, data: { status: "COMPLETED" } });
+  if (ids.length) {
+    await prisma.session.updateMany({ where: { id: { in: ids }, status: "LIVE" }, data: { status: "COMPLETED" } });
+    await endOpenEnrolments(ids, now, null); // WF-3a: the students still open end with the session
+  }
   return ids;
 }
 

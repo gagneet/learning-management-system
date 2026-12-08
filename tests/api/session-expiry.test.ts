@@ -10,7 +10,7 @@ import { sessionStatusLabel, upNext } from "@/lib/tutoring/my-day";
 import { isAfter } from "@/lib/tutoring/run-sheet";
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { session: { findMany: vi.fn(), updateMany: vi.fn() }, helpRequest: { findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn() } },
+  prisma: { session: { findMany: vi.fn(), updateMany: vi.fn() }, studentSessionEnrollment: { updateMany: vi.fn() }, helpRequest: { findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn() } },
 }));
 const m = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 
@@ -51,11 +51,14 @@ describe("closeExpiredSessions", () => {
     expect(m(prisma.session.findMany).mock.calls[0][0].where).toEqual({ status: "LIVE", centreId: "c1", startTime: { lt: now } });
     // Re-checks LIVE so a tutor's own End (or Cancel) in between wins.
     expect(m(prisma.session.updateMany).mock.calls[0][0]).toEqual({ where: { id: { in: ["old"] }, status: "LIVE" }, data: { status: "COMPLETED" } });
+    // WF-3a: the students still open in the closed session are ended too (by nobody: the job).
+    expect(m(prisma.studentSessionEnrollment.updateMany).mock.calls[0][0]).toEqual({ where: { sessionId: { in: ["old"] }, endedAt: null }, data: { endedAt: now, endedById: null } });
   });
   it("writes nothing when nothing has expired", async () => {
     m(prisma.session.findMany).mockResolvedValue([{ id: "now", status: "LIVE", startTime: ago(20), endTime: null, duration: 90 }]);
     expect(await closeExpiredSessions(now)).toEqual([]);
     expect(prisma.session.updateMany).not.toHaveBeenCalled();
+    expect(prisma.studentSessionEnrollment.updateMany).not.toHaveBeenCalled();
     expect(m(prisma.session.findMany).mock.calls[0][0].where).toEqual({ status: "LIVE", startTime: { lt: now } }); // the job: every centre
   });
 });

@@ -207,6 +207,14 @@ describe("POST — tutor is notified", () => {
     expect(m(prisma.helpRequest.create).mock.calls[0][0].data.exerciseId).toBeUndefined();
   });
 
+  it("WF-3a negative: no help request once the tutor has ended the session for this student", async () => {
+    m(prisma.studentSessionEnrollment.findUnique).mockResolvedValue({
+      studentId: "s1", centreId: "c1", endedAt: new Date(), session: { id: "sess1", title: "Maths", status: "LIVE", tutorId: "t1" },
+    });
+    expect((await post({ sessionEnrollmentId: "e1" })).status).toBe(409);
+    expect(prisma.helpRequest.create).not.toHaveBeenCalled();
+  });
+
   it("no notification when the request is refused (already one open)", async () => {
     m(prisma.helpRequest.findFirst).mockResolvedValue({ id: "h1" });
     expect((await post({ sessionEnrollmentId: "e1" })).status).toBe(409);

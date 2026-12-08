@@ -77,6 +77,13 @@ describe("loadStudentWorkspace", () => {
     expect(ws?.session).toMatchObject({ title: "Tuesday Maths", tutorName: "Ms Tutor", startTime: "2026-12-01T05:00:00.000Z" });
   });
 
+  it("WF-3a: says when the tutor ended the session for this student (null while still working)", async () => {
+    findFirst.mockResolvedValue(row);
+    expect((await loadStudentWorkspace(db, student, "sess1"))?.endedAt).toBeNull();
+    findFirst.mockResolvedValue({ ...row, endedAt: new Date("2026-12-01T05:40:00Z") });
+    expect((await loadStudentWorkspace(db, student, "sess1"))?.endedAt).toBe("2026-12-01T05:40:00.000Z");
+  });
+
   it("carries the centre's timezone so the screen shows centre time; an invalid one falls back to the default", async () => {
     findFirst.mockResolvedValue(row);
     expect((await loadStudentWorkspace(db, student, "sess1"))?.session.timeZone).toBe("Australia/Perth");

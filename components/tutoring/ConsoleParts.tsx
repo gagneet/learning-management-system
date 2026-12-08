@@ -34,6 +34,8 @@ export interface ConsoleTile {
   register?: string | null;
   /** Marked Absent but active since (lib/tutoring/console.ts arrivedAfterAbsent). */
   arrived?: boolean;
+  /** WF-3a: when the tutor ended the session for this student (ISO); null or absent = still working. */
+  endedAt?: string | null;
 }
 
 export const KIND: Record<PlanItemKind, { label: string; Icon: LucideIcon }> = {

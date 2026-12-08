@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { auditUpdate } from "@/lib/audit";
+import { endOpenEnrolments } from "@/lib/tutoring/session-end";
 import { Role, SessionStatus } from "@prisma/client";
 import { isOneOf, parseDate } from "@/lib/academic/route-helpers";
 
@@ -257,6 +258,11 @@ export async function PUT(
         },
       },
     });
+
+    // WF-3a: "End session for all" ends every student still working; one ended earlier keeps their own time.
+    if (status === "COMPLETED" && existingSession.status !== "COMPLETED") {
+      await endOpenEnrolments([sessionId], new Date(), user.id);
+    }
 
     await auditUpdate(
       user.id,

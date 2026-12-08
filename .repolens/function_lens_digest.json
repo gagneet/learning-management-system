@@ -30,7 +30,6 @@
   "anonymous@158:32",
   "anonymous@15:12",
   "anonymous@162:24",
-  "anonymous@173:35",
   "anonymous@178:16",
   "anonymous@178:32",
   "anonymous@180:42",
@@ -51,7 +50,6 @@
   "anonymous@33:12",
   "anonymous@35:44",
   "anonymous@35:60",
-  "anonymous@37:26",
   "anonymous@39:12",
   "anonymous@39:36",
   "anonymous@43:31",
@@ -103,6 +101,7 @@
   "day",
   "dayKey",
   "dayLabel",
+  "endForStudent",
   "enrollment",
   "expectedYear",
   "fill",
@@ -224,18 +223,18 @@
   "lib/tutoring/session-capacity.ts::reserveSessionSeats",
   "lib/tutoring/work-record.ts::recordWork"
  ],
- "content_sha256": "35220746b396ef3b79903ec477b5119c44450d94158e8cad7ee3d3ffb596f0be",
+ "content_sha256": "1ef780e19e61fe4fbdb7e52c45a3469463534f0e0092013088f5602ba7164e7c",
  "counts": {
   "ambiguous_edges": 618,
   "duplicate_stable_ids": 0,
   "guarded": 0,
-  "javascript": 3238,
+  "javascript": 3249,
   "python": 0,
   "routed": 0,
   "stable_ids": 0,
   "tests_name_ambiguous": 618,
-  "total": 3238,
-  "untested_upper_bound": 2465
+  "total": 3249,
+  "untested_upper_bound": 2469
  },
  "javascript_parser": "tree-sitter",
  "limits": [

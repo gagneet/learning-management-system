@@ -23,21 +23,22 @@ mindmap
     m13["Code: model"]
       m14["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m15["prisma/migrations/20261201040000_work_record/migration.sql"]
-      m16["prisma/schema.prisma"]
-    m17["Code: frontend"]
-      m18["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
-      m19["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
-    m20["Stores"]
-      m21["StudentSessionEnrollment (PostgreSQL table)"]
-      m22["ActivityLog (PostgreSQL table)"]
-      m23["User (PostgreSQL table)"]
-      m24["TutorNote (PostgreSQL table)"]
-      m25["AuditEvent (PostgreSQL table)"]
-    m26["Gaps"]
-      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
+      m16["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m17["prisma/schema.prisma"]
+    m18["Code: frontend"]
+      m19["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
+      m20["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
+    m21["Stores"]
+      m22["StudentSessionEnrollment (PostgreSQL table)"]
+      m23["ActivityLog (PostgreSQL table)"]
+      m24["User (PostgreSQL table)"]
+      m25["TutorNote (PostgreSQL table)"]
+      m26["AuditEvent (PostgreSQL table)"]
+    m27["Gaps"]
       m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
       m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/route.ts"]
+      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
+      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/route.ts"]
 ```
 
 ## Endpoints
@@ -66,6 +67,7 @@ None found.
 | lib/tutoring/work-record.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201040000_work_record/migration.sql | model |
+| prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

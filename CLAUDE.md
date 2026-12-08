@@ -492,7 +492,7 @@ If deployment fails or issues occur:
 
 ### Live Sessions
 - Providers: Teams, Zoom, Chime, Other
-- Session status: SCHEDULED, LIVE, COMPLETED, CANCELLED. A tutor starts/ends a session; a LIVE session past its end + 15 min is closed automatically (`lib/tutoring/session-expiry.ts`, via `proxy.ts` and `job:closeExpiredSessions`), and the same check closes help requests left on ended sessions (`closeHelpForEndedSessions`). A session still SCHEDULED after its end is "never started" (`neverStarted()` in `lib/tutoring/run-sheet.ts`): its tutor or a centre leader resolves it with `components/tutoring/ResolveSession.tsx` (ran → COMPLETED, did not run → CANCELLED)
+- Session status: SCHEDULED, LIVE, COMPLETED, CANCELLED. A tutor starts/ends a session; a LIVE session past its end + 15 min is closed automatically (`lib/tutoring/session-expiry.ts`, via `proxy.ts` and `job:closeExpiredSessions`), and the same check closes help requests left on ended sessions (`closeHelpForEndedSessions`). A tutor can also end the session for **one student** (`StudentSessionEnrollment.endedAt`, `lib/tutoring/session-end.ts`): student write routes ask `studentCanWork()` / refuse with `ENDED_FOR_STUDENT`; "End session for all" and the expiry job stamp every enrolment still open A session still SCHEDULED after its end is "never started" (`neverStarted()` in `lib/tutoring/run-sheet.ts`): its tutor or a centre leader resolves it with `components/tutoring/ResolveSession.tsx` (ran → COMPLETED, did not run → CANCELLED)
 - Attendance tracking with join/leave times
 - Recording and transcript URLs
 
