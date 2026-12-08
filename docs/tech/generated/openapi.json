@@ -373,6 +373,49 @@
         ]
       }
     },
+    "/api/academic/centre-settings/session-reports": {
+      "put": {
+        "operationId": "put_api_academic_centre_settings_session_reports",
+        "summary": "Handled by PUT (app/api/academic/centre-settings/session-reports/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/session-reports/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/ReviewReportsForm.tsx:21"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/academic/centre-settings/supervisor-money": {
       "get": {
         "operationId": "get_api_academic_centre_settings_supervisor_money",
@@ -1580,6 +1623,66 @@
         ]
       }
     },
+    "/api/academic/session-reports/{id}": {
+      "patch": {
+        "operationId": "patch_api_academic_session_reports_id",
+        "summary": "Handled by PATCH (app/api/academic/session-reports/[id]/route.ts)",
+        "tags": [
+          "academic"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/academic/session-reports/[id]/route.ts",
+          "line": 23
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/tutoring/ReportReview.tsx:24"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionReport",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "academic",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/academic/sessions/by-date": {
       "get": {
         "operationId": "get_api_academic_sessions_by_date",
@@ -2415,7 +2518,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
-          "line": 65
+          "line": 70
         },
         "x-repolens-resolution": [
           "exact"
@@ -2445,6 +2548,10 @@
             "kind": "postgres_table"
           },
           {
+            "name": "Notification",
+            "kind": "postgres_table"
+          },
+          {
             "name": "PlatformSetting",
             "kind": "postgres_table"
           },
@@ -2461,11 +2568,19 @@
             "kind": "postgres_table"
           },
           {
+            "name": "SessionReport",
+            "kind": "postgres_table"
+          },
+          {
             "name": "StudentAgeAssessment",
             "kind": "postgres_table"
           },
           {
             "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "TutorStar",
             "kind": "postgres_table"
           },
           {

@@ -20,11 +20,18 @@ vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/tutoring/carry-over", () => ({ carryAfterWrapUp: vi.fn() }));
 vi.mock("@/lib/tutoring/outcome-progress", () => ({ applyAdvances: vi.fn().mockResolvedValue([]) }));
 vi.mock("@/lib/academic/lesson-progress", () => ({ refreshLessonProgress: vi.fn() }));
+vi.mock("@/lib/tutoring/session-report-db", () => ({
+  releasedEnrolments: vi.fn().mockResolvedValue(new Set()),
+  saveReports: vi.fn().mockResolvedValue([]),
+  notifyReleased: vi.fn(),
+  ReportReleasedError: class extends Error {},
+}));
 vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn() }));
 vi.mock("@/lib/tutoring/close-settings", () => ({ closeSettingsFor: vi.fn().mockResolvedValue({ reopenMinutes: 5, wrapUpDays: 7 }) }));
 vi.mock("@/lib/prisma", () => {
   const client = {
     session: { findUnique: vi.fn() },
+    tutorStar: { findMany: vi.fn().mockResolvedValue([]) },
     studentSessionEnrollment: { findMany: vi.fn(), update: vi.fn() },
     attendanceRecord: { findMany: vi.fn() },
     sessionOutcome: { deleteMany: vi.fn(), createMany: vi.fn() },
@@ -111,7 +118,7 @@ const post = (body: unknown, sessionId = "sess1"): Promise<Response> =>
   wrapUp(new NextRequest(`http://x/api/academic/sessions/${sessionId}/wrap-up`, { method: "POST", body: JSON.stringify(body) }), {
     params: Promise.resolve({ sessionId }),
   });
-const SESSION = { id: "sess1", tutorId: "t1", centreId: "c1", status: "COMPLETED", startTime: T0, endTime: at(60), duration: 60 };
+const SESSION = { centre: { settings: null }, id: "sess1", tutorId: "t1", centreId: "c1", status: "COMPLETED", startTime: T0, endTime: at(60), duration: 60 };
 const ENROLMENT = {
   id: "e1", studentId: "s1", endedAt: null, joinedAt: at(1), wrapUpAt: null, familyNote: null,
   student: { name: "Ava" },

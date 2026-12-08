@@ -1,12 +1,14 @@
 // @featuretrace:session-wrap-up — Save the wrap-up for students whose part of the session has ended: outcome per lesson, a note for the family.
 // @featuretrace:carry-over — WF-3d: saving the wrap-up carries Continue work into the next booked plan (carryAfterWrapUp).
 // @featuretrace:outcome-progress — WF-3e: saving the wrap-up applies Advance (next lesson, next plan re-pointed).
+// @featuretrace:session-report — WF-3f: saving the wrap-up builds each family's report (held for review by default).
 // Layer: router
 // Data flow: wrap-up page → POST /api/academic/sessions/[sessionId]/wrap-up → SessionOutcome (replaced) + StudentSessionEnrollment.wrapUpAt/familyNote (centre-scoped)
 // Related: lib/tutoring/wrap-up.ts
 //          lib/tutoring/wrap-up-load.ts
 //          lib/tutoring/carry-over.ts
 //          lib/tutoring/outcome-progress.ts
+//          lib/tutoring/session-report-db.ts
 //          lib/tutoring/close-settings.ts (wrapUpDays)
 //          app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx
 // Table: SessionOutcome, StudentSessionEnrollment
@@ -23,6 +25,9 @@ import { loadWrapUp } from "@/lib/tutoring/wrap-up-load";
 import { carryAfterWrapUp } from "@/lib/tutoring/carry-over";
 import { applyAdvances, type OutcomeChange } from "@/lib/tutoring/outcome-progress";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
+import { buildReportBody, readReviewReports } from "@/lib/tutoring/session-report";
+import { notifyReleased, releasedEnrolments, ReportReleasedError, saveReports } from "@/lib/tutoring/session-report-db";
+import { starLabel } from "@/lib/rewards/stars";
 
 const LEADERS = ["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"];
 const REASON_MAX = 500;
@@ -71,7 +76,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { sessionId } = await params;
   const s = await prisma.session.findUnique({
     where: { id: sessionId },
-    select: { id: true, tutorId: true, centreId: true, status: true, startTime: true, endTime: true, duration: true },
+    select: { id: true, tutorId: true, centreId: true, status: true, startTime: true, endTime: true, duration: true, centre: { select: { settings: true } } },
   });
   if (!s || (user.role !== "SUPER_ADMIN" && s.centreId !== user.centerId)) return bad("Session not found", 404);
   const leader = LEADERS.includes(user.role);
@@ -88,6 +93,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     const students = await loadWrapUp(s.id, { studentIds: input.map((i) => i.studentId) });
     const byId = new Map(students.map((st) => [st.studentId, st]));
+    // WF-3f: once a student's report has gone to the family, their outcomes are what the family was told.
+    const released = await releasedEnrolments(students.map((st) => st.enrollmentId));
     const now = new Date();
     const rows: { enrollmentId: string; studentId: string; familyNote: string | null; outcomes: (OutcomeInput & { suggested: SessionOutcomeKind | null })[] }[] = [];
     for (const i of input) {
@@ -96,6 +103,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       // Saved wrap-ups can be edited, so only "not ended yet" refuses.
       if (!st.wrapUpAt && !needsWrapUp(s.status, st.endedAt, null)) return bad(`${st.name}'s part of the session has not ended yet`, 409);
       if (!st.attendance) return bad(`Mark ${st.name} on the register first`, 409);
+      if (released.has(st.enrollmentId)) return bad(`${st.name}'s report has gone to the family, so the wrap-up can't change`, 409);
       const want = new Set(st.lessons.map((l) => l.ageLessonId));
       const given = new Set(i.outcomes.map((o) => o.ageLessonId));
       if (given.size !== i.outcomes.length || given.size !== want.size || [...given].some((id) => !want.has(id))) {
@@ -118,6 +126,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         after: o.outcome,
       })),
     );
+    const stars = await prisma.tutorStar.findMany({ where: { sessionId: s.id, studentId: { in: rows.map((r) => r.studentId) } }, select: { studentId: true, reason: true } });
     const advanced = await prisma.$transaction(async (tx) => {
       await tx.sessionOutcome.deleteMany({ where: { enrollmentId: { in: rows.map((r) => r.enrollmentId) } } });
       await tx.sessionOutcome.createMany({
@@ -133,10 +142,31 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }
       // WF-3d: Continue work starts the student's next booked plan (or waits for it).
       await carryAfterWrapUp(tx, { centreId: s.centreId, now, students: rows });
+      // WF-3f: the family's report, held for review unless the centre releases at once.
+      const reportIds = await saveReports(tx, {
+        centreId: s.centreId,
+        review: readReviewReports(s.centre.settings),
+        now,
+        byId: user.id,
+        reports: rows.map((r) => {
+          const st = byId.get(r.studentId);
+          return {
+            enrollmentId: r.enrollmentId,
+            familyNote: r.familyNote,
+            body: buildReportBody({
+              attendance: st?.attendance ?? null,
+              lessons: st?.lessons ?? [],
+              outcomes: r.outcomes,
+              stars: stars.filter((x) => x.studentId === r.studentId).map((x) => starLabel(x.reason)),
+            }),
+          };
+        }),
+      });
       // WF-3e: Advance moves the student to the next lesson; Repeat and Continue keep it.
-      return applyAdvances(tx, { centreId: s.centreId, sessionId: s.id, now, byId: user.id, changes });
+      return { placements: await applyAdvances(tx, { centreId: s.centreId, sessionId: s.id, now, byId: user.id, changes }), reportIds };
     });
-    for (const p of advanced) await refreshLessonProgress(p);
+    for (const p of advanced.placements) await refreshLessonProgress(p);
+    await notifyReleased(advanced.reportIds);
 
     await auditUpdate(
       user.id,
@@ -151,6 +181,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     );
     return NextResponse.json({ wrappedUp: rows.map((r) => r.enrollmentId), wrapUpAt: now });
   } catch (error) {
+    if (error instanceof ReportReleasedError) return bad("A report has just gone to the family, so the wrap-up can't change. Reload to see it.", 409);
     console.error("Error saving wrap-up:", error);
     return bad("Failed to save the wrap-up", 500);
   }

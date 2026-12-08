@@ -23,6 +23,8 @@ import CentreDeviceToggle from "@/components/CentreDeviceToggle";
 import { FormPage, FormSection } from "@/components/templates";
 import SessionCloseSettingsForm from "@/components/tutoring/SessionCloseSettingsForm";
 import { CLOSE_LIMITS, orgCloseSettings, readCentreOverride } from "@/lib/tutoring/close-settings";
+import ReviewReportsForm from "@/components/tutoring/ReviewReportsForm";
+import { readReviewReports } from "@/lib/tutoring/session-report";
 
 export default async function CentreSettingsPage() {
   const session = await auth();
@@ -42,6 +44,12 @@ export default async function CentreSettingsPage() {
   const ending = organisation && (
     <FormSection as="section" id="ending-sessions" title="Ending sessions" description="Reopening an ended session, and how long a wrap-up stays open">
       <SessionCloseSettingsForm limits={CLOSE_LIMITS} scope="centre" initial={readCentreOverride(settings)} organisation={organisation} />
+      {/* WF-3f: centre admins decide whether reports wait for a supervisor (the reviewers don't switch their own review off). */}
+      {full && (
+        <div className="mt-6 border-t border-line-soft pt-6 dark:border-gray-700">
+          <ReviewReportsForm initial={readReviewReports(settings)} />
+        </div>
+      )}
       {user.role === "SUPER_ADMIN" && (
         <div className="mt-6 border-t border-line-soft pt-6 dark:border-gray-700">
           <h3 className="mb-3 text-sm font-semibold text-ink dark:text-white">Organisation defaults (all centres)</h3>

@@ -56,6 +56,7 @@ model Center {
   centreAssessmentHistory AgeAssessmentHistory[] @relation("CentreAssessmentHistory")
   planItems               SessionPlanItem[]
   sessionOutcomes         SessionOutcome[]
+  sessionReports SessionReport[]
   paperWork               PaperWork[]
   guardianConsents        GuardianConsent[]
   workMarks               WorkMark[]             @relation("CentreWorkMarks")
@@ -142,6 +143,7 @@ model User {
   endedSessionEnrollments   StudentSessionEnrollment[] @relation("EnrollmentEndedBy")
   wrappedUpSessionEnrollments StudentSessionEnrollment[] @relation("EnrollmentWrappedUpBy")
   sessionOutcomesDecided    SessionOutcome[]           @relation("SessionOutcomeDecidedBy")
+  sessionReportsReleased SessionReport[] @relation("SessionReportReleasedBy")
 
   // NEW: Tutor sessions (sessions where this user is the tutor)
   tutorSessions Session[] @relation("TutorSessions")
@@ -559,6 +561,7 @@ model StudentSessionEnrollment {
   wrapUpById   String?
   wrapUpBy     User?     @relation("EnrollmentWrappedUpBy", fields: [wrapUpById], references: [id], onDelete: SetNull)
   familyNote   String?   @db.Text
+  report        SessionReport?
   outcomes     SessionOutcome[]
 
   createdAt DateTime @default(now())
@@ -2505,4 +2508,31 @@ model GroupGoal {
 
   @@unique([classId, weekStart])
   @@index([centreId, weekStart])
+}
+
+/// WF-3f: what a family is told about one session, built from the wrap-up; held for review by default.
+enum SessionReportStatus {
+  AWAITING_REVIEW
+  RELEASED
+}
+
+/// WF-3f: one report per enrolment. `body` is the wrap-up in plain words (ReportBody, lib/tutoring/session-report.ts);
+/// `familyNote` starts as the tutor's note and a reviewer may edit it before release.
+model SessionReport {
+  id           String                   @id @default(cuid())
+  centreId     String
+  centre       Center                   @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  enrollmentId String                   @unique
+  enrollment   StudentSessionEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  status       SessionReportStatus      @default(AWAITING_REVIEW)
+  body         Json
+  familyNote   String?                  @db.Text
+  releasedById String?
+  releasedBy   User?                    @relation("SessionReportReleasedBy", fields: [releasedById], references: [id], onDelete: SetNull)
+  releasedAt   DateTime?
+  createdAt    DateTime                 @default(now())
+  updatedAt    DateTime                 @updatedAt
+
+  @@index([centreId, status])
+  @@index([releasedById])
 }

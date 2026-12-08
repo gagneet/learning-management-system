@@ -732,7 +732,19 @@ erDiagram
     text event
     timestamp_3 timestamp
   }
-  e54["SessionTemplate"] {
+  e54["SessionReport"] {
+    text id PK
+    text centreId FK
+    text enrollmentId FK
+    sessionreportstatus status
+    jsonb body
+    text familyNote
+    text releasedById FK
+    timestamp_3 releasedAt
+    timestamp_3 createdAt
+    timestamp_3 updatedAt
+  }
+  e55["SessionTemplate"] {
     text id PK
     text tutorId FK
     text centreId FK
@@ -747,7 +759,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e55["StudentAccount"] {
+  e56["StudentAccount"] {
     text id PK
     text studentId FK
     decimal_10_2 totalBilled
@@ -758,7 +770,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e56["StudentAgeAssessment"] {
+  e57["StudentAgeAssessment"] {
     text id PK
     text studentId
     tuitionsubject subject
@@ -776,7 +788,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e57["StudentGoal"] {
+  e58["StudentGoal"] {
     text id PK
     text studentId FK
     text goalText
@@ -787,7 +799,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e58["StudentSessionEnrollment"] {
+  e59["StudentSessionEnrollment"] {
     text id PK
     text sessionId FK
     text studentId FK
@@ -810,7 +822,7 @@ erDiagram
     timestamp_3 wrapUpAt
     text wrapUpById FK
   }
-  e59["StudentStrengthWeakness"] {
+  e60["StudentStrengthWeakness"] {
     text id PK
     text studentId FK
     text courseId FK
@@ -820,7 +832,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e60["SubjectAssessment"] {
+  e61["SubjectAssessment"] {
     text id PK
     text studentId FK
     text courseId FK
@@ -836,7 +848,7 @@ erDiagram
     timestamp_3 updatedAt
     double_precision spellingAge
   }
-  e61["Ticket"] {
+  e62["Ticket"] {
     text id PK
     text ticketNumber
     tickettype type
@@ -853,7 +865,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e62["TicketComment"] {
+  e63["TicketComment"] {
     text id PK
     text ticketId FK
     text userId FK
@@ -864,7 +876,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e63["TutorNote"] {
+  e64["TutorNote"] {
     text id PK
     text enrollmentId FK
     text studentId FK
@@ -875,7 +887,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e64["TutorStar"] {
+  e65["TutorStar"] {
     text id PK
     text centreId FK
     text studentId FK
@@ -885,7 +897,7 @@ erDiagram
     text note
     timestamp_3 createdAt
   }
-  e65["User"] {
+  e66["User"] {
     text id PK
     text email
     text name
@@ -904,7 +916,7 @@ erDiagram
     text centerId FK
     text parentId FK
   }
-  e66["VideoParticipant"] {
+  e67["VideoParticipant"] {
     text id PK
     text sessionId FK
     text userId FK
@@ -916,7 +928,7 @@ erDiagram
     boolean audioEnabled
     boolean screenShareEnabled
   }
-  e67["WorkMark"] {
+  e68["WorkMark"] {
     text id PK
     text centreId FK
     markkind kind
@@ -934,7 +946,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e68["XPTransaction"] {
+  e69["XPTransaction"] {
     text id PK
     text userId FK
     int amount
@@ -943,264 +955,267 @@ erDiagram
     text description
     timestamp_3 createdAt
   }
-  e69["AcademicProfileLog_assessmentReviewId_fkey"] {
+  e70["AcademicProfileLog_assessmentReviewId_fkey"] {
     %% columns not resolved
   }
-  e70["AssessmentReview_assessorId_fkey"] {
+  e71["AssessmentReview_assessorId_fkey"] {
     %% columns not resolved
   }
-  e71["AssessmentReview_exerciseAttemptId_fkey"] {
+  e72["AssessmentReview_exerciseAttemptId_fkey"] {
     %% columns not resolved
   }
-  e72["AssessmentReview_physicalWorkUploadId_fkey"] {
+  e73["AssessmentReview_physicalWorkUploadId_fkey"] {
     %% columns not resolved
   }
-  e73["AssessmentReview_rubricId_fkey"] {
+  e74["AssessmentReview_rubricId_fkey"] {
     %% columns not resolved
   }
-  e74["Badge_profileId_fkey"] {
+  e75["Badge_profileId_fkey"] {
     %% columns not resolved
   }
-  e75["ChatMessage_recipientId_fkey"] {
+  e76["ChatMessage_recipientId_fkey"] {
     %% columns not resolved
   }
-  e76["ChatMessage_senderId_fkey"] {
+  e77["ChatMessage_senderId_fkey"] {
     %% columns not resolved
   }
-  e77["ChatMessage_sessionId_fkey"] {
+  e78["ChatMessage_sessionId_fkey"] {
     %% columns not resolved
   }
-  e78["ContentAssignment_courseId_fkey"] {
+  e79["ContentAssignment_courseId_fkey"] {
     %% columns not resolved
   }
-  e79["ContentAssignment_exerciseId_fkey"] {
+  e80["ContentAssignment_exerciseId_fkey"] {
     %% columns not resolved
   }
-  e80["ContentAssignment_sessionEnrollmentId_fkey"] {
+  e81["ContentAssignment_sessionEnrollmentId_fkey"] {
     %% columns not resolved
   }
-  e81["ContentAssignment_studentId_fkey"] {
+  e82["ContentAssignment_studentId_fkey"] {
     %% columns not resolved
   }
-  e82["ContentAssignment_tutorId_fkey"] {
+  e83["ContentAssignment_tutorId_fkey"] {
     %% columns not resolved
   }
-  e83["FinancialTransaction_centerId_fkey"] {
+  e84["FinancialTransaction_centerId_fkey"] {
     %% columns not resolved
   }
-  e84["FinancialTransaction_userId_fkey"] {
+  e85["FinancialTransaction_userId_fkey"] {
     %% columns not resolved
   }
-  e85["GroupGoal_createdById_fkey"] {
+  e86["GroupGoal_createdById_fkey"] {
     %% columns not resolved
   }
-  e86["LeaderboardOptIn_userId_fkey"] {
+  e87["LeaderboardOptIn_userId_fkey"] {
     %% columns not resolved
   }
-  e87["PhysicalWorkUpload_exerciseId_fkey"] {
+  e88["PhysicalWorkUpload_exerciseId_fkey"] {
     %% columns not resolved
   }
-  e88["PhysicalWorkUpload_sessionEnrollmentId_fkey"] {
+  e89["PhysicalWorkUpload_sessionEnrollmentId_fkey"] {
     %% columns not resolved
   }
-  e89["PhysicalWorkUpload_studentId_fkey"] {
+  e90["PhysicalWorkUpload_studentId_fkey"] {
     %% columns not resolved
   }
-  e90["PhysicalWorkUpload_uploadedById_fkey"] {
+  e91["PhysicalWorkUpload_uploadedById_fkey"] {
     %% columns not resolved
   }
-  e91["SessionAttendance_sessionId_fkey"] {
+  e92["SessionAttendance_sessionId_fkey"] {
     %% columns not resolved
   }
-  e92["SessionAttendance_userId_fkey"] {
+  e93["SessionAttendance_userId_fkey"] {
     %% columns not resolved
   }
-  e93["Streak_userId_fkey"] {
+  e94["Streak_userId_fkey"] {
     %% columns not resolved
   }
-  e94["StudentSessionActivity_enrollmentId_fkey"] {
+  e95["StudentSessionActivity_enrollmentId_fkey"] {
     %% columns not resolved
   }
-  e95["StudentSessionActivity_exerciseId_fkey"] {
+  e96["StudentSessionActivity_exerciseId_fkey"] {
     %% columns not resolved
   }
-  e96["TicketAttachment_ticketId_fkey"] {
+  e97["TicketAttachment_ticketId_fkey"] {
     %% columns not resolved
   }
-  e97["TicketAttachment_uploadedById_fkey"] {
+  e98["TicketAttachment_uploadedById_fkey"] {
     %% columns not resolved
   }
-  e98["TutorStar_tutorId_fkey"] {
+  e99["TutorStar_tutorId_fkey"] {
     %% columns not resolved
   }
-  e99["VideoRecording_centreId_fkey"] {
+  e100["VideoRecording_centreId_fkey"] {
     %% columns not resolved
   }
-  e100["VideoRecording_sessionId_fkey"] {
+  e101["VideoRecording_sessionId_fkey"] {
     %% columns not resolved
   }
-  e101["WhiteboardState_centreId_fkey"] {
+  e102["WhiteboardState_centreId_fkey"] {
     %% columns not resolved
   }
-  e102["WhiteboardState_sessionId_fkey"] {
+  e103["WhiteboardState_sessionId_fkey"] {
     %% columns not resolved
   }
-  e103["WhiteboardState_studentId_fkey"] {
+  e104["WhiteboardState_studentId_fkey"] {
     %% columns not resolved
   }
-  e104["pg_constraint"] {
+  e105["pg_constraint"] {
     %% columns not resolved
   }
-  e61 }o--o| e65 : "foreign key"
-  e61 }o--|| e20 : "foreign key"
-  e17 }o--|| e65 : "foreign key"
+  e62 }o--o| e66 : "foreign key"
+  e62 }o--|| e20 : "foreign key"
+  e17 }o--|| e66 : "foreign key"
   e17 }o--|| e18 : "foreign key"
   e19 }o--|| e13 : "foreign key"
   e19 }o--|| e50 : "foreign key"
-  e19 }o--|| e65 : "foreign key"
-  e1 }o--|| e65 : "foreign key"
-  e1 }o--|| e60 : "foreign key"
+  e19 }o--|| e66 : "foreign key"
+  e54 }o--o| e66 : "foreign key"
+  e54 }o--|| e20 : "foreign key"
+  e54 }o--|| e59 : "foreign key"
+  e1 }o--|| e66 : "foreign key"
+  e1 }o--|| e61 : "foreign key"
   e1 }o--|| e26 : "foreign key"
-  e45 }o--|| e65 : "foreign key"
+  e45 }o--|| e66 : "foreign key"
   e45 }o--|| e38 : "foreign key"
   e23 }o--|| e21 : "foreign key"
-  e34 }o--o| e65 : "foreign key"
+  e34 }o--o| e66 : "foreign key"
   e34 }o--|| e20 : "foreign key"
   e33 }o--|| e21 : "foreign key"
-  e33 }o--o| e65 : "foreign key"
+  e33 }o--o| e66 : "foreign key"
   e33 }o--|| e20 : "foreign key"
-  e4 }o--o| e65 : "foreign key"
+  e4 }o--o| e66 : "foreign key"
   e4 }o--|| e20 : "foreign key"
   e51 }o--o| e6 : "foreign key"
-  e51 }o--o| e65 : "foreign key"
+  e51 }o--o| e66 : "foreign key"
   e51 }o--|| e20 : "foreign key"
-  e51 }o--|| e58 : "foreign key"
-  e59 }o--|| e65 : "foreign key"
-  e59 }o--o| e26 : "foreign key"
+  e51 }o--|| e59 : "foreign key"
+  e60 }o--|| e66 : "foreign key"
+  e60 }o--o| e26 : "foreign key"
   e25 }o--|| e32 : "foreign key"
   e25 }o--|| e26 : "foreign key"
   e42 }o--|| e26 : "foreign key"
   e8 }o--o| e11 : "foreign key"
   e8 }o--|| e9 : "foreign key"
-  e8 }o--o| e65 : "foreign key"
+  e8 }o--o| e66 : "foreign key"
   e8 }o--|| e20 : "foreign key"
-  e8 }o--|| e56 : "foreign key"
+  e8 }o--|| e57 : "foreign key"
   e12 }o--|| e32 : "foreign key"
   e12 }o--|| e26 : "foreign key"
   e40 }o--o| e25 : "foreign key"
   e40 }o--|| e42 : "foreign key"
-  e31 }o--|| e65 : "foreign key"
-  e68 }o--|| e65 : "foreign key"
+  e31 }o--|| e66 : "foreign key"
+  e69 }o--|| e66 : "foreign key"
   e48 }o--|| e45 : "foreign key"
   e48 }o--o| e10 : "foreign key"
-  e48 }o--o| e65 : "foreign key"
-  e67 }o--|| e65 : "foreign key"
-  e67 }o--|| e20 : "foreign key"
+  e48 }o--o| e66 : "foreign key"
+  e68 }o--|| e66 : "foreign key"
+  e68 }o--|| e20 : "foreign key"
   e39 }o--|| e38 : "foreign key"
-  e62 }o--|| e61 : "foreign key"
-  e62 }o--|| e65 : "foreign key"
+  e63 }o--|| e62 : "foreign key"
+  e63 }o--|| e66 : "foreign key"
   e13 }o--|| e50 : "foreign key"
-  e13 }o--o| e65 : "foreign key"
+  e13 }o--o| e66 : "foreign key"
   e28 }o--o| e40 : "foreign key"
   e28 }o--o| e6 : "foreign key"
   e53 }o--|| e50 : "foreign key"
-  e53 }o--|| e65 : "foreign key"
+  e53 }o--|| e66 : "foreign key"
   e53 }o--|| e20 : "foreign key"
-  e53 }o--|| e58 : "foreign key"
-  e3 }o--|| e65 : "foreign key"
+  e53 }o--|| e59 : "foreign key"
+  e3 }o--|| e66 : "foreign key"
   e3 }o--|| e20 : "foreign key"
-  e3 }o--|| e58 : "foreign key"
+  e3 }o--|| e59 : "foreign key"
   e35 }o--o| e28 : "foreign key"
   e35 }o--|| e50 : "foreign key"
-  e35 }o--o| e65 : "foreign key"
+  e35 }o--o| e66 : "foreign key"
   e35 }o--|| e20 : "foreign key"
-  e35 }o--o| e58 : "foreign key"
-  e57 }o--|| e65 : "foreign key"
+  e35 }o--o| e59 : "foreign key"
+  e58 }o--|| e66 : "foreign key"
   e36 }o--|| e28 : "foreign key"
-  e36 }o--|| e65 : "foreign key"
-  e36 }o--o| e58 : "foreign key"
+  e36 }o--|| e66 : "foreign key"
+  e36 }o--o| e59 : "foreign key"
   e36 }o--o| e26 : "foreign key"
   e49 }o--|| e20 : "foreign key"
   e52 }o--o| e28 : "foreign key"
   e52 }o--o| e52 : "foreign key"
   e52 }o--o| e6 : "foreign key"
   e52 }o--|| e20 : "foreign key"
-  e52 }o--|| e58 : "foreign key"
+  e52 }o--|| e59 : "foreign key"
   e9 }o--|| e11 : "foreign key"
   e9 }o--o| e20 : "foreign key"
   e14 }o--|| e20 : "foreign key"
-  e21 }o--|| e65 : "foreign key"
+  e21 }o--|| e66 : "foreign key"
   e21 }o--|| e20 : "foreign key"
-  e10 }o--o| e65 : "foreign key"
+  e10 }o--o| e66 : "foreign key"
   e10 }o--|| e20 : "foreign key"
   e47 }o--|| e40 : "foreign key"
-  e47 }o--|| e65 : "foreign key"
+  e47 }o--|| e66 : "foreign key"
   e15 }o--|| e20 : "foreign key"
   e6 }o--|| e11 : "foreign key"
   e6 }o--o| e20 : "foreign key"
   e50 }o--o| e21 : "foreign key"
-  e50 }o--|| e65 : "foreign key"
+  e50 }o--|| e66 : "foreign key"
   e50 }o--|| e20 : "foreign key"
   e37 }o--|| e28 : "foreign key"
   e37 }o--|| e36 : "foreign key"
   e41 }o--|| e40 : "foreign key"
   e16 }o--|| e15 : "foreign key"
-  e16 }o--|| e65 : "foreign key"
-  e65 }o--o| e65 : "foreign key"
-  e65 }o--|| e20 : "foreign key"
+  e16 }o--|| e66 : "foreign key"
+  e66 }o--o| e66 : "foreign key"
+  e66 }o--|| e20 : "foreign key"
   e44 }o--o| e28 : "foreign key"
   e44 }o--o| e52 : "foreign key"
-  e44 }o--o| e65 : "foreign key"
+  e44 }o--o| e66 : "foreign key"
   e44 }o--|| e20 : "foreign key"
-  e44 }o--|| e58 : "foreign key"
+  e44 }o--|| e59 : "foreign key"
   e2 }o--|| e31 : "foreign key"
   e24 }o--|| e40 : "foreign key"
-  e43 }o--|| e65 : "foreign key"
+  e43 }o--|| e66 : "foreign key"
   e29 }o--|| e28 : "foreign key"
   e29 }o--o| e36 : "foreign key"
-  e29 }o--|| e65 : "foreign key"
-  e29 }o--o| e58 : "foreign key"
-  e0 }o--|| e65 : "foreign key"
-  e60 }o--|| e65 : "foreign key"
-  e60 }o--|| e26 : "foreign key"
-  e58 }o--o| e40 : "foreign key"
-  e58 }o--|| e50 : "foreign key"
-  e58 }o--o| e65 : "foreign key"
-  e58 }o--|| e20 : "foreign key"
-  e58 }o--o| e26 : "foreign key"
-  e63 }o--|| e65 : "foreign key"
-  e63 }o--o| e58 : "foreign key"
-  e63 }o--o| e26 : "foreign key"
+  e29 }o--|| e66 : "foreign key"
+  e29 }o--o| e59 : "foreign key"
+  e0 }o--|| e66 : "foreign key"
+  e61 }o--|| e66 : "foreign key"
+  e61 }o--|| e26 : "foreign key"
+  e59 }o--o| e40 : "foreign key"
+  e59 }o--|| e50 : "foreign key"
+  e59 }o--o| e66 : "foreign key"
+  e59 }o--|| e20 : "foreign key"
+  e59 }o--o| e26 : "foreign key"
+  e64 }o--|| e66 : "foreign key"
+  e64 }o--o| e59 : "foreign key"
+  e64 }o--o| e26 : "foreign key"
   e5 }o--o| e11 : "foreign key"
-  e5 }o--|| e65 : "foreign key"
+  e5 }o--|| e66 : "foreign key"
   e5 }o--|| e20 : "foreign key"
-  e5 }o--|| e56 : "foreign key"
-  e26 }o--|| e65 : "foreign key"
+  e5 }o--|| e57 : "foreign key"
+  e26 }o--|| e66 : "foreign key"
   e26 }o--|| e20 : "foreign key"
-  e64 }o--o| e65 : "foreign key"
-  e64 }o--|| e20 : "foreign key"
+  e65 }o--o| e66 : "foreign key"
+  e65 }o--|| e20 : "foreign key"
   e22 }o--|| e21 : "foreign key"
-  e22 }o--|| e65 : "foreign key"
+  e22 }o--|| e66 : "foreign key"
   e7 }o--|| e6 : "foreign key"
   e7 }o--o| e50 : "foreign key"
-  e7 }o--o| e65 : "foreign key"
+  e7 }o--o| e66 : "foreign key"
   e7 }o--|| e20 : "foreign key"
-  e7 }o--|| e56 : "foreign key"
-  e56 }o--o| e11 : "foreign key"
-  e56 }o--|| e65 : "foreign key"
-  e56 }o--|| e20 : "foreign key"
-  e27 }o--|| e65 : "foreign key"
+  e7 }o--|| e57 : "foreign key"
+  e57 }o--o| e11 : "foreign key"
+  e57 }o--|| e66 : "foreign key"
+  e57 }o--|| e20 : "foreign key"
+  e27 }o--|| e66 : "foreign key"
   e27 }o--|| e26 : "foreign key"
   e38 }o--|| e20 : "foreign key"
-  e38 }o--|| e55 : "foreign key"
+  e38 }o--|| e56 : "foreign key"
   e38 }o--o| e30 : "foreign key"
-  e54 }o--|| e65 : "foreign key"
-  e54 }o--|| e20 : "foreign key"
-  e55 }o--|| e65 : "foreign key"
+  e55 }o--|| e66 : "foreign key"
   e55 }o--|| e20 : "foreign key"
+  e56 }o--|| e66 : "foreign key"
+  e56 }o--|| e20 : "foreign key"
   e30 }o--|| e20 : "foreign key"
-  e66 }o--|| e50 : "foreign key"
-  e66 }o--|| e65 : "foreign key"
+  e67 }o--|| e50 : "foreign key"
+  e67 }o--|| e66 : "foreign key"
 %% produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter
 ```
 
@@ -1260,6 +1275,7 @@ erDiagram
 | `SessionOutcome` | PostgreSQL table | 9 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | yes |
 | `SessionPlanItem` | PostgreSQL table | 16 | prisma/migrations/20261201050000_session_plan/migration.sql, prisma/migrations/20261208160000_plan_item_carry_over/migration.sql | yes |
 | `SessionPresenceLog` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `SessionReport` | PostgreSQL table | 10 | prisma/migrations/20261208180000_session_report/migration.sql | yes |
 | `SessionTemplate` | PostgreSQL table | 13 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql | yes |
 | `StudentAccount` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `StudentAgeAssessment` | PostgreSQL table | 16 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | yes |

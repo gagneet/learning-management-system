@@ -532,6 +532,28 @@
     },
     {
       "method": "PUT",
+      "path": "/api/academic/centre-settings/session-reports",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/session-reports/route.ts",
+          "line": 22
+        }
+      ],
+      "callers": [
+        "components/tutoring/ReviewReportsForm.tsx:21"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Center"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PUT",
       "path": "/api/academic/platform-settings/session-close",
       "handlers": [
         {
@@ -691,6 +713,30 @@
         "ClassCohort",
         "ClassScheduleRule",
         "Session"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/academic/session-reports/{id}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/academic/session-reports/[id]/route.ts",
+          "line": 23
+        }
+      ],
+      "callers": [
+        "components/tutoring/ReportReview.tsx:24"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Center",
+        "Notification",
+        "SessionReport"
       ],
       "resolution": [
         "exact"
@@ -974,7 +1020,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
-          "line": 65
+          "line": 70
         }
       ],
       "callers": [
@@ -986,12 +1032,15 @@
         "AttendanceRecord",
         "AuditEvent",
         "Center",
+        "Notification",
         "PlatformSetting",
         "Session",
         "SessionOutcome",
         "SessionPlanItem",
+        "SessionReport",
         "StudentAgeAssessment",
         "StudentSessionEnrollment",
+        "TutorStar",
         "User"
       ],
       "resolution": [
@@ -1147,6 +1196,10 @@
       "layer": "router"
     },
     {
+      "path": "app/api/academic/centre-settings/session-reports/route.ts",
+      "layer": "router"
+    },
+    {
       "path": "app/api/academic/centre-settings/supervisor-money/route.ts",
       "layer": "router"
     },
@@ -1204,6 +1257,10 @@
     },
     {
       "path": "app/api/academic/platform-settings/session-close/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/session-reports/[id]/route.ts",
       "layer": "router"
     },
     {
@@ -1307,7 +1364,15 @@
       "layer": "frontend"
     },
     {
+      "path": "components/tutoring/ReportReview.tsx",
+      "layer": "frontend"
+    },
+    {
       "path": "components/tutoring/ResolveSession.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "components/tutoring/ReviewReportsForm.tsx",
       "layer": "frontend"
     },
     {
@@ -1383,6 +1448,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/tutoring/session-report-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/work-record.ts",
       "layer": "service"
     },
@@ -1435,6 +1504,14 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261202150000_rewards_mastery/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261202170000_rewards_keep_history/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20261208120000_enrollment_ended/migration.sql",
       "layer": "model"
     },
@@ -1448,6 +1525,10 @@
     },
     {
       "path": "prisma/migrations/20261208170000_attempt_first_try/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208180000_session_report/migration.sql",
       "layer": "model"
     },
     {
@@ -1557,6 +1638,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "SessionReport",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AttendanceRecord",
       "kind": "postgres_table"
     },
@@ -1574,6 +1659,10 @@
     },
     {
       "name": "SessionOutcome",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "TutorStar",
       "kind": "postgres_table"
     }
   ],
@@ -2393,6 +2482,32 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "PUT /api/academic/centre-settings/session-reports",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/tutoring/ReviewReportsForm.tsx:21",
+          "PUT /api/academic/centre-settings/session-reports",
+          "app/api/academic/centre-settings/session-reports/route.ts:22",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [
+          "components/tutoring/ReviewReportsForm.tsx:21"
+        ],
+        "handler_locations": [
+          "app/api/academic/centre-settings/session-reports/route.ts:22"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "PUT /api/academic/platform-settings/session-close",
         "direction": "feature endpoint",
         "served": true,
@@ -2598,6 +2713,36 @@
           "ClassCohort",
           "ClassScheduleRule",
           "Session"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/session-reports/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/tutoring/ReportReview.tsx:24",
+          "PATCH /api/academic/session-reports/{id}",
+          "app/api/academic/session-reports/[id]/route.ts:23",
+          "AuditEvent",
+          "Center",
+          "Notification",
+          "SessionReport"
+        ],
+        "caller_locations": [
+          "components/tutoring/ReportReview.tsx:24"
+        ],
+        "handler_locations": [
+          "app/api/academic/session-reports/[id]/route.ts:23"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center",
+          "Notification",
+          "SessionReport"
         ],
         "resolution": [
           "exact"
@@ -2951,25 +3096,28 @@
         "static_chain": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102",
           "POST /api/academic/sessions/{sessionId}/wrap-up",
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:65",
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
           "Center",
+          "Notification",
           "PlatformSetting",
           "Session",
           "SessionOutcome",
           "SessionPlanItem",
+          "SessionReport",
           "StudentAgeAssessment",
           "StudentSessionEnrollment",
+          "TutorStar",
           "User"
         ],
         "caller_locations": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:65"
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70"
         ],
         "stores": [
           "AgeAssessmentLesson",
@@ -2977,12 +3125,15 @@
           "AttendanceRecord",
           "AuditEvent",
           "Center",
+          "Notification",
           "PlatformSetting",
           "Session",
           "SessionOutcome",
           "SessionPlanItem",
+          "SessionReport",
           "StudentAgeAssessment",
           "StudentSessionEnrollment",
+          "TutorStar",
           "User"
         ],
         "resolution": [

@@ -44,6 +44,7 @@
 - `lib/tutoring/wrap-up-load.ts`
 - `lib/tutoring/carry-over.ts`
 - `lib/tutoring/outcome-progress.ts`
+- `lib/tutoring/session-report-db.ts`
 - `lib/tutoring/close-settings.ts (wrapUpDays)`
 - `app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx`
 

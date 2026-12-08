@@ -343,6 +343,14 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-3f, session reports)
+
+- `POST /api/academic/sessions/[sessionId]/wrap-up`: saves a `SessionReport` per student (AWAITING_REVIEW, or RELEASED at once when the centre's `reviewSessionReports` is false, which notifies the parent). 409 when that student's report is already RELEASED.
+- `PATCH /api/academic/session-reports/[id]` (CENTER_ADMIN, CENTER_SUPERVISOR, SUPER_ADMIN; own centre): body `{ familyNote?: string | null, release?: true }`. 400 nothing to change / bad types / note over 2000; 404 not found or another centre; 409 already released (or released by someone else meanwhile). Release sets `releasedAt` / `releasedById`, creates a `SESSION_REPORT_READY` notification for the parent and emails them. Audited (`SessionReport`).
+- `PUT /api/academic/centre-settings/session-reports` (CENTRE_SETTINGS_MANAGE): `{ reviewSessionReports: boolean }` → `Center.settings.reviewSessionReports`. Audited.
+
+---
+
 ## v2 Changes (unreleased: WF-6/WF-8, one-tap presence and console states)
 
 #### POST /api/academic/sessions/[sessionId]/attendance
