@@ -2,12 +2,13 @@
 // Layer: service
 // Data flow: tutor + centre → Session (today, own) · CatchUpPackage (open, those students) → RunSheetSession[] (centre-scoped)
 // @featuretrace:session-wrap-up — loadEarlierWrapUps: wrap-ups skipped on earlier days stay listed until the centre's expiry.
+// loadEarlierUnresolved (WF-5): sessions from earlier days nobody started or resolved, for Today in the centre.
 // Related: lib/tutoring/run-sheet.ts
 //          app/dashboard/tutor/my-day/page.tsx
 // Tests: tests/api/todays-sessions.test.ts
 import { prisma } from "@/lib/prisma";
 import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
-import type { RunSheetSession } from "./run-sheet";
+import { neverStarted, type RunSheetSession } from "./run-sheet";
 import { closeSettingsFor } from "./close-settings";
 import { wrapUpDeadline } from "./wrap-up";
 
@@ -49,6 +50,23 @@ export async function loadEarlierWrapUps(tutorId: string | null, centreId: strin
   return sessions
     .map((s) => ({ id: s.id, title: s.title, startTime: s.startTime, tutorName: s.tutor.name, open: s._count.studentEnrollments, deadline: wrapUpDeadline(s, wrapUpDays) }))
     .filter((s) => s.deadline > now);
+}
+
+/** How far back Today in the centre (and the daily reminder) look for never-started sessions. */
+export const UNRESOLVED_LOOKBACK_DAYS = 7;
+
+/** WF-5: the centre's sessions from the last week, before today (centre timezone), that nobody started or resolved. */
+export async function loadEarlierUnresolved(
+  centreId: string,
+  now: Date = new Date(),
+): Promise<{ id: string; title: string; startTime: Date; tutorName: string | null }[]> {
+  const { start } = dayRangeInZone(now, await centreTimezone(centreId));
+  const sessions = await prisma.session.findMany({
+    where: { centreId, status: "SCHEDULED", startTime: { gte: new Date(start.getTime() - UNRESOLVED_LOOKBACK_DAYS * DAY), lt: start } },
+    orderBy: { startTime: "asc" },
+    select: { id: true, title: true, status: true, startTime: true, endTime: true, duration: true, tutor: { select: { name: true } } },
+  });
+  return sessions.filter((s) => neverStarted(s, now)).map((s) => ({ id: s.id, title: s.title, startTime: s.startTime, tutorName: s.tutor.name }));
 }
 
 /** One tutor's sessions today, or (tutorId null) every session in the centre today. */

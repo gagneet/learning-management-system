@@ -343,6 +343,19 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-13/WF-5, polish and sessions nobody started)
+
+#### POST /api/finance/fee-plans
+`currency` defaults to `"AUD"` when the body leaves it out (was `"USD"`); the column default is AUD too (migration `20261209120000_fee_plan_currency_aud`). Existing plans keep their currency.
+
+#### GET /api/finance/fee-plans
+`?status=` is applied only when it is a `FeePlanStatus` (`ACTIVE`, `ARCHIVED`); anything else is ignored instead of failing with 500.
+
+#### Notifications (`GET /api/notifications`)
+Two new `type` values from the daily job `job:remindUnresolvedSessions`: `SESSION_UNRESOLVED` (to the tutor; `link` `/dashboard/tutor/sessions/[id]`, `data.sessionId`) and `SESSIONS_UNRESOLVED_CENTRE` (to centre admins and supervisors once a session is 24 h past its end; `link` `/dashboard/supervisor/today`, `data.count`).
+
+---
+
 ## v2 Changes (unreleased: WF-14, a parent's view of a session)
 
 - `DELETE /api/v1/absences` (PARENT): body `{ sessionId, studentId }`. Takes back the parent's own absence report ("Reported by parent…"). 400 bad body or `centreId` sent; 403 not a parent; 404 not their child or not booked into the session; 409 the session has started (or is LIVE / past), the absence was recorded by the centre, or nothing to withdraw. The record goes back to unmarked, the untouched catch-up is withdrawn (`withdrawCatchUpForAttendance`), and the record is deleted unless a started catch-up still hangs on it. Response `{ withdrawn, catchUpWithdrawn, recordRemoved }`. Notifies the tutor (`ABSENCE_WITHDRAWN`); audited (`DELETE AttendanceRecord`).

@@ -12,7 +12,8 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { getCentreIdForQuery, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { FeePlanStatus, Role, type Prisma } from "@prisma/client";
+import { isOneOf } from "@/lib/academic/route-helpers";
 import { errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
@@ -34,9 +35,9 @@ export async function GET(request: NextRequest) {
     const centreId = getCentreIdForQuery(session, searchParams.get("centreId") || undefined);
     const status = searchParams.get("status");
 
-    const where: any = { centreId };
+    const where: Prisma.FeePlanWhereInput = { centreId };
 
-    if (status) {
+    if (status && isOneOf(FeePlanStatus, status)) {
       where.status = status;
     }
 
@@ -91,7 +92,7 @@ export async function POST(request: NextRequest) {
         name: body.name,
         description: body.description,
         amount: body.amount,
-        currency: body.currency || "USD",
+        currency: body.currency || "AUD",
         frequency: body.frequency,
         applicableCourses: body.applicableCourses,
         applicableClasses: body.applicableClasses,

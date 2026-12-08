@@ -70,7 +70,15 @@ export default async function CentreSettingsPage() {
   }
 
   return (
-    <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Tutoring groups and lessons, rewards, payments, staff access, privacy and shared devices. Each section saves on its own.">
+    <FormPage
+      eyebrow={centre?.name ?? "Your centre"}
+      title="Centre Settings"
+      description={
+        user.role === "SUPER_ADMIN"
+          ? `Settings of ${centre?.name ?? "your home centre"} (your home centre), and the organisation defaults for all centres under Ending sessions. Each section saves on its own.`
+          : "Tutoring groups and lessons, rewards, payments, staff access, privacy and shared devices. Each section saves on its own."
+      }
+    >
       <FormSection as="section" id="tutoring" title="Tutoring" description="Group sizes and lesson length">
         <TutoringSettingsForm initial={readTutoringSettings(settings)} ceiling={GROUP_SIZE_CEILING} />
       </FormSection>

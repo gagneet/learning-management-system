@@ -1,6 +1,7 @@
 // @featuretrace:wayfinding — Breadcrumb trail and back target for every page, derived from one route map.
 // Layer: domain
 // Data flow: usePathname + session role + page-supplied record names → crumbsFor → Wayfinding (header strip) (global)
+// backFor: no Back pill on the exercise / level-lesson players, which have their own Exit (WF-13)
 // Related: components/navigation/Wayfinding.tsx
 //          components/navigation/PageCrumb.tsx
 //          components/Header.tsx
@@ -234,9 +235,13 @@ function parentOf(path: string): string | null {
   return i <= 0 ? "/" : path.slice(0, i);
 }
 
-/** The named back action: the crumb before the current page, or null on Home. */
+/** Players with their own Exit button (exercise, level lesson): the shell adds no second way out beside it (WF-13). */
+const OWN_EXIT = [/^\/dashboard\/student\/exercises\/[^/]+$/, /^\/dashboard\/student\/assessment\/[^/]+\/lesson\/[^/]+$/];
+
+/** The named back action: the crumb before the current page, or null on Home and on pages with their own exit. */
 export function backFor(crumbs: Crumb[]): { label: string; href: string } | null {
   if (crumbs.length < 2) return null;
+  if (OWN_EXIT.some((re) => re.test(crumbs[crumbs.length - 1].href))) return null;
   const { label, href } = crumbs[crumbs.length - 2];
   return { label, href };
 }

@@ -51,6 +51,15 @@ describe("parent sessions shaping", () => {
     expect(attendanceWord("CANCELLED", null).label).toBe("Session cancelled");
   });
 
+  it("WF-5: a past session nobody started reads as waiting for the centre, not \"Not marked\"", () => {
+    expect(attendanceWord("SCHEDULED", null).label).toBe("Waiting for the centre to confirm");
+    expect(attendanceWord("SCHEDULED", "PENDING").label).toBe("Waiting for the centre to confirm");
+    // a reported absence still says so
+    expect(attendanceWord("SCHEDULED", "ABSENT").label).toBe("Absent");
+    // negative: a session that ran and has no register is still "Not marked"
+    expect(attendanceWord("COMPLETED", "PENDING").label).toBe("Not marked");
+  });
+
   it("upcoming rows can be reported until reported; past rows carry attendance; times in centre time", () => {
     const [up, reported, past, cancelled] = sessionRows(
       [

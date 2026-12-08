@@ -111,6 +111,13 @@ describe("backFor", () => {
   it("is absent on the home page", () => {
     expect(backFor(crumbsFor("/dashboard/parent", "PARENT", {}))).toBeNull();
   });
+  it("is absent on the exercise and lesson players, which have their own Exit (WF-13: one way out)", () => {
+    expect(backFor(crumbsFor("/dashboard/student/exercises/ex1", "STUDENT", {}))).toBeNull();
+    expect(backFor(crumbsFor("/dashboard/student/assessment/p1/lesson/l1", "STUDENT", {}))).toBeNull();
+    // negative: the pages around them keep their Back
+    expect(backFor(crumbsFor("/dashboard/student/homework", "STUDENT", {}))).not.toBeNull();
+    expect(backFor(crumbsFor("/dashboard/student/assessment/p1", "STUDENT", {}))).not.toBeNull();
+  });
 });
 
 describe("header shortcuts", () => {

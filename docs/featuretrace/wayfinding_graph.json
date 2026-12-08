@@ -94,7 +94,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/navigation.test.ts"
+        "tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)"
       ],
       "line_no": 1
     },

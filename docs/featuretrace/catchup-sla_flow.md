@@ -11,26 +11,46 @@ flowchart LR
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
+    subgraph n_script["📜 Script"]
+        n_scripts_updateOverdueCatchups_ts["updateOverdueCatchups.ts<br/><small>Nightly job: open catch-ups whose due day has pass…</small>"]
+    end
+    style n_script fill:#ddd6fe,color:#3730a3
+
     subgraph n_test["🧪 Test"]
         n_tests_api_catchup_sla_test_ts["catchup-sla.test.ts<br/><small>The tutor catch-up list's SLA chip: completed, ove…</small>"]
+        n_tests_api_overdue_catchups_job_test_ts["overdue-catchups-job.test.ts<br/><small>Nightly job: a catch-up turns OVERDUE once its due…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_lib_catchup_sla_ts_0["tutor catch-ups page"]
-    n_flow_n_lib_catchup_sla_ts_1["catchupSla(package, now)"]
+    n_flow_n_lib_catchup_sla_ts_1["catchupSla(package, now, centre zone)"]
     n_flow_n_lib_catchup_sla_ts_0 --> n_flow_n_lib_catchup_sla_ts_1
     n_flow_n_lib_catchup_sla_ts_2["chip (global)"]
     n_flow_n_lib_catchup_sla_ts_1 --> n_flow_n_lib_catchup_sla_ts_2
+    n_flow_n_scripts_updateOverdueCatchups_ts_0["cron"]
+    n_flow_n_scripts_updateOverdueCatchups_ts_1["updateOverdueCatchups()"]
+    n_flow_n_scripts_updateOverdueCatchups_ts_0 --> n_flow_n_scripts_updateOverdueCatchups_ts_1
+    n_flow_n_scripts_updateOverdueCatchups_ts_2["per centre: CatchUpPackage due before today's midnight (centre zone)"]
+    n_flow_n_scripts_updateOverdueCatchups_ts_1 --> n_flow_n_scripts_updateOverdueCatchups_ts_2
+    n_flow_n_scripts_updateOverdueCatchups_ts_3["OVERDUE (global: every centre)"]
+    n_flow_n_scripts_updateOverdueCatchups_ts_2 --> n_flow_n_scripts_updateOverdueCatchups_ts_3
     n_flow_n_tests_api_catchup_sla_test_ts_0["tests"]
     n_flow_n_tests_api_catchup_sla_test_ts_0 --> n_lib_catchup_sla_ts
+    n_flow_n_tests_api_overdue_catchups_job_test_ts_0["tests"]
+    n_flow_n_tests_api_overdue_catchups_job_test_ts_0 --> n_scripts_updateOverdueCatchups_ts
 
     %% ── Related (weak) edges ─────────────────────────
+    n_lib_catchup_sla_ts -.- n_scripts_updateOverdueCatchups_ts
     n_tests_api_catchup_sla_test_ts -.- n_lib_catchup_sla_ts
+    n_tests_api_overdue_catchups_job_test_ts -.- n_scripts_updateOverdueCatchups_ts
+    n_tests_api_overdue_catchups_job_test_ts -.- n_lib_catchup_sla_ts
 
     %% ── Node style classes ───────────────────────────
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_catchup_sla_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_catchup_sla_test_ts testClass
+    class n_tests_api_catchup_sla_test_ts,n_tests_api_overdue_catchups_job_test_ts testClass
+    classDef scriptClass fill:#ddd6fe,stroke:#9ca3af,color:#3730a3
+    class n_scripts_updateOverdueCatchups_ts scriptClass
 ```

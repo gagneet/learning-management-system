@@ -2,7 +2,7 @@
 // Layer: frontend
 // Data flow: role → getActionCardsForRole (dashboards) / getShortcutsForRole (Header) (global)
 // Related: components/Header.tsx
-// Tests: tests/api/navigation.test.ts
+// Tests: tests/api/navigation.test.ts, tests/api/wf13-polish.test.ts (super admin settings card)
 import {
   ShieldCheck,
   BookOpen,
@@ -411,8 +411,9 @@ export function getActionCardsForRole(
           href: "/admin/courses",
         },
         {
-          title: "Centre Settings",
-          description: "Group size and lesson length for your centre",
+          // WF-13: a super admin has no single centre; this page holds the organisation defaults and their home centre's settings
+          title: "Settings",
+          description: "Organisation defaults for all centres, and your home centre's settings",
           icon: createElement(Settings, { className: "w-6 h-6" }),
           href: "/admin/settings",
         },

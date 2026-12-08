@@ -18,13 +18,15 @@ export function FormPage({ eyebrow, title, description, steps, children, audienc
 }
 
 /**
- * A group of related fields, in a card, with a legend. `as="section"` (settings pages, where each card holds its own
- * form) renders a region named by a visible h2 instead of a fieldset; its heading id is `${id}-title`.
+ * A group of related fields, in a card. `as="fieldset"` (default): the visible title is the legend itself, so the group's
+ * name is heard once (WF-13), and the description is tied to it with aria-describedby. `as="section"` (settings pages, where
+ * each card holds its own form) renders a region named by a visible h2; its heading id is `${id}-title`.
  */
 export function FormSection({ title, description, children, id, as = "fieldset" }: { title: string; description?: ReactNode; children: ReactNode; id?: string; as?: "fieldset" | "section" }) {
   const box = "flex scroll-mt-24 flex-col gap-4 rounded-card border border-line bg-white px-5 py-5 dark:border-gray-700 dark:bg-gray-800";
+  const base = id ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   if (as === "section") {
-    const hid = `${id ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-title`;
+    const hid = `${base}-title`;
     return (
       <section id={id} aria-labelledby={hid} className={box}>
         <div>
@@ -35,13 +37,12 @@ export function FormSection({ title, description, children, id, as = "fieldset" 
       </section>
     );
   }
+  const did = `${base}-desc`;
   return (
-    <fieldset id={id} className={box}>
-      <legend className="sr-only">{title}</legend>
-      <div aria-hidden="true">
-        <p className="text-base font-semibold text-ink dark:text-white">{title}</p>
-        {description && <p className="mt-0.5 text-[13px] text-ink-2 dark:text-gray-300">{description}</p>}
-      </div>
+    <fieldset id={id} aria-describedby={description ? did : undefined} className={box}>
+      {/* float: the legend sits inside the card as an ordinary flex item instead of on its border */}
+      <legend className="float-left w-full p-0 text-base font-semibold text-ink dark:text-white">{title}</legend>
+      {description && <p id={did} className="-mt-3.5 text-[13px] text-ink-2 dark:text-gray-300">{description}</p>}
       {children}
     </fieldset>
   );

@@ -1,7 +1,7 @@
 // @featuretrace:list-toolkit — Tutor catch-ups (template B): tiles link to filtered lists; search student/session, sort, pages;
 //                            each row has an SLA chip next to its due date.
 // Layer: frontend
-// Data flow: searchParams → parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions) → catchupSla → table
+// Data flow: searchParams → parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions, centre day) → catchupSla → table
 // Related: lib/list-specs.ts, components/list/*, app/dashboard/tutor/catchups/[id]/page.tsx, lib/catchup-sla.ts
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -10,7 +10,8 @@ import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { TUTOR_CATCHUPS_SPEC, tutorCatchupsWhere } from "@/lib/list-specs";
-import { catchupSla, SLA_CHIP } from "@/lib/catchup-sla";
+import { catchupSla, catchupWorkWord, SLA_CHIP } from "@/lib/catchup-sla";
+import { dayRangeInZone, formatInZone } from "@/lib/academic/timezone";
 import { StatTile } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import ListToolbar from "@/components/list/ListToolbar";
@@ -20,7 +21,6 @@ import SortHeader from "@/components/list/SortHeader";
 import { DataTable, ListPage, TD, TH } from "@/components/templates";
 
 const BASE = "/dashboard/tutor/catchups";
-const STATUS_WORD: Record<string, string> = { PENDING: "Pending", IN_PROGRESS: "In progress", OVERDUE: "Overdue", COMPLETED: "Completed" };
 
 export default async function TutorCatchupsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
@@ -32,9 +32,10 @@ export default async function TutorCatchupsPage({ searchParams }: { searchParams
   const tz = await centreTimezone(user.centerId);
   const p = parseListParams(await searchParams, TUTOR_CATCHUPS_SPEC);
   const { current, filtered, stateKey } = listState(p, TUTOR_CATCHUPS_SPEC);
-  const where = tutorCatchupsWhere(user.id, p, now);
+  const todayStart = dayRangeInZone(now, tz).start;
+  const where = tutorCatchupsWhere(user.id, p, todayStart);
   const countFor = (status: string) =>
-    prisma.catchUpPackage.count({ where: tutorCatchupsWhere(user.id, parseListParams({ status }, TUTOR_CATCHUPS_SPEC), now) });
+    prisma.catchUpPackage.count({ where: tutorCatchupsWhere(user.id, parseListParams({ status }, TUTOR_CATCHUPS_SPEC), todayStart) });
 
   const [total, catchups, open, overdue, completed] = await Promise.all([
     prisma.catchUpPackage.count({ where }),
@@ -52,7 +53,7 @@ export default async function TutorCatchupsPage({ searchParams }: { searchParams
     countFor("overdue"),
     countFor("COMPLETED"),
   ]);
-  const day = (d: Date) => d.toLocaleDateString("en-AU", { timeZone: tz, dateStyle: "medium" });
+  const day = (d: Date) => formatInZone(d, tz, "date");
 
   return (
     <ListPage
@@ -93,12 +94,12 @@ export default async function TutorCatchupsPage({ searchParams }: { searchParams
               <SortHeader label="Student" sortKey="student" sort={p.sort} dir={p.dir} base={BASE} current={current} className={TH} />
               <th scope="col" className={TH}>Missed session</th>
               <SortHeader label="Due date" sortKey="due" sort={p.sort} dir={p.dir} base={BASE} current={current} className={TH} />
-              <th scope="col" className={TH}>Status</th>
+              <th scope="col" className={TH}>Progress</th>
             </tr>
           </thead>
           <tbody>
             {catchups.map((cp) => {
-              const sla = catchupSla(cp, now);
+              const sla = catchupSla(cp, now, tz);
               const chip = SLA_CHIP[sla.tone];
               return (
                 <tr key={cp.id}>
@@ -115,7 +116,7 @@ export default async function TutorCatchupsPage({ searchParams }: { searchParams
                     <span className="block whitespace-nowrap font-mono text-xs">{day(cp.dueDate)}</span>
                     <Chip bg={chip.bg} ink={chip.ink} className="mt-1">{sla.label}</Chip>
                   </td>
-                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{STATUS_WORD[cp.status] ?? cp.status}</td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{catchupWorkWord(cp.status)}</td>
                 </tr>
               );
             })}

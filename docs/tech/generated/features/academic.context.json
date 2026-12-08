@@ -781,7 +781,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/ResolveSession.tsx:39",
+        "components/tutoring/ResolveSession.tsx:40",
         "components/tutoring/SessionCloseSettingsForm.tsx:35"
       ],
       "stores": [
@@ -2864,7 +2864,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/ResolveSession.tsx:39",
+          "components/tutoring/ResolveSession.tsx:40",
           "components/tutoring/SessionCloseSettingsForm.tsx:35",
           "PUT /api/academic/sessions/{sessionId}",
           "app/api/academic/sessions/[sessionId]/route.ts:151",
@@ -2877,7 +2877,7 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/tutoring/ResolveSession.tsx:39",
+          "components/tutoring/ResolveSession.tsx:40",
           "components/tutoring/SessionCloseSettingsForm.tsx:35"
         ],
         "handler_locations": [

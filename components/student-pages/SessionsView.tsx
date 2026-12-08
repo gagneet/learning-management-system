@@ -1,13 +1,13 @@
 // @featuretrace:student-pages — My Sessions (template B): upcoming grouped by day, in-room/online chip, Join only from 5 min before.
 // Layer: frontend
 // Data flow: app/dashboard/student/sessions/page.tsx (own enrolments) → SessionsView (pure, no hooks)
-// Related: lib/student-pages.ts (joinOpen, sessionDays, placeOf)
+// Related: lib/student-pages.ts (joinOpen, sessionDays, placeOf, pastAttendance: "Waiting for the centre to confirm", WF-5)
 // Tests: tests/api/student-pages-views.test.ts
 import Link from "next/link";
 import { Building2, CalendarX2, Clock, Laptop, MonitorPlay, User } from "lucide-react";
 import { ListPage } from "@/components/templates";
 import { Chip } from "@/components/ui/Chip";
-import { PLACE_LABEL, type Place } from "@/lib/student-pages";
+import { PLACE_LABEL, type PastAttendance, type Place } from "@/lib/student-pages";
 import type { StudentContext } from "@/lib/student-context";
 
 export interface UpcomingRow {
@@ -33,7 +33,7 @@ export interface PastRow {
   subtitle: string;
   tutorName: string;
   whenText: string;
-  attendance: "Present" | "Late" | "Absent" | "Excused" | "Not marked" | "Cancelled";
+  attendance: PastAttendance;
 }
 
 const ATTENDANCE_CHIP: Record<PastRow["attendance"], { bg: string; ink: string }> = {
@@ -43,6 +43,7 @@ const ATTENDANCE_CHIP: Record<PastRow["attendance"], { bg: string; ink: string }
   Excused: { bg: "#F3F1EC", ink: "#4A5260" },
   "Not marked": { bg: "#F3F1EC", ink: "#4A5260" },
   Cancelled: { bg: "#F3F1EC", ink: "#4A5260" },
+  "Waiting for the centre to confirm": { bg: "#F3F1EC", ink: "#4A5260" },
 };
 
 const CARD = "rounded-card-student border border-line bg-white dark:border-gray-700 dark:bg-gray-800";

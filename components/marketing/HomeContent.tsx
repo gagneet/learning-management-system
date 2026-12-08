@@ -2,7 +2,7 @@
 // Layer: frontend
 // Data flow: static copy + lib/marketing/features.ts → this view (pure, no hooks) ← app/page.tsx
 // Related: components/marketing/MarketingShell.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE), lib/config/gamification.ts
-// Tests: tests/api/marketing-pages.test.ts, tests/home.spec.ts
+// Tests: tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts (seats = default group size), tests/home.spec.ts
 // Copy rule: only what the product does today. No customers, testimonials, statistics or prices.
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -104,14 +104,16 @@ const PROOF: { title: string; body: string; icon: LucideIcon }[] = [
   },
 ];
 
-/** Illustration of one hybrid group: seats in the room and online, each on their own work. Not live data. */
+/**
+ * Illustration of one hybrid group: seats in the room and online, each on their own work. Not live data.
+ * WF-13: as many seats as the group size a new centre starts with (DEFAULT_TUTORING_SETTINGS.defaultGroupSize, 5).
+ */
 const SEATS: { where: "room" | "online"; subject: string; help?: boolean }[] = [
   { where: "room", subject: "Reading" },
   { where: "room", subject: "Maths", help: true },
   { where: "room", subject: "Writing" },
   { where: "online", subject: "Maths" },
   { where: "online", subject: "Spelling" },
-  { where: "online", subject: "Reading" },
 ];
 
 function SeatGroup({ where, label, icon: Icon }: { where: "room" | "online"; label: string; icon: LucideIcon }) {
@@ -139,14 +141,14 @@ function HybridIllustration() {
       <div className="rounded-card border border-line bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
         <div className="mb-4 flex items-center justify-between gap-3 border-b border-line-soft pb-3 dark:border-gray-700">
           <p className="text-[15px] font-semibold text-ink dark:text-white">Hybrid session</p>
-          <p className="font-mono text-xs text-ink-2 dark:text-gray-300">1 tutor · 6 students</p>
+          <p className="font-mono text-xs text-ink-2 dark:text-gray-300">1 tutor · {SEATS.length} students</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <SeatGroup where="room" label="In the room" icon={Armchair} />
           <SeatGroup where="online" label="Online" icon={Laptop} />
         </div>
       </div>
-      <figcaption className="text-[13px] text-ink-2 dark:text-gray-300">Illustration: one tutor, six students, each on their own lesson.</figcaption>
+      <figcaption className="text-[13px] text-ink-2 dark:text-gray-300">Illustration: one tutor, {SEATS.length} students, each on their own lesson.</figcaption>
     </figure>
   );
 }

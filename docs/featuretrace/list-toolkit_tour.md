@@ -110,7 +110,7 @@
 
 > Tutor catch-ups (template B): tiles link to filtered lists; search student/session, sort, pages;
 
-**Data flow:** searchParams → parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions) → catchupSla → table
+**Data flow:** searchParams → parseListParams(TUTOR_CATCHUPS_SPEC) → tutorCatchupsWhere (own sessions, centre day) → catchupSla → table
 
 **Related files:**
 - `lib/list-specs.ts, components/list/*, app/dashboard/tutor/catchups/[id]/page.tsx, lib/catchup-sla.ts`

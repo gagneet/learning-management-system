@@ -1,7 +1,7 @@
 {
   "tag": "tickets",
   "generated_by": "repolens featuretrace map",
-  "node_count": 7,
+  "node_count": 8,
   "nodes": [
     {
       "file": "components/tickets/TicketCreateForm.tsx",
@@ -15,7 +15,9 @@
       "toggle": null,
       "collections": [],
       "tables": [],
-      "tests": [],
+      "tests": [
+        "tests/api/wf13-polish.test.ts (Subject and Description labelled by for/id)"
+      ],
       "line_no": 2
     },
     {
@@ -113,6 +115,23 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/wf13-polish.test.ts",
+      "tag": "tickets",
+      "layer": "test",
+      "description": "WF-13 polish: the ticket form's fields have their own labels; the super admin's settings card fits a super",
+      "data_flow": "tests → TicketCreateForm, dashboardActions (SUPER_ADMIN), HomeContent (renderToStaticMarkup) (global)",
+      "related": [
+        "components/tickets/TicketCreateForm.tsx",
+        "components/dashboard/config/dashboardActions.ts",
+        "components/marketing/HomeContent.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
@@ -173,6 +192,30 @@
     {
       "from": "tests/api/ticket-ui.test.ts",
       "to": "components/tickets/ticketUi.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/wf13-polish.test.ts",
+      "to": "TicketCreateForm, dashboardActions (SUPER_ADMIN), HomeContent (renderToStaticMarkup) (global)",
+      "type": "data_flow",
+      "label": "tests → TicketCreateForm, dashboardActions (SUPER_ADMIN), HomeContent (renderToStaticMarkup) (global)"
+    },
+    {
+      "from": "tests/api/wf13-polish.test.ts",
+      "to": "components/tickets/TicketCreateForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/wf13-polish.test.ts",
+      "to": "components/dashboard/config/dashboardActions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/wf13-polish.test.ts",
+      "to": "components/marketing/HomeContent.tsx",
       "type": "related",
       "label": ""
     }

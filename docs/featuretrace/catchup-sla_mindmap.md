@@ -8,8 +8,13 @@ mindmap
   root((catchup-sla))
     m1["🏛 Domain"]
       m2["catchup-sla.ts"]
-        m3["SLA chip for a catch-up package: completed / overdue / not s…"]
-    m4["🧪 Test"]
-      m5["catchup-sla.test.ts"]
-        m6["The tutor catch-up list's SLA chip: completed, overdue, 48 h…"]
+        m3["SLA chip for a catch-up package: completed / overdue (by the…"]
+    m4["📜 Script"]
+      m5["updateOverdueCatchups.ts"]
+        m6["Nightly job: open catch-ups whose due day has passed in thei…"]
+    m7["🧪 Test"]
+      m8["catchup-sla.test.ts"]
+        m9["The tutor catch-up list's SLA chip: completed, overdue (by t…"]
+      m10["overdue-catchups-job.test.ts"]
+        m11["Nightly job: a catch-up turns OVERDUE once its due day has p…"]
 ```

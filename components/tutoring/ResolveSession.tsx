@@ -5,8 +5,9 @@
 // Data flow: button → PUT /api/academic/sessions/[id] {status} (SCHEDULED → COMPLETED | CANCELLED, audited) → register page or router.refresh (centre-scoped)
 // Related: lib/tutoring/run-sheet.ts (neverStarted)
 //          app/dashboard/tutor/sessions/[id]/page.tsx
-//          app/dashboard/supervisor/today/page.tsx
-// Tests: tests/api/todays-sessions.test.ts (neverStarted, the "resolve" check)
+//          app/dashboard/supervisor/today/page.tsx (today's rows, and "Not started on earlier days")
+//          scripts/remindUnresolvedSessions.ts (the daily reminder that leads here)
+// Tests: tests/api/todays-sessions.test.ts (neverStarted, the "resolve" check), tests/api/resolve-session.test.ts (both answers, the two-step cancel, errors)
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 

@@ -18,11 +18,20 @@ parent's Sessions page "Not marked" for five sessions that day, the student's pa
 - Status chip and phase label no longer say the same thing twice
 - Tests: `tests/api/todays-sessions.test.ts` (neverStarted, resolve check, centreDay.unresolved), `tests/api/session-expiry.test.ts` (closeHelpForEndedSessions)
 
+**Done in the WF-13/WF-5 PR** (unreleased)
+- Parents (`attendanceWord`) and students (`pastAttendance`) read "Waiting for the centre to confirm" for a past session still
+  Scheduled with no attendance; a reported absence still reads "Absent"; a session that ran without a register is still "Not marked"
+- Daily reminder `job:remindUnresolvedSessions` (08:00): every never-started session of the last 7 days gets a notification to its
+  tutor (link: the session page with "It ran / It did not run"); once a session is 24 h past its end, each centre admin and supervisor
+  gets one notification with the centre's count (link: Today in the centre). Nothing is changed by the job
+- Today in the centre lists "Not started on earlier days: did they run?" (last 7 days) with the resolve buttons, so the leaders'
+  reminder leads somewhere they can act
+- `tests/api/resolve-session.test.ts`: both answers, the two-step cancel (Back changes nothing), the register redirect, a refused save
+  and no network
+- Decision (default): no auto-complete of never-started sessions; a person says whether it ran
+
 **Still to do**
-- Until someone resolves it, parents and students still read "Not marked" for a never-started session: show "Waiting for the centre to confirm"
-- A daily reminder to the tutor (and the supervisor after 24 h) for unresolved sessions
-- No component test for `ResolveSession` (network and the two-step cancel)
-- Decide whether a centre that teaches on paper wants never-started sessions auto-completed at end + grace instead
+- Revisit auto-complete if a centre that teaches on paper asks for it (a centre setting, off by default)
 
 **Scope**: `lib/tutoring/session-expiry.ts`, `lib/tutoring/my-day.ts` (labels), `lib/tutoring/run-sheet*.ts`,
 `app/dashboard/supervisor/today`, `lib/parent-sessions.ts`, `lib/student-pages.ts`, `lib/help-requests.ts`, schema + migration.

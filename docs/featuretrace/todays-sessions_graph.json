@@ -1,14 +1,14 @@
 {
   "tag": "todays-sessions",
   "generated_by": "repolens featuretrace map",
-  "node_count": 7,
+  "node_count": 11,
   "nodes": [
     {
       "file": "app/dashboard/supervisor/today/page.tsx",
       "tag": "todays-sessions",
       "layer": "frontend",
       "description": "/dashboard/supervisor/today: Today in the centre. Every tutor's sessions today with room, seats, status and what's",
-      "data_flow": "auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count; refreshed every 60 s (centre-scoped)",
+      "data_flow": "auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count;",
       "related": [
         "lib/tutoring/run-sheet.ts",
         "lib/tutoring/run-sheet-load.ts",
@@ -59,15 +59,33 @@
       "related": [
         "lib/tutoring/run-sheet.ts (neverStarted)",
         "app/dashboard/tutor/sessions/[id]/page.tsx",
-        "app/dashboard/supervisor/today/page.tsx"
+        "app/dashboard/supervisor/today/page.tsx (today's rows, and \"Not started on earlier days\")",
+        "scripts/remindUnresolvedSessions.ts (the daily reminder that leads here)"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/todays-sessions.test.ts (neverStarted, the \"resolve\" check)"
+        "tests/api/todays-sessions.test.ts (neverStarted, the \"resolve\" check), tests/api/resolve-session.test.ts (both answers, the two-step cancel, errors)"
       ],
       "line_no": 2
+    },
+    {
+      "file": "lib/notifications.ts",
+      "tag": "todays-sessions",
+      "layer": "domain",
+      "description": "Notification templates; WF-5 adds SESSION_UNRESOLVED (tutor) and SESSIONS_UNRESOLVED_CENTRE (leaders after 24 h).",
+      "data_flow": "callers (routes, scheduled jobs) → createNotification(type, userId, data) → prisma.notification rows (global templates)",
+      "related": [
+        "scripts/remindUnresolvedSessions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/unresolved-sessions-job.test.ts"
+      ],
+      "line_no": 1
     },
     {
       "file": "lib/tutoring/run-sheet-load.ts",
@@ -107,6 +125,41 @@
       "line_no": 1
     },
     {
+      "file": "scripts/remindUnresolvedSessions.ts",
+      "tag": "todays-sessions",
+      "layer": "script",
+      "description": "WF-5 daily reminder: sessions nobody started and nobody resolved. The tutor is told each day",
+      "data_flow": "cron → remindUnresolvedSessions() → Session SCHEDULED past its end (neverStarted) → Notification per tutor / centre leader (global job, recipients centre-scoped)",
+      "related": [
+        "lib/tutoring/run-sheet.ts (neverStarted)",
+        "lib/notifications.ts (SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)",
+        "components/tutoring/ResolveSession.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/unresolved-sessions-job.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/resolve-session.test.ts",
+      "tag": "todays-sessions",
+      "layer": "test",
+      "description": "WF-5: ResolveSession, a session that was never started. \"It ran\" → PUT COMPLETED (→ register),",
+      "data_flow": "tests → components/tutoring/ResolveSession.tsx (useState shim, fetch stub) → PUT /api/academic/sessions/[id] (centre-scoped)",
+      "related": [
+        "components/tutoring/ResolveSession.tsx",
+        "lib/tutoring/run-sheet.ts (neverStarted)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/todays-sessions.test.ts",
       "tag": "todays-sessions",
       "layer": "test",
@@ -116,6 +169,23 @@
         "lib/tutoring/run-sheet.ts",
         "lib/tutoring/run-sheet-load.ts",
         "app/dashboard/tutor/my-day/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/unresolved-sessions-job.test.ts",
+      "tag": "todays-sessions",
+      "layer": "test",
+      "description": "WF-5 daily reminder: a session nobody started and nobody resolved. Its tutor is told every day,",
+      "data_flow": "tests → scripts/remindUnresolvedSessions.ts → prisma.notification.createMany (mocked) (global job, per-centre recipients)",
+      "related": [
+        "scripts/remindUnresolvedSessions.ts",
+        "lib/tutoring/run-sheet.ts (neverStarted)",
+        "lib/notifications.ts (SESSION_UNRESOLVED)"
       ],
       "toggle": null,
       "collections": [],
@@ -139,9 +209,9 @@
     },
     {
       "from": "app/dashboard/supervisor/today/page.tsx",
-      "to": "table; open help count; refreshed every 60 s (centre-scoped)",
+      "to": "table; open help count;",
       "type": "data_flow",
-      "label": "centreDay / runSheetChecks → table; open help count; refreshed every 60 s (centre-scoped)"
+      "label": "centreDay / runSheetChecks → table; open help count;"
     },
     {
       "from": "app/dashboard/supervisor/today/page.tsx",
@@ -229,7 +299,31 @@
     },
     {
       "from": "components/tutoring/ResolveSession.tsx",
-      "to": "app/dashboard/supervisor/today/page.tsx",
+      "to": "app/dashboard/supervisor/today/page.tsx (today's rows, and \"Not started on earlier days\")",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/ResolveSession.tsx",
+      "to": "scripts/remindUnresolvedSessions.ts (the daily reminder that leads here)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "createNotification(type, userId, data)",
+      "type": "data_flow",
+      "label": "callers (routes, scheduled jobs) → createNotification(type, userId, data)"
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "prisma.notification rows (global templates)",
+      "type": "data_flow",
+      "label": "createNotification(type, userId, data) → prisma.notification rows (global templates)"
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "scripts/remindUnresolvedSessions.ts",
       "type": "related",
       "label": ""
     },
@@ -288,6 +382,66 @@
       "label": ""
     },
     {
+      "from": "scripts/remindUnresolvedSessions.ts",
+      "to": "remindUnresolvedSessions()",
+      "type": "data_flow",
+      "label": "cron → remindUnresolvedSessions()"
+    },
+    {
+      "from": "scripts/remindUnresolvedSessions.ts",
+      "to": "Session SCHEDULED past its end (neverStarted)",
+      "type": "data_flow",
+      "label": "remindUnresolvedSessions() → Session SCHEDULED past its end (neverStarted)"
+    },
+    {
+      "from": "scripts/remindUnresolvedSessions.ts",
+      "to": "Notification per tutor / centre leader (global job, recipients centre-scoped)",
+      "type": "data_flow",
+      "label": "Session SCHEDULED past its end (neverStarted) → Notification per tutor / centre leader (global job, recipients centre-scoped)"
+    },
+    {
+      "from": "scripts/remindUnresolvedSessions.ts",
+      "to": "lib/tutoring/run-sheet.ts (neverStarted)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "scripts/remindUnresolvedSessions.ts",
+      "to": "lib/notifications.ts (SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "scripts/remindUnresolvedSessions.ts",
+      "to": "components/tutoring/ResolveSession.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/resolve-session.test.ts",
+      "to": "components/tutoring/ResolveSession.tsx (useState shim, fetch stub)",
+      "type": "data_flow",
+      "label": "tests → components/tutoring/ResolveSession.tsx (useState shim, fetch stub)"
+    },
+    {
+      "from": "tests/api/resolve-session.test.ts",
+      "to": "PUT /api/academic/sessions/[id] (centre-scoped)",
+      "type": "data_flow",
+      "label": "components/tutoring/ResolveSession.tsx (useState shim, fetch stub) → PUT /api/academic/sessions/[id] (centre-scoped)"
+    },
+    {
+      "from": "tests/api/resolve-session.test.ts",
+      "to": "components/tutoring/ResolveSession.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/resolve-session.test.ts",
+      "to": "lib/tutoring/run-sheet.ts (neverStarted)",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/api/todays-sessions.test.ts",
       "to": "lib/tutoring/run-sheet.ts (checks, roster, upNext) + lib/tutoring/run-sheet-load.ts (centre-scoped)",
       "type": "data_flow",
@@ -308,6 +462,36 @@
     {
       "from": "tests/api/todays-sessions.test.ts",
       "to": "app/dashboard/tutor/my-day/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/unresolved-sessions-job.test.ts",
+      "to": "scripts/remindUnresolvedSessions.ts",
+      "type": "data_flow",
+      "label": "tests → scripts/remindUnresolvedSessions.ts"
+    },
+    {
+      "from": "tests/api/unresolved-sessions-job.test.ts",
+      "to": "prisma.notification.createMany (mocked) (global job, per-centre recipients)",
+      "type": "data_flow",
+      "label": "scripts/remindUnresolvedSessions.ts → prisma.notification.createMany (mocked) (global job, per-centre recipients)"
+    },
+    {
+      "from": "tests/api/unresolved-sessions-job.test.ts",
+      "to": "scripts/remindUnresolvedSessions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/unresolved-sessions-job.test.ts",
+      "to": "lib/tutoring/run-sheet.ts (neverStarted)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/unresolved-sessions-job.test.ts",
+      "to": "lib/notifications.ts (SESSION_UNRESOLVED)",
       "type": "related",
       "label": ""
     }

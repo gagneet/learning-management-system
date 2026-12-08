@@ -15,6 +15,18 @@ const weekdayDate = (d: Date, tz: string) =>
 
 // ── Sessions ──────────────────────────────────────────────────────────────────
 
+export type PastAttendance = "Present" | "Late" | "Absent" | "Excused" | "Not marked" | "Cancelled" | "Waiting for the centre to confirm";
+const ATTENDANCE_WORD: Partial<Record<string, PastAttendance>> = { PRESENT: "Present", LATE: "Late", ABSENT: "Absent", EXCUSED: "Excused" };
+
+/**
+ * A past session's attendance in words. Still SCHEDULED after its start = nobody started it (WF-5): until its tutor or the
+ * centre says whether it ran, "Waiting for the centre to confirm" rather than "Not marked".
+ */
+export function pastAttendance(sessionStatus: SessionStatus, attendance: string | undefined): PastAttendance {
+  if (sessionStatus === "CANCELLED") return "Cancelled";
+  return ATTENDANCE_WORD[attendance ?? ""] ?? (sessionStatus === "SCHEDULED" ? "Waiting for the centre to confirm" : "Not marked");
+}
+
 /** The Join button appears this many minutes before the start. */
 export const JOIN_LEAD_MINUTES = 5;
 

@@ -1170,7 +1170,7 @@ model FeePlan {
   description String?
 
   amount   Decimal @db.Decimal(10, 2)
-  currency String  @default("USD")
+  currency String  @default("AUD")
 
   frequency BillingFrequency
 
