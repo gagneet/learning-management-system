@@ -59,10 +59,12 @@ export function validateStepEdit(step: StepDef, body: unknown): StepEdit | strin
   }
   if ("curriculumCodes" in b) {
     if (!Array.isArray(b.curriculumCodes) || b.curriculumCodes.length === 0 || b.curriculumCodes.length > 6) return "Give one to six curriculum codes";
-    const codes = [...new Set(b.curriculumCodes.map((c) => (typeof c === "string" ? c.trim().toUpperCase() : "")))];
+    // Anything that is not a non-blank string is refused outright, never dropped: a typo must not quietly remove a code.
+    if (!b.curriculumCodes.every((c) => typeof c === "string" && c.trim() !== "")) return "Every curriculum code must be text, such as AC9M4N03";
+    const codes = [...new Set((b.curriculumCodes as string[]).map((c) => c.trim().toUpperCase()))];
     const prefix = step.subject === "ENGLISH" ? "AC9E" : "AC9M";
     for (const c of codes) {
-      if (!isKnownCode(c)) return `${c || "(blank)"} is not an Australian Curriculum v9.0 code`;
+      if (!isKnownCode(c)) return `${c} is not an Australian Curriculum v9.0 code`;
       if (!c.startsWith(prefix) || codeYear(c) !== step.year) return `${c} is not a code for this step's year and subject`;
     }
     edit.curriculumCodes = codes;

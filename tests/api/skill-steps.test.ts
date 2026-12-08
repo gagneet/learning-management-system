@@ -79,6 +79,20 @@ describe("PATCH /api/v1/skill-steps/[code]", () => {
     expect(prisma.skillStep.update).not.toHaveBeenCalled();
   });
 
+  it("writes to the lesson only what the edit changed, and nothing for a goal-only edit", async () => {
+    await call({ title: "Equal fractions" });
+    expect((prisma.ageAssessmentLesson.updateMany as Mock).mock.calls[0][0].data).toEqual({ title: "Year 4 — Equal fractions" });
+    await call({ curriculumCodes: ["AC9M4N04"] });
+    expect((prisma.ageAssessmentLesson.updateMany as Mock).mock.calls[1][0].data).toEqual({ curriculumCode: "AC9M4N04" });
+    await call({ goal: "Find equal fractions" });
+    expect(prisma.ageAssessmentLesson.updateMany).toHaveBeenCalledTimes(2);
+  });
+
+  it("negative: a code list with a blank or a non-string in it is refused whole, never trimmed down", async () => {
+    for (const curriculumCodes of [["AC9M4N03", 42], ["AC9M4N03", ""], ["AC9M4N03", "  "], [null]]) expect((await call({ curriculumCodes })).status, JSON.stringify(curriculumCodes)).toBe(400);
+    expect(prisma.skillStep.update).not.toHaveBeenCalled();
+  });
+
   it("negative: unknown step 404, bad edit 400, unseeded step 409; nothing saved", async () => {
     expect((await call({ title: "Equal fractions" }, "MA-NOPE-9Z")).status).toBe(404);
     expect((await call({ curriculumCodes: ["AC9M9N01"] })).status).toBe(400);

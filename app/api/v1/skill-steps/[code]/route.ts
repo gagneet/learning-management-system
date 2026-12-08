@@ -39,10 +39,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const after = await prisma.$transaction(async (tx) => {
     const row = await tx.skillStep.update({ where: { code }, data: edit, select: { id: true, title: true, goal: true, curriculumCodes: true, isActive: true } });
     // The platform lesson for a step carries its title and is planned only while the step is on. Centre lessons are the centre's own.
-    await tx.ageAssessmentLesson.updateMany({
-      where: { skillStepId: row.id, centreId: null },
-      data: { title: `${yearLabel(step.year)} — ${row.title}`, isActive: row.isActive, curriculumCode: row.curriculumCodes[0] ?? null },
-    });
+    // Only the fields this edit changed are written to the lesson.
+    const lesson = {
+      ...(edit.title !== undefined ? { title: `${yearLabel(step.year)} — ${row.title}` } : {}),
+      ...(edit.isActive !== undefined ? { isActive: row.isActive } : {}),
+      ...(edit.curriculumCodes !== undefined ? { curriculumCode: row.curriculumCodes[0] } : {}),
+    };
+    if (Object.keys(lesson).length > 0) await tx.ageAssessmentLesson.updateMany({ where: { skillStepId: row.id, centreId: null }, data: lesson });
     return row;
   });
 

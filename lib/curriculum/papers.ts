@@ -42,6 +42,11 @@ export interface Paper<Q extends PaperQuestion = PaperQuestion> {
   timeLimit: number;
 }
 
+/** Under this share of marks, start the student on the year below. */
+export const START_BELOW = 0.4;
+/** At or over this share, try the paper for the year above before placing. */
+export const TRY_ABOVE = 0.85;
+
 const VARIANT = { A: 1, B: 2, LEVEL_TEST: 3 } as const;
 const PER_STEP = 2;
 
@@ -110,11 +115,6 @@ export function levelTest(subject: SkillSubject, year: number): Paper {
     timeLimit: Math.max(20, questions.length * 2),
   };
 }
-
-/** Under this share of marks, start the student on the year below. */
-export const START_BELOW = 0.4;
-/** At or over this share, try the paper for the year above before placing. */
-export const TRY_ABOVE = 0.85;
 
 export interface StartingPointResult {
   score: number;

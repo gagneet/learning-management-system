@@ -67,6 +67,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ success: true, data: { questionIndex, gradable, correct: null, explanation: null, invalid: true, wrongTries, hint: null, shown: null } });
   }
   const own = attempt.studentId === user.id;
+  // No write for a question whose answer is already shown: checkWithSupport returns the same tries and the same reveal
+  // for it every time, so neither side of this comparison moves. Keep that property if checkWithSupport changes.
   const supportChanged = own && gradable && (wrongTries !== (prior?.wrong ?? 0) || (shown !== null) !== (prior?.shown ?? false));
   // WF-3e: keep the first verdict per question, so the tutor sees first-try accuracy beside the final score.
   // ponytail: read-then-write; two checks of the same question at the same instant could both record (the first wins on read).
