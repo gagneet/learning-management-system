@@ -115,6 +115,11 @@ describe("WF-7b: planner flag for a subject with no lessons", () => {
     expect(noLessonWarning([at("SCIENCE", true), at("STEM", false)], "", name)).toBeNull();
     expect(noLessonWarning([at("STEM", false), at("SCIENCE", true)], "SCIENCE", name)).toBeNull();
   });
+  it("edge: a picked subject the student isn't placed in names that subject, not the most recent one", () => {
+    expect(noLessonWarning([at("SCIENCE", false)], "STEM", name)).toBe(
+      "Not placed in STEM: the plan will have no lesson or exercise. Pick another subject above.",
+    );
+  });
   it("edge: not placed in any subject", () => {
     expect(noLessonWarning([], "", name)).toBe("Not placed in a subject yet: the plan will be general practice with no lesson or exercise.");
   });

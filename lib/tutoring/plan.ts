@@ -126,7 +126,9 @@ export function noLessonWarning(
   subjectName: (subject: string) => string,
 ): string | null {
   if (placements.length === 0) return "Not placed in a subject yet: the plan will be general practice with no lesson or exercise.";
-  const p = (picked ? placements.find((x) => x.subject === picked) : placements[0]) ?? placements[0];
+  const p = picked ? placements.find((x) => x.subject === picked) : placements[0];
+  // Same as the form's placementOf: a subject the student isn't placed in plans no lesson (never falls back to another subject).
+  if (!p) return `Not placed in ${subjectName(picked)}: the plan will have no lesson or exercise. Pick another subject above.`;
   if (p.lesson) return null;
   const next = placements.some((x) => x.lesson) ? "Pick another subject above or add content." : "Add content for this level.";
   return `No ${subjectName(p.subject)} lessons at ${p.level}: the plan will have no lesson or exercise. ${next}`;
