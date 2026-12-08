@@ -19,7 +19,7 @@ type Ctx = { params: Promise<{ studentId: string }> };
 const LEADERS = new Set(["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"]);
 
 /** The student's centre when this user may set their rules; otherwise the error response. */
-async function access(session: Session | null, studentId: string): Promise<{ centreId: string } | NextResponse> {
+async function access(session: Session | null, studentId: string): Promise<{ centreId: string; user: Session["user"] } | NextResponse> {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { user } = session;
   if (user.role !== "TEACHER" && !LEADERS.has(user.role)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -30,7 +30,7 @@ async function access(session: Session | null, studentId: string): Promise<{ cen
   if (user.role === "TEACHER" && !(await isTutorsStudent(user.id, student.centerId, studentId))) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
-  return { centreId: student.centerId };
+  return { centreId: student.centerId, user };
 }
 
 async function state(centreId: string, studentId: string) {
@@ -51,8 +51,7 @@ export async function GET(_request: NextRequest, { params }: Ctx): Promise<NextR
 
 export async function PUT(request: NextRequest, { params }: Ctx): Promise<NextResponse> {
   const { studentId } = await params;
-  const session = await auth();
-  const ok = await access(session, studentId);
+  const ok = await access(await auth(), studentId);
   if (ok instanceof NextResponse) return ok;
   try {
     const { org, centre, band, override } = await state(ok.centreId, studentId);
@@ -65,9 +64,9 @@ export async function PUT(request: NextRequest, { params }: Ctx): Promise<NextRe
       update: { masteryRules },
     });
     await auditUpdate(
-      session!.user.id,
-      session!.user.name ?? "Unknown",
-      session!.user.role as Role,
+      ok.user.id,
+      ok.user.name ?? "Unknown",
+      ok.user.role as Role,
       "AcademicProfile",
       studentId,
       { masteryRules: override },

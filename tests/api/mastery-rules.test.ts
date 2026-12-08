@@ -202,3 +202,21 @@ describe("student route", () => {
     expect((await reset.json()).rules).toEqual(DEFAULT_RULES);
   });
 });
+
+describe("studentBand never inverts", () => {
+  it("min ≤ the centre's value ≤ max for every centre value the centre band allows", () => {
+    for (const org of [DEFAULT_ORG_RULES, { passMark: { min: 80, max: 90 }, timeFactor: { min: 1, max: 1.2 } }]) {
+      const cb = centreBand(org);
+      for (let p = cb.passMark.min; p <= cb.passMark.max; p += 1) {
+        for (let t = Math.round(cb.timeFactor.min * 10); t <= Math.round(cb.timeFactor.max * 10); t += 1) {
+          const centre = { passMark: p, timeFactor: t / 10 };
+          const b = studentBand(org, centre);
+          expect(b.passMark.min).toBeLessThanOrEqual(p);
+          expect(b.passMark.max).toBeGreaterThanOrEqual(p);
+          expect(b.timeFactor.min).toBeLessThanOrEqual(centre.timeFactor);
+          expect(b.timeFactor.max).toBeGreaterThanOrEqual(centre.timeFactor);
+        }
+      }
+    }
+  });
+});
