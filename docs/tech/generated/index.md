@@ -4,12 +4,11 @@
 Drafted from static evidence by `repolens docs generate`. Review before publishing; regenerate after the code changes.
 
 Analysis complete: **no**
-- JAVASCRIPT_PARSE_ERROR x1 (e.g. tests/api/parent-absences.test.ts:19)
 - SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)
 
 | Output | What it holds | Limit |
 |---|---|---|
-| [openapi.json](openapi.json) | 164 operations, 4 unserved calls | Paths, methods and path parameters come from route declarations; request and response schemas are only named when the source declares a model, and every unresolved part is listed in `x-repolens-gaps` rather than guessed (conservatively: `authentication` and `query parameters` are listed on every operation). A route that answers every method (a Pages Router API route) is under the path-item extension `x-repolens-any-method`, which Swagger UI and client generators do not show. |
+| [openapi.json](openapi.json) | 165 operations, 4 unserved calls | Paths, methods and path parameters come from route declarations; request and response schemas are only named when the source declares a model, and every unresolved part is listed in `x-repolens-gaps` rather than guessed (conservatively: `authentication` and `query parameters` are listed on every operation). A route that answers every method (a Pages Router API route) is under the path-item extension `x-repolens-any-method`, which Swagger UI and client generators do not show. |
 | [schema.md](schema.md) ([.mmd](schema.mmd)) | 119 stores | The ER diagram shows only columns declared in scanned `CREATE TABLE`/`ALTER TABLE` DDL or a PostgreSQL Prisma schema, and relationships declared as foreign keys; MongoDB fields are not inferred. SQL files apply in path order, with `DROP TABLE`, `DROP COLUMN`, `RENAME` and `SET`/`DROP NOT NULL` applied; a dropped constraint is not, and `public.t` and `t` are separate tables. |
 | [architecture.md](architecture.md) ([.mmd](architecture.mmd)) | 51 feature groups | Feature groups are route areas named by their first path segment, not business features, and the edges are static evidence, not observed traffic. |
 | [debugging.md](debugging.md) | static trace plans for 51 feature groups | Trace points are candidates from static evidence. Repository Lens installs no runtime instrumentation and cannot prove which path executes in production. |
@@ -18,7 +17,7 @@ Analysis complete: **no**
 ## Feature groups
 
 - [about](features/about.md) ([context](features/about.context.json)): 1 page, 0 endpoints, 0 stores
-- [absences](features/absences.md) ([context](features/absences.context.json)): 0 pages, 1 endpoint, 7 stores
+- [absences](features/absences.md) ([context](features/absences.context.json)): 0 pages, 2 endpoints, 7 stores
 - [academic](features/academic.md) ([context](features/academic.context.json)): 0 pages, 53 endpoints, 32 stores
 - [admin](features/admin.md) ([context](features/admin.context.json)): 11 pages, 0 endpoints, 8 stores
 - [assessment-export](features/assessment-export.md) ([context](features/assessment-export.context.json)): 0 pages, 1 endpoint, 1 store
@@ -33,7 +32,7 @@ Analysis complete: **no**
 - [consents](features/consents.md) ([context](features/consents.context.json)): 0 pages, 2 endpoints, 3 stores
 - [contact](features/contact.md) ([context](features/contact.context.json)): 1 page, 0 endpoints, 0 stores
 - [courses](features/courses.md) ([context](features/courses.context.json)): 3 pages, 0 endpoints, 2 stores
-- [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 77 pages, 0 endpoints, 48 stores
+- [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 80 pages, 0 endpoints, 49 stores
 - [docs](features/docs.md) ([context](features/docs.context.json)): 1 page, 0 endpoints, 0 stores
 - [exercises](features/exercises.md) ([context](features/exercises.context.json)): 0 pages, 4 endpoints, 7 stores
 - [features](features/features.md) ([context](features/features.context.json)): 2 pages, 0 endpoints, 0 stores
@@ -64,7 +63,7 @@ Analysis complete: **no**
 - [supervisor-overview](features/supervisor-overview.md) ([context](features/supervisor-overview.context.json)): 0 pages, 1 endpoint, 13 stores
 - [support](features/support.md) ([context](features/support.context.json)): 1 page, 0 endpoints, 0 stores
 - [terms](features/terms.md) ([context](features/terms.context.json)): 1 page, 0 endpoints, 0 stores
-- [tickets](features/tickets.md) ([context](features/tickets.context.json)): 0 pages, 8 endpoints, 5 stores
+- [tickets](features/tickets.md) ([context](features/tickets.context.json)): 0 pages, 8 endpoints, 8 stores
 - [tutor-notes](features/tutor-notes.md) ([context](features/tutor-notes.context.json)): 0 pages, 5 endpoints, 5 stores
 - [tutor-stars](features/tutor-stars.md) ([context](features/tutor-stars.context.json)): 0 pages, 2 endpoints, 6 stores
 - [users](features/users.md) ([context](features/users.context.json)): 0 pages, 3 endpoints, 1 store
