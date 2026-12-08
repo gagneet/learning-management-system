@@ -1,8 +1,11 @@
 // @featuretrace:list-toolkit — Parent billing (template B): the selected child's issued invoices, status filter in the URL (UX-7a),
 // each invoice opening to its items and payment receipts. One child's invoices, so no paging.
+// @featuretrace:payment-instructions — Each invoice links to its own page: "Pay now" (how to pay) when owing and the centre
+//                                      has set payment instructions, otherwise "View invoice".
 // Layer: frontend
-// Data flow: auth (PARENT) → children → selectedChild(al_child cookie) → that child's invoices (Decimal → .toNumber()) → rows
+// Data flow: auth (PARENT) → children → selectedChild(al_child cookie) → that child's invoices (Decimal → .toNumber()) → rows, each linking to its invoice page (centre-scoped)
 // Related: lib/parent-child.ts, lib/finance/display.ts, components/finance/format.ts
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { InvoiceStatus } from "@prisma/client";
@@ -11,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { outstandingTotal } from "@/lib/finance/display";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { payLabel, readPaymentInstructions } from "@/lib/payment-instructions";
 import { money, num, shortDate, statusClass, statusLabel, td, th } from "@/components/finance/format";
 import { ListPage, PageBody } from "@/components/templates";
 import { Segmented } from "@/components/ui/Segmented";
@@ -38,10 +42,12 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
   const show: Show = raw && raw in SHOW ? (raw as Show) : "all";
   const statuses: readonly InvoiceStatus[] | null = SHOW[show].statuses;
 
-  const [children, jar] = await Promise.all([
+  const [children, jar, centre] = await Promise.all([
     prisma.user.findMany({ where: { parentId: user.id, role: "STUDENT" }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     cookies(),
+    prisma.center.findUnique({ where: { id: user.centerId }, select: { settings: true } }),
   ]);
+  const payAction = payLabel(readPaymentInstructions(centre?.settings ?? null));
   const child = selectedChild(
     children.map((c) => ({ id: c.id, name: c.name ?? "Your child" })),
     jar.get(CHILD_COOKIE)?.value,
@@ -141,7 +147,16 @@ export default async function ParentPaymentsPage({ searchParams }: { searchParam
                     <span data-testid="invoice-status" className={statusClass(inv.status)}>{statusLabel(inv.status)}</span>
                   </span>
                 </summary>
-                <div className="grid gap-6 border-t border-line-soft px-5 py-4 md:grid-cols-2 dark:border-gray-700">
+                <div className="border-t border-line-soft px-5 pt-4 dark:border-gray-700">
+                  <Link
+                    href={`${BASE}/${inv.id}`}
+                    className="inline-flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-medium text-white hover:bg-[#0F151E] dark:bg-white dark:text-ink dark:hover:bg-gray-100"
+                  >
+                    {OWING.has(inv.status) && inv.balance > 0 ? payAction : "View invoice"}
+                    <span className="sr-only"> {inv.number}</span>
+                  </Link>
+                </div>
+                <div className="grid gap-6 px-5 py-4 md:grid-cols-2">
                   <table className="w-full">
                     <caption className={CAPTION}>Items</caption>
                     <thead>

@@ -12,7 +12,7 @@ import { Award, BookOpen, Calculator, Cpu, FlaskConical, PenLine, Star } from "l
 import { RecordHeader, PageBody } from "@/components/templates";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { Chip } from "@/components/ui/Chip";
-import { LESSONS_PER_LEVEL, TAGS, type ProgressTag } from "@/lib/parent-overview";
+import { LESSONS_PER_LEVEL, TAGS, type LevelChange, type ProgressTag } from "@/lib/parent-overview";
 
 export interface AssessmentSubject {
   id: string;
@@ -29,7 +29,8 @@ export interface AssessmentSubject {
   started: string | null;
   lessons: { id: string; number: number; title: string; status: string; score: number | null; when: string | null; feedback: string | null }[];
   tests: { id: string; title: string; score: number | null; outcome: string; promotedTo: string | null; when: string }[];
-  history: { id: string; change: string; from: string | null; to: string; when: string; reason: string | null }[];
+  /** Newest first, told so it agrees with `level` (WF-12: levelStory); `when` is null for a change found only by comparison. */
+  history: LevelChange[];
 }
 
 export interface ParentAssessmentData {
@@ -93,7 +94,7 @@ function SubjectPanel({ s }: { s: AssessmentSubject }) {
                     at <span data-testid="level-label">{e.to}</span>
                   </span>
                 )}
-                <span className="ml-auto font-mono text-xs text-ink-3 dark:text-gray-400">{e.when}</span>
+                {e.when && <span className="ml-auto font-mono text-xs text-ink-3 dark:text-gray-400">{e.when}</span>}
                 {e.reason && <span className="w-full text-xs text-ink-2 dark:text-gray-300">{e.reason}</span>}
               </li>
             ))}

@@ -45,7 +45,7 @@
       "tag": "parent-overview",
       "layer": "frontend",
       "description": "Parent dashboard for the selected child (header switcher / in-page pills, al_child cookie).",
-      "data_flow": "auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview → ParentDashboardView",
+      "data_flow": "auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)",
       "related": [
         "lib/parent-overview.ts",
         "lib/parent-child.ts",
@@ -63,7 +63,7 @@
       "tag": "parent-overview",
       "layer": "domain",
       "description": "Pure shaping for the parent dashboard: Year-level subject cards, the level-vs-age line by term,",
-      "data_flow": "app/dashboard/parent/page.tsx (Prisma rows) → these helpers → ParentDashboardView props",
+      "data_flow": "app/dashboard/parent/page.tsx (Prisma rows) → these helpers → ParentDashboardView props (centre-scoped)",
       "related": [
         "app/dashboard/parent/page.tsx",
         "app/dashboard/parent/ParentDashboardView.tsx",
@@ -209,15 +209,15 @@
     },
     {
       "from": "app/dashboard/parent/page.tsx",
-      "to": "lib/parent-overview",
+      "to": "lib/parent-overview (levelStory, termFigure) + payLabel",
       "type": "data_flow",
-      "label": "Prisma (that child only) + starsForStudent → lib/parent-overview"
+      "label": "Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel"
     },
     {
       "from": "app/dashboard/parent/page.tsx",
-      "to": "ParentDashboardView",
+      "to": "ParentDashboardView (centre-scoped)",
       "type": "data_flow",
-      "label": "lib/parent-overview → ParentDashboardView"
+      "label": "lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)"
     },
     {
       "from": "app/dashboard/parent/page.tsx",
@@ -251,9 +251,9 @@
     },
     {
       "from": "lib/parent-overview.ts",
-      "to": "ParentDashboardView props",
+      "to": "ParentDashboardView props (centre-scoped)",
       "type": "data_flow",
-      "label": "these helpers → ParentDashboardView props"
+      "label": "these helpers → ParentDashboardView props (centre-scoped)"
     },
     {
       "from": "lib/parent-overview.ts",

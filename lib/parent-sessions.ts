@@ -69,6 +69,15 @@ export function attendanceWord(sessionStatus: string, attendance: string | null)
   return (attendance && WORDS[attendance]) || { label: "Not marked", ...NEUTRAL };
 }
 
+/**
+ * WF-12: the word on the overview's recent sessions: "Did not run" for a cancelled session (WF-5: resolved as not run, or
+ * cancelled by the centre), "Attended" / "Late" / "Absent" / "Excused" once the register is taken, else nothing.
+ */
+export function recentAttendance(sessionStatus: string, attendance: string | null): string | null {
+  if (sessionStatus === "CANCELLED") return "Did not run";
+  return attendance && attendance !== "PENDING" ? attendanceWord(sessionStatus, attendance).label : null;
+}
+
 const timeOf = (d: Date, tz: string): string => whenLabel(d, tz).split(" · ")[1] ?? "";
 
 export function sessionRows(rows: SessionInput[], now: Date, tz: string): SessionRow[] {

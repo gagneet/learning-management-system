@@ -49,7 +49,7 @@
 
 > Parent dashboard for the selected child (header switcher / in-page pills, al_child cookie).
 
-**Data flow:** auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview → ParentDashboardView
+**Data flow:** auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)
 
 **Related files:**
 - `lib/parent-overview.ts`
@@ -65,7 +65,7 @@
 
 > Pure shaping for the parent dashboard: Year-level subject cards, the level-vs-age line by term,
 
-**Data flow:** app/dashboard/parent/page.tsx (Prisma rows) → these helpers → ParentDashboardView props
+**Data flow:** app/dashboard/parent/page.tsx (Prisma rows) → these helpers → ParentDashboardView props (centre-scoped)
 
 **Related files:**
 - `app/dashboard/parent/page.tsx`

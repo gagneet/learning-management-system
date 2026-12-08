@@ -343,6 +343,21 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-12, parent gaps)
+
+#### GET/PUT /api/academic/centre-settings/payment
+`CENTRE_SETTINGS_MANAGE` (centre admin; super admin for their centre). GET → `{ payment }`. PUT body
+`{ accountName, bsb, accountNumber, bpayBillerCode, reception }` (all strings; empty clears a method). Bank transfer needs all of
+account name, BSB (6 digits, stored as `062-000`) and account number (4–10 digits), or none; BPAY biller code 4–10 digits;
+reception up to 300 characters. Saved in `Center.settings.payment` (other settings kept), audited as `UPDATE CenterSettings`.
+400 invalid · 403 other roles, or `centreId` in the body.
+
+#### Parent invoice page (`/dashboard/parent/payments/[id]`)
+Server page, not an API: only an issued invoice of the signed-in parent's own child (404 otherwise). Shows the balance to pay
+and each way to pay from the invoice centre's `settings.payment`, with the invoice number as the reference.
+
+---
+
 ## v2 Changes (unreleased: WF-3f, session reports)
 
 - `POST /api/academic/sessions/[sessionId]/wrap-up`: saves a `SessionReport` per student (AWAITING_REVIEW, or RELEASED at once when the centre's `reviewSessionReports` is false, which notifies the parent). 409 when that student's report is already RELEASED.

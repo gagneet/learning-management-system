@@ -27,7 +27,7 @@
       "tag": "parent-assessment",
       "layer": "frontend",
       "description": "Year levels & progress for the selected child: converts every level to a Year level on the server.",
-      "data_flow": "auth (PARENT) → children → selectedChild(al_child cookie) → placements (levelLabel FAMILY) + starsForStudent → ParentAssessmentView",
+      "data_flow": "auth (PARENT) → children → selectedChild(al_child cookie) → placements (levelLabel FAMILY) + starsForStudent → levelStory → ParentAssessmentView (centre-scoped)",
       "related": [
         "lib/tutoring/levels.ts",
         "lib/parent-overview.ts",
@@ -115,9 +115,15 @@
     },
     {
       "from": "app/dashboard/parent/assessment/page.tsx",
-      "to": "ParentAssessmentView",
+      "to": "levelStory",
       "type": "data_flow",
-      "label": "placements (levelLabel FAMILY) + starsForStudent → ParentAssessmentView"
+      "label": "placements (levelLabel FAMILY) + starsForStudent → levelStory"
+    },
+    {
+      "from": "app/dashboard/parent/assessment/page.tsx",
+      "to": "ParentAssessmentView (centre-scoped)",
+      "type": "data_flow",
+      "label": "levelStory → ParentAssessmentView (centre-scoped)"
     },
     {
       "from": "app/dashboard/parent/assessment/page.tsx",

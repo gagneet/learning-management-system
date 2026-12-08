@@ -54,6 +54,18 @@ describe("ParentAssessmentView", () => {
     expect(t).toContain("Great effort");
   });
 
+  it("WF-12: a move back after a promotion is listed as a level change, without a made-up date", () => {
+    const base = data().subjects[0];
+    const s = {
+      ...base,
+      level: "Year 4",
+      history: [{ id: "current", change: "Moved back", from: "Year 5", to: "Year 4", when: null, reason: "Changed by the centre" }, ...base.history],
+    };
+    const t = text(renderToStaticMarkup(h(ParentAssessmentView, { d: data({ subjects: [s] }) })));
+    expect(t).toContain("Moved back Year 5 → Year 4");
+    expect(t).toContain("Changed by the centre");
+  });
+
   it("never shows XP or ranks, and handles a child with no placements", () => {
     const t = text(renderToStaticMarkup(h(ParentAssessmentView, { d: data({ subjects: [], stars: null }) })));
     expect(t).not.toMatch(/\bXP\b|\brank/i);

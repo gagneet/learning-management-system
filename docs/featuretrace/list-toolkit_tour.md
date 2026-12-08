@@ -66,7 +66,7 @@
 
 > Parent billing (template B): the selected child's issued invoices, status filter in the URL (UX-7a),
 
-**Data flow:** auth (PARENT) → children → selectedChild(al_child cookie) → that child's invoices (Decimal → .toNumber()) → rows
+**Data flow:** auth (PARENT) → children → selectedChild(al_child cookie) → that child's invoices (Decimal → .toNumber()) → rows, each linking to its invoice page (centre-scoped)
 
 **Related files:**
 - `lib/parent-child.ts, lib/finance/display.ts, components/finance/format.ts`

@@ -35,7 +35,7 @@
 
 > Year levels & progress for the selected child: converts every level to a Year level on the server.
 
-**Data flow:** auth (PARENT) → children → selectedChild(al_child cookie) → placements (levelLabel FAMILY) + starsForStudent → ParentAssessmentView
+**Data flow:** auth (PARENT) → children → selectedChild(al_child cookie) → placements (levelLabel FAMILY) + starsForStudent → levelStory → ParentAssessmentView (centre-scoped)
 
 **Related files:**
 - `lib/tutoring/levels.ts`

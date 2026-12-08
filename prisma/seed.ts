@@ -3983,22 +3983,24 @@ async function main() {
 
   const PLACEMENTS_DEF = [
     // Jane
-    { student: student1, ageYear: 8, subject: 'ENGLISH',     lessonsCompleted: 15, ready: true,  method: 'DIAGNOSTIC_TEST' },
-    { student: student1, ageYear: 10, subject: 'MATHEMATICS', lessonsCompleted: 8,  ready: false, method: 'TEACHER_ASSESSMENT' },
-    { student: student1, ageYear: 9, subject: 'SCIENCE',      lessonsCompleted: 3,  ready: false, method: 'CURRICULUM_AGE' },
+    { student: student1, ageYear: 8, subject: 'ENGLISH',     lessonsCompleted: 15, method: 'DIAGNOSTIC_TEST' },
+    { student: student1, ageYear: 10, subject: 'MATHEMATICS', lessonsCompleted: 8,  method: 'TEACHER_ASSESSMENT' },
+    { student: student1, ageYear: 9, subject: 'SCIENCE',      lessonsCompleted: 3,  method: 'CURRICULUM_AGE' },
     // Alex
-    { student: student2, ageYear: 9, subject: 'ENGLISH',      lessonsCompleted: 20, ready: true,  method: 'DIAGNOSTIC_TEST' },
-    { student: student2, ageYear: 11, subject: 'MATHEMATICS', lessonsCompleted: 4,  ready: false, method: 'TEACHER_ASSESSMENT' },
-    { student: student2, ageYear: 10, subject: 'READING',     lessonsCompleted: 10, ready: false, method: 'CURRICULUM_AGE' },
+    { student: student2, ageYear: 9, subject: 'ENGLISH',      lessonsCompleted: 20, method: 'DIAGNOSTIC_TEST' },
+    { student: student2, ageYear: 11, subject: 'MATHEMATICS', lessonsCompleted: 4,  method: 'TEACHER_ASSESSMENT' },
+    { student: student2, ageYear: 10, subject: 'READING',     lessonsCompleted: 10, method: 'CURRICULUM_AGE' },
     // Michael
-    { student: student3, ageYear: 8, subject: 'ENGLISH',      lessonsCompleted: 2,  ready: false, method: 'DIAGNOSTIC_TEST' },
-    { student: student3, ageYear: 10, subject: 'MATHEMATICS', lessonsCompleted: 5,  ready: false, method: 'TEACHER_ASSESSMENT' },
+    { student: student3, ageYear: 8, subject: 'ENGLISH',      lessonsCompleted: 2,  method: 'DIAGNOSTIC_TEST' },
+    { student: student3, ageYear: 10, subject: 'MATHEMATICS', lessonsCompleted: 5,  method: 'TEACHER_ASSESSMENT' },
     // Sophia
-    { student: student4, ageYear: 8, subject: 'ENGLISH',      lessonsCompleted: 0,  ready: false, method: 'CURRICULUM_AGE' },
-    { student: student4, ageYear: 9, subject: 'MATHEMATICS',  lessonsCompleted: 0,  ready: false, method: 'CURRICULUM_AGE' },
+    { student: student4, ageYear: 8, subject: 'ENGLISH',      lessonsCompleted: 0,  method: 'CURRICULUM_AGE' },
+    { student: student4, ageYear: 9, subject: 'MATHEMATICS',  lessonsCompleted: 0,  method: 'CURRICULUM_AGE' },
   ] as const;
 
   const placementIds: Record<string, string> = {}; // key: "studentId-subject" → id
+  // WF-12: placed two terms ago (not on the day the seed runs), so "Started at … on …" and the term chart tell a real story.
+  const JOINED = new Date(Date.now() - 26 * 7 * 24 * 60 * 60 * 1000);
 
   for (const p of PLACEMENTS_DEF) {
     const currentAgeId  = ageLevelMap[`${p.ageYear}-1`];
@@ -4014,8 +4016,10 @@ async function main() {
         placedById:         teacher1.id,
         placementMethod:    p.method,
         placementNotes:     `Initial placement via ${p.method.toLowerCase().replace(/_/g, ' ')}.`,
-        status:             p.ready ? 'PROMOTION_PENDING' : 'ACTIVE',
-        readyForPromotion:  p.ready,
+        // WF-12: "ready for the level test" follows the centre's rule (25 lessons at the level), recounted after the term is seeded
+        status:             p.lessonsCompleted >= 25 ? 'PROMOTION_PENDING' : 'ACTIVE',
+        readyForPromotion:  p.lessonsCompleted >= 25,
+        placedAt:           JOINED,
         centreId:           center1.id,
       },
     });
@@ -4138,7 +4142,7 @@ async function main() {
         changedById:  teacher1.id,
         centreId:     center1.id,
         reason:       'Initial diagnostic placement at Year 3 English.',
-        createdAt:    new Date(Date.now() - 35 * 24 * 60 * 60 * 1000),
+        createdAt:    JOINED,
       },
       {
         studentId:    student1.id,
@@ -4163,12 +4167,19 @@ async function main() {
         changedById:  teacher1.id,
         centreId:     center1.id,
         reason:       'Diagnostic test shows Year 3 level for English despite chronological age of 11.',
-        createdAt:    new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
+        createdAt:    JOINED,
       },
     ],
     skipDuplicates: true,
   });
   console.log('  ✅ Assessment history created (3 entries)');
+
+  // WF-12: the promotion moved Jane's English placement to Year 4, so the card and the history agree. Her Year 3 lessons stay
+  // as history; the lesson count restarts at the new level (recounted by the term seed).
+  await prisma.studentAgeAssessment.update({
+    where: { id: janeEngPlacementId },
+    data: { currentAgeId: eng9AgeId, currentLessonNumber: 1, lessonsCompleted: 0, readyForPromotion: false, status: 'ACTIVE' },
+  });
 
   console.log('\n🎯 PHASE 2: ADAPTIVE TUITION ASSESSMENT ENGINE:');
   console.log(`  • ${AGE_LEVEL_DEFS.length} assessment age levels (Foundation – Year 8)`);

@@ -6,12 +6,15 @@ import {
   dayLabel,
   dayMonth,
   expectedByTerm,
-  fraction,
+  latestChange,
   levelByTerm,
+  levelStory,
   modeLabel,
   nextStep,
   progressTag,
+  readyForLevelTest,
   subjectName,
+  termFigure,
   termPoints,
   whenLabel,
   yearOrdinal,
@@ -89,11 +92,55 @@ describe("labels", () => {
   it("mode, fraction, next step", () => {
     expect(modeLabel("PHYSICAL")).toBe("In room");
     expect(modeLabel("ONLINE")).toBe("Online");
-    expect(fraction(11, 12)).toBe("11 / 12");
-    expect(fraction(0, 0)).toBe("—");
-    expect(nextStep(20, false)).toBe("5 lessons to the next level test");
-    expect(nextStep(24, false)).toBe("1 lesson to the next level test");
-    expect(nextStep(3, true)).toBe("Ready for the next level test");
+    expect(termFigure(11, 12, "No sessions marked this term")).toBe("11 / 12");
+    expect(nextStep(20)).toBe("5 lessons to the next level test");
+    expect(nextStep(24)).toBe("1 lesson to the next level test");
+  });
+});
+
+describe("WF-12: empty figures say what they mean", () => {
+  it("no homework set → says so, not a dash", () => {
+    expect(termFigure(0, 0, "No homework set this term")).toBe("No homework set this term");
+    expect(termFigure(0, 3, "No homework set this term")).toBe("0 / 3");
+  });
+});
+
+describe("WF-12: ready for the level test follows the centre's rule (25 lessons)", () => {
+  it("6 of 25 is never ready, whatever a stored flag says; 25 is", () => {
+    expect(readyForLevelTest(6)).toBe(false);
+    expect(nextStep(6)).toBe("19 lessons to the next level test");
+    expect(readyForLevelTest(25)).toBe(true);
+    expect(nextStep(25)).toBe("Ready for the next level test");
+    expect(nextStep(31)).toBe("Ready for the next level test");
+  });
+});
+
+describe("WF-12: the level story agrees with the current level", () => {
+  const promoted = { id: "h2", change: "Changed by the centre", from: "Year 3", to: "Year 4", when: "2 Dec 2026", reason: null };
+  const placed = { id: "h1", change: "Placed", from: null, to: "Year 3", when: "3 Jun 2026", reason: null };
+
+  it("names a change by its direction", () => {
+    const story = levelStory("Year 4", [promoted, placed]);
+    expect(story.map((c) => c.change)).toEqual(["Moved up", "Placed"]);
+    expect(latestChange(story)).toBe("Moved up from Year 3 · 2 Dec 2026");
+  });
+
+  it("a demotion after a promotion is shown as a level change, not silently", () => {
+    const story = levelStory("Year 3", [promoted, placed]);
+    expect(story[0]).toMatchObject({ change: "Moved back", from: "Year 4", to: "Year 3", when: null });
+    expect(latestChange(story)).toBe("Moved back from Year 4");
+  });
+
+  it("a recorded move back reads as one", () => {
+    const back = { id: "h3", change: "Changed by the centre", from: "Year 4", to: "Year 3", when: "5 Dec 2026", reason: "Reassessed" };
+    const story = levelStory("Year 3", [back, promoted, placed]);
+    expect(story).toHaveLength(3);
+    expect(story[0].change).toBe("Moved back");
+  });
+
+  it("only a first placement → no latest change line", () => {
+    expect(latestChange(levelStory("Year 3", [placed]))).toBeNull();
+    expect(latestChange(levelStory("Year 3", []))).toBeNull();
   });
 });
 

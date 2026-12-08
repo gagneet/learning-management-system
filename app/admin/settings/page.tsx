@@ -1,5 +1,6 @@
 // @featuretrace:tutoring-capacity — Centre settings page: group size and lesson length.
 // @featuretrace:p7-admin — Template F: sectioned settings (tutoring, rewards switch, supervisor money (D5), privacy, devices); each section saves on its own.
+// @featuretrace:payment-instructions — "Payments": how families pay their invoices (bank transfer, BPAY, at the centre).
 // @featuretrace:session-close-settings — "Ending sessions": the centre's reopen window and wrap-up expiry (centre admin, supervisor), organisation defaults (super admin).
 // Layer: frontend
 // Data flow: this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)
@@ -18,6 +19,8 @@ import { GROUP_SIZE_CEILING, readTutoringSettings } from "@/lib/tutoring/capacit
 import GamificationSettingsForm from "@/components/GamificationSettingsForm";
 import { readGamificationSettings } from "@/lib/gamification-settings";
 import SupervisorMoneyForm from "@/components/SupervisorMoneyForm";
+import PaymentInstructionsForm from "@/components/PaymentInstructionsForm";
+import { readPaymentInstructions } from "@/lib/payment-instructions";
 import { readSupervisorMoney } from "@/lib/supervisor-money";
 import CentreDeviceToggle from "@/components/CentreDeviceToggle";
 import { FormPage, FormSection } from "@/components/templates";
@@ -67,13 +70,16 @@ export default async function CentreSettingsPage() {
   }
 
   return (
-    <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Tutoring groups and lessons, rewards, staff access, privacy and shared devices. Each section saves on its own.">
+    <FormPage eyebrow={centre?.name ?? "Your centre"} title="Centre Settings" description="Tutoring groups and lessons, rewards, payments, staff access, privacy and shared devices. Each section saves on its own.">
       <FormSection as="section" id="tutoring" title="Tutoring" description="Group sizes and lesson length">
         <TutoringSettingsForm initial={readTutoringSettings(settings)} ceiling={GROUP_SIZE_CEILING} />
       </FormSection>
       {ending}
       <FormSection as="section" id="rewards" title="Rewards" description="XP, levels, badges and the prize shop">
         <GamificationSettingsForm initial={readGamificationSettings(settings)} />
+      </FormSection>
+      <FormSection as="section" id="payments" title="Payments" description="How families pay their invoices">
+        <PaymentInstructionsForm initial={readPaymentInstructions(settings)} />
       </FormSection>
       <FormSection as="section" id="staff-access" title="Staff access" description="What centre supervisors can see">
         <SupervisorMoneyForm initial={readSupervisorMoney(settings)} />

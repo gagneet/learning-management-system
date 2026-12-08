@@ -1,7 +1,7 @@
 // @featuretrace:demo-seed — The demo term: a weekly after-school timetable in the centre's zone, past weeks completed, the next ones scheduled.
 // Layer: test
 // Related: prisma/seed-demo-term.ts
-import { attendanceFor, rosters, termOccurrences, TIMETABLE } from "../../prisma/seed-demo-term";
+import { attendanceFor, placementProgress, rosters, termOccurrences, TIMETABLE } from "../../prisma/seed-demo-term";
 import { zonedParts } from "@/lib/academic/timezone";
 
 const TZ = "Australia/Sydney";
@@ -54,5 +54,20 @@ describe("demo term timetable", () => {
     const absentStruggling = Array.from({ length: 400 }, (_, i) => attendanceFor(i, true)).filter((s) => s === "ABSENT").length;
     const absentOthers = all.filter((s) => s === "ABSENT").length;
     expect(absentStruggling).toBeGreaterThan(absentOthers);
+  });
+});
+
+describe("WF-12: placement counts obey the centre's rule", () => {
+  const done = (assessmentAgeId: string, lessonNumber: number, status = "MARKED") => ({ status, lesson: { assessmentAgeId, lessonNumber } });
+
+  it("counts only marked lessons at the current level, each lesson once", () => {
+    const c = [done("y3", 1), done("y3", 2), done("y4", 1), done("y4", 1), done("y4", 2, "SUBMITTED")];
+    expect(placementProgress(c, "y4")).toEqual({ lessonsCompleted: 1, ready: false });
+  });
+
+  it("ready for the level test only at 25 lessons", () => {
+    const c24 = Array.from({ length: 24 }, (_, i) => done("y4", i + 1));
+    expect(placementProgress(c24, "y4").ready).toBe(false);
+    expect(placementProgress([...c24, done("y4", 25)], "y4")).toEqual({ lessonsCompleted: 25, ready: true });
   });
 });

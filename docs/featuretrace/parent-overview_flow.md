@@ -44,13 +44,13 @@ flowchart LR
     n_flow_n_app_dashboard_parent_page_tsx_1 --> n_flow_n_app_dashboard_parent_page_tsx_2
     n_flow_n_app_dashboard_parent_page_tsx_3["Prisma (that child only) + starsForStudent"]
     n_flow_n_app_dashboard_parent_page_tsx_2 --> n_flow_n_app_dashboard_parent_page_tsx_3
-    n_flow_n_app_dashboard_parent_page_tsx_4["lib/parent-overview"]
+    n_flow_n_app_dashboard_parent_page_tsx_4["lib/parent-overview (levelStory, termFigure) + payLabel"]
     n_flow_n_app_dashboard_parent_page_tsx_3 --> n_flow_n_app_dashboard_parent_page_tsx_4
-    n_flow_n_app_dashboard_parent_page_tsx_5["ParentDashboardView"]
+    n_flow_n_app_dashboard_parent_page_tsx_5["ParentDashboardView (centre-scoped)"]
     n_flow_n_app_dashboard_parent_page_tsx_4 --> n_flow_n_app_dashboard_parent_page_tsx_5
     n_flow_n_lib_parent_overview_ts_1["these helpers"]
     n_app_dashboard_parent_page_tsx --> n_flow_n_lib_parent_overview_ts_1
-    n_flow_n_lib_parent_overview_ts_2["ParentDashboardView props"]
+    n_flow_n_lib_parent_overview_ts_2["ParentDashboardView props (centre-scoped)"]
     n_flow_n_lib_parent_overview_ts_1 --> n_flow_n_lib_parent_overview_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
