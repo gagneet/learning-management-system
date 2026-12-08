@@ -343,6 +343,22 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (2.0.0-beta.6)
+
+#### PATCH /api/academic/plan-items/[id]
+A **student** setting a `COMPUTER` item that has an exercise to `DONE` now gets **409** (`"Finish the practice and hand it in first. If you can't, ask your tutor."`) unless an attempt for that exercise and session enrolment has been handed in (status other than `IN_PROGRESS`). Handing the exercise in still marks the item done by itself. Staff are unaffected; items without an exercise are unaffected.
+
+#### POST /api/academic/attendance/bulk
+Saving `PRESENT` or `LATE` for a student whose record was `ABSENT` withdraws the catch-up made for that absence while it is still `PENDING`. The response adds `results.catchUpsWithdrawn` (count) and `details.catchUpsWithdrawn` (`[{ catchUpPackageId, studentId, studentName }]`). Each withdrawal is audited as `DELETE CatchUpPackage`.
+
+#### PUT /api/academic/sessions/[sessionId]
+No change to the contract. `SCHEDULED → COMPLETED` and `SCHEDULED → CANCELLED` are now used by the "It ran" / "It did not run" buttons for sessions that were never started (tutor of the session, or a centre supervisor/admin of its centre).
+
+#### Help requests
+Open requests (`PENDING` / `ACKNOWLEDGED` / `IN_PROGRESS`) whose session is `COMPLETED` or `CANCELLED`, or was never started and is past its end + 15 minutes, are set to `CANCELLED` with `resolvedAt` by the session-expiry check (once a minute per server process) and by `npm run job:closeExpiredSessions`.
+
+Pages: all dates and times in responses are unchanged (ISO, UTC). Screens format them in the centre's zone with `formatInZone()`.
+
 ## v2 Changes (2.0.0-beta.5)
 
 #### GET /api/academic/tutor/my-day

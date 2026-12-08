@@ -123,9 +123,9 @@ Course (status: DRAFT/PUBLISHED/ARCHIVED)
 
 ### Database Schema Patterns
 - **Prisma Client**: Singleton pattern in `lib/prisma.ts` (pg driver adapter)
-- **Catch-up packages**: Always create via `ensureCatchUpForAbsence()` in `lib/catchups.ts` (due = session start + 7 days, SLA = start + 48h, tenant from the attendance record); status transitions live in `components/catchups/transitions.ts`
+- **Catch-up packages**: Always create via `ensureCatchUpForAbsence()` in `lib/catchups.ts`; an absence corrected to Present or Late withdraws its untouched package via `withdrawCatchUpForAttendance()` (same file). Packages: due = session start + 7 days, SLA = start + 48h, tenant from the attendance record; status transitions live in `components/catchups/transitions.ts`
 - **Curriculum ownership**: `AgeAssessmentLesson`/`AgePromotionTest.centreId` NULL = platform curriculum (SUPER_ADMIN only); set = centre-authored, supersedes the platform row with the same key for that centre. Always read/resolve/authorise via `lib/academic/curriculum.ts`. `AssessmentAge` levels stay global
-- **Centre timezone**: `Center.timezone` (IANA). Use `centreTimezone()` from `lib/academic/route-helpers.ts` for "today", schedules and date ranges — never hard-code a zone
+- **Centre timezone**: `Center.timezone` (IANA). Use `centreTimezone()` from `lib/academic/route-helpers.ts` for "today", schedules and date ranges — never hard-code a zone. **Showing** a date or time: `formatInZone(value, timeZone, format)` from `lib/academic/timezone.ts` (client-safe, en-AU, day-first); never `toLocaleString()` / `toLocaleDateString()` / `toLocaleTimeString()` without a `timeZone` (server = UTC, browser = the device's zone)
 - **Money**: `Invoice`/`Payment`/`Refund` amounts are `Decimal`; sum with `.plus()`, and convert with `.toNumber()` before passing to client components (Decimal isn't serialisable)
 - **SQL-only constraints** (Prisma can't express them; `migrate diff` ignores them): `NULLS NOT DISTINCT` on curriculum unique keys, and the partial unique index `HelpRequest_one_active_per_student_session`
 - **Exercises**: belong to a level lesson (`Exercise.ageLessonId`, core curriculum) or a course lesson (`lessonId`, optional add-on). Access via `canUseExercise`/`usableExerciseWhere`, lesson linking via `setLessonExercises`, grading and answer-key stripping via `gradeAnswers`/`publicQuestions` — all in `lib/exercises.ts`; never send `questions` to students without `publicQuestions()`
@@ -492,7 +492,7 @@ If deployment fails or issues occur:
 
 ### Live Sessions
 - Providers: Teams, Zoom, Chime, Other
-- Session status: SCHEDULED, LIVE, COMPLETED, CANCELLED. A tutor starts/ends a session; a LIVE session past its end + 15 min is closed automatically (`lib/tutoring/session-expiry.ts`, via `proxy.ts` and `job:closeExpiredSessions`)
+- Session status: SCHEDULED, LIVE, COMPLETED, CANCELLED. A tutor starts/ends a session; a LIVE session past its end + 15 min is closed automatically (`lib/tutoring/session-expiry.ts`, via `proxy.ts` and `job:closeExpiredSessions`), and the same check closes help requests left on ended sessions (`closeHelpForEndedSessions`). A session still SCHEDULED after its end is "never started" (`neverStarted()` in `lib/tutoring/run-sheet.ts`): its tutor or a centre leader resolves it with `components/tutoring/ResolveSession.tsx` (ran → COMPLETED, did not run → CANCELLED)
 - Attendance tracking with join/leave times
 - Recording and transcript URLs
 
@@ -556,6 +556,7 @@ Use demo credentials from database seed (3-month history):
 - After deployment, purge CloudFlare cache if CSS doesn't load
 - **No placeholder navigation**: action cards only point at built pages; `next.config.ts` has no redirects. Add a card when its page exists.
 - **Built screens**: finance (`/dashboard/supervisor/fees`, `fees/invoices/[id]`, `transactions`, `/dashboard/parent/payments`), tickets (`/dashboard/{supervisor,tutor,parent}/tickets[/id]`), governance (`/dashboard/supervisor/governance/{approvals,audit}`), exercise player (`/dashboard/student/exercises/[id]`), catch-up detail (`/dashboard/{student,tutor}/catchups/[id]`), help requests (inbox `/dashboard/{tutor,supervisor}/help`, detail `/dashboard/{tutor,supervisor,student}/help/[id]`), Today's Sessions (`/dashboard/tutor/my-day`), Today in the centre (`/dashboard/supervisor/today`)
+- **Workflow review** (`tasks/workflow/`, WF-1 to WF-14): open issues from the all-roles session walkthrough; `docs/research/session-close-and-resume.md` is the design for ending, resuming and reporting a session (WF-3)
 - **Student help page**: `/dashboard/student/help` submits help requests for the student's enrollment in a LIVE session via `/api/v1/help-requests`
 
 ## Testing

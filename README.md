@@ -4,15 +4,25 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.0.0-beta.5`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.0.0-beta.6`** (pre-release; not yet formally released to production). See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x (beta) | `v2.0.0-beta.1` – `v2.0.0-beta.5` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry) |
+| 2.x (beta) | `v2.0.0-beta.1` – `v2.0.0-beta.6` | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 `2.0.0` is tagged once the redesign issues are closed; until then fixes ship as `2.0.0-beta.N`.
+
+### New in 2.0.0-beta.6
+From a walkthrough of one live session in every role (`tasks/workflow/`):
+- **One time everywhere:** dates and times are the centre's, day-first, on the register, the student's session page, the console, audit log, approvals, tickets and payments (`formatInZone()`); before, the same 4:25 pm session also read 5:25 am and 10:55 am
+- **Ending a session:** "End session" asks first; a finished session leads to its register and can't be started again; the student's page notices within 30 s
+- **Sessions nobody started** get resolved: "It ran: take the register" or "It did not run", for the tutor and on Today in the centre; help requests left on ended sessions close themselves
+- **Register and console agree:** tiles show the register's word; a student marked absent who turns up raises a warning, and changing them to Late or Present withdraws the untouched catch-up
+- **"Done" means done:** a student can't finish computer practice without handing the exercise in; the planner warns when a student's subject has no lesson ready
+- **Joining:** a student's Join button goes to the open video room, else the meeting link, else their own session page; never to a dead end
+- Smaller fixes for tutors, parents and screen-reader users, and a [flow guide](#-how-the-application-flows) below
 
 ### New in 2.0.0-beta.5
 - **Today's Sessions** for tutors (`/dashboard/tutor/my-day`): a run-sheet for each of today's sessions (plans, paper labels, reported absences and catch-ups before; register and paper after) with who's booked. The tutor Home stays the workload dashboard and shows only what's up next
@@ -108,6 +118,135 @@ This reflects the real-world tutoring model where students are grouped by time s
 - Sessions no longer tied to a single lesson/course
 - Enhanced RBAC permissions for assessment and session management
 - Comprehensive session management APIs (see `docs/api-reference/session-management-api.md`)
+
+## 🧭 How the application flows
+
+Diagrams of the main paths, as built in `2.0.0-beta.6`. Screens and rules are named so each box can be found in the code.
+
+### Who lands where
+
+```mermaid
+flowchart LR
+  L["/login"] --> D{"role"}
+  D -->|STUDENT| S["/dashboard/student<br/>Home by age band: 5–8, 9–13, 14+"]
+  D -->|TEACHER| T["/dashboard/tutor<br/>Home: workload tiles, Up next"]
+  D -->|ASSESSOR| A["/dashboard/assessor<br/>Marking queue"]
+  D -->|PARENT| P["/dashboard/parent<br/>Overview for the selected child"]
+  D -->|"CENTER_SUPERVISOR · CENTER_ADMIN · FINANCE_ADMIN"| C["/dashboard/supervisor<br/>Centre overview"]
+  D -->|SUPER_ADMIN| G["/dashboard<br/>All centres"]
+  T --> T1["Today's Sessions<br/>/dashboard/tutor/my-day"]
+  T --> T2["Plan Session<br/>/dashboard/tutor/planner"]
+  T --> T3["Marking Queue · Help Requests · My Students · Catch-ups"]
+  S --> S1["My Sessions → my session page"]
+  S --> S2["Ask for help · Homework · Catch-ups · My levels"]
+  P --> P1["Sessions (Report absence) · Year levels · Payments · Tickets · Permissions"]
+  C --> C1["Today in the centre<br/>/dashboard/supervisor/today"]
+  C --> C2["Fees · Approvals · Audit log · Help inbox · Assessment analytics"]
+```
+
+Every role is held to its own centre; the centre comes from the sign-in, never from the request. Opening another role's URL sends you back to your own Home.
+
+### The life of a session
+
+```mermaid
+stateDiagram-v2
+  [*] --> SCHEDULED: tutor plans it (Planner) or the timetable creates it
+  SCHEDULED --> LIVE: tutor presses Start session
+  SCHEDULED --> CANCELLED: tutor or centre cancels
+  SCHEDULED --> NeverStarted: its time passes and nobody pressed Start
+  NeverStarted --> COMPLETED: "It ran: take the register"
+  NeverStarted --> CANCELLED: "It did not run"
+  LIVE --> COMPLETED: tutor ends it ("End for everyone?")
+  LIVE --> COMPLETED: end + 15 min passes (proxy.ts, job closeExpiredSessions)
+  LIVE --> CANCELLED: tutor cancels
+  COMPLETED --> [*]
+  CANCELLED --> [*]
+  note right of NeverStarted
+    Not a stored status: SCHEDULED and past its end
+    (neverStarted in lib/tutoring/run-sheet.ts).
+    Shown on Today's Sessions and Today in the centre.
+  end note
+  note right of COMPLETED
+    Open help requests are closed.
+    Next: register, paper to mark.
+    Wrap-up, reopen and the session report are WF-3.
+  end note
+```
+
+### One live session, three screens
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Tutor
+  participant App as AetherLearn
+  actor Student
+  actor Parent
+  Tutor->>App: Plan Session (students, time, room and/or meeting link)
+  App-->>Tutor: A plan per student: computer · with tutor · written, one-to-one times staggered
+  App-->>Student: Home shows today's plan
+  Parent->>App: Report absence (optional, before the start)
+  App-->>Tutor: Run-sheet: "reported absent", catch-up set
+  Tutor->>App: Start session (SCHEDULED → LIVE)
+  Student->>App: Open my session, Start practice
+  App-->>Tutor: Console tile: Working · minutes on item (refresh 15 s)
+  Student->>App: Ask for help ("I'm stuck")
+  App-->>Tutor: Needs you now
+  Tutor->>App: On my way · reply · Helped · star ("Kept trying")
+  App-->>Student: "Your tutor says…" · star
+  Student->>App: Hand in the exercise
+  App-->>Tutor: Plan item done, work record updated
+  Tutor->>App: Register (Present · Late · Absent · Excused)
+  App-->>Parent: Sessions: Attended / Absent
+  Tutor->>App: End session → "End for everyone?" → Yes
+  App-->>Student: "This session has finished" (within 30 s)
+  App-->>Tutor: Banner: take the register; marking queue
+```
+
+### Absence, register and catch-up
+
+```mermaid
+flowchart TD
+  A["Parent: Report absence<br/>(before the session starts)"] --> R["AttendanceRecord = ABSENT"]
+  B["Tutor: register, Absent"] --> R
+  R --> E["ensureCatchUpForAbsence()<br/>one package per absence<br/>due = session start + 7 days"]
+  E --> CU["Catch-up: PENDING"]
+  CU --> ST["Student: Catch-ups → does the work"]
+  ST --> DONE["COMPLETED<br/>the missed week counts again"]
+  CU -->|"7 days pass"| OV["OVERDUE (job updateOverdueCatchups)"]
+  R -->|"student turns up: console warns<br/>'marked absent but working'"| FIX["Tutor changes the register<br/>to Late or Present"]
+  FIX --> W["withdrawCatchUpForAttendance()<br/>removed only while PENDING, audited"]
+```
+
+### Work to mark
+
+```mermaid
+flowchart LR
+  X["Exercise handed in<br/>(auto-marked)"] --> Q
+  PW["Paper photographed<br/>(student or tutor)"] --> Q
+  HW["Homework submitted"] --> Q
+  PT["Promotion test"] --> Q
+  Q["Marking queue<br/>tutor: /dashboard/tutor/marking<br/>assessor: /dashboard/assessor"] --> M["Mark: score, rubric by subject, feedback<br/>draft → released once (WorkMark)"]
+  M -->|"needs revision"| X
+  M --> F["Student and parent see the feedback"]
+  M -->|"second marker"| MOD["Moderation"]
+  M --> LV["Lessons mastered at the level → ready for the level test → promotion"]
+```
+
+### A request through the stack
+
+```mermaid
+flowchart LR
+  U["Browser"] --> CF["CloudFlare (TLS, CDN)"] --> TN["CloudFlare Tunnel"] --> NG["Nginx<br/>rate limits: sign-in 20/min, API 100/min"]
+  NG --> PX["proxy.ts<br/>HTTPS, security headers,<br/>close expired sessions + their help requests (1/min)"]
+  PX --> RSC["Next.js server page or route handler<br/>auth() → role and centre from the session"]
+  RSC --> LIB["lib/* rules<br/>rbac · tenancy · tutoring · marking · finance"]
+  LIB --> PR["Prisma 7 (pg adapter)"] --> DB[("PostgreSQL 18")]
+  LIB --> AU["Audit log<br/>(create, update, delete, approve)"]
+  CR["cron: escalateTickets · generateCatchups ·<br/>updateOverdueCatchups · closeExpiredSessions"] --> LIB
+```
+
+**Times and dates**: every screen shows the centre's time (`Center.timezone`) through `formatInZone()` in `lib/academic/timezone.ts`, day-first; never the server's zone or the device's.
 
 ## 🌟 Key Features
 
