@@ -1,7 +1,7 @@
 {
   "tag": "marketing-site",
   "generated_by": "repolens featuretrace map",
-  "node_count": 23,
+  "node_count": 24,
   "nodes": [
     {
       "file": "app/about/page.tsx",
@@ -100,17 +100,34 @@
       "tag": "marketing-site",
       "layer": "frontend",
       "description": "/login form (template F, split screen): brand panel | email + password form, young-learner help with the centre device switch, demo accounts (passed in by the server page only when enabled).",
-      "data_flow": "form → next-auth signIn(\"credentials\", redirect: false) (CSRF token handled by next-auth/react) → /dashboard",
+      "data_flow": "form → signInAndOpenDashboard (next-auth signIn(\"credentials\", redirect: false); CSRF token handled by next-auth/react) → page load of /dashboard (global)",
       "related": [
-        "components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts"
+        "app/login/sign-in.ts, components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/login.spec.ts (selectors: \"Email Address\", \"Password\" textboxes, \"Sign In\" button)"
+        "tests/api/login-sign-in.test.ts, tests/login.spec.ts (selectors: \"Email Address\", \"Password\" textboxes, \"Sign In\" button)"
       ],
       "line_no": 2
+    },
+    {
+      "file": "app/login/sign-in.ts",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/login submit: next-auth signIn (redirect: false), then one normal page load of /dashboard.",
+      "data_flow": "email + password → signIn(\"credentials\") → open(\"/dashboard\") → 307 to the role home (global)",
+      "related": [
+        "app/login/LoginForm.tsx, app/dashboard/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/login-sign-in.test.ts"
+      ],
+      "line_no": 1
     },
     {
       "file": "app/page.tsx",
@@ -422,19 +439,43 @@
     },
     {
       "from": "app/login/LoginForm.tsx",
-      "to": "next-auth signIn(\"credentials\", redirect: false) (CSRF token handled by next-auth/react)",
+      "to": "signInAndOpenDashboard (next-auth signIn(\"credentials\", redirect: false); CSRF token handled by next-auth/react)",
       "type": "data_flow",
-      "label": "form → next-auth signIn(\"credentials\", redirect: false) (CSRF token handled by next-auth/react)"
+      "label": "form → signInAndOpenDashboard (next-auth signIn(\"credentials\", redirect: false); CSRF token handled by next-auth/react)"
     },
     {
       "from": "app/login/LoginForm.tsx",
-      "to": "/dashboard",
+      "to": "page load of /dashboard (global)",
       "type": "data_flow",
-      "label": "next-auth signIn(\"credentials\", redirect: false) (CSRF token handled by next-auth/react) → /dashboard"
+      "label": "signInAndOpenDashboard (next-auth signIn(\"credentials\", redirect: false); CSRF token handled by next-auth/react) → page load of /dashboard (global)"
     },
     {
       "from": "app/login/LoginForm.tsx",
-      "to": "components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts",
+      "to": "app/login/sign-in.ts, components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/login/sign-in.ts",
+      "to": "signIn(\"credentials\")",
+      "type": "data_flow",
+      "label": "email + password → signIn(\"credentials\")"
+    },
+    {
+      "from": "app/login/sign-in.ts",
+      "to": "open(\"/dashboard\")",
+      "type": "data_flow",
+      "label": "signIn(\"credentials\") → open(\"/dashboard\")"
+    },
+    {
+      "from": "app/login/sign-in.ts",
+      "to": "307 to the role home (global)",
+      "type": "data_flow",
+      "label": "open(\"/dashboard\") → 307 to the role home (global)"
+    },
+    {
+      "from": "app/login/sign-in.ts",
+      "to": "app/login/LoginForm.tsx, app/dashboard/page.tsx",
       "type": "related",
       "label": ""
     },

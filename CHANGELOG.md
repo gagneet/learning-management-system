@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Planner: the warning for a student whose subject has no lesson names the subject and level and says what to do: "No STEM lessons at 9.01 · Year 4: the plan will have no lesson or exercise. Pick another subject above or add content." (`noLessonWarning` in `lib/tutoring/plan.ts`).
+### Changed
+- **Faster sign-in** (WF-13b): after the password is accepted the login form opens `/dashboard` with one page load instead of a client-side push plus refresh, which fetched `/dashboard` twice and prefetched the sidebar twice. Measured at a 150 ms round trip: Sign In → dashboard heading ~2.0 s before, ~1.1–1.4 s after. The button keeps "Signing in…" while the dashboard loads.
 
 ## [2.0.0-beta.9] - 2026-12-08
 

@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/marketing-pages.test.ts`, `tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts (seats = default group size), tests/home.spec.ts`, `tests/home.spec.ts`, `tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)`, `tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)` |
-| Files in chain | 23 |
+| Test files | `tests/api/login-sign-in.test.ts`, `tests/api/login-sign-in.test.ts, tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)`, `tests/api/marketing-pages.test.ts`, `tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts (seats = default group size), tests/home.spec.ts`, `tests/home.spec.ts`, `tests/navigation-wayfinding.spec.ts (public header and footer, no breadcrumbs)` |
+| Files in chain | 24 |
 
 ---
 
@@ -78,14 +78,25 @@
 
 > /login form (template F, split screen): brand panel | email + password form, young-learner help with the centre device switch, demo accounts (passed in by the server page only when enabled).
 
-**Data flow:** form → next-auth signIn("credentials", redirect: false) (CSRF token handled by next-auth/react) → /dashboard
+**Data flow:** form → signInAndOpenDashboard (next-auth signIn("credentials", redirect: false); CSRF token handled by next-auth/react) → page load of /dashboard (global)
 
 **Related files:**
-- `components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts`
+- `app/login/sign-in.ts, components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts`
 
 ---
 
-**Step 8** — `app/page.tsx`
+**Step 8** — `app/login/sign-in.ts`
+
+> /login submit: next-auth signIn (redirect: false), then one normal page load of /dashboard.
+
+**Data flow:** email + password → signIn("credentials") → open("/dashboard") → 307 to the role home (global)
+
+**Related files:**
+- `app/login/LoginForm.tsx, app/dashboard/page.tsx`
+
+---
+
+**Step 9** — `app/page.tsx`
 
 > Home (/): the public marketing page in the redesign system.
 
@@ -94,7 +105,7 @@
 
 ---
 
-**Step 9** — `app/privacy/page.tsx`
+**Step 10** — `app/privacy/page.tsx`
 
 > /privacy (template H, long form with a contents sidebar). Policy wording unchanged by the redesign.
 
@@ -103,7 +114,7 @@
 
 ---
 
-**Step 10** — `app/support/page.tsx`
+**Step 11** — `app/support/page.tsx`
 
 > /support (template H): where to get help, and answers to common questions (product facts only).
 
@@ -112,7 +123,7 @@
 
 ---
 
-**Step 11** — `app/terms/page.tsx`
+**Step 12** — `app/terms/page.tsx`
 
 > /terms (template H, long form with a contents sidebar). Terms wording unchanged by the redesign.
 
@@ -121,7 +132,7 @@
 
 ---
 
-**Step 12** — `components/marketing/DemoBand.tsx`
+**Step 13** — `components/marketing/DemoBand.tsx`
 
 > Closing call to action on marketing pages: book a demo or read the docs.
 
@@ -130,7 +141,7 @@
 
 ---
 
-**Step 13** — `components/marketing/FeatureIcon.tsx`
+**Step 14** — `components/marketing/FeatureIcon.tsx`
 
 > Lucide icon for each feature page (decorative).
 
@@ -139,7 +150,7 @@
 
 ---
 
-**Step 14** — `components/marketing/FeatureIndex.tsx`
+**Step 15** — `components/marketing/FeatureIndex.tsx`
 
 > /features: every feature page as a card, then a demo call to action.
 
@@ -150,7 +161,7 @@
 
 ---
 
-**Step 15** — `components/marketing/FeatureTemplate.tsx`
+**Step 16** — `components/marketing/FeatureTemplate.tsx`
 
 > The one feature template (page plan H): intro, screenshot slot, three points, related features.
 
@@ -161,7 +172,7 @@
 
 ---
 
-**Step 16** — `components/marketing/HomeContent.tsx`
+**Step 17** — `components/marketing/HomeContent.tsx`
 
 > Home page body: hero, three role stories, how hybrid sessions work, proof (product facts only), features, CTA.
 
@@ -172,7 +183,7 @@
 
 ---
 
-**Step 17** — `components/marketing/LoginAside.tsx`
+**Step 18** — `components/marketing/LoginAside.tsx`
 
 > Login split screen, left half: brand panel with the logo (home link) and what the product is for.
 
@@ -181,7 +192,7 @@
 
 ---
 
-**Step 18** — `components/marketing/MarketingShell.tsx`
+**Step 19** — `components/marketing/MarketingShell.tsx`
 
 > Public page frame: the public header and footer around a 1200 px content column.
 
@@ -192,7 +203,7 @@
 
 ---
 
-**Step 19** — `components/marketing/Prose.tsx`
+**Step 20** — `components/marketing/Prose.tsx`
 
 > Building blocks for long-form public pages inside DocPage (sections the contents sidebar links to, lists, callouts).
 
@@ -201,7 +212,7 @@
 
 ---
 
-**Step 20** — `components/marketing/ScreenshotSlot.tsx`
+**Step 21** — `components/marketing/ScreenshotSlot.tsx`
 
 > Striped screenshot slot for feature pages, until real product screenshots are supplied.
 
@@ -212,7 +223,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 21** — `lib/marketing/features.ts`
+**Step 22** — `lib/marketing/features.ts`
 
 > The seven feature pages' content: one record each, rendered by the shared feature template.
 
@@ -225,7 +236,7 @@
 
 ### 🧪 Test Layer
 
-**Step 22** — `tests/api/marketing-pages.test.ts`
+**Step 23** — `tests/api/marketing-pages.test.ts`
 
 > Public site: feature data, the feature template, the home page body and the login aside.
 
@@ -234,7 +245,7 @@
 
 ---
 
-**Step 23** — `tests/api/marketing-routes.test.ts`
+**Step 24** — `tests/api/marketing-routes.test.ts`
 
 > Every public page renders one main and one h1 in the public shell; doc pages' contents link to real sections.
 

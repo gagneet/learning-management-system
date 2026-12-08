@@ -37,7 +37,7 @@
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
-| `marketing-site` | 23 | domain, frontend, test | — | — |
+| `marketing-site` | 24 | domain, frontend, test | — | — |
 | `marking-ownership` | 6 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `outcome-progress` | 3 | router, service, test | — | — |

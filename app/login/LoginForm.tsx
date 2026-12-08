@@ -1,20 +1,19 @@
 'use client';
 // @featuretrace:marketing-site — /login form (template F, split screen): brand panel | email + password form, young-learner help with the centre device switch, demo accounts (passed in by the server page only when enabled).
 // Layer: frontend
-// Data flow: form → next-auth signIn("credentials", redirect: false) (CSRF token handled by next-auth/react) → /dashboard
-// Related: components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts
-// Tests: tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)
+// Data flow: form → signInAndOpenDashboard (next-auth signIn("credentials", redirect: false); CSRF token handled by next-auth/react) → page load of /dashboard (global)
+// Related: app/login/sign-in.ts, components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts
+// Tests: tests/api/login-sign-in.test.ts, tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)
 import { signIn } from "next-auth/react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { AlertCircle, ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
 import CentreDeviceToggle from "@/components/CentreDeviceToggle";
 import { LoginAside } from "@/components/marketing/LoginAside";
 import { inputClass, labelClass, primaryButton } from "@/components/templates/FormPage";
 import type { DemoAccount } from "@/lib/demo-accounts";
+import { signInAndOpenDashboard } from "./sign-in";
 
 export default function LoginForm({ demo }: { demo: DemoAccount[] }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -26,23 +25,13 @@ export default function LoginForm({ demo }: { demo: DemoAccount[] }) {
     setError("");
     setIsLoading(true);
 
-    try {
-      const result = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-      });
-
-      if (result?.error) {
-        setError("Invalid email or password");
-      } else {
-        router.push("/dashboard");
-        router.refresh();
-      }
-    } catch (err) {
-      console.error("Login error:", err);
-      setError("An error occurred during sign in. Please try again.");
-    } finally {
+    const message = await signInAndOpenDashboard(email, password, {
+      signIn,
+      open: (href) => window.location.assign(href),
+    });
+    // On success the dashboard is loading: keep "Signing in…" until it replaces this page.
+    if (message) {
+      setError(message);
       setIsLoading(false);
     }
   };

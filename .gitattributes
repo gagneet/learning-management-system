@@ -1,0 +1,22 @@
+# Text files are stored and checked out with LF on every machine (Windows included), so CI, agents and editors agree.
+* text=auto eol=lf
+
+# Binary: never converted or diffed as text. In the repo today: png, ico, pdf, docx; the rest are common arrivals.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.dump binary

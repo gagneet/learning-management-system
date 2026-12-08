@@ -14,6 +14,7 @@ flowchart LR
         n_app_features_page_tsx["page.tsx<br/><small>/features: index of the seven feature pages.</small>"]
         n_app_gdpr_page_tsx["page.tsx<br/><small>/gdpr 'Privacy & data' (template H, long form with…</small>"]
         n_app_login_LoginForm_tsx["LoginForm.tsx<br/><small>/login form (template F, split screen): brand pane…</small>"]
+        n_app_login_sign_in_ts["sign-in.ts<br/><small>/login submit: next-auth signIn (redirect: false),…</small>"]
         n_app_page_tsx["page.tsx<br/><small>Home (/): the public marketing page in the redesig…</small>"]
         n_app_privacy_page_tsx["page.tsx<br/><small>/privacy (template H, long form with a contents si…</small>"]
         n_app_support_page_tsx["page.tsx<br/><small>/support (template H): where to get help, and answ…</small>"]
@@ -47,10 +48,17 @@ flowchart LR
     n_flow_n_app_features__slug__page_tsx_2["FeatureTemplate; unknown slugs 404 (static params only)"]
     n_lib_marketing_features_ts --> n_flow_n_app_features__slug__page_tsx_2
     n_flow_n_app_login_LoginForm_tsx_0["form"]
-    n_flow_n_app_login_LoginForm_tsx_1["next-auth signIn('credentials', redirect: false) (CSRF token handled by next-auth/react)"]
+    n_flow_n_app_login_LoginForm_tsx_1["signInAndOpenDashboard (next-auth signIn('credentials', redirect: false); CSRF token handled by next-auth/react)"]
     n_flow_n_app_login_LoginForm_tsx_0 --> n_flow_n_app_login_LoginForm_tsx_1
-    n_flow_n_app_login_LoginForm_tsx_2["/dashboard"]
+    n_flow_n_app_login_LoginForm_tsx_2["page load of /dashboard (global)"]
     n_flow_n_app_login_LoginForm_tsx_1 --> n_flow_n_app_login_LoginForm_tsx_2
+    n_flow_n_app_login_sign_in_ts_0["email + password"]
+    n_flow_n_app_login_sign_in_ts_1["signIn('credentials')"]
+    n_flow_n_app_login_sign_in_ts_0 --> n_flow_n_app_login_sign_in_ts_1
+    n_flow_n_app_login_sign_in_ts_2["open('/dashboard')"]
+    n_flow_n_app_login_sign_in_ts_1 --> n_flow_n_app_login_sign_in_ts_2
+    n_flow_n_app_login_sign_in_ts_3["307 to the role home (global)"]
+    n_flow_n_app_login_sign_in_ts_2 --> n_flow_n_app_login_sign_in_ts_3
     n_lib_marketing_features_ts --> n_app_about_page_tsx
     n_lib_marketing_features_ts --> n_app_about_page_tsx
     n_lib_marketing_features_ts --> n_app_about_page_tsx
@@ -70,7 +78,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_about_page_tsx,n_app_contact_page_tsx,n_app_docs_page_tsx,n_app_features__slug__page_tsx,n_app_features_page_tsx,n_app_gdpr_page_tsx,n_app_login_LoginForm_tsx,n_app_page_tsx,n_app_privacy_page_tsx,n_app_support_page_tsx,n_app_terms_page_tsx,n_components_marketing_DemoBand_tsx,n_components_marketing_FeatureIcon_tsx,n_components_marketing_FeatureIndex_tsx,n_components_marketing_FeatureTemplate_tsx,n_components_marketing_HomeContent_tsx,n_components_marketing_LoginAside_tsx,n_components_marketing_MarketingShell_tsx,n_components_marketing_Prose_tsx,n_components_marketing_ScreenshotSlot_tsx frontendClass
+    class n_app_about_page_tsx,n_app_contact_page_tsx,n_app_docs_page_tsx,n_app_features__slug__page_tsx,n_app_features_page_tsx,n_app_gdpr_page_tsx,n_app_login_LoginForm_tsx,n_app_login_sign_in_ts,n_app_page_tsx,n_app_privacy_page_tsx,n_app_support_page_tsx,n_app_terms_page_tsx,n_components_marketing_DemoBand_tsx,n_components_marketing_FeatureIcon_tsx,n_components_marketing_FeatureIndex_tsx,n_components_marketing_FeatureTemplate_tsx,n_components_marketing_HomeContent_tsx,n_components_marketing_LoginAside_tsx,n_components_marketing_MarketingShell_tsx,n_components_marketing_Prose_tsx,n_components_marketing_ScreenshotSlot_tsx frontendClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_marketing_features_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
