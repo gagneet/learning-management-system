@@ -33,8 +33,9 @@ const eslintConfig = [
   {
     // WF-1: every date and time is centre time, day-first. Without a timeZone these methods use the server's zone
     // (UTC) in server components and the device's zone in client components. Use formatInZone() from
-    // lib/academic/timezone.ts. Number formatting (toLocaleString("en-AU", { style: "currency" })) stays allowed;
-    // a bare toLocaleString() is flagged because it may be a Date (write toLocaleString("en-AU") for numbers).
+    // lib/academic/timezone.ts. Number formatting with options (toLocaleString("en-AU", { style: "currency" })) stays
+    // allowed; toLocaleString() or toLocaleString("en-AU") is flagged because it may be a Date
+    // (write new Intl.NumberFormat("en-AU").format(n) for plain numbers).
     files: ["**/*.ts", "**/*.tsx"],
     ignores: ["lib/academic/timezone.ts"],
     rules: {
@@ -46,8 +47,9 @@ const eslintConfig = [
           message: "Dates show in the centre's zone: use formatInZone(value, timeZone, format) from lib/academic/timezone.ts.",
         },
         {
-          selector: "CallExpression[callee.property.name='toLocaleString'][arguments.length=0]",
-          message: "Dates: use formatInZone() from lib/academic/timezone.ts. Numbers: toLocaleString(\"en-AU\").",
+          // No arguments or a locale alone: a Date there has no zone, and the syntax can't tell it from a number.
+          selector: "CallExpression[callee.property.name='toLocaleString'][arguments.length<2]",
+          message: "Dates: use formatInZone() from lib/academic/timezone.ts. Numbers: new Intl.NumberFormat(\"en-AU\").format(n).",
         },
         {
           selector:

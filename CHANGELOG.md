@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PUT /api/academic/sessions/[sessionId]` refuses an end time before the start (400).
 - **Centre time everywhere** (WF-1, rest of the list): the remaining screens show dates and times in the centre's zone, day-first: marking queue and homework (hand-in times, due dates, enrolled dates), catch-up detail, help request detail, moderation, paper marking in the console, parent Permissions ("Allowed since"), the tutor's student list, student profile, assessment view and printable report, a student's level lesson, the class schedule, promotion tests, admin Users and Login Logs, the super admin's recent enrolments, and the assessment CSV export (birth dates read as calendar dates).
 - A super admin who sees every centre gets each row in that row's own centre zone (Users, Login Logs, recent enrolments, CSV export); detail pages use the record's centre.
-- ESLint now rejects `toLocaleString` / `toLocaleDateString` / `toLocaleTimeString` without a `timeZone` (use `formatInZone()` from `lib/academic/timezone.ts`). Number formatting with a locale stays allowed.
+- ESLint now rejects `toLocaleString` / `toLocaleDateString` / `toLocaleTimeString` without a `timeZone` (use `formatInZone()` from `lib/academic/timezone.ts`). Number formatting with options (`{ style: "currency" }`) stays allowed; a plain number uses `new Intl.NumberFormat("en-AU").format(n)`, since `x.toLocaleString("en-AU")` may be a Date.
 
 ### Fixed
 - Audit log From/To filters took the days as UTC days, so in Sydney "From 8 Dec" started at 11 am; they now run from the centre's midnight to the midnight after the To day.

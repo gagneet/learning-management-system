@@ -665,7 +665,7 @@ export function StudentProfileClient({
           {gamificationProfile && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <StatTile label="Level" value={gamificationProfile.level} />
-              <StatTile label="XP" value={gamificationProfile.xp.toLocaleString("en-AU")} />
+              <StatTile label="XP" value={new Intl.NumberFormat("en-AU").format(gamificationProfile.xp)} />
               <StatTile label="Badges" value={gamificationProfile.badges.length} />
               <StatTile label="Achievements" value={gamificationProfile.achievements.length} />
             </div>

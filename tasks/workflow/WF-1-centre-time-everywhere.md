@@ -33,8 +33,9 @@ components and the device's zone in client components; without a locale they use
   enrolments, CSV export); detail pages use the record's centre (catch-up, help request, student assessment, report)
 - Birth dates in the CSV export are calendar dates stored at UTC midnight: formatted in UTC so no zone moves them a day
 - ESLint `no-restricted-syntax` in `eslint.config.mjs` (outside `lib/academic/timezone.ts`): `toLocaleDateString` /
-  `toLocaleTimeString` without `timeZone`; `toLocaleString` with no arguments, with date options, or on `new Date(...)`
-  without `timeZone`. `n.toLocaleString("en-AU", ...)` for numbers stays allowed
+  `toLocaleTimeString` without `timeZone`; `toLocaleString` with fewer than two arguments (a locale alone may be a Date:
+  review on PR #109), with date options, or on `new Date(...)` without `timeZone`. Numbers with options
+  (`{ style: "currency" }`) stay allowed; plain numbers use `new Intl.NumberFormat("en-AU").format(n)`
 - New format `dayDate` ("Tue 8 Dec")
 
 **Acceptance**

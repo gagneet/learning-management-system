@@ -92,14 +92,16 @@ describe("lint rule: no unzoned toLocale*String", () => {
     expect(await lint(`export const a = (d: Date) => d.toLocaleDateString("en-AU");`)).toBe(1);
     expect(await lint(`export const a = (d: Date) => d.toLocaleTimeString();`)).toBe(1);
     expect(await lint(`export const a = (d: Date) => d.toLocaleString("en-AU", { dateStyle: "medium" });`)).toBe(1);
-    expect(await lint(`export const a = (s: string) => new Date(s).toLocaleString("en-AU");`)).toBe(1);
+    expect(await lint(`export const a = (s: string) => new Date(s).toLocaleString("en-AU", { hour12: false });`)).toBe(1);
     expect(await lint(`export const a = (d: Date) => d.toLocaleString();`)).toBe(1);
+    // Review on PR #109: a locale alone on a Date variable slipped through.
+    expect(await lint(`export const a = (d: Date) => d.toLocaleString("en-AU");`)).toBe(1);
   }, 60_000);
 
   it("allows zoned dates, numbers with a locale, and the helper's own file", async () => {
     expect(await lint(`export const a = (d: Date, timeZone: string) => d.toLocaleDateString("en-AU", { timeZone });`)).toBe(0);
     expect(await lint(`export const a = (n: number) => n.toLocaleString("en-AU", { style: "currency", currency: "AUD" });`)).toBe(0);
-    expect(await lint(`export const a = (n: number) => n.toLocaleString("en-AU");`)).toBe(0);
+    expect(await lint(`export const a = (n: number) => new Intl.NumberFormat("en-AU").format(n);`)).toBe(0);
     expect(await lint(`export const a = (d: Date) => d.toLocaleDateString();`, "lib/academic/timezone.ts")).toBe(0);
   }, 60_000);
 });

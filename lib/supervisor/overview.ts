@@ -143,7 +143,7 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
             ? { text: `${above} session${above === 1 ? "" : "s"} above ${EFFECTIVE_GROUP_SIZE}`, tone: "warn" }
             : { text: `None above ${EFFECTIVE_GROUP_SIZE}`, tone: "up" },
     },
-    { label: "Lessons mastered", value: masteredNow.toLocaleString("en-AU"), delta: percentDelta(masteredNow, masteredPrev, ranges.vsLabel) },
+    { label: "Lessons mastered", value: new Intl.NumberFormat("en-AU").format(masteredNow), delta: percentDelta(masteredNow, masteredPrev, ranges.vsLabel) },
   ];
 
   let moneyKpis: Kpi[];
