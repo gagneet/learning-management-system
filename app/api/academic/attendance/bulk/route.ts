@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { createAuditLog } from '@/lib/audit';
-import { ensureCatchUpForAbsence } from '@/lib/catchups';
-import { AttendanceStatus, Role } from '@prisma/client';
+import { ensureCatchUpForAbsence, withdrawCatchUpForAttendance } from '@/lib/catchups';
+import { AttendanceStatus, Role, type AttendanceRecord } from '@prisma/client';
 
 /**
  * POST /api/academic/attendance/bulk
@@ -76,9 +76,10 @@ export async function POST(request: NextRequest) {
     }
 
     const results = {
-      created: [] as any[],
-      catchUpsGenerated: [] as any[],
-      errors: [] as any[],
+      created: [] as AttendanceRecord[],
+      catchUpsGenerated: [] as { catchUpPackageId: string; studentId: string; studentName: string | null }[],
+      catchUpsWithdrawn: [] as { catchUpPackageId: string; studentId: string; studentName: string | null }[],
+      errors: [] as { studentId: string | undefined; error: string }[],
     };
 
     // Process each attendance record
@@ -145,7 +146,7 @@ export async function POST(request: NextRequest) {
 
             await createAuditLog({
               userId: session.user.id,
-              userName: session.user.name!,
+              userName: session.user.name || session.user.email || "Unknown",
               userRole: session.user.role as Role,
               action: 'CREATE',
               resourceType: 'CatchUpPackage',
@@ -157,10 +158,29 @@ export async function POST(request: NextRequest) {
           }
         }
 
+        // WF-6: marked away, then arrived. Present or Late withdraws the untouched catch-up made for the absence.
+        if (status === 'PRESENT' || status === 'LATE') {
+          const withdrawn = await withdrawCatchUpForAttendance(attendanceRecord.id);
+          if (withdrawn) {
+            results.catchUpsWithdrawn.push({ catchUpPackageId: withdrawn.id, studentId, studentName: enrollment.student.name });
+            await createAuditLog({
+              userId: session.user.id,
+              userName: session.user.name || session.user.email || "Unknown",
+              userRole: session.user.role as Role,
+              action: 'DELETE',
+              resourceType: 'CatchUpPackage',
+              resourceId: withdrawn.id,
+              beforeState: { studentId, sessionId, status: withdrawn.status },
+              afterState: null,
+              centreId: sessionData.centreId,
+            });
+          }
+        }
+
         // Log attendance marking
         await createAuditLog({
           userId: session.user.id,
-          userName: session.user.name!,
+          userName: session.user.name || session.user.email || "Unknown",
           userRole: session.user.role as Role,
           action: 'CREATE',
           resourceType: 'AttendanceRecord',
@@ -169,7 +189,7 @@ export async function POST(request: NextRequest) {
           afterState: { sessionId, studentId, status },
           centreId: sessionData.centreId,
         });
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error('Error marking attendance record:', error);
         results.errors.push({
           studentId: record.studentId,
@@ -185,10 +205,11 @@ export async function POST(request: NextRequest) {
         successful: results.created.length,
         failed: results.errors.length,
         catchUpsGenerated: results.catchUpsGenerated.length,
+        catchUpsWithdrawn: results.catchUpsWithdrawn.length,
       },
       details: results,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error marking attendance:', error);
     return NextResponse.json(
       { error: 'Failed to mark attendance' },

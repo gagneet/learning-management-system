@@ -1,3 +1,10 @@
+// @featuretrace:catchups — Catch-up packages: one per absence, made here only; withdrawn here when the student turns out to have attended.
+// Layer: service
+// Data flow: attendance routes / nightly job → ensureCatchUpForAbsence | withdrawCatchUpForAttendance → CatchUpPackage (centre-scoped: tenant from the attendance record)
+// Related: app/api/academic/attendance/bulk/route.ts
+//          app/api/academic/sessions/[sessionId]/attendance/route.ts
+//          scripts/generateCatchups.ts
+// Tests: tests/api/catchups-withdraw.test.ts, tests/api/attendance-bulk-catchups.test.ts, tests/api/session-attendance-withdraw.test.ts
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
@@ -61,4 +68,22 @@ export async function ensureCatchUpForAbsence(attendanceId: string) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return null;
     throw error;
   }
+}
+
+/**
+ * WF-6: the register was corrected from Absent to Present or Late (the student arrived after being marked away).
+ * The catch-up made for that absence is withdrawn, but only while it is untouched (PENDING): work a student has
+ * started or finished is never removed. Returns the withdrawn package (for the audit log), or null when there was
+ * nothing to withdraw. Excused keeps its catch-up: the student still missed the session.
+ */
+export async function withdrawCatchUpForAttendance(attendanceId: string) {
+  const record = await prisma.attendanceRecord.findUnique({
+    where: { id: attendanceId },
+    select: { status: true, catchUpPackage: { select: { id: true, status: true, studentId: true, sessionId: true } } },
+  });
+  const pkg = record?.catchUpPackage;
+  if (!record || !pkg || (record.status !== "PRESENT" && record.status !== "LATE") || pkg.status !== "PENDING") return null;
+  // Conditional on PENDING, so a student who opens it at the same moment keeps it.
+  const { count } = await prisma.catchUpPackage.deleteMany({ where: { id: pkg.id, status: "PENDING" } });
+  return count === 1 ? pkg : null;
 }

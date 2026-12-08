@@ -19,6 +19,7 @@ import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
 import { BarChart } from "@/components/charts/BarChart";
 import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 import { card, money, num, shortDate, statusClass, statusLabel } from "@/components/finance/format";
 import { ActionButton, EditFeePlan, FeePlanForm, InvoiceForm } from "@/components/finance/FinanceForms";
 
@@ -43,6 +44,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
 
   const { user } = session;
   const centreId = user.centerId;
+  const tz = await centreTimezone(centreId);
   const canManagePlans = hasPermission(session, Permissions.FINANCE_FEE_PLAN_CREATE);
   const canInvoice = hasPermission(session, Permissions.FINANCE_INVOICE_CREATE);
 
@@ -166,7 +168,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                     </Link>
                   </td>
                   <td className={TD}>{inv.studentAccount.student.name}</td>
-                  <td className={`${TD} font-mono text-xs`}>{shortDate(inv.dueDate)}</td>
+                  <td className={`${TD} font-mono text-xs`}>{shortDate(inv.dueDate, tz)}</td>
                   <td className={`${TD} ${num}`}>{money(inv.total.toNumber())}</td>
                   <td className={`${TD} ${num} font-semibold`}>{money(inv.balance.toNumber())}</td>
                   <td className={TD}><span className={statusClass(inv.status)}>{statusLabel(inv.status)}</span></td>

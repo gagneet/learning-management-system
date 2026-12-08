@@ -17,6 +17,8 @@ import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
 import TicketCreateForm from "./TicketCreateForm";
 import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 import {
   PRIORITY_BADGE, STATUS_BADGE, TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES,
   badge, label, slaChip,
@@ -51,6 +53,7 @@ export default async function TicketListPage({
   if (!session) redirect("/login");
   const { user } = session;
   if (!allowedRoles.includes(user.role as Role)) redirect("/dashboard");
+  const timeZone = await centreTimezone(user.centerId);
 
   const canViewAll = hasPermission(session, Permissions.TICKET_VIEW_ALL);
   const canCreate = hasPermission(session, Permissions.TICKET_CREATE);
@@ -159,7 +162,7 @@ export default async function TicketListPage({
                   <td className={TD}><span className={`${badge} ${PRIORITY_BADGE[t.priority]}`}>{label(t.priority)}</span></td>
                   <td className={TD}><span className={`${badge} ${STATUS_BADGE[t.status]}`}>{label(t.status)}</span></td>
                   <td className={`${TD} whitespace-nowrap`}>
-                    <span className="font-mono text-xs text-ink-2 dark:text-gray-300">{t.slaDueAt.toLocaleString()}</span>
+                    <span className="font-mono text-xs text-ink-2 dark:text-gray-300">{formatInZone(t.slaDueAt, timeZone, "dateTime")}</span>
                     {sla && <span data-testid="sla-chip" className={`${badge} ${sla.cls} ml-2`}>{sla.label}</span>}
                   </td>
                   <td className={`${TD} text-ink-2 dark:text-gray-300`}>{t.createdBy.name}</td>

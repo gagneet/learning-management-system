@@ -30,6 +30,10 @@ export interface ConsoleTile {
   waitMinutes: number | null;
   planDone: number;
   planTotal: number;
+  /** The register's word for this student once marked ("Present", "Absent"…); null or absent = not marked yet. */
+  register?: string | null;
+  /** Marked Absent but active since (lib/tutoring/console.ts arrivedAfterAbsent). */
+  arrived?: boolean;
 }
 
 export const KIND: Record<PlanItemKind, { label: string; Icon: LucideIcon }> = {
@@ -141,6 +145,12 @@ export function ConsoleTileButton({ tile: t, selected, onOpen }: { tile: Console
         <span>{t.minutesOnItem !== null ? `${t.minutesOnItem}m on item` : t.reason}</span>
         <span>{t.minutesSinceVisit === null ? "not visited yet" : `visit ${t.minutesSinceVisit}m ago`}</span>
       </span>
+      {t.register && (
+        <span className={`w-full text-left font-mono text-[11px] ${t.arrived ? "font-semibold text-[#9B2A20] dark:text-red-300" : "text-ink-3 dark:text-gray-400"}`}>
+          Register: {t.register}
+          {t.arrived && " · has arrived"}
+        </span>
+      )}
     </button>
   );
 }
@@ -179,11 +189,12 @@ export function NeedsYouNow({ tiles, videoHref, onOpen }: { tiles: ConsoleTile[]
       ) : (
         <ul className="flex flex-col gap-2">
           {tiles.map((t) => {
-            const message = t.state === "help" && t.help?.message ? `“${t.help.message}”` : t.reason;
+            // Whatever its priority, a request's own words beat "Asked for help".
+            const message = t.help?.message ? `“${t.help.message}”` : t.reason;
             return (
               <li
                 key={t.enrollmentId}
-                className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 rounded-xl px-3 py-2.5 md:grid-cols-[200px_130px_minmax(0,1fr)_auto] ${ROW_CLS[t.state]}`}
+                className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 rounded-xl px-3 py-2.5 xl:grid-cols-[200px_130px_minmax(0,1fr)_auto] ${ROW_CLS[t.state]}`}
               >
                 <span className="flex min-w-0 items-center gap-2.5">
                   <Avatar name={t.studentName} className="bg-white dark:bg-gray-800" />
@@ -192,11 +203,11 @@ export function NeedsYouNow({ tiles, videoHref, onOpen }: { tiles: ConsoleTile[]
                     <Where location={t.location} />
                   </span>
                 </span>
-                <span className={`text-xs font-semibold md:order-none ${STATE_INK[t.state]}`}>
+                <span className={`text-xs font-semibold ${STATE_INK[t.state]}`}>
                   {NEED_LABEL[t.state]} · {t.waitMinutes === null ? "—" : `${t.waitMinutes} min`}
                 </span>
-                <span className="col-span-2 font-read text-[13px] text-ink dark:text-gray-100 md:col-span-1">{message}</span>
-                <span className="col-span-2 flex md:col-span-1">
+                <span className="col-span-2 font-read text-[13px] text-ink dark:text-gray-100 xl:col-span-1">{message}</span>
+                <span className="col-span-2 flex xl:col-span-1">
                   <QueueAction tile={t} videoHref={videoHref} onOpen={onOpen} />
                 </span>
               </li>

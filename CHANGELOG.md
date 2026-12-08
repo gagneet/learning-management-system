@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-beta.6] - 2026-12-08
+
+Sixth pre-release of the AetherLearn redesign: fixes from a walkthrough of one live session in every role (tutor and two students at once, then parent, supervisor, super admin, assessor). The findings and what is left are in `tasks/workflow/` (WF-1 to WF-14).
+
+### Added
+- `formatInZone(value, timeZone, format)` in `lib/academic/timezone.ts`: an instant in the centre's zone, in Australian day-first format (time, date, numericDate, dateTime, dayDateTime, stamp). Client-safe.
+- **Sessions nobody started** (WF-5): a session still Scheduled after its end shows "Not started: say whether it ran" on Today's Sessions, a warning with "It ran: take the register" / "It did not run" on the tutor's session page, the same two buttons per row on Today in the centre, and a "Not started, to resolve" figure there (`neverStarted()`, `components/tutoring/ResolveSession.tsx`).
+- Help requests left open on a session that is Completed or Cancelled, or that never ran and is past end + 15 min, are closed automatically (`closeHelpForEndedSessions()`; runs with the session-expiry check in `proxy.ts` and in `npm run job:closeExpiredSessions`).
+- **Arrived after being marked absent** (WF-6): the console shows the register's word on each tile, warns when a student marked Absent is working ("Change the register"), and has a Register link while the session runs. Saving Late or Present over the Absent withdraws the catch-up made for it while it is untouched (`withdrawCatchUpForAttendance()`), says so on the register, and audits the removal.
+- Planner: a warning under a picked student whose subject has no lesson ready, and "(no lesson ready)" in the subject list (WF-7).
+- `docs/research/session-close-and-resume.md`: how Teachworks, TutorCruncher and Kumon close lessons and decide advance or repeat, and the proposed end-for-one / end-for-all, wrap-up, reopen, carry-over and session report (WF-3a to WF-3f, with seven decisions for the product owner).
+- README: "How the application flows" (role landing, session lifecycle, a live session, absence and catch-up, marking, request path).
+
+### Changed
+- **Ending a session** (WF-3, first step): "End session" on the console asks "End for everyone?" before it ends; an ended console says so and links to the register. The session page of a Completed or Cancelled session no longer offers "Start session" / "Start video session": a Completed one offers "Take register" / "Edit register". Its tiles read "Register marked 2 of 3" (was "Total Registered"), and the attendance rate counts Late as attended and shows "—" before any mark. The student's session page re-reads the server every 30 s until the session is over.
+- A student can't mark computer practice finished without handing the exercise in: `PATCH /api/academic/plan-items/[id]` returns 409 for a student setting a COMPUTER item with an exercise to DONE when no attempt for that session has been handed in; the "I've finished" button is not shown for such an item. Tutors are not held to it (WF-7).
+- A student's Join button (`studentJoin()` in `lib/student-pages.ts`): the in-built video room once the tutor has opened it, otherwise the meeting link, otherwise the student's own session page. On the shared video page a student's Back goes to their session page.
+- Console wording (WF-8): "Avg wait" / "Nobody waiting" counts every student with an open help request, whatever its priority; "Needs you now" quotes the student's words for any request; outside a live session tiles read "Session not started" or "Session ended, plan not finished".
+- Planner: "Both" (hybrid) asks for the meeting link **and** the room; before, a hybrid session could not be given a room.
+- Parent overview: the payments button reads "See what is owing" (there is no online payment); recent sessions say Attended / Late / Absent / Excused once the register is taken (WF-12).
+- `shortDate()` writes day-first dates on the centre's calendar day and takes an optional zone; `money()` defaults to AUD in en-AU (was USD in the server's locale).
+- Tutor Home "Sessions today" says "N ended without starting" when every scheduled session is past its end (was "Not started yet").
+- Catch-ups: the first tile is "Open (incl. overdue)". Today's Sessions and Today in the centre show the phase label only for Scheduled and Live sessions. Student Home says "… or online" for a hybrid session. Numeric answers ask to "Type a number".
+
+### Fixed
+- **Times and dates were shown in three zones** (WF-1). One 4:25 pm Sydney session read 5:25 am on the register (the server's UTC), 10:55 am on the student's session page and in the console's work record (the device's zone), and audit and approval times were UTC in US month-first format. The register header, student session page, console work record, audit log, approvals, ticket list and detail, parent payments, fees, invoices, transactions, the super admin's recent enrolments and the parent's Permissions page now use the centre's zone and day-first dates. A due date stored as centre midnight no longer shows as the day before.
+- During a live hybrid session a student's "Join live video" opened "Video session not yet started" with a Back link to the tutor's page, although the session had a meeting link.
+- Screen readers: plan editor Done / Skip / Restore name their item and student; each parent "Report absence" names its session; a student's name and level no longer run together.
+- The register no longer says "A catch-up will be created when you save" after saving.
+- `app/api/academic/attendance/bulk/route.ts`: typed results (no `any`).
+- The second register route (`POST /api/academic/sessions/[sessionId]/attendance`) now withdraws the untouched catch-up too when an absence is corrected to Present or Late (audited), as the bulk route does. It returns the withdrawn ids in `catchUpsWithdrawn`.
+- Finance dates (fees, invoice, transactions, parent payments) are written on the centre's own calendar day (`centreTimezone()`), not always Sydney's.
+
+### Known, not changed
+- The public demo login list still includes the super admin account (`tasks/workflow/WF-9-demo-logins.md`); left as is by decision.
+- Unzoned dates remain on the screens listed in `tasks/workflow/WF-1-centre-time-everywhere.md`.
+- Not run for this release: Playwright E2E, `next build`, and the featuretrace / repolens regeneration (`docs/featuretrace/`, `docs/tech/generated/`, including the version in `openapi.json`).
+
 ## [2.0.0-beta.5] - 2026-12-07
 
 Fifth pre-release of the AetherLearn redesign: a page for today, and sessions that end.

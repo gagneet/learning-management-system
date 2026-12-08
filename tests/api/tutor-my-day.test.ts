@@ -78,6 +78,12 @@ describe("session rows", () => {
   it("sums the day up for the stat tile", () => {
     expect(sessionsDelta([done, live, next], now, TZ)).toBe("1 live now · next at 6:00 PM");
     expect(sessionsDelta([done], now, TZ)).toBe("All finished");
+    // Due now and still inside its time: not started yet. Past its end and never started: say that instead.
+    expect(sessionsDelta([done, late], now, TZ)).toBe("Not started yet");
+    const missed = { id: "s5", status: "SCHEDULED" as const, startTime: at("10:00"), endTime: at("11:00") };
+    expect(sessionsDelta([done, missed], now, TZ)).toBe("1 ended without starting");
+    expect(sessionsDelta([missed, { ...missed, id: "s6" }], now, TZ)).toBe("2 ended without starting");
+    expect(sessionsDelta([missed, late], now, TZ)).toBe("Not started yet");
     expect(sessionsDelta([], now, TZ)).toBeNull();
   });
 });

@@ -5,11 +5,13 @@
 //          scripts/closeExpiredSessions.ts
 //          proxy.ts
 import { prisma } from "@/lib/prisma";
-import { closeExpiredSessions, closeExpiredThrottled, isExpired, sessionEnd, SESSION_GRACE_MIN } from "@/lib/tutoring/session-expiry";
+import { closeExpiredSessions, closeExpiredThrottled, closeHelpForEndedSessions, isExpired, sessionEnd, SESSION_GRACE_MIN } from "@/lib/tutoring/session-expiry";
 import { sessionStatusLabel, upNext } from "@/lib/tutoring/my-day";
 import { isAfter } from "@/lib/tutoring/run-sheet";
 
-vi.mock("@/lib/prisma", () => ({ prisma: { session: { findMany: vi.fn(), updateMany: vi.fn() } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { session: { findMany: vi.fn(), updateMany: vi.fn() }, helpRequest: { findMany: vi.fn().mockResolvedValue([]), updateMany: vi.fn() } },
+}));
 const m = (fn: unknown) => fn as ReturnType<typeof vi.fn>;
 
 const now = new Date("2026-12-07T08:00:00Z");
@@ -58,10 +60,44 @@ describe("closeExpiredSessions", () => {
   });
 });
 
+describe("closeHelpForEndedSessions (WF-5: nobody can answer a help request once its session is over)", () => {
+  const h = (id: string, session: object) => ({ id, session: { endTime: null, duration: 60, ...session } });
+  beforeEach(() => vi.clearAllMocks());
+  it("positive: closes requests on completed and cancelled sessions, and on sessions that never started and are past end + grace", async () => {
+    m(prisma.helpRequest.findMany).mockResolvedValue([
+      h("done", { status: "COMPLETED", startTime: ago(30) }),
+      h("off", { status: "CANCELLED", startTime: ago(30) }),
+      h("never", { status: "SCHEDULED", startTime: ago(60 + SESSION_GRACE_MIN + 1) }),
+    ]);
+    m(prisma.helpRequest.updateMany).mockResolvedValue({ count: 3 });
+    expect(await closeHelpForEndedSessions(now, "c1")).toBe(3);
+    const open = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"];
+    expect(m(prisma.helpRequest.findMany).mock.calls[0][0].where).toEqual({ status: { in: open }, centreId: "c1", session: { status: { not: "LIVE" }, startTime: { lt: now } } });
+    // Re-checks that each is still open, so a tutor's own Helped in between wins.
+    expect(m(prisma.helpRequest.updateMany).mock.calls[0][0]).toEqual({ where: { id: { in: ["done", "off", "never"] }, status: { in: open } }, data: { status: "CANCELLED", resolvedAt: now } });
+  });
+  it("negative: a session due now but still inside its time (the tutor may yet start it) keeps its requests; nothing to close → no write", async () => {
+    m(prisma.helpRequest.findMany).mockResolvedValue([h("due", { status: "SCHEDULED", startTime: ago(20) })]);
+    expect(await closeHelpForEndedSessions(now)).toBe(0);
+    expect(prisma.helpRequest.updateMany).not.toHaveBeenCalled();
+    expect(m(prisma.helpRequest.findMany).mock.calls[0][0].where).not.toHaveProperty("centreId"); // the job: every centre
+  });
+  it("edge: within the grace after the end it stays open; an explicit end time wins over the duration", async () => {
+    m(prisma.helpRequest.findMany).mockResolvedValue([
+      h("grace", { status: "SCHEDULED", startTime: ago(60 + SESSION_GRACE_MIN - 1) }),
+      h("short", { status: "SCHEDULED", startTime: ago(50), endTime: ago(SESSION_GRACE_MIN + 1) }),
+    ]);
+    m(prisma.helpRequest.updateMany).mockResolvedValue({ count: 1 });
+    await closeHelpForEndedSessions(now);
+    expect(m(prisma.helpRequest.updateMany).mock.calls[0][0].where.id).toEqual({ in: ["short"] });
+  });
+});
+
 describe("closeExpiredThrottled (proxy: before any page or API reads status)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     m(prisma.session.findMany).mockResolvedValue([]);
+    m(prisma.helpRequest.findMany).mockResolvedValue([]);
   });
   it("runs at most once a minute per server process", async () => {
     const t0 = new Date("2026-12-07T09:00:00Z");

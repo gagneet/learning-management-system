@@ -9,6 +9,8 @@ import { prisma } from "@/lib/prisma";
 import { AttendanceMarkingClient } from "./AttendanceMarkingClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { FormPage } from "@/components/templates";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 
 interface AttendancePageProps {
   params: Promise<{
@@ -83,7 +85,8 @@ export default async function AttendanceMarkingPage({ params }: AttendancePagePr
     redirect("/dashboard");
   }
 
-  const when = sessionData.startTime.toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  // Centre time: the server runs in UTC, so an unzoned format showed a 4:25 pm session as 5:25 am.
+  const when = formatInZone(sessionData.startTime, await centreTimezone(sessionData.centreId), "dayDateTime");
   return (
     <>
       <PageCrumb href={`/dashboard/tutor/sessions/${sessionId}`} label={sessionData.title} />

@@ -29,6 +29,31 @@ export function joinOpen(
   return now.getTime() >= s.startTime.getTime() - JOIN_LEAD_MINUTES * MIN && now < end;
 }
 
+export interface StudentJoin {
+  href: string;
+  external: boolean;
+  label: string;
+}
+
+/**
+ * Where a student's Join button goes while the join window is open (null when it is closed, or an in-room session has no link).
+ * The in-built video room exists only once the tutor has opened it, so until then the student is sent to the centre's
+ * meeting link, or to their own session page (plan, help button, and the join link as soon as there is one) — never
+ * to a "video session not yet started" dead end.
+ */
+export function studentJoin(
+  s: { id: string; status: SessionStatus; sessionMode: SessionMode; videoRoomUrl: string | null; meetingLink: string | null },
+  open: boolean,
+): StudentJoin | null {
+  if (!open) return null;
+  const live = s.status === "LIVE";
+  const online = s.sessionMode !== "PHYSICAL";
+  if (online && s.videoRoomUrl) return { href: `/dashboard/tutor/sessions/${s.id}/video`, external: false, label: live ? "Join live video" : "Join video" };
+  if (s.meetingLink) return { href: s.meetingLink, external: true, label: live ? "Join now" : "Join session" };
+  if (online) return { href: `/dashboard/student/session/${s.id}`, external: false, label: "Open my session" };
+  return null;
+}
+
 export type Place = "room" | "online" | "both";
 export const PLACE_LABEL: Record<Place, string> = { room: "In room", online: "Online", both: "In room or online" };
 export const placeOf = (mode: SessionMode): Place => (mode === "PHYSICAL" ? "room" : mode === "ONLINE" ? "online" : "both");

@@ -1,4 +1,4 @@
-// Pure timezone helpers (no Prisma, no Next server imports) so client components can use them.
+// @featuretrace:centre-time — Pure timezone helpers (no Prisma, no Next server imports) so client components can use them.
 // Moved unchanged from lib/academic/route-helpers.ts, which re-exports them.
 export const DEFAULT_TIMEZONE = "Australia/Sydney";
 
@@ -12,10 +12,42 @@ export function isValidTimeZone(timeZone: unknown): timeZone is string {
   }
 }
 
-/** Calendar parts of an instant as seen in `timeZone` (month is 0-based). */
+/** How formatInZone writes an instant. All are Australian (day-first) and in the given zone. */
+export type ZonedFormat = "time" | "date" | "numericDate" | "dateTime" | "dayDateTime" | "stamp";
+
+const ZONED_FORMATS: Record<ZonedFormat, Intl.DateTimeFormatOptions> = {
+  /** 4:25 pm */
+  time: { hour: "numeric", minute: "2-digit" },
+  /** 8 Dec 2026 */
+  date: { day: "numeric", month: "short", year: "numeric" },
+  /** 08/12/2026 */
+  numericDate: { day: "2-digit", month: "2-digit", year: "numeric" },
+  /** 8 Dec 2026, 4:25 pm */
+  dateTime: { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" },
+  /** Tue 8 Dec, 4:25 pm */
+  dayDateTime: { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" },
+  /** 08/12/2026, 4:33:10 pm (audit rows) */
+  stamp: { day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" },
+};
+
+/**
+ * An instant written in `timeZone` (the centre's, from centreTimezone()) in Australian format.
+ * Use this instead of toLocaleString()/toLocaleDateString()/toLocaleTimeString(): without a zone those use the
+ * server's zone (UTC in production) in server components and the viewer's zone in client components, so the same
+ * session shows three different times. Unknown zone → DEFAULT_TIMEZONE; missing or invalid date → "—".
+ */
+export function formatInZone(value: Date | string | null | undefined, timeZone: string, format: ZonedFormat = "dateTime"): string {
+  if (value === null || value === undefined) return "—";
+  const instant = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(instant.getTime())) return "—";
+  const zone = isValidTimeZone(timeZone) ? timeZone : DEFAULT_TIMEZONE;
+  return new Intl.DateTimeFormat("en-AU", { ...ZONED_FORMATS[format], timeZone: zone }).format(instant);
+}
+
+/** Calendar parts of an instant as seen in `timeZone` (month is 0-based). Unknown zone → DEFAULT_TIMEZONE, as in formatInZone. */
 export function zonedParts(instant: Date, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
+    timeZone: isValidTimeZone(timeZone) ? timeZone : DEFAULT_TIMEZONE,
     hourCycle: "h23",
     year: "numeric",
     month: "2-digit",

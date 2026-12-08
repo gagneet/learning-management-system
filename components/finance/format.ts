@@ -1,12 +1,19 @@
 // Server- and client-safe display helpers for finance screens (redesign tokens; status chips carry a word, never colour alone).
 import { invoiceStatusLabel } from "@/lib/finance/display";
+import { DEFAULT_TIMEZONE, formatInZone } from "@/lib/academic/timezone";
 
-export function money(value: number | string, currency = "USD") {
-  return Number(value).toLocaleString(undefined, { style: "currency", currency });
+/** $1,250.00 for the centre's own currency; another currency carries its code (USD 1,250.00). */
+export function money(value: number | string, currency = "AUD") {
+  return Number(value).toLocaleString("en-AU", { style: "currency", currency });
 }
 
-export function shortDate(value: Date | string | null | undefined) {
-  return value ? new Date(value).toLocaleDateString() : "—";
+/**
+ * 17/11/2026: day-first, on the centre's calendar day. Pass the centre's zone (centreTimezone()); it defaults to
+ * DEFAULT_TIMEZONE. Unzoned, the server (UTC) wrote US month-first dates and put a due date stored as centre
+ * midnight on the day before.
+ */
+export function shortDate(value: Date | string | null | undefined, timeZone: string = DEFAULT_TIMEZONE) {
+  return value ? formatInZone(value, timeZone, "numericDate") : "—";
 }
 
 // Tinted chips (text ≥ 4.5:1 on its tint): neutral, info blue, amber, green, red.

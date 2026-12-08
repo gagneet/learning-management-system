@@ -117,7 +117,12 @@ export function sessionsDelta(sessions: SessionTimes[], now: Date, timeZone: str
     .sort((a, b) => a.startTime.getTime() - b.startTime.getTime())[0];
   const parts = [live ? `${live} live now` : null, next ? `next at ${clock(next.startTime, timeZone)}` : null].filter(Boolean);
   if (parts.length) return parts.join(" · ");
-  return sessions.some((s) => s.status === "SCHEDULED") ? "Not started yet" : "All finished";
+  // Scheduled sessions whose time has passed were never started: say so, rather than "Not started yet" at the end of the day.
+  const waiting = sessions.filter((s) => s.status === "SCHEDULED");
+  if (waiting.length === 0) return "All finished";
+  const missed = waiting.filter((s) => sessionEnd(s) <= now).length;
+  if (missed === waiting.length) return missed === 1 ? "1 ended without starting" : `${missed} ended without starting`;
+  return "Not started yet";
 }
 
 /** "<1m", "4m", "20h", "3d" — list-row ages. */

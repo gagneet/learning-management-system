@@ -1,0 +1,61 @@
+{
+  "tag": "centre-time",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 2,
+  "nodes": [
+    {
+      "file": "lib/academic/timezone.ts",
+      "tag": "centre-time",
+      "layer": "unknown",
+      "description": "Pure timezone helpers (no Prisma, no Next server imports) so client components can use them.",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/format-in-zone.test.ts",
+      "tag": "centre-time",
+      "layer": "test",
+      "description": "Dates and times are shown in the centre's timezone and Australian format, whatever the server or browser zone is.",
+      "data_flow": "tests → lib/academic/timezone.ts (formatInZone) (global)",
+      "related": [
+        "lib/academic/timezone.ts",
+        "tasks/workflow/WF-1-centre-time-everywhere.md"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "tests/api/format-in-zone.test.ts",
+      "to": "lib/academic/timezone.ts (formatInZone) (global)",
+      "type": "data_flow",
+      "label": "tests → lib/academic/timezone.ts (formatInZone) (global)"
+    },
+    {
+      "from": "tests/api/format-in-zone.test.ts",
+      "to": "lib/academic/timezone.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/format-in-zone.test.ts",
+      "to": "tasks/workflow/WF-1-centre-time-everywhere.md",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

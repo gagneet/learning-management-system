@@ -10,11 +10,13 @@
  */
 import "dotenv/config";
 import { prisma } from "../lib/prisma";
-import { closeExpiredSessions } from "../lib/tutoring/session-expiry";
+import { closeExpiredSessions, closeHelpForEndedSessions } from "../lib/tutoring/session-expiry";
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   closeExpiredSessions()
     .then((ids) => console.log(`Expired sessions closed: ${ids.length}`))
+    .then(() => closeHelpForEndedSessions())
+    .then((n) => console.log(`Help requests closed on ended sessions: ${n}`))
     .catch((e) => {
       console.error(e);
       process.exitCode = 1;

@@ -62,7 +62,7 @@ export default async function TutorCatchupsPage({ searchParams }: { searchParams
       toolbar={
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatTile href={`${BASE}?status=open`} value={open} label="Pending" />
+            <StatTile href={`${BASE}?status=open`} value={open} label="Open (incl. overdue)" />
             <StatTile href={`${BASE}?status=overdue`} value={overdue} label="Overdue" tone={overdue > 0 ? "alert" : "default"} />
             <StatTile href={`${BASE}?status=COMPLETED`} value={completed} label="Completed" />
           </div>
@@ -75,7 +75,7 @@ export default async function TutorCatchupsPage({ searchParams }: { searchParams
             filtered={filtered}
             total={total}
             noun={["catch-up", "catch-ups"]}
-            selects={[{ name: "status", label: "Status", value: p.filters.status, any: "All", options: [["open", "Pending"], ["overdue", "Overdue"], ["COMPLETED", "Completed"]] }]}
+            selects={[{ name: "status", label: "Status", value: p.filters.status, any: "All", options: [["open", "Open"], ["overdue", "Overdue"], ["COMPLETED", "Completed"]] }]}
           >
             {current.sort && <input type="hidden" name="sort" value={current.sort} />}
             {current.dir && <input type="hidden" name="dir" value={current.dir} />}

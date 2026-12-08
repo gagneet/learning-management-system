@@ -118,7 +118,7 @@ export function AdminDashboardClient({ data }: { data: AdminDashboardData }) {
                       />
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                      {new Date(enrollment.enrolledAt).toLocaleDateString()}
+                      {new Date(enrollment.enrolledAt).toLocaleDateString("en-AU")}
                     </td>
                   </tr>
                 ))}

@@ -11,7 +11,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { PlanItemStatus, SessionStatus } from "@prisma/client";
-import { Armchair, Check, HelpCircle, LayoutGrid, Printer, Video, X, type LucideIcon } from "lucide-react";
+import { Armchair, Check, ClipboardCheck, HelpCircle, LayoutGrid, Printer, Video, X, type LucideIcon } from "lucide-react";
 import PlanEditor, { type StudentPlanView } from "@/components/tutoring/PlanEditor";
 import { groupByLocation, LOCATION_LABEL, NEED_LABEL, needsYouNow, type ConsoleLocation, type NeedState } from "@/lib/tutoring/console";
 import { EFFECTIVE_GROUP_SIZE, GROUP_SIZE_WARNING_TEXT, groupSizeWarnings } from "@/lib/tutoring/capacity";
@@ -24,6 +24,7 @@ import { Banner } from "@/components/ui/Banner";
 import { Segmented } from "@/components/ui/Segmented";
 import { NEED_STATES } from "@/lib/design/tokens";
 import { STAR_REASONS } from "@/lib/rewards/stars";
+import { formatInZone } from "@/lib/academic/timezone";
 import type { StarReason } from "@prisma/client";
 import { ConsoleTileButton, initials, KIND, NeedsYouNow, RoomAtAGlance, type ConsoleTile } from "./ConsoleParts";
 
@@ -41,6 +42,8 @@ export interface ConsoleSession {
   status: SessionStatus;
   /** "4:00 – 5:30 PM · Room 2 + Online" (centre timezone, from the server). */
   timesLabel: string;
+  /** The centre's IANA zone, for the work record's clock times. */
+  timeZone: string;
   /** Minutes since the start while LIVE, else null. */
   liveMinutes: number | null;
   /** The tutor's video page (in-built call) or the external meeting link; null when the session has neither. */
@@ -115,6 +118,8 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   const [note, setNote] = useState("");
   const [starGiven, setStarGiven] = useState<{ enrollmentId: string; label: string } | null>(null);
   const [view, setView] = useState<View>("all");
+  /** "End session" asks once: ending closes the session for every student and can't be undone from here. */
+  const [confirmEnd, setConfirmEnd] = useState(false);
   const focused = tiles.find((t) => t.enrollmentId === focusId) ?? null;
 
   // Live view: re-read the server state while the session runs.
@@ -159,6 +164,8 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   const counts = tiles.reduce<Partial<Record<NeedState, number>>>((acc, t) => ({ ...acc, [t.state]: (acc[t.state] ?? 0) + 1 }), {});
   const chip = STATUS_CHIP[session.status];
   const oversize = groupSizeWarnings(tiles.length)[0];
+  /** WF-6: marked absent, then seen working in the session. */
+  const arrivals = tiles.filter((t) => t.arrived);
   const cols = focused ? "xl:grid-cols-3" : view === "all" ? "lg:grid-cols-3 xl:grid-cols-5" : "lg:grid-cols-3 xl:grid-cols-4";
   const groups =
     view === "all"
@@ -205,21 +212,62 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
           <Printer className="h-4 w-4" aria-hidden="true" />
           Paper labels
         </Link>
+        {session.status !== "SCHEDULED" && session.status !== "CANCELLED" && (
+          <Link href={`/dashboard/tutor/attendance/${session.id}`} className={OUTLINE_BTN}>
+            <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+            Register
+          </Link>
+        )}
         {session.status === "SCHEDULED" && (
           <button type="button" disabled={busy} onClick={() => setStatus("LIVE")} className={`${INK_BTN} bg-role-tutor hover:bg-[#2A58A6]`}>
             Start session
           </button>
         )}
-        {session.status === "LIVE" && (
-          <button type="button" disabled={busy} onClick={() => setStatus("COMPLETED")} className={`${INK_BTN} bg-ink hover:bg-[#2A3442] dark:bg-gray-600 dark:hover:bg-gray-500`}>
+        {session.status === "LIVE" && !confirmEnd && (
+          <button type="button" disabled={busy} onClick={() => setConfirmEnd(true)} className={`${INK_BTN} bg-ink hover:bg-[#2A3442] dark:bg-gray-600 dark:hover:bg-gray-500`}>
             End session
           </button>
+        )}
+        {session.status === "LIVE" && confirmEnd && (
+          <span role="group" aria-label="End this session for everyone?" className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-medium text-ink dark:text-white">End for everyone?</span>
+            <button type="button" autoFocus disabled={busy} onClick={() => setConfirmEnd(false)} className={OUTLINE_BTN}>
+              Keep going
+            </button>
+            <button type="button" disabled={busy} onClick={() => setStatus("COMPLETED").then(() => setConfirmEnd(false))} className={`${INK_BTN} bg-[#C2362B] hover:bg-[#9B2A20]`}>
+              Yes, end session
+            </button>
+          </span>
         )}
       </header>
 
       {oversize && (
         <Banner tone="warning" testId="group-size-warning" title={`${tiles.length} students with one tutor.`} className="rounded-none border-x-0 border-t-0 px-4 sm:px-7">
           Above the {EFFECTIVE_GROUP_SIZE} recommended. {GROUP_SIZE_WARNING_TEXT[oversize]}
+        </Banner>
+      )}
+
+      {arrivals.length > 0 && (
+        <Banner
+          tone="warning"
+          testId="arrived-after-absent"
+          title={`${arrivals.map((t) => t.studentName).join(", ")} ${arrivals.length === 1 ? "was" : "were"} marked absent but ${arrivals.length === 1 ? "is" : "are"} working.`}
+          className="rounded-none border-x-0 border-t-0 px-4 sm:px-7"
+          action={<Link href={`/dashboard/tutor/attendance/${session.id}`}>Change the register</Link>}
+        >
+          Marking Late or Present withdraws the catch-up made for the absence.
+        </Banner>
+      )}
+
+      {session.status === "COMPLETED" && (
+        <Banner
+          tone="info"
+          testId="session-ended"
+          title="This session has ended."
+          className="rounded-none border-x-0 border-t-0 px-4 sm:px-7"
+          action={<Link href={`/dashboard/tutor/attendance/${session.id}`}>Take the register</Link>}
+        >
+          Students can no longer join or ask for help. Next: the register, then any paper work to mark.
         </Banner>
       )}
 
@@ -382,7 +430,7 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                   {focus.workRecord.map((w) => (
                     <li key={w.id}>
                       <time dateTime={w.at} className="mr-2 font-mono text-xs text-ink-3 dark:text-gray-400">
-                        {new Date(w.at).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}
+                        {formatInZone(w.at, session.timeZone, "time")}
                       </time>
                       {EVENT[w.type] ?? w.type}
                     </li>

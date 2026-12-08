@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.0.0-beta.5",
+    "version": "2.0.0-beta.6",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -28,7 +28,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:78"
+          "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:80"
         ],
         "x-repolens-stores": [
           {
@@ -1396,6 +1396,10 @@
             "kind": "postgres_table"
           },
           {
+            "name": "ExerciseAttempt",
+            "kind": "postgres_table"
+          },
+          {
             "name": "SessionPlanItem",
             "kind": "postgres_table"
           },
@@ -1644,7 +1648,9 @@
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [],
+        "x-repolens-callers": [
+          "components/tutoring/ResolveSession.tsx:39"
+        ],
         "x-repolens-stores": [
           {
             "name": "AuditEvent",

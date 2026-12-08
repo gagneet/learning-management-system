@@ -10,6 +10,7 @@ flowchart LR
         n_app_dashboard_supervisor_today_page_tsx["page.tsx<br/><small>/dashboard/supervisor/today: Today in the centre. …</small>"]
         n_app_dashboard_tutor_my_day_page_tsx["page.tsx<br/><small>/dashboard/tutor/my-day: Today's Sessions, the tut…</small>"]
         n_components_AutoRefresh_tsx["AutoRefresh.tsx<br/><small>Re-renders a server page on an interval (router.re…</small>"]
+        n_components_tutoring_ResolveSession_tsx["ResolveSession.tsx<br/><small>WF-5: a session whose time passed without anyone p…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -43,6 +44,13 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_my_day_page_tsx_1 --> n_flow_n_app_dashboard_tutor_my_day_page_tsx_2
     n_flow_n_app_dashboard_tutor_my_day_page_tsx_3["page; refreshed every 60 s (centre-scoped)"]
     n_flow_n_app_dashboard_tutor_my_day_page_tsx_2 --> n_flow_n_app_dashboard_tutor_my_day_page_tsx_3
+    n_flow_n_components_tutoring_ResolveSession_tsx_0["button"]
+    n_flow_n_components_tutoring_ResolveSession_tsx_1["PUT /api/academic/sessions/[id] {status} (SCHEDULED"]
+    n_flow_n_components_tutoring_ResolveSession_tsx_0 --> n_flow_n_components_tutoring_ResolveSession_tsx_1
+    n_flow_n_components_tutoring_ResolveSession_tsx_2["COMPLETED | CANCELLED, audited)"]
+    n_flow_n_components_tutoring_ResolveSession_tsx_1 --> n_flow_n_components_tutoring_ResolveSession_tsx_2
+    n_flow_n_components_tutoring_ResolveSession_tsx_3["register page or router.refresh (centre-scoped)"]
+    n_flow_n_components_tutoring_ResolveSession_tsx_2 --> n_flow_n_components_tutoring_ResolveSession_tsx_3
     n_flow_n_lib_tutoring_run_sheet_load_ts_0["tutor + centre"]
     n_flow_n_lib_tutoring_run_sheet_load_ts_1["Session (today, own) · CatchUpPackage (open, those students)"]
     n_flow_n_lib_tutoring_run_sheet_load_ts_0 --> n_flow_n_lib_tutoring_run_sheet_load_ts_1
@@ -62,6 +70,8 @@ flowchart LR
     n_app_dashboard_supervisor_today_page_tsx -.- n_app_dashboard_tutor_my_day_page_tsx
     n_app_dashboard_tutor_my_day_page_tsx -.- n_lib_tutoring_run_sheet_ts
     n_app_dashboard_tutor_my_day_page_tsx -.- n_lib_tutoring_run_sheet_load_ts
+    n_components_tutoring_ResolveSession_tsx -.- n_lib_tutoring_run_sheet_ts
+    n_components_tutoring_ResolveSession_tsx -.- n_app_dashboard_supervisor_today_page_tsx
     n_lib_tutoring_run_sheet_load_ts -.- n_lib_tutoring_run_sheet_ts
     n_tests_api_todays_sessions_test_ts -.- n_lib_tutoring_run_sheet_ts
     n_tests_api_todays_sessions_test_ts -.- n_lib_tutoring_run_sheet_load_ts
@@ -69,7 +79,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_supervisor_today_page_tsx,n_app_dashboard_tutor_my_day_page_tsx,n_components_AutoRefresh_tsx frontendClass
+    class n_app_dashboard_supervisor_today_page_tsx,n_app_dashboard_tutor_my_day_page_tsx,n_components_AutoRefresh_tsx,n_components_tutoring_ResolveSession_tsx frontendClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_tutoring_run_sheet_load_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95

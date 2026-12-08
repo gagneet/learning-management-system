@@ -12,6 +12,8 @@ import TicketDetailControls from "./TicketDetailControls";
 import { PRIORITY_BADGE, STATUS_BADGE, badge, card, isTicketOverdue, label, slaChip } from "./ticketUi";
 import { PageBody, RecordHeader } from "@/components/templates";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 
 /**
  * Ticket detail shared by the supervisor, tutor and parent dashboards.
@@ -33,6 +35,8 @@ export default async function TicketDetailPage({
   if (!session) redirect("/login");
   const { user } = session;
   if (!allowedRoles.includes(user.role as Role)) redirect("/dashboard");
+  const timeZone = await centreTimezone(user.centerId);
+  const stamp = (d: Date) => formatInZone(d, timeZone, "dateTime");
 
   const canViewAll = hasPermission(session, Permissions.TICKET_VIEW_ALL);
   const ticket = await prisma.ticket.findUnique({
@@ -77,7 +81,7 @@ export default async function TicketDetailPage({
         crumb={false}
         icon={<LifeBuoy className="h-6 w-6" />}
         eyebrow={ticket.ticketNumber}
-        meta={`Raised by ${ticket.createdBy.name ?? "Unknown"} · ${ticket.createdAt.toLocaleString()}`}
+        meta={`Raised by ${ticket.createdBy.name ?? "Unknown"} · ${stamp(ticket.createdAt)}`}
         chips={
           <>
             <span className={`${badge} ${STATUS_BADGE[ticket.status]}`}>{label(ticket.status)}</span>
@@ -111,7 +115,7 @@ export default async function TicketDetailPage({
                 >
                   <p className="flex flex-wrap items-center gap-x-2 text-xs text-ink-2 dark:text-gray-300">
                     <span className="font-semibold text-ink dark:text-white">{c.userName}</span>
-                    <span className="font-mono">{c.createdAt.toLocaleString()}</span>
+                    <span className="font-mono">{stamp(c.createdAt)}</span>
                     {c.isInternal && <span className={`${badge} bg-[#6B4E05] text-white`}>Internal</span>}
                   </p>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-ink dark:text-gray-100">{c.text}</p>
@@ -128,10 +132,10 @@ export default async function TicketDetailPage({
             <dt className={DT}>Assignee</dt>
             <dd className={DD}>{ticket.assignedTo?.name ?? "Unassigned"}</dd>
             <dt className={DT}>Created</dt>
-            <dd className={`${DD} font-mono text-xs`}>{ticket.createdAt.toLocaleString()}</dd>
+            <dd className={`${DD} font-mono text-xs`}>{stamp(ticket.createdAt)}</dd>
             <dt className={DT}>SLA due</dt>
             <dd className={`${DD} font-mono text-xs ${overdue ? "font-semibold text-[#9B2A20] dark:text-red-300" : ""}`}>
-              {ticket.slaDueAt.toLocaleString()}
+              {stamp(ticket.slaDueAt)}
               {overdue && <span className="sr-only"> (past SLA)</span>}
             </dd>
           </dl>

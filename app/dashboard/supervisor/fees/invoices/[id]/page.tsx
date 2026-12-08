@@ -9,6 +9,7 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 import { money, num, shortDate, statusClass, statusLabel, td, th } from "@/components/finance/format";
 import { ActionButton, PaymentForm, RefundForm } from "@/components/finance/FinanceForms";
 import PageCrumb from "@/components/navigation/PageCrumb";
@@ -43,6 +44,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   });
 
   if (!invoice || (user.role !== "SUPER_ADMIN" && invoice.centreId !== user.centerId)) notFound();
+  const tz = await centreTimezone(invoice.centreId);
 
   const canPay =
     hasPermission(session, Permissions.FINANCE_PAYMENT_CREATE) &&
@@ -60,7 +62,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
         meta={
           <span className="flex flex-wrap items-center gap-2">
             <span className={statusClass(invoice.status)}>{statusLabel(invoice.status)}</span>
-            Issued {shortDate(invoice.issueDate)} · Due {shortDate(invoice.dueDate)}
+            Issued {shortDate(invoice.issueDate, tz)} · Due {shortDate(invoice.dueDate, tz)}
           </span>
         }
         actions={
@@ -145,7 +147,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                       <span className="font-semibold tabular-nums">{money(p.amount.toNumber())}</span>
                       <span>{statusLabel(p.method)}</span>
-                      <span className="font-mono text-xs">{shortDate(p.paymentDate)}</span>
+                      <span className="font-mono text-xs">{shortDate(p.paymentDate, tz)}</span>
                       {p.reference && <span className="font-mono text-xs">Ref {p.reference}</span>}
                       <span className="text-ink-2 dark:text-gray-300">recorded by {p.recordedBy.name}</span>
                       {canRefund && <span className="ml-auto print:hidden"><RefundForm paymentId={p.id} refundable={refundable} /></span>}

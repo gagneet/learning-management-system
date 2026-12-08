@@ -72,7 +72,8 @@ function SessionBlock({ s, withCatchUp, now, timeZone, open }: { s: RunSheetSess
               <Link href={`/dashboard/tutor/sessions/${s.id}`} className="inline-flex min-h-11 items-center hover:underline">{s.title}</Link>
             </h2>
             <StatusChip status={s.status} />
-            <span className="text-xs text-ink-3 dark:text-gray-400">{sessionStatusLabel(s, now)}</span>
+            {/* Completed and Cancelled: the chip already says it. */}
+            {(s.status === "SCHEDULED" || s.status === "LIVE") && <span className="text-xs text-ink-3 dark:text-gray-400">{sessionStatusLabel(s, now)}</span>}
           </div>
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-ink-2 dark:text-gray-300">
             <ModeChip mode={s.sessionMode} physicalLocation={s.physicalLocation} />

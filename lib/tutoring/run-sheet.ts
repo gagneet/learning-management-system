@@ -33,7 +33,7 @@ export interface RunSheetSession {
 
 export type CheckTone = "ok" | "warn" | "info";
 export interface Check {
-  key: "plans" | "labels" | "absent" | "catchups" | "register" | "paper";
+  key: "plans" | "labels" | "absent" | "catchups" | "resolve" | "register" | "paper";
   label: string;
   tone: CheckTone;
   href?: string;
@@ -49,6 +49,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export function isAfter(s: Pick<RunSheetSession, "status" | "startTime" | "endTime" | "duration">, now: Date): boolean {
   const phase = sessionPhase(s);
   return phase === "done" || (phase !== "cancelled" && sessionEnd(s) <= now);
+}
+
+/**
+ * WF-5: still SCHEDULED although its time is over. Nobody pressed Start, so somebody has to say whether it ran
+ * (→ Completed, register due) or not (→ Cancelled). Until then it holds up registers, parents' and students' lists.
+ */
+export function neverStarted(s: Pick<RunSheetSession, "status" | "startTime" | "endTime" | "duration">, now: Date): boolean {
+  return s.status === "SCHEDULED" && sessionEnd(s) <= now;
 }
 
 /** Students coming (not reported absent) and how many of them have no planned work. */
@@ -67,11 +75,13 @@ export function runSheetChecks(s: RunSheetSession, withCatchUp: Set<string>, now
     const marked = new Set(s.attendanceRecords.filter((a) => MARKED.includes(a.status)).map((a) => a.studentId));
     const unmarked = enrolments.filter((e) => !marked.has(e.student.id)).length;
     const paper = enrolments.reduce((n, e) => n + e._count.paperWork, 0);
-    const out: Check[] = [
+    const out: Check[] = [];
+    if (neverStarted(s, now)) out.push({ key: "resolve", tone: "warn", label: "Not started: say whether it ran", href: page(s.id) });
+    out.push(
       unmarked > 0
         ? { key: "register", tone: "warn", label: `Register: ${unmarked} not marked`, href: `/dashboard/tutor/attendance/${s.id}` }
         : { key: "register", tone: "ok", label: "Register complete" },
-    ];
+    );
     if (paper > 0) out.push({ key: "paper", tone: "warn", label: plural(paper, "paper piece to mark", "paper pieces to mark"), href: "/dashboard/tutor/marking?type=paper" });
     return out;
   }
@@ -123,7 +133,7 @@ export function rosterRows(s: RunSheetSession, withCatchUp: Set<string>): Roster
 }
 
 /** The centre's day at a glance (Today in the centre): counts behind the supervisor's KPI strip. */
-export function centreDay(list: RunSheetSession[], now: Date): { live: number; registersOpen: number; noPlan: number; absent: number; tutors: number } {
+export function centreDay(list: RunSheetSession[], now: Date): { live: number; registersOpen: number; noPlan: number; absent: number; tutors: number; unresolved: number } {
   const running = list.filter((s) => s.status !== "CANCELLED");
   const before = running.filter((s) => !isAfter(s, now));
   const registersOpen = running
@@ -135,6 +145,7 @@ export function centreDay(list: RunSheetSession[], now: Date): { live: number; r
     noPlan: before.reduce((n, s) => n + planState(s).noPlan, 0),
     absent: before.reduce((n, s) => n + planState(s).absent.size, 0),
     tutors: new Set(running.map((s) => s.tutor?.id).filter((id): id is string => id !== undefined)).size,
+    unresolved: running.filter((s) => neverStarted(s, now)).length,
   };
 }
 

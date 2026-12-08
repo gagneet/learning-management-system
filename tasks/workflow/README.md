@@ -1,0 +1,45 @@
+# Workflow review: one live session, every role (2026-12-08)
+
+Source: a walkthrough of https://lms.gagneet.com on 2026-12-08 with the demo accounts, two browsers at once: John Teacher planned,
+started and ended a hybrid session ("UX walkthrough live test", 4:25 pm Sydney) while Mia Chen (5–8) and Leo Okafor (9–13) worked in it;
+then the same session was followed through the parent (Robert Johnson, twice: after the session and again for WF-14), supervisor,
+super admin and assessor screens. Each slice is one PR. Featuretrace tags touched: `centre-time` (new), `catchups` (new marker),
+`student-pages`, `tutoring-plan`, `tutoring-workspace`, `tutoring-console`, `tutor-my-day`, `todays-sessions`, `session-expiry`.
+
+What works well and should not change: the planner's staggered one-to-one times; help request → console in under 15 s; the reply
+and "Kept trying" star reaching the student; the absent → catch-up chain; the parent absence dialog; role redirects.
+
+| Slice | Goal | Priority | Status after 2.0.0-beta.6 |
+|---|---|---|---|
+| [WF-1](WF-1-centre-time-everywhere.md) | Every date and time is centre time, day-first | P1 | Helper + 13 screens done; remaining screens listed |
+| [WF-2](WF-2-student-join.md) | A student's Join button never dead-ends | P1 | Done |
+| [WF-3](WF-3-end-of-session.md) | Ending, resuming and reporting a session | P1 | First step done; WF-3a to WF-3f specified, **seven decisions needed** (`docs/research/session-close-and-resume.md`) |
+| [WF-4](WF-4-small-fixes.md) | Small fixes found on the way | P2 | Done |
+| [WF-5](WF-5-sessions-never-started.md) | A session nobody started is resolved, not left "Scheduled" | P1 | Done (no schema change); follow-ups listed |
+| [WF-6](WF-6-register-and-console.md) | The register and the live console agree | P1 | Arrival warning and catch-up withdrawal done; one-tap presence todo |
+| [WF-7](WF-7-plan-item-integrity.md) | "Done" means done; every student has real work | P1 | Server guard and planner warning done; first-try results todo |
+| [WF-8](WF-8-console-wording.md) | Console states say one thing each | P2 | Wording and summary done; "Waiting for you" queue needs a decision |
+| [WF-9](WF-9-demo-logins.md) | The public demo does not hand out a super admin | P0 | **Left as is by decision (2026-12-08)** |
+| [WF-10](WF-10-booking-conflicts.md) | Nobody is booked into two sessions at once | P1 | Todo |
+| [WF-11](WF-11-marking-ownership.md) | One owner per item to mark; the right rubric | P2 | Todo, needs a decision (write-up corrected) |
+| [WF-12](WF-12-parent-gaps.md) | Parent: paying, never-run sessions, level story | P2 | Wording and attendance on the overview done; rest todo |
+| [WF-13](WF-13-polish.md) | Counts, labels and names (polish list) | P3 | Minor items done; five of the first list were not defects |
+| [WF-14](WF-14-parent-session-view.md) | What a parent can see and do about a session | P1 | Todo (checked live; depends on WF-3f for the report) |
+
+Suggested order for what is left: WF-3 decisions → WF-3a/3b → WF-14 → WF-10 → WF-6 (presence) → WF-3c–3f → WF-11 → the rest.
+
+## Verified for 2.0.0-beta.6
+
+`npx tsc --noEmit` clean; `npx vitest run` passing (counts in the release commit message); `eslint app components lib scripts`: 0 errors,
+and no warnings in the files changed. Run in a Linux scratch copy of this folder. **Not run**: Playwright E2E (needs a database and a
+running server; two specs were edited to follow the changes: `tests/video-sessions.spec.ts`, `tests/tutoring-workspace.spec.ts`),
+`next build`, and the featuretrace / repolens regeneration (`docs/featuretrace/`, `docs/tech/generated/`, owners, lens). The changes
+are **not deployed**: none of them has been seen on the live site.
+
+## Data left on the demo server by the walkthrough
+
+- Session "UX walkthrough live test" (Tue 8 Dec, 4:25 pm, John Teacher; Jane, Leo, Mia), Completed, with a register.
+- One help request from Mia (Helped), one "Kept trying" star for Mia, one catch-up for Leo (due 15 Dec).
+- Jane reported absent from "Variables Deep Dive", Wed 9 Dec 10:00 am (reason: "Dentist appointment (UX walkthrough test)"), with its catch-up.
+- Ticket TICK-2026-YNJBKI-0009 raised by Robert Johnson ("Question for John Teacher about today's 4:25 pm session (UX walkthrough test)").
+Re-seeding clears all of it.

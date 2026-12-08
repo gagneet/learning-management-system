@@ -186,7 +186,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                       <td className={TD}>{r.reason}</td>
                       <td className={TD}>
                         {r.requestedBy.name}
-                        <span className="block font-mono text-xs text-ink-2 dark:text-gray-300">{shortDate(r.createdAt)}</span>
+                        <span className="block font-mono text-xs text-ink-2 dark:text-gray-300">{shortDate(r.createdAt, tz)}</span>
                       </td>
                       <td className={TD}>
                         <span className={statusClass(r.status)}>{statusLabel(r.status)}</span>
@@ -230,7 +230,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
               <tbody>
                 {payments.map((pay) => (
                   <tr key={pay.id}>
-                    <td className={`${TD} font-mono text-xs`}>{shortDate(pay.paymentDate)}</td>
+                    <td className={`${TD} font-mono text-xs`}>{shortDate(pay.paymentDate, tz)}</td>
                     <td className={TD}>{invoiceLink(pay.invoice.id, pay.invoice.invoiceNumber)}</td>
                     <td className={TD}>{pay.invoice.studentAccount.student.name}</td>
                     <td className={`${TD} ${num}`}>{money(pay.amount.toNumber())}</td>

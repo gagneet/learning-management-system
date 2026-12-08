@@ -190,7 +190,8 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
 
   return (
     <>
-      <PageCrumb href={`/dashboard/tutor/sessions/${sessionData.id}`} label={sessionData.title} />
+      {/* Students share this page: their way back is their own session page, not the tutor's. */}
+      <PageCrumb href={isTutor || isSuperAdmin ? `/dashboard/tutor/sessions/${sessionData.id}` : `/dashboard/student/session/${sessionData.id}`} label={sessionData.title} />
       {missingConsent.length > 0 && (
         <Banner tone="warning" className="mx-4 mt-3 sm:mx-7">
           Recording is off for this session: no recording consent from the parent of {missingConsent.map((s) => s.name).join(", ")}.

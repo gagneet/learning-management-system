@@ -355,7 +355,7 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
           readOnly={isRight}
           className={`h-[88px] w-full rounded-[18px] border-[3px] px-6 font-read text-[26px] font-bold text-ink outline-none transition-colors duration-150 ease-out placeholder:font-normal placeholder:text-ink-3 focus-visible:ring-4 focus-visible:ring-[#0E7C86]/40 dark:text-white dark:placeholder:text-gray-400 sm:text-[30px] ${ITEM_STATE_CLASS[stateFor(hasAnswer(a))]}`}
           inputMode={exercise.exerciseType === "NUMERICAL" ? "decimal" : undefined}
-          placeholder={exercise.exerciseType === "NUMERICAL" ? "e.g. 0.75 or 3/4" : "Type your answer"}
+          placeholder={exercise.exerciseType === "NUMERICAL" ? "Type a number" : "Type your answer"}
           value={a?.answer ?? ""}
           onChange={(e) => setAnswer({ answer: e.target.value })}
         />

@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/todays-sessions.test.ts` |
-| Files in chain | 6 |
+| Test files | `tests/api/todays-sessions.test.ts`, `tests/api/todays-sessions.test.ts (neverStarted, the "resolve" check)` |
+| Files in chain | 7 |
 
 ---
 
@@ -50,9 +50,22 @@
 
 ---
 
+**Step 4** — `components/tutoring/ResolveSession.tsx`
+
+> WF-5: a session whose time passed without anyone pressing Start. Its tutor (session page) or a centre
+
+**Data flow:** button → PUT /api/academic/sessions/[id] {status} (SCHEDULED → COMPLETED | CANCELLED, audited) → register page or router.refresh (centre-scoped)
+
+**Related files:**
+- `lib/tutoring/run-sheet.ts (neverStarted)`
+- `app/dashboard/tutor/sessions/[id]/page.tsx`
+- `app/dashboard/supervisor/today/page.tsx`
+
+---
+
 ### ⚙️ Service Layer
 
-**Step 4** — `lib/tutoring/run-sheet-load.ts`
+**Step 5** — `lib/tutoring/run-sheet-load.ts`
 
 > DB side of Today's Sessions: the tutor's sessions today (centre timezone) with plans, register and unmarked paper, plus open catch-ups.
 
@@ -66,7 +79,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 5** — `lib/tutoring/run-sheet.ts`
+**Step 6** — `lib/tutoring/run-sheet.ts`
 
 > Today's Sessions run-sheet rules: what each session needs before (plans, labels, absences, catch-ups) and after (register, paper).
 
@@ -81,7 +94,7 @@
 
 ### 🧪 Test Layer
 
-**Step 6** — `tests/api/todays-sessions.test.ts`
+**Step 7** — `tests/api/todays-sessions.test.ts`
 
 > Today's Sessions run-sheet: what each of today's sessions needs before and after, and who is coming.
 

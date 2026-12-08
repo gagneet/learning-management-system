@@ -79,7 +79,10 @@ test.describe("TC-6 student workspace", () => {
     await login(page, who);
     await page.goto(`/dashboard/student/session/${sessionId}`);
     const before = await page.locator('[aria-current="step"]').textContent();
-    await page.getByRole("button", { name: "I've finished" }).click();
+    const finish = page.getByRole("button", { name: "I've finished" });
+    // WF-7: computer practice with an exercise has no "I've finished"; it finishes when the exercise is handed in.
+    test.skip((await finish.count()) === 0, "current item is computer practice with an exercise");
+    await finish.click();
     // Either a different item is now current, or that was the last one and the plan is complete.
     await expect
       .poll(async () => ((await page.locator('[aria-current="step"]').count()) === 0 ? "all done" : await page.locator('[aria-current="step"]').textContent()), { timeout: 15_000 })

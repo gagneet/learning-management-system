@@ -187,12 +187,6 @@
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
-      "message": "No static frontend caller was found for PUT /api/academic/sessions/{dynamic}.",
-      "evidence": "app/api/academic/sessions/[sessionId]/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
       "message": "No static frontend caller was found for GET /api/sessions/{dynamic}.",
       "evidence": "app/api/sessions/[id]/route.ts"
     },

@@ -5,7 +5,7 @@
 //          components/tutoring/TutorConsole.tsx
 //          app/api/academic/sessions/[sessionId]/visits/route.ts
 // Tests: tests/api/tutoring-console.test.ts, tests/api/tutor-live-console.test.ts
-import type { PlanItemKind, PlanItemStatus, SessionMode } from "@prisma/client";
+import type { PlanItemKind, PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
 
 /** No heartbeat for this long during computer work = the student has left the device. */
 export const IDLE_AFTER_MS = 2 * 60_000;
@@ -36,11 +36,17 @@ export interface StateInput {
   } | null;
   lastActiveAt: Date | null;
   openHelp: { priority: string } | null;
+  /** Omitted = LIVE. Before the start and after the end nobody is "Working" or "Idle": the tile says where the session is. */
+  sessionStatus?: SessionStatus;
 }
 
 export function studentState(s: StateInput, now: Date): { state: NeedState; reason: string } {
   if (s.openHelp && HELP_RANK[s.openHelp.priority] <= 1) return { state: "help", reason: "Asked for help" };
   const c = s.current;
+  if (s.sessionStatus && s.sessionStatus !== "LIVE") {
+    if (!c) return { state: "done", reason: "Plan finished" };
+    return { state: "on_track", reason: s.sessionStatus === "SCHEDULED" ? "Session not started" : s.sessionStatus === "CANCELLED" ? "Session cancelled" : "Session ended, plan not finished" };
+  }
   if (!c) return s.openHelp ? { state: "stuck", reason: "Asked for help" } : { state: "done", reason: "Plan finished" };
 
   const t = now.getTime();
@@ -133,18 +139,19 @@ export interface RoomSummary {
   room: number;
   online: number;
   unknown: number;
-  /** Mean wait of students asking for help (whole minutes); null when nobody is. */
+  /** Mean wait of students with an open help request, whatever its priority (whole minutes); null when nobody has one. */
   avgWaitMinutes: number | null;
 }
 
-export function roomSummary(tiles: { state: NeedState; location: ConsoleLocation; waitMinutes: number | null }[]): RoomSummary {
+export function roomSummary(tiles: { state: NeedState; location: ConsoleLocation; waitMinutes: number | null; help?: object | null }[]): RoomSummary {
   const counts: Record<NeedState, number> = { help: 0, idle: 0, stuck: 0, on_track: 0, done: 0 };
   const where: Record<ConsoleLocation, number> = { room: 0, online: 0, unknown: 0 };
   const waits: number[] = [];
   for (const t of tiles) {
     counts[t.state] += 1;
     where[t.location] += 1;
-    if (t.state === "help" && t.waitMinutes !== null) waits.push(t.waitMinutes);
+    // A medium or low priority request shows as "Stuck · Asked for help": that student is waiting too.
+    if ((t.state === "help" || t.help) && t.waitMinutes !== null) waits.push(t.waitMinutes);
   }
   const avgWaitMinutes = waits.length ? Math.round(waits.reduce((a, b) => a + b, 0) / waits.length) : null;
   return { counts, ...where, avgWaitMinutes };
@@ -155,4 +162,16 @@ export function groupByLocation<T extends { location: ConsoleLocation }>(tiles: 
   return (["room", "online", "unknown"] as const)
     .map((location) => ({ location, title: GROUP_TITLE[location], tiles: tiles.filter((t) => t.location === location) }))
     .filter((g) => g.tiles.length > 0);
+}
+
+/**
+ * WF-6: marked Absent, then active in the session afterwards (heartbeat, or a plan item started or finished).
+ * The student has arrived, so the register and the catch-up made for the absence are out of date.
+ */
+export function arrivedAfterAbsent(
+  register: { status: string; markedAt: Date | null } | null | undefined,
+  lastActivityAt: Date | null,
+): boolean {
+  if (!register || register.status !== "ABSENT" || !register.markedAt || !lastActivityAt) return false;
+  return lastActivityAt.getTime() > register.markedAt.getTime();
 }

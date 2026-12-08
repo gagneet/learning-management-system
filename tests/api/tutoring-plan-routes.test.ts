@@ -25,6 +25,7 @@ vi.mock("@/lib/prisma", () => {
     center: { findUnique: vi.fn() },
     studentSessionEnrollment: { createManyAndReturn: vi.fn() },
     sessionPlanItem: { findUnique: vi.fn(), findMany: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
+    exerciseAttempt: { findFirst: vi.fn() },
     $transaction: vi.fn(),
   };
   client.$transaction.mockImplementation((fn: (tx: typeof client) => unknown) => fn(client));
@@ -32,7 +33,7 @@ vi.mock("@/lib/prisma", () => {
 });
 
 type Model = Record<string, Mock>;
-const db = prisma as unknown as Record<"session" | "user" | "center" | "studentSessionEnrollment" | "sessionPlanItem", Model>;
+const db = prisma as unknown as Record<"session" | "user" | "center" | "studentSessionEnrollment" | "sessionPlanItem" | "exerciseAttempt", Model>;
 const mockAuth = auth as unknown as Mock;
 const asUser = (role: string, id: string, centerId = "c1") =>
   mockAuth.mockResolvedValue({ user: { id, role, centerId, name: "Test User" } });
@@ -143,6 +144,34 @@ describe("PATCH /api/academic/plan-items/[id]", () => {
     });
     expect(recordWork).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ type: "PLAN_ACTIVITY_STARTED", activityId: "i1", enrollmentId: "e1" }));
     expect(auditUpdate).not.toHaveBeenCalled();
+  });
+
+  it("WF-7: a student cannot finish computer practice without handing the exercise in; the tutor still can", async () => {
+    asUser("STUDENT", "st1");
+    db.sessionPlanItem.findUnique.mockResolvedValue(item({ exerciseId: "x1" }));
+    // Negative: no attempt handed in for this session.
+    db.exerciseAttempt.findFirst.mockResolvedValue(null);
+    const refused = await patchItem(req("/x", "PATCH", { status: "DONE" }), ctx("i1"));
+    expect(refused.status).toBe(409);
+    expect(((await refused.json()) as { error: string }).error).toMatch(/hand it in/);
+    expect(db.exerciseAttempt.findFirst.mock.calls[0][0].where).toEqual({ studentId: "st1", exerciseId: "x1", sessionEnrollmentId: "e1", status: { not: "IN_PROGRESS" } });
+    expect(db.sessionPlanItem.updateMany).not.toHaveBeenCalled();
+    // Positive: handed in.
+    db.exerciseAttempt.findFirst.mockResolvedValue({ id: "a1" });
+    expect((await patchItem(req("/x", "PATCH", { status: "DONE" }), ctx("i1"))).status).toBe(200);
+    // Edge: an item with no exercise attached, and starting an item, need no attempt.
+    vi.clearAllMocks();
+    db.sessionPlanItem.updateMany.mockResolvedValue({ count: 1 });
+    db.sessionPlanItem.findUnique.mockResolvedValue(item({ exerciseId: null }));
+    expect((await patchItem(req("/x", "PATCH", { status: "DONE" }), ctx("i1"))).status).toBe(200);
+    db.sessionPlanItem.findUnique.mockResolvedValue(item({ exerciseId: "x1" }));
+    expect((await patchItem(req("/x", "PATCH", { status: "IN_PROGRESS" }), ctx("i1"))).status).toBe(200);
+    expect(db.exerciseAttempt.findFirst).not.toHaveBeenCalled();
+    // The tutor is not held to it.
+    asUser("TEACHER", "t1");
+    db.sessionPlanItem.findUnique.mockResolvedValue(item({ exerciseId: "x1" }));
+    expect((await patchItem(req("/x", "PATCH", { status: "DONE" }), ctx("i1"))).status).toBe(200);
+    expect(db.exerciseAttempt.findFirst).not.toHaveBeenCalled();
   });
 
   it("records completion when an item is marked done", async () => {

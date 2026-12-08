@@ -19,6 +19,8 @@ import ApprovalActions from "@/components/governance/ApprovalActions";
 import { badge, label } from "@/components/tickets/ticketUi";
 import { QueueLayout, queueRowClass } from "@/components/templates";
 import { Segmented } from "@/components/ui/Segmented";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { formatInZone } from "@/lib/academic/timezone";
 
 const TABS = ["PENDING", "APPROVED", "REJECTED", "EXPIRED"] as const satisfies readonly ApprovalStatus[];
 const STATUS_BADGE: Record<ApprovalStatus, string> = {
@@ -42,6 +44,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   if (!hasPermission(session, Permissions.APPROVAL_VIEW)) redirect("/dashboard");
 
   const sp = await searchParams;
+  const timeZone = await centreTimezone(user.centerId);
   const p = parseListParams(sp, APPROVALS_SPEC);
   const { current, stateKey } = listState(p, APPROVALS_SPEC);
   const where = approvalsWhere(user.centerId, p);
@@ -171,9 +174,9 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
               <dt className="text-ink-2 dark:text-gray-300">Requested by</dt>
               <dd className="font-medium text-ink dark:text-white">{a.requestedByName}</dd>
               <dt className="text-ink-2 dark:text-gray-300">Requested</dt>
-              <dd className="font-mono text-xs text-ink dark:text-gray-100">{a.createdAt.toLocaleString()}</dd>
+              <dd className="font-mono text-xs text-ink dark:text-gray-100">{formatInZone(a.createdAt, timeZone, "stamp")}</dd>
               <dt className="text-ink-2 dark:text-gray-300">Expires</dt>
-              <dd className="font-mono text-xs text-ink dark:text-gray-100">{a.expiresAt.toLocaleString()}</dd>
+              <dd className="font-mono text-xs text-ink dark:text-gray-100">{formatInZone(a.expiresAt, timeZone, "stamp")}</dd>
               <dt className="text-ink-2 dark:text-gray-300">Resource</dt>
               <dd className="text-ink dark:text-gray-100">
                 {invoiceId ? (
@@ -196,7 +199,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             {a.status !== "PENDING" && (
               <p className="text-sm text-ink-2 dark:text-gray-300">
                 {label(a.status)} by {a.approvedByName ?? "—"}
-                {a.approvedAt && ` on ${a.approvedAt.toLocaleString()}`}
+                {a.approvedAt && ` on ${formatInZone(a.approvedAt, timeZone, "stamp")}`}
                 {a.comment && <>: <q>{a.comment}</q></>}
               </p>
             )}
