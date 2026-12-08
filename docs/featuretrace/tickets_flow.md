@@ -16,18 +16,23 @@ flowchart LR
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_ticket_form_parent_test_ts["ticket-form-parent.test.ts<br/><small>WF-14: a parent's general ticket form offers only …</small>"]
         n_tests_api_ticket_ui_test_ts["ticket-ui.test.ts<br/><small>SLA escalation chip: escalated, past SLA, due with…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
+    n_flow_n_tests_api_ticket_form_parent_test_ts_0["tests"]
+    n_flow_n_tests_api_ticket_form_parent_test_ts_0 --> n_components_tickets_TicketCreateForm_tsx
 
     %% ── Related (weak) edges ─────────────────────────
+    n_tests_api_ticket_form_parent_test_ts -.- n_components_tickets_TicketCreateForm_tsx
+    n_tests_api_ticket_form_parent_test_ts -.- n_components_tickets_ticketUi_ts
     n_tests_api_ticket_ui_test_ts -.- n_components_tickets_ticketUi_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_components_tickets_TicketCreateForm_tsx,n_components_tickets_TicketDetailControls_tsx,n_components_tickets_TicketDetailPage_tsx,n_components_tickets_TicketListPage_tsx,n_components_tickets_ticketUi_ts frontendClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_ticket_ui_test_ts testClass
+    class n_tests_api_ticket_form_parent_test_ts,n_tests_api_ticket_ui_test_ts testClass
 ```

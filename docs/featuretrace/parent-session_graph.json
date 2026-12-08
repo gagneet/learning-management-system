@@ -1,0 +1,401 @@
+{
+  "tag": "parent-session",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 9,
+  "nodes": [
+    {
+      "file": "app/api/tickets/[id]/comments/route.ts",
+      "tag": "parent-session",
+      "layer": "router",
+      "description": "WF-14: a reply on a ticket tells whoever raised it (not for their own comment or an internal note).",
+      "data_flow": "POST /api/tickets/[id]/comments → TicketComment → Notification TICKET_REPLY to the creator (centre-scoped)",
+      "related": [
+        "app/api/tickets/route.ts, lib/notifications.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-session-ticket.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/tickets/route.ts",
+      "tag": "parent-session",
+      "layer": "router",
+      "description": "WF-14: POST with {sessionId, studentId} from a parent = \"Ask about this session\": own child only,",
+      "data_flow": "AskAboutSession / TicketCreateForm → POST /api/tickets → Ticket (centre from the session) → Notification TICKET_ASKED → audit (centre-scoped)",
+      "related": [
+        "lib/parent-session.ts, components/parent/AskAboutSession.tsx, components/tickets/ticketUi.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-session-ticket.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/parent/sessions/[id]/page.tsx",
+      "tag": "parent-session",
+      "layer": "frontend",
+      "description": "WF-14: /dashboard/parent/sessions/[id]. One session, for each of this parent's children in it:",
+      "data_flow": "auth() (PARENT) → Session with only this parent's children's enrolments, attendance, EXTERNAL notes, report",
+      "related": [
+        "lib/parent-session.ts",
+        "components/parent/ParentSessionDetail.tsx",
+        "app/dashboard/parent/sessions/ParentSessionsView.tsx (rows link here)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-session-page.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/parent/AskAboutSession.tsx",
+      "tag": "parent-session",
+      "layer": "frontend",
+      "description": "WF-14: \"Ask about this session\": a short question to the session's tutor, as a ticket the server",
+      "data_flow": "ParentSessionDetail → POST /api/tickets {sessionId, studentId, type, priority, description} → the ticket page (centre-scoped)",
+      "related": [
+        "app/api/tickets/route.ts",
+        "components/tickets/ticketUi.ts (PARENT_TICKET_TYPES)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-session-ticket.test.ts, tests/api/parent-session.test.ts (render)"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/parent/ParentSessionDetail.tsx",
+      "tag": "parent-session",
+      "layer": "frontend",
+      "description": "WF-14: one session as a parent sees it, one section per child of theirs in it: attendance, the",
+      "data_flow": "app/dashboard/parent/sessions/[id]/page.tsx → childDetail (lib/parent-session.ts) → this view (centre-scoped by the page)",
+      "related": [
+        "lib/parent-session.ts",
+        "components/tutoring/SessionReportView.tsx",
+        "components/parent/WithdrawAbsenceButton.tsx, components/parent/AskAboutSession.tsx, components/parent/ReportAbsenceButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-session.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/parent-session.ts",
+      "tag": "parent-session",
+      "layer": "domain",
+      "description": "WF-14: what a parent sees and may do about one session, in plain words (no database).",
+      "data_flow": "app/dashboard/parent/sessions/[id]/page.tsx (own children's enrolments) → parentPhase / childDetail → ParentSessionDetail;",
+      "related": [
+        "components/parent/ParentSessionDetail.tsx",
+        "app/api/v1/absences/route.ts",
+        "app/api/tickets/route.ts",
+        "lib/tutoring/session-report.ts (NEXT_TIME, the released report)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-session.test.ts, tests/api/parent-absence-withdraw.test.ts, tests/api/parent-session-ticket.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-session-page.test.ts",
+      "tag": "parent-session",
+      "layer": "test",
+      "description": "WF-14: the parent session page loads only this parent's children's rows and EXTERNAL notes,",
+      "data_flow": "tests → app/dashboard/parent/sessions/[id]/page.tsx (mocked auth + Prisma) → rendered HTML (centre-scoped)",
+      "related": [
+        "app/dashboard/parent/sessions/[id]/page.tsx",
+        "lib/parent-session.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-session-ticket.test.ts",
+      "tag": "parent-session",
+      "layer": "test",
+      "description": "WF-14: \"Ask about this session\". A parent's ticket names the child, session and tutor and is",
+      "data_flow": "POST /api/tickets {sessionId, studentId} · POST /api/tickets/[id]/comments (mocked Prisma) → Ticket, Notification (centre-scoped)",
+      "related": [
+        "app/api/tickets/route.ts",
+        "app/api/tickets/[id]/comments/route.ts",
+        "components/tickets/ticketUi.ts (PARENT_TICKET_TYPES)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-session.test.ts",
+      "tag": "parent-session",
+      "layer": "test",
+      "description": "WF-14: what a parent sees about one session: phase, attendance, the work, shared notes,",
+      "data_flow": "tests → lib/parent-session.ts, components/parent/ParentSessionDetail.tsx (renderToStaticMarkup) (centre-scoped)",
+      "related": [
+        "lib/parent-session.ts",
+        "components/parent/ParentSessionDetail.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/tickets/[id]/comments/route.ts",
+      "to": "TicketComment",
+      "type": "data_flow",
+      "label": "POST /api/tickets/[id]/comments → TicketComment"
+    },
+    {
+      "from": "app/api/tickets/[id]/comments/route.ts",
+      "to": "Notification TICKET_REPLY to the creator (centre-scoped)",
+      "type": "data_flow",
+      "label": "TicketComment → Notification TICKET_REPLY to the creator (centre-scoped)"
+    },
+    {
+      "from": "app/api/tickets/[id]/comments/route.ts",
+      "to": "app/api/tickets/route.ts, lib/notifications.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/tickets/route.ts",
+      "to": "POST /api/tickets",
+      "type": "data_flow",
+      "label": "AskAboutSession / TicketCreateForm → POST /api/tickets"
+    },
+    {
+      "from": "app/api/tickets/route.ts",
+      "to": "Ticket (centre from the session)",
+      "type": "data_flow",
+      "label": "POST /api/tickets → Ticket (centre from the session)"
+    },
+    {
+      "from": "app/api/tickets/route.ts",
+      "to": "Notification TICKET_ASKED",
+      "type": "data_flow",
+      "label": "Ticket (centre from the session) → Notification TICKET_ASKED"
+    },
+    {
+      "from": "app/api/tickets/route.ts",
+      "to": "audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "Notification TICKET_ASKED → audit (centre-scoped)"
+    },
+    {
+      "from": "app/api/tickets/route.ts",
+      "to": "lib/parent-session.ts, components/parent/AskAboutSession.tsx, components/tickets/ticketUi.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/[id]/page.tsx",
+      "to": "Session with only this parent's children's enrolments, attendance, EXTERNAL notes, report",
+      "type": "data_flow",
+      "label": "auth() (PARENT) → Session with only this parent's children's enrolments, attendance, EXTERNAL notes, report"
+    },
+    {
+      "from": "app/dashboard/parent/sessions/[id]/page.tsx",
+      "to": "lib/parent-session.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/[id]/page.tsx",
+      "to": "components/parent/ParentSessionDetail.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/[id]/page.tsx",
+      "to": "app/dashboard/parent/sessions/ParentSessionsView.tsx (rows link here)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/AskAboutSession.tsx",
+      "to": "POST /api/tickets {sessionId, studentId, type, priority, description}",
+      "type": "data_flow",
+      "label": "ParentSessionDetail → POST /api/tickets {sessionId, studentId, type, priority, description}"
+    },
+    {
+      "from": "components/parent/AskAboutSession.tsx",
+      "to": "the ticket page (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/tickets {sessionId, studentId, type, priority, description} → the ticket page (centre-scoped)"
+    },
+    {
+      "from": "components/parent/AskAboutSession.tsx",
+      "to": "app/api/tickets/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/AskAboutSession.tsx",
+      "to": "components/tickets/ticketUi.ts (PARENT_TICKET_TYPES)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/ParentSessionDetail.tsx",
+      "to": "childDetail (lib/parent-session.ts)",
+      "type": "data_flow",
+      "label": "app/dashboard/parent/sessions/[id]/page.tsx → childDetail (lib/parent-session.ts)"
+    },
+    {
+      "from": "components/parent/ParentSessionDetail.tsx",
+      "to": "this view (centre-scoped by the page)",
+      "type": "data_flow",
+      "label": "childDetail (lib/parent-session.ts) → this view (centre-scoped by the page)"
+    },
+    {
+      "from": "components/parent/ParentSessionDetail.tsx",
+      "to": "lib/parent-session.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/ParentSessionDetail.tsx",
+      "to": "components/tutoring/SessionReportView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/ParentSessionDetail.tsx",
+      "to": "components/parent/WithdrawAbsenceButton.tsx, components/parent/AskAboutSession.tsx, components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-session.ts",
+      "to": "parentPhase / childDetail",
+      "type": "data_flow",
+      "label": "app/dashboard/parent/sessions/[id]/page.tsx (own children's enrolments) → parentPhase / childDetail"
+    },
+    {
+      "from": "lib/parent-session.ts",
+      "to": "ParentSessionDetail;",
+      "type": "data_flow",
+      "label": "parentPhase / childDetail → ParentSessionDetail;"
+    },
+    {
+      "from": "lib/parent-session.ts",
+      "to": "components/parent/ParentSessionDetail.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-session.ts",
+      "to": "app/api/v1/absences/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-session.ts",
+      "to": "app/api/tickets/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/parent-session.ts",
+      "to": "lib/tutoring/session-report.ts (NEXT_TIME, the released report)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-session-page.test.ts",
+      "to": "app/dashboard/parent/sessions/[id]/page.tsx (mocked auth + Prisma)",
+      "type": "data_flow",
+      "label": "tests → app/dashboard/parent/sessions/[id]/page.tsx (mocked auth + Prisma)"
+    },
+    {
+      "from": "tests/api/parent-session-page.test.ts",
+      "to": "rendered HTML (centre-scoped)",
+      "type": "data_flow",
+      "label": "app/dashboard/parent/sessions/[id]/page.tsx (mocked auth + Prisma) → rendered HTML (centre-scoped)"
+    },
+    {
+      "from": "tests/api/parent-session-page.test.ts",
+      "to": "app/dashboard/parent/sessions/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-session-page.test.ts",
+      "to": "lib/parent-session.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-session-ticket.test.ts",
+      "to": "Ticket, Notification (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/tickets {sessionId, studentId} · POST /api/tickets/[id]/comments (mocked Prisma) → Ticket, Notification (centre-scoped)"
+    },
+    {
+      "from": "tests/api/parent-session-ticket.test.ts",
+      "to": "app/api/tickets/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-session-ticket.test.ts",
+      "to": "app/api/tickets/[id]/comments/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-session-ticket.test.ts",
+      "to": "components/tickets/ticketUi.ts (PARENT_TICKET_TYPES)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-session.test.ts",
+      "to": "lib/parent-session.ts, components/parent/ParentSessionDetail.tsx (renderToStaticMarkup) (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → lib/parent-session.ts, components/parent/ParentSessionDetail.tsx (renderToStaticMarkup) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/parent-session.test.ts",
+      "to": "lib/parent-session.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-session.test.ts",
+      "to": "components/parent/ParentSessionDetail.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

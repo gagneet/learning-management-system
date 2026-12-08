@@ -17,13 +17,13 @@ import { levelLabel } from "@/lib/tutoring/levels";
 import { starsForStudent } from "@/lib/rewards/load";
 import { isAbsent } from "@/lib/absences";
 import { recentAttendance } from "@/lib/parent-sessions";
+import { catchUpLine } from "@/lib/parent-session";
 import { chronoAge, expectedYear, levelGap, periodRanges } from "@/lib/supervisor-analytics";
 import { formatInZone } from "@/lib/academic/timezone";
 import { payLabel, readPaymentInstructions } from "@/lib/payment-instructions";
 import {
   CHANGE_WORDS,
   dayLabel,
-  dayMonth,
   expectedByTerm,
   latestChange,
   levelByTerm,
@@ -159,7 +159,7 @@ export default async function ParentDashboardPage() {
     }),
     prisma.catchUpPackage.findFirst({
       where: { studentId: child.id, status: { in: ["PENDING", "IN_PROGRESS", "OVERDUE"] } },
-      select: { status: true, dueDate: true, session: { select: { startTime: true } } },
+      select: { status: true, dueDate: true, session: { select: { status: true, startTime: true, endTime: true, duration: true } } },
       orderBy: { dueDate: "asc" },
     }),
     // The family's bill: every child's issued, unpaid invoices
@@ -245,6 +245,7 @@ export default async function ParentDashboardPage() {
         canReport: s.status === "SCHEDULED" && s.startTime > now,
         reported: isAbsent(s.attendanceRecords[0]?.status),
         label: `${whenLabel(s.startTime, tz)} · ${s.title}`,
+        live: s.status === "LIVE",
       }
     : null;
 
@@ -262,11 +263,8 @@ export default async function ParentDashboardPage() {
   // ── This term ──────────────────────────────────────────────────────────────
   const attended = attendance.filter((a) => (PRESENT as readonly string[]).includes(a.status)).length;
   const hwDone = homework.filter((h) => (DONE as readonly string[]).includes(h.status)).length;
-  const catchupText = catchup
-    ? catchup.status === "OVERDUE"
-      ? `Catch-up for ${dayMonth(catchup.session.startTime, tz)} was due ${dayMonth(catchup.dueDate, tz)}.`
-      : `Catch-up for ${dayMonth(catchup.session.startTime, tz)} is ready, due ${dayMonth(catchup.dueDate, tz)}.`
-    : null;
+  // WF-14: before the missed session ends, the catch-up "will be ready after the session".
+  const catchupText = catchup ? catchUpLine(catchup, now, tz) : null;
 
   // ── Payments (Decimal → number on the server) ─────────────────────────────
   let payments: ParentView["payments"] = null;

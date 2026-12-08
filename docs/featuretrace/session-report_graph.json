@@ -1,7 +1,7 @@
 {
   "tag": "session-report",
   "generated_by": "repolens featuretrace map",
-  "node_count": 10,
+  "node_count": 11,
   "nodes": [
     {
       "file": "app/api/academic/centre-settings/session-reports/route.ts",
@@ -67,6 +67,22 @@
         "tests/api/session-wrap-up.test.ts"
       ],
       "line_no": 4
+    },
+    {
+      "file": "app/dashboard/parent/reports/[id]/page.tsx",
+      "tag": "session-report",
+      "layer": "frontend",
+      "description": "WF-3f: a parent reads their child's released session report (linked from the notification and email).",
+      "data_flow": "auth() (PARENT) → SessionReport (RELEASED, own child only) → SessionReportView (centre-scoped by the child)",
+      "related": [
+        "components/tutoring/SessionReportView.tsx",
+        "lib/tutoring/session-report-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     },
     {
       "file": "components/tutoring/ReportReview.tsx",
@@ -303,6 +319,30 @@
     {
       "from": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
       "to": "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/reports/[id]/page.tsx",
+      "to": "SessionReport (RELEASED, own child only)",
+      "type": "data_flow",
+      "label": "auth() (PARENT) → SessionReport (RELEASED, own child only)"
+    },
+    {
+      "from": "app/dashboard/parent/reports/[id]/page.tsx",
+      "to": "SessionReportView (centre-scoped by the child)",
+      "type": "data_flow",
+      "label": "SessionReport (RELEASED, own child only) → SessionReportView (centre-scoped by the child)"
+    },
+    {
+      "from": "app/dashboard/parent/reports/[id]/page.tsx",
+      "to": "components/tutoring/SessionReportView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/reports/[id]/page.tsx",
+      "to": "lib/tutoring/session-report-db.ts",
       "type": "related",
       "label": ""
     },

@@ -62,6 +62,8 @@ export interface ParentView {
     reported: boolean;
     /** "Mon 7 Dec · 4:00 PM · Maths & Reading" for the dialog. */
     label: string;
+    /** WF-14: the session is on now (LIVE). */
+    live?: boolean;
   } | null;
   /** The child's latest tutor star (null hides the card). Never XP or ranks. */
   recognition: { label: string; note: string | null; by: string; when: string; term: string | null } | null;
@@ -218,7 +220,7 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
 
         <div className="flex flex-col gap-[22px]">
           <section className="flex flex-col gap-2.5 rounded-[18px] bg-role-parent px-6 py-[22px] text-white" aria-labelledby="next-session">
-            <h2 id="next-session" className="text-[13px] font-normal">Next session</h2>
+            <h2 id="next-session" className="text-[13px] font-normal">{v.next?.live ? "In session now" : "Next session"}</h2>
             {v.next ? (
               <>
                 <p className="text-xl font-semibold">{v.next.when}</p>

@@ -4,6 +4,7 @@
 // Related: app/api/v1/absences/route.ts
 //          lib/absences.ts
 import type { Mock } from "vitest";
+import type * as RouteHelpers from "@/lib/academic/route-helpers";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,7 +17,7 @@ vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn() }));
 vi.mock("@/lib/catchups", () => ({ ensureCatchUpForAbsence: vi.fn(async () => ({ id: "cu1" })) }));
 vi.mock("@/lib/academic/route-helpers", async (orig) => ({
-  ...(await orig<typeof import("@/lib/academic/route-helpers")>()),
+  ...((await orig()) as typeof RouteHelpers),
   centreTimezone: vi.fn(async () => "Australia/Sydney"),
 }));
 vi.mock("@/lib/prisma", () => ({

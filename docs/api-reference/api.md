@@ -343,6 +343,12 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-14, a parent's view of a session)
+
+- `DELETE /api/v1/absences` (PARENT): body `{ sessionId, studentId }`. Takes back the parent's own absence report ("Reported by parent…"). 400 bad body or `centreId` sent; 403 not a parent; 404 not their child or not booked into the session; 409 the session has started (or is LIVE / past), the absence was recorded by the centre, or nothing to withdraw. The record goes back to unmarked, the untouched catch-up is withdrawn (`withdrawCatchUpForAttendance`), and the record is deleted unless a started catch-up still hangs on it. Response `{ withdrawn, catchUpWithdrawn, recordRemoved }`. Notifies the tutor (`ABSENCE_WITHDRAWN`); audited (`DELETE AttendanceRecord`).
+- `POST /api/tickets`: `type` and `priority` are validated (400). Parents may raise `GENERAL` (shown as "Question") or `COMPLAINT` only (403 otherwise). New optional `sessionId` + `studentId` (parents only; 400 from staff): the server writes the subject ("Question about Jane's session on Wed 9 Dec · 4:00 PM") and an opening line naming child, session and tutor, assigns the ticket to the session's tutor and notifies them (`TICKET_ASKED`). 404 when the child isn't theirs, isn't booked, or the session is in another centre. Description 10–1500 characters.
+- `POST /api/tickets/[id]/comments`: a reply that isn't internal and isn't by the ticket's creator notifies the creator (`TICKET_REPLY`, linking to their own tickets page).
+
 ## v2 Changes (unreleased: WF-11, marking ownership)
 
 Ownership rule (`lib/marking/ownership.ts`): a centre with no `ASSESSOR` user → every item is the tutor's; otherwise paper, promotion tests and any item whose draft is flagged for moderation → the assessor; other level lessons and homework → the tutor. The owner role marks; a centre admin, supervisor or super admin may mark either. A draft `WorkMark` by someone else holds the item while that person may still mark it.

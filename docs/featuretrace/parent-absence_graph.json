@@ -1,7 +1,7 @@
 {
   "tag": "parent-absence",
   "generated_by": "repolens featuretrace map",
-  "node_count": 4,
+  "node_count": 6,
   "nodes": [
     {
       "file": "app/api/v1/absences/route.ts",
@@ -23,7 +23,7 @@
         "AuditEvent"
       ],
       "tests": [
-        "tests/api/parent-absences.test.ts"
+        "tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts"
       ],
       "line_no": 1
     },
@@ -48,6 +48,24 @@
       "line_no": 2
     },
     {
+      "file": "components/parent/WithdrawAbsenceButton.tsx",
+      "tag": "parent-absence",
+      "layer": "frontend",
+      "description": "WF-14: \"{child} can come after all\": takes back the parent's own absence report before the",
+      "data_flow": "ParentSessionDetail / ParentSessionsView rows → DELETE /api/v1/absences {sessionId, studentId} → router.refresh() (centre-scoped)",
+      "related": [
+        "app/api/v1/absences/route.ts",
+        "components/parent/ReportAbsenceButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-absence-withdraw.test.ts, tests/api/parent-session.test.ts (render)"
+      ],
+      "line_no": 2
+    },
+    {
       "file": "lib/absences.ts",
       "tag": "parent-absence",
       "layer": "domain",
@@ -63,6 +81,23 @@
       "tests": [
         "tests/api/parent-absences.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-absence-withdraw.test.ts",
+      "tag": "parent-absence",
+      "layer": "test",
+      "description": "WF-14: a parent withdraws their own absence report (\"Jane can come after all\") until the session",
+      "data_flow": "DELETE /api/v1/absences (mocked Prisma) → withdrawCheck → AttendanceRecord → withdrawCatchUpForAttendance → audit (centre-scoped)",
+      "related": [
+        "app/api/v1/absences/route.ts",
+        "lib/parent-session.ts (withdrawCheck)",
+        "lib/catchups.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -162,6 +197,30 @@
       "label": ""
     },
     {
+      "from": "components/parent/WithdrawAbsenceButton.tsx",
+      "to": "DELETE /api/v1/absences {sessionId, studentId}",
+      "type": "data_flow",
+      "label": "ParentSessionDetail / ParentSessionsView rows → DELETE /api/v1/absences {sessionId, studentId}"
+    },
+    {
+      "from": "components/parent/WithdrawAbsenceButton.tsx",
+      "to": "router.refresh() (centre-scoped)",
+      "type": "data_flow",
+      "label": "DELETE /api/v1/absences {sessionId, studentId} → router.refresh() (centre-scoped)"
+    },
+    {
+      "from": "components/parent/WithdrawAbsenceButton.tsx",
+      "to": "app/api/v1/absences/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/parent/WithdrawAbsenceButton.tsx",
+      "to": "components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/absences.ts",
       "to": "POST /api/v1/absences",
       "type": "data_flow",
@@ -200,6 +259,48 @@
     {
       "from": "lib/absences.ts",
       "to": "components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absence-withdraw.test.ts",
+      "to": "withdrawCheck",
+      "type": "data_flow",
+      "label": "DELETE /api/v1/absences (mocked Prisma) → withdrawCheck"
+    },
+    {
+      "from": "tests/api/parent-absence-withdraw.test.ts",
+      "to": "AttendanceRecord",
+      "type": "data_flow",
+      "label": "withdrawCheck → AttendanceRecord"
+    },
+    {
+      "from": "tests/api/parent-absence-withdraw.test.ts",
+      "to": "withdrawCatchUpForAttendance",
+      "type": "data_flow",
+      "label": "AttendanceRecord → withdrawCatchUpForAttendance"
+    },
+    {
+      "from": "tests/api/parent-absence-withdraw.test.ts",
+      "to": "audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "withdrawCatchUpForAttendance → audit (centre-scoped)"
+    },
+    {
+      "from": "tests/api/parent-absence-withdraw.test.ts",
+      "to": "app/api/v1/absences/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absence-withdraw.test.ts",
+      "to": "lib/parent-session.ts (withdrawCheck)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-absence-withdraw.test.ts",
+      "to": "lib/catchups.ts",
       "type": "related",
       "label": ""
     },

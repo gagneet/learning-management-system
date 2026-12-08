@@ -84,7 +84,8 @@ export async function withdrawCatchUpForAttendance(attendanceId: string) {
     select: { status: true, catchUpPackage: { select: { id: true, status: true, studentId: true, sessionId: true } } },
   });
   const pkg = record?.catchUpPackage;
-  if (!record || !pkg || (record.status !== "PRESENT" && record.status !== "LATE") || pkg.status !== "PENDING") return null;
+  // PENDING (not marked): the parent took back their absence report before the session (WF-14).
+  if (!record || !pkg || !["PRESENT", "LATE", "PENDING"].includes(record.status) || pkg.status !== "PENDING") return null;
   // Conditional on PENDING, so a student who opens it at the same moment keeps it.
   const { count } = await prisma.catchUpPackage.deleteMany({ where: { id: pkg.id, status: "PENDING" } });
   return count === 1 ? pkg : null;

@@ -4,11 +4,14 @@
 // Data flow: page.tsx (Prisma → lib/parent-sessions) → ParentSessionsData props → this view (centre-scoped)
 // Related: app/dashboard/parent/sessions/page.tsx
 //          lib/parent-sessions.ts
-//          components/parent/ReportAbsenceButton.tsx
+//          components/parent/ReportAbsenceButton.tsx, components/parent/WithdrawAbsenceButton.tsx
+//          app/dashboard/parent/sessions/[id]/page.tsx (WF-14: each row links to its session page)
 // Tests: tests/api/parent-sessions.test.ts
 import { ListPage } from "@/components/templates/ListPage";
 import { Chip } from "@/components/ui/Chip";
+import Link from "next/link";
 import ReportAbsenceButton, { AbsenceReported } from "@/components/parent/ReportAbsenceButton";
+import WithdrawAbsenceButton from "@/components/parent/WithdrawAbsenceButton";
 import type { DayGroup, SessionRow } from "@/lib/parent-sessions";
 
 export interface ParentSessionsData {
@@ -25,7 +28,10 @@ function Row({ r, child }: { r: SessionRow; child: ParentSessionsData["child"] }
     <li className="grid grid-cols-[72px_minmax(0,1fr)] items-start gap-x-4 gap-y-2 border-t border-line-soft px-5 py-3.5 first:border-t-0 sm:grid-cols-[88px_minmax(0,1fr)_auto] sm:items-center dark:border-gray-700">
       <span className="font-mono text-[13px] text-ink dark:text-gray-100">{r.time}</span>
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm font-medium text-ink dark:text-white">{r.title}</span>
+        {/* WF-14: each session opens its own page (attendance, work, notes, report, questions) */}
+        <Link href={`/dashboard/parent/sessions/${r.id}`} className="text-sm font-medium text-ink underline-offset-4 hover:underline dark:text-white">
+          {r.title}
+        </Link>
         <span className="text-xs text-ink-2 dark:text-gray-300">
           {r.place} · {r.tutor}
         </span>
@@ -34,7 +40,10 @@ function Row({ r, child }: { r: SessionRow; child: ParentSessionsData["child"] }
         {r.status ? (
           <Chip bg={r.status.bg} ink={r.status.ink}>{r.status.label}</Chip>
         ) : r.canReport ? (
-          <ReportAbsenceButton sessionId={r.id} studentId={child.id} childName={child.first} sessionLabel={r.label} reported={r.reported} />
+          <span className="flex flex-wrap items-center gap-2">
+            <ReportAbsenceButton sessionId={r.id} studentId={child.id} childName={child.first} sessionLabel={r.label} reported={r.reported} />
+            {r.reported && <WithdrawAbsenceButton sessionId={r.id} studentId={child.id} childName={child.first} />}
+          </span>
         ) : r.reported ? (
           <AbsenceReported />
         ) : null}

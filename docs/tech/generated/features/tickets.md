@@ -23,26 +23,34 @@ mindmap
       m13["app/api/tickets/#91;id#93;/route.ts"]
       m14["app/api/tickets/route.ts"]
     m15["Code: service"]
-      m16["lib/audit.ts"]
-    m17["Code: model"]
-      m18["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m19["prisma/schema.prisma"]
-    m20["Code: frontend"]
-      m21["components/tickets/TicketCreateForm.tsx"]
-    m22["Stores"]
-      m23["AuditEvent (PostgreSQL table)"]
-      m24["Ticket (PostgreSQL table)"]
-      m25["TicketComment (PostgreSQL table)"]
-      m26["User (PostgreSQL table)"]
-      m27["SLAConfig (PostgreSQL table)"]
-    m28["Gaps"]
-      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
-      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/escalate/route.ts"]
-      m32["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
-      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
-      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
-      m35["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/route.ts"]
+      m16["lib/academic/route-helpers.ts"]
+      m17["lib/audit.ts"]
+    m18["Code: model"]
+      m19["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m20["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m21["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m22["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m23["prisma/schema.prisma"]
+    m24["Code: frontend"]
+      m25["components/parent/AskAboutSession.tsx"]
+      m26["components/tickets/TicketCreateForm.tsx"]
+    m27["Stores"]
+      m28["AuditEvent (PostgreSQL table)"]
+      m29["Ticket (PostgreSQL table)"]
+      m30["TicketComment (PostgreSQL table)"]
+      m31["Notification (PostgreSQL table)"]
+      m32["User (PostgreSQL table)"]
+      m33["StudentSessionEnrollment (PostgreSQL table)"]
+      m34["SLAConfig (PostgreSQL table)"]
+      m35["Center (PostgreSQL table)"]
+    m36["Gaps"]
+      m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
+      m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
+      m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/escalate/route.ts"]
+      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
+      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
+      m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
+      m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/route.ts"]
 ```
 
 ## Endpoints
@@ -50,12 +58,12 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | POST | `/api/tickets/{id}/escalate` | app/api/tickets/[id]/escalate/route.ts:21 | none found | AuditEvent, Ticket, TicketComment | exact |
-| GET | `/api/tickets/{id}/comments` | app/api/tickets/[id]/comments/route.ts:22 | none found | Ticket, TicketComment | exact |
-| POST | `/api/tickets/{id}/comments` | app/api/tickets/[id]/comments/route.ts:84 | none found | AuditEvent, Ticket, TicketComment | exact |
+| GET | `/api/tickets/{id}/comments` | app/api/tickets/[id]/comments/route.ts:31 | none found | Ticket, TicketComment | exact |
+| POST | `/api/tickets/{id}/comments` | app/api/tickets/[id]/comments/route.ts:93 | none found | AuditEvent, Notification, Ticket, TicketComment | exact |
 | GET | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:24 | none found | Ticket | exact |
-| GET | `/api/tickets` | app/api/tickets/route.ts:31 | none found | Ticket | exact |
+| GET | `/api/tickets` | app/api/tickets/route.ts:45 | none found | Ticket | exact |
 | PUT | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:100 | none found | AuditEvent, Ticket, User | exact |
-| POST | `/api/tickets` | app/api/tickets/route.ts:128 | components/tickets/TicketCreateForm.tsx:23 | AuditEvent, SLAConfig, Ticket | exact |
+| POST | `/api/tickets` | app/api/tickets/route.ts:144 | components/parent/AskAboutSession.tsx:35, components/tickets/TicketCreateForm.tsx:24 | AuditEvent, Center, Notification, SLAConfig, StudentSessionEnrollment, Ticket, User | exact |
 | DELETE | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:221 | none found | AuditEvent, Ticket | exact |
 
 ## Pages
@@ -70,9 +78,14 @@ None found.
 | app/api/tickets/[id]/escalate/route.ts | router |
 | app/api/tickets/[id]/route.ts | router |
 | app/api/tickets/route.ts | router |
+| components/parent/AskAboutSession.tsx | frontend |
 | components/tickets/TicketCreateForm.tsx | frontend |
+| lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
+| prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
+| prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -96,12 +109,12 @@ Start with `repolens analyze --query tickets`. If you add runtime telemetry, car
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `POST /api/tickets/{id}/escalate` | feature endpoint | no static caller found → POST /api/tickets/{id}/escalate → app/api/tickets/[id]/escalate/route.ts:21 → AuditEvent → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
-| `GET /api/tickets/{id}/comments` | feature endpoint | no static caller found → GET /api/tickets/{id}/comments → app/api/tickets/[id]/comments/route.ts:22 → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
-| `POST /api/tickets/{id}/comments` | feature endpoint | no static caller found → POST /api/tickets/{id}/comments → app/api/tickets/[id]/comments/route.ts:84 → AuditEvent → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
+| `GET /api/tickets/{id}/comments` | feature endpoint | no static caller found → GET /api/tickets/{id}/comments → app/api/tickets/[id]/comments/route.ts:31 → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
+| `POST /api/tickets/{id}/comments` | feature endpoint | no static caller found → POST /api/tickets/{id}/comments → app/api/tickets/[id]/comments/route.ts:93 → AuditEvent → Notification → Ticket → TicketComment | the client and handler locations, then each store boundary | exact |
 | `GET /api/tickets/{id}` | feature endpoint | no static caller found → GET /api/tickets/{id} → app/api/tickets/[id]/route.ts:24 → Ticket | the client and handler locations, then each store boundary | exact |
-| `GET /api/tickets` | feature endpoint | no static caller found → GET /api/tickets → app/api/tickets/route.ts:31 → Ticket | the client and handler locations, then each store boundary | exact |
+| `GET /api/tickets` | feature endpoint | no static caller found → GET /api/tickets → app/api/tickets/route.ts:45 → Ticket | the client and handler locations, then each store boundary | exact |
 | `PUT /api/tickets/{id}` | feature endpoint | no static caller found → PUT /api/tickets/{id} → app/api/tickets/[id]/route.ts:100 → AuditEvent → Ticket → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/tickets` | feature endpoint | components/tickets/TicketCreateForm.tsx:23 → POST /api/tickets → app/api/tickets/route.ts:128 → AuditEvent → SLAConfig → Ticket | the client and handler locations, then each store boundary | exact |
+| `POST /api/tickets` | feature endpoint | components/parent/AskAboutSession.tsx:35 → components/tickets/TicketCreateForm.tsx:24 → POST /api/tickets → app/api/tickets/route.ts:144 → AuditEvent → Center → Notification → SLAConfig → StudentSessionEnrollment → Ticket → User | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/tickets/{id}` | feature endpoint | no static caller found → DELETE /api/tickets/{id} → app/api/tickets/[id]/route.ts:221 → AuditEvent → Ticket | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

@@ -12,7 +12,8 @@
       "related": [
         "app/dashboard/parent/sessions/page.tsx",
         "lib/parent-sessions.ts",
-        "components/parent/ReportAbsenceButton.tsx"
+        "components/parent/ReportAbsenceButton.tsx, components/parent/WithdrawAbsenceButton.tsx",
+        "app/dashboard/parent/sessions/[id]/page.tsx (WF-14: each row links to its session page)"
       ],
       "toggle": null,
       "collections": [],
@@ -110,7 +111,13 @@
     },
     {
       "from": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
-      "to": "components/parent/ReportAbsenceButton.tsx",
+      "to": "components/parent/ReportAbsenceButton.tsx, components/parent/WithdrawAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
+      "to": "app/dashboard/parent/sessions/[id]/page.tsx (WF-14: each row links to its session page)",
       "type": "related",
       "label": ""
     },

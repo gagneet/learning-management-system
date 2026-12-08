@@ -43,9 +43,10 @@
 | `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |
-| `parent-absence` | 4 | domain, frontend, router, test | — | — |
+| `parent-absence` | 6 | domain, frontend, router, test | — | — |
 | `parent-assessment` | 3 | frontend, test | — | — |
 | `parent-overview` | 6 | domain, frontend, test | — | — |
+| `parent-session` | 9 | domain, frontend, router, test | — | — |
 | `parent-sessions` | 4 | domain, frontend, test | — | — |
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
@@ -53,7 +54,7 @@
 | `session-end` | 4 | router, service, test | — | — |
 | `session-expiry` | 3 | script, service, test | — | — |
 | `session-reopen` | 3 | router, service, test | — | — |
-| `session-report` | 10 | domain, frontend, router, service, test | — | — |
+| `session-report` | 11 | domain, frontend, router, service, test | — | — |
 | `session-wrap-up` | 12 | domain, frontend, router, service, test, unknown | — | — |
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |
@@ -64,7 +65,7 @@
 | `supervisor-money` | 4 | frontend, router, service, test | — | — |
 | `supervisor-risk` | 1 | domain | — | — |
 | `theme-mode` | 4 | frontend, test | — | — |
-| `tickets` | 6 | frontend, test | — | — |
+| `tickets` | 7 | frontend, test | — | — |
 | `todays-sessions` | 7 | domain, frontend, service, test | — | — |
 | `touch-targets` | 1 | test | — | — |
 | `tutor-assessment` | 4 | frontend | — | — |

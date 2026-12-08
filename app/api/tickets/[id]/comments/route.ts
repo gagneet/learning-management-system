@@ -1,3 +1,8 @@
+// @featuretrace:parent-session — WF-14: a reply on a ticket tells whoever raised it (not for their own comment or an internal note).
+// Layer: router
+// Data flow: POST /api/tickets/[id]/comments → TicketComment → Notification TICKET_REPLY to the creator (centre-scoped)
+// Related: app/api/tickets/route.ts, lib/notifications.ts
+// Tests: tests/api/parent-session-ticket.test.ts
 import { clientIp } from "@/lib/request-ip";
 /**
  * Ticket Comments API
@@ -14,6 +19,10 @@ import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
 import { errorToResponse } from "@/app/api/finance/_lib/shared";
+import { createNotification } from "@/lib/notifications";
+
+/** Where the person who raised a ticket reads it (WF-14: the reply notice links there). */
+const TICKET_BASE: Partial<Record<Role, string>> = { PARENT: "/dashboard/parent/tickets", TEACHER: "/dashboard/tutor/tickets" };
 
 /**
  * GET /api/tickets/[id]/comments
@@ -105,7 +114,7 @@ export async function POST(
 
     const ticket = await prisma.ticket.findUnique({
       where: { id },
-      select: { centreId: true, createdById: true, assignedToId: true },
+      select: { centreId: true, createdById: true, assignedToId: true, subject: true, createdBy: { select: { role: true } } },
     });
 
     if (!ticket) {
@@ -160,6 +169,23 @@ export async function POST(
       ticket.centreId,
       clientIp(request)
     );
+
+    // WF-14: whoever raised the ticket hears about a reply (not their own comment, never an internal note).
+    if (ticket.createdById !== session.user.id && !comment.isInternal) {
+      const n = createNotification("TICKET_REPLY", ticket.createdById, {
+        replierName: session.user.name ?? "The centre",
+        subject: ticket.subject,
+        ticketId: id,
+        basePath: TICKET_BASE[ticket.createdBy.role] ?? "/dashboard/supervisor/tickets",
+      });
+      try {
+        await prisma.notification.create({
+          data: { type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { ticketId: id } },
+        });
+      } catch (e) {
+        console.error("Ticket reply notification failed:", e);
+      }
+    }
 
     return NextResponse.json({ comment }, { status: 201 });
   } catch (error) {

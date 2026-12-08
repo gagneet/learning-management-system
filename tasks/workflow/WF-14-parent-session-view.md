@@ -1,4 +1,11 @@
-# WF-14: What a parent can see and do about a session (todo)
+# WF-14: What a parent can see and do about a session (done, except late / join online)
+
+**Built (WF-14 PR):** `/dashboard/parent/sessions/[id]` (one section per child: attendance, work and next step or the released
+report, EXTERNAL tutor notes); session rows link to it; "{child} can come after all" (`DELETE /api/v1/absences`, until the start);
+"Ask about this session" (ticket to the session's tutor; parents may send a Question or a Complaint only); reply notifications on
+tickets; "In session now" on the overview; catch-up wording "will be ready after the session". Not built: late / join-online
+options (optional; needs a field on the attendance or enrolment). No supervisor CC on tickets: supervisors already see every
+ticket in their centre.
 
 **Checked on 2026-12-08** as Robert Johnson (parent of Jane, who was in the walkthrough session and marked Present).
 

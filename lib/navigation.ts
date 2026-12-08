@@ -128,6 +128,7 @@ const ROUTES: Record<string, Route> = {
 
   // Parent
   "/dashboard/parent/sessions": { label: "Sessions" },
+  "/dashboard/parent/sessions/[id]": { label: "Session", parent: "/dashboard/parent/sessions" },
   "/dashboard/parent/reports/[id]": { label: "Session report", parent: "/dashboard/parent/sessions" },
   "/dashboard/parent/payments": { label: "Payments" },
   "/dashboard/parent/payments/[id]": { label: "Invoice", parent: "/dashboard/parent/payments" },

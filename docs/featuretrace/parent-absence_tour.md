@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `AttendanceRecord`, `AuditEvent`, `CatchUpPackage`, `Notification` |
-| Test files | `tests/api/parent-absences.test.ts`, `tests/api/parent-dashboard-view.test.ts, tests/api/parent-sessions.test.ts, tests/new-screens.spec.ts (dialog focus/Escape)` |
-| Files in chain | 4 |
+| Test files | `tests/api/parent-absence-withdraw.test.ts, tests/api/parent-session.test.ts (render)`, `tests/api/parent-absences.test.ts`, `tests/api/parent-absences.test.ts, tests/api/parent-absence-withdraw.test.ts`, `tests/api/parent-dashboard-view.test.ts, tests/api/parent-sessions.test.ts, tests/new-screens.spec.ts (dialog focus/Escape)` |
+| Files in chain | 6 |
 
 ---
 
@@ -33,9 +33,21 @@
 
 ---
 
+**Step 2** — `components/parent/WithdrawAbsenceButton.tsx`
+
+> WF-14: "{child} can come after all": takes back the parent's own absence report before the
+
+**Data flow:** ParentSessionDetail / ParentSessionsView rows → DELETE /api/v1/absences {sessionId, studentId} → router.refresh() (centre-scoped)
+
+**Related files:**
+- `app/api/v1/absences/route.ts`
+- `components/parent/ReportAbsenceButton.tsx`
+
+---
+
 ### 🔌 Router Layer
 
-**Step 2** — `app/api/v1/absences/route.ts`
+**Step 3** — `app/api/v1/absences/route.ts`
 
 > POST: a parent reports their child absent from an upcoming session they're enrolled in.
 
@@ -52,7 +64,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 3** — `lib/absences.ts`
+**Step 4** — `lib/absences.ts`
 
 > A parent reports their child absent from an upcoming session (dashboard Next session card, Sessions page).
 
@@ -66,7 +78,20 @@
 
 ### 🧪 Test Layer
 
-**Step 4** — `tests/api/parent-absences.test.ts`
+**Step 5** — `tests/api/parent-absence-withdraw.test.ts`
+
+> WF-14: a parent withdraws their own absence report ("Jane can come after all") until the session
+
+**Data flow:** DELETE /api/v1/absences (mocked Prisma) → withdrawCheck → AttendanceRecord → withdrawCatchUpForAttendance → audit (centre-scoped)
+
+**Related files:**
+- `app/api/v1/absences/route.ts`
+- `lib/parent-session.ts (withdrawCheck)`
+- `lib/catchups.ts`
+
+---
+
+**Step 6** — `tests/api/parent-absences.test.ts`
 
 > A parent reports their child absent from an upcoming session: attendance ABSENT, catch-up, tutor told, audited.
 

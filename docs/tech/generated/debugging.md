@@ -15,7 +15,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | Feature | Requests | Diagnostics | Evidence page | Query |
 |---|---:|---|---|---|
 | about | 0 | none found | [open](features/about.md#debugging-plan) | `repolens analyze --query about` |
-| absences | 1 | none found | [open](features/absences.md#debugging-plan) | `repolens analyze --query absences` |
+| absences | 2 | none found | [open](features/absences.md#debugging-plan) | `repolens analyze --query absences` |
 | academic | 53 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/academic.md#debugging-plan) | `repolens analyze --query academic` |
 | admin | 16 | none found | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
 | assessment-export | 1 | none found | [open](features/assessment-export.md#debugging-plan) | `repolens analyze --query assessment-export` |

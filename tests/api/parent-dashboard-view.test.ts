@@ -109,6 +109,9 @@ describe("ParentDashboardView", () => {
     expect(done).not.toContain("Report absence");
     const live = text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ next: { ...view().next!, canReport: false } }) })));
     expect(live).not.toContain("Report absence");
+    // WF-14: while the child's session is LIVE the card says so
+    expect(text(renderToStaticMarkup(h(ParentDashboardView, { v: view({ next: { ...view().next!, canReport: false, live: true } }) })))).toContain("In session now");
+    expect(text(renderToStaticMarkup(h(ParentDashboardView, { v: view() })))).not.toContain("In session now");
   });
 
   it("tutor recognition: reason, the note as an Atkinson quote, who and when, stars this term; hidden with none", () => {

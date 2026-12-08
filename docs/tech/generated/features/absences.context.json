@@ -6,13 +6,40 @@
   "pages": [],
   "endpoints": [
     {
+      "method": "DELETE",
+      "path": "/api/v1/absences",
+      "handlers": [
+        {
+          "symbol": "DELETE",
+          "file": "app/api/v1/absences/route.ts",
+          "line": 112
+        }
+      ],
+      "callers": [
+        "components/parent/WithdrawAbsenceButton.tsx:22"
+      ],
+      "stores": [
+        "AttendanceRecord",
+        "AuditEvent",
+        "CatchUpPackage",
+        "Center",
+        "Notification",
+        "StudentSessionEnrollment",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "POST",
       "path": "/api/v1/absences",
       "handlers": [
         {
           "symbol": "POST",
           "file": "app/api/v1/absences/route.ts",
-          "line": 23
+          "line": 27
         }
       ],
       "callers": [
@@ -40,6 +67,10 @@
     },
     {
       "path": "components/parent/ReportAbsenceButton.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "components/parent/WithdrawAbsenceButton.tsx",
       "layer": "frontend"
     },
     {
@@ -81,7 +112,19 @@
   ],
   "stores": [
     {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "CatchUpPackage",
+      "kind": "postgres_table"
+    },
+    {
       "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
       "kind": "postgres_table"
     },
     {
@@ -93,19 +136,7 @@
       "kind": "postgres_table"
     },
     {
-      "name": "AttendanceRecord",
-      "kind": "postgres_table"
-    },
-    {
       "name": "Notification",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "AuditEvent",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "CatchUpPackage",
       "kind": "postgres_table"
     }
   ],
@@ -116,13 +147,49 @@
     "impact_query": "repolens analyze --query absences",
     "traces": [
       {
+        "request": "DELETE /api/v1/absences",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/parent/WithdrawAbsenceButton.tsx:22",
+          "DELETE /api/v1/absences",
+          "app/api/v1/absences/route.ts:112",
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Center",
+          "Notification",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "caller_locations": [
+          "components/parent/WithdrawAbsenceButton.tsx:22"
+        ],
+        "handler_locations": [
+          "app/api/v1/absences/route.ts:112"
+        ],
+        "stores": [
+          "AttendanceRecord",
+          "AuditEvent",
+          "CatchUpPackage",
+          "Center",
+          "Notification",
+          "StudentSessionEnrollment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/v1/absences",
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
           "components/parent/ReportAbsenceButton.tsx:98",
           "POST /api/v1/absences",
-          "app/api/v1/absences/route.ts:23",
+          "app/api/v1/absences/route.ts:27",
           "AttendanceRecord",
           "AuditEvent",
           "CatchUpPackage",
@@ -135,7 +202,7 @@
           "components/parent/ReportAbsenceButton.tsx:98"
         ],
         "handler_locations": [
-          "app/api/v1/absences/route.ts:23"
+          "app/api/v1/absences/route.ts:27"
         ],
         "stores": [
           "AttendanceRecord",

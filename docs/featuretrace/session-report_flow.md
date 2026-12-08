@@ -7,6 +7,7 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
+        n_app_dashboard_parent_reports__id__page_tsx["page.tsx<br/><small>WF-3f: a parent reads their child's released sessi…</small>"]
         n_components_tutoring_ReportReview_tsx["ReportReview.tsx<br/><small>WF-3f: the reviewer edits the family note and rele…</small>"]
         n_components_tutoring_ReviewReportsForm_tsx["ReviewReportsForm.tsx<br/><small>WF-3f: Centre Settings switch 'review session repo…</small>"]
         n_components_tutoring_SessionReportView_tsx["SessionReportView.tsx<br/><small>WF-3f: one session report as the family reads it (…</small>"]
@@ -63,6 +64,11 @@ flowchart LR
     n_flow_n_app_api_academic_sessions__sessionId__wrap_u_977d82b5 --> n_flow_n_app_api_academic_sessions__sessionId__wrap_u_564f6999
     n_flow_n_app_api_academic_sessions__sessionId__wrap_u_564f6999 --> n_tbl_SessionOutcome
     n_flow_n_app_api_academic_sessions__sessionId__wrap_u_564f6999 --> n_tbl_StudentSessionEnrollment
+    n_flow_n_app_dashboard_parent_reports__id__page_tsx_0["auth() (PARENT)"]
+    n_flow_n_app_dashboard_parent_reports__id__page_tsx_1["SessionReport (RELEASED, own child only)"]
+    n_flow_n_app_dashboard_parent_reports__id__page_tsx_0 --> n_flow_n_app_dashboard_parent_reports__id__page_tsx_1
+    n_flow_n_app_dashboard_parent_reports__id__page_tsx_2["SessionReportView (centre-scoped by the child)"]
+    n_flow_n_app_dashboard_parent_reports__id__page_tsx_1 --> n_flow_n_app_dashboard_parent_reports__id__page_tsx_2
     n_flow_n_components_tutoring_ReportReview_tsx_0["supervisor reports page"]
     n_flow_n_components_tutoring_ReportReview_tsx_1["PATCH /api/academic/session-reports/[id]"]
     n_flow_n_components_tutoring_ReportReview_tsx_0 --> n_flow_n_components_tutoring_ReportReview_tsx_1
@@ -100,6 +106,8 @@ flowchart LR
     n_app_api_academic_session_reports__id__route_ts -.- n_lib_tutoring_session_report_db_ts
     n_app_api_academic_session_reports__id__route_ts -.- n_components_tutoring_ReportReview_tsx
     n_app_api_academic_sessions__sessionId__wrap_up_route_ts -.- n_lib_tutoring_session_report_db_ts
+    n_app_dashboard_parent_reports__id__page_tsx -.- n_components_tutoring_SessionReportView_tsx
+    n_app_dashboard_parent_reports__id__page_tsx -.- n_lib_tutoring_session_report_db_ts
     n_components_tutoring_SessionReportView_tsx -.- n_lib_tutoring_session_report_ts
     n_lib_email_ts -.- n_lib_tutoring_session_report_db_ts
     n_lib_tutoring_session_report_db_ts -.- n_lib_tutoring_session_report_ts
@@ -110,7 +118,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_components_tutoring_ReportReview_tsx,n_components_tutoring_ReviewReportsForm_tsx,n_components_tutoring_SessionReportView_tsx frontendClass
+    class n_app_dashboard_parent_reports__id__page_tsx,n_components_tutoring_ReportReview_tsx,n_components_tutoring_ReviewReportsForm_tsx,n_components_tutoring_SessionReportView_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_academic_centre_settings_session_reports_route_ts,n_app_api_academic_session_reports__id__route_ts,n_app_api_academic_sessions__sessionId__wrap_up_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12

@@ -9,6 +9,9 @@ import type { TicketPriority, TicketStatus, TicketType } from "@prisma/client";
 export const TICKET_STATUSES = ["OPEN", "IN_PROGRESS", "ESCALATED", "RESOLVED", "CLOSED"] as const satisfies readonly TicketStatus[];
 export const TICKET_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const satisfies readonly TicketPriority[];
 export const TICKET_TYPES = ["GENERAL", "IT", "INVENTORY", "MAINTENANCE", "COMPLAINT"] as const satisfies readonly TicketType[];
+/** WF-14: what a parent may raise (the API refuses the rest from parents). GENERAL reads "Question" to a parent. */
+export const PARENT_TICKET_TYPES = ["GENERAL", "COMPLAINT"] as const satisfies readonly TicketType[];
+
 
 // Tinted chips; the text is ≥ 4.5:1 on its tint in light mode and on the dark variants.
 const NEUTRAL = "bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200";
@@ -34,6 +37,7 @@ export const PRIORITY_BADGE: Record<TicketPriority, string> = {
 };
 
 export const label = (v: string) => v.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+export const ticketTypeWord = (t: TicketType, parent: boolean): string => (parent && t === "GENERAL" ? "Question" : label(t));
 
 /** Open tickets past their SLA deadline (or flagged by the escalation job). */
 export function isTicketOverdue(t: { status: TicketStatus; slaDueAt: Date; isOverdue: boolean }, now = new Date()) {
