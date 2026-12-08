@@ -343,6 +343,12 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## v2 Changes (unreleased: WF-3d, carry-over)
+
+- `POST /api/academic/sessions/[sessionId]/wrap-up`: in the same transaction, items left TODO / IN_PROGRESS in lessons marked CONTINUE are copied (`carriedFromId`) to the start of the student's next SCHEDULED session's plan in the centre; copies from an earlier save that nobody started are removed first.
+- `POST /api/academic/sessions/manage`: a new session's plans start with each student's waiting Continue work.
+- `PATCH /api/academic/plan-items/[id]`: 409 "The wrap-up is saved, so this plan can't change" when the session is COMPLETED and the enrolment's wrap-up is saved.
+
 ## v2 Changes (unreleased: WF-3c, reopen)
 
 `POST /api/academic/sessions/[sessionId]/reopen`, body `{}` (the session) or `{ "studentId": "..." }` (one student).

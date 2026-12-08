@@ -1469,7 +1469,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/PlanEditor.tsx:47"
+          "components/tutoring/PlanEditor.tsx:50"
         ],
         "x-repolens-stores": [
           {
@@ -2403,7 +2403,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
-          "line": 58
+          "line": 61
         },
         "x-repolens-resolution": [
           "exact"
@@ -2434,6 +2434,10 @@
           },
           {
             "name": "SessionOutcome",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
             "kind": "postgres_table"
           },
           {

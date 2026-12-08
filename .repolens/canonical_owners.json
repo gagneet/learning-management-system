@@ -181,10 +181,22 @@
       ],
       "detectable": true,
       "known_violations": [],
-      "found_violations": [],
-      "new_violations": [],
+      "found_violations": [
+        "lib/tutoring/carry-over.ts:carryOverInto"
+      ],
+      "new_violations": [
+        "lib/tutoring/carry-over.ts:carryOverInto"
+      ],
       "resolved_violations": [],
-      "detail": [],
+      "detail": [
+        {
+          "file": "lib/tutoring/carry-over.ts",
+          "line": 60,
+          "symbol": "carryOverInto",
+          "key": "lib/tutoring/carry-over.ts:carryOverInto",
+          "match": "sessionPlanItem.createMany("
+        }
+      ],
       "consumers": [
         {
           "path": "app/api/academic/sessions/manage/route.ts",
@@ -326,5 +338,5 @@
   "known_violations_by_language": {
     "javascript": 0
   },
-  "content_sha256": "e514d4f8602a9f1afed771489645d487e409550e69bb8c6641ad998308b381d5"
+  "content_sha256": "a591f90c2a1a2db084c723c8fdbcb8f1c8eae1ce2782ae7c5e32dddbdde2b3ac"
 }

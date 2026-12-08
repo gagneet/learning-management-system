@@ -2328,9 +2328,14 @@ model SessionPlanItem {
   completedAt    DateTime?
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
+  /// WF-3d: the unfinished item (outcome Continue) this one was carried over from.
+  carriedFromId  String?
+  carriedFrom    SessionPlanItem?         @relation("PlanItemCarriedFrom", fields: [carriedFromId], references: [id], onDelete: SetNull)
+  carriedTo      SessionPlanItem[]        @relation("PlanItemCarriedFrom")
 
   paperWork PaperWork[]
 
+  @@index([carriedFromId])
   @@index([enrollmentId, order])
   @@index([centreId])
   @@index([exerciseId])

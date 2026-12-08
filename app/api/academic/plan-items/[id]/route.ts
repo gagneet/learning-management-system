@@ -50,7 +50,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const item = await prisma.sessionPlanItem.findUnique({
     where: { id },
-    include: { enrollment: { select: { studentId: true, endedAt: true, session: { select: { tutorId: true, status: true, centreId: true } } } } },
+    include: { enrollment: { select: { studentId: true, endedAt: true, wrapUpAt: true, session: { select: { tutorId: true, status: true, centreId: true } } } } },
   });
   // Not visible to this user → 404 (do not reveal other students' or centres' plans)
   const { session: s, studentId } = item?.enrollment ?? { session: null, studentId: null };
@@ -64,6 +64,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         (user.role === "SUPER_ADMIN" || s.centreId === user.centerId) &&
         (user.role !== "TEACHER" || s.tutorId === user.id));
   if (!item || !s || !visible) return bad("Not found", 404);
+
+  // WF-3d: once the wrap-up is saved, the plan is the record the outcome and carry-over were built from.
+  if (s.status === "COMPLETED" && item.enrollment.wrapUpAt) return bad("The wrap-up is saved, so this plan can't change", 409);
 
   if (isStudent) {
     if (isEdit) return bad("Only the tutor can change the plan", 403);

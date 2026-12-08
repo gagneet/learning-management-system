@@ -1,13 +1,16 @@
 // @featuretrace:tutoring-plan — Generates every enrolled student's plan from their level placement and centre curriculum.
+// @featuretrace:carry-over — WF-3d: a new plan starts with the student's waiting Continue work (carryOverInto).
 // Layer: service
 // Data flow: POST /api/academic/sessions/manage → generateSessionPlans → StudentAgeAssessment + AgeAssessmentLesson → SessionPlanItem (centre-scoped)
 // Related: lib/tutoring/plan.ts
 //          app/api/academic/sessions/manage/route.ts
+//          lib/tutoring/carry-over.ts
 // Table: SessionPlanItem
 // Tests: tests/api/tutoring-session-plan.test.ts
 import type { Prisma, TuitionSubject } from "@prisma/client";
 import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
 import { buildStudentPlan, planWarnings, type PlanLesson, type PlanWarning } from "@/lib/tutoring/plan";
+import { carryOverInto } from "@/lib/tutoring/carry-over";
 
 export interface PlanStudent {
   enrollmentId: string;
@@ -71,5 +74,7 @@ export async function generateSessionPlans(
       })),
     ),
   });
+  // WF-3d: work left unfinished last time (outcome Continue) goes first.
+  for (const s of students) await carryOverInto(tx, { centreId, studentId: s.studentId, enrollmentId: s.enrollmentId });
   return { warnings: planWarnings(lessonMinutes, students.length) };
 }
