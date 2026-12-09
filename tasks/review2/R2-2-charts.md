@@ -1,4 +1,4 @@
-# R2-2: Charts: logic and rendering (in progress, P2)
+# R2-2: Charts: logic and rendering (done in 2.1.1, P2)
 
 Every chart was read against its own data table (each chart has one, for screen readers) and looked at in a 1140 px window.
 The numbers in the charts match their tables everywhere. What is wrong is below.

@@ -1,4 +1,4 @@
-# R2-1: No student can reach a level test (in progress, P1)
+# R2-1: No student can reach a level test (done in 2.1.1, P1)
 
 **Seen**
 - Every student, in every band: "5 of 25 lessons mastered · 20 lessons, then the promotion test", and on the same page "All 6

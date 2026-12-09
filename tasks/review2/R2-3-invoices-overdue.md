@@ -1,4 +1,4 @@
-# R2-3: Nothing marks an invoice Overdue (in progress, P1)
+# R2-3: Nothing marks an invoice Overdue (done in 2.1.1, P1)
 
 **Seen**
 - Supervisor overview: "Outstanding $3.2k · 3 invoices overdue". Fees & Invoices, same moment: "$950.00 past due", ageing chart

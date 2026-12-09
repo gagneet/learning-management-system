@@ -1,4 +1,4 @@
-# R2-7: Goals a student can finish (in progress, P2)
+# R2-7: Goals a student can finish (done in 2.1.1, P2)
 
 **Seen (Ava, 14+)**: "Set your own goals and tick them off." A goal was added with target 1 Dec 2026 (eight days ago): accepted,
 then shown at once as "Target date passed". On the saved goal there is no tick, edit or delete: `app/dashboard/student/goals/page.tsx`
