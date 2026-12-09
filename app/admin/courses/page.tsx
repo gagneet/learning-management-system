@@ -1,5 +1,6 @@
 // @featuretrace:list-toolkit — Admin courses: search title, status filter, sort, pages (UX-7c; was uncapped).
 // @featuretrace:p7-admin — Template B: a table of courses with status in words, tutor, modules and students.
+// @featuretrace:admin-screens — R2-12: lessons per course, "No lessons" on an empty published course, Publish / Move to draft (admins).
 // Layer: frontend
 // Data flow: searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list
 // Related: lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx
@@ -15,6 +16,7 @@ import { Chip } from "@/components/ui/Chip";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
+import { CourseStatusButton } from "./CourseStatusButton";
 
 const BASE = "/admin/courses";
 const STATUS_CHIP: Record<CourseStatus, { bg: string; ink: string; label: string }> = {
@@ -37,6 +39,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
     redirect("/dashboard");
   }
 
+  const canPublish = user.role === "SUPER_ADMIN" || user.role === "CENTER_ADMIN";
   const p = parseListParams(await searchParams, ADMIN_COURSES_SPEC);
   const { current, filtered, stateKey } = listState(p, ADMIN_COURSES_SPEC);
   const where = adminCoursesWhere(user, p);
@@ -47,6 +50,7 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
       include: {
         teacher: { select: { id: true, name: true, email: true } },
         _count: { select: { modules: true, enrollments: true } },
+        modules: { select: { _count: { select: { lessons: true } } } },
       },
       orderBy: p.sort === "title" ? [{ title: p.dir }] : [{ createdAt: p.dir }],
       skip: p.skip,
@@ -81,22 +85,24 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
       {courses.length === 0 ? (
         <EmptyState filtered={filtered} clearHref={BASE} none="No courses yet." />
       ) : (
-        <DataTable caption="Courses" minWidth={760}>
+        <DataTable caption="Courses" minWidth={880}>
           <thead>
             <tr>
               <th scope="col" className={TH}>Course</th>
               <th scope="col" className={TH}>Status</th>
               <th scope="col" className={TH}>Tutor</th>
               <th scope="col" className={`${TH} text-right`}>Modules</th>
+              <th scope="col" className={`${TH} text-right`}>Lessons</th>
               <th scope="col" className={`${TH} text-right`}>Students</th>
               <th scope="col" className={`${TH} text-right`}>
-                <span className="sr-only">Open</span>
+                <span className="sr-only">Actions</span>
               </th>
             </tr>
           </thead>
           <tbody>
             {courses.map((course) => {
               const chip = STATUS_CHIP[course.status];
+              const lessons = course.modules.reduce((a, mo) => a + mo._count.lessons, 0);
               return (
                 <tr key={course.id} className="hover:bg-paper dark:hover:bg-gray-700/50">
                   <td className={TD}>
@@ -107,14 +113,21 @@ export default async function AdminCoursesPage({ searchParams }: { searchParams:
                     <Chip bg={chip.bg} ink={chip.ink}>
                       {chip.label}
                     </Chip>
+                    {course.status === "PUBLISHED" && lessons === 0 && (
+                      <span className="mt-1 block text-xs font-medium text-amber-700 dark:text-amber-300">No lessons: students see an empty course</span>
+                    )}
                   </td>
                   <td className={`${TD} text-ink-2 dark:text-gray-300`}>{course.teacher.name}</td>
                   <td className={`${TD} text-right font-mono`}>{course._count.modules}</td>
+                  <td className={`${TD} text-right font-mono`}>{lessons}</td>
                   <td className={`${TD} text-right font-mono`}>{course._count.enrollments}</td>
                   <td className={`${TD} text-right`}>
-                    <Link href={`/courses/${course.slug}`} className={textLink} aria-label={`View course: ${course.title}`}>
-                      View course
-                    </Link>
+                    <span className="inline-flex items-start gap-4">
+                      {canPublish && course.status !== "ARCHIVED" && <CourseStatusButton id={course.id} title={course.title} status={course.status} />}
+                      <Link href={`/courses/${course.slug}`} className={`${textLink} inline-flex min-h-11 items-center`} aria-label={`View course: ${course.title}`}>
+                        View course
+                      </Link>
+                    </span>
                   </td>
                 </tr>
               );

@@ -8,6 +8,7 @@ import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { auth } from "@/lib/auth";
 import { validateCentreAccess } from "@/lib/tenancy";
 import { parseDate, tenancyErrorResponse } from "@/lib/academic/route-helpers";
+import { parseYearRange } from "@/lib/admin/class-years";
 
 export async function PATCH(
   request: NextRequest,
@@ -30,7 +31,7 @@ export async function PATCH(
     // Load class first to check center access
     const classCohort = await prisma.classCohort.findUnique({
       where: { id },
-      select: { centreId: true }
+      select: { centreId: true, gradeMin: true, gradeMax: true }
     });
 
     if (!classCohort) {
@@ -48,9 +49,16 @@ export async function PATCH(
         select: { centerId: true, role: true },
       });
       if (!teacher || teacher.role !== "TEACHER" || teacher.centerId !== classCohort.centreId) {
-        return NextResponse.json({ error: "Teacher must be a teacher in this class's centre" }, { status: 400 });
+        return NextResponse.json({ error: "The tutor must be a tutor in this class's centre" }, { status: 400 });
       }
     }
+
+    // R2-12: From Year ≤ To Year, checked against the stored value when only one end changes
+    const years =
+      gradeMin === undefined && gradeMax === undefined
+        ? null
+        : parseYearRange(gradeMin === undefined ? classCohort.gradeMin : gradeMin, gradeMax === undefined ? classCohort.gradeMax : gradeMax);
+    if (years && !years.ok) return NextResponse.json({ error: years.error }, { status: 400 });
 
     const parsedStart = startDate ? parseDate(startDate) : undefined;
     const parsedEnd = endDate ? parseDate(endDate) : undefined;
@@ -73,8 +81,8 @@ export async function PATCH(
         startDate: parsedStart,
         endDate: parsedEnd,
         maxCapacity: groupSize?.ok ? groupSize.value : undefined,
-        gradeMin,
-        gradeMax,
+        gradeMin: years?.ok ? years.from : undefined,
+        gradeMax: years?.ok ? years.to : undefined,
       },
     });
 

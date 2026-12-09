@@ -126,7 +126,8 @@ export const APPROVALS_SPEC: ListSpec<"created", "status" | "type"> = {
   filters: { status: { allowed: Object.values(ApprovalStatus), default: "PENDING" }, type: { allowed: Object.values(ApprovalType) } },
 };
 
-export function approvalsWhere(centreId: string, p: ListParams<"created", "status" | "type">): Prisma.ApprovalRequestWhereInput {
+/** `centreId` undefined = every centre (a super admin, R2-12: their Home lists decisions across centres). */
+export function approvalsWhere(centreId: string | undefined, p: ListParams<"created", "status" | "type">): Prisma.ApprovalRequestWhereInput {
   return {
     centreId,
     status: (p.filters.status ?? "PENDING") as ApprovalStatus,

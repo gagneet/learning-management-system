@@ -62,7 +62,7 @@ export default function MasteryRulesForm(props: Props) {
     props.scope === "organisation"
       ? "The minimum is the standard every centre starts with. A centre may go up to 20% below it, and no centre or tutor above the maximum."
       : props.scope === "centre"
-        ? "The wrap-up suggests Advance when a student scores at least the pass mark and finishes computer work within the time allowed. Leave a box blank to use the organisation's standard."
+        ? "The wrap-up suggests Advance when a student scores at least the pass mark and finishes computer work within the time allowed. Leave a box blank to use the platform standard shown in it."
         : "For this student only, for example extra time as an adjustment. Up to 50% either side of the centre's value. Leave a box blank to use the centre's.";
 
   return (
@@ -94,7 +94,7 @@ export default function MasteryRulesForm(props: Props) {
                   max={props.band[k].max}
                   step={STEP[k]}
                   value={values[k]}
-                  placeholder={`${show(k, props.standard[k])} (${props.scope === "centre" ? "organisation" : "centre"})`}
+                  placeholder={`${props.scope === "centre" ? "Platform" : "Centre"}: ${show(k, props.standard[k])}`}
                   onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
                   className={`${inputClass} mt-1`}
                 />

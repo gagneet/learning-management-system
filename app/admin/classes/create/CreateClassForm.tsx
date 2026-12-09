@@ -1,5 +1,5 @@
 "use client";
-// @featuretrace:p7-admin — New class form: class, tutor, dates, group size (GroupSizeWarning inline above 6), grade range; Create / Cancel.
+// @featuretrace:p7-admin — New class form: class, tutor, dates, group size (GroupSizeWarning inline above 6), From Year / To Year (R2-12); Create / Cancel.
 // Layer: frontend
 // Data flow: fields → POST /api/academic/classes (centre from the session) → /admin/classes
 // Related: app/admin/classes/create/page.tsx, components/tutoring/GroupSizeWarning.tsx, lib/tutoring/capacity.ts
@@ -9,6 +9,7 @@ import GroupSizeWarning from "@/components/tutoring/GroupSizeWarning";
 import { GROUP_SIZE_CEILING } from "@/lib/tutoring/capacity";
 import { FormSection, SaveBar, inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
 import { SaveStatus } from "@/components/templates/SaveStatus";
+import { SCHOOL_YEARS } from "@/lib/admin/class-years";
 
 interface Teacher {
   id: string;
@@ -47,8 +48,6 @@ export function CreateClassForm({ teachers }: CreateClassFormProps) {
         body: JSON.stringify({
           ...formData,
           maxCapacity: parseInt(formData.maxCapacity.toString()),
-          gradeMin: formData.gradeMin ? parseInt(formData.gradeMin) : null,
-          gradeMax: formData.gradeMax ? parseInt(formData.gradeMax) : null,
         }),
       });
 
@@ -81,7 +80,7 @@ export function CreateClassForm({ teachers }: CreateClassFormProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className={labelClass}>
             Subject (required)
-            <input type="text" name="subject" required value={formData.subject} onChange={handleChange} placeholder="e.g. Mathematics" className={`${inputClass} mt-1`} />
+            <input type="text" name="subject" required value={formData.subject} onChange={handleChange} placeholder="e.g. Maths" className={`${inputClass} mt-1`} />
           </label>
           <label className={labelClass}>
             Tutor (required)
@@ -119,14 +118,19 @@ export function CreateClassForm({ teachers }: CreateClassFormProps) {
           <GroupSizeWarning size={Number(formData.maxCapacity)} />
         </div>
         <div className="grid grid-cols-2 gap-4 sm:max-w-[420px]">
-          <label className={labelClass}>
-            Min grade
-            <input type="number" name="gradeMin" min="1" max="13" value={formData.gradeMin} onChange={handleChange} className={`${inputClass} mt-1`} />
-          </label>
-          <label className={labelClass}>
-            Max grade
-            <input type="number" name="gradeMax" min="1" max="13" value={formData.gradeMax} onChange={handleChange} className={`${inputClass} mt-1`} />
-          </label>
+          {(["gradeMin", "gradeMax"] as const).map((name) => (
+            <label key={name} className={labelClass}>
+              {name === "gradeMin" ? "From Year" : "To Year"}
+              <select name={name} value={formData[name]} onChange={handleChange} className={`${inputClass} mt-1`}>
+                <option value="">Any</option>
+                {SCHOOL_YEARS.map((y) => (
+                  <option key={y.value} value={y.value}>
+                    {y.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
         </div>
       </FormSection>
 

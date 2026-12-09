@@ -15,6 +15,7 @@ A comprehensive web-based platform for managing courses, users, and learning con
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 
 ### Coming in 2.2.0
+- **Admin screens in the new design** (R2-12): a platform overview Home for the super admin, System Analytics that measure sessions, attendance and marking by centre, From Year / To Year on classes, and a course can't be published without a lesson.
 - **Staff in the app** (R2-5b): Users → Add staff; role changes (upward ones approved by another admin); hand over sessions and marking, then deactivate.
 - **Families in the app** (R2-5a): Users → Add family (the parent), then add each child on the family's page (date of birth, school year); edit details; deactivate or reactivate anyone in a family. Deactivated people can't sign in and leave the pickers; nothing is deleted.
 

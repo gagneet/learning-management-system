@@ -1,5 +1,9 @@
 "use client";
-
+// @featuretrace:admin-screens — R2-12: the students in a class: add from the centre's students, remove with a confirm.
+// Layer: frontend
+// Data flow: page (members + centre students) → POST/DELETE /api/academic/classes/[id]/members → refresh (centre-scoped)
+// Related: app/admin/classes/[id]/edit/page.tsx
+import type { Prisma } from "@prisma/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -9,9 +13,11 @@ interface Student {
   email: string;
 }
 
+type Member = Prisma.ClassMembershipGetPayload<{ include: { student: { select: { id: true; name: true; email: true } } } }>;
+
 interface StudentManagementProps {
   classId: string;
-  currentMembers: any[];
+  currentMembers: Member[];
   allStudents: Student[];
 }
 
@@ -115,7 +121,7 @@ export function StudentManagement({ classId, currentMembers, allStudents }: Stud
           </tbody>
         </table>
         {currentMembers.length === 0 && (
-          <div className="p-4 text-center text-gray-500 text-sm">No students enrolled</div>
+          <div className="p-4 text-center text-gray-500 text-sm">No students in this class yet</div>
         )}
       </div>
     </div>

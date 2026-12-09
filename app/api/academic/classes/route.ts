@@ -7,6 +7,7 @@ import { parseGroupSizeInput } from "@/lib/tutoring/capacity";
 import { loadTutoringSettings } from "@/lib/tutoring/session-capacity";
 import { auth } from "@/lib/auth";
 import { parseDate } from "@/lib/academic/route-helpers";
+import { parseYearRange } from "@/lib/admin/class-years";
 
 /**
  * GET /api/academic/classes - List class cohorts
@@ -107,6 +108,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid startDate or endDate" }, { status: 400 });
     }
 
+    // R2-12: From Year ≤ To Year (Foundation = 0 … Year 12)
+    const years = parseYearRange(gradeMin, gradeMax);
+    if (!years.ok) return NextResponse.json({ error: years.error }, { status: 400 });
+
     // Verify teacher exists and belongs to the same center
     const teacher = await prisma.user.findUnique({
       where: { id: teacherId },
@@ -114,15 +119,15 @@ export async function POST(request: NextRequest) {
     });
 
     if (!teacher) {
-      return NextResponse.json({ error: "Teacher not found" }, { status: 404 });
+      return NextResponse.json({ error: "Tutor not found" }, { status: 404 });
     }
 
     if (teacher.role !== "TEACHER") {
-      return NextResponse.json({ error: "User is not a teacher" }, { status: 400 });
+      return NextResponse.json({ error: "That person is not a tutor" }, { status: 400 });
     }
 
     if (user.role !== "SUPER_ADMIN" && teacher.centerId !== user.centerId) {
-      return NextResponse.json({ error: "Teacher must belong to your center" }, { status: 403 });
+      return NextResponse.json({ error: "The tutor must belong to your centre" }, { status: 403 });
     }
 
     const groupSize = parseGroupSizeInput(maxCapacity, await loadTutoringSettings(prisma, user.centerId!));
@@ -140,8 +145,8 @@ export async function POST(request: NextRequest) {
         endDate: parsedEnd,
         teacherId,
         maxCapacity: groupSize.value,
-        gradeMin,
-        gradeMax,
+        gradeMin: years.from,
+        gradeMax: years.to,
         centreId: user.centerId!,
         status: "ACTIVE",
       },
