@@ -38,7 +38,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   // by a super admin only.
   if (!family && !staff) return json({ error: "This account can't be changed here." }, 403);
   if (staff && !STAFF_MANAGERS.includes(user.role)) return json({ error: "Staff accounts are managed by a centre admin." }, 403);
-  const peerAdmin = person.role === "CENTER_ADMIN" && user.role !== "SUPER_ADMIN";
+  // Another centre admin's account (details, role, deactivation) is a super admin's to change; your own details are yours.
+  const peerAdmin = person.role === "CENTER_ADMIN" && user.role !== "SUPER_ADMIN" && person.id !== user.id;
+  if (peerAdmin) return json({ error: "Only a super admin can change another centre admin's account." }, 403);
 
   if ("role" in body) {
     if (Object.keys(body).length > 1) return json({ error: "Change the role on its own." }, 400);
@@ -53,7 +55,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (person.id === user.id) return json({ error: "You can't deactivate your own account." }, 400);
     if (body.active === !!person.deactivatedAt) {
       if (!body.active && staff) {
-        if (peerAdmin) return json({ error: "Only a super admin can deactivate a centre admin." }, 403);
         if (person.role === "CENTER_ADMIN" && (await isLastCentreAdmin(prisma, person.centerId))) {
           return json({ error: "This is the centre's only centre admin. Make someone else centre admin first." }, 409);
         }

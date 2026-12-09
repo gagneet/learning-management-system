@@ -49,8 +49,9 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const sameCentre = p.centerId === user.centerId;
   const isStaff = isStaffRole(p.role);
   const staffManager = STAFF_MANAGERS.includes(user.role as Role);
-  const editable = sameCentre && ((FAMILY_ROLES as readonly string[]).includes(p.role) || (isStaff && staffManager));
-  const accountControl = editable && !(p.role === "CENTER_ADMIN" && user.role !== "SUPER_ADMIN");
+  const peerAdmin = p.role === "CENTER_ADMIN" && user.role !== "SUPER_ADMIN" && p.id !== user.id;
+  const editable = sameCentre && !peerAdmin && ((FAMILY_ROLES as readonly string[]).includes(p.role) || (isStaff && staffManager));
+  const accountControl = editable;
   const kind = p.role === "PARENT" ? "PARENT" : p.role === "STUDENT" ? "STUDENT" : "STAFF";
   const now = new Date();
   const staffTools = isStaff && accountControl && p.id !== user.id;

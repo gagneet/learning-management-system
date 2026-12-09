@@ -131,6 +131,9 @@ describe("PATCH /api/v1/people/[id] — staff", () => {
     expect((await patch({ role: "TEACHER" })).status).toBe(400);
     m(prisma.user.findUnique).mockResolvedValue(staff({ role: "SUPER_ADMIN" }));
     expect((await patch({ name: "X" })).status).toBe(403);
+    // Review on #136: another centre admin's details are a super admin's to change; your own are yours.
+    m(prisma.user.findUnique).mockResolvedValue(staff({ id: "admin2", role: "CENTER_ADMIN" }));
+    expect((await patch({ name: "X" }, "admin2")).status).toBe(403);
     expect(prisma.user.update).not.toHaveBeenCalled();
   });
   it("negative: deactivating a tutor who still holds sessions or marking is refused with what they hold", async () => {
@@ -149,6 +152,11 @@ describe("PATCH /api/v1/people/[id] — staff", () => {
     m(prisma.user.count).mockResolvedValue(1);
     expect((await patch({ active: false })).status).toBe(409);
     expect((await patch({ role: "TEACHER" })).status).toBe(409);
+  });
+  it("edge: a centre admin edits their own name", async () => {
+    as("CENTER_ADMIN");
+    m(prisma.user.findUnique).mockResolvedValue(staff({ id: "boss", role: "CENTER_ADMIN" }));
+    expect((await patch({ name: "Boss Lee" }, "boss")).status).toBe(200);
   });
   it("positive: with nothing held, deactivation goes through", async () => {
     as("CENTER_ADMIN");
@@ -178,6 +186,7 @@ describe("POST /api/v1/people/[id]/handover", () => {
     expect(m(prisma.workMark.updateMany).mock.calls[0][0]).toEqual({ where: { markerId: "t1", centreId: "c1", status: "DRAFT" }, data: { markerId: "a1" } });
     expect(findConflicts).toHaveBeenCalledWith(prisma, "c1", expect.objectContaining({ tutorId: "t2", excludeSessionId: "s1" }));
     expect(auditUpdate).toHaveBeenCalledTimes(1);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
   });
   it("negative: a colleague in another centre, deactivated, a parent, or the same person is refused", async () => {
     as("CENTER_ADMIN");
@@ -203,6 +212,9 @@ describe("approving a ROLE_CHANGE", () => {
     const res = await approve(req({}), ctx("ap1"));
     expect(res.status).toBe(200);
     expect(m(prisma.user.updateMany).mock.calls[0][0]).toEqual({ where: { id: "t1", centerId: "c1", role: "TEACHER", deactivatedAt: null }, data: { role: "CENTER_SUPERVISOR" } });
+    // Review on #136: the flip checks expiry in the same write, and the move is in the same transaction.
+    expect(m(prisma.approvalRequest.updateMany).mock.calls[0][0].where).toEqual({ id: "ap1", status: "PENDING", expiresAt: { gt: NOW } });
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(auditUpdate).toHaveBeenCalledWith("admin2", "CENTER_ADMIN", "CENTER_ADMIN", "User", "t1", { role: "TEACHER" }, { role: "CENTER_SUPERVISOR" }, "c1", undefined);
   });
   it("negative: a supervisor or finance admin can't decide it; a move to centre admin needs a super admin", async () => {

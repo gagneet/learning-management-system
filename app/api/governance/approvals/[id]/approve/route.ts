@@ -71,21 +71,34 @@ export async function POST(
       return NextResponse.json({ error: "Approval request has expired" }, { status: 400 });
     }
 
-    // Atomic PENDING -> APPROVED transition (prevents double-processing)
-    const flipped = await prisma.approvalRequest.updateMany({
-      where: { id, status: "PENDING" },
-      data: {
-        status: "APPROVED",
-        approvedById: session.user.id,
-        approvedByName: session.user.name || session.user.email || "Unknown",
-        approvedAt: new Date(),
-        comment: body.comments,
-      },
+    // Atomic PENDING -> APPROVED transition (prevents double-processing; expiry checked in the same write). R2-5b: a role
+    // change is applied in the same transaction, so an approval is never consumed without its move.
+    const flipped = await prisma.$transaction(async (tx) => {
+      const res = await tx.approvalRequest.updateMany({
+        where: { id, status: "PENDING", expiresAt: { gt: new Date() } },
+        data: {
+          status: "APPROVED",
+          approvedById: session.user.id,
+          approvedByName: session.user.name || session.user.email || "Unknown",
+          approvedAt: new Date(),
+          comment: body.comments,
+        },
+      });
+      let roleApplied = false;
+      if (res.count === 1 && roleMove) {
+        // Applied only if they still hold the old role and are active (a later change or deactivation wins).
+        const applied = await tx.user.updateMany({
+          where: { id: approval.resourceId, centerId: approval.centreId, role: roleMove.from, deactivatedAt: null },
+          data: { role: roleMove.to },
+        });
+        roleApplied = applied.count === 1;
+      }
+      return { count: res.count, roleApplied };
     });
 
     if (flipped.count !== 1) {
       return NextResponse.json(
-        { error: `Approval request is already ${approval.status.toLowerCase()}` },
+        { error: approval.status === "PENDING" ? "Approval request has expired" : `Approval request is already ${approval.status.toLowerCase()}` },
         { status: 400 }
       );
     }
@@ -100,18 +113,11 @@ export async function POST(
       }
     }
 
-    if (roleMove) {
-      // Applied only if they still hold the old role and are active (a later change or deactivation wins).
-      const applied = await prisma.user.updateMany({
-        where: { id: approval.resourceId, centerId: approval.centreId, role: roleMove.from, deactivatedAt: null },
-        data: { role: roleMove.to },
-      });
-      if (applied.count === 1) {
-        await auditUpdate(
-          session.user.id, session.user.name || session.user.email || "Unknown", session.user.role as Role, "User", approval.resourceId,
-          { role: roleMove.from }, { role: roleMove.to }, approval.centreId, clientIp(request),
-        );
-      }
+    if (roleMove && flipped.roleApplied) {
+      await auditUpdate(
+        session.user.id, session.user.name || session.user.email || "Unknown", session.user.role as Role, "User", approval.resourceId,
+        { role: roleMove.from }, { role: roleMove.to }, approval.centreId, clientIp(request),
+      );
     }
 
     await auditApprove(

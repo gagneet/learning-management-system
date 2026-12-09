@@ -41,7 +41,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   if (!targets.sessionsTo && !targets.markingTo) return NextResponse.json({ error: "Pick who takes the sessions or the marking." }, { status: 400 });
 
-  const result = await handOver(prisma, { fromId: from.id, centreId: from.centerId, ...targets, now: new Date() });
+  // One transaction: the handover lands whole or not at all.
+  const result = await prisma.$transaction((tx) => handOver(tx, { fromId: from.id, centreId: from.centerId, ...targets, now: new Date() }), { timeout: 30_000 });
   await auditUpdate(
     user.id, user.name ?? "", user.role, "User", from.id,
     { holds: "upcoming sessions and claimed marking" },
