@@ -38,7 +38,6 @@ const ROOM_STUDENTS = [
 
 interface Ctx {
   centreId: string;
-  parentId: string;
   teacherId: string;
   classId: string;
   password: string;
@@ -88,7 +87,8 @@ export async function place(db: Db, ctx: Pick<Ctx, 'ageLevelMap' | 'teacherId' |
 export async function seedAgeStudents(db: Db, ctx: Ctx) {
   const ageStudents = [];
   for (const s of AGE_STUDENTS) {
-    const u = await upsertStudent(db, ctx, s, ctx.parentId);
+    // R2-13: no parent here: seedParents gives each band student their own family's parent (parent.chen@ …).
+    const u = await upsertStudent(db, ctx, s, null);
     await db.gamificationProfile.upsert({
       where: { userId: u.id },
       update: { xp: s.xp, totalXP: s.xp },

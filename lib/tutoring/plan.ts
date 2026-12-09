@@ -32,8 +32,10 @@ export interface PlanItemDraft {
   ageLessonId: string | null;
 }
 
+/** R2-13: whole five-minute blocks; under five is kept as is (the plan warns), so tutor blocks never overlap. */
 export function tutorSlotMinutes(lessonMinutes: number, groupSize: number): number {
-  return Math.min(MAX_TUTOR_MINUTES, Math.floor(lessonMinutes / Math.max(1, groupSize)));
+  const slot = Math.min(MAX_TUTOR_MINUTES, Math.floor(lessonMinutes / Math.max(1, groupSize)));
+  return slot < MIN_TUTOR_MINUTES ? slot : slot - (slot % 5);
 }
 
 export function planWarnings(lessonMinutes: number, groupSize: number): PlanWarning[] {
@@ -77,7 +79,8 @@ export function buildStudentPlan(args: {
     exerciseId: null,
     ...content,
   };
-  const half = (m: number): number => Math.ceil(m / 2);
+  // The larger half, in whole five minutes (R2-13: no 14 / 7 / 69 plans); the other half takes the rest.
+  const half = (m: number): number => Math.min(m, Math.ceil(m / 10) * 5);
 
   const blocks =
     before === 0

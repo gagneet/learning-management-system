@@ -19,7 +19,7 @@ describe("Teacher English live room", () => {
   it("positive: three of Daniel Wright's Foundation–Year 5 students, in his own room, live now", () => {
     expect(ENGLISH_LIVE.tutorEmail).toBe(SKILL_TUTORS[1].email);
     expect(ENGLISH_LIVE.studentEmails).toHaveLength(3);
-    const juniors = slotStudents(SKILL_TIMETABLE.findIndex((s) => s.tutor === 1 && s.title.includes("Foundation"))).map((s) => s.email);
+    const juniors = slotStudents(SKILL_TIMETABLE.findIndex((s) => s.tutor === 1 && s.title.includes("juniors"))).map((s) => s.email);
     for (const e of ENGLISH_LIVE.studentEmails) expect(juniors).toContain(e);
     expect(ENGLISH_LIVE.room).toBe("Room 6");
     expect(ENGLISH_LIVE.room).not.toBe(LIVE_ROOM.room);

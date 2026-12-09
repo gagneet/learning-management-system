@@ -32,7 +32,8 @@
     "job:updateOverdueCatchups": "tsx scripts/updateOverdueCatchups.ts",
     "job:closeExpiredSessions": "tsx scripts/closeExpiredSessions.ts",
     "job:remindUnresolvedSessions": "tsx scripts/remindUnresolvedSessions.ts",
-    "job:recountLessonProgress": "tsx scripts/recountLessonProgress.ts"
+    "job:recountLessonProgress": "tsx scripts/recountLessonProgress.ts",
+    "seed:check": "tsx scripts/seed-check.ts"
   },
   "repository": {
     "type": "git",

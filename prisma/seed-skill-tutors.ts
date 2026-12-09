@@ -40,12 +40,15 @@ export const SKILL_STUDENTS = [
 
 type Outcome = (typeof SKILL_STUDENTS)[number]["maths"];
 
-/** Juniors (Foundation–Year 5, six students) and seniors (Years 6–10, five) meet each tutor once a week. Tutor 0 = Mathematics. */
+/**
+ * Juniors (Foundation–Year 5 at school, six students) and seniors (Years 6–10, five) meet each tutor once a week. Tutor 0 =
+ * Mathematics. R2-13: named by time, because placements sit a year either side of the school year.
+ */
 export const SKILL_TIMETABLE: Slot[] = [
-  { tutor: 0, weekday: 1, hour: 15, minute: 45, minutes: 60, title: "Mathematics — Foundation to Year 5", mode: "PHYSICAL", room: "Room 5" },
-  { tutor: 0, weekday: 3, hour: 17, minute: 0, minutes: 60, title: "Mathematics — Years 6 to 10", mode: "PHYSICAL", room: "Room 5" },
-  { tutor: 1, weekday: 2, hour: 15, minute: 45, minutes: 60, title: "English — Foundation to Year 5", mode: "PHYSICAL", room: "Room 6" },
-  { tutor: 1, weekday: 4, hour: 17, minute: 0, minutes: 60, title: "English — Years 6 to 10", mode: "HYBRID", room: "Room 6" },
+  { tutor: 0, weekday: 1, hour: 15, minute: 45, minutes: 60, title: "Mon 3:45 pm Maths (juniors)", mode: "PHYSICAL", room: "Room 5" },
+  { tutor: 0, weekday: 3, hour: 17, minute: 0, minutes: 60, title: "Wed 5 pm Maths (seniors)", mode: "PHYSICAL", room: "Room 5" },
+  { tutor: 1, weekday: 2, hour: 15, minute: 45, minutes: 60, title: "Tue 3:45 pm English (juniors)", mode: "PHYSICAL", room: "Room 6" },
+  { tutor: 1, weekday: 4, hour: 17, minute: 0, minutes: 60, title: "Thu 5 pm English (seniors)", mode: "HYBRID", room: "Room 6" },
 ];
 
 /** Which students a slot takes: even slots the juniors, odd slots the seniors. */

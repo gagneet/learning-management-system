@@ -2,7 +2,7 @@
 //                                   data, so a test can prove nobody is booked into two of them, or into one and a term class.
 // Layer: seed
 // Data flow: prisma/seed.ts → oneOffSessions(now, timeZone) → Session + StudentSessionEnrollment rows for the demo centre
-//            (centre-scoped); tests/api/booking-conflicts.test.ts → clashingPairs with the term and the live room
+//            (centre-scoped; R2-13: tutoring titles, not course names); tests/api/booking-conflicts.test.ts → clashingPairs with the term and the live room
 // Related: prisma/seed-demo-term.ts (the weekly term), prisma/seed-demo-extras.ts (the live room), lib/tutoring/booking-conflicts.ts
 // Tests: tests/api/booking-conflicts.test.ts
 //
@@ -73,8 +73,8 @@ export function oneOffSessions(now: Date, timeZone: string) {
   const sessions = {
     todaySession1: {
       data: {
-        title: 'Introduction to Programming - Live Q&A',
-        description: 'Interactive Q&A session for programming concepts',
+        title: 'Maths & English catch-up',
+        description: 'Extra session: each student works on their own level plan.',
         provider: 'TEAMS',
         startTime: at(today, 10, 0),
         endTime: at(today, 11, 0),
@@ -91,8 +91,8 @@ export function oneOffSessions(now: Date, timeZone: string) {
     },
     todaySession2: {
       data: {
-        title: 'HTML Basics Workshop',
-        description: 'Hands-on HTML coding workshop',
+        title: 'Maths & English small group',
+        description: 'Small-group tutoring at each student\'s level.',
         provider: 'ZOOM',
         startTime: at(today, 14, 0),
         endTime: at(today, 15, 0), // WF-10: ends as Algebra (15:00) starts
@@ -109,7 +109,7 @@ export function oneOffSessions(now: Date, timeZone: string) {
     },
     todaySession3: {
       data: {
-        title: 'Algebra Study Group',
+        title: 'Maths small group',
         description: 'Collaborative problem-solving session',
         provider: 'TEAMS',
         startTime: at(today, 15, 0),
@@ -126,8 +126,8 @@ export function oneOffSessions(now: Date, timeZone: string) {
     },
     tomorrowSession1: {
       data: {
-        title: 'Variables Deep Dive',
-        description: 'Advanced discussion on variables and data types',
+        title: 'Maths & English extra practice',
+        description: 'Practice on the lessons from this week.',
         provider: 'TEAMS',
         startTime: at(tomorrow, 10, 0),
         endTime: at(tomorrow, 11, 30),
@@ -143,8 +143,8 @@ export function oneOffSessions(now: Date, timeZone: string) {
     },
     tomorrowSession2: {
       data: {
-        title: 'CSS Styling Techniques',
-        description: 'Learn modern CSS styling methods',
+        title: 'English & Maths homework help',
+        description: 'Help with this week\'s homework, at each student\'s level.',
         provider: 'ZOOM',
         startTime: at(tomorrow, 14, 0),
         endTime: at(tomorrow, 15, 30),
@@ -161,7 +161,7 @@ export function oneOffSessions(now: Date, timeZone: string) {
     },
     completedSession1: {
       data: {
-        title: 'Getting Started with Programming',
+        title: 'First tutoring session',
         description: 'Introductory session',
         provider: 'TEAMS',
         startTime: at(lastWeek, 10, 0),
@@ -178,8 +178,8 @@ export function oneOffSessions(now: Date, timeZone: string) {
     },
     completedSession2: {
       data: {
-        title: 'HTML Fundamentals',
-        description: 'Basic HTML structure and elements',
+        title: 'English small group',
+        description: 'Reading and writing at each student\'s level.',
         provider: 'ZOOM',
         startTime: at(yesterday, 14, 0),
         endTime: at(yesterday, 15, 30),
@@ -196,8 +196,8 @@ export function oneOffSessions(now: Date, timeZone: string) {
     },
     completedSession3: {
       data: {
-        title: 'Algebraic Expressions Workshop',
-        description: 'Practice with algebraic expressions',
+        title: 'Maths problem-solving practice',
+        description: 'Worded problems at each student\'s level.',
         provider: 'TEAMS',
         startTime: at(lastWeek, 15, 0),
         endTime: at(lastWeek, 16, 0),
@@ -214,7 +214,7 @@ export function oneOffSessions(now: Date, timeZone: string) {
     // Video-enabled session (Daily.co integrated)
     videoSession: {
       data: {
-        title: 'Multi-Student Video Session',
+        title: 'Online small group (video)',
         description: 'In-built Daily.co video session with multiple students at different levels',
         provider: 'OTHER',
         startTime: at(today, 13, 0),
@@ -235,7 +235,7 @@ export function oneOffSessions(now: Date, timeZone: string) {
     // Completed video session (for recording demo)
     completedVideoSession: {
       data: {
-        title: 'Recorded Programming Session',
+        title: 'Recorded online session',
         description: 'A completed video session with a recording available',
         provider: 'OTHER',
         startTime: at(yesterday, 10, 0),
@@ -255,8 +255,8 @@ export function oneOffSessions(now: Date, timeZone: string) {
     // A back-to-back session for Tutor 1: 11:00–12:00 starts as the 10:00 Q&A ends (WF-10: no double bookings in the demo).
     programmingWorkshop: {
       data: {
-        title: 'Programming Workshop (holiday program)',
-        description: 'Straight after the 10:00 Q&A',
+        title: 'Holiday program: Maths & English',
+        description: 'Straight after the 10:00 catch-up',
         provider: 'ZOOM',
         startTime: at(today, 11, 0),
         endTime: at(today, 12, 0),

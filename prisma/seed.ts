@@ -15,7 +15,8 @@ import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { TUTORING_BADGES, calculateLevel } from '../lib/config/gamification';
 import { seedPointsAndBadges } from './seed-rewards';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
-import { seedTimetable, seedParents, seedMonthlyFees } from './seed-demo-term';
+import { seedTimetable, seedParents, seedMonthlyFees, spreadJoinDates, termName, monthName } from './seed-demo-term';
+import { seedAssessorWork } from './seed-assessor-work';
 import { oneOffSessions, type OneOffSession } from './seed-one-off-sessions';
 
 /** The demo centres run on Sydney time; the server (and so `new Date().setHours`) runs on UTC. */
@@ -83,6 +84,7 @@ async function main() {
   // Clean up existing data in correct order (respecting foreign keys)
   console.log('🧹 Cleaning up existing data...');
 
+  await prisma.workMark.deleteMany({}); // R2-11: marks point at items by id (no FK), so clear them first
   await prisma.paperWork.deleteMany({});
   await prisma.guardianConsent.deleteMany({});
   await prisma.ticketComment.deleteMany({});
@@ -1228,10 +1230,11 @@ async function main() {
 
   console.log('✅ SLA configs created (20 configurations)');
 
-  // Create Class Cohorts
+  // Create Class Cohorts (R2-13: named for the Australian school term they run in, e.g. "Term 4 2026")
+  const TERM_NOW = termName(new Date(), DEMO_TZ);
   const class1 = await prisma.classCohort.create({
     data: {
-      name: 'Introduction to Programming - Spring 2026',
+      name: `Introduction to Programming - ${TERM_NOW}`,
       subject: 'Computer Science',
       description: 'Beginner-friendly programming course for ages 12-15',
       startDate: new Date(Date.now() - SIXTY_DAYS_MS),
@@ -1246,7 +1249,7 @@ async function main() {
 
   const class2 = await prisma.classCohort.create({
     data: {
-      name: 'Web Development Basics - Spring 2026',
+      name: `Web Development Basics - ${TERM_NOW}`,
       subject: 'Web Development',
       description: 'HTML, CSS, and JavaScript fundamentals',
       startDate: new Date(Date.now() - FORTY_DAYS_MS),
@@ -1261,7 +1264,7 @@ async function main() {
 
   const class3 = await prisma.classCohort.create({
     data: {
-      name: 'Algebra Fundamentals - Spring 2026',
+      name: `Algebra Fundamentals - ${TERM_NOW}`,
       subject: 'Mathematics',
       description: 'Core algebraic concepts and problem-solving',
       startDate: new Date(Date.now() - THIRTY_DAYS_MS),
@@ -1757,6 +1760,9 @@ async function main() {
 
   // Create Invoices
   const invoiceNumber = (n: number) => `INV-2026-${String(n).padStart(4, '0')}`;
+  // R2-13: a line's month or term is the invoice's own (issued `msAgo` before the seed runs), never a fixed name.
+  const monthAgo = (msAgo: number) => monthName(new Date(Date.now() - msAgo), DEMO_TZ);
+  const TERM_FEE = `Introduction to Programming - ${termName(new Date(), DEMO_TZ)}`;
 
   // Student 1 - All paid (high performer)
   const invoice1 = await prisma.invoice.create({
@@ -1774,7 +1780,7 @@ async function main() {
       total: 850.00,
       paidAmount: 850.00,
       balance: 0.00,
-      notes: 'Term fee for Spring 2026 - Programming course',
+      notes: `Term fee for ${termName(new Date(), DEMO_TZ)} - Programming course`,
       centreId: center1.id,
       createdAt: new Date(Date.now() - NINETY_DAYS_MS),
     },
@@ -1783,7 +1789,7 @@ async function main() {
   await prisma.invoiceLine.create({
     data: {
       invoiceId: invoice1.id,
-      description: 'Introduction to Programming - Spring Term 2026',
+      description: TERM_FEE,
       quantity: 1,
       unitPrice: 850.00,
       amount: 850.00,
@@ -1806,7 +1812,7 @@ async function main() {
       total: 250.00,
       paidAmount: 250.00,
       balance: 0.00,
-      notes: 'Monthly subscription - February 2026',
+      notes: `Monthly subscription - ${monthAgo(THIRTY_DAYS_MS)}`,
       centreId: center1.id,
       createdAt: new Date(Date.now() - THIRTY_DAYS_MS),
     },
@@ -1815,7 +1821,7 @@ async function main() {
   await prisma.invoiceLine.create({
     data: {
       invoiceId: invoice2.id,
-      description: 'Monthly Unlimited Access - February 2026',
+      description: `Monthly Unlimited Access - ${monthAgo(THIRTY_DAYS_MS)}`,
       quantity: 1,
       unitPrice: 250.00,
       amount: 250.00,
@@ -1878,7 +1884,7 @@ async function main() {
   await prisma.invoiceLine.create({
     data: {
       invoiceId: invoice4.id,
-      description: 'Monthly Unlimited Access - December 2025',
+      description: `Monthly Unlimited Access - ${monthAgo(SEVENTY_DAYS_MS)}`,
       quantity: 1,
       unitPrice: 250.00,
       amount: 250.00,
@@ -1909,7 +1915,7 @@ async function main() {
   await prisma.invoiceLine.create({
     data: {
       invoiceId: invoice5.id,
-      description: 'Monthly Unlimited Access - January 2026',
+      description: `Monthly Unlimited Access - ${monthAgo(FORTY_DAYS_MS)}`,
       quantity: 1,
       unitPrice: 250.00,
       amount: 250.00,
@@ -2016,7 +2022,7 @@ async function main() {
   await prisma.invoiceLine.create({
     data: {
       invoiceId: invoice7.id,
-      description: 'Introduction to Programming - Spring Term 2026',
+      description: TERM_FEE,
       quantity: 1,
       unitPrice: 850.00,
       amount: 850.00,
@@ -2048,7 +2054,7 @@ async function main() {
   await prisma.invoiceLine.create({
     data: {
       invoiceId: invoice8.id,
-      description: 'Monthly Unlimited Access - February 2026',
+      description: `Monthly Unlimited Access - ${monthAgo(FIVE_DAYS_MS)}`,
       quantity: 1,
       unitPrice: 250.00,
       amount: 250.00,
@@ -3138,7 +3144,7 @@ async function main() {
   console.log('  • Parent-student relationships maintained');
   console.log('\n📚 ACADEMIC DATA:');
   console.log('  • 4 courses with modules and lessons');
-  console.log('  • 3 active class cohorts (Spring 2026)');
+  console.log(`  • 3 active class cohorts (${TERM_NOW})`);
   console.log('  • 8 class memberships across 3 classes');
   console.log('  • 9 course enrollments with progress tracking (90-day history)');
   console.log('  • 8 live/completed sessions (3 today, 2 tomorrow, 3 completed)');
@@ -3464,7 +3470,8 @@ async function main() {
 
   // ── 3. Student Placements (StudentAgeAssessment) ───────────────────────────
   // Jane (9.7yr): ENGLISH @ 8y (BELOW), MATHEMATICS @ 10y (ON_LEVEL), SCIENCE @ 9y (SLIGHTLY_BELOW)
-  // Alex (10.5yr): ENGLISH @ 9y (BELOW), MATHEMATICS @ 11y (ABOVE), READING @ 10y (SLIGHTLY_BELOW)
+  // Alex (10.5yr): ENGLISH @ 9y (BELOW), MATHEMATICS @ 11y (ABOVE), SCIENCE @ 10y (SLIGHTLY_BELOW)
+  // R2-13: no student is placed in both English and Reading (English covers reading), so one list of subjects shows.
   // Michael (11.3yr): ENGLISH @ 8y (SIGNIFICANTLY_BELOW), MATHEMATICS @ 10y (BELOW)
   // Sophia (8.2yr): ENGLISH @ 8y (ON_LEVEL), MATHEMATICS @ 9y (ABOVE)
 
@@ -3476,7 +3483,7 @@ async function main() {
     // Alex
     { student: student2, ageYear: 9, subject: 'ENGLISH',      lessonsCompleted: 20, method: 'DIAGNOSTIC_TEST' },
     { student: student2, ageYear: 11, subject: 'MATHEMATICS', lessonsCompleted: 4,  method: 'TEACHER_ASSESSMENT' },
-    { student: student2, ageYear: 10, subject: 'READING',     lessonsCompleted: 10, method: 'CURRICULUM_AGE' },
+    { student: student2, ageYear: 10, subject: 'SCIENCE',     lessonsCompleted: 10, method: 'CURRICULUM_AGE' },
     // Michael
     { student: student3, ageYear: 8, subject: 'ENGLISH',      lessonsCompleted: 2,  method: 'DIAGNOSTIC_TEST' },
     { student: student3, ageYear: 10, subject: 'MATHEMATICS', lessonsCompleted: 5,  method: 'TEACHER_ASSESSMENT' },
@@ -3661,12 +3668,13 @@ async function main() {
   console.log('  • 3 assessment history entries');
   console.log('  Age bands on Assessment Grid:');
   console.log('    Jane  (9.7yr): ENGLISH 8y→BELOW, MATHS 10y→ON_LEVEL, SCIENCE 9y→SLIGHTLY_BELOW');
-  console.log('    Alex  (10.5yr): ENGLISH 9y→BELOW, MATHS 11y→ABOVE, READING 10y→SLIGHTLY_BELOW');
+  console.log('    Alex  (10.5yr): ENGLISH 9y→BELOW, MATHS 11y→ABOVE, SCIENCE 10y→SLIGHTLY_BELOW');
   console.log('    Michael(11.3yr): ENGLISH 8y→SIGNIFICANTLY_BELOW, MATHS 10y→BELOW');
   console.log('    Sophia (8.2yr): ENGLISH 8y→ON_LEVEL, MATHS 9y→ABOVE');
 
   // Demo extras: one student per age band, a session that is live now, stars and a class goal (seed-demo-extras.ts).
-  const demoCtx = { centreId: center1.id, parentId: parent2.id, teacherId: teacher1.id, classId: class1.id, password: studentPassword, ageLevelMap, now: new Date() };
+  // R2-13: no shared parent: seedParents (below) gives the band students their own (parent.chen@, parent.okafor@, parent.robinson@).
+  const demoCtx = { centreId: center1.id, teacherId: teacher1.id, classId: class1.id, password: studentPassword, ageLevelMap, now: new Date() };
   const { ageStudents, roomStudents } = await seedAgeStudents(prisma, demoCtx);
 
   // A real term (seed-demo-term.ts): students 5–8 get birthdays and levels, every child a parent,
@@ -3702,6 +3710,11 @@ async function main() {
   const termSessions = await seedTimetable(prisma, termCtx);
   const termInvoices = await seedMonthlyFees(prisma, termCtx);
   console.log(`✅ Term: ${termSessions} timetabled sessions (14 weeks back, 2 ahead), ${families} students given parents, ${termInvoices} monthly invoices`);
+  // R2-13: "Member since" spread back from before the term (some in last year), parents with their first child.
+  const joined = await spreadJoinDates(prisma, { centreId: center1.id, now: demoCtx.now });
+  // R2-11: the assessor's queue, a sat Level Test, and released marks over four weeks (seed-assessor-work.ts).
+  const marking = await seedAssessorWork(prisma, { centreId: center1.id, now: demoCtx.now });
+  console.log(`✅ ${joined} join dates spread; assessor: ${marking.queued} items waiting (${marking.pastSla} past the 48 h SLA), ${marking.released} released marks (${marking.flagged} flagged for moderation)`);
 
   // Catch-ups are derived from ABSENT attendance by the same logic the app uses,
   // then one is marked completed and past-due ones are flagged by the nightly rule.
@@ -3737,13 +3750,16 @@ async function main() {
 
   // 10. Session plans (TC-5): every seeded session gets per-student plans from the students' placements
   const seededSessions = await prisma.session.findMany({
-    select: { id: true, centreId: true, duration: true, studentEnrollments: { select: { id: true, studentId: true }, orderBy: { createdAt: 'asc' } } },
+    select: { id: true, centreId: true, duration: true, startTime: true, endTime: true, studentEnrollments: { select: { id: true, studentId: true }, orderBy: { createdAt: 'asc' } } },
   });
+  // R2-13: a plan fills the session it is for (one-off sessions have no stored duration, so 90 minutes planned as 60 before).
+  const sessionMinutes = (s: { duration: number | null; startTime: Date; endTime: Date | null }) =>
+    s.duration ?? (s.endTime ? Math.round((s.endTime.getTime() - s.startTime.getTime()) / 60_000) : 60);
   for (const s of seededSessions) {
     await prisma.$transaction((tx) =>
       generateSessionPlans(tx, {
         centreId: s.centreId,
-        lessonMinutes: s.duration ?? 60,
+        lessonMinutes: sessionMinutes(s),
         students: s.studentEnrollments.map((e) => ({ enrollmentId: e.id, studentId: e.studentId, subject: null })),
       }),
     );
