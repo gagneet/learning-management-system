@@ -38,7 +38,7 @@
         }
       ],
       "callers": [
-        "components/NotificationProvider.tsx:66"
+        "components/NotificationProvider.tsx:68"
       ],
       "stores": [
         "Notification"
@@ -78,7 +78,7 @@
         }
       ],
       "callers": [
-        "components/NotificationProvider.tsx:84"
+        "components/NotificationProvider.tsx:86"
       ],
       "stores": [
         "Notification"
@@ -99,7 +99,7 @@
         }
       ],
       "callers": [
-        "components/NotificationProvider.tsx:75"
+        "components/NotificationProvider.tsx:77"
       ],
       "stores": [
         "Notification"
@@ -120,7 +120,7 @@
         }
       ],
       "callers": [
-        "components/NotificationProvider.tsx:55"
+        "components/NotificationProvider.tsx:57"
       ],
       "stores": [
         "Notification"
@@ -141,7 +141,7 @@
         }
       ],
       "callers": [
-        "components/NotificationProvider.tsx:39"
+        "components/NotificationProvider.tsx:41"
       ],
       "stores": [
         "Notification"
@@ -260,13 +260,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/NotificationProvider.tsx:66",
+          "components/NotificationProvider.tsx:68",
           "POST /api/notifications/read-all",
           "app/api/notifications/read-all/route.ts:6",
           "Notification"
         ],
         "caller_locations": [
-          "components/NotificationProvider.tsx:66"
+          "components/NotificationProvider.tsx:68"
         ],
         "handler_locations": [
           "app/api/notifications/read-all/route.ts:6"
@@ -306,13 +306,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/NotificationProvider.tsx:84",
+          "components/NotificationProvider.tsx:86",
           "DELETE /api/notifications",
           "app/api/notifications/route.ts:170",
           "Notification"
         ],
         "caller_locations": [
-          "components/NotificationProvider.tsx:84"
+          "components/NotificationProvider.tsx:86"
         ],
         "handler_locations": [
           "app/api/notifications/route.ts:170"
@@ -330,13 +330,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/NotificationProvider.tsx:75",
+          "components/NotificationProvider.tsx:77",
           "DELETE /api/notifications/{id}",
           "app/api/notifications/[id]/route.ts:6",
           "Notification"
         ],
         "caller_locations": [
-          "components/NotificationProvider.tsx:75"
+          "components/NotificationProvider.tsx:77"
         ],
         "handler_locations": [
           "app/api/notifications/[id]/route.ts:6"
@@ -354,13 +354,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/NotificationProvider.tsx:55",
+          "components/NotificationProvider.tsx:57",
           "POST /api/notifications/{id}/read",
           "app/api/notifications/[id]/read/route.ts:6",
           "Notification"
         ],
         "caller_locations": [
-          "components/NotificationProvider.tsx:55"
+          "components/NotificationProvider.tsx:57"
         ],
         "handler_locations": [
           "app/api/notifications/[id]/read/route.ts:6"
@@ -378,13 +378,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/NotificationProvider.tsx:39",
+          "components/NotificationProvider.tsx:41",
           "GET /api/notifications",
           "app/api/notifications/route.ts:6",
           "Notification"
         ],
         "caller_locations": [
-          "components/NotificationProvider.tsx:39"
+          "components/NotificationProvider.tsx:41"
         ],
         "handler_locations": [
           "app/api/notifications/route.ts:6"

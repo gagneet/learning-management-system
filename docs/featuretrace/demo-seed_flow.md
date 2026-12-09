@@ -14,6 +14,7 @@ flowchart LR
 
     subgraph n_test["🧪 Test"]
         n_tests_api_demo_term_seed_test_ts["demo-term-seed.test.ts<br/><small>The demo term: a weekly after-school timetable in …</small>"]
+        n_tests_api_seed_english_live_test_ts["seed-english-live.test.ts<br/><small>A second live room: Teacher English (Daniel Wright…</small>"]
         n_tests_demo_seed_spec_ts["demo-seed.spec.ts<br/><small>The demo data reaches the designed screens: a live…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -29,6 +30,9 @@ flowchart LR
     n_flow_n_prisma_seed_demo_term_ts_0 --> n_flow_n_prisma_seed_demo_term_ts_1
     n_flow_n_prisma_seed_demo_term_ts_2["Session, StudentSessionEnrollment,"]
     n_flow_n_prisma_seed_demo_term_ts_1 --> n_flow_n_prisma_seed_demo_term_ts_2
+    n_flow_n_tests_api_seed_english_live_test_ts_0["tests"]
+    n_flow_n_tests_api_seed_english_live_test_ts_1["ENGLISH_LIVE · seedLiveSession(options) with a fake db (global)"]
+    n_flow_n_tests_api_seed_english_live_test_ts_0 --> n_flow_n_tests_api_seed_english_live_test_ts_1
     n_flow_n_tests_demo_seed_spec_ts_0["seeded DB"]
     n_flow_n_tests_demo_seed_spec_ts_1["login as demo accounts"]
     n_flow_n_tests_demo_seed_spec_ts_0 --> n_flow_n_tests_demo_seed_spec_ts_1
@@ -40,7 +44,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_demo_term_seed_test_ts,n_tests_demo_seed_spec_ts testClass
+    class n_tests_api_demo_term_seed_test_ts,n_tests_api_seed_english_live_test_ts,n_tests_demo_seed_spec_ts testClass
     classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
     class n_prisma_seed_demo_extras_ts,n_prisma_seed_demo_term_ts seedClass
 ```

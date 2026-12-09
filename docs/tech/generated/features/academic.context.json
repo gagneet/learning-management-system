@@ -453,7 +453,7 @@
         }
       ],
       "callers": [
-        "app/admin/classes/[id]/edit/EditClassForm.tsx:38"
+        "app/admin/classes/[id]/edit/EditClassForm.tsx:39"
       ],
       "stores": [
         "AuditEvent",
@@ -2664,7 +2664,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:38",
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:39",
           "PATCH /api/academic/classes/{id}",
           "app/api/academic/classes/[id]/route.ts:12",
           "AuditEvent",
@@ -2673,7 +2673,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:38"
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:39"
         ],
         "handler_locations": [
           "app/api/academic/classes/[id]/route.ts:12"

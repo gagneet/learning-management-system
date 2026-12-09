@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/demo-seed.spec.ts` |
-| Files in chain | 4 |
+| Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts` |
+| Files in chain | 5 |
 
 ---
 
@@ -51,7 +51,15 @@
 
 ---
 
-**Step 4** — `tests/demo-seed.spec.ts`
+**Step 4** — `tests/api/seed-english-live.test.ts`
+
+> A second live room: Teacher English (Daniel Wright) with three of his youngest students.
+
+**Data flow:** tests → ENGLISH_LIVE · seedLiveSession(options) with a fake db (global)
+
+---
+
+**Step 5** — `tests/demo-seed.spec.ts`
 
 > The demo data reaches the designed screens: a live room, one student per age band, tutor stars,
 

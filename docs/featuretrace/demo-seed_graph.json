@@ -1,7 +1,7 @@
 {
   "tag": "demo-seed",
   "generated_by": "repolens featuretrace map",
-  "node_count": 4,
+  "node_count": 5,
   "nodes": [
     {
       "file": "prisma/seed-demo-extras.ts",
@@ -16,7 +16,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/demo-seed.spec.ts"
+        "tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts"
       ],
       "line_no": 1
     },
@@ -46,6 +46,19 @@
       "related": [
         "prisma/seed-demo-term.ts"
       ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/seed-english-live.test.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "A second live room: Teacher English (Daniel Wright) with three of his youngest students.",
+      "data_flow": "tests → ENGLISH_LIVE · seedLiveSession(options) with a fake db (global)",
+      "related": [],
       "toggle": null,
       "collections": [],
       "tables": [],
@@ -110,6 +123,12 @@
       "to": "prisma/seed-demo-term.ts",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "tests/api/seed-english-live.test.ts",
+      "to": "ENGLISH_LIVE · seedLiveSession(options) with a fake db (global)",
+      "type": "data_flow",
+      "label": "tests → ENGLISH_LIVE · seedLiveSession(options) with a fake db (global)"
     },
     {
       "from": "tests/demo-seed.spec.ts",

@@ -10,7 +10,7 @@ import { generateSessionPlans } from '../lib/tutoring/session-plan';
 import { CONTENT_SUBJECTS, contentLessons, lessonDescription, levelExercises } from './seed-level-exercises';
 import { levelTestRows, seedSkillMap, seedStartingPointChecks, skillLessons } from './seed-curriculum';
 import { seedSkillTutors } from './seed-skill-tutors';
-import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place } from './seed-demo-extras';
+import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place, ENGLISH_LIVE } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { calculateLevel } from '../lib/config/gamification';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
@@ -3757,6 +3757,14 @@ async function main() {
   await updateOverdueCatchups();
 
   const liveSession = await seedLiveSession(prisma, demoCtx, [student1, student2, ...ageStudents, ...roomStudents, student3, student4].map((u) => u.id));
+  // Teacher English's own live room: three of his youngest students, in Room 6 (his timetabled sessions that clash step aside).
+  const englishTutor = await prisma.user.findUniqueOrThrow({ where: { email: ENGLISH_LIVE.tutorEmail }, select: { id: true } });
+  const englishStudents = await prisma.user.findMany({ where: { email: { in: [...ENGLISH_LIVE.studentEmails] } }, select: { id: true, email: true } });
+  const englishLive = await seedLiveSession(
+    prisma, demoCtx,
+    ENGLISH_LIVE.studentEmails.map((e) => englishStudents.find((s) => s.email === e)!.id),
+    { ...ENGLISH_LIVE, tutorId: englishTutor.id },
+  );
 
   // 10. Session plans (TC-5): every seeded session gets per-student plans from the students' placements
   const seededSessions = await prisma.session.findMany({
@@ -3779,6 +3787,9 @@ async function main() {
   }
   console.log(`✅ Session plans generated for ${seededSessions.length} sessions`);
   const liveCount = await animateLiveSession(prisma, demoCtx, liveSession.id);
+  // One asks for help (reading), one is on track, one has gone quiet: the console's three states in a small room.
+  await animateLiveSession(prisma, demoCtx, englishLive.id, ['What does this word say? I can\'t sound it out.', 'Is my sentence right? I put a full stop.']);
+  console.log(`✅ Live session "${englishLive.title}" for teacher.english@lms.com with ${ENGLISH_LIVE.studentEmails.length} students`);
   const stars = await seedRecognition(prisma, demoCtx, [student1, student2, student3, student4, ...ageStudents].map((u) => u.id));
   console.log(`✅ Live session "${liveSession.title}" for teacher@lms.com with ${liveCount} students; ${stars} tutor stars; class goal`);
   await enableSupervisorMoney(prisma, center1.id);

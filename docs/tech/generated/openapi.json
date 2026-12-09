@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -768,7 +768,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:38"
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -4106,7 +4106,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:84"
+          "components/NotificationProvider.tsx:86"
         ],
         "x-repolens-stores": [
           {
@@ -4142,7 +4142,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:39"
+          "components/NotificationProvider.tsx:41"
         ],
         "x-repolens-stores": [
           {
@@ -4262,7 +4262,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:66"
+          "components/NotificationProvider.tsx:68"
         ],
         "x-repolens-stores": [
           {
@@ -4309,7 +4309,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:75"
+          "components/NotificationProvider.tsx:77"
         ],
         "x-repolens-stores": [
           {
@@ -4356,7 +4356,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:55"
+          "components/NotificationProvider.tsx:57"
         ],
         "x-repolens-stores": [
           {

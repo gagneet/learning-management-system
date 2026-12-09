@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A live room for Teacher English** (seed): `teacher.english@lms.com` (Daniel Wright) now has a session that is live when
+  the seed runs: Ruby Tran, Noah Kelly and Aisha Khan (Foundation to Year 2) in Room 6, one asking for help with a word, one
+  on track, one gone quiet, each on their own English plan. His timetabled sessions that would clash step aside. Shows after
+  a re-seed.
+
 ## [2.1.1] - 2026-12-09
 
 Fixes from the second all-roles review (R2-1, R2-2, R2-3, R2-7, R2-10, R2-14) and the Skill Map curriculum (CUR-1 to
