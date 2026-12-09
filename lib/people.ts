@@ -55,6 +55,8 @@ export function personFields(body: Record<string, unknown>, role: FamilyRole, to
       const d = new Date(`${raw}T00:00:00Z`);
       if (!DATE.test(raw) || Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== raw) return { error: "That date isn't valid." };
       if (raw > todayKey) return { error: "The date of birth can't be in the future." };
+      // A plausible learner: born within the last 100 years (a typo like 0201 or 1018 is caught here).
+      if (Number(raw.slice(0, 4)) < Number(todayKey.slice(0, 4)) - 100) return { error: "Check the year of birth." };
       data.dateOfBirth = d;
     }
     if ("schoolYear" in body) {

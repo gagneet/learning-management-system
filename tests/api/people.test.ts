@@ -39,6 +39,8 @@ describe("personFields (pure)", () => {
     expect(personFields({ name: "Kid", email: "k@b.co", dateOfBirth: "2027-01-01" }, "STUDENT", today, true)).toEqual({ error: "The date of birth can't be in the future." });
     expect(personFields({ name: "Kid", email: "k@b.co", dateOfBirth: "2018-02-30" }, "STUDENT", today, true)).toEqual({ error: "That date isn't valid." });
     expect(personFields({ name: "Kid", email: "k@b.co" }, "STUDENT", today, true)).toEqual({ error: "Add their date of birth." });
+    expect(personFields({ name: "Kid", email: "k@b.co", dateOfBirth: "0201-05-04" }, "STUDENT", today, true)).toEqual({ error: "Check the year of birth." });
+    expect(personFields({ name: "Kid", email: "k@b.co", dateOfBirth: "1925-12-31" }, "STUDENT", today, true)).toEqual({ error: "Check the year of birth." });
     expect(personFields({ name: "Kid", email: "k@b.co", dateOfBirth: "2018-02-03", schoolYear: 13 }, "STUDENT", today, true)).toEqual({ error: "Pick a school year from Foundation to Year 12." });
     expect(personFields({ name: "Ann", email: "a@b.co", phone: "call me" }, "PARENT", today, true)).toEqual({ error: "That phone number isn't valid." });
   });
@@ -50,6 +52,7 @@ describe("personFields (pure)", () => {
       data: { name: "Kid", email: "k@b.co", dateOfBirth: new Date("2018-02-03T00:00:00Z"), foundationYear: 2023 },
     });
     expect(schoolYearOf(2023, 2026)).toBe(3);
+    expect("data" in personFields({ name: "Adult", email: "a@b.co", dateOfBirth: "1926-01-01" }, "STUDENT", today, true)).toBe(true);
     expect(schoolYearOf(2026, 2027)).toBe(1);
     expect(schoolYearOf(null, 2026)).toBeNull();
   });
