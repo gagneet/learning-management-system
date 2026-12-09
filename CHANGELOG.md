@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-09
+
+Features from the second all-roles review (R2-4, R2-5, R2-6, R2-8, R2-9, R2-11, R2-12, R2-13): people managed in the app
+(families, staff, invitations, import), school terms, badges for tutoring, the 5–8 band past Home, an assessor with work, admin
+screens in the new design and demo data that agrees with itself. Migrations: `20261210100000_people_management`,
+`20261210110000_role_change_approval`, `20261211100000_invitations`, `20261211110000_r2_6_tutoring_badges` (data only). The
+new demo data (assessor work, own parents, terms, points from events) appears after a re-seed; check it with `npm run seed:check`.
+
 ### Added
 - **Admin screens in the new design** (R2-12): the super admin's Home is a platform overview: every centre with its
   students, tutors and classes, database health and version, what is waiting for a decision in any centre (role changes,
@@ -990,7 +998,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/gagneet/learning-management-system/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/gagneet/learning-management-system/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/gagneet/learning-management-system/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/gagneet/learning-management-system/compare/v2.0.0-beta.9...v2.0.0

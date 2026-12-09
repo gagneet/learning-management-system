@@ -1,4 +1,4 @@
-# R2-4: Terms are school terms; expected year follows the school year (built, PR pending, P2)
+# R2-4: Terms are school terms; expected year follows the school year (done in 2.2.0, PR #137, P2)
 
 **Decision (2026-12-09)**: the school year is recorded at enrolment (`User.schoolYear` or similar, asked by R2-5's add-student form).
 

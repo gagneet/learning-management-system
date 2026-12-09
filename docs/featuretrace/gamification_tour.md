@@ -141,7 +141,7 @@
 
 **Step 12** — `lib/config/gamification.ts`
 
-> Single source of truth for XP amounts and level maths.
+> Single source of truth for XP amounts, the badge set (R2-6) and level maths.
 
 **Related files:**
 - `lib/gamification-utils.ts`

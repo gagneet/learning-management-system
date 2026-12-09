@@ -59,7 +59,7 @@
       "file": "lib/tutor-students.ts",
       "tag": "tutor-students",
       "layer": "domain",
-      "description": "My Students rows: school year from age, average level gap across subjects, flags as words.",
+      "description": "My Students rows: school year (recorded, else from date of birth), average level gap across subjects, flags as words.",
       "data_flow": "tutorStudentWhere (course enrolments + sessions, centre-scoped) → User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row",
       "related": [
         "app/dashboard/tutor/students/page.tsx",

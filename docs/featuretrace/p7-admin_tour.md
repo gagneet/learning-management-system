@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/p7-admin-pages.test.ts`, `tests/api/p7-admin-pages.test.ts, tests/api/users-me-avatar.test.ts` |
+| Test files | `tests/api/admin-screens.test.ts`, `tests/api/p7-admin-pages.test.ts`, `tests/api/p7-admin-pages.test.ts, tests/api/admin-screens.test.ts`, `tests/api/p7-admin-pages.test.ts, tests/api/users-me-avatar.test.ts` |
 | Files in chain | 26 |
 
 ---
@@ -53,7 +53,7 @@
 
 **Step 4** — `app/admin/classes/create/CreateClassForm.tsx`
 
-> New class form: class, tutor, dates, group size (GroupSizeWarning inline above 6), grade range; Create / Cancel.
+> New class form: class, tutor, dates, group size (GroupSizeWarning inline above 6), From Year / To Year (R2-12); Create / Cancel.
 
 **Data flow:** fields → POST /api/academic/classes (centre from the session) → /admin/classes
 
@@ -64,7 +64,7 @@
 
 **Step 5** — `app/admin/classes/page.tsx`
 
-> Template B: a seat bar per class (one tick per student, amber above 6) and a worded warning above 6.
+> Template B: a seat bar per class (one tick per student, amber above 6), "6 of 18 places taken" (R2-12) and a worded warning above 6.
 
 **Data flow:** searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table
 
@@ -165,12 +165,12 @@
 
 **Step 14** — `app/admin/analytics/page.tsx`
 
-> System analytics (template G): KPIs, users by role and courses by status, and (Super Admin) a per-centre table.
+> System analytics (template G, R2-12): measures of this product for the period, in total and by centre:
 
-**Data flow:** auth() (admins; centre-scoped unless SUPER_ADMIN) → counts + groupBy → roleBars / statusBars → AnalyticsPage
+**Data flow:** auth() (admins) + ?period= ?centre= → analyticsScope → periodRanges (centre time) → Prisma (centre-scoped) → measureRows → AnalyticsPage
 
 **Related files:**
-- `lib/admin/system-analytics.ts, components/templates/AnalyticsPage.tsx, components/charts/BarChart.tsx`
+- `lib/admin/system-analytics.ts, lib/supervisor-analytics.ts, components/templates/AnalyticsPage.tsx, docs/metrics.md`
 
 ---
 
@@ -189,7 +189,7 @@
 
 > Class schedule (template E): a week calendar of the class's recurring slots, the rules, and Add rule.
 
-**Data flow:** auth() (admins, centre-scoped) → classCohort + scheduleRules → weekSlots (centre-local week) → WeekCalendar + rules + ScheduleRuleForm
+**Data flow:** auth() (admins, centre-scoped) → classCohort + scheduleRules + sessions (±5 weeks) → weekSlots / weeklyPattern (centre-local) → WeekCalendar + rules + ScheduleRuleForm
 
 **Related files:**
 - `lib/admin/week-calendar.ts, app/admin/classes/[id]/schedule/WeekCalendar.tsx, app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx`
@@ -264,9 +264,12 @@
 
 **Step 23** — `lib/admin/system-analytics.ts`
 
-> System analytics shaping: users by role as bars in role tints (fixed role order), course statuses in words.
+> System analytics (R2-12): measures of this product by centre: active students, sessions delivered,
 
-**Data flow:** prisma groupBy rows → roleBars / statusBars → app/admin/analytics/page.tsx (BarChart)
+**Data flow:** role + ?centre= → analyticsScope; Prisma rows (centre-scoped) → measureRows → app/admin/analytics/page.tsx
+
+**Related files:**
+- `lib/supervisor-analytics.ts (attendanceRate, METRIC_HINT), lib/marking/queue.ts (median), docs/metrics.md`
 
 ---
 
@@ -274,7 +277,7 @@
 
 > Class week calendar: a class's active schedule rules laid out on the seven days of one week.
 
-**Data flow:** ClassScheduleRule[] + week (Monday, centre-local date) → weekSlots → app/admin/classes/[id]/schedule/WeekCalendar.tsx
+**Data flow:** ClassScheduleRule[] + Session[] + week (Monday, centre-local date) → weekSlots / weeklyPattern → schedule page (centre-scoped)
 
 **Related files:**
 - `app/admin/classes/[id]/schedule/page.tsx`

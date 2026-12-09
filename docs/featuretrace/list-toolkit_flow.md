@@ -7,7 +7,7 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_app_admin_classes_page_tsx["page.tsx<br/><small>Admin classes: search name/teacher, sortable Class…</small>"]
+        n_app_admin_classes_page_tsx["page.tsx<br/><small>Admin classes: search name/tutor, sortable Class n…</small>"]
         n_app_admin_courses_page_tsx["page.tsx<br/><small>Admin courses: search title, status filter, sort, …</small>"]
         n_app_admin_login_logs_page_tsx["page.tsx<br/><small>Admin login logs: search email/name/IP, success/fa…</small>"]
         n_app_admin_users_page_tsx["page.tsx<br/><small>Admin users: search name/email, role filter, sorta…</small>"]

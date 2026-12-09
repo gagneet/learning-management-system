@@ -8,7 +8,7 @@
       "tag": "student-awards",
       "layer": "frontend",
       "description": "\"My prizes\": the prize shelf plus what the student chose and whether the desk has it ready (AwardRedemption.status).",
-      "data_flow": "auth() → gamificationFor(centre).prizeShop (else 404) → Prisma (own redemptions, centre prizes) → PrizeShelf + history",
+      "data_flow": "auth() → gamificationFor(centre).prizeShop (else a page that says there is no shop, R2-9) → Prisma (own redemptions, centre prizes) → PrizeShelf + history",
       "related": [
         "components/student-awards/AwardsView.tsx (PrizeShelf)",
         "lib/student-awards.ts",
@@ -111,15 +111,15 @@
   "edges": [
     {
       "from": "app/dashboard/student/awards/page.tsx",
-      "to": "gamificationFor(centre).prizeShop (else 404)",
+      "to": "gamificationFor(centre).prizeShop (else a page that says there is no shop, R2-9)",
       "type": "data_flow",
-      "label": "auth() → gamificationFor(centre).prizeShop (else 404)"
+      "label": "auth() → gamificationFor(centre).prizeShop (else a page that says there is no shop, R2-9)"
     },
     {
       "from": "app/dashboard/student/awards/page.tsx",
       "to": "Prisma (own redemptions, centre prizes)",
       "type": "data_flow",
-      "label": "gamificationFor(centre).prizeShop (else 404) → Prisma (own redemptions, centre prizes)"
+      "label": "gamificationFor(centre).prizeShop (else a page that says there is no shop, R2-9) → Prisma (own redemptions, centre prizes)"
     },
     {
       "from": "app/dashboard/student/awards/page.tsx",

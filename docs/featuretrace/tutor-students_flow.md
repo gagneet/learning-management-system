@@ -18,7 +18,7 @@ flowchart LR
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_domain["🏛 Domain"]
-        n_lib_tutor_students_ts{{"tutor-students.ts<br/><small>My Students rows: school year from age, average le…</small>"}}
+        n_lib_tutor_students_ts{{"tutor-students.ts<br/><small>My Students rows: school year (recorded, else from…</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 

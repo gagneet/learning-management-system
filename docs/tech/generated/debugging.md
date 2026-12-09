@@ -16,8 +16,8 @@ Repository Lens has no production runtime path: it reads source and writes this 
 |---|---:|---|---|---|
 | about | 0 | none found | [open](features/about.md#debugging-plan) | `repolens analyze --query about` |
 | absences | 2 | none found | [open](features/absences.md#debugging-plan) | `repolens analyze --query absences` |
-| academic | 59 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/academic.md#debugging-plan) | `repolens analyze --query academic` |
-| admin | 19 | none found | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
+| academic | 61 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/academic.md#debugging-plan) | `repolens analyze --query academic` |
+| admin | 23 | none found | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
 | assessment-export | 1 | none found | [open](features/assessment-export.md#debugging-plan) | `repolens analyze --query assessment-export` |
 | assessment-grid | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/assessment-grid.md#debugging-plan) | `repolens analyze --query assessment-grid` |
 | assessment-kpis | 1 | none found | [open](features/assessment-kpis.md#debugging-plan) | `repolens analyze --query assessment-kpis` |
@@ -29,7 +29,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | catchups | 1 | none found | [open](features/catchups.md#debugging-plan) | `repolens analyze --query catchups` |
 | consents | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/consents.md#debugging-plan) | `repolens analyze --query consents` |
 | contact | 0 | none found | [open](features/contact.md#debugging-plan) | `repolens analyze --query contact` |
-| courses | 0 | none found | [open](features/courses.md#debugging-plan) | `repolens analyze --query courses` |
+| courses | 1 | none found | [open](features/courses.md#debugging-plan) | `repolens analyze --query courses` |
 | dashboard | 40 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
 | docs | 0 | none found | [open](features/docs.md#debugging-plan) | `repolens analyze --query docs` |
 | exercises | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/exercises.md#debugging-plan) | `repolens analyze --query exercises` |
@@ -44,13 +44,15 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | help-requests | 1 | API_CALL_WITHOUT_HANDLER | [open](features/help-requests.md#debugging-plan) | `repolens analyze --query help-requests` |
 | home | 0 | none found | [open](features/home.md#debugging-plan) | `repolens analyze --query home` |
 | homework | 1 | API_CALL_WITHOUT_HANDLER | [open](features/homework.md#debugging-plan) | `repolens analyze --query homework` |
+| invitations | 1 | none found | [open](features/invitations.md#debugging-plan) | `repolens analyze --query invitations` |
+| invite | 1 | none found | [open](features/invite.md#debugging-plan) | `repolens analyze --query invite` |
 | lesson-builder | 1 | none found | [open](features/lesson-builder.md#debugging-plan) | `repolens analyze --query lesson-builder` |
 | lesson-marking-queue | 1 | none found | [open](features/lesson-marking-queue.md#debugging-plan) | `repolens analyze --query lesson-marking-queue` |
 | lessons | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/lessons.md#debugging-plan) | `repolens analyze --query lessons` |
 | login | 0 | none found | [open](features/login.md#debugging-plan) | `repolens analyze --query login` |
 | marking-queue | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/marking-queue.md#debugging-plan) | `repolens analyze --query marking-queue` |
 | notifications | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/notifications.md#debugging-plan) | `repolens analyze --query notifications` |
-| people | 2 | DYNAMIC_HTTP_REQUEST | [open](features/people.md#debugging-plan) | `repolens analyze --query people` |
+| people | 4 | DYNAMIC_HTTP_REQUEST | [open](features/people.md#debugging-plan) | `repolens analyze --query people` |
 | privacy | 0 | none found | [open](features/privacy.md#debugging-plan) | `repolens analyze --query privacy` |
 | promotion-tests | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/promotion-tests.md#debugging-plan) | `repolens analyze --query promotion-tests` |
 | recordings | 1 | API_CALL_WITHOUT_HANDLER, DYNAMIC_HTTP_REQUEST | [open](features/recordings.md#debugging-plan) | `repolens analyze --query recordings` |

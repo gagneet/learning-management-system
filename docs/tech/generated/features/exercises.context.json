@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "components/exercises/ExercisePlayer.tsx:153"
+        "components/exercises/ExercisePlayer.tsx:156"
       ],
       "stores": [
         "ActivityLog",
@@ -61,7 +61,7 @@
         }
       ],
       "callers": [
-        "components/exercises/ExercisePlayer.tsx:212"
+        "components/exercises/ExercisePlayer.tsx:219"
       ],
       "stores": [
         "ExerciseAttempt"
@@ -82,7 +82,7 @@
         }
       ],
       "callers": [
-        "components/exercises/ExercisePlayer.tsx:176"
+        "components/exercises/ExercisePlayer.tsx:183"
       ],
       "stores": [
         "ActivityLog",
@@ -212,7 +212,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/exercises/ExercisePlayer.tsx:153",
+          "components/exercises/ExercisePlayer.tsx:156",
           "POST /api/v1/exercises/{id}/start",
           "app/api/v1/exercises/[id]/start/route.ts:14",
           "ActivityLog",
@@ -223,7 +223,7 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/exercises/ExercisePlayer.tsx:153"
+          "components/exercises/ExercisePlayer.tsx:156"
         ],
         "handler_locations": [
           "app/api/v1/exercises/[id]/start/route.ts:14"
@@ -268,13 +268,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/exercises/ExercisePlayer.tsx:212",
+          "components/exercises/ExercisePlayer.tsx:219",
           "POST /api/v1/exercises/{id}/check",
           "app/api/v1/exercises/[id]/check/route.ts:26",
           "ExerciseAttempt"
         ],
         "caller_locations": [
-          "components/exercises/ExercisePlayer.tsx:212"
+          "components/exercises/ExercisePlayer.tsx:219"
         ],
         "handler_locations": [
           "app/api/v1/exercises/[id]/check/route.ts:26"
@@ -292,7 +292,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/exercises/ExercisePlayer.tsx:176",
+          "components/exercises/ExercisePlayer.tsx:183",
           "POST /api/v1/exercises/{id}/submit",
           "app/api/v1/exercises/[id]/submit/route.ts:14",
           "ActivityLog",
@@ -303,7 +303,7 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/exercises/ExercisePlayer.tsx:176"
+          "components/exercises/ExercisePlayer.tsx:183"
         ],
         "handler_locations": [
           "app/api/v1/exercises/[id]/submit/route.ts:14"

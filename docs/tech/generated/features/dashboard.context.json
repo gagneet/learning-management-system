@@ -998,6 +998,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "GuardianConsent",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AgePromotionAttempt",
       "kind": "postgres_table"
     },
@@ -1070,11 +1074,11 @@
       "kind": "postgres_table"
     },
     {
-      "name": "StudentAccount",
+      "name": "AdminLoginLog",
       "kind": "postgres_table"
     },
     {
-      "name": "GuardianConsent",
+      "name": "StudentAccount",
       "kind": "postgres_table"
     }
   ],
@@ -1089,8 +1093,8 @@
     "PATCH /api/v1/homework/{dynamic}",
     "PATCH /api/academic/paper-work/{dynamic}",
     "POST /api/v1/marking-queue/claim",
-    "PATCH /api/academic/plan-items/{dynamic}",
     "POST /api/academic/paper-work",
+    "PATCH /api/academic/plan-items/{dynamic}",
     "POST /api/v1/tutor-notes",
     "POST /api/v1/promotion-tests/{dynamic}/attempts",
     "POST /api/v1/absences",
@@ -1104,8 +1108,8 @@
     "POST /api/v1/help-requests",
     "POST /api/v1/skill-checks",
     "PATCH /api/catchups/{dynamic}",
-    "POST /api/v1/student-traits",
     "POST /api/v1/tutor-stars",
+    "POST /api/v1/student-traits",
     "POST /api/governance/approvals/{dynamic}/approve",
     "POST /api/governance/approvals/{dynamic}/reject",
     "POST /api/tickets",
@@ -1190,21 +1194,41 @@
         "static_chain": [
           "no static caller found",
           "POST /api/academic/attendance/bulk",
-          "app/api/academic/attendance/bulk/route.ts:25",
+          "app/api/academic/attendance/bulk/route.ts:26",
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
           "CatchUpPackage",
-          "Session"
+          "Center",
+          "Notification",
+          "Session",
+          "SessionOutcome",
+          "StudentAgeAssessment",
+          "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/attendance/bulk/route.ts:25"
+          "app/api/academic/attendance/bulk/route.ts:26"
         ],
         "stores": [
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
           "CatchUpPackage",
-          "Session"
+          "Center",
+          "Notification",
+          "Session",
+          "SessionOutcome",
+          "StudentAgeAssessment",
+          "User"
         ],
         "resolution": [
           "exact"
@@ -1218,12 +1242,16 @@
         "static_chain": [
           "no static caller found",
           "POST /api/academic/sessions/{sessionId}/wrap-up",
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70",
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:71",
           "AcademicProfile",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "Notification",
           "PlatformSetting",
@@ -1238,14 +1266,18 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70"
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:71"
         ],
         "stores": [
           "AcademicProfile",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "Notification",
           "PlatformSetting",
@@ -1318,16 +1350,22 @@
         "static_chain": [
           "no static caller found",
           "POST /api/v1/student-placements/{id}/lesson-completions",
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:128",
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129",
           "AcademicProfile",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionTest",
+          "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "GamificationProfile",
           "Notification",
           "PlatformSetting",
+          "SessionOutcome",
           "StudentAgeAssessment",
           "User",
           "WorkMark",
@@ -1335,18 +1373,24 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:128"
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129"
         ],
         "stores": [
           "AcademicProfile",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionTest",
+          "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "GamificationProfile",
           "Notification",
           "PlatformSetting",
+          "SessionOutcome",
           "StudentAgeAssessment",
           "User",
           "WorkMark",
@@ -1439,36 +1483,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "PATCH /api/academic/plan-items/{id}",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "PATCH /api/academic/plan-items/{id}",
-          "app/api/academic/plan-items/[id]/route.ts:26",
-          "ActivityLog",
-          "AuditEvent",
-          "ExerciseAttempt",
-          "SessionPlanItem",
-          "StudentSessionEnrollment"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/plan-items/[id]/route.ts:26"
-        ],
-        "stores": [
-          "ActivityLog",
-          "AuditEvent",
-          "ExerciseAttempt",
-          "SessionPlanItem",
-          "StudentSessionEnrollment"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "POST /api/academic/paper-work",
         "direction": "outbound request",
         "served": true,
@@ -1492,6 +1506,36 @@
           "AuditEvent",
           "GuardianConsent",
           "PaperWork",
+          "SessionPlanItem",
+          "StudentSessionEnrollment"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PATCH /api/academic/plan-items/{id}",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "PATCH /api/academic/plan-items/{id}",
+          "app/api/academic/plan-items/[id]/route.ts:26",
+          "ActivityLog",
+          "AuditEvent",
+          "ExerciseAttempt",
+          "SessionPlanItem",
+          "StudentSessionEnrollment"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/plan-items/[id]/route.ts:26"
+        ],
+        "stores": [
+          "ActivityLog",
+          "AuditEvent",
+          "ExerciseAttempt",
           "SessionPlanItem",
           "StudentSessionEnrollment"
         ],
@@ -1614,14 +1658,21 @@
           "app/api/v1/marking-queue/marks/route.ts:19",
           "AcademicProfile",
           "ActivityLog",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
+          "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "GamificationProfile",
           "HomeworkAssignment",
+          "Notification",
           "PaperWork",
+          "SessionOutcome",
           "StudentAgeAssessment",
           "StudentSessionEnrollment",
           "User",
@@ -1635,14 +1686,21 @@
         "stores": [
           "AcademicProfile",
           "ActivityLog",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
+          "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "GamificationProfile",
           "HomeworkAssignment",
+          "Notification",
           "PaperWork",
+          "SessionOutcome",
           "StudentAgeAssessment",
           "StudentSessionEnrollment",
           "User",
@@ -1876,44 +1934,38 @@
         "static_chain": [
           "no static caller found",
           "PATCH /api/catchups/{id}",
-          "app/api/catchups/[id]/route.ts:17",
+          "app/api/catchups/[id]/route.ts:18",
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
+          "AttendanceRecord",
           "AuditEvent",
-          "CatchUpPackage"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/catchups/[id]/route.ts:17"
-        ],
-        "stores": [
-          "AuditEvent",
-          "CatchUpPackage"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "POST /api/v1/student-traits",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/v1/student-traits",
-          "app/api/v1/student-traits/route.ts:9",
-          "AuditEvent",
-          "Course",
-          "StudentStrengthWeakness",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
+          "Center",
+          "Notification",
+          "SessionOutcome",
+          "StudentAgeAssessment",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-traits/route.ts:9"
+          "app/api/catchups/[id]/route.ts:18"
         ],
         "stores": [
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
+          "AttendanceRecord",
           "AuditEvent",
-          "Course",
-          "StudentStrengthWeakness",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
+          "Center",
+          "Notification",
+          "SessionOutcome",
+          "StudentAgeAssessment",
           "User"
         ],
         "resolution": [
@@ -1947,6 +1999,34 @@
           "TutorStar",
           "User",
           "XPTransaction"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/student-traits",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/student-traits",
+          "app/api/v1/student-traits/route.ts:9",
+          "AuditEvent",
+          "Course",
+          "StudentStrengthWeakness",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/student-traits/route.ts:9"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Course",
+          "StudentStrengthWeakness",
+          "User"
         ],
         "resolution": [
           "exact"

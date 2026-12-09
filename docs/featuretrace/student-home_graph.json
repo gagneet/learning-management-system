@@ -89,7 +89,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/student-home-views.test.ts"
+        "tests/api/student-home-views.test.ts, tests/api/student-young-band.test.ts"
       ],
       "line_no": 1
     },
@@ -108,7 +108,9 @@
       "toggle": null,
       "collections": [],
       "tables": [],
-      "tests": [],
+      "tests": [
+        "tests/api/student-young-band.test.ts (loadOpenHelp)"
+      ],
       "line_no": 1
     },
     {

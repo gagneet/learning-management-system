@@ -1,7 +1,7 @@
 {
   "tag": "assessor-queue",
   "generated_by": "repolens featuretrace map",
-  "node_count": 13,
+  "node_count": 14,
   "nodes": [
     {
       "file": "app/api/v1/marking-queue/marks/route.ts",
@@ -26,7 +26,7 @@
       "tag": "assessor-queue",
       "layer": "router",
       "description": "GET the centre's marking queue (optionally one type), with filter counts and KPIs.",
-      "data_flow": "assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround → visibleTo (owner) → { items, counts, kpis } (centre-scoped)",
+      "data_flow": "assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue (visibleTo owner filter inside) + loadTurnaround → { items, counts, kpis } (centre-scoped)",
       "related": [
         "lib/marking/load.ts",
         "lib/marking/queue.ts"
@@ -60,7 +60,7 @@
       "tag": "assessor-queue",
       "layer": "router",
       "description": "Assessor home: the centre's marking queue (list | preview | rubric), oldest first.",
-      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadQueue + loadTurnaround → visibleTo + queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)",
+      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadQueue (WF-11 owner filter: an assessor sees the assessor's items, leaders all) + loadTurnaround → queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)",
       "related": [
         "app/dashboard/assessor/AssessorQueue.tsx",
         "lib/marking/load.ts",
@@ -176,6 +176,24 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/assessor-queue-owner.test.ts",
+      "tag": "assessor-queue",
+      "layer": "test",
+      "description": "R2-11: one owner filter in loadQueue, so the turnaround tile and the queue page agree.",
+      "data_flow": "mocked prisma rows (two centres) → loadQueue(centreId, role) → GET /api/v1/marking-queue + My turnaround page (centre-scoped)",
+      "related": [
+        "lib/marking/load.ts",
+        "app/api/v1/marking-queue/route.ts",
+        "app/dashboard/assessor/turnaround/page.tsx",
+        "app/dashboard/assessor/AssessorQueue.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/marking-claim.test.ts",
       "tag": "assessor-queue",
       "layer": "test",
@@ -267,21 +285,15 @@
     },
     {
       "from": "app/api/v1/marking-queue/route.ts",
-      "to": "loadQueue + loadTurnaround",
+      "to": "loadQueue (visibleTo owner filter inside) + loadTurnaround",
       "type": "data_flow",
-      "label": "GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround"
-    },
-    {
-      "from": "app/api/v1/marking-queue/route.ts",
-      "to": "visibleTo (owner)",
-      "type": "data_flow",
-      "label": "loadQueue + loadTurnaround → visibleTo (owner)"
+      "label": "GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue (visibleTo owner filter inside) + loadTurnaround"
     },
     {
       "from": "app/api/v1/marking-queue/route.ts",
       "to": "{ items, counts, kpis } (centre-scoped)",
       "type": "data_flow",
-      "label": "visibleTo (owner) → { items, counts, kpis } (centre-scoped)"
+      "label": "loadQueue (visibleTo owner filter inside) + loadTurnaround → { items, counts, kpis } (centre-scoped)"
     },
     {
       "from": "app/api/v1/marking-queue/route.ts",
@@ -333,21 +345,21 @@
     },
     {
       "from": "app/dashboard/assessor/page.tsx",
-      "to": "loadQueue + loadTurnaround",
+      "to": "loadQueue (WF-11 owner filter: an assessor sees the assessor's items, leaders all) + loadTurnaround",
       "type": "data_flow",
-      "label": "MARKING_QUEUE_VIEW → loadQueue + loadTurnaround"
+      "label": "MARKING_QUEUE_VIEW → loadQueue (WF-11 owner filter: an assessor sees the assessor's items, leaders all) + loadTurnaround"
     },
     {
       "from": "app/dashboard/assessor/page.tsx",
-      "to": "visibleTo + queueRowView (owner, held by, may mark)",
+      "to": "queueRowView (owner, held by, may mark)",
       "type": "data_flow",
-      "label": "loadQueue + loadTurnaround → visibleTo + queueRowView (owner, held by, may mark)"
+      "label": "loadQueue (WF-11 owner filter: an assessor sees the assessor's items, leaders all) + loadTurnaround → queueRowView (owner, held by, may mark)"
     },
     {
       "from": "app/dashboard/assessor/page.tsx",
       "to": "AssessorQueue (client) (centre-scoped)",
       "type": "data_flow",
-      "label": "visibleTo + queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)"
+      "label": "queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)"
     },
     {
       "from": "app/dashboard/assessor/page.tsx",
@@ -508,6 +520,42 @@
     {
       "from": "lib/marking/rubrics.ts",
       "to": "app/api/v1/marking-queue/marks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/assessor-queue-owner.test.ts",
+      "to": "loadQueue(centreId, role)",
+      "type": "data_flow",
+      "label": "mocked prisma rows (two centres) → loadQueue(centreId, role)"
+    },
+    {
+      "from": "tests/api/assessor-queue-owner.test.ts",
+      "to": "GET /api/v1/marking-queue + My turnaround page (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadQueue(centreId, role) → GET /api/v1/marking-queue + My turnaround page (centre-scoped)"
+    },
+    {
+      "from": "tests/api/assessor-queue-owner.test.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/assessor-queue-owner.test.ts",
+      "to": "app/api/v1/marking-queue/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/assessor-queue-owner.test.ts",
+      "to": "app/dashboard/assessor/turnaround/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/assessor-queue-owner.test.ts",
+      "to": "app/dashboard/assessor/AssessorQueue.tsx",
       "type": "related",
       "label": ""
     },

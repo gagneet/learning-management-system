@@ -1,4 +1,4 @@
-# R2-13: Demo content that contradicts itself (done in PR with R2-11, except item 8 → R2-6; P3, seed only)
+# R2-13: Demo content that contradicts itself (done in 2.2.0, PR #139; item 8 in PR #140; P3, seed only)
 
 A demo is read as the product. These are all seed data, none is a code defect.
 

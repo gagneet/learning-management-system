@@ -12,7 +12,7 @@
         {
           "symbol": "PATCH",
           "file": "app/api/catchups/[id]/route.ts",
-          "line": 17
+          "line": 18
         }
       ],
       "callers": [
@@ -20,8 +20,19 @@
         "components/catchups/CatchUpControls.tsx:37"
       ],
       "stores": [
+        "AcademicProfile",
+        "AgeAssessmentHistory",
+        "AgeLessonCompletion",
+        "AttendanceRecord",
         "AuditEvent",
-        "CatchUpPackage"
+        "BadgeAward",
+        "BadgeDefinition",
+        "CatchUpPackage",
+        "Center",
+        "Notification",
+        "SessionOutcome",
+        "StudentAgeAssessment",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -47,7 +58,55 @@
       "layer": "service"
     },
     {
+      "path": "lib/gamification-settings.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/rewards/badges.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutoring/mastery-rules-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201150000_spelling_age/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208140000_session_wrap_up/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209130000_attendance_location/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209140000_attendance_parent_notice/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261210100000_people_management/migration.sql",
       "layer": "model"
     },
     {
@@ -57,11 +116,55 @@
   ],
   "stores": [
     {
-      "name": "AuditEvent",
+      "name": "AgeLessonCompletion",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "StudentAgeAssessment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentHistory",
       "kind": "postgres_table"
     },
     {
       "name": "CatchUpPackage",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SessionOutcome",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AcademicProfile",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Notification",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "BadgeDefinition",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "BadgeAward",
       "kind": "postgres_table"
     }
   ],
@@ -79,20 +182,42 @@
           "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
           "components/catchups/CatchUpControls.tsx:37",
           "PATCH /api/catchups/{id}",
-          "app/api/catchups/[id]/route.ts:17",
+          "app/api/catchups/[id]/route.ts:18",
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
+          "AttendanceRecord",
           "AuditEvent",
-          "CatchUpPackage"
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
+          "Center",
+          "Notification",
+          "SessionOutcome",
+          "StudentAgeAssessment",
+          "User"
         ],
         "caller_locations": [
           "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
           "components/catchups/CatchUpControls.tsx:37"
         ],
         "handler_locations": [
-          "app/api/catchups/[id]/route.ts:17"
+          "app/api/catchups/[id]/route.ts:18"
         ],
         "stores": [
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
+          "AttendanceRecord",
           "AuditEvent",
-          "CatchUpPackage"
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
+          "Center",
+          "Notification",
+          "SessionOutcome",
+          "StudentAgeAssessment",
+          "User"
         ],
         "resolution": [
           "exact"

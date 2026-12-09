@@ -4,17 +4,17 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.1.1`** (released 2026-12-09; 2.1.0 is live at https://lms.gagneet.com until it is deployed). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.2.0`** (released 2026-12-09). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
+| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 
-### Coming in 2.2.0
+### New in 2.2.0
 - **Admin screens in the new design** (R2-12): a platform overview Home for the super admin, System Analytics that measure sessions, attendance and marking by centre, From Year / To Year on classes, and a course can't be published without a lesson.
 - **Invitations and import** (R2-5c): people set their own password from an invitation link (7 days, single-use; a new link is the reset); Users → Import families from a CSV with a dry run first; parents are asked for photo and recording permissions on their home at first sign-in.
 - **Assessor demo and consistent demo data** (R2-11, R2-13): the assessor has work, moderation and turnaround charts after a seed; the turnaround tile and the queue agree; plans in whole five minutes; `npm run seed:check`.

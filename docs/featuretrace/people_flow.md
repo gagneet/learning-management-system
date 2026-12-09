@@ -10,15 +10,21 @@ flowchart LR
         n_app_admin_users_PeopleForms_tsx["PeopleForms.tsx<br/><small>R2-5a: the family forms: add a family, add a stude…</small>"]
         n_app_admin_users__id__page_tsx["page.tsx<br/><small>R2-5a/b: a person's page: details, family links, s…</small>"]
         n_app_admin_users_families_new_page_tsx["page.tsx<br/><small>R2-5a: 'Add family' page: the parent first, then t…</small>"]
+        n_app_admin_users_import_page_tsx["page.tsx<br/><small>R2-5c: 'Import families': the CSV template, then a…</small>"]
         n_app_admin_users_staff_new_page_tsx["page.tsx<br/><small>R2-5b: 'Add staff' page: the roles offered are the…</small>"]
+        n_app_invite__token__InviteForm_tsx["InviteForm.tsx<br/><small>R2-5c: choose a password from an invitation link (…</small>"]
+        n_app_invite__token__page_tsx["page.tsx<br/><small>R2-5c: /invite/(token) (no sign-in): a valid link …</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_router["🔌 Router"]
+        n_app_api_invitations_accept_route_ts["route.ts<br/><small>R2-5c: accept an invitation (no sign-in): the toke…</small>"]
         n_app_api_v1_families__id__students_route_ts["route.ts<br/><small>R2-5a: 'Add student' under a family: the student j…</small>"]
         n_app_api_v1_families_route_ts["route.ts<br/><small>R2-5a: 'Add family': a parent account in the calle…</small>"]
         n_app_api_v1_people__id__handover_route_ts["route.ts<br/><small>R2-5b: hand a staff member's upcoming sessions and…</small>"]
+        n_app_api_v1_people__id__invite_route_ts["route.ts<br/><small>R2-5c: send an invitation link (first password, or…</small>"]
         n_app_api_v1_people__id__route_ts["route.ts<br/><small>R2-5a: edit a parent or student (name, email, phon…</small>"]
+        n_app_api_v1_people_import_route_ts["route.ts<br/><small>R2-5c: import families from a CSV: 'dry-run' retur…</small>"]
         n_app_api_v1_staff_route_ts["route.ts<br/><small>R2-5b: 'Add staff': a tutor, assessor, supervisor …</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
@@ -30,12 +36,16 @@ flowchart LR
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_domain["🏛 Domain"]
+        n_lib_invitations_ts{{"invitations.ts<br/><small>R2-5c: invitation rules (pure): a 256-bit token wh…</small>"}}
+        n_lib_people_import_ts{{"people-import.ts<br/><small>R2-5c: the family import (pure): the CSV template,…</small>"}}
         n_lib_people_ts{{"people.ts<br/><small>R2-5a: the rules for adding and editing a family m…</small>"}}
         n_lib_staff_ts{{"staff.ts<br/><small>R2-5b: the staff rules (pure): who adds which role…</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_invitations_test_ts["invitations.test.ts<br/><small>R2-5c: invitation links set a first password (and …</small>"]
+        n_tests_api_people_import_test_ts["people-import.test.ts<br/><small>R2-5c: families imported from a CSV (one row per s…</small>"]
         n_tests_api_people_test_ts["people.test.ts<br/><small>R2-5a: families and students added, edited and dea…</small>"]
         n_tests_api_staff_test_ts["staff.test.ts<br/><small>R2-5b: staff added by a centre admin, role changes…</small>"]
     end
@@ -57,6 +67,13 @@ flowchart LR
     n_flow_n_app_admin_users_families_new_page_tsx_0 --> n_flow_n_app_admin_users_families_new_page_tsx_1
     n_flow_n_app_admin_users_families_new_page_tsx_2["POST /api/v1/families (centre-scoped)"]
     n_flow_n_app_admin_users_families_new_page_tsx_1 --> n_flow_n_app_admin_users_families_new_page_tsx_2
+    n_flow_n_app_admin_users_import_page_tsx_0["session (centre admin / supervisor)"]
+    n_flow_n_app_admin_users_import_page_tsx_1["ImportForm"]
+    n_flow_n_app_admin_users_import_page_tsx_0 --> n_flow_n_app_admin_users_import_page_tsx_1
+    n_flow_n_app_admin_users_import_page_tsx_2["POST /api/v1/people/import"]
+    n_flow_n_app_admin_users_import_page_tsx_1 --> n_flow_n_app_admin_users_import_page_tsx_2
+    n_flow_n_app_admin_users_import_page_tsx_3["POST /api/v1/people/[id]/invite (centre-scoped)"]
+    n_flow_n_app_admin_users_import_page_tsx_2 --> n_flow_n_app_admin_users_import_page_tsx_3
     n_flow_n_app_admin_users_staff_new_page_tsx_0["session (centre admin / super admin)"]
     n_flow_n_app_admin_users_staff_new_page_tsx_1["canAssignRole"]
     n_flow_n_app_admin_users_staff_new_page_tsx_0 --> n_flow_n_app_admin_users_staff_new_page_tsx_1
@@ -64,6 +81,19 @@ flowchart LR
     n_flow_n_app_admin_users_staff_new_page_tsx_1 --> n_flow_n_app_admin_users_staff_new_page_tsx_2
     n_flow_n_app_admin_users_staff_new_page_tsx_3["POST /api/v1/staff (centre-scoped)"]
     n_flow_n_app_admin_users_staff_new_page_tsx_2 --> n_flow_n_app_admin_users_staff_new_page_tsx_3
+    n_flow_n_app_api_invitations_accept_route_ts_0["POST { token, password }"]
+    n_flow_n_app_api_invitations_accept_route_ts_1["hashToken"]
+    n_flow_n_app_api_invitations_accept_route_ts_0 --> n_flow_n_app_api_invitations_accept_route_ts_1
+    n_flow_n_app_api_invitations_accept_route_ts_2["Invitation"]
+    n_flow_n_app_api_invitations_accept_route_ts_1 --> n_flow_n_app_api_invitations_accept_route_ts_2
+    n_flow_n_app_api_invitations_accept_route_ts_3["passwordProblem"]
+    n_flow_n_app_api_invitations_accept_route_ts_2 --> n_flow_n_app_api_invitations_accept_route_ts_3
+    n_flow_n_app_api_invitations_accept_route_ts_4["$transaction(updateMany usedAt null"]
+    n_flow_n_app_api_invitations_accept_route_ts_3 --> n_flow_n_app_api_invitations_accept_route_ts_4
+    n_flow_n_app_api_invitations_accept_route_ts_5["user.password)"]
+    n_flow_n_app_api_invitations_accept_route_ts_4 --> n_flow_n_app_api_invitations_accept_route_ts_5
+    n_flow_n_app_api_invitations_accept_route_ts_6["auditUpdate (centre-scoped)"]
+    n_flow_n_app_api_invitations_accept_route_ts_5 --> n_flow_n_app_api_invitations_accept_route_ts_6
     n_flow_n_app_api_v1_families__id__students_route_ts_0["POST body"]
     n_flow_n_app_api_v1_families__id__students_route_ts_1["familyRequest"]
     n_flow_n_app_api_v1_families__id__students_route_ts_0 --> n_flow_n_app_api_v1_families__id__students_route_ts_1
@@ -89,6 +119,17 @@ flowchart LR
     n_flow_n_app_api_v1_people__id__handover_route_ts_0 --> n_flow_n_app_api_v1_people__id__handover_route_ts_1
     n_flow_n_app_api_v1_people__id__handover_route_ts_2["colleagues (same centre, active, right role)"]
     n_flow_n_app_api_v1_people__id__handover_route_ts_1 --> n_flow_n_app_api_v1_people__id__handover_route_ts_2
+    n_flow_n_app_api_v1_people__id__invite_route_ts_0["POST"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_1["familyRequest"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_0 --> n_flow_n_app_api_v1_people__id__invite_route_ts_1
+    n_flow_n_app_api_v1_people__id__invite_route_ts_2["person (same centre, accountBlock, active)"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_1 --> n_flow_n_app_api_v1_people__id__invite_route_ts_2
+    n_flow_n_app_api_v1_people__id__invite_route_ts_3["Invitation (sha256 only)"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_2 --> n_flow_n_app_api_v1_people__id__invite_route_ts_3
+    n_flow_n_app_api_v1_people__id__invite_route_ts_4["sendEmail | link back once"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_3 --> n_flow_n_app_api_v1_people__id__invite_route_ts_4
+    n_flow_n_app_api_v1_people__id__invite_route_ts_5["auditCreate (centre-scoped)"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_4 --> n_flow_n_app_api_v1_people__id__invite_route_ts_5
     n_flow_n_app_api_v1_people__id__route_ts_0["PATCH body"]
     n_flow_n_app_api_v1_people__id__route_ts_1["familyRequest"]
     n_flow_n_app_api_v1_people__id__route_ts_0 --> n_flow_n_app_api_v1_people__id__route_ts_1
@@ -100,6 +141,19 @@ flowchart LR
     n_flow_n_app_api_v1_people__id__route_ts_3 --> n_flow_n_app_api_v1_people__id__route_ts_4
     n_flow_n_app_api_v1_people__id__route_ts_5["auditUpdate (centre-scoped)"]
     n_flow_n_app_api_v1_people__id__route_ts_4 --> n_flow_n_app_api_v1_people__id__route_ts_5
+    n_flow_n_app_api_v1_people_import_route_ts_0["POST { csv, mode }"]
+    n_flow_n_app_api_v1_people_import_route_ts_1["familyRequest"]
+    n_flow_n_app_api_v1_people_import_route_ts_0 --> n_flow_n_app_api_v1_people_import_route_ts_1
+    n_flow_n_app_api_v1_people_import_route_ts_2["readImport"]
+    n_flow_n_app_api_v1_people_import_route_ts_1 --> n_flow_n_app_api_v1_people_import_route_ts_2
+    n_flow_n_app_api_v1_people_import_route_ts_3["prisma.user.findMany (emails)"]
+    n_flow_n_app_api_v1_people_import_route_ts_2 --> n_flow_n_app_api_v1_people_import_route_ts_3
+    n_flow_n_app_api_v1_people_import_route_ts_4["planImport"]
+    n_flow_n_app_api_v1_people_import_route_ts_3 --> n_flow_n_app_api_v1_people_import_route_ts_4
+    n_flow_n_app_api_v1_people_import_route_ts_5["$transaction(create/update)"]
+    n_flow_n_app_api_v1_people_import_route_ts_4 --> n_flow_n_app_api_v1_people_import_route_ts_5
+    n_flow_n_app_api_v1_people_import_route_ts_6["auditCreate/auditUpdate (centre-scoped)"]
+    n_flow_n_app_api_v1_people_import_route_ts_5 --> n_flow_n_app_api_v1_people_import_route_ts_6
     n_flow_n_app_api_v1_staff_route_ts_0["POST body"]
     n_flow_n_app_api_v1_staff_route_ts_1["familyRequest(STAFF_MANAGERS)"]
     n_flow_n_app_api_v1_staff_route_ts_0 --> n_flow_n_app_api_v1_staff_route_ts_1
@@ -111,11 +165,43 @@ flowchart LR
     n_flow_n_app_api_v1_staff_route_ts_3 --> n_flow_n_app_api_v1_staff_route_ts_4
     n_flow_n_app_api_v1_staff_route_ts_5["auditCreate (centre-scoped)"]
     n_flow_n_app_api_v1_staff_route_ts_4 --> n_flow_n_app_api_v1_staff_route_ts_5
+    n_flow_n_app_invite__token__InviteForm_tsx_0["form"]
+    n_flow_n_app_invite__token__InviteForm_tsx_1["POST /api/invitations/accept { token, password }"]
+    n_flow_n_app_invite__token__InviteForm_tsx_0 --> n_flow_n_app_invite__token__InviteForm_tsx_1
+    n_flow_n_app_invite__token__InviteForm_tsx_2["/login?password=set (centre-scoped)"]
+    n_flow_n_app_invite__token__InviteForm_tsx_1 --> n_flow_n_app_invite__token__InviteForm_tsx_2
+    n_flow_n_app_invite__token__page_tsx_0["token"]
+    n_flow_n_app_invite__token__page_tsx_1["hashToken"]
+    n_flow_n_app_invite__token__page_tsx_0 --> n_flow_n_app_invite__token__page_tsx_1
+    n_flow_n_app_invite__token__page_tsx_2["Invitation (unused, unexpired, account active)"]
+    n_flow_n_app_invite__token__page_tsx_1 --> n_flow_n_app_invite__token__page_tsx_2
+    n_flow_n_app_invite__token__page_tsx_3["InviteForm"]
+    n_flow_n_app_invite__token__page_tsx_2 --> n_flow_n_app_invite__token__page_tsx_3
+    n_flow_n_app_invite__token__page_tsx_4["POST /api/invitations/accept"]
+    n_flow_n_app_invite__token__page_tsx_3 --> n_flow_n_app_invite__token__page_tsx_4
+    n_flow_n_app_invite__token__page_tsx_5["/login?password=set (centre-scoped)"]
+    n_flow_n_app_invite__token__page_tsx_4 --> n_flow_n_app_invite__token__page_tsx_5
+    n_flow_n_lib_invitations_ts_0["invite route"]
+    n_flow_n_lib_invitations_ts_1["newInviteToken"]
+    n_flow_n_lib_invitations_ts_0 --> n_flow_n_lib_invitations_ts_1
+    n_flow_n_lib_invitations_ts_2["Invitation.tokenHash; /invite/[token] + accept route"]
+    n_flow_n_lib_invitations_ts_1 --> n_flow_n_lib_invitations_ts_2
+    n_flow_n_lib_invitations_ts_3["hashToken lookup, passwordProblem (centre-scoped)"]
+    n_flow_n_lib_invitations_ts_2 --> n_flow_n_lib_invitations_ts_3
     n_flow_n_lib_people_db_ts_0["request + session"]
     n_flow_n_lib_people_db_ts_1["familyRequest (role check, preventCentreIdInjection, centre 'today')"]
     n_flow_n_lib_people_db_ts_0 --> n_flow_n_lib_people_db_ts_1
     n_flow_n_lib_people_db_ts_2["route (centre-scoped)"]
     n_flow_n_lib_people_db_ts_1 --> n_flow_n_lib_people_db_ts_2
+    n_flow_n_lib_people_import_ts_0["CSV text"]
+    n_flow_n_lib_people_import_ts_1["parseCsv"]
+    n_flow_n_lib_people_import_ts_0 --> n_flow_n_lib_people_import_ts_1
+    n_flow_n_lib_people_import_ts_2["readImport (columns, personFields, duplicates in the file)"]
+    n_flow_n_lib_people_import_ts_1 --> n_flow_n_lib_people_import_ts_2
+    n_flow_n_lib_people_import_ts_3["planImport (existing users)"]
+    n_flow_n_lib_people_import_ts_2 --> n_flow_n_lib_people_import_ts_3
+    n_flow_n_lib_people_import_ts_4["POST /api/v1/people/import (centre-scoped)"]
+    n_flow_n_lib_people_import_ts_3 --> n_flow_n_lib_people_import_ts_4
     n_flow_n_lib_people_ts_0["request body"]
     n_flow_n_lib_people_ts_1["personFields"]
     n_flow_n_lib_people_ts_0 --> n_flow_n_lib_people_ts_1
@@ -133,6 +219,12 @@ flowchart LR
     n_flow_n_lib_staff_ts_0 --> n_flow_n_lib_staff_ts_1
     n_flow_n_lib_staff_ts_2["staff routes and approvals (centre-scoped)"]
     n_flow_n_lib_staff_ts_1 --> n_flow_n_lib_staff_ts_2
+    n_flow_n_tests_api_invitations_test_ts_0["tests"]
+    n_flow_n_tests_api_invitations_test_ts_1["newInviteToken · hashToken · passwordProblem (pure) · POST /api/v1/people/[id]/invite · POST /api/invitations/accept"]
+    n_flow_n_tests_api_invitations_test_ts_0 --> n_flow_n_tests_api_invitations_test_ts_1
+    n_flow_n_tests_api_people_import_test_ts_0["tests"]
+    n_flow_n_tests_api_people_import_test_ts_1["parseCsv · readImport · planImport (pure) · POST /api/v1/people/import (dry run, apply)"]
+    n_flow_n_tests_api_people_import_test_ts_0 --> n_flow_n_tests_api_people_import_test_ts_1
     n_flow_n_tests_api_people_test_ts_0["tests"]
     n_flow_n_tests_api_people_test_ts_1["personFields · signInBlocked (pure) · POST /api/v1/families · POST /api/v1/families/[id]/students · PATCH /api/v1/people/[id]"]
     n_flow_n_tests_api_people_test_ts_0 --> n_flow_n_tests_api_people_test_ts_1
@@ -144,13 +236,13 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_admin_users_PeopleForms_tsx,n_app_admin_users__id__page_tsx,n_app_admin_users_families_new_page_tsx,n_app_admin_users_staff_new_page_tsx frontendClass
+    class n_app_admin_users_PeopleForms_tsx,n_app_admin_users__id__page_tsx,n_app_admin_users_families_new_page_tsx,n_app_admin_users_import_page_tsx,n_app_admin_users_staff_new_page_tsx,n_app_invite__token__InviteForm_tsx,n_app_invite__token__page_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_v1_families__id__students_route_ts,n_app_api_v1_families_route_ts,n_app_api_v1_people__id__handover_route_ts,n_app_api_v1_people__id__route_ts,n_app_api_v1_staff_route_ts routerClass
+    class n_app_api_invitations_accept_route_ts,n_app_api_v1_families__id__students_route_ts,n_app_api_v1_families_route_ts,n_app_api_v1_people__id__handover_route_ts,n_app_api_v1_people__id__invite_route_ts,n_app_api_v1_people__id__route_ts,n_app_api_v1_people_import_route_ts,n_app_api_v1_staff_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_people_db_ts,n_lib_staff_db_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_people_ts,n_lib_staff_ts domainClass
+    class n_lib_invitations_ts,n_lib_people_import_ts,n_lib_people_ts,n_lib_staff_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_people_test_ts,n_tests_api_staff_test_ts testClass
+    class n_tests_api_invitations_test_ts,n_tests_api_people_import_test_ts,n_tests_api_people_test_ts,n_tests_api_staff_test_ts testClass
 ```

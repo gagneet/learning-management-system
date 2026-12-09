@@ -30,7 +30,7 @@ flowchart LR
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_config["🔧 Config"]
-        n_lib_config_gamification_ts{"gamification.ts<br/><small>Single source of truth for XP amounts and level ma…</small>"}
+        n_lib_config_gamification_ts{"gamification.ts<br/><small>Single source of truth for XP amounts, the badge s…</small>"}
     end
     style n_config fill:#99f6e4,color:#134e4a
 

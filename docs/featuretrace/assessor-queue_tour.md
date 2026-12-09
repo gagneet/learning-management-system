@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/marking-claim.test.ts`, `tests/api/marking-queue.test.ts` |
-| Files in chain | 13 |
+| Files in chain | 14 |
 
 ---
 
@@ -48,7 +48,7 @@
 
 > GET the centre's marking queue (optionally one type), with filter counts and KPIs.
 
-**Data flow:** assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround → visibleTo (owner) → { items, counts, kpis } (centre-scoped)
+**Data flow:** assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue (visibleTo owner filter inside) + loadTurnaround → { items, counts, kpis } (centre-scoped)
 
 **Related files:**
 - `lib/marking/load.ts`
@@ -60,7 +60,7 @@
 
 > Assessor home: the centre's marking queue (list | preview | rubric), oldest first.
 
-**Data flow:** auth() → MARKING_QUEUE_VIEW → loadQueue + loadTurnaround → visibleTo + queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)
+**Data flow:** auth() → MARKING_QUEUE_VIEW → loadQueue (WF-11 owner filter: an assessor sees the assessor's items, leaders all) + loadTurnaround → queueRowView (owner, held by, may mark) → AssessorQueue (client) (centre-scoped)
 
 **Related files:**
 - `app/dashboard/assessor/AssessorQueue.tsx`
@@ -144,7 +144,21 @@
 
 ### 🧪 Test Layer
 
-**Step 11** — `tests/api/marking-claim.test.ts`
+**Step 11** — `tests/api/assessor-queue-owner.test.ts`
+
+> R2-11: one owner filter in loadQueue, so the turnaround tile and the queue page agree.
+
+**Data flow:** mocked prisma rows (two centres) → loadQueue(centreId, role) → GET /api/v1/marking-queue + My turnaround page (centre-scoped)
+
+**Related files:**
+- `lib/marking/load.ts`
+- `app/api/v1/marking-queue/route.ts`
+- `app/dashboard/assessor/turnaround/page.tsx`
+- `app/dashboard/assessor/AssessorQueue.tsx`
+
+---
+
+**Step 12** — `tests/api/marking-claim.test.ts`
 
 > A mark is released at most once, even when two releases race (review on #89).
 
@@ -154,7 +168,7 @@
 
 ---
 
-**Step 12** — `tests/api/marking-queue.test.ts`
+**Step 13** — `tests/api/marking-queue.test.ts`
 
 > The Assessor role and its marking queue: who may see it, how it sorts, rubric totals, release.
 
@@ -168,7 +182,7 @@
 
 ---
 
-**Step 13** — `tests/assessor-queue.spec.ts`
+**Step 14** — `tests/assessor-queue.spec.ts`
 
 > E2E: the Assessor signs in to the marking queue; other roles can't open it.
 

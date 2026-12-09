@@ -40,5 +40,5 @@ mindmap
       m32["lesson-player.test.ts"]
         m33["The lesson player's pure parts: goals, progress, feedback wo…"]
     m34["🗄 Data Stores"]
-      m35["ExerciseAttempt (firstTry: the first verdict per question) (Table)"]
+      m35["ExerciseAttempt (firstTry: the first verdict per question; itemSupport: wrong tries and 'answer shown' per question, R2-8) (Table)"]
 ```

@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts` |
-| Files in chain | 5 |
+| Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/api/seed-assessor-work.test.ts`, `tests/api/seed-check.test.ts`, `tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts` |
+| Files in chain | 9 |
 
 ---
 
@@ -18,7 +18,19 @@
 
 ### 🌱 Seed Layer
 
-**Step 1** — `prisma/seed-demo-extras.ts`
+**Step 1** — `prisma/seed-assessor-work.ts`
+
+> R2-11: work for the assessor (assessor@lms.com) after the term: scanned paper waiting (one past the
+
+**Data flow:** prisma/seed.ts (after seedTimetable) → PaperWork (+ a small PDF under UPLOAD_DIR/paper), HomeworkAssignment,
+
+**Related files:**
+- `lib/marking/ownership.ts (markOwner: paper, tests and flagged items are the assessor's), lib/marking/load.ts,`
+- `lib/marking/rubrics.ts, lib/tutoring/paper.ts (paperFilePath, uploadDir), prisma/seed-demo-term.ts`
+
+---
+
+**Step 2** — `prisma/seed-demo-extras.ts`
 
 > Demo data that makes every designed screen reachable: one student per age band,
 
@@ -29,7 +41,7 @@
 
 ---
 
-**Step 2** — `prisma/seed-demo-term.ts`
+**Step 3** — `prisma/seed-demo-term.ts`
 
 > A realistic term for the demo centre: a weekly after-school timetable for both tutors
 
@@ -40,9 +52,22 @@
 
 ---
 
+### 📜 Script Layer
+
+**Step 4** — `scripts/seed-check.ts`
+
+> R2-13: `npm run seed:check`, a read-only check that the seeded demo does not contradict itself.
+
+**Data flow:** DATABASE_URL (refused for lms_production unless SEED_CHECK_ALLOW_PROD=1) → findMany only → pure checks → report,
+
+**Related files:**
+- `prisma/seed.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts`
+
+---
+
 ### 🧪 Test Layer
 
-**Step 3** — `tests/api/demo-term-seed.test.ts`
+**Step 5** — `tests/api/demo-term-seed.test.ts`
 
 > The demo term: a weekly after-school timetable in the centre's zone, past weeks completed, the next ones scheduled.
 
@@ -51,7 +76,29 @@
 
 ---
 
-**Step 4** — `tests/api/seed-english-live.test.ts`
+**Step 6** — `tests/api/seed-assessor-work.test.ts`
+
+> R2-11: the assessor's seeded work: one scan past the SLA, a point on the turnaround chart every week,
+
+**Data flow:** prisma/seed-assessor-work.ts with an in-memory db → counts; pure tables → markOwner / turnaroundSummary (centre-scoped)
+
+**Related files:**
+- `prisma/seed-assessor-work.ts, lib/marking/ownership.ts, lib/marking/turnaround.ts`
+
+---
+
+**Step 7** — `tests/api/seed-check.test.ts`
+
+> R2-13: the pure checks behind `npm run seed:check`, on fixtures (never a database).
+
+**Data flow:** fixtures → scripts/seed-check.ts checks → problems (global)
+
+**Related files:**
+- `scripts/seed-check.ts, prisma/seed-demo-term.ts, prisma/seed-skill-tutors.ts, lib/tutoring/plan.ts`
+
+---
+
+**Step 8** — `tests/api/seed-english-live.test.ts`
 
 > A second live room: Teacher English (Daniel Wright) with three of his youngest students.
 
@@ -59,7 +106,7 @@
 
 ---
 
-**Step 5** — `tests/demo-seed.spec.ts`
+**Step 9** — `tests/demo-seed.spec.ts`
 
 > The demo data reaches the designed screens: a live room, one student per age band, tutor stars,
 

@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/people.test.ts`, `tests/api/people.test.ts (routes and rules)`, `tests/api/staff.test.ts` |
-| Files in chain | 15 |
+| Test files | `tests/api/invitations.test.ts`, `tests/api/invitations.test.ts (route and rules)`, `tests/api/people-import.test.ts`, `tests/api/people.test.ts`, `tests/api/people.test.ts (routes and rules)`, `tests/api/staff.test.ts` |
+| Files in chain | 25 |
 
 ---
 
@@ -51,7 +51,18 @@
 
 ---
 
-**Step 4** — `app/admin/users/staff/new/page.tsx`
+**Step 4** — `app/admin/users/import/page.tsx`
+
+> R2-5c: "Import families": the CSV template, then a dry run with a result per row, then apply; new parents invited after.
+
+**Data flow:** session (centre admin / supervisor) → ImportForm → POST /api/v1/people/import → POST /api/v1/people/[id]/invite (centre-scoped)
+
+**Related files:**
+- `app/admin/users/PeopleForms.tsx, lib/people-import.ts, app/api/v1/people/import/route.ts`
+
+---
+
+**Step 5** — `app/admin/users/staff/new/page.tsx`
 
 > R2-5b: "Add staff" page: the roles offered are the ones the caller may give.
 
@@ -62,9 +73,42 @@
 
 ---
 
+**Step 6** — `app/invite/[token]/InviteForm.tsx`
+
+> R2-5c: choose a password from an invitation link (twice, to catch a typo); then sign in.
+
+**Data flow:** form → POST /api/invitations/accept { token, password } → /login?password=set (centre-scoped)
+
+**Related files:**
+- `app/invite/[token]/page.tsx, app/api/invitations/accept/route.ts, lib/invitations.ts`
+
+---
+
+**Step 7** — `app/invite/[token]/page.tsx`
+
+> R2-5c: /invite/[token] (no sign-in): a valid link shows "Choose your password"; anything else one calm message.
+
+**Data flow:** token → hashToken → Invitation (unused, unexpired, account active) → InviteForm → POST /api/invitations/accept → /login?password=set (centre-scoped)
+
+**Related files:**
+- `lib/invitations.ts, app/api/invitations/accept/route.ts, app/invite/[token]/InviteForm.tsx, app/login/page.tsx`
+
+---
+
 ### 🔌 Router Layer
 
-**Step 5** — `app/api/v1/families/[id]/students/route.ts`
+**Step 8** — `app/api/invitations/accept/route.ts`
+
+> R2-5c: accept an invitation (no sign-in): the token's hash finds it; unused, unexpired, account active;
+
+**Data flow:** POST { token, password } → hashToken → Invitation → passwordProblem → $transaction(updateMany usedAt null → user.password) → auditUpdate (centre-scoped)
+
+**Related files:**
+- `lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts`
+
+---
+
+**Step 9** — `app/api/v1/families/[id]/students/route.ts`
 
 > R2-5a: "Add student" under a family: the student joins the parent's centre and links to the parent, audited.
 
@@ -75,7 +119,7 @@
 
 ---
 
-**Step 6** — `app/api/v1/families/route.ts`
+**Step 10** — `app/api/v1/families/route.ts`
 
 > R2-5a: "Add family": a parent account in the caller's centre (centre admin, supervisor), audited.
 
@@ -86,7 +130,7 @@
 
 ---
 
-**Step 7** — `app/api/v1/people/[id]/handover/route.ts`
+**Step 11** — `app/api/v1/people/[id]/handover/route.ts`
 
 > R2-5b: hand a staff member's upcoming sessions and claimed marking to colleagues before they leave.
 
@@ -97,7 +141,18 @@
 
 ---
 
-**Step 8** — `app/api/v1/people/[id]/route.ts`
+**Step 12** — `app/api/v1/people/[id]/invite/route.ts`
+
+> R2-5c: send an invitation link (first password, or "send a new link" as the reset); older unused links stop working.
+
+**Data flow:** POST → familyRequest → person (same centre, accountBlock, active) → Invitation (sha256 only) → sendEmail | link back once → auditCreate (centre-scoped)
+
+**Related files:**
+- `lib/invitations.ts, lib/staff.ts (accountBlock), app/api/invitations/accept/route.ts, app/admin/users/PeopleForms.tsx (InviteButton)`
+
+---
+
+**Step 13** — `app/api/v1/people/[id]/route.ts`
 
 > R2-5a: edit a parent or student (name, email, phone, birth date, school year) or deactivate / reactivate them.
 
@@ -108,7 +163,18 @@
 
 ---
 
-**Step 9** — `app/api/v1/staff/route.ts`
+**Step 14** — `app/api/v1/people/import/route.ts`
+
+> R2-5c: import families from a CSV: "dry-run" returns a result per row; "apply" does the same in one
+
+**Data flow:** POST { csv, mode } → familyRequest → readImport → prisma.user.findMany (emails) → planImport → $transaction(create/update) → auditCreate/auditUpdate (centre-scoped)
+
+**Related files:**
+- `lib/people-import.ts, lib/people.ts, app/admin/users/import/page.tsx, app/api/v1/people/[id]/invite/route.ts`
+
+---
+
+**Step 15** — `app/api/v1/staff/route.ts`
 
 > R2-5b: "Add staff": a tutor, assessor, supervisor or finance admin (centre admin), or a centre admin
 
@@ -121,7 +187,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 10** — `lib/people-db.ts`
+**Step 16** — `lib/people-db.ts`
 
 > R2-5a: shared request handling for the family routes: who may call, the body, "today" in the centre.
 
@@ -132,7 +198,7 @@
 
 ---
 
-**Step 11** — `lib/staff-db.ts`
+**Step 17** — `lib/staff-db.ts`
 
 > R2-5b: what a staff member still holds (upcoming sessions, claimed marking), handing it over, and the
 
@@ -145,7 +211,29 @@
 
 ### 🏛 Domain Layer
 
-**Step 12** — `lib/people.ts`
+**Step 18** — `lib/invitations.ts`
+
+> R2-5c: invitation rules (pure): a 256-bit token whose sha256 alone is stored, its life, the password rule.
+
+**Data flow:** invite route → newInviteToken → Invitation.tokenHash; /invite/[token] + accept route → hashToken lookup, passwordProblem (centre-scoped)
+
+**Related files:**
+- `app/api/v1/people/[id]/invite/route.ts, app/api/invitations/accept/route.ts, app/invite/[token]/page.tsx`
+
+---
+
+**Step 19** — `lib/people-import.ts`
+
+> R2-5c: the family import (pure): the CSV template, an RFC 4180 parser, each row checked with personFields,
+
+**Data flow:** CSV text → parseCsv → readImport (columns, personFields, duplicates in the file) → planImport (existing users) → POST /api/v1/people/import (centre-scoped)
+
+**Related files:**
+- `lib/people.ts, app/api/v1/people/import/route.ts, app/admin/users/import/page.tsx`
+
+---
+
+**Step 20** — `lib/people.ts`
 
 > R2-5a: the rules for adding and editing a family member (pure): fields, school year, who can sign in.
 
@@ -156,20 +244,36 @@
 
 ---
 
-**Step 13** — `lib/staff.ts`
+**Step 21** — `lib/staff.ts`
 
 > R2-5b: the staff rules (pure): who adds which role, which moves need an approval, who may approve.
 
 **Data flow:** actor role + target role → canAssignRole / roleChange / roleChangeBlock → staff routes and approvals (centre-scoped)
 
 **Related files:**
-- `lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/governance/approvals/[id]/approve/route.ts`
+- `lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/v1/people/[id]/invite/route.ts (accountBlock), app/api/governance/approvals/[id]/approve/route.ts`
 
 ---
 
 ### 🧪 Test Layer
 
-**Step 14** — `tests/api/people.test.ts`
+**Step 22** — `tests/api/invitations.test.ts`
+
+> R2-5c: invitation links set a first password (and are the reset): sha256 stored, 7 days, single-use.
+
+**Data flow:** tests → newInviteToken · hashToken · passwordProblem (pure) · POST /api/v1/people/[id]/invite · POST /api/invitations/accept
+
+---
+
+**Step 23** — `tests/api/people-import.test.ts`
+
+> R2-5c: families imported from a CSV (one row per student): dry run with a per-row result, then apply.
+
+**Data flow:** tests → parseCsv · readImport · planImport (pure) · POST /api/v1/people/import (dry run, apply)
+
+---
+
+**Step 24** — `tests/api/people.test.ts`
 
 > R2-5a: families and students added, edited and deactivated in the app (centre-scoped, audited).
 
@@ -177,7 +281,7 @@
 
 ---
 
-**Step 15** — `tests/api/staff.test.ts`
+**Step 25** — `tests/api/staff.test.ts`
 
 > R2-5b: staff added by a centre admin, role changes (upward ones approved by someone else),
 

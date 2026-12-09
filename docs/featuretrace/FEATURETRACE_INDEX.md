@@ -5,16 +5,18 @@
 
 | Tag | Files | Layers | Toggles | Collections |
 |-----|-------|--------|---------|-------------|
+| `admin-screens` | 11 | domain, frontend, router, test | — | — |
 | `app-shell` | 16 | domain, frontend, test | — | — |
 | `app-version` | 2 | config, test | — | — |
 | `assessment-analytics` | 7 | domain, frontend, test | — | — |
 | `assessment-grid` | 4 | domain, frontend, test | — | — |
 | `assessment-risk` | 4 | domain, frontend, test | — | — |
 | `assessor-moderation` | 3 | domain, router | — | — |
-| `assessor-queue` | 13 | domain, frontend, router, test | — | — |
+| `assessor-queue` | 14 | domain, frontend, router, test | — | — |
 | `assessor-turnaround` | 3 | domain, router | — | — |
 | `attendance-marking` | 4 | domain, frontend, test | — | — |
 | `audit-ip` | 2 | domain, test | — | — |
+| `badges` | 4 | domain, seed, test | — | — |
 | `booking-conflicts` | 12 | domain, frontend, router, seed, test, unknown | — | — |
 | `carry-over` | 5 | frontend, router, service, test | — | — |
 | `catchup-sla` | 4 | domain, script, test | — | — |
@@ -25,7 +27,7 @@
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
 | `demo-logins` | 3 | domain, frontend, test | — | — |
-| `demo-seed` | 5 | seed, test | — | — |
+| `demo-seed` | 9 | script, seed, test | — | — |
 | `design-tokens` | 2 | config, test | — | — |
 | `exercise-item-check` | 14 | domain, frontend, router, service, test | — | — |
 | `exercise-ownership` | 6 | frontend, router, service, test | — | — |
@@ -52,9 +54,10 @@
 | `parent-session` | 9 | domain, frontend, router, test | — | — |
 | `parent-sessions` | 6 | config, domain, frontend, test | — | — |
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
-| `people` | 15 | domain, frontend, router, service, test | — | — |
+| `people` | 25 | domain, frontend, router, service, test | — | — |
 | `promotion-readiness` | 4 | domain, script, service | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
+| `school-terms` | 5 | domain, frontend, router, test | — | — |
 | `session-close-settings` | 6 | domain, frontend, router, test | — | — |
 | `session-end` | 4 | router, service, test | — | — |
 | `session-expiry` | 3 | script, service, test | — | — |
@@ -99,7 +102,7 @@
 | `ui-primitives` | 8 | frontend, test | — | — |
 | `wayfinding` | 16 | domain, frontend, router, test | — | — |
 | `wcag-audit` | 1 | test | — | — |
-| `young-band` | 4 | domain, frontend, test | — | — |
+| `young-band` | 5 | domain, frontend, test | — | — |
 
 ## Layer Legend
 

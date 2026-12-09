@@ -21,14 +21,21 @@
       "stores": [
         "AcademicProfile",
         "ActivityLog",
+        "AgeAssessmentHistory",
         "AgeAssessmentLesson",
         "AgeLessonCompletion",
         "AgePromotionAttempt",
+        "AttendanceRecord",
         "AuditEvent",
+        "BadgeAward",
+        "BadgeDefinition",
+        "CatchUpPackage",
         "Center",
         "GamificationProfile",
         "HomeworkAssignment",
+        "Notification",
         "PaperWork",
+        "SessionOutcome",
         "StudentAgeAssessment",
         "StudentSessionEnrollment",
         "User",
@@ -75,7 +82,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/marking-queue/route.ts",
-          "line": 14
+          "line": 13
         }
       ],
       "callers": [],
@@ -152,6 +159,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/rewards/badges.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/mastery-rules-db.ts",
       "layer": "service"
     },
@@ -212,6 +223,14 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261209130000_attendance_location/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209140000_attendance_parent_notice/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql",
       "layer": "model"
     },
@@ -262,6 +281,26 @@
       "kind": "postgres_table"
     },
     {
+      "name": "StudentAgeAssessment",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentHistory",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "CatchUpPackage",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SessionOutcome",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AcademicProfile",
       "kind": "postgres_table"
     },
@@ -290,7 +329,15 @@
       "kind": "postgres_table"
     },
     {
-      "name": "StudentAgeAssessment",
+      "name": "Notification",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "BadgeDefinition",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "BadgeAward",
       "kind": "postgres_table"
     },
     {
@@ -321,14 +368,21 @@
           "app/api/v1/marking-queue/marks/route.ts:19",
           "AcademicProfile",
           "ActivityLog",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
+          "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "GamificationProfile",
           "HomeworkAssignment",
+          "Notification",
           "PaperWork",
+          "SessionOutcome",
           "StudentAgeAssessment",
           "StudentSessionEnrollment",
           "User",
@@ -344,14 +398,21 @@
         "stores": [
           "AcademicProfile",
           "ActivityLog",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
+          "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "GamificationProfile",
           "HomeworkAssignment",
+          "Notification",
           "PaperWork",
+          "SessionOutcome",
           "StudentAgeAssessment",
           "StudentSessionEnrollment",
           "User",
@@ -408,7 +469,7 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/marking-queue",
-          "app/api/v1/marking-queue/route.ts:14",
+          "app/api/v1/marking-queue/route.ts:13",
           "AgeLessonCompletion",
           "AgePromotionAttempt",
           "ExerciseAttempt",
@@ -419,7 +480,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/marking-queue/route.ts:14"
+          "app/api/v1/marking-queue/route.ts:13"
         ],
         "stores": [
           "AgeLessonCompletion",

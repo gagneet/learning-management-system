@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Tables | `ExerciseAttempt (firstTry: the first verdict per question)` |
-| Test files | `tests/api/exercise-grading.test.ts`, `tests/api/exercise-grading.test.ts, tests/api/lesson-player.test.ts`, `tests/api/exercise-ownership.test.ts`, `tests/api/lesson-player.test.ts` |
+| Tables | `ExerciseAttempt (firstTry: the first verdict per question; itemSupport: wrong tries and "answer shown" per question, R2-8)` |
+| Test files | `tests/api/exercise-grading.test.ts, tests/api/exercise-support.test.ts`, `tests/api/exercise-grading.test.ts, tests/api/lesson-player.test.ts`, `tests/api/exercise-ownership.test.ts`, `tests/api/lesson-player.test.ts` |
 | Files in chain | 14 |
 
 ---
@@ -130,13 +130,13 @@
 
 > Check one answer of an in-progress attempt; returns the verdict only, never the key.
 
-**Data flow:** lesson player Check → POST /api/v1/exercises/[id]/check → checkOneAnswer (gradeAnswers) → { correct, explanation? }
+**Data flow:** lesson player Check → POST /api/v1/exercises/[id]/check → checkWithSupport (gradeAnswers) → { correct, explanation?, hint?, shown? }
 
 **Related files:**
 - `lib/exercises.ts`
 - `components/exercises/ExercisePlayer.tsx`
 
-**Tables:** `ExerciseAttempt (firstTry: the first verdict per question)`
+**Tables:** `ExerciseAttempt (firstTry: the first verdict per question; itemSupport: wrong tries and "answer shown" per question, R2-8)`
 
 ---
 

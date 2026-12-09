@@ -1,8 +1,26 @@
 {
   "tag": "demo-seed",
   "generated_by": "repolens featuretrace map",
-  "node_count": 5,
+  "node_count": 9,
   "nodes": [
+    {
+      "file": "prisma/seed-assessor-work.ts",
+      "tag": "demo-seed",
+      "layer": "seed",
+      "description": "R2-11: work for the assessor (assessor@lms.com) after the term: scanned paper waiting (one past the",
+      "data_flow": "prisma/seed.ts (after seedTimetable) → PaperWork (+ a small PDF under UPLOAD_DIR/paper), HomeworkAssignment,",
+      "related": [
+        "lib/marking/ownership.ts (markOwner: paper, tests and flagged items are the assessor's), lib/marking/load.ts,",
+        "lib/marking/rubrics.ts, lib/tutoring/paper.ts (paperFilePath, uploadDir), prisma/seed-demo-term.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seed-assessor-work.test.ts"
+      ],
+      "line_no": 1
+    },
     {
       "file": "prisma/seed-demo-extras.ts",
       "tag": "demo-seed",
@@ -38,6 +56,23 @@
       "line_no": 1
     },
     {
+      "file": "scripts/seed-check.ts",
+      "tag": "demo-seed",
+      "layer": "script",
+      "description": "R2-13: `npm run seed:check`, a read-only check that the seeded demo does not contradict itself.",
+      "data_flow": "DATABASE_URL (refused for lms_production unless SEED_CHECK_ALLOW_PROD=1) → findMany only → pure checks → report,",
+      "related": [
+        "prisma/seed.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seed-check.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/demo-term-seed.test.ts",
       "tag": "demo-seed",
       "layer": "test",
@@ -45,6 +80,36 @@
       "data_flow": "",
       "related": [
         "prisma/seed-demo-term.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/seed-assessor-work.test.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "R2-11: the assessor's seeded work: one scan past the SLA, a point on the turnaround chart every week,",
+      "data_flow": "prisma/seed-assessor-work.ts with an in-memory db → counts; pure tables → markOwner / turnaroundSummary (centre-scoped)",
+      "related": [
+        "prisma/seed-assessor-work.ts, lib/marking/ownership.ts, lib/marking/turnaround.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/seed-check.test.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "R2-13: the pure checks behind `npm run seed:check`, on fixtures (never a database).",
+      "data_flow": "fixtures → scripts/seed-check.ts checks → problems (global)",
+      "related": [
+        "scripts/seed-check.ts, prisma/seed-demo-term.ts, prisma/seed-skill-tutors.ts, lib/tutoring/plan.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -83,6 +148,24 @@
   ],
   "edges": [
     {
+      "from": "prisma/seed-assessor-work.ts",
+      "to": "PaperWork (+ a small PDF under UPLOAD_DIR/paper), HomeworkAssignment,",
+      "type": "data_flow",
+      "label": "prisma/seed.ts (after seedTimetable) → PaperWork (+ a small PDF under UPLOAD_DIR/paper), HomeworkAssignment,"
+    },
+    {
+      "from": "prisma/seed-assessor-work.ts",
+      "to": "lib/marking/ownership.ts (markOwner: paper, tests and flagged items are the assessor's), lib/marking/load.ts,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-assessor-work.ts",
+      "to": "lib/marking/rubrics.ts, lib/tutoring/paper.ts (paperFilePath, uploadDir), prisma/seed-demo-term.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "prisma/seed-demo-extras.ts",
       "to": "seedAgeStudents / seedLiveSession (before plans are generated)",
       "type": "data_flow",
@@ -119,8 +202,68 @@
       "label": ""
     },
     {
+      "from": "scripts/seed-check.ts",
+      "to": "findMany only",
+      "type": "data_flow",
+      "label": "DATABASE_URL (refused for lms_production unless SEED_CHECK_ALLOW_PROD=1) → findMany only"
+    },
+    {
+      "from": "scripts/seed-check.ts",
+      "to": "pure checks",
+      "type": "data_flow",
+      "label": "findMany only → pure checks"
+    },
+    {
+      "from": "scripts/seed-check.ts",
+      "to": "report,",
+      "type": "data_flow",
+      "label": "pure checks → report,"
+    },
+    {
+      "from": "scripts/seed-check.ts",
+      "to": "prisma/seed.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/api/demo-term-seed.test.ts",
       "to": "prisma/seed-demo-term.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/seed-assessor-work.test.ts",
+      "to": "counts; pure tables",
+      "type": "data_flow",
+      "label": "prisma/seed-assessor-work.ts with an in-memory db → counts; pure tables"
+    },
+    {
+      "from": "tests/api/seed-assessor-work.test.ts",
+      "to": "markOwner / turnaroundSummary (centre-scoped)",
+      "type": "data_flow",
+      "label": "counts; pure tables → markOwner / turnaroundSummary (centre-scoped)"
+    },
+    {
+      "from": "tests/api/seed-assessor-work.test.ts",
+      "to": "prisma/seed-assessor-work.ts, lib/marking/ownership.ts, lib/marking/turnaround.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/seed-check.test.ts",
+      "to": "scripts/seed-check.ts checks",
+      "type": "data_flow",
+      "label": "fixtures → scripts/seed-check.ts checks"
+    },
+    {
+      "from": "tests/api/seed-check.test.ts",
+      "to": "problems (global)",
+      "type": "data_flow",
+      "label": "scripts/seed-check.ts checks → problems (global)"
+    },
+    {
+      "from": "tests/api/seed-check.test.ts",
+      "to": "scripts/seed-check.ts, prisma/seed-demo-term.ts, prisma/seed-skill-tutors.ts, lib/tutoring/plan.ts",
       "type": "related",
       "label": ""
     },

@@ -162,7 +162,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/help-requests/route.ts",
-          "line": 148
+          "line": 150
         }
       ],
       "callers": [],
@@ -449,11 +449,11 @@
         {
           "symbol": "PATCH",
           "file": "app/api/academic/classes/[id]/route.ts",
-          "line": 12
+          "line": 13
         }
       ],
       "callers": [
-        "app/admin/classes/[id]/edit/EditClassForm.tsx:39"
+        "app/admin/classes/[id]/edit/EditClassForm.tsx:45"
       ],
       "stores": [
         "AuditEvent",
@@ -477,7 +477,7 @@
         }
       ],
       "callers": [
-        "app/admin/classes/[id]/edit/StudentManagement.tsx:54"
+        "app/admin/classes/[id]/edit/StudentManagement.tsx:60"
       ],
       "stores": [
         "AuditEvent",
@@ -496,7 +496,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/classes/route.ts",
-          "line": 15
+          "line": 16
         }
       ],
       "callers": [],
@@ -677,11 +677,11 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/classes/route.ts",
-          "line": 68
+          "line": 69
         }
       ],
       "callers": [
-        "app/admin/classes/create/CreateClassForm.tsx:44"
+        "app/admin/classes/create/CreateClassForm.tsx:45"
       ],
       "stores": [
         "AuditEvent",
@@ -796,15 +796,25 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
-          "line": 34
+          "line": 35
         }
       ],
       "callers": [],
       "stores": [
+        "AcademicProfile",
+        "AgeAssessmentHistory",
+        "AgeLessonCompletion",
         "AttendanceRecord",
         "AuditEvent",
+        "BadgeAward",
+        "BadgeDefinition",
         "CatchUpPackage",
-        "Session"
+        "Center",
+        "Notification",
+        "Session",
+        "SessionOutcome",
+        "StudentAgeAssessment",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -840,6 +850,25 @@
       "served": true
     },
     {
+      "method": "GET",
+      "path": "/api/academic/centre-settings/terms",
+      "handlers": [
+        {
+          "symbol": "GET",
+          "file": "app/api/academic/centre-settings/terms/route.ts",
+          "line": 21
+        }
+      ],
+      "callers": [],
+      "stores": [
+        "Center"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
       "method": "POST",
       "path": "/api/academic/classes/{id}/members",
       "handlers": [
@@ -850,13 +879,35 @@
         }
       ],
       "callers": [
-        "app/admin/classes/[id]/edit/StudentManagement.tsx:32"
+        "app/admin/classes/[id]/edit/StudentManagement.tsx:38"
       ],
       "stores": [
         "AuditEvent",
         "ClassCohort",
         "ClassMembership",
         "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academic/centre-settings/terms",
+      "handlers": [
+        {
+          "symbol": "PUT",
+          "file": "app/api/academic/centre-settings/terms/route.ts",
+          "line": 33
+        }
+      ],
+      "callers": [
+        "components/SchoolTermsForm.tsx:34"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Center"
       ],
       "resolution": [
         "exact"
@@ -1133,7 +1184,7 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
-          "line": 70
+          "line": 71
         }
       ],
       "callers": [
@@ -1141,10 +1192,14 @@
       ],
       "stores": [
         "AcademicProfile",
+        "AgeAssessmentHistory",
         "AgeAssessmentLesson",
         "AgeLessonCompletion",
         "AttendanceRecord",
         "AuditEvent",
+        "BadgeAward",
+        "BadgeDefinition",
+        "CatchUpPackage",
         "Center",
         "Notification",
         "PlatformSetting",
@@ -1191,17 +1246,27 @@
         {
           "symbol": "POST",
           "file": "app/api/academic/attendance/bulk/route.ts",
-          "line": 25
+          "line": 26
         }
       ],
       "callers": [
         "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90"
       ],
       "stores": [
+        "AcademicProfile",
+        "AgeAssessmentHistory",
+        "AgeLessonCompletion",
         "AttendanceRecord",
         "AuditEvent",
+        "BadgeAward",
+        "BadgeDefinition",
         "CatchUpPackage",
-        "Session"
+        "Center",
+        "Notification",
+        "Session",
+        "SessionOutcome",
+        "StudentAgeAssessment",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -1272,7 +1337,7 @@
         {
           "symbol": "GET",
           "file": "app/api/academic/help-requests/route.ts",
-          "line": 22
+          "line": 24
         }
       ],
       "callers": [],
@@ -1383,6 +1448,10 @@
     },
     {
       "path": "app/api/academic/centre-settings/supervisor-money/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/academic/centre-settings/terms/route.ts",
       "layer": "router"
     },
     {
@@ -1530,6 +1599,10 @@
       "layer": "frontend"
     },
     {
+      "path": "components/SchoolTermsForm.tsx",
+      "layer": "frontend"
+    },
+    {
       "path": "components/SupervisorMoneyForm.tsx",
       "layer": "frontend"
     },
@@ -1606,6 +1679,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/gamification-settings.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/gamification-utils.ts",
       "layer": "service"
     },
@@ -1615,6 +1692,10 @@
     },
     {
       "path": "lib/marking/tutor-load.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/rewards/badges.ts",
       "layer": "service"
     },
     {
@@ -1892,7 +1973,11 @@
       "kind": "postgres_table"
     },
     {
-      "name": "Exercise",
+      "name": "AgeAssessmentHistory",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SessionOutcome",
       "kind": "postgres_table"
     },
     {
@@ -1900,11 +1985,19 @@
       "kind": "postgres_table"
     },
     {
-      "name": "ExerciseAttempt",
+      "name": "BadgeDefinition",
       "kind": "postgres_table"
     },
     {
-      "name": "SessionOutcome",
+      "name": "BadgeAward",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Exercise",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "ExerciseAttempt",
       "kind": "postgres_table"
     },
     {
@@ -1961,6 +2054,12 @@
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/academic/centre-settings/supervisor-money.",
       "evidence": "app/api/academic/centre-settings/supervisor-money/route.ts"
+    },
+    {
+      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "severity": "info",
+      "message": "No static frontend caller was found for GET /api/academic/centre-settings/terms.",
+      "evidence": "app/api/academic/centre-settings/terms/route.ts"
     },
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
@@ -2314,7 +2413,7 @@
         "static_chain": [
           "no static caller found",
           "POST /api/academic/help-requests",
-          "app/api/academic/help-requests/route.ts:148",
+          "app/api/academic/help-requests/route.ts:150",
           "ActivityLog",
           "AuditEvent",
           "HelpRequest",
@@ -2323,7 +2422,7 @@
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/help-requests/route.ts:148"
+          "app/api/academic/help-requests/route.ts:150"
         ],
         "stores": [
           "ActivityLog",
@@ -2668,19 +2767,19 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:39",
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:45",
           "PATCH /api/academic/classes/{id}",
-          "app/api/academic/classes/[id]/route.ts:12",
+          "app/api/academic/classes/[id]/route.ts:13",
           "AuditEvent",
           "Center",
           "ClassCohort",
           "User"
         ],
         "caller_locations": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:39"
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:45"
         ],
         "handler_locations": [
-          "app/api/academic/classes/[id]/route.ts:12"
+          "app/api/academic/classes/[id]/route.ts:13"
         ],
         "stores": [
           "AuditEvent",
@@ -2698,7 +2797,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/[id]/edit/StudentManagement.tsx:54",
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:60",
           "DELETE /api/academic/classes/{id}/members",
           "app/api/academic/classes/[id]/members/route.ts:84",
           "AuditEvent",
@@ -2706,7 +2805,7 @@
           "ClassMembership"
         ],
         "caller_locations": [
-          "app/admin/classes/[id]/edit/StudentManagement.tsx:54"
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:60"
         ],
         "handler_locations": [
           "app/api/academic/classes/[id]/members/route.ts:84"
@@ -2728,12 +2827,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/classes",
-          "app/api/academic/classes/route.ts:15",
+          "app/api/academic/classes/route.ts:16",
           "ClassCohort"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/classes/route.ts:15"
+          "app/api/academic/classes/route.ts:16"
         ],
         "stores": [
           "ClassCohort"
@@ -2950,19 +3049,19 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/create/CreateClassForm.tsx:44",
+          "app/admin/classes/create/CreateClassForm.tsx:45",
           "POST /api/academic/classes",
-          "app/api/academic/classes/route.ts:68",
+          "app/api/academic/classes/route.ts:69",
           "AuditEvent",
           "Center",
           "ClassCohort",
           "User"
         ],
         "caller_locations": [
-          "app/admin/classes/create/CreateClassForm.tsx:44"
+          "app/admin/classes/create/CreateClassForm.tsx:45"
         ],
         "handler_locations": [
-          "app/api/academic/classes/route.ts:68"
+          "app/api/academic/classes/route.ts:69"
         ],
         "stores": [
           "AuditEvent",
@@ -3104,21 +3203,41 @@
         "static_chain": [
           "no static caller found",
           "POST /api/academic/sessions/{sessionId}/attendance",
-          "app/api/academic/sessions/[sessionId]/attendance/route.ts:34",
+          "app/api/academic/sessions/[sessionId]/attendance/route.ts:35",
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
           "CatchUpPackage",
-          "Session"
+          "Center",
+          "Notification",
+          "Session",
+          "SessionOutcome",
+          "StudentAgeAssessment",
+          "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/attendance/route.ts:34"
+          "app/api/academic/sessions/[sessionId]/attendance/route.ts:35"
         ],
         "stores": [
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
           "CatchUpPackage",
-          "Session"
+          "Center",
+          "Notification",
+          "Session",
+          "SessionOutcome",
+          "StudentAgeAssessment",
+          "User"
         ],
         "resolution": [
           "exact"
@@ -3164,11 +3283,33 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "GET /api/academic/centre-settings/terms",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/centre-settings/terms",
+          "app/api/academic/centre-settings/terms/route.ts:21",
+          "Center"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/centre-settings/terms/route.ts:21"
+        ],
+        "stores": [
+          "Center"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/academic/classes/{id}/members",
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/[id]/edit/StudentManagement.tsx:32",
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:38",
           "POST /api/academic/classes/{id}/members",
           "app/api/academic/classes/[id]/members/route.ts:12",
           "AuditEvent",
@@ -3177,7 +3318,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/admin/classes/[id]/edit/StudentManagement.tsx:32"
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:38"
         ],
         "handler_locations": [
           "app/api/academic/classes/[id]/members/route.ts:12"
@@ -3187,6 +3328,32 @@
           "ClassCohort",
           "ClassMembership",
           "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "PUT /api/academic/centre-settings/terms",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "components/SchoolTermsForm.tsx:34",
+          "PUT /api/academic/centre-settings/terms",
+          "app/api/academic/centre-settings/terms/route.ts:33",
+          "AuditEvent",
+          "Center"
+        ],
+        "caller_locations": [
+          "components/SchoolTermsForm.tsx:34"
+        ],
+        "handler_locations": [
+          "app/api/academic/centre-settings/terms/route.ts:33"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center"
         ],
         "resolution": [
           "exact"
@@ -3530,12 +3697,16 @@
         "static_chain": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102",
           "POST /api/academic/sessions/{sessionId}/wrap-up",
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70",
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:71",
           "AcademicProfile",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "Notification",
           "PlatformSetting",
@@ -3552,14 +3723,18 @@
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:102"
         ],
         "handler_locations": [
-          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70"
+          "app/api/academic/sessions/[sessionId]/wrap-up/route.ts:71"
         ],
         "stores": [
           "AcademicProfile",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "Notification",
           "PlatformSetting",
@@ -3610,23 +3785,43 @@
         "static_chain": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90",
           "POST /api/academic/attendance/bulk",
-          "app/api/academic/attendance/bulk/route.ts:25",
+          "app/api/academic/attendance/bulk/route.ts:26",
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
           "CatchUpPackage",
-          "Session"
+          "Center",
+          "Notification",
+          "Session",
+          "SessionOutcome",
+          "StudentAgeAssessment",
+          "User"
         ],
         "caller_locations": [
           "app/dashboard/tutor/attendance/[sessionId]/AttendanceMarkingClient.tsx:90"
         ],
         "handler_locations": [
-          "app/api/academic/attendance/bulk/route.ts:25"
+          "app/api/academic/attendance/bulk/route.ts:26"
         ],
         "stores": [
+          "AcademicProfile",
+          "AgeAssessmentHistory",
+          "AgeLessonCompletion",
           "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
           "CatchUpPackage",
-          "Session"
+          "Center",
+          "Notification",
+          "Session",
+          "SessionOutcome",
+          "StudentAgeAssessment",
+          "User"
         ],
         "resolution": [
           "exact"
@@ -3706,14 +3901,14 @@
         "static_chain": [
           "no static caller found",
           "GET /api/academic/help-requests",
-          "app/api/academic/help-requests/route.ts:22",
+          "app/api/academic/help-requests/route.ts:24",
           "Center",
           "HelpRequest",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/academic/help-requests/route.ts:22"
+          "app/api/academic/help-requests/route.ts:24"
         ],
         "stores": [
           "Center",

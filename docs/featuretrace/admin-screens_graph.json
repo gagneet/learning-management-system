@@ -1,0 +1,402 @@
+{
+  "tag": "admin-screens",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 11,
+  "nodes": [
+    {
+      "file": "app/admin/classes/[id]/edit/EditClassForm.tsx",
+      "tag": "admin-screens",
+      "layer": "frontend",
+      "description": "R2-12: edit a class: name, subject, tutor, dates and From Year / To Year (validated on the server).",
+      "data_flow": "fields → PATCH /api/academic/classes/[id] (centre from the session) → refresh (centre-scoped)",
+      "related": [
+        "app/admin/classes/[id]/edit/page.tsx, lib/admin/class-years.ts, app/api/academic/classes/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/classes/[id]/edit/StudentManagement.tsx",
+      "tag": "admin-screens",
+      "layer": "frontend",
+      "description": "R2-12: the students in a class: add from the centre's students, remove with a confirm.",
+      "data_flow": "page (members + centre students) → POST/DELETE /api/academic/classes/[id]/members → refresh (centre-scoped)",
+      "related": [
+        "app/admin/classes/[id]/edit/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/classes/[id]/edit/page.tsx",
+      "tag": "admin-screens",
+      "layer": "router",
+      "description": "R2-12: edit a class: one h1 (the class name), its details and \"Students in this class\".",
+      "data_flow": "auth() (admins, centre-scoped) → class + members, the centre's tutors and students → EditClassForm + StudentManagement",
+      "related": [
+        "app/admin/classes/[id]/edit/EditClassForm.tsx, app/admin/classes/[id]/edit/StudentManagement.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/courses/CourseStatusButton.tsx",
+      "tag": "admin-screens",
+      "layer": "frontend",
+      "description": "R2-12: Publish / Move to draft on a course row; the server's reason shows when it refuses.",
+      "data_flow": "click → PATCH /api/v1/courses/[id] { status } → refresh, or the refusal in words (centre-scoped)",
+      "related": [
+        "app/api/v1/courses/[id]/route.ts, app/admin/courses/page.tsx, lib/admin/course-publish.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/courses/page.tsx",
+      "tag": "admin-screens",
+      "layer": "frontend",
+      "description": "R2-12: lessons per course, \"No lessons\" on an empty published course, Publish / Move to draft (admins).",
+      "data_flow": "searchParams → parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre) → list",
+      "related": [
+        "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "app/api/v1/courses/[id]/route.ts",
+      "tag": "admin-screens",
+      "layer": "router",
+      "description": "R2-12: change a course's status (Draft / Published / Archived); publishing needs a lesson.",
+      "data_flow": "PATCH { status } → auth (super admin / centre admin) → course in the viewer's centre → publishBlock → update + audit (centre-scoped)",
+      "related": [
+        "lib/admin/course-publish.ts, app/admin/courses/CourseStatusButton.tsx, app/admin/courses/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/admin-screens.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/SuperAdminHome.tsx",
+      "tag": "admin-screens",
+      "layer": "frontend",
+      "description": "R2-12: super admin Home in the AetherLearn style: centres with counts, health, things waiting",
+      "data_flow": "app/dashboard/page.tsx (Prisma, every centre) → SuperAdminHomeProps → this view (global)",
+      "related": [
+        "app/dashboard/page.tsx, components/ui/Card.tsx, components/dashboard/ActionCardsSection.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/admin-screens.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/page.tsx",
+      "tag": "admin-screens",
+      "layer": "router",
+      "description": "R2-12: /dashboard sends each role to its Home; the super admin's Home is built here.",
+      "data_flow": "auth() → role redirect; SUPER_ADMIN → Prisma (every centre: counts, pending approvals, admin sign-ins, DB ping) → SuperAdminHome (global)",
+      "related": [
+        "app/dashboard/SuperAdminHome.tsx, lib/version.ts, components/dashboard/config/dashboardActions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "lib/admin/class-years.ts",
+      "tag": "admin-screens",
+      "layer": "domain",
+      "description": "R2-12: a class's year range in Australian school years (Foundation–Year 12), From ≤ To.",
+      "data_flow": "form value → parseYearRange → ClassCohort.gradeMin/gradeMax (0 = Foundation) (centre-scoped)",
+      "related": [
+        "app/api/academic/classes/route.ts, app/api/academic/classes/[id]/route.ts, app/admin/classes/create/CreateClassForm.tsx,",
+        "app/admin/classes/[id]/edit/EditClassForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/admin-screens.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/admin/course-publish.ts",
+      "tag": "admin-screens",
+      "layer": "domain",
+      "description": "R2-12: a course is published only once it has at least one lesson.",
+      "data_flow": "requested status + lesson count → publishBlock → PATCH /api/v1/courses/[id] (centre-scoped)",
+      "related": [
+        "app/api/v1/courses/[id]/route.ts, app/admin/courses/page.tsx, app/admin/courses/CourseStatusButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/admin-screens.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/admin-screens.test.ts",
+      "tag": "admin-screens",
+      "layer": "test",
+      "description": "R2-12: admin screens in the AetherLearn style and wording.",
+      "data_flow": "tests → parseYearRange · class routes · publishBlock · PATCH /api/v1/courses/[id] · crumbsFor · analyticsScope ·",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/classes/[id]/edit/EditClassForm.tsx",
+      "to": "PATCH /api/academic/classes/[id] (centre from the session)",
+      "type": "data_flow",
+      "label": "fields → PATCH /api/academic/classes/[id] (centre from the session)"
+    },
+    {
+      "from": "app/admin/classes/[id]/edit/EditClassForm.tsx",
+      "to": "refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/classes/[id] (centre from the session) → refresh (centre-scoped)"
+    },
+    {
+      "from": "app/admin/classes/[id]/edit/EditClassForm.tsx",
+      "to": "app/admin/classes/[id]/edit/page.tsx, lib/admin/class-years.ts, app/api/academic/classes/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/classes/[id]/edit/StudentManagement.tsx",
+      "to": "POST/DELETE /api/academic/classes/[id]/members",
+      "type": "data_flow",
+      "label": "page (members + centre students) → POST/DELETE /api/academic/classes/[id]/members"
+    },
+    {
+      "from": "app/admin/classes/[id]/edit/StudentManagement.tsx",
+      "to": "refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST/DELETE /api/academic/classes/[id]/members → refresh (centre-scoped)"
+    },
+    {
+      "from": "app/admin/classes/[id]/edit/StudentManagement.tsx",
+      "to": "app/admin/classes/[id]/edit/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/classes/[id]/edit/page.tsx",
+      "to": "class + members, the centre's tutors and students",
+      "type": "data_flow",
+      "label": "auth() (admins, centre-scoped) → class + members, the centre's tutors and students"
+    },
+    {
+      "from": "app/admin/classes/[id]/edit/page.tsx",
+      "to": "EditClassForm + StudentManagement",
+      "type": "data_flow",
+      "label": "class + members, the centre's tutors and students → EditClassForm + StudentManagement"
+    },
+    {
+      "from": "app/admin/classes/[id]/edit/page.tsx",
+      "to": "app/admin/classes/[id]/edit/EditClassForm.tsx, app/admin/classes/[id]/edit/StudentManagement.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/courses/CourseStatusButton.tsx",
+      "to": "PATCH /api/v1/courses/[id] { status }",
+      "type": "data_flow",
+      "label": "click → PATCH /api/v1/courses/[id] { status }"
+    },
+    {
+      "from": "app/admin/courses/CourseStatusButton.tsx",
+      "to": "refresh, or the refusal in words (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/v1/courses/[id] { status } → refresh, or the refusal in words (centre-scoped)"
+    },
+    {
+      "from": "app/admin/courses/CourseStatusButton.tsx",
+      "to": "app/api/v1/courses/[id]/route.ts, app/admin/courses/page.tsx, lib/admin/course-publish.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "parseListParams(ADMIN_COURSES_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ADMIN_COURSES_SPEC)"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "adminCoursesWhere (centre)",
+      "type": "data_flow",
+      "label": "parseListParams(ADMIN_COURSES_SPEC) → adminCoursesWhere (centre)"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "list",
+      "type": "data_flow",
+      "label": "adminCoursesWhere (centre) → list"
+    },
+    {
+      "from": "app/admin/courses/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*, components/templates/ListPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/courses/[id]/route.ts",
+      "to": "auth (super admin / centre admin)",
+      "type": "data_flow",
+      "label": "PATCH { status } → auth (super admin / centre admin)"
+    },
+    {
+      "from": "app/api/v1/courses/[id]/route.ts",
+      "to": "course in the viewer's centre",
+      "type": "data_flow",
+      "label": "auth (super admin / centre admin) → course in the viewer's centre"
+    },
+    {
+      "from": "app/api/v1/courses/[id]/route.ts",
+      "to": "publishBlock",
+      "type": "data_flow",
+      "label": "course in the viewer's centre → publishBlock"
+    },
+    {
+      "from": "app/api/v1/courses/[id]/route.ts",
+      "to": "update + audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "publishBlock → update + audit (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/courses/[id]/route.ts",
+      "to": "lib/admin/course-publish.ts, app/admin/courses/CourseStatusButton.tsx, app/admin/courses/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/SuperAdminHome.tsx",
+      "to": "SuperAdminHomeProps",
+      "type": "data_flow",
+      "label": "app/dashboard/page.tsx (Prisma, every centre) → SuperAdminHomeProps"
+    },
+    {
+      "from": "app/dashboard/SuperAdminHome.tsx",
+      "to": "this view (global)",
+      "type": "data_flow",
+      "label": "SuperAdminHomeProps → this view (global)"
+    },
+    {
+      "from": "app/dashboard/SuperAdminHome.tsx",
+      "to": "app/dashboard/page.tsx, components/ui/Card.tsx, components/dashboard/ActionCardsSection.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/page.tsx",
+      "to": "role redirect; SUPER_ADMIN",
+      "type": "data_flow",
+      "label": "auth() → role redirect; SUPER_ADMIN"
+    },
+    {
+      "from": "app/dashboard/page.tsx",
+      "to": "Prisma (every centre: counts, pending approvals, admin sign-ins, DB ping)",
+      "type": "data_flow",
+      "label": "role redirect; SUPER_ADMIN → Prisma (every centre: counts, pending approvals, admin sign-ins, DB ping)"
+    },
+    {
+      "from": "app/dashboard/page.tsx",
+      "to": "SuperAdminHome (global)",
+      "type": "data_flow",
+      "label": "Prisma (every centre: counts, pending approvals, admin sign-ins, DB ping) → SuperAdminHome (global)"
+    },
+    {
+      "from": "app/dashboard/page.tsx",
+      "to": "app/dashboard/SuperAdminHome.tsx, lib/version.ts, components/dashboard/config/dashboardActions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/admin/class-years.ts",
+      "to": "parseYearRange",
+      "type": "data_flow",
+      "label": "form value → parseYearRange"
+    },
+    {
+      "from": "lib/admin/class-years.ts",
+      "to": "ClassCohort.gradeMin/gradeMax (0 = Foundation) (centre-scoped)",
+      "type": "data_flow",
+      "label": "parseYearRange → ClassCohort.gradeMin/gradeMax (0 = Foundation) (centre-scoped)"
+    },
+    {
+      "from": "lib/admin/class-years.ts",
+      "to": "app/api/academic/classes/route.ts, app/api/academic/classes/[id]/route.ts, app/admin/classes/create/CreateClassForm.tsx,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/admin/class-years.ts",
+      "to": "app/admin/classes/[id]/edit/EditClassForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/admin/course-publish.ts",
+      "to": "publishBlock",
+      "type": "data_flow",
+      "label": "requested status + lesson count → publishBlock"
+    },
+    {
+      "from": "lib/admin/course-publish.ts",
+      "to": "PATCH /api/v1/courses/[id] (centre-scoped)",
+      "type": "data_flow",
+      "label": "publishBlock → PATCH /api/v1/courses/[id] (centre-scoped)"
+    },
+    {
+      "from": "lib/admin/course-publish.ts",
+      "to": "app/api/v1/courses/[id]/route.ts, app/admin/courses/page.tsx, app/admin/courses/CourseStatusButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/admin-screens.test.ts",
+      "to": "parseYearRange · class routes · publishBlock · PATCH /api/v1/courses/[id] · crumbsFor · analyticsScope ·",
+      "type": "data_flow",
+      "label": "tests → parseYearRange · class routes · publishBlock · PATCH /api/v1/courses/[id] · crumbsFor · analyticsScope ·"
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

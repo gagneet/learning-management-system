@@ -1,4 +1,4 @@
-# R2-11: Give the assessor something to mark (done in PR with R2-13, P2)
+# R2-11: Give the assessor something to mark (done in 2.2.0, PR #139, P2)
 
 **Seen (Asha Patel)**: marking queue 0, promotion tests 0, moderation 0; the four turnaround charts are "—". The Home tile says
 "Waiting past SLA now 1 · 4 in the queue" while the queue page says nothing is waiting. Rubrics are read-only (correct).

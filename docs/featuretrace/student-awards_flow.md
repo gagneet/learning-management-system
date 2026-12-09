@@ -26,7 +26,7 @@ flowchart LR
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_dashboard_student_awards_page_tsx_0["auth()"]
-    n_flow_n_app_dashboard_student_awards_page_tsx_1["gamificationFor(centre).prizeShop (else 404)"]
+    n_flow_n_app_dashboard_student_awards_page_tsx_1["gamificationFor(centre).prizeShop (else a page that says there is no shop, R2-9)"]
     n_flow_n_app_dashboard_student_awards_page_tsx_0 --> n_flow_n_app_dashboard_student_awards_page_tsx_1
     n_flow_n_app_dashboard_student_awards_page_tsx_2["Prisma (own redemptions, centre prizes)"]
     n_flow_n_app_dashboard_student_awards_page_tsx_1 --> n_flow_n_app_dashboard_student_awards_page_tsx_2

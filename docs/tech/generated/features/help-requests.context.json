@@ -10,7 +10,7 @@
       "path": "/api/v1/help-requests",
       "handlers": [],
       "callers": [
-        "app/dashboard/student/help/StudentHelpClient.tsx:40"
+        "app/dashboard/student/help/StudentHelpClient.tsx:44"
       ],
       "stores": [],
       "resolution": [],
@@ -42,12 +42,12 @@
         "direction": "feature endpoint",
         "served": false,
         "static_chain": [
-          "app/dashboard/student/help/StudentHelpClient.tsx:40",
+          "app/dashboard/student/help/StudentHelpClient.tsx:44",
           "POST /api/v1/help-requests",
           "no handler found"
         ],
         "caller_locations": [
-          "app/dashboard/student/help/StudentHelpClient.tsx:40"
+          "app/dashboard/student/help/StudentHelpClient.tsx:44"
         ],
         "handler_locations": [],
         "stores": [],

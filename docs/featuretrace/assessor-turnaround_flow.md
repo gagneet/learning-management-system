@@ -21,7 +21,7 @@ flowchart LR
     n_flow_n_app_dashboard_assessor_turnaround_page_tsx_0["auth()"]
     n_flow_n_app_dashboard_assessor_turnaround_page_tsx_1["MARKING_QUEUE_VIEW"]
     n_flow_n_app_dashboard_assessor_turnaround_page_tsx_0 --> n_flow_n_app_dashboard_assessor_turnaround_page_tsx_1
-    n_flow_n_app_dashboard_assessor_turnaround_page_tsx_2["loadReleasedMarks + loadQueue (centre-scoped)"]
+    n_flow_n_app_dashboard_assessor_turnaround_page_tsx_2["loadReleasedMarks + loadQueue (viewer's items, the same count as the queue page) (centre-scoped)"]
     n_flow_n_app_dashboard_assessor_turnaround_page_tsx_1 --> n_flow_n_app_dashboard_assessor_turnaround_page_tsx_2
     n_flow_n_app_dashboard_assessor_turnaround_page_tsx_3["turnaroundSummary"]
     n_flow_n_app_dashboard_assessor_turnaround_page_tsx_2 --> n_flow_n_app_dashboard_assessor_turnaround_page_tsx_3

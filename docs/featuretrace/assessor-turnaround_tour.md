@@ -22,7 +22,7 @@
 
 > My turnaround (template G): median hand-in → release hours and 48 h SLA breaches, mine and the centre's.
 
-**Data flow:** auth() → MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (centre-scoped) → turnaroundSummary → AnalyticsPage
+**Data flow:** auth() → MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (viewer's items, the same count as the queue page) (centre-scoped) → turnaroundSummary → AnalyticsPage
 
 **Related files:**
 - `lib/marking/turnaround.ts, lib/marking/load.ts, components/charts/LineChart.tsx, components/charts/BarChart.tsx`

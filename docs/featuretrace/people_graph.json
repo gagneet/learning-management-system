@@ -1,7 +1,7 @@
 {
   "tag": "people",
   "generated_by": "repolens featuretrace map",
-  "node_count": 15,
+  "node_count": 25,
   "nodes": [
     {
       "file": "app/admin/users/PeopleForms.tsx",
@@ -51,6 +51,21 @@
       "line_no": 1
     },
     {
+      "file": "app/admin/users/import/page.tsx",
+      "tag": "people",
+      "layer": "frontend",
+      "description": "R2-5c: \"Import families\": the CSV template, then a dry run with a result per row, then apply; new parents invited after.",
+      "data_flow": "session (centre admin / supervisor) → ImportForm → POST /api/v1/people/import → POST /api/v1/people/[id]/invite (centre-scoped)",
+      "related": [
+        "app/admin/users/PeopleForms.tsx, lib/people-import.ts, app/api/v1/people/import/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "app/admin/users/staff/new/page.tsx",
       "tag": "people",
       "layer": "frontend",
@@ -63,6 +78,23 @@
       "collections": [],
       "tables": [],
       "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/invitations/accept/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "R2-5c: accept an invitation (no sign-in): the token's hash finds it; unused, unexpired, account active;",
+      "data_flow": "POST { token, password } → hashToken → Invitation → passwordProblem → $transaction(updateMany usedAt null → user.password) → auditUpdate (centre-scoped)",
+      "related": [
+        "lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/invitations.test.ts"
+      ],
       "line_no": 1
     },
     {
@@ -117,6 +149,23 @@
       "line_no": 1
     },
     {
+      "file": "app/api/v1/people/[id]/invite/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "R2-5c: send an invitation link (first password, or \"send a new link\" as the reset); older unused links stop working.",
+      "data_flow": "POST → familyRequest → person (same centre, accountBlock, active) → Invitation (sha256 only) → sendEmail | link back once → auditCreate (centre-scoped)",
+      "related": [
+        "lib/invitations.ts, lib/staff.ts (accountBlock), app/api/invitations/accept/route.ts, app/admin/users/PeopleForms.tsx (InviteButton)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/invitations.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "app/api/v1/people/[id]/route.ts",
       "tag": "people",
       "layer": "router",
@@ -130,6 +179,23 @@
       "tables": [],
       "tests": [
         "tests/api/people.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/people/import/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "R2-5c: import families from a CSV: \"dry-run\" returns a result per row; \"apply\" does the same in one",
+      "data_flow": "POST { csv, mode } → familyRequest → readImport → prisma.user.findMany (emails) → planImport → $transaction(create/update) → auditCreate/auditUpdate (centre-scoped)",
+      "related": [
+        "lib/people-import.ts, lib/people.ts, app/admin/users/import/page.tsx, app/api/v1/people/[id]/invite/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/people-import.test.ts"
       ],
       "line_no": 1
     },
@@ -151,6 +217,57 @@
       "line_no": 1
     },
     {
+      "file": "app/invite/[token]/InviteForm.tsx",
+      "tag": "people",
+      "layer": "frontend",
+      "description": "R2-5c: choose a password from an invitation link (twice, to catch a typo); then sign in.",
+      "data_flow": "form → POST /api/invitations/accept { token, password } → /login?password=set (centre-scoped)",
+      "related": [
+        "app/invite/[token]/page.tsx, app/api/invitations/accept/route.ts, lib/invitations.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/invitations.test.ts (route and rules)"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/invite/[token]/page.tsx",
+      "tag": "people",
+      "layer": "frontend",
+      "description": "R2-5c: /invite/[token] (no sign-in): a valid link shows \"Choose your password\"; anything else one calm message.",
+      "data_flow": "token → hashToken → Invitation (unused, unexpired, account active) → InviteForm → POST /api/invitations/accept → /login?password=set (centre-scoped)",
+      "related": [
+        "lib/invitations.ts, app/api/invitations/accept/route.ts, app/invite/[token]/InviteForm.tsx, app/login/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/invitations.test.ts (route and rules)"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/invitations.ts",
+      "tag": "people",
+      "layer": "domain",
+      "description": "R2-5c: invitation rules (pure): a 256-bit token whose sha256 alone is stored, its life, the password rule.",
+      "data_flow": "invite route → newInviteToken → Invitation.tokenHash; /invite/[token] + accept route → hashToken lookup, passwordProblem (centre-scoped)",
+      "related": [
+        "app/api/v1/people/[id]/invite/route.ts, app/api/invitations/accept/route.ts, app/invite/[token]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/invitations.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/people-db.ts",
       "tag": "people",
       "layer": "service",
@@ -164,6 +281,23 @@
       "tables": [],
       "tests": [
         "tests/api/people.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/people-import.ts",
+      "tag": "people",
+      "layer": "domain",
+      "description": "R2-5c: the family import (pure): the CSV template, an RFC 4180 parser, each row checked with personFields,",
+      "data_flow": "CSV text → parseCsv → readImport (columns, personFields, duplicates in the file) → planImport (existing users) → POST /api/v1/people/import (centre-scoped)",
+      "related": [
+        "lib/people.ts, app/api/v1/people/import/route.ts, app/admin/users/import/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/people-import.test.ts"
       ],
       "line_no": 1
     },
@@ -208,7 +342,7 @@
       "description": "R2-5b: the staff rules (pure): who adds which role, which moves need an approval, who may approve.",
       "data_flow": "actor role + target role → canAssignRole / roleChange / roleChangeBlock → staff routes and approvals (centre-scoped)",
       "related": [
-        "lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/governance/approvals/[id]/approve/route.ts"
+        "lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/v1/people/[id]/invite/route.ts (accountBlock), app/api/governance/approvals/[id]/approve/route.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -216,6 +350,32 @@
       "tests": [
         "tests/api/staff.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/invitations.test.ts",
+      "tag": "people",
+      "layer": "test",
+      "description": "R2-5c: invitation links set a first password (and are the reset): sha256 stored, 7 days, single-use.",
+      "data_flow": "tests → newInviteToken · hashToken · passwordProblem (pure) · POST /api/v1/people/[id]/invite · POST /api/invitations/accept",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/people-import.test.ts",
+      "tag": "people",
+      "layer": "test",
+      "description": "R2-5c: families imported from a CSV (one row per student): dry run with a per-row result, then apply.",
+      "data_flow": "tests → parseCsv · readImport · planImport (pure) · POST /api/v1/people/import (dry run, apply)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -301,6 +461,30 @@
       "label": ""
     },
     {
+      "from": "app/admin/users/import/page.tsx",
+      "to": "ImportForm",
+      "type": "data_flow",
+      "label": "session (centre admin / supervisor) → ImportForm"
+    },
+    {
+      "from": "app/admin/users/import/page.tsx",
+      "to": "POST /api/v1/people/import",
+      "type": "data_flow",
+      "label": "ImportForm → POST /api/v1/people/import"
+    },
+    {
+      "from": "app/admin/users/import/page.tsx",
+      "to": "POST /api/v1/people/[id]/invite (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/people/import → POST /api/v1/people/[id]/invite (centre-scoped)"
+    },
+    {
+      "from": "app/admin/users/import/page.tsx",
+      "to": "app/admin/users/PeopleForms.tsx, lib/people-import.ts, app/api/v1/people/import/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "app/admin/users/staff/new/page.tsx",
       "to": "canAssignRole",
       "type": "data_flow",
@@ -321,6 +505,48 @@
     {
       "from": "app/admin/users/staff/new/page.tsx",
       "to": "app/admin/users/PeopleForms.tsx, lib/staff.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/invitations/accept/route.ts",
+      "to": "hashToken",
+      "type": "data_flow",
+      "label": "POST { token, password } → hashToken"
+    },
+    {
+      "from": "app/api/invitations/accept/route.ts",
+      "to": "Invitation",
+      "type": "data_flow",
+      "label": "hashToken → Invitation"
+    },
+    {
+      "from": "app/api/invitations/accept/route.ts",
+      "to": "passwordProblem",
+      "type": "data_flow",
+      "label": "Invitation → passwordProblem"
+    },
+    {
+      "from": "app/api/invitations/accept/route.ts",
+      "to": "$transaction(updateMany usedAt null",
+      "type": "data_flow",
+      "label": "passwordProblem → $transaction(updateMany usedAt null"
+    },
+    {
+      "from": "app/api/invitations/accept/route.ts",
+      "to": "user.password)",
+      "type": "data_flow",
+      "label": "$transaction(updateMany usedAt null → user.password)"
+    },
+    {
+      "from": "app/api/invitations/accept/route.ts",
+      "to": "auditUpdate (centre-scoped)",
+      "type": "data_flow",
+      "label": "user.password) → auditUpdate (centre-scoped)"
+    },
+    {
+      "from": "app/api/invitations/accept/route.ts",
+      "to": "lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts",
       "type": "related",
       "label": ""
     },
@@ -409,6 +635,42 @@
       "label": ""
     },
     {
+      "from": "app/api/v1/people/[id]/invite/route.ts",
+      "to": "familyRequest",
+      "type": "data_flow",
+      "label": "POST → familyRequest"
+    },
+    {
+      "from": "app/api/v1/people/[id]/invite/route.ts",
+      "to": "person (same centre, accountBlock, active)",
+      "type": "data_flow",
+      "label": "familyRequest → person (same centre, accountBlock, active)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/invite/route.ts",
+      "to": "Invitation (sha256 only)",
+      "type": "data_flow",
+      "label": "person (same centre, accountBlock, active) → Invitation (sha256 only)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/invite/route.ts",
+      "to": "sendEmail | link back once",
+      "type": "data_flow",
+      "label": "Invitation (sha256 only) → sendEmail | link back once"
+    },
+    {
+      "from": "app/api/v1/people/[id]/invite/route.ts",
+      "to": "auditCreate (centre-scoped)",
+      "type": "data_flow",
+      "label": "sendEmail | link back once → auditCreate (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/invite/route.ts",
+      "to": "lib/invitations.ts, lib/staff.ts (accountBlock), app/api/invitations/accept/route.ts, app/admin/users/PeopleForms.tsx (InviteButton)",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "app/api/v1/people/[id]/route.ts",
       "to": "familyRequest",
       "type": "data_flow",
@@ -441,6 +703,48 @@
     {
       "from": "app/api/v1/people/[id]/route.ts",
       "to": "lib/people.ts, lib/people-db.ts, lib/auth.ts (signInBlocked), app/admin/users/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/people/import/route.ts",
+      "to": "familyRequest",
+      "type": "data_flow",
+      "label": "POST { csv, mode } → familyRequest"
+    },
+    {
+      "from": "app/api/v1/people/import/route.ts",
+      "to": "readImport",
+      "type": "data_flow",
+      "label": "familyRequest → readImport"
+    },
+    {
+      "from": "app/api/v1/people/import/route.ts",
+      "to": "prisma.user.findMany (emails)",
+      "type": "data_flow",
+      "label": "readImport → prisma.user.findMany (emails)"
+    },
+    {
+      "from": "app/api/v1/people/import/route.ts",
+      "to": "planImport",
+      "type": "data_flow",
+      "label": "prisma.user.findMany (emails) → planImport"
+    },
+    {
+      "from": "app/api/v1/people/import/route.ts",
+      "to": "$transaction(create/update)",
+      "type": "data_flow",
+      "label": "planImport → $transaction(create/update)"
+    },
+    {
+      "from": "app/api/v1/people/import/route.ts",
+      "to": "auditCreate/auditUpdate (centre-scoped)",
+      "type": "data_flow",
+      "label": "$transaction(create/update) → auditCreate/auditUpdate (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/people/import/route.ts",
+      "to": "lib/people-import.ts, lib/people.ts, app/admin/users/import/page.tsx, app/api/v1/people/[id]/invite/route.ts",
       "type": "related",
       "label": ""
     },
@@ -481,6 +785,84 @@
       "label": ""
     },
     {
+      "from": "app/invite/[token]/InviteForm.tsx",
+      "to": "POST /api/invitations/accept { token, password }",
+      "type": "data_flow",
+      "label": "form → POST /api/invitations/accept { token, password }"
+    },
+    {
+      "from": "app/invite/[token]/InviteForm.tsx",
+      "to": "/login?password=set (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/invitations/accept { token, password } → /login?password=set (centre-scoped)"
+    },
+    {
+      "from": "app/invite/[token]/InviteForm.tsx",
+      "to": "app/invite/[token]/page.tsx, app/api/invitations/accept/route.ts, lib/invitations.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/invite/[token]/page.tsx",
+      "to": "hashToken",
+      "type": "data_flow",
+      "label": "token → hashToken"
+    },
+    {
+      "from": "app/invite/[token]/page.tsx",
+      "to": "Invitation (unused, unexpired, account active)",
+      "type": "data_flow",
+      "label": "hashToken → Invitation (unused, unexpired, account active)"
+    },
+    {
+      "from": "app/invite/[token]/page.tsx",
+      "to": "InviteForm",
+      "type": "data_flow",
+      "label": "Invitation (unused, unexpired, account active) → InviteForm"
+    },
+    {
+      "from": "app/invite/[token]/page.tsx",
+      "to": "POST /api/invitations/accept",
+      "type": "data_flow",
+      "label": "InviteForm → POST /api/invitations/accept"
+    },
+    {
+      "from": "app/invite/[token]/page.tsx",
+      "to": "/login?password=set (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/invitations/accept → /login?password=set (centre-scoped)"
+    },
+    {
+      "from": "app/invite/[token]/page.tsx",
+      "to": "lib/invitations.ts, app/api/invitations/accept/route.ts, app/invite/[token]/InviteForm.tsx, app/login/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/invitations.ts",
+      "to": "newInviteToken",
+      "type": "data_flow",
+      "label": "invite route → newInviteToken"
+    },
+    {
+      "from": "lib/invitations.ts",
+      "to": "Invitation.tokenHash; /invite/[token] + accept route",
+      "type": "data_flow",
+      "label": "newInviteToken → Invitation.tokenHash; /invite/[token] + accept route"
+    },
+    {
+      "from": "lib/invitations.ts",
+      "to": "hashToken lookup, passwordProblem (centre-scoped)",
+      "type": "data_flow",
+      "label": "Invitation.tokenHash; /invite/[token] + accept route → hashToken lookup, passwordProblem (centre-scoped)"
+    },
+    {
+      "from": "lib/invitations.ts",
+      "to": "app/api/v1/people/[id]/invite/route.ts, app/api/invitations/accept/route.ts, app/invite/[token]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/people-db.ts",
       "to": "familyRequest (role check, preventCentreIdInjection, centre \"today\")",
       "type": "data_flow",
@@ -495,6 +877,36 @@
     {
       "from": "lib/people-db.ts",
       "to": "lib/people.ts, app/api/v1/families/route.ts, app/api/v1/families/[id]/students/route.ts, app/api/v1/people/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/people-import.ts",
+      "to": "parseCsv",
+      "type": "data_flow",
+      "label": "CSV text → parseCsv"
+    },
+    {
+      "from": "lib/people-import.ts",
+      "to": "readImport (columns, personFields, duplicates in the file)",
+      "type": "data_flow",
+      "label": "parseCsv → readImport (columns, personFields, duplicates in the file)"
+    },
+    {
+      "from": "lib/people-import.ts",
+      "to": "planImport (existing users)",
+      "type": "data_flow",
+      "label": "readImport (columns, personFields, duplicates in the file) → planImport (existing users)"
+    },
+    {
+      "from": "lib/people-import.ts",
+      "to": "POST /api/v1/people/import (centre-scoped)",
+      "type": "data_flow",
+      "label": "planImport (existing users) → POST /api/v1/people/import (centre-scoped)"
+    },
+    {
+      "from": "lib/people-import.ts",
+      "to": "lib/people.ts, app/api/v1/people/import/route.ts, app/admin/users/import/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -554,9 +966,21 @@
     },
     {
       "from": "lib/staff.ts",
-      "to": "lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/governance/approvals/[id]/approve/route.ts",
+      "to": "lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/v1/people/[id]/invite/route.ts (accountBlock), app/api/governance/approvals/[id]/approve/route.ts",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "tests/api/invitations.test.ts",
+      "to": "newInviteToken · hashToken · passwordProblem (pure) · POST /api/v1/people/[id]/invite · POST /api/invitations/accept",
+      "type": "data_flow",
+      "label": "tests → newInviteToken · hashToken · passwordProblem (pure) · POST /api/v1/people/[id]/invite · POST /api/invitations/accept"
+    },
+    {
+      "from": "tests/api/people-import.test.ts",
+      "to": "parseCsv · readImport · planImport (pure) · POST /api/v1/people/import (dry run, apply)",
+      "type": "data_flow",
+      "label": "tests → parseCsv · readImport · planImport (pure) · POST /api/v1/people/import (dry run, apply)"
     },
     {
       "from": "tests/api/people.test.ts",

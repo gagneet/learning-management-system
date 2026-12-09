@@ -57,7 +57,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 20
+          "line": 21
         }
       ],
       "callers": [],
@@ -119,23 +119,29 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
-          "line": 128
+          "line": 129
         }
       ],
       "callers": [
-        "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:112",
+        "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:115",
         "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252"
       ],
       "stores": [
         "AcademicProfile",
+        "AgeAssessmentHistory",
         "AgeAssessmentLesson",
         "AgeLessonCompletion",
         "AgePromotionTest",
+        "AttendanceRecord",
         "AuditEvent",
+        "BadgeAward",
+        "BadgeDefinition",
+        "CatchUpPackage",
         "Center",
         "GamificationProfile",
         "Notification",
         "PlatformSetting",
+        "SessionOutcome",
         "StudentAgeAssessment",
         "User",
         "WorkMark",
@@ -227,6 +233,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/rewards/badges.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/tutoring/mastery-rules-db.ts",
       "layer": "service"
     },
@@ -264,6 +274,14 @@
     },
     {
       "path": "prisma/migrations/20261208140000_session_wrap_up/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209130000_attendance_location/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209140000_attendance_parent_notice/migration.sql",
       "layer": "model"
     },
     {
@@ -321,6 +339,18 @@
       "kind": "postgres_table"
     },
     {
+      "name": "CatchUpPackage",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SessionOutcome",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AttendanceRecord",
+      "kind": "postgres_table"
+    },
+    {
       "name": "AcademicProfile",
       "kind": "postgres_table"
     },
@@ -342,6 +372,14 @@
     },
     {
       "name": "AgePromotionTest",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "BadgeDefinition",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "BadgeAward",
       "kind": "postgres_table"
     }
   ],
@@ -439,13 +477,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/student-placements/{id}/lesson-completions",
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:20",
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:21",
           "AgeLessonCompletion",
           "StudentAgeAssessment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:20"
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:21"
         ],
         "stores": [
           "AgeLessonCompletion",
@@ -513,41 +551,53 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:112",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:115",
           "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252",
           "POST /api/v1/student-placements/{id}/lesson-completions",
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:128",
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129",
           "AcademicProfile",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionTest",
+          "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "GamificationProfile",
           "Notification",
           "PlatformSetting",
+          "SessionOutcome",
           "StudentAgeAssessment",
           "User",
           "WorkMark",
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:112",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:115",
           "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252"
         ],
         "handler_locations": [
-          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:128"
+          "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129"
         ],
         "stores": [
           "AcademicProfile",
+          "AgeAssessmentHistory",
           "AgeAssessmentLesson",
           "AgeLessonCompletion",
           "AgePromotionTest",
+          "AttendanceRecord",
           "AuditEvent",
+          "BadgeAward",
+          "BadgeDefinition",
+          "CatchUpPackage",
           "Center",
           "GamificationProfile",
           "Notification",
           "PlatformSetting",
+          "SessionOutcome",
           "StudentAgeAssessment",
           "User",
           "WorkMark",

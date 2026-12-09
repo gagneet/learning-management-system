@@ -41,7 +41,7 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     subgraph n_data["🗄 Data Stores"]
-        n_tbl_ExerciseAttempt__firstTry__the_first_verdict_pe_8a05ff54[("ExerciseAttempt (firstTry: the first verdict per question)<br/><small>Table</small>")]
+        n_tbl_ExerciseAttempt__firstTry__the_first_verdict_pe_8abce159[("ExerciseAttempt (firstTry: the first verdict per question; itemSupport: wrong tries and 'answer shown' per question, R2-8)<br/><small>Table</small>")]
     end
     style n_data fill:#dbeafe,color:#1e3a5f
 
@@ -49,11 +49,11 @@ flowchart LR
     n_flow_n_app_api_v1_exercises__id__check_route_ts_0["lesson player Check"]
     n_flow_n_app_api_v1_exercises__id__check_route_ts_1["POST /api/v1/exercises/[id]/check"]
     n_flow_n_app_api_v1_exercises__id__check_route_ts_0 --> n_flow_n_app_api_v1_exercises__id__check_route_ts_1
-    n_flow_n_app_api_v1_exercises__id__check_route_ts_2["checkOneAnswer (gradeAnswers)"]
+    n_flow_n_app_api_v1_exercises__id__check_route_ts_2["checkWithSupport (gradeAnswers)"]
     n_flow_n_app_api_v1_exercises__id__check_route_ts_1 --> n_flow_n_app_api_v1_exercises__id__check_route_ts_2
-    n_flow_n_app_api_v1_exercises__id__check_route_ts_3["{ correct, explanation? }"]
+    n_flow_n_app_api_v1_exercises__id__check_route_ts_3["{ correct, explanation?, hint?, shown? }"]
     n_flow_n_app_api_v1_exercises__id__check_route_ts_2 --> n_flow_n_app_api_v1_exercises__id__check_route_ts_3
-    n_flow_n_app_api_v1_exercises__id__check_route_ts_3 --> n_tbl_ExerciseAttempt__firstTry__the_first_verdict_pe_8a05ff54
+    n_flow_n_app_api_v1_exercises__id__check_route_ts_3 --> n_tbl_ExerciseAttempt__firstTry__the_first_verdict_pe_8abce159
     n_flow_n_app_dashboard_student_assessment__placementI_b7cbf9c0["page"]
     n_flow_n_app_dashboard_student_assessment__placementI_3b375014["LessonDetailClient"]
     n_flow_n_app_dashboard_student_assessment__placementI_b7cbf9c0 --> n_flow_n_app_dashboard_student_assessment__placementI_3b375014

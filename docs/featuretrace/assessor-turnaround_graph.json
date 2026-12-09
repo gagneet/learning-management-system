@@ -8,7 +8,7 @@
       "tag": "assessor-turnaround",
       "layer": "router",
       "description": "My turnaround (template G): median hand-in → release hours and 48 h SLA breaches, mine and the centre's.",
-      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (centre-scoped) → turnaroundSummary → AnalyticsPage",
+      "data_flow": "auth() → MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (viewer's items, the same count as the queue page) (centre-scoped) → turnaroundSummary → AnalyticsPage",
       "related": [
         "lib/marking/turnaround.ts, lib/marking/load.ts, components/charts/LineChart.tsx, components/charts/BarChart.tsx"
       ],
@@ -29,7 +29,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 357
+      "line_no": 363
     },
     {
       "file": "lib/marking/turnaround.ts",
@@ -58,15 +58,15 @@
     },
     {
       "from": "app/dashboard/assessor/turnaround/page.tsx",
-      "to": "loadReleasedMarks + loadQueue (centre-scoped)",
+      "to": "loadReleasedMarks + loadQueue (viewer's items, the same count as the queue page) (centre-scoped)",
       "type": "data_flow",
-      "label": "MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (centre-scoped)"
+      "label": "MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (viewer's items, the same count as the queue page) (centre-scoped)"
     },
     {
       "from": "app/dashboard/assessor/turnaround/page.tsx",
       "to": "turnaroundSummary",
       "type": "data_flow",
-      "label": "loadReleasedMarks + loadQueue (centre-scoped) → turnaroundSummary"
+      "label": "loadReleasedMarks + loadQueue (viewer's items, the same count as the queue page) (centre-scoped) → turnaroundSummary"
     },
     {
       "from": "app/dashboard/assessor/turnaround/page.tsx",

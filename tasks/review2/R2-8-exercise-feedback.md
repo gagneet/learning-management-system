@@ -1,4 +1,4 @@
-# R2-8: Exercise feedback that helps on the second try (built, branch `r2-8-9-student-band`, with R2-9)
+# R2-8: Exercise feedback that helps on the second try (done: items 1–2 in 2.1.1 (CUR-8), the rest in 2.2.0, PR #138)
 
 **Decision (2026-12-09)**: three wrong tries before the worked answer (as built in CUR-8, PR #128: `revealAfter`, fewer when a multiple-choice question would run out of options).
 

@@ -18,6 +18,7 @@ flowchart LR
 
     subgraph n_test["🧪 Test"]
         n_tests_api_student_band_test_ts["student-band.test.ts<br/><small>D4 base band from date of birth (no Year level fie…</small>"]
+        n_tests_api_student_young_band_test_ts["student-young-band.test.ts<br/><small>R2-9: the pages behind Home for ages 5–8 (help, pl…</small>"]
         n_tests_young_band_spec_ts["young-band.spec.ts<br/><small>E2E: young band (D4) from the server, one-tap help…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -47,5 +48,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_student_band_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_student_band_test_ts,n_tests_young_band_spec_ts testClass
+    class n_tests_api_student_band_test_ts,n_tests_api_student_young_band_test_ts,n_tests_young_band_spec_ts testClass
 ```

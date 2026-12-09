@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:358"
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:359"
       ],
       "stores": [
         "AuditEvent",
@@ -112,7 +112,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:358",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:359",
           "POST /api/v1/student-traits",
           "app/api/v1/student-traits/route.ts:9",
           "AuditEvent",
@@ -121,7 +121,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:358"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:359"
         ],
         "handler_locations": [
           "app/api/v1/student-traits/route.ts:9"

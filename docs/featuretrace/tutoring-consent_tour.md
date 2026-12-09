@@ -69,6 +69,7 @@
 - `app/api/v1/consents/route.ts`
 - `app/api/sessions/[id]/video/create/route.ts`
 - `app/api/academic/paper-work/route.ts`
+- `app/dashboard/parent/page.tsx (R2-5c: childrenAwaitingConsent, the first-sign-in card)`
 
 ---
 

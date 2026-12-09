@@ -20,10 +20,10 @@
 
 **Step 1** — `components/charts/AttendanceStrip.tsx`
 
-> Mini attendance bars (8 weeks): attended full height green, missed 30 % red; the words say the count.
+> Mini attendance bars (8 weeks): attended full height green, missed 30 % red, school-holiday weeks
 
 **Related files:**
-- `components/charts/scale.ts`
+- `components/charts/scale.ts, lib/supervisor-analytics.ts (attendanceWeeks)`
 
 ---
 
