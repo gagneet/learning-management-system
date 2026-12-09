@@ -15,6 +15,7 @@ A comprehensive web-based platform for managing courses, users, and learning con
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 
 ### Coming in 2.2.0
+- **Assessor demo and consistent demo data** (R2-11, R2-13): the assessor has work, moderation and turnaround charts after a seed; the turnaround tile and the queue agree; plans in whole five minutes; `npm run seed:check`.
 - **Staff in the app** (R2-5b): Users → Add staff; role changes (upward ones approved by another admin); hand over sessions and marking, then deactivate.
 - **Families in the app** (R2-5a): Users → Add family (the parent), then add each child on the family's page (date of birth, school year); edit details; deactivate or reactivate anyone in a family. Deactivated people can't sign in and leave the pickers; nothing is deleted.
 
@@ -452,7 +453,7 @@ You can log in with these credentials:
 
 **Parents:**
 - **Parent 1 (2 children)**: parent1@lms.com / admin123
-- **Parent 2 (4 children, incl. the three age-band students)**: parent2@lms.com / admin123
+- **Parent 2 (1 child)**: parent2@lms.com / admin123 (the age-band students have their own: parent.chen@, parent.okafor@, parent.robinson@lms.com / admin123)
 - **Parent 3 (1 child)**: parent3@lms.com / admin123
 
 **Students:**

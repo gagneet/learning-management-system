@@ -8,6 +8,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Something for the assessor to mark** (R2-11, seed): after a re-seed `assessor@lms.com` has 7 items waiting (4 scanned
+  papers, one past the 48 h SLA; a lesson and a homework the tutor flagged; a sat Level Test), 3 marks in Moderation and four
+  weeks of released marks on My turnaround. `prisma/seed-assessor-work.ts`.
+- **`npm run seed:check`** (R2-13): a read-only check that the seeded demo does not contradict itself (parents, class levels,
+  invoice months, a Level Test per level, plan minutes). Refuses `lms_production` unless `SEED_CHECK_ALLOW_PROD=1`.
+  `scripts/seed-check.ts`.
+
+### Fixed
+- **My turnaround and the marking queue agree** (R2-11): "Waiting past SLA now · N in the queue" counted the tutor's items too;
+  the owner filter now lives in `loadQueue` (`lib/marking/load.ts`), used by the queue, Promotion tests, My turnaround and
+  `GET /api/v1/marking-queue`.
+- **Session plans in whole five minutes** (R2-13): blocks are 5, 10, 15 … minutes and fill the session (no more 14 / 7 / 69);
+  `lib/tutoring/plan.ts`.
+- **Demo data that contradicted itself** (R2-13, seed): weekly groups named by day and time; the three age-band students have
+  their own parents (`parent.chen@`, `parent.okafor@`, `parent.robinson@lms.com`); tutoring titles for one-off sessions;
+  "Term 4 2026" instead of "Spring 2026"; invoice items name the invoice's month; join dates spread back over the past year;
+  no student in both English and Reading.
 - **Staff in the app** (R2-5b): Users → **Add staff** (tutor, assessor, supervisor, finance admin; a super admin also adds
   centre admins). On a staff member's page a centre admin changes the role (a move down applies at once; a move up waits in
   Governance → Approvals for another admin), hands over their upcoming sessions and opened marking to colleagues (sessions

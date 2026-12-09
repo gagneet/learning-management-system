@@ -1,6 +1,6 @@
 // @featuretrace:assessor-turnaround — My turnaround (template G): median hand-in → release hours and 48 h SLA breaches, mine and the centre's.
 // Layer: router
-// Data flow: auth() → MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (centre-scoped) → turnaroundSummary → AnalyticsPage
+// Data flow: auth() → MARKING_QUEUE_VIEW → loadReleasedMarks + loadQueue (viewer's items, the same count as the queue page) (centre-scoped) → turnaroundSummary → AnalyticsPage
 // Related: lib/marking/turnaround.ts, lib/marking/load.ts, components/charts/LineChart.tsx, components/charts/BarChart.tsx
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -20,7 +20,7 @@ export default async function TurnaroundPage() {
   if (!hasPermission(session, Permissions.MARKING_QUEUE_VIEW)) redirect("/dashboard");
 
   const now = new Date();
-  const [marks, queue] = await Promise.all([loadReleasedMarks(session.user.centerId, now), loadQueue(session.user.centerId)]);
+  const [marks, queue] = await Promise.all([loadReleasedMarks(session.user.centerId, now), loadQueue(session.user.centerId, session.user.role)]);
   const s = turnaroundSummary(marks, session.user.id, now);
   const waitingLate = queue.filter((i) => isPastSla(i.submittedAt, now)).length;
 

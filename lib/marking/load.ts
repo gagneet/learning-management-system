@@ -1,7 +1,7 @@
 // @featuretrace:assessor-queue — DB side of the queue: gather markable work across four sources, save drafts, release marks.
 // Layer: domain
 // Data flow: PaperWork (unmarked) + HomeworkAssignment (SUBMITTED) + AgeLessonCompletion (SUBMITTED) + AgePromotionAttempt (submitted, ungraded)
-//            → QueueItem[]; saveMark → WorkMark (draft/released) → on release, write through to the source record (centre-scoped; the route audits)
+//            → QueueItem[] filtered to what the viewer may mark (visibleTo); saveMark → WorkMark (draft/released) → on release, write through to the source record (centre-scoped; the route audits)
 // Related: lib/marking/queue.ts
 //          lib/marking/rubrics.ts
 //          lib/academic/lesson-progress.ts
@@ -15,7 +15,7 @@ import { payLessonMastery } from "@/lib/rewards/mastery";
 import { lessonStrand, rubricFor, RUBRIC_MAX, validateRubricMark, type Criterion } from "./rubrics";
 import { persistMark, type MarkDb } from "./claim";
 import { sortQueue, type QueueItem, type Turnaround } from "./queue";
-import { claimHolder, claimsOnOpen, markOwner, roleMayMark, type Claim, type MarkOwner } from "./ownership";
+import { claimHolder, claimsOnOpen, markOwner, roleMayMark, visibleTo, type Claim, type MarkOwner } from "./ownership";
 import { centreHasAssessor, markBlock } from "./ownership-db";
 import { ATTEMPT_SELECT, lessonWork, toWork } from "./tutor-load";
 
@@ -50,8 +50,11 @@ export function queueRowView(i: QueueRow, user: { id: string; role: string }): Q
   };
 }
 
-/** Everything waiting to be marked in one centre, oldest first, with any saved draft. */
-export async function loadQueue(centreId: string): Promise<QueueRow[]> {
+/**
+ * What this viewer may mark in one centre, oldest first, with any saved draft. R2-11: the WF-11 owner filter lives here so
+ * the queue, the promotion tests page, the API and the turnaround tile always count the same items.
+ */
+export async function loadQueue(centreId: string, viewerRole: string): Promise<QueueRow[]> {
   const [papers, homework, lessons, tests] = await Promise.all([
     prisma.paperWork.findMany({
       where: { centreId, markedAt: null },
@@ -132,7 +135,7 @@ export async function loadQueue(centreId: string): Promise<QueueRow[]> {
     select: { kind: true, itemId: true, rubric: true, feedback: true, moderation: true, markerId: true, marker: { select: { name: true, role: true } } },
   });
   const draftOf = new Map(drafts.map((d) => [`${d.kind}:${d.itemId}`, d]));
-  return sortQueue(items).map((i) => {
+  return sortQueue(items).map((i): QueueRow => {
     const d = draftOf.get(`${i.kind}:${i.id}`);
     const rubric = (d?.rubric ?? []) as { score: number | null }[];
     return {
@@ -141,7 +144,7 @@ export async function loadQueue(centreId: string): Promise<QueueRow[]> {
       owner: markOwner({ kind: i.kind, flagged: d?.moderation ?? false }, hasAssessor),
       claim: d ? { markerId: d.markerId, markerName: d.marker.name, markerRole: d.marker.role } : null,
     };
-  });
+  }).filter((i) => visibleTo(viewerRole, i.owner));
 }
 
 /** Turnaround over the last 30 days (centre) and this marker's releases since Monday. */

@@ -1,6 +1,6 @@
 // @featuretrace:assessor-queue — GET the centre's marking queue (optionally one type), with filter counts and KPIs.
 // Layer: router
-// Data flow: assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue + loadTurnaround → visibleTo (owner) → { items, counts, kpis } (centre-scoped)
+// Data flow: assessor page → GET /api/v1/marking-queue?type=Paper|Online|Test → loadQueue (visibleTo owner filter inside) + loadTurnaround → { items, counts, kpis } (centre-scoped)
 // Related: lib/marking/load.ts
 //          lib/marking/queue.ts
 // Tests: tests/api/marking-queue.test.ts
@@ -9,7 +9,6 @@ import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { loadQueue, loadTurnaround } from "@/lib/marking/load";
 import { QUEUE_TYPES, queueKpis, typeCounts, type QueueType } from "@/lib/marking/queue";
-import { visibleTo } from "@/lib/marking/ownership";
 
 export async function GET(request: NextRequest) {
   const session = await auth();
@@ -19,9 +18,8 @@ export async function GET(request: NextRequest) {
   const centreId = session.user.centerId;
   const raw = request.nextUrl.searchParams.get("type");
   const type = QUEUE_TYPES.includes(raw as QueueType) ? (raw as QueueType) : null;
-  const [loaded, turnaround] = await Promise.all([loadQueue(centreId), loadTurnaround(centreId, session.user.id)]);
-  // WF-11: an assessor gets the assessor's items; centre leaders get every item, each with its owner.
-  const all = loaded.filter((i) => visibleTo(session.user.role, i.owner));
+  // WF-11: an assessor gets the assessor's items; centre leaders get every item, each with its owner (filtered in loadQueue).
+  const [all, turnaround] = await Promise.all([loadQueue(centreId, session.user.role), loadTurnaround(centreId, session.user.id)]);
   return NextResponse.json({
     items: type ? all.filter((i) => i.type === type) : all,
     counts: typeCounts(all),

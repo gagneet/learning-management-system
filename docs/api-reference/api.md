@@ -465,7 +465,7 @@ Opening an item to mark. Body `{ kind: "PAPER" | "HOMEWORK" | "LESSON" | "PROMOT
 - 200 `{ claimed: boolean }` · 400 bad kind/item or `centreId` sent · 401 · 403 another role owns it, or not marking staff · 404 not in the tutor's queue / not in the centre · 409 `{ error: "Being marked by <name>.", markerName }`, already marked, or someone opened it at the same moment
 
 #### GET /api/v1/marking-queue
-Items now carry `owner` (`TUTOR` | `ASSESSOR`), `claim`, `strand` and `work` (the answer review for online lessons and homework). An `ASSESSOR` gets only the assessor's items; leaders get all.
+Items now carry `owner` (`TUTOR` | `ASSESSOR`), `claim`, `strand` and `work` (the answer review for online lessons and homework). An `ASSESSOR` gets only the assessor's items; leaders get all. R2-11: the filter is applied in `loadQueue(centreId, role)`, so `counts` and `kpis` here match the queue page and My turnaround.
 
 #### POST /api/v1/marking-queue/marks
 The release is checked against the work's own rubric (lesson strand, else subject) on the server; the body's scores are shape-checked only. Auto-marked work (an auto score recorded) may be released with an unscored rubric: the auto score is the mark. New errors: 403 `The tutor checks this work.` (an assessor on a tutor-owned item), 409 `Being marked by <name>.`
