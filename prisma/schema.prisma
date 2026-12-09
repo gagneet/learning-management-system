@@ -113,6 +113,13 @@ model User {
   dateOfBirth DateTime?
   ageTier     AgeTier   @default(TIER3)
 
+  /// R2-5a: contact number (parents mostly).
+  phone          String?
+  /// R2-5a: set = deactivated: cannot sign in and drops out of pickers; history is kept (never deleted).
+  deactivatedAt  DateTime?
+  /// R2-5a / R2-4: calendar year the student was in Foundation, so the school year is (this year − foundationYear) and never goes stale.
+  foundationYear Int?
+
   // NEW: Theme preference (nullable with default)
   themePreference ThemePreference @default(LIGHT)
 
@@ -222,6 +229,7 @@ model User {
   @@index([centerId])
   @@index([email])
   @@index([parentId])
+  @@index([centerId, deactivatedAt])
 }
 
 // Course model

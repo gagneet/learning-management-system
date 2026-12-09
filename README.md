@@ -4,15 +4,22 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.1.0`** (released 2026-12-08; live at https://lms.gagneet.com). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.1.1`** (released 2026-12-09; 2.1.0 is live at https://lms.gagneet.com until it is deployed). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x | `v2.0.0`, `v2.1.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
+| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
+
+### Coming in 2.2.0
+- **Families in the app** (R2-5a): Users → Add family (the parent), then add each child on the family's page (date of birth, school year); edit details; deactivate or reactivate anyone in a family. Deactivated people can't sign in and leave the pickers; nothing is deleted.
+
+### New in 2.1.1
+- **Skill Map:** an English and Mathematics curriculum from Foundation to Year 10, Quick Checks, Starting Point Checks on screen and help after a wrong try
+- **Fixes from the second all-roles review:** students can reach the level test, overdue invoices agree everywhere, charts read right, goals can be finished, parent pages update without a reload, one date and time style and one name per figure
 
 ### New in 2.1.0
 - **Every subject has level lessons:** Reading (letter sounds to inference and reliable sources), Writing (sentences to persuasive essays; the written piece is marked by the tutor, the online check covers the mechanics) and STEM projects (cup towers to a smart garden sensor), alongside English, Maths and Science: 306 lessons across ages 5–13
@@ -352,6 +359,7 @@ flowchart LR
 - **Activity Streaks**: Consecutive day tracking
 
 ### User Management
+- Families added in the app (Users → Add family → add students), edited and deactivated by a centre admin or supervisor; every change audited
 - Streamlined user onboarding
 - Role assignment and permissions
 - User profiles with academic metrics

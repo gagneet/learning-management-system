@@ -25,6 +25,7 @@ export default async function CreateAssessmentPage() {
   const students = await prisma.user.findMany({
     where: {
       role: "STUDENT",
+      deactivatedAt: null,
       centerId: user.centerId,
       enrollments: {
         some: {

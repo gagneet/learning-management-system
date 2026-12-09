@@ -62,7 +62,8 @@ export async function POST(request: NextRequest) {
       prisma.user.findMany({
         where: {
           id: { in: uniqueStudentIds as string[] },
-          role: "STUDENT"
+          role: "STUDENT",
+          deactivatedAt: null
         },
         select: { id: true, centerId: true }
       }),

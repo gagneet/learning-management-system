@@ -160,6 +160,8 @@ const ROUTES: Record<string, Route> = {
 
   // Admin
   "/admin/users": { label: "Users" },
+  "/admin/users/families/new": { label: "Add Family", parent: "/admin/users" },
+  "/admin/users/[id]": { label: "Person", parent: "/admin/users" },
   "/admin/login-logs": { label: "Admin Login Logs" },
   "/admin/analytics": { label: "System Analytics" },
   "/admin/courses": { label: "All Courses" },

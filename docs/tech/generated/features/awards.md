@@ -27,23 +27,24 @@ mindmap
       m17["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m18["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
       m19["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m20["prisma/schema.prisma"]
-    m21["Code: frontend"]
-      m22["components/student-awards/ChoosePrizeButton.tsx"]
-    m23["Stores"]
-      m24["User (PostgreSQL table)"]
-      m25["Award (PostgreSQL table)"]
-      m26["GamificationProfile (PostgreSQL table)"]
-      m27["AwardRedemption (PostgreSQL table)"]
-      m28["AuditEvent (PostgreSQL table)"]
-      m29["Center (PostgreSQL table)"]
-      m30["XPTransaction (PostgreSQL table)"]
-    m31["Gaps"]
-      m32["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
+      m20["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m21["prisma/schema.prisma"]
+    m22["Code: frontend"]
+      m23["components/student-awards/ChoosePrizeButton.tsx"]
+    m24["Stores"]
+      m25["User (PostgreSQL table)"]
+      m26["Award (PostgreSQL table)"]
+      m27["GamificationProfile (PostgreSQL table)"]
+      m28["AwardRedemption (PostgreSQL table)"]
+      m29["AuditEvent (PostgreSQL table)"]
+      m30["Center (PostgreSQL table)"]
+      m31["XPTransaction (PostgreSQL table)"]
+    m32["Gaps"]
       m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
       m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
-      m35["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
+      m35["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/#91;id#93;/route.ts"]
       m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
+      m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/awards/route.ts"]
 ```
 
 ## Endpoints
@@ -75,6 +76,7 @@ None found.
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

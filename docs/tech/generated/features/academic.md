@@ -112,7 +112,7 @@ mindmap
       m103["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
       m104["prisma/migrations/20261209150000_skill_map/migration.sql"]
       m105["prisma/migrations/20261209160000_skill_checks/migration.sql"]
-      m79["… 1 more in the tables below"]
+      m79["… 2 more in the tables below"]
     m106["Code: frontend"]
       m107["app/admin/classes/#91;id#93;/edit/EditClassForm.tsx"]
       m108["app/admin/classes/#91;id#93;/edit/StudentManagement.tsx"]
@@ -373,6 +373,7 @@ None found.
 | prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql | model |
 | prisma/migrations/20261209150000_skill_map/migration.sql | model |
 | prisma/migrations/20261209160000_skill_checks/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

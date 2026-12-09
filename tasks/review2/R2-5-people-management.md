@@ -1,4 +1,4 @@
-# R2-5: Add, edit and deactivate people in the app (todo, P1)
+# R2-5: Add, edit and deactivate people in the app (in progress, P1: R2-5a built)
 
 **Seen**: "Manage Users" (supervisor) and "All Users" (admin) are a list with search, role filter and sort. There is no way to
 add a student, a parent or a tutor, change a name or date of birth, link a child to a parent, move someone to another centre,
@@ -35,3 +35,19 @@ CSV template per user type and a per-row result (https://help.managebac.com/hc/e
 - Edge: a parent who is also a tutor (one email, two roles?) — decide; twins with the same name; moving a student to another centre
 
 **Decision (2026-12-09)**: one account per role, as today. A person with two roles has two accounts.
+
+**R2-5a built (2026-12-09)**
+- Schema: `User.phone`, `User.deactivatedAt`, `User.foundationYear` (calendar year in Foundation, so the school year asked here
+  for R2-4 never goes stale: `schoolYearOf`). Migration `20261210100000_people_management`, additive.
+- Rules (pure): `lib/people.ts` (`personFields`, `schoolYearOf`, `signInBlocked`, `FAMILY_MANAGERS`); request handling:
+  `lib/people-db.ts` (`familyRequest`: role, `preventCentreIdInjection`, centre "today"; `unusablePassword`).
+- Routes: `POST /api/v1/families`, `POST /api/v1/families/[id]/students`, `PATCH /api/v1/people/[id]`, each audited.
+- Screens: `/admin/users` (Add family, names open the person), `/admin/users/families/new`, `/admin/users/[id]`.
+- Sign-in: `lib/auth.ts` refuses a deactivated account and drops its token at the next 5-minute refresh.
+- Pickers filtering `deactivatedAt: null`: planner, assessment create, class create/edit, fees, homework batch. Lists and
+  history (My Students, reports, analytics) still show deactivated people.
+- Decisions made here: a student's email is required (sign-in is by email; twins need one each); every student is added under
+  a parent, which meets "no student without a parent" for every age (no age rule needed yet); moving a student to another
+  centre is not offered (a centre can't reach another centre's records; SUPER_ADMIN moves stay for R2-5b).
+- Not yet: consents at first sign-in (parents use Permissions today; the prompt belongs with R2-5c's first sign-in), the
+  booking step of "family to session" uses the existing planner.

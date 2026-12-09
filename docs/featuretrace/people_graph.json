@@ -1,0 +1,363 @@
+{
+  "tag": "people",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 9,
+  "nodes": [
+    {
+      "file": "app/admin/users/PeopleForms.tsx",
+      "tag": "people",
+      "layer": "frontend",
+      "description": "R2-5a: the family forms: add a family, add a student under it, edit a person, deactivate / reactivate.",
+      "data_flow": "form → POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id] → router (centre-scoped)",
+      "related": [
+        "app/admin/users/families/new/page.tsx, app/admin/users/[id]/page.tsx, lib/people.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/people.test.ts (routes and rules)"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/users/[id]/page.tsx",
+      "tag": "people",
+      "layer": "frontend",
+      "description": "R2-5a: a person's page: details (editable for a family in your centre), family links, starting levels, deactivate.",
+      "data_flow": "session + id → prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped)",
+      "related": [
+        "app/admin/users/PeopleForms.tsx, app/api/v1/people/[id]/route.ts, app/api/v1/families/[id]/students/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/users/families/new/page.tsx",
+      "tag": "people",
+      "layer": "frontend",
+      "description": "R2-5a: \"Add family\" page: the parent first, then their children on the family's page.",
+      "data_flow": "session (centre admin / supervisor) → NewFamilyForm → POST /api/v1/families (centre-scoped)",
+      "related": [
+        "app/admin/users/PeopleForms.tsx, app/admin/users/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/families/[id]/students/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "R2-5a: \"Add student\" under a family: the student joins the parent's centre and links to the parent, audited.",
+      "data_flow": "POST body → familyRequest → parent (same centre, PARENT) → personFields(STUDENT) → prisma.user.create → auditCreate (centre-scoped)",
+      "related": [
+        "lib/people.ts, lib/people-db.ts, app/admin/users/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/people.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/families/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "R2-5a: \"Add family\": a parent account in the caller's centre (centre admin, supervisor), audited.",
+      "data_flow": "POST body → familyRequest → personFields(PARENT) → prisma.user.create (centre from the session) → auditCreate (centre-scoped)",
+      "related": [
+        "lib/people.ts, lib/people-db.ts, app/admin/users/families/new/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/people.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/people/[id]/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "R2-5a: edit a parent or student (name, email, phone, birth date, school year) or deactivate / reactivate them.",
+      "data_flow": "PATCH body → familyRequest → person (same centre, PARENT/STUDENT) → personFields + active → prisma.user.update → auditUpdate (centre-scoped)",
+      "related": [
+        "lib/people.ts, lib/people-db.ts, lib/auth.ts (signInBlocked), app/admin/users/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/people.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/people-db.ts",
+      "tag": "people",
+      "layer": "service",
+      "description": "R2-5a: shared request handling for the family routes: who may call, the body, \"today\" in the centre.",
+      "data_flow": "request + session → familyRequest (role check, preventCentreIdInjection, centre \"today\") → route (centre-scoped)",
+      "related": [
+        "lib/people.ts, app/api/v1/families/route.ts, app/api/v1/families/[id]/students/route.ts, app/api/v1/people/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/people.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/people.ts",
+      "tag": "people",
+      "layer": "domain",
+      "description": "R2-5a: the rules for adding and editing a family member (pure): fields, school year, who can sign in.",
+      "data_flow": "request body → personFields → { data } | { error } → POST /api/v1/families, …/students, PATCH /api/v1/people/[id] (centre-scoped)",
+      "related": [
+        "lib/people-db.ts, app/api/v1/families/route.ts, app/api/v1/families/[id]/students/route.ts, app/api/v1/people/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/people.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/people.test.ts",
+      "tag": "people",
+      "layer": "test",
+      "description": "R2-5a: families and students added, edited and deactivated in the app (centre-scoped, audited).",
+      "data_flow": "tests → personFields · signInBlocked (pure) · POST /api/v1/families · POST /api/v1/families/[id]/students · PATCH /api/v1/people/[id]",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/users/PeopleForms.tsx",
+      "to": "POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id]",
+      "type": "data_flow",
+      "label": "form → POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id]"
+    },
+    {
+      "from": "app/admin/users/PeopleForms.tsx",
+      "to": "router (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id] → router (centre-scoped)"
+    },
+    {
+      "from": "app/admin/users/PeopleForms.tsx",
+      "to": "app/admin/users/families/new/page.tsx, app/admin/users/[id]/page.tsx, lib/people.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/users/[id]/page.tsx",
+      "to": "prisma.user (same centre unless SUPER_ADMIN, read-only then)",
+      "type": "data_flow",
+      "label": "session + id → prisma.user (same centre unless SUPER_ADMIN, read-only then)"
+    },
+    {
+      "from": "app/admin/users/[id]/page.tsx",
+      "to": "PeopleForms (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped)"
+    },
+    {
+      "from": "app/admin/users/[id]/page.tsx",
+      "to": "app/admin/users/PeopleForms.tsx, app/api/v1/people/[id]/route.ts, app/api/v1/families/[id]/students/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/users/families/new/page.tsx",
+      "to": "NewFamilyForm",
+      "type": "data_flow",
+      "label": "session (centre admin / supervisor) → NewFamilyForm"
+    },
+    {
+      "from": "app/admin/users/families/new/page.tsx",
+      "to": "POST /api/v1/families (centre-scoped)",
+      "type": "data_flow",
+      "label": "NewFamilyForm → POST /api/v1/families (centre-scoped)"
+    },
+    {
+      "from": "app/admin/users/families/new/page.tsx",
+      "to": "app/admin/users/PeopleForms.tsx, app/admin/users/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/families/[id]/students/route.ts",
+      "to": "familyRequest",
+      "type": "data_flow",
+      "label": "POST body → familyRequest"
+    },
+    {
+      "from": "app/api/v1/families/[id]/students/route.ts",
+      "to": "parent (same centre, PARENT)",
+      "type": "data_flow",
+      "label": "familyRequest → parent (same centre, PARENT)"
+    },
+    {
+      "from": "app/api/v1/families/[id]/students/route.ts",
+      "to": "personFields(STUDENT)",
+      "type": "data_flow",
+      "label": "parent (same centre, PARENT) → personFields(STUDENT)"
+    },
+    {
+      "from": "app/api/v1/families/[id]/students/route.ts",
+      "to": "prisma.user.create",
+      "type": "data_flow",
+      "label": "personFields(STUDENT) → prisma.user.create"
+    },
+    {
+      "from": "app/api/v1/families/[id]/students/route.ts",
+      "to": "auditCreate (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma.user.create → auditCreate (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/families/[id]/students/route.ts",
+      "to": "lib/people.ts, lib/people-db.ts, app/admin/users/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/families/route.ts",
+      "to": "familyRequest",
+      "type": "data_flow",
+      "label": "POST body → familyRequest"
+    },
+    {
+      "from": "app/api/v1/families/route.ts",
+      "to": "personFields(PARENT)",
+      "type": "data_flow",
+      "label": "familyRequest → personFields(PARENT)"
+    },
+    {
+      "from": "app/api/v1/families/route.ts",
+      "to": "prisma.user.create (centre from the session)",
+      "type": "data_flow",
+      "label": "personFields(PARENT) → prisma.user.create (centre from the session)"
+    },
+    {
+      "from": "app/api/v1/families/route.ts",
+      "to": "auditCreate (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma.user.create (centre from the session) → auditCreate (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/families/route.ts",
+      "to": "lib/people.ts, lib/people-db.ts, app/admin/users/families/new/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/people/[id]/route.ts",
+      "to": "familyRequest",
+      "type": "data_flow",
+      "label": "PATCH body → familyRequest"
+    },
+    {
+      "from": "app/api/v1/people/[id]/route.ts",
+      "to": "person (same centre, PARENT/STUDENT)",
+      "type": "data_flow",
+      "label": "familyRequest → person (same centre, PARENT/STUDENT)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/route.ts",
+      "to": "personFields + active",
+      "type": "data_flow",
+      "label": "person (same centre, PARENT/STUDENT) → personFields + active"
+    },
+    {
+      "from": "app/api/v1/people/[id]/route.ts",
+      "to": "prisma.user.update",
+      "type": "data_flow",
+      "label": "personFields + active → prisma.user.update"
+    },
+    {
+      "from": "app/api/v1/people/[id]/route.ts",
+      "to": "auditUpdate (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma.user.update → auditUpdate (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/route.ts",
+      "to": "lib/people.ts, lib/people-db.ts, lib/auth.ts (signInBlocked), app/admin/users/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/people-db.ts",
+      "to": "familyRequest (role check, preventCentreIdInjection, centre \"today\")",
+      "type": "data_flow",
+      "label": "request + session → familyRequest (role check, preventCentreIdInjection, centre \"today\")"
+    },
+    {
+      "from": "lib/people-db.ts",
+      "to": "route (centre-scoped)",
+      "type": "data_flow",
+      "label": "familyRequest (role check, preventCentreIdInjection, centre \"today\") → route (centre-scoped)"
+    },
+    {
+      "from": "lib/people-db.ts",
+      "to": "lib/people.ts, app/api/v1/families/route.ts, app/api/v1/families/[id]/students/route.ts, app/api/v1/people/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/people.ts",
+      "to": "personFields",
+      "type": "data_flow",
+      "label": "request body → personFields"
+    },
+    {
+      "from": "lib/people.ts",
+      "to": "{ data } | { error }",
+      "type": "data_flow",
+      "label": "personFields → { data } | { error }"
+    },
+    {
+      "from": "lib/people.ts",
+      "to": "POST /api/v1/families, …/students, PATCH /api/v1/people/[id] (centre-scoped)",
+      "type": "data_flow",
+      "label": "{ data } | { error } → POST /api/v1/families, …/students, PATCH /api/v1/people/[id] (centre-scoped)"
+    },
+    {
+      "from": "lib/people.ts",
+      "to": "lib/people-db.ts, app/api/v1/families/route.ts, app/api/v1/families/[id]/students/route.ts, app/api/v1/people/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/people.test.ts",
+      "to": "personFields · signInBlocked (pure) · POST /api/v1/families · POST /api/v1/families/[id]/students · PATCH /api/v1/people/[id]",
+      "type": "data_flow",
+      "label": "tests → personFields · signInBlocked (pure) · POST /api/v1/families · POST /api/v1/families/[id]/students · PATCH /api/v1/people/[id]"
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

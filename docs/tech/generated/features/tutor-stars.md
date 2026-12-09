@@ -24,18 +24,19 @@ mindmap
       m14["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
       m15["prisma/migrations/20261202150000_rewards_mastery/migration.sql"]
       m16["prisma/migrations/20261202170000_rewards_keep_history/migration.sql"]
-      m17["prisma/schema.prisma"]
-    m18["Code: frontend"]
-      m19["components/tutoring/GiveStar.tsx"]
-    m20["Stores"]
-      m21["TutorStar (PostgreSQL table)"]
-      m22["User (PostgreSQL table)"]
-      m23["XPTransaction (PostgreSQL table)"]
-      m24["GamificationProfile (PostgreSQL table)"]
-      m25["Center (PostgreSQL table)"]
-      m26["AuditEvent (PostgreSQL table)"]
-    m27["Gaps"]
-      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-stars/route.ts"]
+      m17["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m18["prisma/schema.prisma"]
+    m19["Code: frontend"]
+      m20["components/tutoring/GiveStar.tsx"]
+    m21["Stores"]
+      m22["TutorStar (PostgreSQL table)"]
+      m23["User (PostgreSQL table)"]
+      m24["XPTransaction (PostgreSQL table)"]
+      m25["GamificationProfile (PostgreSQL table)"]
+      m26["Center (PostgreSQL table)"]
+      m27["AuditEvent (PostgreSQL table)"]
+    m28["Gaps"]
+      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-stars/route.ts"]
 ```
 
 ## Endpoints
@@ -64,6 +65,7 @@ None found.
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/migrations/20261202150000_rewards_mastery/migration.sql | model |
 | prisma/migrations/20261202170000_rewards_keep_history/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

@@ -34,7 +34,7 @@ export default async function SessionPlannerPage() {
   const [timezone, students, centre, bookings] = await Promise.all([
     centreTimezone(centreId),
     prisma.user.findMany({
-      where: { role: "STUDENT", centerId: centreId },
+      where: { role: "STUDENT", centerId: centreId, deactivatedAt: null },
       select: {
         id: true,
         name: true,
