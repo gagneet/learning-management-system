@@ -45,10 +45,10 @@ export default function GamificationSettingsForm({ initial }: { initial: Gamific
           onChange={(e) => setValues((v) => ({ enabled: e.target.checked, prizeShop: e.target.checked && v.prizeShop }))}
         />
         <span>
-          <span className="block text-sm font-medium">Show rewards (XP, levels and badges)</span>
+          <span className="block text-sm font-medium">Show rewards (mastery points and badges)</span>
           <span className={checkHint}>
-            When off, students and parents see no XP, levels, badges or prizes, and staff cannot award them. XP is still
-            recorded, so switching back on loses nothing.
+            When off, students and parents see no mastery points, badges or prizes, staff cannot award them, and no badges
+            are earned while it is off.
           </span>
         </span>
       </label>
@@ -61,7 +61,7 @@ export default function GamificationSettingsForm({ initial }: { initial: Gamific
           onChange={(e) => setValues((v) => ({ ...v, prizeShop: e.target.checked }))}
         />
         <span>
-          <span className="block text-sm font-medium">Prize shop (students spend XP on prizes)</span>
+          <span className="block text-sm font-medium">Prize shop (students spend mastery points on prizes)</span>
           <span className={checkHint}>
             Off by default. Research suggests prizes work best when occasional and given by the tutor, not bought from a price list.
           </span>

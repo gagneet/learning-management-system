@@ -94,7 +94,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
       where: { userId: studentId },
     }),
 
-    prisma.badgeAward.findMany({ ...badgeAwardArgs, where: { userId: studentId } }),
+    prisma.badgeAward.findMany({ ...badgeAwardArgs, where: { userId: studentId, badge: { isActive: true } } }),
 
     // Gamification Profile with awards
     prisma.gamificationProfile.findUnique({

@@ -15,6 +15,7 @@ A comprehensive web-based platform for managing courses, users, and learning con
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 
 ### Coming in 2.2.0
+- **Badges that match tutoring** (R2-6): First Steps, Level Up, Caught Up, Never Give Up and Ten Sessions, awarded as the work happens (student and parent told once); one name, Mastery points, on every page; no points-derived level.
 - **Staff in the app** (R2-5b): Users → Add staff; role changes (upward ones approved by another admin); hand over sessions and marking, then deactivate.
 - **Families in the app** (R2-5a): Users → Add family (the parent), then add each child on the family's page (date of birth, school year); edit details; deactivate or reactivate anyone in a family. Deactivated people can't sign in and leave the pickers; nothing is deleted.
 

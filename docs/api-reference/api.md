@@ -45,6 +45,15 @@ awarded (audited), `200` when the student already has it.
 
 **Request Body:** `{ "userId": "student_id", "badgeId": "badge_definition_id" }`
 
+**R2-6 (2.2.0):** badges are also awarded automatically, with no new route. After a lesson is marked or completed
+(`POST /api/v1/student-placements/[id]/lesson-completions`, the assessor release via `POST /api/v1/marking-queue/marks`), a
+wrap-up is saved (`POST /api/academic/sessions/[sessionId]/wrap-up`), a student is marked Present or Late
+(`POST /api/academic/sessions/[sessionId]/attendance`, `POST /api/academic/attendance/bulk`) or a catch-up is completed
+(`PATCH /api/catchups/[id]`), `awardBadgesFor` (`lib/rewards/badges.ts`) awards any newly earned badge of the tutoring set
+(First Steps, Level Up, Caught Up, Never Give Up, Ten Sessions) and notifies the student (`ACHIEVEMENT_EARNED`) and their parent
+(`CHILD_BADGE_EARNED`) once. Responses are unchanged; nothing is awarded while the centre's rewards are off, and a badge is
+never taken back when a mark is moderated. Archived (course-era) badges are no longer offered by this route (`404`).
+
 ---
 
 ### Live Sessions

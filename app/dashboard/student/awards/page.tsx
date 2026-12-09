@@ -8,6 +8,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { gamificationFor } from "@/lib/gamification-settings";
+import { masteryPoints } from "@/lib/config/gamification";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { relativeDay } from "@/lib/student-home";
 import { prizeState, redemptionLabel } from "@/lib/student-awards";
@@ -40,7 +41,7 @@ export default async function AwardsRedemptionPage() {
       orderBy: { redeemedAt: "desc" },
     }),
   ]);
-  const balance = profile?.totalXP ?? profile?.xp ?? 0;
+  const balance = masteryPoints(profile);
   const pending = new Set(redemptions.filter((r) => r.status === "PENDING").map((r) => r.award.id));
 
   return (
