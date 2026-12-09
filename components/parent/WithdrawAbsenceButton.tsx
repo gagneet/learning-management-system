@@ -56,7 +56,7 @@ export default function WithdrawAbsenceButton({
         disabled={busy}
         className={secondaryButton}
         // The name keeps the visible words first (label in name) and adds the session.
-        aria-label={sessionLabel && !busy ? `${words}: ${sessionLabel}` : undefined}
+        aria-label={sessionLabel ? `${busy ? "Saving…" : words}: ${sessionLabel}` : undefined}
       >
         {busy ? "Saving…" : words}
       </button>
