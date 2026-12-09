@@ -46,7 +46,7 @@ export function SuperAdminHome({ version, dbOk, centres, signIns, decisions, emp
         <StatTile label="Centres" value={centres.length} />
         <StatTile label="Students" value={students} href="/admin/users?role=STUDENT" />
         <StatTile label="Tutors" value={tutors} href="/admin/users?role=TEACHER" />
-        <StatTile label="Waiting for a decision" value={waiting} href={APPROVALS} tone={waiting > 0 ? "alert" : "default"} />
+        <StatTile label="Waiting for a decision" value={waiting} href={decisions.length > 0 ? APPROVALS : undefined} tone={waiting > 0 ? "alert" : "default"} />
         <StatTile label="Database" value={dbOk ? "Connected" : "Unreachable"} tone={dbOk ? "default" : "alert"} delta={`Version ${version}`} />
       </section>
 
