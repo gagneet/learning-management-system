@@ -3762,7 +3762,11 @@ async function main() {
   const englishStudents = await prisma.user.findMany({ where: { email: { in: [...ENGLISH_LIVE.studentEmails] } }, select: { id: true, email: true } });
   const englishLive = await seedLiveSession(
     prisma, demoCtx,
-    ENGLISH_LIVE.studentEmails.map((e) => englishStudents.find((s) => s.email === e)!.id),
+    ENGLISH_LIVE.studentEmails.map((e) => {
+      const found = englishStudents.find((s) => s.email === e);
+      if (!found) throw new Error(`ENGLISH_LIVE: student ${e} not found; seedSkillTutors must run first`);
+      return found.id;
+    }),
     { ...ENGLISH_LIVE, tutorId: englishTutor.id },
   );
 
