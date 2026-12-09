@@ -14,7 +14,7 @@ import { filterRisk, RISK_KIND_LABEL, RISK_KINDS, type FullRiskRow, type RiskKin
 
 export interface RiskTableRow extends FullRiskRow {
   year: string | null;
-  weeks: boolean[];
+  weeks: (boolean | "holiday")[];
   /** The student's assessment page (or the promotion page when a test is overdue). */
   action: { href: string; label: string } | null;
 }

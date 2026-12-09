@@ -59,18 +59,18 @@ describe("lib/exercises", () => {
 
     it("pairs every question with the student's answer, the expected answer and whether it was right", () => {
       expect(reviewAnswers(mcq, [{ questionIndex: 0, selectedOption: 1 }, { questionIndex: 1, selectedOption: 1 }])).toEqual([
-        { question: "2 + 2?", given: "4", expected: "4", correct: true },
-        { question: "Pick red", given: "blue", expected: "red", correct: false },
+        { question: "2 + 2?", given: "4", expected: "4", correct: true, tries: null },
+        { question: "Pick red", given: "blue", expected: "red", correct: false, tries: null },
       ]);
     });
 
     it("shows unanswered questions as blank and not correct", () => {
-      expect(reviewAnswers(mcq, [])[0]).toEqual({ question: "2 + 2?", given: "", expected: "4", correct: false });
+      expect(reviewAnswers(mcq, [])[0]).toEqual({ question: "2 + 2?", given: "", expected: "4", correct: false, tries: null });
     });
 
     it("leaves correctness to the tutor for types that aren't auto-graded", () => {
       const sa = { exerciseType: "SHORT_ANSWER", questions: [{ question: "Why?" }], expectedAnswers: null };
-      expect(reviewAnswers(sa, [{ questionIndex: 0, answer: "Because" }])).toEqual([{ question: "Why?", given: "Because", expected: "", correct: null }]);
+      expect(reviewAnswers(sa, [{ questionIndex: 0, answer: "Because" }])).toEqual([{ question: "Why?", given: "Because", expected: "", correct: null, tries: null }]);
     });
 
     it("agrees with gradeAnswers for numeric and fill-in answers", () => {

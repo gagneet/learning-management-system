@@ -25,6 +25,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   their own parents (`parent.chen@`, `parent.okafor@`, `parent.robinson@lms.com`); tutoring titles for one-off sessions;
   "Term 4 2026" instead of "Spring 2026"; invoice items name the invoice's month; join dates spread back over the past year;
   no student in both English and Reading.
+- **Badges that match tutoring** (R2-6): five badges a student can actually earn: First Steps (first lesson mastered), Level
+  Up (every lesson of a level mastered), Caught Up (a catch-up finished by its due date), Never Give Up (a lesson mastered
+  after the tutor chose Repeat) and Ten Sessions (10 sessions attended). They are awarded as the lesson is marked, the wrap-up
+  or attendance is saved or the catch-up is finished, and the student and their parent are told once. None compares children
+  or pays points; a badge stays when moderation later changes the mark; nothing is awarded while the centre's rewards are off.
+  The course-era badges are archived (kept for students who hold them, no longer listed). Ages 5–8 see each badge as a picture
+  with its name. One name for the number, **Mastery points**, on My awards, My prizes, the profile and the tutor's student
+  page; the profile no longer prints a points-derived "Level" or "XP to next level". The awards page lists every way to earn
+  points (tutor stars included). `lib/rewards/badges.ts`, `lib/config/gamification.ts`; migration
+  `20261211110000_r2_6_tutoring_badges` (data only). Seed: points are the sum of each student's seeded point events and badges
+  come from the seeded records (`prisma/seed-rewards.ts`).
+- **Ages 5–8 past Home, and tries after hand-in** (R2-9, R2-8): a second tap on "I need help" no longer shows an error:
+  the button says "Your tutor knows. They are coming." and Home shows a **Help is coming** card until the tutor resolves it.
+  A step led by the tutor says "With your tutor" and has no Start button. My Sessions, the session page and the lesson page
+  drop minutes, difficulty and curriculum codes for this band, and the lesson reads "English · lesson 6". The menu shows
+  Courses only to a 5–8 student enrolled in one. With the centre's prize shop off, the awards address explains instead of a
+  404. After handing in, the student sees which questions took tries ("Question 2 · 3 tries · answer shown"), and the tutor's
+  marking view shows the same per question; a resumed exercise keeps its tries. Ages 5–8 get the hint as one sentence with a
+  "Read the hint to me" button. `POST /api/v1/help-requests` 409 now carries `code: "HELP_ALREADY_OPEN"`. No migration.
+- **School terms** (R2-4): "Term 4" now means the centre's own Term 4, not October to December. Centre Settings → **School
+  terms** shows this year's and next year's dates, pre-filled with the NSW public school dates (eastern division), for a
+  centre admin to change (Western division, independent schools, other states). The overview header reads "Term 4 2026",
+  with "(default NSW dates)" until the centre saves its own; in the holidays it shows the term just ended against the one
+  before. The parent's chart plots real terms, and the age-expected Year is the child's school year (the one recorded at
+  enrolment, else from date of birth with the NSW cut-off of turning 5 by 31 July), so it no longer changes on the birthday.
+  School-holiday weeks in the attendance strips are marked as holidays, not as missed. `GET/PUT
+  /api/academic/centre-settings/terms`, `lib/academic/school-terms.ts`; no migration (`Center.settings.terms`).
 - **Staff in the app** (R2-5b): Users → **Add staff** (tutor, assessor, supervisor, finance admin; a super admin also adds
   centre admins). On a staff member's page a centre admin changes the role (a move down applies at once; a move up waits in
   Governance → Approvals for another admin), hands over their upcoming sessions and opened marking to colleagues (sessions

@@ -42,7 +42,7 @@ export interface Kpi {
 
 export interface RiskView extends RiskRow {
   year: string | null;
-  weeks: boolean[];
+  weeks: (boolean | "holiday")[];
   /** Placement / follow-up page; null when the role can't open it. */
   href: string | null;
 }

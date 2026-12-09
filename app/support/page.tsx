@@ -33,7 +33,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
   {
     q: "How do rewards work?",
-    a: "Students earn mastery points: 50 for a lesson mastered, 150 for a goal reached and 200 for a promotion test passed. Doing more questions or working faster earns nothing extra, and there are no public rankings. A centre can switch rewards off.",
+    a: "Students earn mastery points: 50 for a lesson or homework set mastered, 150 for a goal reached, 200 for a promotion test passed and 50 for a star from their tutor. Badges mark milestones (first lesson mastered, a level finished, a catch-up done on time, a lesson mastered after another go, 10 sessions) and never compare children. Doing more questions or working faster earns nothing extra, and there are no public rankings. A centre can switch rewards off.",
   },
   {
     q: "What can parents see?",

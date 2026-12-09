@@ -17,6 +17,7 @@ import { useUrlParam } from "@/components/list/useUrlParam";
 import { formatInZone } from "@/lib/academic/timezone";
 import { Segmented } from "@/components/ui/Segmented";
 import { Card, StatTile } from "@/components/ui/Card";
+import { masteryPoints } from "@/lib/config/gamification";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { LevelGapBar } from "@/components/tutoring/LevelGapBar";
 import { DataTable, TD, TH, inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
@@ -61,7 +62,7 @@ type GamificationProfile = {
   id: string;
   userId: string;
   xp: number;
-  level: number;
+  totalXP: number | null;
   badges: BadgeView[];
   achievements: Achievement[];
 } | null;
@@ -664,8 +665,7 @@ export function StudentProfileClient({
 
           {gamificationProfile && (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <StatTile label="Level" value={gamificationProfile.level} />
-              <StatTile label="XP" value={new Intl.NumberFormat("en-AU").format(gamificationProfile.xp)} />
+              <StatTile label="Mastery points" value={new Intl.NumberFormat("en-AU").format(masteryPoints(gamificationProfile))} />
               <StatTile label="Badges" value={gamificationProfile.badges.length} />
               <StatTile label="Achievements" value={gamificationProfile.achievements.length} />
             </div>
@@ -717,7 +717,7 @@ export function StudentProfileClient({
               <DataTable caption="Award redemptions">
                 <thead>
                   <tr>
-                    {["Date", "Award", "Type", "XP", "Status", "Fulfilled"].map((h) => (
+                    {["Date", "Award", "Type", "Points", "Status", "Fulfilled"].map((h) => (
                       <th key={h} scope="col" className={TH}>{h}</th>
                     ))}
                   </tr>

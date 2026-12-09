@@ -57,7 +57,7 @@ async function upsertStudent(db: Db, ctx: Ctx, s: { email: string; name: string;
 export async function place(db: Db, ctx: Pick<Ctx, 'ageLevelMap' | 'teacherId' | 'centreId' | 'now'>, studentId: string, subject: 'ENGLISH' | 'MATHEMATICS', ageYear: number, done: number) {
   const ageId = ctx.ageLevelMap[`${ageYear}-1`];
   if (!ageId) return;
-  await db.studentAgeAssessment.create({
+  const placement = await db.studentAgeAssessment.create({
     data: {
       studentId, subject, currentAgeId: ageId, initialAgeId: ageId,
       currentLessonNumber: Math.min(done + 1, 6), lessonsCompleted: done,
@@ -65,6 +65,21 @@ export async function place(db: Db, ctx: Pick<Ctx, 'ageLevelMap' | 'teacherId' |
       placementNotes: 'Placed from the entry assessment when they joined.', status: 'ACTIVE', centreId: ctx.centreId,
       placedAt: new Date(ctx.now.getTime() - 26 * 7 * DAY), // joined two terms ago
     },
+  });
+  // R2-6: the lessons counted as done are real marked lessons, so mastery points and badges follow from them.
+  const lessons = await db.ageAssessmentLesson.findMany({
+    where: { assessmentAgeId: ageId, subject, centreId: null, lessonNumber: { lte: done } },
+    select: { id: true, lessonNumber: true },
+  });
+  await db.ageLessonCompletion.createMany({
+    data: lessons.map((l) => {
+      const gradedAt = new Date(ctx.now.getTime() - (done - l.lessonNumber + 1) * 7 * DAY);
+      return {
+        studentId, placementId: placement.id, lessonId: l.id, centreId: ctx.centreId, status: 'MARKED',
+        score: 85, maxScore: 100, percentageScore: 85, completedAt: gradedAt, gradedAt, gradedById: ctx.teacherId,
+      };
+    }),
+    skipDuplicates: true,
   });
 }
 

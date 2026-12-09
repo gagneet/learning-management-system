@@ -15,6 +15,8 @@ import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { badgeTiles, certificates, prizeState } from "@/lib/student-awards";
 import AwardsView from "@/components/student-awards/AwardsView";
 import { starLabel } from "@/lib/rewards/stars";
+import { masteryPoints } from "@/lib/config/gamification";
+import { studentBand } from "@/lib/student-band";
 
 export default async function StudentGamificationPage() {
   const session = await auth();
@@ -30,7 +32,7 @@ export default async function StudentGamificationPage() {
     prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true } }),
     centreTimezone(centreId),
     prisma.gamificationProfile.findUnique({ where: { userId: user.id }, select: { xp: true, totalXP: true } }),
-    prisma.badgeDefinition.findMany({ select: { id: true, name: true, description: true, category: true, isActive: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
+    prisma.badgeDefinition.findMany({ where: { isActive: true }, select: { id: true, name: true, description: true, category: true, isActive: true, criteria: true }, orderBy: [{ category: "asc" }, { name: "asc" }] }),
     prisma.badgeAward.findMany({ where: { userId: user.id }, select: { badgeId: true, awardedAt: true } }),
     prisma.studentAgeAssessment.findMany({
       where: { studentId: user.id, centreId, status: { notIn: ["ARCHIVED", "COMPLETED"] } },
@@ -57,7 +59,7 @@ export default async function StudentGamificationPage() {
       : Promise.resolve([]),
   ]);
 
-  const balance = profile?.totalXP ?? profile?.xp ?? 0;
+  const balance = masteryPoints(profile);
   const levels = subjectLevels(await withLessonsRequired(placements), me?.dateOfBirth ?? null, now);
   const pendingIds = new Set(pending.map((p) => p.awardId));
 
@@ -75,6 +77,7 @@ export default async function StudentGamificationPage() {
         })),
         prizeShop: settings.prizeShop,
         balance,
+        young: studentBand(me?.dateOfBirth ?? null, now) === "young",
         prizes: prizes.map((p) => ({ id: p.id, name: p.name, cost: p.xpCost, imageUrl: p.imageUrl, state: prizeState({ id: p.id, cost: p.xpCost }, balance, pendingIds) })),
       }}
     />

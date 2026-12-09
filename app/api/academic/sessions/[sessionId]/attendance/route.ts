@@ -10,6 +10,7 @@ import { clientIp } from "@/lib/request-ip";
  * The live console's one-tap presence posts here too, with `location` (IN_ROOM / ONLINE) for a present student.
  */
 
+import { awardBadgesFor } from "@/lib/rewards/badges";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -171,6 +172,8 @@ export async function POST(
         liveSession.centreId,
         ip
       );
+      // R2-6: a session attended can earn the sessions badge.
+      if (record.status === "PRESENT" || record.status === "LATE") await awardBadgesFor(record.studentId, liveSession.centreId);
     }
 
     return NextResponse.json({
