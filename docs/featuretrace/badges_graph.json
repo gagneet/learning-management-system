@@ -1,0 +1,179 @@
+{
+  "tag": "badges",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 4,
+  "nodes": [
+    {
+      "file": "lib/rewards/badges.ts",
+      "tag": "badges",
+      "layer": "domain",
+      "description": "R2-6: the one function that awards badges. Counts the student's own records against each active",
+      "data_flow": "lesson mark (lesson-completions route, lib/marking/load.ts release) · wrap-up · attendance (single + bulk)",
+      "related": [
+        "lib/config/gamification.ts (TUTORING_BADGES, BADGE_RULES)",
+        "lib/gamification-settings.ts",
+        "lib/academic/promotion-readiness.ts",
+        "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+        "lib/marking/load.ts",
+        "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+        "app/api/academic/sessions/[sessionId]/attendance/route.ts",
+        "app/api/academic/attendance/bulk/route.ts",
+        "app/api/catchups/[id]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/badges.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "prisma/seed-rewards.ts",
+      "tag": "badges",
+      "layer": "seed",
+      "description": "R2-6 / R2-13 #8: seeded mastery points are the sum of the student's seeded point events, and",
+      "data_flow": "seeded AgeLessonCompletion · StudentGoal · AgePromotionAttempt · TutorStar · AwardRedemption",
+      "related": [
+        "lib/config/gamification.ts, lib/gamification-utils.ts, lib/rewards/badges.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/badges.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/badges.test.ts",
+      "tag": "badges",
+      "layer": "test",
+      "description": "R2-6: one badge set for the tutoring model, awarded by awardBadgesFor where a lesson is marked,",
+      "data_flow": "",
+      "related": [
+        "lib/rewards/badges.ts",
+        "lib/config/gamification.ts",
+        "lib/student-awards.ts",
+        "components/student-awards/AwardsView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/seed-points.test.ts",
+      "tag": "badges",
+      "layer": "test",
+      "description": "R2-13 #8: seeded mastery points equal the sum of the student's seeded point events.",
+      "data_flow": "",
+      "related": [
+        "prisma/seed-rewards.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "lib/config/gamification.ts (TUTORING_BADGES, BADGE_RULES)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "lib/gamification-settings.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "lib/academic/promotion-readiness.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "app/api/academic/sessions/[sessionId]/wrap-up/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "app/api/academic/sessions/[sessionId]/attendance/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "app/api/academic/attendance/bulk/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/rewards/badges.ts",
+      "to": "app/api/catchups/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-rewards.ts",
+      "to": "lib/config/gamification.ts, lib/gamification-utils.ts, lib/rewards/badges.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/badges.test.ts",
+      "to": "lib/rewards/badges.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/badges.test.ts",
+      "to": "lib/config/gamification.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/badges.test.ts",
+      "to": "lib/student-awards.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/badges.test.ts",
+      "to": "components/student-awards/AwardsView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/seed-points.test.ts",
+      "to": "prisma/seed-rewards.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

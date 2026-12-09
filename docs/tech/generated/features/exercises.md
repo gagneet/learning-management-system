@@ -49,10 +49,10 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/exercises/{id}/start` | app/api/v1/exercises/[id]/start/route.ts:14 | components/exercises/ExercisePlayer.tsx:153 | ActivityLog, Exercise, ExerciseAttempt, HomeworkAssignment, SessionPlanItem, StudentSessionEnrollment | exact |
+| POST | `/api/v1/exercises/{id}/start` | app/api/v1/exercises/[id]/start/route.ts:14 | components/exercises/ExercisePlayer.tsx:156 | ActivityLog, Exercise, ExerciseAttempt, HomeworkAssignment, SessionPlanItem, StudentSessionEnrollment | exact |
 | GET | `/api/v1/exercises/{id}` | app/api/v1/exercises/[id]/route.ts:12 | none found | Exercise | exact |
-| POST | `/api/v1/exercises/{id}/check` | app/api/v1/exercises/[id]/check/route.ts:26 | components/exercises/ExercisePlayer.tsx:212 | ExerciseAttempt | exact |
-| POST | `/api/v1/exercises/{id}/submit` | app/api/v1/exercises/[id]/submit/route.ts:14 | components/exercises/ExercisePlayer.tsx:176 | ActivityLog, ExerciseAttempt, HomeworkAssignment, HomeworkExercise, SessionPlanItem, StudentSessionEnrollment | exact |
+| POST | `/api/v1/exercises/{id}/check` | app/api/v1/exercises/[id]/check/route.ts:26 | components/exercises/ExercisePlayer.tsx:219 | ExerciseAttempt | exact |
+| POST | `/api/v1/exercises/{id}/submit` | app/api/v1/exercises/[id]/submit/route.ts:14 | components/exercises/ExercisePlayer.tsx:183 | ActivityLog, ExerciseAttempt, HomeworkAssignment, HomeworkExercise, SessionPlanItem, StudentSessionEnrollment | exact |
 
 ## Pages
 
@@ -93,10 +93,10 @@ Start with `repolens analyze --query exercises`. If you add runtime telemetry, c
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/exercises/{id}/start` | feature endpoint | components/exercises/ExercisePlayer.tsx:153 → POST /api/v1/exercises/{id}/start → app/api/v1/exercises/[id]/start/route.ts:14 → ActivityLog → Exercise → ExerciseAttempt → HomeworkAssignment → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/exercises/{id}/start` | feature endpoint | components/exercises/ExercisePlayer.tsx:156 → POST /api/v1/exercises/{id}/start → app/api/v1/exercises/[id]/start/route.ts:14 → ActivityLog → Exercise → ExerciseAttempt → HomeworkAssignment → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/exercises/{id}` | feature endpoint | no static caller found → GET /api/v1/exercises/{id} → app/api/v1/exercises/[id]/route.ts:12 → Exercise | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/exercises/{id}/check` | feature endpoint | components/exercises/ExercisePlayer.tsx:212 → POST /api/v1/exercises/{id}/check → app/api/v1/exercises/[id]/check/route.ts:26 → ExerciseAttempt | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/exercises/{id}/submit` | feature endpoint | components/exercises/ExercisePlayer.tsx:176 → POST /api/v1/exercises/{id}/submit → app/api/v1/exercises/[id]/submit/route.ts:14 → ActivityLog → ExerciseAttempt → HomeworkAssignment → HomeworkExercise → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/exercises/{id}/check` | feature endpoint | components/exercises/ExercisePlayer.tsx:219 → POST /api/v1/exercises/{id}/check → app/api/v1/exercises/[id]/check/route.ts:26 → ExerciseAttempt | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/exercises/{id}/submit` | feature endpoint | components/exercises/ExercisePlayer.tsx:183 → POST /api/v1/exercises/{id}/submit → app/api/v1/exercises/[id]/submit/route.ts:14 → ActivityLog → ExerciseAttempt → HomeworkAssignment → HomeworkExercise → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -1,0 +1,228 @@
+{
+  "tag": "school-terms",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/admin/settings/page.tsx",
+      "tag": "school-terms",
+      "layer": "frontend",
+      "description": "\"School terms\": the centre's term dates for this year and next (R2-4), pre-filled with NSW dates.",
+      "data_flow": "this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)",
+      "related": [
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/capacity.ts",
+        "components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 5
+    },
+    {
+      "file": "app/api/academic/centre-settings/terms/route.ts",
+      "tag": "school-terms",
+      "layer": "router",
+      "description": "Read/update the centre's school term dates (R2-4): this year and next, pre-filled from NSW.",
+      "data_flow": "SchoolTermsForm → GET/PUT /api/academic/centre-settings/terms → Center.settings.terms[year] (centre-scoped)",
+      "related": [
+        "lib/academic/school-terms.ts, components/SchoolTermsForm.tsx, app/admin/settings/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "Center"
+      ],
+      "tests": [
+        "tests/api/school-terms.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/SchoolTermsForm.tsx",
+      "tag": "school-terms",
+      "layer": "frontend",
+      "description": "Centre Settings card: the school term dates for this year and next (R2-4), pre-filled with NSW dates.",
+      "data_flow": "this form → PUT /api/academic/centre-settings/terms → Center.settings.terms[year] (centre-scoped)",
+      "related": [
+        "app/admin/settings/page.tsx, lib/academic/school-terms.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "lib/academic/school-terms.ts",
+      "tag": "school-terms",
+      "layer": "domain",
+      "description": "R2-4: a centre's school terms (Center.settings.terms, default NSW eastern division) and the",
+      "data_flow": "Center.settings.terms → termsFor / termOf → periodRanges, termPoints, attendanceWeeks; User.foundationYear →",
+      "related": [
+        "lib/supervisor-analytics.ts (periodRanges, attendanceWeeks), lib/parent-overview.ts (termPoints),",
+        "app/api/academic/centre-settings/terms/route.ts, components/SchoolTermsForm.tsx, lib/people.ts (schoolYearOf)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/school-terms.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/school-terms.test.ts",
+      "tag": "school-terms",
+      "layer": "test",
+      "description": "R2-4: terms are the centre's school terms (default NSW), expected year follows the school year.",
+      "data_flow": "Center.settings.terms → termsFor / termOf / periodRanges / termPoints; User.foundationYear → expectedSchoolYear (centre-scoped)",
+      "related": [
+        "lib/academic/school-terms.ts, lib/supervisor-analytics.ts, lib/parent-overview.ts,",
+        "app/api/academic/centre-settings/terms/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "prisma.center.findUnique",
+      "type": "data_flow",
+      "label": "this page → prisma.center.findUnique"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "TutoringSettingsForm",
+      "type": "data_flow",
+      "label": "prisma.center.findUnique → TutoringSettingsForm"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "PUT /api/academic/centre-settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/centre-settings/terms/route.ts",
+      "to": "GET/PUT /api/academic/centre-settings/terms",
+      "type": "data_flow",
+      "label": "SchoolTermsForm → GET/PUT /api/academic/centre-settings/terms"
+    },
+    {
+      "from": "app/api/academic/centre-settings/terms/route.ts",
+      "to": "Center.settings.terms[year] (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET/PUT /api/academic/centre-settings/terms → Center.settings.terms[year] (centre-scoped)"
+    },
+    {
+      "from": "app/api/academic/centre-settings/terms/route.ts",
+      "to": "lib/academic/school-terms.ts, components/SchoolTermsForm.tsx, app/admin/settings/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/SchoolTermsForm.tsx",
+      "to": "PUT /api/academic/centre-settings/terms",
+      "type": "data_flow",
+      "label": "this form → PUT /api/academic/centre-settings/terms"
+    },
+    {
+      "from": "components/SchoolTermsForm.tsx",
+      "to": "Center.settings.terms[year] (centre-scoped)",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/terms → Center.settings.terms[year] (centre-scoped)"
+    },
+    {
+      "from": "components/SchoolTermsForm.tsx",
+      "to": "app/admin/settings/page.tsx, lib/academic/school-terms.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/school-terms.ts",
+      "to": "termsFor / termOf",
+      "type": "data_flow",
+      "label": "Center.settings.terms → termsFor / termOf"
+    },
+    {
+      "from": "lib/academic/school-terms.ts",
+      "to": "periodRanges, termPoints, attendanceWeeks; User.foundationYear",
+      "type": "data_flow",
+      "label": "termsFor / termOf → periodRanges, termPoints, attendanceWeeks; User.foundationYear"
+    },
+    {
+      "from": "lib/academic/school-terms.ts",
+      "to": "lib/supervisor-analytics.ts (periodRanges, attendanceWeeks), lib/parent-overview.ts (termPoints),",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/academic/school-terms.ts",
+      "to": "app/api/academic/centre-settings/terms/route.ts, components/SchoolTermsForm.tsx, lib/people.ts (schoolYearOf)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/school-terms.test.ts",
+      "to": "termsFor / termOf / periodRanges / termPoints; User.foundationYear",
+      "type": "data_flow",
+      "label": "Center.settings.terms → termsFor / termOf / periodRanges / termPoints; User.foundationYear"
+    },
+    {
+      "from": "tests/api/school-terms.test.ts",
+      "to": "expectedSchoolYear (centre-scoped)",
+      "type": "data_flow",
+      "label": "termsFor / termOf / periodRanges / termPoints; User.foundationYear → expectedSchoolYear (centre-scoped)"
+    },
+    {
+      "from": "tests/api/school-terms.test.ts",
+      "to": "lib/academic/school-terms.ts, lib/supervisor-analytics.ts, lib/parent-overview.ts,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/school-terms.test.ts",
+      "to": "app/api/academic/centre-settings/terms/route.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": [
+      "Center"
+    ]
+  },
+  "feature_toggles": []
+}

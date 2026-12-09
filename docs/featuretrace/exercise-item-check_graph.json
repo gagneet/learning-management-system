@@ -8,7 +8,7 @@
       "tag": "exercise-item-check",
       "layer": "router",
       "description": "Check one answer of an in-progress attempt; returns the verdict only, never the key.",
-      "data_flow": "lesson player Check → POST /api/v1/exercises/[id]/check → checkOneAnswer (gradeAnswers) → { correct, explanation? }",
+      "data_flow": "lesson player Check → POST /api/v1/exercises/[id]/check → checkWithSupport (gradeAnswers) → { correct, explanation?, hint?, shown? }",
       "related": [
         "lib/exercises.ts",
         "components/exercises/ExercisePlayer.tsx"
@@ -16,10 +16,10 @@
       "toggle": null,
       "collections": [],
       "tables": [
-        "ExerciseAttempt (firstTry: the first verdict per question)"
+        "ExerciseAttempt (firstTry: the first verdict per question; itemSupport: wrong tries and \"answer shown\" per question, R2-8)"
       ],
       "tests": [
-        "tests/api/exercise-grading.test.ts"
+        "tests/api/exercise-grading.test.ts, tests/api/exercise-support.test.ts"
       ],
       "line_no": 1
     },
@@ -259,15 +259,15 @@
     },
     {
       "from": "app/api/v1/exercises/[id]/check/route.ts",
-      "to": "checkOneAnswer (gradeAnswers)",
+      "to": "checkWithSupport (gradeAnswers)",
       "type": "data_flow",
-      "label": "POST /api/v1/exercises/[id]/check → checkOneAnswer (gradeAnswers)"
+      "label": "POST /api/v1/exercises/[id]/check → checkWithSupport (gradeAnswers)"
     },
     {
       "from": "app/api/v1/exercises/[id]/check/route.ts",
-      "to": "{ correct, explanation? }",
+      "to": "{ correct, explanation?, hint?, shown? }",
       "type": "data_flow",
-      "label": "checkOneAnswer (gradeAnswers) → { correct, explanation? }"
+      "label": "checkWithSupport (gradeAnswers) → { correct, explanation?, hint?, shown? }"
     },
     {
       "from": "app/api/v1/exercises/[id]/check/route.ts",
@@ -579,7 +579,7 @@
   "data_stores": {
     "collections": [],
     "tables": [
-      "ExerciseAttempt (firstTry: the first verdict per question)"
+      "ExerciseAttempt (firstTry: the first verdict per question; itemSupport: wrong tries and \"answer shown\" per question, R2-8)"
     ]
   },
   "feature_toggles": []

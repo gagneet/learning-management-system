@@ -10,7 +10,8 @@
       "description": "Students raise help requests in a live session; each one is added to the work record.",
       "data_flow": "student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)",
       "related": [
-        "lib/tutoring/work-record.ts"
+        "lib/tutoring/work-record.ts",
+        "lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)"
       ],
       "toggle": null,
       "collections": [],
@@ -158,6 +159,12 @@
     {
       "from": "app/api/academic/help-requests/route.ts",
       "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/academic/help-requests/route.ts",
+      "to": "lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)",
       "type": "related",
       "label": ""
     },

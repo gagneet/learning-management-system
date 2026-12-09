@@ -1,4 +1,4 @@
-# R2-6: Rewards that match what students actually do (built, PR pending, branch r2-6-rewards)
+# R2-6: Rewards that match what students actually do (done in 2.2.0, PR #140, P2)
 
 **Decision (2026-12-09)**: a badge already awarded is kept when moderation later changes the mark that earned it.
 

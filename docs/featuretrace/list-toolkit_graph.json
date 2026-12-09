@@ -7,7 +7,7 @@
       "file": "app/admin/classes/page.tsx",
       "tag": "list-toolkit",
       "layer": "frontend",
-      "description": "Admin classes: search name/teacher, sortable Class name, pages (UX-7c; was uncapped).",
+      "description": "Admin classes: search name/tutor, sortable Class name, pages (UX-7c; was uncapped).",
       "data_flow": "searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table",
       "related": [
         "lib/list-specs.ts, components/list/*, components/ui/SeatBar.tsx, lib/tutoring/capacity.ts"

@@ -7,10 +7,10 @@
       "file": "app/admin/analytics/page.tsx",
       "tag": "p7-admin",
       "layer": "router",
-      "description": "System analytics (template G): KPIs, users by role and courses by status, and (Super Admin) a per-centre table.",
-      "data_flow": "auth() (admins; centre-scoped unless SUPER_ADMIN) → counts + groupBy → roleBars / statusBars → AnalyticsPage",
+      "description": "System analytics (template G, R2-12): measures of this product for the period, in total and by centre:",
+      "data_flow": "auth() (admins) + ?period= ?centre= → analyticsScope → periodRanges (centre time) → Prisma (centre-scoped) → measureRows → AnalyticsPage",
       "related": [
-        "lib/admin/system-analytics.ts, components/templates/AnalyticsPage.tsx, components/charts/BarChart.tsx"
+        "lib/admin/system-analytics.ts, lib/supervisor-analytics.ts, components/templates/AnalyticsPage.tsx, docs/metrics.md"
       ],
       "toggle": null,
       "collections": [],
@@ -83,7 +83,7 @@
       "tag": "p7-admin",
       "layer": "router",
       "description": "Class schedule (template E): a week calendar of the class's recurring slots, the rules, and Add rule.",
-      "data_flow": "auth() (admins, centre-scoped) → classCohort + scheduleRules → weekSlots (centre-local week) → WeekCalendar + rules + ScheduleRuleForm",
+      "data_flow": "auth() (admins, centre-scoped) → classCohort + scheduleRules + sessions (±5 weeks) → weekSlots / weeklyPattern (centre-local) → WeekCalendar + rules + ScheduleRuleForm",
       "related": [
         "lib/admin/week-calendar.ts, app/admin/classes/[id]/schedule/WeekCalendar.tsx, app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx"
       ],
@@ -97,7 +97,7 @@
       "file": "app/admin/classes/create/CreateClassForm.tsx",
       "tag": "p7-admin",
       "layer": "frontend",
-      "description": "New class form: class, tutor, dates, group size (GroupSizeWarning inline above 6), grade range; Create / Cancel.",
+      "description": "New class form: class, tutor, dates, group size (GroupSizeWarning inline above 6), From Year / To Year (R2-12); Create / Cancel.",
       "data_flow": "fields → POST /api/academic/classes (centre from the session) → /admin/classes",
       "related": [
         "app/admin/classes/create/page.tsx, components/tutoring/GroupSizeWarning.tsx, lib/tutoring/capacity.ts"
@@ -127,7 +127,7 @@
       "file": "app/admin/classes/page.tsx",
       "tag": "p7-admin",
       "layer": "frontend",
-      "description": "Template B: a seat bar per class (one tick per student, amber above 6) and a worded warning above 6.",
+      "description": "Template B: a seat bar per class (one tick per student, amber above 6), \"6 of 18 places taken\" (R2-12) and a worded warning above 6.",
       "data_flow": "searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table",
       "related": [
         "lib/list-specs.ts, components/list/*, components/ui/SeatBar.tsx, lib/tutoring/capacity.ts"
@@ -347,14 +347,16 @@
       "file": "lib/admin/system-analytics.ts",
       "tag": "p7-admin",
       "layer": "domain",
-      "description": "System analytics shaping: users by role as bars in role tints (fixed role order), course statuses in words.",
-      "data_flow": "prisma groupBy rows → roleBars / statusBars → app/admin/analytics/page.tsx (BarChart)",
-      "related": [],
+      "description": "System analytics (R2-12): measures of this product by centre: active students, sessions delivered,",
+      "data_flow": "role + ?centre= → analyticsScope; Prisma rows (centre-scoped) → measureRows → app/admin/analytics/page.tsx",
+      "related": [
+        "lib/supervisor-analytics.ts (attendanceRate, METRIC_HINT), lib/marking/queue.ts (median), docs/metrics.md"
+      ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/p7-admin-pages.test.ts"
+        "tests/api/admin-screens.test.ts"
       ],
       "line_no": 1
     },
@@ -363,7 +365,7 @@
       "tag": "p7-admin",
       "layer": "domain",
       "description": "Class week calendar: a class's active schedule rules laid out on the seven days of one week.",
-      "data_flow": "ClassScheduleRule[] + week (Monday, centre-local date) → weekSlots → app/admin/classes/[id]/schedule/WeekCalendar.tsx",
+      "data_flow": "ClassScheduleRule[] + Session[] + week (Monday, centre-local date) → weekSlots / weeklyPattern → schedule page (centre-scoped)",
       "related": [
         "app/admin/classes/[id]/schedule/page.tsx"
       ],
@@ -371,7 +373,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/p7-admin-pages.test.ts"
+        "tests/api/p7-admin-pages.test.ts, tests/api/admin-screens.test.ts"
       ],
       "line_no": 1
     },
@@ -412,25 +414,37 @@
   "edges": [
     {
       "from": "app/admin/analytics/page.tsx",
-      "to": "counts + groupBy",
+      "to": "analyticsScope",
       "type": "data_flow",
-      "label": "auth() (admins; centre-scoped unless SUPER_ADMIN) → counts + groupBy"
+      "label": "auth() (admins) + ?period= ?centre= → analyticsScope"
     },
     {
       "from": "app/admin/analytics/page.tsx",
-      "to": "roleBars / statusBars",
+      "to": "periodRanges (centre time)",
       "type": "data_flow",
-      "label": "counts + groupBy → roleBars / statusBars"
+      "label": "analyticsScope → periodRanges (centre time)"
+    },
+    {
+      "from": "app/admin/analytics/page.tsx",
+      "to": "Prisma (centre-scoped)",
+      "type": "data_flow",
+      "label": "periodRanges (centre time) → Prisma (centre-scoped)"
+    },
+    {
+      "from": "app/admin/analytics/page.tsx",
+      "to": "measureRows",
+      "type": "data_flow",
+      "label": "Prisma (centre-scoped) → measureRows"
     },
     {
       "from": "app/admin/analytics/page.tsx",
       "to": "AnalyticsPage",
       "type": "data_flow",
-      "label": "roleBars / statusBars → AnalyticsPage"
+      "label": "measureRows → AnalyticsPage"
     },
     {
       "from": "app/admin/analytics/page.tsx",
-      "to": "lib/admin/system-analytics.ts, components/templates/AnalyticsPage.tsx, components/charts/BarChart.tsx",
+      "to": "lib/admin/system-analytics.ts, lib/supervisor-analytics.ts, components/templates/AnalyticsPage.tsx, docs/metrics.md",
       "type": "related",
       "label": ""
     },
@@ -514,21 +528,21 @@
     },
     {
       "from": "app/admin/classes/[id]/schedule/page.tsx",
-      "to": "classCohort + scheduleRules",
+      "to": "classCohort + scheduleRules + sessions (±5 weeks)",
       "type": "data_flow",
-      "label": "auth() (admins, centre-scoped) → classCohort + scheduleRules"
+      "label": "auth() (admins, centre-scoped) → classCohort + scheduleRules + sessions (±5 weeks)"
     },
     {
       "from": "app/admin/classes/[id]/schedule/page.tsx",
-      "to": "weekSlots (centre-local week)",
+      "to": "weekSlots / weeklyPattern (centre-local)",
       "type": "data_flow",
-      "label": "classCohort + scheduleRules → weekSlots (centre-local week)"
+      "label": "classCohort + scheduleRules + sessions (±5 weeks) → weekSlots / weeklyPattern (centre-local)"
     },
     {
       "from": "app/admin/classes/[id]/schedule/page.tsx",
       "to": "WeekCalendar + rules + ScheduleRuleForm",
       "type": "data_flow",
-      "label": "weekSlots (centre-local week) → WeekCalendar + rules + ScheduleRuleForm"
+      "label": "weekSlots / weeklyPattern (centre-local) → WeekCalendar + rules + ScheduleRuleForm"
     },
     {
       "from": "app/admin/classes/[id]/schedule/page.tsx",
@@ -850,27 +864,39 @@
     },
     {
       "from": "lib/admin/system-analytics.ts",
-      "to": "roleBars / statusBars",
+      "to": "analyticsScope; Prisma rows (centre-scoped)",
       "type": "data_flow",
-      "label": "prisma groupBy rows → roleBars / statusBars"
+      "label": "role + ?centre= → analyticsScope; Prisma rows (centre-scoped)"
     },
     {
       "from": "lib/admin/system-analytics.ts",
-      "to": "app/admin/analytics/page.tsx (BarChart)",
+      "to": "measureRows",
       "type": "data_flow",
-      "label": "roleBars / statusBars → app/admin/analytics/page.tsx (BarChart)"
+      "label": "analyticsScope; Prisma rows (centre-scoped) → measureRows"
+    },
+    {
+      "from": "lib/admin/system-analytics.ts",
+      "to": "app/admin/analytics/page.tsx",
+      "type": "data_flow",
+      "label": "measureRows → app/admin/analytics/page.tsx"
+    },
+    {
+      "from": "lib/admin/system-analytics.ts",
+      "to": "lib/supervisor-analytics.ts (attendanceRate, METRIC_HINT), lib/marking/queue.ts (median), docs/metrics.md",
+      "type": "related",
+      "label": ""
     },
     {
       "from": "lib/admin/week-calendar.ts",
-      "to": "weekSlots",
+      "to": "weekSlots / weeklyPattern",
       "type": "data_flow",
-      "label": "ClassScheduleRule[] + week (Monday, centre-local date) → weekSlots"
+      "label": "ClassScheduleRule[] + Session[] + week (Monday, centre-local date) → weekSlots / weeklyPattern"
     },
     {
       "from": "lib/admin/week-calendar.ts",
-      "to": "app/admin/classes/[id]/schedule/WeekCalendar.tsx",
+      "to": "schedule page (centre-scoped)",
       "type": "data_flow",
-      "label": "weekSlots → app/admin/classes/[id]/schedule/WeekCalendar.tsx"
+      "label": "weekSlots / weeklyPattern → schedule page (centre-scoped)"
     },
     {
       "from": "lib/admin/week-calendar.ts",

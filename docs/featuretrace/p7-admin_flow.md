@@ -24,7 +24,7 @@ flowchart LR
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_router["🔌 Router"]
-        n_app_admin_analytics_page_tsx["page.tsx<br/><small>System analytics (template G): KPIs, users by role…</small>"]
+        n_app_admin_analytics_page_tsx["page.tsx<br/><small>System analytics (template G, R2-12): measures of …</small>"]
         n_app_admin_assessments_page_tsx["page.tsx<br/><small>Assessment levels (template B): curriculum levels …</small>"]
         n_app_admin_classes__id__schedule_page_tsx["page.tsx<br/><small>Class schedule (template E): a week calendar of th…</small>"]
         n_app_admin_classes_create_page_tsx["page.tsx<br/><small>New class (template F): the create form with the g…</small>"]
@@ -37,7 +37,7 @@ flowchart LR
 
     subgraph n_domain["🏛 Domain"]
         n_lib_admin_curriculum_owner_ts{{"curriculum-owner.ts<br/><small>Curriculum ownership: platform rows have no centre…</small>"}}
-        n_lib_admin_system_analytics_ts{{"system-analytics.ts<br/><small>System analytics shaping: users by role as bars in…</small>"}}
+        n_lib_admin_system_analytics_ts{{"system-analytics.ts<br/><small>System analytics (R2-12): measures of this product…</small>"}}
         n_lib_admin_week_calendar_ts{{"week-calendar.ts<br/><small>Class week calendar: a class's active schedule rul…</small>"}}
         n_lib_profile_rules_ts{{"profile-rules.ts<br/><small>Profile rules: students under 15 write no free tex…</small>"}}
     end
@@ -49,13 +49,17 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_app_admin_analytics_page_tsx_0["auth() (admins; centre-scoped unless SUPER_ADMIN)"]
-    n_flow_n_app_admin_analytics_page_tsx_1["counts + groupBy"]
+    n_flow_n_app_admin_analytics_page_tsx_0["auth() (admins) + ?period= ?centre="]
+    n_flow_n_app_admin_analytics_page_tsx_1["analyticsScope"]
     n_flow_n_app_admin_analytics_page_tsx_0 --> n_flow_n_app_admin_analytics_page_tsx_1
-    n_flow_n_app_admin_analytics_page_tsx_2["roleBars / statusBars"]
+    n_flow_n_app_admin_analytics_page_tsx_2["periodRanges (centre time)"]
     n_flow_n_app_admin_analytics_page_tsx_1 --> n_flow_n_app_admin_analytics_page_tsx_2
-    n_flow_n_app_admin_analytics_page_tsx_3["AnalyticsPage"]
+    n_flow_n_app_admin_analytics_page_tsx_3["Prisma (centre-scoped)"]
     n_flow_n_app_admin_analytics_page_tsx_2 --> n_flow_n_app_admin_analytics_page_tsx_3
+    n_flow_n_app_admin_analytics_page_tsx_4["measureRows"]
+    n_flow_n_app_admin_analytics_page_tsx_3 --> n_flow_n_app_admin_analytics_page_tsx_4
+    n_flow_n_app_admin_analytics_page_tsx_5["AnalyticsPage"]
+    n_flow_n_app_admin_analytics_page_tsx_4 --> n_flow_n_app_admin_analytics_page_tsx_5
     n_flow_n_app_admin_assessments_AssessmentAdminClient_tsx_0["levels (server)"]
     n_flow_n_app_admin_assessments_AssessmentAdminClient_tsx_1["filter in memory"]
     n_flow_n_app_admin_assessments_AssessmentAdminClient_tsx_0 --> n_flow_n_app_admin_assessments_AssessmentAdminClient_tsx_1
@@ -79,9 +83,9 @@ flowchart LR
     n_flow_n_app_admin_classes__id__schedule_WeekCalendar_tsx_2["this view (no I/O)"]
     n_flow_n_app_admin_classes__id__schedule_WeekCalendar_tsx_1 --> n_flow_n_app_admin_classes__id__schedule_WeekCalendar_tsx_2
     n_flow_n_app_admin_classes__id__schedule_page_tsx_0["auth() (admins, centre-scoped)"]
-    n_flow_n_app_admin_classes__id__schedule_page_tsx_1["classCohort + scheduleRules"]
+    n_flow_n_app_admin_classes__id__schedule_page_tsx_1["classCohort + scheduleRules + sessions (±5 weeks)"]
     n_flow_n_app_admin_classes__id__schedule_page_tsx_0 --> n_flow_n_app_admin_classes__id__schedule_page_tsx_1
-    n_flow_n_app_admin_classes__id__schedule_page_tsx_2["weekSlots (centre-local week)"]
+    n_flow_n_app_admin_classes__id__schedule_page_tsx_2["weekSlots / weeklyPattern (centre-local)"]
     n_flow_n_app_admin_classes__id__schedule_page_tsx_1 --> n_flow_n_app_admin_classes__id__schedule_page_tsx_2
     n_flow_n_app_admin_classes__id__schedule_page_tsx_3["WeekCalendar + rules + ScheduleRuleForm"]
     n_flow_n_app_admin_classes__id__schedule_page_tsx_2 --> n_flow_n_app_admin_classes__id__schedule_page_tsx_3
@@ -162,14 +166,17 @@ flowchart LR
     n_flow_n_app_dashboard_settings_page_tsx_0["choice"]
     n_flow_n_app_dashboard_settings_page_tsx_1["ThemeContext.setThemeMode (<html> class + PATCH /api/users/theme) · setAccessibilityMode (<html data-mode> + localStorage)"]
     n_flow_n_app_dashboard_settings_page_tsx_0 --> n_flow_n_app_dashboard_settings_page_tsx_1
-    n_flow_n_lib_admin_system_analytics_ts_0["prisma groupBy rows"]
-    n_flow_n_lib_admin_system_analytics_ts_1["roleBars / statusBars"]
+    n_flow_n_lib_admin_system_analytics_ts_0["role + ?centre="]
+    n_flow_n_lib_admin_system_analytics_ts_1["analyticsScope; Prisma rows (centre-scoped)"]
     n_flow_n_lib_admin_system_analytics_ts_0 --> n_flow_n_lib_admin_system_analytics_ts_1
-    n_flow_n_lib_admin_system_analytics_ts_1 --> n_app_admin_analytics_page_tsx
-    n_flow_n_lib_admin_week_calendar_ts_0["ClassScheduleRule[] + week (Monday, centre-local date)"]
-    n_flow_n_lib_admin_week_calendar_ts_1["weekSlots"]
+    n_flow_n_lib_admin_system_analytics_ts_2["measureRows"]
+    n_flow_n_lib_admin_system_analytics_ts_1 --> n_flow_n_lib_admin_system_analytics_ts_2
+    n_flow_n_lib_admin_system_analytics_ts_2 --> n_app_admin_analytics_page_tsx
+    n_flow_n_lib_admin_week_calendar_ts_0["ClassScheduleRule[] + Session[] + week (Monday, centre-local date)"]
+    n_flow_n_lib_admin_week_calendar_ts_1["weekSlots / weeklyPattern"]
     n_flow_n_lib_admin_week_calendar_ts_0 --> n_flow_n_lib_admin_week_calendar_ts_1
-    n_flow_n_lib_admin_week_calendar_ts_1 --> n_app_admin_classes__id__schedule_WeekCalendar_tsx
+    n_flow_n_lib_admin_week_calendar_ts_2["schedule page (centre-scoped)"]
+    n_flow_n_lib_admin_week_calendar_ts_1 --> n_flow_n_lib_admin_week_calendar_ts_2
     n_flow_n_lib_profile_rules_ts_0["User.dateOfBirth"]
     n_flow_n_lib_profile_rules_ts_1["ageInYears"]
     n_flow_n_lib_profile_rules_ts_0 --> n_flow_n_lib_profile_rules_ts_1

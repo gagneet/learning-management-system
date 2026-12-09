@@ -29,6 +29,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_assessor_queue_owner_test_ts["assessor-queue-owner.test.ts<br/><small>R2-11: one owner filter in loadQueue, so the turna…</small>"]
         n_tests_api_marking_claim_test_ts["marking-claim.test.ts<br/><small>A mark is released at most once, even when two rel…</small>"]
         n_tests_api_marking_queue_test_ts["marking-queue.test.ts<br/><small>The Assessor role and its marking queue: who may s…</small>"]
         n_tests_assessor_queue_spec_ts["assessor-queue.spec.ts<br/><small>E2E: the Assessor signs in to the marking queue; o…</small>"]
@@ -46,12 +47,10 @@ flowchart LR
     n_flow_n_app_api_v1_marking_queue_route_ts_0["assessor page"]
     n_flow_n_app_api_v1_marking_queue_route_ts_1["GET /api/v1/marking-queue?type=Paper|Online|Test"]
     n_flow_n_app_api_v1_marking_queue_route_ts_0 --> n_flow_n_app_api_v1_marking_queue_route_ts_1
-    n_flow_n_app_api_v1_marking_queue_route_ts_2["loadQueue + loadTurnaround"]
+    n_flow_n_app_api_v1_marking_queue_route_ts_2["loadQueue (visibleTo owner filter inside) + loadTurnaround"]
     n_flow_n_app_api_v1_marking_queue_route_ts_1 --> n_flow_n_app_api_v1_marking_queue_route_ts_2
-    n_flow_n_app_api_v1_marking_queue_route_ts_3["visibleTo (owner)"]
+    n_flow_n_app_api_v1_marking_queue_route_ts_3["{ items, counts, kpis } (centre-scoped)"]
     n_flow_n_app_api_v1_marking_queue_route_ts_2 --> n_flow_n_app_api_v1_marking_queue_route_ts_3
-    n_flow_n_app_api_v1_marking_queue_route_ts_4["{ items, counts, kpis } (centre-scoped)"]
-    n_flow_n_app_api_v1_marking_queue_route_ts_3 --> n_flow_n_app_api_v1_marking_queue_route_ts_4
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_0["rows (server)"]
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1["select"]
     n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_0 --> n_flow_n_app_dashboard_assessor_AssessorQueue_tsx_1
@@ -62,9 +61,9 @@ flowchart LR
     n_flow_n_app_dashboard_assessor_page_tsx_0["auth()"]
     n_flow_n_app_dashboard_assessor_page_tsx_1["MARKING_QUEUE_VIEW"]
     n_flow_n_app_dashboard_assessor_page_tsx_0 --> n_flow_n_app_dashboard_assessor_page_tsx_1
-    n_flow_n_app_dashboard_assessor_page_tsx_2["loadQueue + loadTurnaround"]
+    n_flow_n_app_dashboard_assessor_page_tsx_2["loadQueue (WF-11 owner filter: an assessor sees the assessor's items, leaders all) + loadTurnaround"]
     n_flow_n_app_dashboard_assessor_page_tsx_1 --> n_flow_n_app_dashboard_assessor_page_tsx_2
-    n_flow_n_app_dashboard_assessor_page_tsx_3["visibleTo + queueRowView (owner, held by, may mark)"]
+    n_flow_n_app_dashboard_assessor_page_tsx_3["queueRowView (owner, held by, may mark)"]
     n_flow_n_app_dashboard_assessor_page_tsx_2 --> n_flow_n_app_dashboard_assessor_page_tsx_3
     n_flow_n_app_dashboard_assessor_page_tsx_4["AssessorQueue (client) (centre-scoped)"]
     n_flow_n_app_dashboard_assessor_page_tsx_3 --> n_flow_n_app_dashboard_assessor_page_tsx_4
@@ -92,6 +91,11 @@ flowchart LR
     n_flow_n_lib_marking_queue_ts_1 --> n_flow_n_lib_marking_queue_ts_2
     n_flow_n_lib_marking_queue_ts_3["API + assessor page"]
     n_flow_n_lib_marking_queue_ts_2 --> n_flow_n_lib_marking_queue_ts_3
+    n_flow_n_tests_api_assessor_queue_owner_test_ts_0["mocked prisma rows (two centres)"]
+    n_flow_n_tests_api_assessor_queue_owner_test_ts_1["loadQueue(centreId, role)"]
+    n_flow_n_tests_api_assessor_queue_owner_test_ts_0 --> n_flow_n_tests_api_assessor_queue_owner_test_ts_1
+    n_flow_n_tests_api_assessor_queue_owner_test_ts_2["GET /api/v1/marking-queue + My turnaround page (centre-scoped)"]
+    n_flow_n_tests_api_assessor_queue_owner_test_ts_1 --> n_flow_n_tests_api_assessor_queue_owner_test_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_v1_marking_queue_marks_route_ts -.- n_lib_marking_load_ts
@@ -106,6 +110,9 @@ flowchart LR
     n_lib_marking_load_ts -.- n_lib_marking_queue_ts
     n_lib_marking_load_ts -.- n_lib_marking_rubrics_ts
     n_lib_marking_rubrics_ts -.- n_lib_marking_queue_ts
+    n_tests_api_assessor_queue_owner_test_ts -.- n_lib_marking_load_ts
+    n_tests_api_assessor_queue_owner_test_ts -.- n_app_api_v1_marking_queue_route_ts
+    n_tests_api_assessor_queue_owner_test_ts -.- n_app_dashboard_assessor_AssessorQueue_tsx
     n_tests_api_marking_claim_test_ts -.- n_lib_marking_claim_ts
     n_tests_api_marking_claim_test_ts -.- n_lib_marking_load_ts
     n_tests_api_marking_queue_test_ts -.- n_lib_marking_queue_ts
@@ -123,5 +130,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_marking_claim_ts,n_lib_marking_load_ts,n_lib_marking_queue_ts,n_lib_marking_rubrics_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_marking_claim_test_ts,n_tests_api_marking_queue_test_ts,n_tests_assessor_queue_spec_ts testClass
+    class n_tests_api_assessor_queue_owner_test_ts,n_tests_api_marking_claim_test_ts,n_tests_api_marking_queue_test_ts,n_tests_assessor_queue_spec_ts testClass
 ```

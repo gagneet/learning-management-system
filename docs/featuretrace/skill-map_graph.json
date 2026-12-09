@@ -1,0 +1,991 @@
+{
+  "tag": "skill-map",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 20,
+  "nodes": [
+    {
+      "file": "app/admin/skill-map/StepEditor.tsx",
+      "tag": "skill-map",
+      "layer": "frontend",
+      "description": "Platform admin's inline editor for one step: title, goal, curriculum codes, on/off.",
+      "data_flow": "form → PATCH /api/v1/skill-steps/[code] → router.refresh() (global)",
+      "related": [
+        "app/api/v1/skill-steps/[code]/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-steps.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/skill-map/page.tsx",
+      "tag": "skill-map",
+      "layer": "frontend",
+      "description": "Platform admin's Skill Map: every step by subject and year, with its wording, codes and on/off switch to edit.",
+      "data_flow": "auth() (SUPER_ADMIN) → effectiveSteps → StepEditor per step → PATCH /api/v1/skill-steps/[code] (global)",
+      "related": [
+        "lib/curriculum/step-store.ts",
+        "app/admin/skill-map/StepEditor.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-steps.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/skill-checks/route.ts",
+      "tag": "skill-map",
+      "layer": "router",
+      "description": "Record a Starting Point Check or Listen-in Check for a student, and optionally place them from it.",
+      "data_flow": "tutor check forms → POST /api/v1/skill-checks → gradeCheck → SkillCheckResult (+ placeFromCheck) → audit (centre-scoped; centre from the student, never the body)",
+      "related": [
+        "lib/curriculum/check-results.ts",
+        "app/dashboard/tutor/students/[studentId]/checks/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-checks.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/skill-steps/[code]/route.ts",
+      "tag": "skill-map",
+      "layer": "router",
+      "description": "Platform admin edits a step's title, goal, curriculum codes or on/off switch.",
+      "data_flow": "admin Skill Map → PATCH /api/v1/skill-steps/[code] → validateStepEdit → SkillStep (+ the platform lessons' titles) → audit (global; SUPER_ADMIN only)",
+      "related": [
+        "lib/curriculum/step-store.ts",
+        "app/admin/skill-map/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-steps.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/skill-map/page.tsx",
+      "tag": "skill-map",
+      "layer": "frontend",
+      "description": "Tutor Skill Map: browse every step by subject and year, open its Quick Check with worked answers, and print Practice Sheets, Starting Point Checks and Level Tests.",
+      "data_flow": "auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet",
+      "related": [
+        "lib/curriculum/index.ts",
+        "lib/curriculum/papers.ts",
+        "lib/curriculum/ac9.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx",
+      "tag": "skill-map",
+      "layer": "frontend",
+      "description": "Listen-in Check: the tutor taps each item right or not yet while the student answers aloud.",
+      "data_flow": "prompts → taps → POST /api/v1/skill-checks (kind LISTEN_IN) → score and the step to teach (centre-scoped)",
+      "related": [
+        "app/api/v1/skill-checks/route.ts",
+        "lib/curriculum/listen-in.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-checks.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx",
+      "tag": "skill-map",
+      "layer": "frontend",
+      "description": "Starting Point Check on screen: the student answers, the server marks, the tutor may place from the result.",
+      "data_flow": "questions (no key) → answers → POST /api/v1/skill-checks → score, steps to teach first, start year → optional second POST with place (centre-scoped)",
+      "related": [
+        "app/api/v1/skill-checks/route.ts",
+        "app/dashboard/tutor/students/[studentId]/checks/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-checks.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "tag": "skill-map",
+      "layer": "frontend",
+      "description": "A student's checks: give a Starting Point Check or Listen-in Check on screen, see past results.",
+      "data_flow": "auth() → student (centre + tutor guard) → SkillCheckResult list, or one check's questions with the key removed → forms POST /api/v1/skill-checks (centre-scoped)",
+      "related": [
+        "app/api/v1/skill-checks/route.ts",
+        "lib/curriculum/papers.ts",
+        "lib/curriculum/listen-in.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-checks.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/ac9.ts",
+      "tag": "skill-map",
+      "layer": "domain",
+      "description": "Official Australian Curriculum v9.0 content descriptions, by code.",
+      "data_flow": "ac9-content.json → describeCode / isKnownCode → skill map data, tutor Skill Map page (global)",
+      "related": [
+        "lib/curriculum/ac9-content.json",
+        "lib/curriculum/skill-map.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/check-results.ts",
+      "tag": "skill-map",
+      "layer": "service",
+      "description": "Saving a Starting Point Check or Listen-in Check sitting, and placing a student from one.",
+      "data_flow": "POST /api/v1/skill-checks → gradeCheck (papers / listen-in) → SkillCheckResult; placeFromCheck → StudentAgeAssessment + AgeAssessmentHistory (centre-scoped)",
+      "related": [
+        "app/api/v1/skill-checks/route.ts",
+        "lib/curriculum/papers.ts",
+        "lib/curriculum/listen-in.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-checks.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/english.ts",
+      "tag": "skill-map",
+      "layer": "domain",
+      "description": "English F–10 Skill Map: strands, topics and steps with authored questions and explanations.",
+      "data_flow": "ENGLISH_STEPS → stepsFor / stepExercise → seed (level lessons, exercises), papers, tutor Skill Map page (global)",
+      "related": [
+        "lib/curriculum/skill-map.ts",
+        "lib/curriculum/ac9.ts",
+        "prisma/seed-curriculum.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/index.ts",
+      "tag": "skill-map",
+      "layer": "domain",
+      "description": "The whole Skill Map in one place: every subject's strands, topics and steps.",
+      "data_flow": "maths.ts + english.ts → SKILL_MAP / ALL_STEPS → seed, papers, tutor Skill Map page (global)",
+      "related": [
+        "lib/curriculum/maths.ts",
+        "lib/curriculum/english.ts",
+        "lib/curriculum/papers.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/listen-in.ts",
+      "tag": "skill-map",
+      "layer": "domain",
+      "description": "Listen-in Checks: short lists a student reads or answers aloud while the tutor taps right or wrong.",
+      "data_flow": "LISTEN_IN_CHECKS → tutor check page → scoreListenIn → SkillCheckResult (global content, centre-scoped results)",
+      "related": [
+        "lib/curriculum/check-results.ts",
+        "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-checks.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/maths.ts",
+      "tag": "skill-map",
+      "layer": "domain",
+      "description": "Mathematics F–10 Skill Map: strands, topics and steps with generated questions and worked solutions.",
+      "data_flow": "MATHS_STEPS → stepsFor / stepExercise → seed (level lessons, exercises), papers, tutor Skill Map page (global)",
+      "related": [
+        "lib/curriculum/skill-map.ts",
+        "lib/curriculum/ac9.ts",
+        "prisma/seed-curriculum.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/papers.ts",
+      "tag": "skill-map",
+      "layer": "domain",
+      "description": "Papers built from the Skill Map: Starting Point Checks (two forms) and Level Tests, and how a check is scored.",
+      "data_flow": "ALL_STEPS → startingPointCheck / levelTest → seed (StartingPointCheck, AgePromotionTest); scoreStartingPoint ← tutor's marks (global)",
+      "related": [
+        "lib/curriculum/index.ts",
+        "prisma/seed-curriculum.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/skill-map.ts",
+      "tag": "skill-map",
+      "layer": "domain",
+      "description": "Shapes and pure helpers for the Skill Map (strand → topic → step) and its questions.",
+      "data_flow": "maths.ts / english.ts step lists → stepsFor / ladder / stepExercise → seed, papers, tutor Skill Map page (global)",
+      "related": [
+        "lib/curriculum/maths.ts",
+        "lib/curriculum/english.ts",
+        "lib/curriculum/papers.ts",
+        "prisma/seed-curriculum.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/step-store.ts",
+      "tag": "skill-map",
+      "layer": "service",
+      "description": "Steps as edited by the platform admin: the code-defined step with its stored title, goal, codes and on/off switch.",
+      "data_flow": "SkillStep rows (title, goal, curriculumCodes, isActive) over lib/curriculum steps → tutor Skill Map, admin Skill Map; validateStepEdit ← PATCH /api/v1/skill-steps/[code] (global)",
+      "related": [
+        "app/api/v1/skill-steps/[code]/route.ts",
+        "app/admin/skill-map/page.tsx",
+        "app/dashboard/tutor/skill-map/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-steps.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/terms.ts",
+      "tag": "skill-map",
+      "layer": "config",
+      "description": "AetherLearn's own names for curriculum things: one place to rename them.",
+      "data_flow": "TERMS / code builders → skill map data, seed, tutor Skill Map page (global)",
+      "related": [
+        "lib/curriculum/skill-map.ts",
+        "docs/curriculum/nomenclature.md"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "prisma/seed-curriculum.ts",
+      "tag": "skill-map",
+      "layer": "seed",
+      "description": "Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.",
+      "data_flow": "lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)",
+      "related": [
+        "prisma/seed.ts",
+        "prisma/seed-level-exercises.ts",
+        "lib/curriculum/index.ts",
+        "lib/curriculum/papers.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seed-curriculum.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "prisma/seed-skill-tutors.ts",
+      "tag": "skill-map",
+      "layer": "seed",
+      "description": "Demo intake for the Skill Map: a Mathematics tutor and an English tutor, eleven students from Foundation to Year 10, their Starting Point and Listen-in results, placements and weekly groups.",
+      "data_flow": "prisma/seed.ts → seedSkillTutors → User (2 tutors, 11 students) + SkillCheckResult + StudentAgeAssessment (via placeFromCheck) + Session/StudentSessionEnrollment (centre-scoped)",
+      "related": [
+        "prisma/seed.ts",
+        "lib/curriculum/check-results.ts",
+        "lib/demo-accounts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seed-skill-tutors.test.ts"
+      ],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/skill-map/StepEditor.tsx",
+      "to": "PATCH /api/v1/skill-steps/[code]",
+      "type": "data_flow",
+      "label": "form → PATCH /api/v1/skill-steps/[code]"
+    },
+    {
+      "from": "app/admin/skill-map/StepEditor.tsx",
+      "to": "router.refresh() (global)",
+      "type": "data_flow",
+      "label": "PATCH /api/v1/skill-steps/[code] → router.refresh() (global)"
+    },
+    {
+      "from": "app/admin/skill-map/StepEditor.tsx",
+      "to": "app/api/v1/skill-steps/[code]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/skill-map/page.tsx",
+      "to": "effectiveSteps",
+      "type": "data_flow",
+      "label": "auth() (SUPER_ADMIN) → effectiveSteps"
+    },
+    {
+      "from": "app/admin/skill-map/page.tsx",
+      "to": "StepEditor per step",
+      "type": "data_flow",
+      "label": "effectiveSteps → StepEditor per step"
+    },
+    {
+      "from": "app/admin/skill-map/page.tsx",
+      "to": "PATCH /api/v1/skill-steps/[code] (global)",
+      "type": "data_flow",
+      "label": "StepEditor per step → PATCH /api/v1/skill-steps/[code] (global)"
+    },
+    {
+      "from": "app/admin/skill-map/page.tsx",
+      "to": "lib/curriculum/step-store.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/skill-map/page.tsx",
+      "to": "app/admin/skill-map/StepEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/skill-checks/route.ts",
+      "to": "POST /api/v1/skill-checks",
+      "type": "data_flow",
+      "label": "tutor check forms → POST /api/v1/skill-checks"
+    },
+    {
+      "from": "app/api/v1/skill-checks/route.ts",
+      "to": "gradeCheck",
+      "type": "data_flow",
+      "label": "POST /api/v1/skill-checks → gradeCheck"
+    },
+    {
+      "from": "app/api/v1/skill-checks/route.ts",
+      "to": "SkillCheckResult (+ placeFromCheck)",
+      "type": "data_flow",
+      "label": "gradeCheck → SkillCheckResult (+ placeFromCheck)"
+    },
+    {
+      "from": "app/api/v1/skill-checks/route.ts",
+      "to": "audit (centre-scoped; centre from the student, never the body)",
+      "type": "data_flow",
+      "label": "SkillCheckResult (+ placeFromCheck) → audit (centre-scoped; centre from the student, never the body)"
+    },
+    {
+      "from": "app/api/v1/skill-checks/route.ts",
+      "to": "lib/curriculum/check-results.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/skill-checks/route.ts",
+      "to": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/skill-steps/[code]/route.ts",
+      "to": "PATCH /api/v1/skill-steps/[code]",
+      "type": "data_flow",
+      "label": "admin Skill Map → PATCH /api/v1/skill-steps/[code]"
+    },
+    {
+      "from": "app/api/v1/skill-steps/[code]/route.ts",
+      "to": "validateStepEdit",
+      "type": "data_flow",
+      "label": "PATCH /api/v1/skill-steps/[code] → validateStepEdit"
+    },
+    {
+      "from": "app/api/v1/skill-steps/[code]/route.ts",
+      "to": "SkillStep (+ the platform lessons' titles)",
+      "type": "data_flow",
+      "label": "validateStepEdit → SkillStep (+ the platform lessons' titles)"
+    },
+    {
+      "from": "app/api/v1/skill-steps/[code]/route.ts",
+      "to": "audit (global; SUPER_ADMIN only)",
+      "type": "data_flow",
+      "label": "SkillStep (+ the platform lessons' titles) → audit (global; SUPER_ADMIN only)"
+    },
+    {
+      "from": "app/api/v1/skill-steps/[code]/route.ts",
+      "to": "lib/curriculum/step-store.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/skill-steps/[code]/route.ts",
+      "to": "app/admin/skill-map/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data)",
+      "type": "data_flow",
+      "label": "auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data)"
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "step cards, one paper or one Practice Sheet",
+      "type": "data_flow",
+      "label": "effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet"
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "lib/curriculum/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "lib/curriculum/ac9.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx",
+      "to": "taps",
+      "type": "data_flow",
+      "label": "prompts → taps"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx",
+      "to": "POST /api/v1/skill-checks (kind LISTEN_IN)",
+      "type": "data_flow",
+      "label": "taps → POST /api/v1/skill-checks (kind LISTEN_IN)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx",
+      "to": "score and the step to teach (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/skill-checks (kind LISTEN_IN) → score and the step to teach (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx",
+      "to": "app/api/v1/skill-checks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx",
+      "to": "lib/curriculum/listen-in.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx",
+      "to": "answers",
+      "type": "data_flow",
+      "label": "questions (no key) → answers"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx",
+      "to": "POST /api/v1/skill-checks",
+      "type": "data_flow",
+      "label": "answers → POST /api/v1/skill-checks"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx",
+      "to": "score, steps to teach first, start year",
+      "type": "data_flow",
+      "label": "POST /api/v1/skill-checks → score, steps to teach first, start year"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx",
+      "to": "optional second POST with place (centre-scoped)",
+      "type": "data_flow",
+      "label": "score, steps to teach first, start year → optional second POST with place (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx",
+      "to": "app/api/v1/skill-checks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx",
+      "to": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "to": "student (centre + tutor guard)",
+      "type": "data_flow",
+      "label": "auth() → student (centre + tutor guard)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "to": "SkillCheckResult list, or one check's questions with the key removed",
+      "type": "data_flow",
+      "label": "student (centre + tutor guard) → SkillCheckResult list, or one check's questions with the key removed"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "to": "forms POST /api/v1/skill-checks (centre-scoped)",
+      "type": "data_flow",
+      "label": "SkillCheckResult list, or one check's questions with the key removed → forms POST /api/v1/skill-checks (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "to": "app/api/v1/skill-checks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/students/[studentId]/checks/page.tsx",
+      "to": "lib/curriculum/listen-in.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/ac9.ts",
+      "to": "describeCode / isKnownCode",
+      "type": "data_flow",
+      "label": "ac9-content.json → describeCode / isKnownCode"
+    },
+    {
+      "from": "lib/curriculum/ac9.ts",
+      "to": "skill map data, tutor Skill Map page (global)",
+      "type": "data_flow",
+      "label": "describeCode / isKnownCode → skill map data, tutor Skill Map page (global)"
+    },
+    {
+      "from": "lib/curriculum/ac9.ts",
+      "to": "lib/curriculum/ac9-content.json",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/ac9.ts",
+      "to": "lib/curriculum/skill-map.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/check-results.ts",
+      "to": "gradeCheck (papers / listen-in)",
+      "type": "data_flow",
+      "label": "POST /api/v1/skill-checks → gradeCheck (papers / listen-in)"
+    },
+    {
+      "from": "lib/curriculum/check-results.ts",
+      "to": "SkillCheckResult; placeFromCheck",
+      "type": "data_flow",
+      "label": "gradeCheck (papers / listen-in) → SkillCheckResult; placeFromCheck"
+    },
+    {
+      "from": "lib/curriculum/check-results.ts",
+      "to": "StudentAgeAssessment + AgeAssessmentHistory (centre-scoped)",
+      "type": "data_flow",
+      "label": "SkillCheckResult; placeFromCheck → StudentAgeAssessment + AgeAssessmentHistory (centre-scoped)"
+    },
+    {
+      "from": "lib/curriculum/check-results.ts",
+      "to": "app/api/v1/skill-checks/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/check-results.ts",
+      "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/check-results.ts",
+      "to": "lib/curriculum/listen-in.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/english.ts",
+      "to": "stepsFor / stepExercise",
+      "type": "data_flow",
+      "label": "ENGLISH_STEPS → stepsFor / stepExercise"
+    },
+    {
+      "from": "lib/curriculum/english.ts",
+      "to": "seed (level lessons, exercises), papers, tutor Skill Map page (global)",
+      "type": "data_flow",
+      "label": "stepsFor / stepExercise → seed (level lessons, exercises), papers, tutor Skill Map page (global)"
+    },
+    {
+      "from": "lib/curriculum/english.ts",
+      "to": "lib/curriculum/skill-map.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/english.ts",
+      "to": "lib/curriculum/ac9.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/english.ts",
+      "to": "prisma/seed-curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/index.ts",
+      "to": "SKILL_MAP / ALL_STEPS",
+      "type": "data_flow",
+      "label": "maths.ts + english.ts → SKILL_MAP / ALL_STEPS"
+    },
+    {
+      "from": "lib/curriculum/index.ts",
+      "to": "seed, papers, tutor Skill Map page (global)",
+      "type": "data_flow",
+      "label": "SKILL_MAP / ALL_STEPS → seed, papers, tutor Skill Map page (global)"
+    },
+    {
+      "from": "lib/curriculum/index.ts",
+      "to": "lib/curriculum/maths.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/index.ts",
+      "to": "lib/curriculum/english.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/index.ts",
+      "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/listen-in.ts",
+      "to": "tutor check page",
+      "type": "data_flow",
+      "label": "LISTEN_IN_CHECKS → tutor check page"
+    },
+    {
+      "from": "lib/curriculum/listen-in.ts",
+      "to": "scoreListenIn",
+      "type": "data_flow",
+      "label": "tutor check page → scoreListenIn"
+    },
+    {
+      "from": "lib/curriculum/listen-in.ts",
+      "to": "SkillCheckResult (global content, centre-scoped results)",
+      "type": "data_flow",
+      "label": "scoreListenIn → SkillCheckResult (global content, centre-scoped results)"
+    },
+    {
+      "from": "lib/curriculum/listen-in.ts",
+      "to": "lib/curriculum/check-results.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/listen-in.ts",
+      "to": "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/maths.ts",
+      "to": "stepsFor / stepExercise",
+      "type": "data_flow",
+      "label": "MATHS_STEPS → stepsFor / stepExercise"
+    },
+    {
+      "from": "lib/curriculum/maths.ts",
+      "to": "seed (level lessons, exercises), papers, tutor Skill Map page (global)",
+      "type": "data_flow",
+      "label": "stepsFor / stepExercise → seed (level lessons, exercises), papers, tutor Skill Map page (global)"
+    },
+    {
+      "from": "lib/curriculum/maths.ts",
+      "to": "lib/curriculum/skill-map.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/maths.ts",
+      "to": "lib/curriculum/ac9.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/maths.ts",
+      "to": "prisma/seed-curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/papers.ts",
+      "to": "startingPointCheck / levelTest",
+      "type": "data_flow",
+      "label": "ALL_STEPS → startingPointCheck / levelTest"
+    },
+    {
+      "from": "lib/curriculum/papers.ts",
+      "to": "seed (StartingPointCheck, AgePromotionTest); scoreStartingPoint ← tutor's marks (global)",
+      "type": "data_flow",
+      "label": "startingPointCheck / levelTest → seed (StartingPointCheck, AgePromotionTest); scoreStartingPoint ← tutor's marks (global)"
+    },
+    {
+      "from": "lib/curriculum/papers.ts",
+      "to": "lib/curriculum/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/papers.ts",
+      "to": "prisma/seed-curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/skill-map.ts",
+      "to": "stepsFor / ladder / stepExercise",
+      "type": "data_flow",
+      "label": "maths.ts / english.ts step lists → stepsFor / ladder / stepExercise"
+    },
+    {
+      "from": "lib/curriculum/skill-map.ts",
+      "to": "seed, papers, tutor Skill Map page (global)",
+      "type": "data_flow",
+      "label": "stepsFor / ladder / stepExercise → seed, papers, tutor Skill Map page (global)"
+    },
+    {
+      "from": "lib/curriculum/skill-map.ts",
+      "to": "lib/curriculum/maths.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/skill-map.ts",
+      "to": "lib/curriculum/english.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/skill-map.ts",
+      "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/skill-map.ts",
+      "to": "prisma/seed-curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/step-store.ts",
+      "to": "tutor Skill Map, admin Skill Map; validateStepEdit ← PATCH /api/v1/skill-steps/[code] (global)",
+      "type": "data_flow",
+      "label": "SkillStep rows (title, goal, curriculumCodes, isActive) over lib/curriculum steps → tutor Skill Map, admin Skill Map; validateStepEdit ← PATCH /api/v1/skill-steps/[code] (global)"
+    },
+    {
+      "from": "lib/curriculum/step-store.ts",
+      "to": "app/api/v1/skill-steps/[code]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/step-store.ts",
+      "to": "app/admin/skill-map/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/step-store.ts",
+      "to": "app/dashboard/tutor/skill-map/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/terms.ts",
+      "to": "skill map data, seed, tutor Skill Map page (global)",
+      "type": "data_flow",
+      "label": "TERMS / code builders → skill map data, seed, tutor Skill Map page (global)"
+    },
+    {
+      "from": "lib/curriculum/terms.ts",
+      "to": "lib/curriculum/skill-map.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/terms.ts",
+      "to": "docs/curriculum/nomenclature.md",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise",
+      "type": "data_flow",
+      "label": "lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "prisma/seed.ts",
+      "type": "data_flow",
+      "label": "SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts"
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "AgeAssessmentLesson (centreId NULL) + Exercise (global)",
+      "type": "data_flow",
+      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)"
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "prisma/seed.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "prisma/seed-level-exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "lib/curriculum/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-skill-tutors.ts",
+      "to": "seedSkillTutors",
+      "type": "data_flow",
+      "label": "prisma/seed.ts → seedSkillTutors"
+    },
+    {
+      "from": "prisma/seed-skill-tutors.ts",
+      "to": "User (2 tutors, 11 students) + SkillCheckResult + StudentAgeAssessment (via placeFromCheck) + Session/StudentSessionEnrollment (centre-scoped)",
+      "type": "data_flow",
+      "label": "seedSkillTutors → User (2 tutors, 11 students) + SkillCheckResult + StudentAgeAssessment (via placeFromCheck) + Session/StudentSessionEnrollment (centre-scoped)"
+    },
+    {
+      "from": "prisma/seed-skill-tutors.ts",
+      "to": "prisma/seed.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-skill-tutors.ts",
+      "to": "lib/curriculum/check-results.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-skill-tutors.ts",
+      "to": "lib/demo-accounts.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

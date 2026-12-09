@@ -1,7 +1,7 @@
 {
   "tag": "young-band",
   "generated_by": "repolens featuretrace map",
-  "node_count": 4,
+  "node_count": 5,
   "nodes": [
     {
       "file": "app/dashboard/student/layout.tsx",
@@ -42,6 +42,22 @@
       "data_flow": "",
       "related": [
         "lib/student-band.ts, app/dashboard/student/layout.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-young-band.test.ts",
+      "tag": "young-band",
+      "layer": "test",
+      "description": "R2-9: the pages behind Home for ages 5–8 (help, plan, sessions, lesson, menu, awards).",
+      "data_flow": "",
+      "related": [
+        "lib/help-requests.ts, lib/student-home.ts, lib/student-home-data.ts, components/shell/YoungRail.tsx,",
+        "app/dashboard/student/awards/page.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -111,6 +127,18 @@
     {
       "from": "tests/api/student-band.test.ts",
       "to": "lib/student-band.ts, app/dashboard/student/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-young-band.test.ts",
+      "to": "lib/help-requests.ts, lib/student-home.ts, lib/student-home-data.ts, components/shell/YoungRail.tsx,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-young-band.test.ts",
+      "to": "app/dashboard/student/awards/page.tsx",
       "type": "related",
       "label": ""
     },

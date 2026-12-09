@@ -36,7 +36,7 @@ flowchart LR
     n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_0 --> n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_1
     n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_2["mergeRiskKinds"]
     n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_1 --> n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_2
-    n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_3["attendanceWeeks/expectedYear"]
+    n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_3["attendanceWeeks (holiday weeks, R2-4)/expectedSchoolYear"]
     n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_2 --> n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_3
     n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_4["AssessmentRiskClient"]
     n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_3 --> n_flow_n_app_dashboard_supervisor_assessment_risk_page_tsx_4

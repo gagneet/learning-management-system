@@ -20,7 +20,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/help-requests` | no handler | app/dashboard/student/help/StudentHelpClient.tsx:40 |  |  |
+| POST | `/api/v1/help-requests` | no handler | app/dashboard/student/help/StudentHelpClient.tsx:44 |  |  |
 
 ## Pages
 
@@ -46,7 +46,7 @@ Start with `repolens analyze --query help-requests`. If you add runtime telemetr
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/help-requests` | feature endpoint | app/dashboard/student/help/StudentHelpClient.tsx:40 → POST /api/v1/help-requests → no handler found | route registration and HTTP method | unresolved |
+| `POST /api/v1/help-requests` | feature endpoint | app/dashboard/student/help/StudentHelpClient.tsx:44 → POST /api/v1/help-requests → no handler found | route registration and HTTP method | unresolved |
 
 ## Not known from the source
 

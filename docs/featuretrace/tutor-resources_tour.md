@@ -30,7 +30,7 @@
 
 **Step 2** — `app/dashboard/tutor/resources/page.tsx`
 
-> Teaching resources hub (template B): Lesson Templates and Assessment Tools, with their counts.
+> Teaching resources hub (template B): Lesson Templates, Assessment Tools and the Skill Map.
 
 **Data flow:** auth() → prisma counts (my session templates, centre rubrics) → two link cards
 

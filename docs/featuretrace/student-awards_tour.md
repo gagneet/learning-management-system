@@ -22,7 +22,7 @@
 
 > "My prizes": the prize shelf plus what the student chose and whether the desk has it ready (AwardRedemption.status).
 
-**Data flow:** auth() → gamificationFor(centre).prizeShop (else 404) → Prisma (own redemptions, centre prizes) → PrizeShelf + history
+**Data flow:** auth() → gamificationFor(centre).prizeShop (else a page that says there is no shop, R2-9) → Prisma (own redemptions, centre prizes) → PrizeShelf + history
 
 **Related files:**
 - `components/student-awards/AwardsView.tsx (PrizeShelf)`

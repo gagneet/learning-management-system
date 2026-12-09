@@ -50,7 +50,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 14
+      "line_no": 15
     },
     {
       "file": "lib/marking/ownership-db.ts",

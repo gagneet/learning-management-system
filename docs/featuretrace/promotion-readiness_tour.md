@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/lesson-progress.test.ts`, `tests/api/promotion-readiness.test.ts`, `tests/api/recount-lesson-progress.test.ts` |
+| Test files | `tests/api/lesson-progress.test.ts`, `tests/api/lesson-progress.test.ts, tests/api/promotion-readiness-db.test.ts`, `tests/api/promotion-readiness.test.ts`, `tests/api/recount-lesson-progress.test.ts` |
 | Files in chain | 4 |
 
 ---

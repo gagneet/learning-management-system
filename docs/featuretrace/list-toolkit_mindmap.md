@@ -8,7 +8,7 @@ mindmap
   root((list-toolkit))
     m1["🖥 Frontend"]
       m2["page.tsx"]
-        m3["Admin classes: search name/teacher, sortable Class name, pag…"]
+        m3["Admin classes: search name/tutor, sortable Class name, pages…"]
       m4["page.tsx"]
         m5["Admin courses: search title, status filter, sort, pages (UX-…"]
       m6["page.tsx"]

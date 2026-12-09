@@ -16,7 +16,7 @@ mindmap
         m8["Server check: is this one of the tutor's students (the same …"]
     m9["🏛 Domain"]
       m10["tutor-students.ts"]
-        m11["My Students rows: school year from age, average level gap ac…"]
+        m11["My Students rows: school year (recorded, else from date of b…"]
     m12["🧪 Test"]
       m13["tutor-student-access.test.ts"]
         m14["A tutor may open the profile of any student My Students list…"]

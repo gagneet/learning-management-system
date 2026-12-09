@@ -149,7 +149,7 @@
       "file": "lib/config/gamification.ts",
       "tag": "gamification",
       "layer": "config",
-      "description": "Single source of truth for XP amounts and level maths.",
+      "description": "Single source of truth for XP amounts, the badge set (R2-6) and level maths.",
       "data_flow": "",
       "related": [
         "lib/gamification-utils.ts"

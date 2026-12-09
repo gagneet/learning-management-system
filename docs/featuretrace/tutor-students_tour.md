@@ -58,7 +58,7 @@
 
 **Step 4** — `lib/tutor-students.ts`
 
-> My Students rows: school year from age, average level gap across subjects, flags as words.
+> My Students rows: school year (recorded, else from date of birth), average level gap across subjects, flags as words.
 
 **Data flow:** tutorStudentWhere (course enrolments + sessions, centre-scoped) → User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row
 

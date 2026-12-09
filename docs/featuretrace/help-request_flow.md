@@ -112,6 +112,7 @@ flowchart LR
     n_flow_n_tests_help_requests_spec_ts_1 --> n_flow_n_tests_help_requests_spec_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
+    n_app_api_academic_help_requests_route_ts -.- n_lib_help_requests_ts
     n_app_dashboard_student_help__id__page_tsx -.- n_components_help_HelpRequestDetailPage_tsx
     n_app_dashboard_supervisor_help__id__page_tsx -.- n_components_help_HelpRequestDetailPage_tsx
     n_components_student_pages_HelpRequestRows_tsx -.- n_lib_help_requests_ts

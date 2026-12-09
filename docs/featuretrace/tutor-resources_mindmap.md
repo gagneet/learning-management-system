@@ -10,7 +10,7 @@ mindmap
       m2["page.tsx"]
         m3["Assessment tools (template B): the centre's marking rubrics,…"]
       m4["page.tsx"]
-        m5["Teaching resources hub (template B): Lesson Templates and As…"]
+        m5["Teaching resources hub (template B): Lesson Templates, Asses…"]
       m6["page.tsx"]
         m7["Lesson templates (template B): the tutor's recurring session…"]
 ```

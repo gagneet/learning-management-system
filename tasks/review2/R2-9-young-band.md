@@ -1,4 +1,4 @@
-# R2-9: 5–8 band: the pages behind Home (built, branch `r2-8-9-student-band`, with R2-8; item 5 is R2-13's)
+# R2-9: 5–8 band: the pages behind Home (done in 2.2.0, PR #138; item 5 in PR #139)
 
 Home for a 5–8 student is right for the age: big cards, pictures, one thing to do. One click further the adult screens return.
 

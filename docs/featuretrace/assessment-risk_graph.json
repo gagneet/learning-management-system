@@ -24,7 +24,7 @@
       "tag": "assessment-risk",
       "layer": "frontend",
       "description": "Students at risk (template B): every flagged student, not just the overview's top 5, with an owner.",
-      "data_flow": "auth → loadRisk(centre) → mergeRiskKinds → attendanceWeeks/expectedYear → AssessmentRiskClient",
+      "data_flow": "auth → loadRisk(centre) → mergeRiskKinds → attendanceWeeks (holiday weeks, R2-4)/expectedSchoolYear → AssessmentRiskClient",
       "related": [
         "lib/supervisor/risk.ts",
         "app/dashboard/supervisor/assessment-risk/AssessmentRiskClient.tsx"
@@ -123,15 +123,15 @@
     },
     {
       "from": "app/dashboard/supervisor/assessment-risk/page.tsx",
-      "to": "attendanceWeeks/expectedYear",
+      "to": "attendanceWeeks (holiday weeks, R2-4)/expectedSchoolYear",
       "type": "data_flow",
-      "label": "mergeRiskKinds → attendanceWeeks/expectedYear"
+      "label": "mergeRiskKinds → attendanceWeeks (holiday weeks, R2-4)/expectedSchoolYear"
     },
     {
       "from": "app/dashboard/supervisor/assessment-risk/page.tsx",
       "to": "AssessmentRiskClient",
       "type": "data_flow",
-      "label": "attendanceWeeks/expectedYear → AssessmentRiskClient"
+      "label": "attendanceWeeks (holiday weeks, R2-4)/expectedSchoolYear → AssessmentRiskClient"
     },
     {
       "from": "app/dashboard/supervisor/assessment-risk/page.tsx",

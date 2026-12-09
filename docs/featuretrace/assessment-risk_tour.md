@@ -34,7 +34,7 @@
 
 > Students at risk (template B): every flagged student, not just the overview's top 5, with an owner.
 
-**Data flow:** auth → loadRisk(centre) → mergeRiskKinds → attendanceWeeks/expectedYear → AssessmentRiskClient
+**Data flow:** auth → loadRisk(centre) → mergeRiskKinds → attendanceWeeks (holiday weeks, R2-4)/expectedSchoolYear → AssessmentRiskClient
 
 **Related files:**
 - `lib/supervisor/risk.ts`

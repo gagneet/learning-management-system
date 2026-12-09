@@ -38,7 +38,6 @@ flowchart LR
     n_flow_n_tests_api_charts_render_test_ts_0 --> n_flow_n_tests_api_charts_render_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
-    n_components_charts_AttendanceStrip_tsx -.- n_components_charts_scale_ts
     n_components_charts_DivergingBars_tsx -.- n_components_charts_scale_ts
     n_components_charts_LineChart_tsx -.- n_components_charts_scale_ts
     n_components_charts_StackedBars_tsx -.- n_components_charts_scale_ts

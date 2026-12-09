@@ -20,7 +20,7 @@
 
 **Step 1** — `app/admin/classes/page.tsx`
 
-> Admin classes: search name/teacher, sortable Class name, pages (UX-7c; was uncapped).
+> Admin classes: search name/tutor, sortable Class name, pages (UX-7c; was uncapped).
 
 **Data flow:** searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table
 

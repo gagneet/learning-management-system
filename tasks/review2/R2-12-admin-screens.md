@@ -1,4 +1,4 @@
-# R2-12: Admin screens still on the old design and wording (done in PR #141, P3)
+# R2-12: Admin screens still on the old design and wording (done in 2.2.0, PR #141, P3)
 
 | # | Where | Seen | Change |
 |---|---|---|---|

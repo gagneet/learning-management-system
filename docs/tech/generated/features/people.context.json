@@ -7,6 +7,53 @@
   "endpoints": [
     {
       "method": "POST",
+      "path": "/api/v1/people/import",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/v1/people/import/route.ts",
+          "line": 19
+        }
+      ],
+      "callers": [
+        "app/admin/users/PeopleForms.tsx:400"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Center",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/people/{id}/invite",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/v1/people/[id]/invite/route.ts",
+          "line": 15
+        }
+      ],
+      "callers": [
+        "app/admin/users/PeopleForms.tsx:333"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Center",
+        "Invitation",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/people/{id}/handover",
       "handlers": [
         {
@@ -67,7 +114,15 @@
       "layer": "router"
     },
     {
+      "path": "app/api/v1/people/[id]/invite/route.ts",
+      "layer": "router"
+    },
+    {
       "path": "app/api/v1/people/[id]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/v1/people/import/route.ts",
       "layer": "router"
     },
     {
@@ -111,6 +166,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261211100000_invitations/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
@@ -126,6 +185,10 @@
     },
     {
       "name": "User",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Invitation",
       "kind": "postgres_table"
     },
     {
@@ -154,6 +217,64 @@
     "mode": "static guidance; no code or production instrumentation is installed",
     "impact_query": "repolens analyze --query people",
     "traces": [
+      {
+        "request": "POST /api/v1/people/import",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/users/PeopleForms.tsx:400",
+          "POST /api/v1/people/import",
+          "app/api/v1/people/import/route.ts:19",
+          "AuditEvent",
+          "Center",
+          "User"
+        ],
+        "caller_locations": [
+          "app/admin/users/PeopleForms.tsx:400"
+        ],
+        "handler_locations": [
+          "app/api/v1/people/import/route.ts:19"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/people/{id}/invite",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/users/PeopleForms.tsx:333",
+          "POST /api/v1/people/{id}/invite",
+          "app/api/v1/people/[id]/invite/route.ts:15",
+          "AuditEvent",
+          "Center",
+          "Invitation",
+          "User"
+        ],
+        "caller_locations": [
+          "app/admin/users/PeopleForms.tsx:333"
+        ],
+        "handler_locations": [
+          "app/api/v1/people/[id]/invite/route.ts:15"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Center",
+          "Invitation",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
       {
         "request": "POST /api/v1/people/{id}/handover",
         "direction": "feature endpoint",

@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/student-home-views.test.ts`, `tests/api/student-home.test.ts` |
+| Test files | `tests/api/student-home-views.test.ts`, `tests/api/student-home-views.test.ts, tests/api/student-young-band.test.ts`, `tests/api/student-home.test.ts`, `tests/api/student-young-band.test.ts (loadOpenHelp)` |
 | Files in chain | 9 |
 
 ---

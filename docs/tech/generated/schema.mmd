@@ -514,7 +514,17 @@ erDiagram
     double_precision score
     timestamp_3 createdAt
   }
-  e38["Invoice"] {
+  e38["Invitation"] {
+    text id PK
+    text userId FK
+    text centreId FK
+    text tokenHash
+    timestamp_3 expiresAt
+    timestamp_3 usedAt
+    text createdById
+    timestamp_3 createdAt
+  }
+  e39["Invoice"] {
     text id PK
     text invoiceNumber
     text studentAccountId FK
@@ -534,7 +544,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e39["InvoiceLine"] {
+  e40["InvoiceLine"] {
     text id PK
     text invoiceId FK
     text description
@@ -544,7 +554,7 @@ erDiagram
     int order
     timestamp_3 createdAt
   }
-  e40["Lesson"] {
+  e41["Lesson"] {
     text id PK
     text title
     text description
@@ -554,7 +564,7 @@ erDiagram
     text moduleId FK
     text unitId FK
   }
-  e41["LessonPlan"] {
+  e42["LessonPlan"] {
     text id PK
     text lessonId FK
     lessonplantype planType
@@ -573,7 +583,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e42["Module"] {
+  e43["Module"] {
     text id PK
     text title
     text description
@@ -582,7 +592,7 @@ erDiagram
     timestamp_3 updatedAt
     text courseId FK
   }
-  e43["Notification"] {
+  e44["Notification"] {
     text id PK
     text type
     text title
@@ -595,7 +605,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e44["PaperWork"] {
+  e45["PaperWork"] {
     text id PK
     text centreId FK
     text enrollmentId FK
@@ -613,7 +623,7 @@ erDiagram
     timestamp_3 markedAt
     timestamp_3 createdAt
   }
-  e45["Payment"] {
+  e46["Payment"] {
     text id PK
     text invoiceId FK
     decimal_10_2 amount
@@ -626,12 +636,12 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e46["PlatformSetting"] {
+  e47["PlatformSetting"] {
     text key PK
     jsonb value
     timestamp_3 updatedAt
   }
-  e47["Progress"] {
+  e48["Progress"] {
     text id PK
     boolean completed
     timestamp_3 startedAt
@@ -640,7 +650,7 @@ erDiagram
     text userId FK
     text lessonId FK
   }
-  e48["Refund"] {
+  e49["Refund"] {
     text id PK
     text refundNumber
     text paymentId FK
@@ -658,7 +668,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e49["SLAConfig"] {
+  e50["SLAConfig"] {
     text id PK
     tickettype ticketType
     ticketpriority priority
@@ -668,7 +678,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e50["Session"] {
+  e51["Session"] {
     text id PK
     text title
     text description
@@ -693,7 +703,7 @@ erDiagram
     text classId FK
     int maxStudents
   }
-  e51["SessionOutcome"] {
+  e52["SessionOutcome"] {
     text id PK
     text centreId FK
     text enrollmentId FK
@@ -704,7 +714,7 @@ erDiagram
     text decidedById FK
     timestamp_3 decidedAt
   }
-  e52["SessionPlanItem"] {
+  e53["SessionPlanItem"] {
     text id PK
     text enrollmentId FK
     text centreId FK
@@ -722,7 +732,7 @@ erDiagram
     timestamp_3 updatedAt
     text carriedFromId FK
   }
-  e53["SessionPresenceLog"] {
+  e54["SessionPresenceLog"] {
     text id PK
     text centreId FK
     text sessionId FK
@@ -731,7 +741,7 @@ erDiagram
     text event
     timestamp_3 timestamp
   }
-  e54["SessionReport"] {
+  e55["SessionReport"] {
     text id PK
     text centreId FK
     text enrollmentId FK
@@ -743,7 +753,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e55["SessionTemplate"] {
+  e56["SessionTemplate"] {
     text id PK
     text tutorId FK
     text centreId FK
@@ -758,7 +768,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e56["SkillCheckResult"] {
+  e57["SkillCheckResult"] {
     text id PK
     text centreId FK
     text studentId FK
@@ -778,7 +788,7 @@ erDiagram
     text recordedById FK
     timestamp_3 createdAt
   }
-  e57["SkillNode"] {
+  e58["SkillNode"] {
     text id PK
     tuitionsubject subject
     skillnodekind kind
@@ -791,7 +801,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e58["SkillStep"] {
+  e59["SkillStep"] {
     text id PK
     text topicId FK
     tuitionsubject subject
@@ -806,7 +816,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e59["StartingPointCheck"] {
+  e60["StartingPointCheck"] {
     text id PK
     text code
     tuitionsubject subject
@@ -821,7 +831,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e60["StudentAccount"] {
+  e61["StudentAccount"] {
     text id PK
     text studentId FK
     decimal_10_2 totalBilled
@@ -832,7 +842,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e61["StudentAgeAssessment"] {
+  e62["StudentAgeAssessment"] {
     text id PK
     text studentId
     tuitionsubject subject
@@ -850,7 +860,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e62["StudentGoal"] {
+  e63["StudentGoal"] {
     text id PK
     text studentId FK
     text goalText
@@ -861,7 +871,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e63["StudentSessionEnrollment"] {
+  e64["StudentSessionEnrollment"] {
     text id PK
     text sessionId FK
     text studentId FK
@@ -884,7 +894,7 @@ erDiagram
     timestamp_3 wrapUpAt
     text wrapUpById FK
   }
-  e64["StudentStrengthWeakness"] {
+  e65["StudentStrengthWeakness"] {
     text id PK
     text studentId FK
     text courseId FK
@@ -894,7 +904,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e65["SubjectAssessment"] {
+  e66["SubjectAssessment"] {
     text id PK
     text studentId FK
     text courseId FK
@@ -910,7 +920,7 @@ erDiagram
     timestamp_3 updatedAt
     double_precision spellingAge
   }
-  e66["Ticket"] {
+  e67["Ticket"] {
     text id PK
     text ticketNumber
     tickettype type
@@ -927,7 +937,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e67["TicketComment"] {
+  e68["TicketComment"] {
     text id PK
     text ticketId FK
     text userId FK
@@ -938,7 +948,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e68["TutorNote"] {
+  e69["TutorNote"] {
     text id PK
     text enrollmentId FK
     text studentId FK
@@ -949,7 +959,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e69["TutorStar"] {
+  e70["TutorStar"] {
     text id PK
     text centreId FK
     text studentId FK
@@ -959,7 +969,7 @@ erDiagram
     text note
     timestamp_3 createdAt
   }
-  e70["User"] {
+  e71["User"] {
     text id PK
     text email
     text name
@@ -981,7 +991,7 @@ erDiagram
     int foundationYear
     text phone
   }
-  e71["VideoParticipant"] {
+  e72["VideoParticipant"] {
     text id PK
     text sessionId FK
     text userId FK
@@ -993,7 +1003,7 @@ erDiagram
     boolean audioEnabled
     boolean screenShareEnabled
   }
-  e72["WorkMark"] {
+  e73["WorkMark"] {
     text id PK
     text centreId FK
     markkind kind
@@ -1011,7 +1021,7 @@ erDiagram
     timestamp_3 createdAt
     timestamp_3 updatedAt
   }
-  e73["XPTransaction"] {
+  e74["XPTransaction"] {
     text id PK
     text userId FK
     int amount
@@ -1020,270 +1030,272 @@ erDiagram
     text description
     timestamp_3 createdAt
   }
-  e74["AcademicProfileLog_assessmentReviewId_fkey"] {
+  e75["AcademicProfileLog_assessmentReviewId_fkey"] {
     %% columns not resolved
   }
-  e75["AssessmentReview_assessorId_fkey"] {
+  e76["AssessmentReview_assessorId_fkey"] {
     %% columns not resolved
   }
-  e76["AssessmentReview_exerciseAttemptId_fkey"] {
+  e77["AssessmentReview_exerciseAttemptId_fkey"] {
     %% columns not resolved
   }
-  e77["AssessmentReview_physicalWorkUploadId_fkey"] {
+  e78["AssessmentReview_physicalWorkUploadId_fkey"] {
     %% columns not resolved
   }
-  e78["AssessmentReview_rubricId_fkey"] {
+  e79["AssessmentReview_rubricId_fkey"] {
     %% columns not resolved
   }
-  e79["Badge_profileId_fkey"] {
+  e80["Badge_profileId_fkey"] {
     %% columns not resolved
   }
-  e80["ChatMessage_recipientId_fkey"] {
+  e81["ChatMessage_recipientId_fkey"] {
     %% columns not resolved
   }
-  e81["ChatMessage_senderId_fkey"] {
+  e82["ChatMessage_senderId_fkey"] {
     %% columns not resolved
   }
-  e82["ChatMessage_sessionId_fkey"] {
+  e83["ChatMessage_sessionId_fkey"] {
     %% columns not resolved
   }
-  e83["ContentAssignment_courseId_fkey"] {
+  e84["ContentAssignment_courseId_fkey"] {
     %% columns not resolved
   }
-  e84["ContentAssignment_exerciseId_fkey"] {
+  e85["ContentAssignment_exerciseId_fkey"] {
     %% columns not resolved
   }
-  e85["ContentAssignment_sessionEnrollmentId_fkey"] {
+  e86["ContentAssignment_sessionEnrollmentId_fkey"] {
     %% columns not resolved
   }
-  e86["ContentAssignment_studentId_fkey"] {
+  e87["ContentAssignment_studentId_fkey"] {
     %% columns not resolved
   }
-  e87["ContentAssignment_tutorId_fkey"] {
+  e88["ContentAssignment_tutorId_fkey"] {
     %% columns not resolved
   }
-  e88["FinancialTransaction_centerId_fkey"] {
+  e89["FinancialTransaction_centerId_fkey"] {
     %% columns not resolved
   }
-  e89["FinancialTransaction_userId_fkey"] {
+  e90["FinancialTransaction_userId_fkey"] {
     %% columns not resolved
   }
-  e90["GroupGoal_createdById_fkey"] {
+  e91["GroupGoal_createdById_fkey"] {
     %% columns not resolved
   }
-  e91["LeaderboardOptIn_userId_fkey"] {
+  e92["LeaderboardOptIn_userId_fkey"] {
     %% columns not resolved
   }
-  e92["PhysicalWorkUpload_exerciseId_fkey"] {
+  e93["PhysicalWorkUpload_exerciseId_fkey"] {
     %% columns not resolved
   }
-  e93["PhysicalWorkUpload_sessionEnrollmentId_fkey"] {
+  e94["PhysicalWorkUpload_sessionEnrollmentId_fkey"] {
     %% columns not resolved
   }
-  e94["PhysicalWorkUpload_studentId_fkey"] {
+  e95["PhysicalWorkUpload_studentId_fkey"] {
     %% columns not resolved
   }
-  e95["PhysicalWorkUpload_uploadedById_fkey"] {
+  e96["PhysicalWorkUpload_uploadedById_fkey"] {
     %% columns not resolved
   }
-  e96["SessionAttendance_sessionId_fkey"] {
+  e97["SessionAttendance_sessionId_fkey"] {
     %% columns not resolved
   }
-  e97["SessionAttendance_userId_fkey"] {
+  e98["SessionAttendance_userId_fkey"] {
     %% columns not resolved
   }
-  e98["Streak_userId_fkey"] {
+  e99["Streak_userId_fkey"] {
     %% columns not resolved
   }
-  e99["StudentSessionActivity_enrollmentId_fkey"] {
+  e100["StudentSessionActivity_enrollmentId_fkey"] {
     %% columns not resolved
   }
-  e100["StudentSessionActivity_exerciseId_fkey"] {
+  e101["StudentSessionActivity_exerciseId_fkey"] {
     %% columns not resolved
   }
-  e101["TicketAttachment_ticketId_fkey"] {
+  e102["TicketAttachment_ticketId_fkey"] {
     %% columns not resolved
   }
-  e102["TicketAttachment_uploadedById_fkey"] {
+  e103["TicketAttachment_uploadedById_fkey"] {
     %% columns not resolved
   }
-  e103["TutorStar_tutorId_fkey"] {
+  e104["TutorStar_tutorId_fkey"] {
     %% columns not resolved
   }
-  e104["VideoRecording_centreId_fkey"] {
+  e105["VideoRecording_centreId_fkey"] {
     %% columns not resolved
   }
-  e105["VideoRecording_sessionId_fkey"] {
+  e106["VideoRecording_sessionId_fkey"] {
     %% columns not resolved
   }
-  e106["WhiteboardState_centreId_fkey"] {
+  e107["WhiteboardState_centreId_fkey"] {
     %% columns not resolved
   }
-  e107["WhiteboardState_sessionId_fkey"] {
+  e108["WhiteboardState_sessionId_fkey"] {
     %% columns not resolved
   }
-  e108["WhiteboardState_studentId_fkey"] {
+  e109["WhiteboardState_studentId_fkey"] {
     %% columns not resolved
   }
-  e109["pg_constraint"] {
+  e110["pg_constraint"] {
     %% columns not resolved
   }
-  e66 }o--o| e70 : "foreign key"
-  e66 }o--|| e20 : "foreign key"
-  e17 }o--|| e70 : "foreign key"
+  e67 }o--o| e71 : "foreign key"
+  e67 }o--|| e20 : "foreign key"
+  e17 }o--|| e71 : "foreign key"
   e17 }o--|| e18 : "foreign key"
   e19 }o--|| e13 : "foreign key"
-  e19 }o--|| e50 : "foreign key"
-  e19 }o--|| e70 : "foreign key"
-  e54 }o--o| e70 : "foreign key"
-  e54 }o--|| e20 : "foreign key"
-  e54 }o--|| e63 : "foreign key"
-  e1 }o--|| e70 : "foreign key"
-  e1 }o--|| e65 : "foreign key"
+  e19 }o--|| e51 : "foreign key"
+  e19 }o--|| e71 : "foreign key"
+  e55 }o--o| e71 : "foreign key"
+  e55 }o--|| e20 : "foreign key"
+  e55 }o--|| e64 : "foreign key"
+  e1 }o--|| e71 : "foreign key"
+  e1 }o--|| e66 : "foreign key"
   e1 }o--|| e26 : "foreign key"
-  e45 }o--|| e70 : "foreign key"
-  e45 }o--|| e38 : "foreign key"
+  e46 }o--|| e71 : "foreign key"
+  e46 }o--|| e39 : "foreign key"
   e23 }o--|| e21 : "foreign key"
-  e34 }o--o| e70 : "foreign key"
+  e34 }o--o| e71 : "foreign key"
   e34 }o--|| e20 : "foreign key"
   e33 }o--|| e21 : "foreign key"
-  e33 }o--o| e70 : "foreign key"
+  e33 }o--o| e71 : "foreign key"
   e33 }o--|| e20 : "foreign key"
-  e4 }o--o| e70 : "foreign key"
+  e4 }o--o| e71 : "foreign key"
   e4 }o--|| e20 : "foreign key"
-  e51 }o--o| e6 : "foreign key"
-  e51 }o--o| e70 : "foreign key"
-  e51 }o--|| e20 : "foreign key"
-  e51 }o--|| e63 : "foreign key"
-  e64 }o--|| e70 : "foreign key"
-  e64 }o--o| e26 : "foreign key"
+  e52 }o--o| e6 : "foreign key"
+  e52 }o--o| e71 : "foreign key"
+  e52 }o--|| e20 : "foreign key"
+  e52 }o--|| e64 : "foreign key"
+  e65 }o--|| e71 : "foreign key"
+  e65 }o--o| e26 : "foreign key"
   e25 }o--|| e32 : "foreign key"
   e25 }o--|| e26 : "foreign key"
-  e42 }o--|| e26 : "foreign key"
+  e43 }o--|| e26 : "foreign key"
   e8 }o--o| e11 : "foreign key"
   e8 }o--|| e9 : "foreign key"
-  e8 }o--o| e70 : "foreign key"
+  e8 }o--o| e71 : "foreign key"
   e8 }o--|| e20 : "foreign key"
-  e8 }o--|| e61 : "foreign key"
+  e8 }o--|| e62 : "foreign key"
   e12 }o--|| e32 : "foreign key"
   e12 }o--|| e26 : "foreign key"
-  e40 }o--o| e25 : "foreign key"
-  e40 }o--|| e42 : "foreign key"
-  e31 }o--|| e70 : "foreign key"
-  e73 }o--|| e70 : "foreign key"
-  e48 }o--|| e45 : "foreign key"
-  e48 }o--o| e10 : "foreign key"
-  e48 }o--o| e70 : "foreign key"
-  e72 }o--|| e70 : "foreign key"
-  e72 }o--|| e20 : "foreign key"
-  e39 }o--|| e38 : "foreign key"
-  e67 }o--|| e66 : "foreign key"
-  e67 }o--|| e70 : "foreign key"
-  e13 }o--|| e50 : "foreign key"
-  e13 }o--o| e70 : "foreign key"
-  e28 }o--o| e40 : "foreign key"
+  e41 }o--o| e25 : "foreign key"
+  e41 }o--|| e43 : "foreign key"
+  e31 }o--|| e71 : "foreign key"
+  e74 }o--|| e71 : "foreign key"
+  e49 }o--|| e46 : "foreign key"
+  e49 }o--o| e10 : "foreign key"
+  e49 }o--o| e71 : "foreign key"
+  e73 }o--|| e71 : "foreign key"
+  e73 }o--|| e20 : "foreign key"
+  e40 }o--|| e39 : "foreign key"
+  e38 }o--|| e71 : "foreign key"
+  e38 }o--|| e20 : "foreign key"
+  e68 }o--|| e67 : "foreign key"
+  e68 }o--|| e71 : "foreign key"
+  e13 }o--|| e51 : "foreign key"
+  e13 }o--o| e71 : "foreign key"
+  e28 }o--o| e41 : "foreign key"
   e28 }o--o| e6 : "foreign key"
-  e53 }o--|| e50 : "foreign key"
-  e53 }o--|| e70 : "foreign key"
-  e53 }o--|| e20 : "foreign key"
-  e53 }o--|| e63 : "foreign key"
-  e3 }o--|| e70 : "foreign key"
+  e54 }o--|| e51 : "foreign key"
+  e54 }o--|| e71 : "foreign key"
+  e54 }o--|| e20 : "foreign key"
+  e54 }o--|| e64 : "foreign key"
+  e3 }o--|| e71 : "foreign key"
   e3 }o--|| e20 : "foreign key"
-  e3 }o--|| e63 : "foreign key"
+  e3 }o--|| e64 : "foreign key"
   e35 }o--o| e28 : "foreign key"
-  e35 }o--|| e50 : "foreign key"
-  e35 }o--o| e70 : "foreign key"
+  e35 }o--|| e51 : "foreign key"
+  e35 }o--o| e71 : "foreign key"
   e35 }o--|| e20 : "foreign key"
-  e35 }o--o| e63 : "foreign key"
-  e62 }o--|| e70 : "foreign key"
+  e35 }o--o| e64 : "foreign key"
+  e63 }o--|| e71 : "foreign key"
   e36 }o--|| e28 : "foreign key"
-  e36 }o--|| e70 : "foreign key"
-  e36 }o--o| e63 : "foreign key"
+  e36 }o--|| e71 : "foreign key"
+  e36 }o--o| e64 : "foreign key"
   e36 }o--o| e26 : "foreign key"
-  e49 }o--|| e20 : "foreign key"
-  e52 }o--o| e28 : "foreign key"
-  e52 }o--o| e52 : "foreign key"
-  e52 }o--o| e6 : "foreign key"
-  e52 }o--|| e20 : "foreign key"
-  e52 }o--|| e63 : "foreign key"
+  e50 }o--|| e20 : "foreign key"
+  e53 }o--o| e28 : "foreign key"
+  e53 }o--o| e53 : "foreign key"
+  e53 }o--o| e6 : "foreign key"
+  e53 }o--|| e20 : "foreign key"
+  e53 }o--|| e64 : "foreign key"
   e9 }o--|| e11 : "foreign key"
   e9 }o--o| e20 : "foreign key"
   e14 }o--|| e20 : "foreign key"
-  e21 }o--|| e70 : "foreign key"
+  e21 }o--|| e71 : "foreign key"
   e21 }o--|| e20 : "foreign key"
-  e56 }o--|| e70 : "foreign key"
-  e56 }o--|| e20 : "foreign key"
-  e10 }o--o| e70 : "foreign key"
+  e57 }o--|| e71 : "foreign key"
+  e57 }o--|| e20 : "foreign key"
+  e10 }o--o| e71 : "foreign key"
   e10 }o--|| e20 : "foreign key"
-  e47 }o--|| e40 : "foreign key"
-  e47 }o--|| e70 : "foreign key"
+  e48 }o--|| e41 : "foreign key"
+  e48 }o--|| e71 : "foreign key"
   e15 }o--|| e20 : "foreign key"
   e6 }o--|| e11 : "foreign key"
   e6 }o--o| e20 : "foreign key"
-  e6 }o--o| e58 : "foreign key"
-  e50 }o--o| e21 : "foreign key"
-  e50 }o--|| e70 : "foreign key"
-  e50 }o--|| e20 : "foreign key"
+  e6 }o--o| e59 : "foreign key"
+  e51 }o--o| e21 : "foreign key"
+  e51 }o--|| e71 : "foreign key"
+  e51 }o--|| e20 : "foreign key"
   e37 }o--|| e28 : "foreign key"
   e37 }o--|| e36 : "foreign key"
-  e41 }o--|| e40 : "foreign key"
+  e42 }o--|| e41 : "foreign key"
   e16 }o--|| e15 : "foreign key"
-  e16 }o--|| e70 : "foreign key"
-  e70 }o--o| e70 : "foreign key"
-  e70 }o--|| e20 : "foreign key"
-  e44 }o--o| e28 : "foreign key"
-  e44 }o--o| e52 : "foreign key"
-  e44 }o--o| e70 : "foreign key"
-  e44 }o--|| e20 : "foreign key"
-  e44 }o--|| e63 : "foreign key"
+  e16 }o--|| e71 : "foreign key"
+  e71 }o--o| e71 : "foreign key"
+  e71 }o--|| e20 : "foreign key"
+  e45 }o--o| e28 : "foreign key"
+  e45 }o--o| e53 : "foreign key"
+  e45 }o--o| e71 : "foreign key"
+  e45 }o--|| e20 : "foreign key"
+  e45 }o--|| e64 : "foreign key"
   e2 }o--|| e31 : "foreign key"
-  e24 }o--|| e40 : "foreign key"
-  e43 }o--|| e70 : "foreign key"
+  e24 }o--|| e41 : "foreign key"
+  e44 }o--|| e71 : "foreign key"
   e29 }o--|| e28 : "foreign key"
   e29 }o--o| e36 : "foreign key"
-  e29 }o--|| e70 : "foreign key"
-  e29 }o--o| e63 : "foreign key"
-  e0 }o--|| e70 : "foreign key"
-  e65 }o--|| e70 : "foreign key"
-  e65 }o--|| e26 : "foreign key"
-  e63 }o--o| e40 : "foreign key"
-  e63 }o--|| e50 : "foreign key"
-  e63 }o--o| e70 : "foreign key"
-  e63 }o--|| e20 : "foreign key"
-  e63 }o--o| e26 : "foreign key"
-  e58 }o--|| e57 : "foreign key"
-  e68 }o--|| e70 : "foreign key"
-  e68 }o--o| e63 : "foreign key"
-  e68 }o--o| e26 : "foreign key"
+  e29 }o--|| e71 : "foreign key"
+  e29 }o--o| e64 : "foreign key"
+  e0 }o--|| e71 : "foreign key"
+  e66 }o--|| e71 : "foreign key"
+  e66 }o--|| e26 : "foreign key"
+  e64 }o--o| e41 : "foreign key"
+  e64 }o--|| e51 : "foreign key"
+  e64 }o--o| e71 : "foreign key"
+  e64 }o--|| e20 : "foreign key"
+  e64 }o--o| e26 : "foreign key"
+  e59 }o--|| e58 : "foreign key"
+  e69 }o--|| e71 : "foreign key"
+  e69 }o--o| e64 : "foreign key"
+  e69 }o--o| e26 : "foreign key"
   e5 }o--o| e11 : "foreign key"
-  e5 }o--|| e70 : "foreign key"
+  e5 }o--|| e71 : "foreign key"
   e5 }o--|| e20 : "foreign key"
-  e5 }o--|| e61 : "foreign key"
-  e26 }o--|| e70 : "foreign key"
+  e5 }o--|| e62 : "foreign key"
+  e26 }o--|| e71 : "foreign key"
   e26 }o--|| e20 : "foreign key"
-  e69 }o--o| e70 : "foreign key"
-  e69 }o--|| e20 : "foreign key"
-  e57 }o--o| e57 : "foreign key"
+  e70 }o--o| e71 : "foreign key"
+  e70 }o--|| e20 : "foreign key"
+  e58 }o--o| e58 : "foreign key"
   e22 }o--|| e21 : "foreign key"
-  e22 }o--|| e70 : "foreign key"
+  e22 }o--|| e71 : "foreign key"
   e7 }o--|| e6 : "foreign key"
-  e7 }o--o| e50 : "foreign key"
-  e7 }o--o| e70 : "foreign key"
+  e7 }o--o| e51 : "foreign key"
+  e7 }o--o| e71 : "foreign key"
   e7 }o--|| e20 : "foreign key"
-  e7 }o--|| e61 : "foreign key"
-  e61 }o--o| e11 : "foreign key"
-  e61 }o--|| e70 : "foreign key"
-  e61 }o--|| e20 : "foreign key"
-  e27 }o--|| e70 : "foreign key"
+  e7 }o--|| e62 : "foreign key"
+  e62 }o--o| e11 : "foreign key"
+  e62 }o--|| e71 : "foreign key"
+  e62 }o--|| e20 : "foreign key"
+  e27 }o--|| e71 : "foreign key"
   e27 }o--|| e26 : "foreign key"
-  e38 }o--|| e20 : "foreign key"
-  e38 }o--|| e60 : "foreign key"
-  e38 }o--o| e30 : "foreign key"
-  e55 }o--|| e70 : "foreign key"
-  e55 }o--|| e20 : "foreign key"
-  e60 }o--|| e70 : "foreign key"
-  e60 }o--|| e20 : "foreign key"
+  e39 }o--|| e20 : "foreign key"
+  e39 }o--|| e61 : "foreign key"
+  e39 }o--o| e30 : "foreign key"
+  e56 }o--|| e71 : "foreign key"
+  e56 }o--|| e20 : "foreign key"
+  e61 }o--|| e71 : "foreign key"
+  e61 }o--|| e20 : "foreign key"
   e30 }o--|| e20 : "foreign key"
-  e71 }o--|| e50 : "foreign key"
-  e71 }o--|| e70 : "foreign key"
+  e72 }o--|| e51 : "foreign key"
+  e72 }o--|| e71 : "foreign key"
 %% produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter

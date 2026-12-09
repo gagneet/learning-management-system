@@ -17,8 +17,40 @@
       "file": "app/courses/page.tsx"
     }
   ],
-  "endpoints": [],
+  "endpoints": [
+    {
+      "method": "PATCH",
+      "path": "/api/v1/courses/{id}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/v1/courses/[id]/route.ts",
+          "line": 18
+        }
+      ],
+      "callers": [
+        "app/admin/courses/CourseStatusButton.tsx:18"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Course",
+        "Lesson"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
   "files": [
+    {
+      "path": "app/admin/courses/CourseStatusButton.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/api/v1/courses/[id]/route.ts",
+      "layer": "router"
+    },
     {
       "path": "app/courses/[slug]/lessons/[lessonId]/page.tsx",
       "layer": "frontend"
@@ -30,6 +62,10 @@
     {
       "path": "app/courses/page.tsx",
       "layer": "frontend"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
     },
     {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
@@ -48,6 +84,10 @@
     {
       "name": "Lesson",
       "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
     }
   ],
   "calls_to_other_groups": [],
@@ -55,7 +95,36 @@
   "debugging": {
     "mode": "static guidance; no code or production instrumentation is installed",
     "impact_query": "repolens analyze --query courses",
-    "traces": [],
+    "traces": [
+      {
+        "request": "PATCH /api/v1/courses/{id}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/courses/CourseStatusButton.tsx:18",
+          "PATCH /api/v1/courses/{id}",
+          "app/api/v1/courses/[id]/route.ts:18",
+          "AuditEvent",
+          "Course",
+          "Lesson"
+        ],
+        "caller_locations": [
+          "app/admin/courses/CourseStatusButton.tsx:18"
+        ],
+        "handler_locations": [
+          "app/api/v1/courses/[id]/route.ts:18"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Course",
+          "Lesson"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
     "diagnostics": [],
     "safe_runtime_fields_if_instrumented": [
       "trace or request id",

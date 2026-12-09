@@ -7,10 +7,10 @@
       "file": "components/charts/AttendanceStrip.tsx",
       "tag": "charts",
       "layer": "frontend",
-      "description": "Mini attendance bars (8 weeks): attended full height green, missed 30 % red; the words say the count.",
+      "description": "Mini attendance bars (8 weeks): attended full height green, missed 30 % red, school-holiday weeks",
       "data_flow": "",
       "related": [
-        "components/charts/scale.ts"
+        "components/charts/scale.ts, lib/supervisor-analytics.ts (attendanceWeeks)"
       ],
       "toggle": null,
       "collections": [],
@@ -146,7 +146,7 @@
   "edges": [
     {
       "from": "components/charts/AttendanceStrip.tsx",
-      "to": "components/charts/scale.ts",
+      "to": "components/charts/scale.ts, lib/supervisor-analytics.ts (attendanceWeeks)",
       "type": "related",
       "label": ""
     },

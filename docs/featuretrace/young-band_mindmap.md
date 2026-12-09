@@ -15,6 +15,8 @@ mindmap
     m7["🧪 Test"]
       m8["student-band.test.ts"]
         m9["D4 base band from date of birth (no Year level field yet): y…"]
-      m10["young-band.spec.ts"]
-        m11["E2E: young band (D4) from the server, one-tap help with no p…"]
+      m10["student-young-band.test.ts"]
+        m11["R2-9: the pages behind Home for ages 5–8 (help, plan, sessio…"]
+      m12["young-band.spec.ts"]
+        m13["E2E: young band (D4) from the server, one-tap help with no p…"]
 ```

@@ -9,41 +9,49 @@ A feature group is a route area named by its first path segment, not a business 
 mindmap
   root(("people"))
     m1["API"]
-      m2["POST /api/v1/people/#123;id#125;/handover"]
-      m3["PATCH /api/v1/people/#123;id#125;"]
-    m4["Code: router"]
-      m5["app/api/v1/people/#91;id#93;/handover/route.ts"]
-      m6["app/api/v1/people/#91;id#93;/route.ts"]
-    m7["Code: service"]
-      m8["lib/academic/route-helpers.ts"]
-      m9["lib/audit.ts"]
-      m10["lib/staff-db.ts"]
-      m11["lib/tutoring/booking-conflicts.ts"]
-    m12["Code: model"]
-      m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m14["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m15["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m16["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m17["prisma/migrations/20261202120000_assessor_role/migration.sql"]
-      m18["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m19["prisma/schema.prisma"]
-    m20["Code: frontend"]
-      m21["app/admin/users/PeopleForms.tsx"]
-    m22["Stores"]
-      m23["Center (PostgreSQL table)"]
-      m24["AuditEvent (PostgreSQL table)"]
-      m25["User (PostgreSQL table)"]
-      m26["Session (PostgreSQL table)"]
-      m27["WorkMark (PostgreSQL table)"]
-      m28["ApprovalRequest (PostgreSQL table)"]
-    m29["Gaps"]
-      m30["DYNAMIC_HTTP_REQUEST app/admin/users/PeopleForms.tsx:24"]
+      m2["POST /api/v1/people/import"]
+      m3["POST /api/v1/people/#123;id#125;/invite"]
+      m4["POST /api/v1/people/#123;id#125;/handover"]
+      m5["PATCH /api/v1/people/#123;id#125;"]
+    m6["Code: router"]
+      m7["app/api/v1/people/#91;id#93;/handover/route.ts"]
+      m8["app/api/v1/people/#91;id#93;/invite/route.ts"]
+      m9["app/api/v1/people/#91;id#93;/route.ts"]
+      m10["app/api/v1/people/import/route.ts"]
+    m11["Code: service"]
+      m12["lib/academic/route-helpers.ts"]
+      m13["lib/audit.ts"]
+      m14["lib/staff-db.ts"]
+      m15["lib/tutoring/booking-conflicts.ts"]
+    m16["Code: model"]
+      m17["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m18["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m19["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m20["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m21["prisma/migrations/20261202120000_assessor_role/migration.sql"]
+      m22["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m23["prisma/migrations/20261211100000_invitations/migration.sql"]
+      m24["prisma/schema.prisma"]
+    m25["Code: frontend"]
+      m26["app/admin/users/PeopleForms.tsx"]
+    m27["Stores"]
+      m28["Center (PostgreSQL table)"]
+      m29["AuditEvent (PostgreSQL table)"]
+      m30["User (PostgreSQL table)"]
+      m31["Invitation (PostgreSQL table)"]
+      m32["Session (PostgreSQL table)"]
+      m33["WorkMark (PostgreSQL table)"]
+      m34["ApprovalRequest (PostgreSQL table)"]
+    m35["Gaps"]
+      m36["DYNAMIC_HTTP_REQUEST app/admin/users/PeopleForms.tsx:24"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
+| POST | `/api/v1/people/import` | app/api/v1/people/import/route.ts:19 | app/admin/users/PeopleForms.tsx:400 | AuditEvent, Center, User | exact |
+| POST | `/api/v1/people/{id}/invite` | app/api/v1/people/[id]/invite/route.ts:15 | app/admin/users/PeopleForms.tsx:333 | AuditEvent, Center, Invitation, User | exact |
 | POST | `/api/v1/people/{id}/handover` | app/api/v1/people/[id]/handover/route.ts:22 | app/admin/users/PeopleForms.tsx:288 | AuditEvent, Center, Session, User, WorkMark | exact |
 | PATCH | `/api/v1/people/{id}` | app/api/v1/people/[id]/route.ts:21 | app/admin/users/PeopleForms.tsx:246 | ApprovalRequest, AuditEvent, Center, Session, User, WorkMark | exact |
 
@@ -57,7 +65,9 @@ None found.
 |---|---|
 | app/admin/users/PeopleForms.tsx | frontend |
 | app/api/v1/people/[id]/handover/route.ts | router |
+| app/api/v1/people/[id]/invite/route.ts | router |
 | app/api/v1/people/[id]/route.ts | router |
+| app/api/v1/people/import/route.ts | router |
 | lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
 | lib/staff-db.ts | service |
@@ -68,6 +78,7 @@ None found.
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/migrations/20261202120000_assessor_role/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261211100000_invitations/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -84,6 +95,8 @@ Start with `repolens analyze --query people`. If you add runtime telemetry, carr
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
+| `POST /api/v1/people/import` | feature endpoint | app/admin/users/PeopleForms.tsx:400 → POST /api/v1/people/import → app/api/v1/people/import/route.ts:19 → AuditEvent → Center → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/people/{id}/invite` | feature endpoint | app/admin/users/PeopleForms.tsx:333 → POST /api/v1/people/{id}/invite → app/api/v1/people/[id]/invite/route.ts:15 → AuditEvent → Center → Invitation → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/people/{id}/handover` | feature endpoint | app/admin/users/PeopleForms.tsx:288 → POST /api/v1/people/{id}/handover → app/api/v1/people/[id]/handover/route.ts:22 → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/people/{id}` | feature endpoint | app/admin/users/PeopleForms.tsx:246 → PATCH /api/v1/people/{id} → app/api/v1/people/[id]/route.ts:21 → ApprovalRequest → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
 

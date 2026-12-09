@@ -1,4 +1,4 @@
-# R2-5: Add, edit and deactivate people in the app (done: R2-5a, R2-5b, R2-5c)
+# R2-5: Add, edit and deactivate people in the app (done in 2.2.0: R2-5a #134, R2-5b #136, R2-5c #142)
 
 **Seen**: "Manage Users" (supervisor) and "All Users" (admin) are a list with search, role filter and sort. There is no way to
 add a student, a parent or a tutor, change a name or date of birth, link a child to a parent, move someone to another centre,

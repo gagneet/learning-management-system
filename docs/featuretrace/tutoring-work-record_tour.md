@@ -27,6 +27,7 @@
 
 **Related files:**
 - `lib/tutoring/work-record.ts`
+- `lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)`
 
 **Tables:** `HelpRequest`, `ActivityLog`
 

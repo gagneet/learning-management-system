@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Files in chain | 4 |
+| Files in chain | 5 |
 
 ---
 
@@ -53,7 +53,17 @@
 
 ---
 
-**Step 4** — `tests/young-band.spec.ts`
+**Step 4** — `tests/api/student-young-band.test.ts`
+
+> R2-9: the pages behind Home for ages 5–8 (help, plan, sessions, lesson, menu, awards).
+
+**Related files:**
+- `lib/help-requests.ts, lib/student-home.ts, lib/student-home-data.ts, components/shell/YoungRail.tsx,`
+- `app/dashboard/student/awards/page.tsx`
+
+---
+
+**Step 5** — `tests/young-band.spec.ts`
 
 > E2E: young band (D4) from the server, one-tap help with no priority (D1), idle sign-out on centre devices (D6).
 

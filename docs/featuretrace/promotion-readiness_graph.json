@@ -36,7 +36,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/lesson-progress.test.ts"
+        "tests/api/lesson-progress.test.ts, tests/api/promotion-readiness-db.test.ts"
       ],
       "line_no": 1
     },

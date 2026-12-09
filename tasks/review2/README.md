@@ -31,16 +31,16 @@ Nothing was changed in the code. Each slice below is one PR, in the usual format
 | [R2-1](R2-1-promotion-unreachable.md) | No student can reach a level test: 25 lessons required, 6 exist; "mastered" ignores the pass mark | Logic | P1 | Done (2.1.1) |
 | [R2-2](R2-2-charts.md) | Charts: fractional ticks on counts, clipped labels, "+13100%", overlaps at 1140 px | Bug | P2 | Done (2.1.1) |
 | [R2-3](R2-3-invoices-overdue.md) | Nothing marks an invoice Overdue; tile says 3, ageing chart says 4; receipt larger than "paid so far" | Logic | P1 | Done (2.1.1) |
-| [R2-4](R2-4-school-terms.md) | "Term" is a calendar quarter; age-expected year changes on the birthday | Enhancement | P2 | Todo |
-| [R2-5](R2-5-people-management.md) | Nobody can be added, edited or deactivated in the app | Enhancement | P1 | Todo |
-| [R2-6](R2-6-rewards-consistency.md) | Badges are about courses and nobody has one; Level 1 with 2,900 XP; points don't match the rules shown | Logic | P2 | Todo |
+| [R2-4](R2-4-school-terms.md) | "Term" is a calendar quarter; age-expected year changes on the birthday | Enhancement | P2 | Done (2.2.0) |
+| [R2-5](R2-5-people-management.md) | Nobody can be added, edited or deactivated in the app | Enhancement | P1 | Done (2.2.0) |
+| [R2-6](R2-6-rewards-consistency.md) | Badges are about courses and nobody has one; Level 1 with 2,900 XP; points don't match the rules shown | Logic | P2 | Done (2.2.0) |
 | [R2-7](R2-7-student-goals.md) | A 14+ student can set a goal but not tick it off, edit or delete it; past dates accepted | Bug | P2 | Done (2.1.1) |
-| [R2-8](R2-8-exercise-feedback.md) | Same feedback on every wrong try; a word typed into a number box is "wrong" | Enhancement | P2 | Partly done (2.1.1, CUR-8); rest in 2.2.0 |
-| [R2-9](R2-9-young-band.md) | 5–8 band: what still reads like the older screens | Enhancement | P2 | Todo |
+| [R2-8](R2-8-exercise-feedback.md) | Same feedback on every wrong try; a word typed into a number box is "wrong" | Enhancement | P2 | Done (2.1.1 + 2.2.0) |
+| [R2-9](R2-9-young-band.md) | 5–8 band: what still reads like the older screens | Enhancement | P2 | Done (2.2.0) |
 | [R2-10](R2-10-parent-polish.md) | Parent: stale row after "Take back", live session "Not marked", nav cut off | Bug | P3 | Done (2.1.1) |
-| [R2-11](R2-11-assessor-demo.md) | Assessor has nothing to mark and four empty charts | Seed / logic | P2 | Todo |
-| [R2-12](R2-12-admin-screens.md) | Admin: old-design pages, class wording, analytics that measure courses | Enhancement | P3 | Todo |
-| [R2-13](R2-13-demo-content.md) | Demo content that contradicts itself | Seed | P3 | Todo |
+| [R2-11](R2-11-assessor-demo.md) | Assessor has nothing to mark and four empty charts | Seed / logic | P2 | Done (2.2.0) |
+| [R2-12](R2-12-admin-screens.md) | Admin: old-design pages, class wording, analytics that measure courses | Enhancement | P3 | Done (2.2.0) |
+| [R2-13](R2-13-demo-content.md) | Demo content that contradicts itself | Seed | P3 | Done (2.2.0) |
 | [R2-14](R2-14-consistency.md) | One time format, one name per figure, polling after sign-out | Polish | P3 | Done (2.1.1) |
 
 Suggested order: R2-1 → R2-3 → R2-5 → R2-2 → R2-7 → R2-6 → R2-11 → R2-8 → R2-4 → R2-9 → the P3s.

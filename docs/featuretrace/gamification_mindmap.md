@@ -33,7 +33,7 @@ mindmap
         m25["The single XP write path (award, spend, refund)."]
     m26["🔧 Config"]
       m27["gamification.ts"]
-        m28["Single source of truth for XP amounts and level maths."]
+        m28["Single source of truth for XP amounts, the badge set (R2-6) …"]
     m29["🧪 Test"]
       m30["gamification-routes.test.ts"]
         m31["Route rules: one XP write path, badge awards by definition, …"]
