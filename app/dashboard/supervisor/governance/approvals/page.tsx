@@ -48,14 +48,16 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const timeZone = await centreTimezone(user.centerId);
   const p = parseListParams(sp, APPROVALS_SPEC);
   const { current, stateKey } = listState(p, APPROVALS_SPEC);
-  const where = approvalsWhere(user.centerId, p);
+  // R2-12: a super admin decides for every centre (the Home lists them); everyone else for their own.
+  const scope = user.role === "SUPER_ADMIN" ? undefined : user.centerId;
+  const where = approvalsWhere(scope, p);
   const status = where.status as ApprovalStatus;
   // Switching tabs isn't narrowing; a type or search is.
   const narrowed = p.q !== "" || Boolean(p.filters.type);
   const [total, approvals, pendingCount] = await Promise.all([
     prisma.approvalRequest.count({ where }),
     prisma.approvalRequest.findMany({ where, orderBy: { createdAt: p.dir }, skip: p.skip, take: p.take }),
-    prisma.approvalRequest.count({ where: { centreId: user.centerId, status: "PENDING" } }),
+    prisma.approvalRequest.count({ where: { centreId: scope, status: "PENDING" } }),
   ]);
   const wanted = typeof sp.id === "string" ? sp.id : undefined;
   const a = approvals.find((x) => x.id === wanted) ?? approvals[0] ?? null;

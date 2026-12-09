@@ -1,29 +1,79 @@
-// @featuretrace:p7-admin — System analytics shaping: users by role as bars in role tints (fixed role order), course statuses in words.
+// @featuretrace:p7-admin — System analytics (R2-12): measures of this product by centre: active students, sessions delivered,
+// attendance, lessons marked and time to mark. A super admin sees every centre unless they pick one.
 // Layer: domain
-// Data flow: prisma groupBy rows → roleBars / statusBars → app/admin/analytics/page.tsx (BarChart)
-// Tests: tests/api/p7-admin-pages.test.ts
-import { ROLE_TINTS } from "@/lib/design/tokens";
-import { roleLabel } from "@/lib/navigation";
+// Data flow: role + ?centre= → analyticsScope; Prisma rows (centre-scoped) → measureRows → app/admin/analytics/page.tsx
+// Related: lib/supervisor-analytics.ts (attendanceRate, METRIC_HINT), lib/marking/queue.ts (median), docs/metrics.md
+// Tests: tests/api/admin-screens.test.ts
+import { attendanceRate } from "@/lib/supervisor-analytics";
+import { median } from "@/lib/marking/queue";
 
-const ROLE_ORDER = ["STUDENT", "PARENT", "TEACHER", "ASSESSOR", "CENTER_SUPERVISOR", "CENTER_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN"];
-const STATUS_COLOR: Record<string, string> = { PUBLISHED: "#2E7D4F", DRAFT: "#E3A26B", ARCHIVED: "#9AA0A8" };
-
-export interface LabelledBar {
+export interface AnalyticsScope {
+  /** null = every centre. */
+  centreIds: string[] | null;
+  /** The centre shown, or null for all. */
+  picked: string | null;
   label: string;
-  value: number;
-  color: string;
 }
 
-export function roleBars(rows: { role: string; _count: number }[]): LabelledBar[] {
-  const rank = (r: string) => (ROLE_ORDER.indexOf(r) === -1 ? ROLE_ORDER.length : ROLE_ORDER.indexOf(r));
-  return [...rows]
-    .sort((a, b) => rank(a.role) - rank(b.role))
-    .map((r) => ({ label: roleLabel(r.role), value: r._count, color: ROLE_TINTS[r.role]?.bar ?? "#6B7280" }));
+/** SUPER_ADMIN: all centres, or the one picked in ?centre= (an unknown id is ignored). Everyone else: their own centre. */
+export function analyticsScope(role: string, ownCentreId: string, requested: string | undefined, centres: { id: string; name: string }[]): AnalyticsScope {
+  const id = role === "SUPER_ADMIN" ? requested : ownCentreId;
+  const centre = centres.find((c) => c.id === id);
+  if (!centre) return role === "SUPER_ADMIN" ? { centreIds: null, picked: null, label: "All centres" } : { centreIds: [ownCentreId], picked: ownCentreId, label: "Your centre" };
+  return { centreIds: [centre.id], picked: centre.id, label: centre.name };
 }
 
-export function statusBars(rows: { status: string; _count: number }[]): LabelledBar[] {
-  const order = ["PUBLISHED", "DRAFT", "ARCHIVED"];
-  return [...rows]
-    .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))
-    .map((r) => ({ label: r.status.charAt(0) + r.status.slice(1).toLowerCase(), value: r._count, color: STATUS_COLOR[r.status] ?? "#6B7280" }));
+export interface MeasureInput {
+  /** Distinct (centre, student) bookings in the period. */
+  enrolments: { centreId: string; studentId: string }[];
+  /** Completed sessions in the period. */
+  delivered: { centreId: string }[];
+  attendance: { centreId: string; status: string }[];
+  /** Level lessons marked in the period (any score). */
+  marked: { centreId: string; completedAt: Date | null; gradedAt: Date | null }[];
+}
+
+export interface MeasureRow {
+  id: string;
+  name: string;
+  activeStudents: number;
+  sessionsDelivered: number;
+  /** Present + late ÷ marked, %; null with nothing marked. */
+  attendance: number | null;
+  lessonsMarked: number;
+  /** Median hours from hand-in to mark; null when none had a hand-in time. */
+  hoursToMark: number | null;
+}
+
+const HOUR = 3_600_000;
+
+function measure(id: string, name: string, d: MeasureInput, keep: (centreId: string) => boolean): MeasureRow {
+  const marked = d.marked.filter((x) => keep(x.centreId));
+  const rate = attendanceRate(d.attendance.filter((x) => keep(x.centreId)).map((x) => x.status));
+  return {
+    id,
+    name,
+    activeStudents: new Set(d.enrolments.filter((x) => keep(x.centreId)).map((x) => x.studentId)).size,
+    sessionsDelivered: d.delivered.filter((x) => keep(x.centreId)).length,
+    attendance: rate === null ? null : Math.round(rate),
+    lessonsMarked: marked.length,
+    hoursToMark: median(
+      marked.flatMap((x) => (x.completedAt && x.gradedAt ? [Math.max(0, (x.gradedAt.getTime() - x.completedAt.getTime()) / HOUR)] : [])),
+    ),
+  };
+}
+
+/** One row per centre (in the given order) and the total over all of them. */
+export function measureRows(centres: { id: string; name: string }[], d: MeasureInput): { rows: MeasureRow[]; total: MeasureRow } {
+  const ids = new Set(centres.map((c) => c.id));
+  return {
+    rows: centres.map((c) => measure(c.id, c.name, d, (id) => id === c.id)),
+    total: measure("all", "All centres", d, (id) => ids.has(id)),
+  };
+}
+
+/** "6 h", "2.5 d", or "—". */
+export function hoursLabel(h: number | null): string {
+  if (h === null) return "—";
+  return h < 48 ? `${Math.round(h)} h` : `${(h / 24).toFixed(1)} d`;
 }

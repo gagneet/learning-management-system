@@ -1,8 +1,13 @@
 "use client";
+// @featuretrace:admin-screens — R2-12: edit a class: name, subject, tutor, dates and From Year / To Year (validated on the server).
+// Layer: frontend
+// Data flow: fields → PATCH /api/academic/classes/[id] (centre from the session) → refresh (centre-scoped)
+// Related: app/admin/classes/[id]/edit/page.tsx, lib/admin/class-years.ts, app/api/academic/classes/[id]/route.ts
 
 import type { ClassCohort } from "@prisma/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { SCHOOL_YEARS } from "@/lib/admin/class-years";
 
 interface Teacher {
   id: string;
@@ -26,8 +31,9 @@ export function EditClassForm({ classData, teachers }: EditClassFormProps) {
     startDate: classData.startDate ? new Date(classData.startDate).toISOString().split('T')[0] : "",
     endDate: classData.endDate ? new Date(classData.endDate).toISOString().split('T')[0] : "",
     maxCapacity: classData.maxCapacity,
-    gradeMin: classData.gradeMin || "",
-    gradeMax: classData.gradeMax || "",
+    // 0 is Foundation, so ?? (not ||)
+    gradeMin: classData.gradeMin === null ? "" : String(classData.gradeMin),
+    gradeMax: classData.gradeMax === null ? "" : String(classData.gradeMax),
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -44,8 +50,6 @@ export function EditClassForm({ classData, teachers }: EditClassFormProps) {
         body: JSON.stringify({
           ...formData,
           maxCapacity: parseInt(formData.maxCapacity.toString()),
-          gradeMin: formData.gradeMin ? parseInt(formData.gradeMin.toString()) : null,
-          gradeMax: formData.gradeMax ? parseInt(formData.gradeMax.toString()) : null,
         }),
       });
 
@@ -64,7 +68,7 @@ export function EditClassForm({ classData, teachers }: EditClassFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && <div className="text-red-500 text-sm">{error}</div>}
+      {error && <div role="alert" className="text-red-600 text-sm dark:text-red-300">{error}</div>}
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Name</label>
         <input
@@ -114,6 +118,25 @@ export function EditClassForm({ classData, teachers }: EditClassFormProps) {
             className="w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:text-white"
           />
         </div>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        {(["gradeMin", "gradeMax"] as const).map((name) => (
+          <label key={name} className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            {name === "gradeMin" ? "From Year" : "To Year"}
+            <select
+              value={formData[name]}
+              onChange={(e) => setFormData({ ...formData, [name]: e.target.value })}
+              className="mt-1 w-full px-3 py-2 border rounded-lg dark:bg-gray-700 dark:text-white"
+            >
+              <option value="">Any</option>
+              {SCHOOL_YEARS.map((y) => (
+                <option key={y.value} value={y.value}>
+                  {y.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
       </div>
       <button
         type="submit"

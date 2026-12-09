@@ -1,6 +1,7 @@
 // @featuretrace:p7-admin — Class schedule (template E): a week calendar of the class's recurring slots, the rules, and Add rule.
+// R2-12: the calendar and the header show the class's real sessions too ("Meets Mon 16:30"), not only its rules.
 // Layer: router
-// Data flow: auth() (admins, centre-scoped) → classCohort + scheduleRules → weekSlots (centre-local week) → WeekCalendar + rules + ScheduleRuleForm
+// Data flow: auth() (admins, centre-scoped) → classCohort + scheduleRules + sessions (±5 weeks) → weekSlots / weeklyPattern (centre-local) → WeekCalendar + rules + ScheduleRuleForm
 // Related: lib/admin/week-calendar.ts, app/admin/classes/[id]/schedule/WeekCalendar.tsx, app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
@@ -9,7 +10,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
-import { mondayOf, weekSlots } from "@/lib/admin/week-calendar";
+import { mondayOf, weekSlots, weeklyPattern } from "@/lib/admin/week-calendar";
 import { DataTable, PageBody, RecordHeader, TD, TH, secondaryButton } from "@/components/templates";
 import { SubjectChip } from "@/components/ui/Chip";
 import { ScheduleRuleForm } from "./ScheduleRuleForm";
@@ -46,9 +47,18 @@ export default async function ClassSchedulePage({ params, searchParams }: { para
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const { week } = await searchParams;
   const monday = mondayOf(week && /^\d{4}-\d{2}-\d{2}$/.test(week) && !Number.isNaN(Date.parse(week)) ? week : today);
-  const days = weekSlots(classData.scheduleRules, monday);
+  // The class's booked sessions from four weeks before this week to four after it (its real weekly pattern).
+  const at = Date.parse(`${monday}T00:00:00Z`);
+  const sessions = await prisma.session.findMany({
+    where: { classId: id, status: { not: "CANCELLED" }, startTime: { gte: new Date(at - 29 * 86_400_000), lt: new Date(at + 36 * 86_400_000) } },
+    select: { id: true, startTime: true, endTime: true, duration: true },
+    orderBy: { startTime: "asc" },
+  });
+  const days = weekSlots(classData.scheduleRules, monday, sessions, tz);
+  const pattern = weeklyPattern(sessions, tz);
   const base = `/admin/classes/${id}/schedule`;
   const active = classData.scheduleRules.filter((r) => r.isActive).length;
+  const meets = pattern.length > 0 ? `Meets ${pattern.join(", ")}` : "No sessions booked";
 
   return (
     <PageBody>
@@ -56,7 +66,7 @@ export default async function ClassSchedulePage({ params, searchParams }: { para
         name={classData.name}
         eyebrow="Class schedule"
         icon={<CalendarDays className="h-6 w-6" />}
-        meta={`${classData.teacher.name} · ${active} active rule${active === 1 ? "" : "s"} · times in ${tz}`}
+        meta={`${classData.teacher.name} · ${meets} · ${active} schedule rule${active === 1 ? "" : "s"} · times in ${tz}`}
         chips={<SubjectChip subject={classData.subject} />}
       />
 
@@ -91,7 +101,7 @@ export default async function ClassSchedulePage({ params, searchParams }: { para
           </h2>
           {classData.scheduleRules.length === 0 ? (
             <p className="rounded-card border border-line bg-white px-5 py-6 text-sm text-ink-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-              No schedule rules yet. Add one to generate this class&apos;s sessions.
+              No schedule rules yet. The calendar shows the sessions already booked for this class; add a rule to book more.
             </p>
           ) : (
             <DataTable caption="Schedule rules" minWidth={560}>

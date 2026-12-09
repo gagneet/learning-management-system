@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Admin screens in the new design** (R2-12): the super admin's Home is a platform overview: every centre with its
+  students, tutors and classes, database health and version, what is waiting for a decision in any centre (role changes,
+  refunds, published courses with no lessons) and the latest admin sign-ins; a super admin's Approvals now lists every
+  centre. **System Analytics** measures the product by centre for the week, term or year: active students, sessions
+  delivered, attendance, lessons marked and the median time to mark (a super admin sees all centres or picks one).
+  Classes read "6 of 18 places taken", ask for **From Year / To Year** (Foundation to Year 12, From no later than To, checked
+  by the server too), the edit page has a heading and "Students in this class", and the schedule shows the class's real
+  sessions ("Meets Mon 16:30") alongside its rules. Courses show their lessons; **publishing a course needs at least one
+  lesson** (Publish / Move to draft on each row, the reason shown if refused) and an empty published course is flagged. A
+  supervisor's breadcrumb on a student profile goes back to their student list, and Centre Settings show the inherited value
+  in an empty box ("Platform: 70%"). `PATCH /api/v1/courses/{id}` (new); `app/dashboard/SuperAdminHome.tsx`,
+  `app/admin/analytics`, `app/admin/classes`, `app/admin/courses`, `lib/navigation.ts`.
 - **Invitations, import and first sign-in** (R2-5c): a person's page has **Send invitation** (later **Send a new link**, the
   password reset): a link to choose their own password, emailed when email is set up, otherwise shown once to copy
   ("Email isn't set up for this centre: copy the link and send it"). Links last 7 days and work once; only a hash is kept.

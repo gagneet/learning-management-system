@@ -33,11 +33,12 @@ test.describe("Admin Dashboard", () => {
     await expect(page.getByRole("button", { name: /User menu|account menu/ })).toContainText("Super Admin");
   });
 
+  // R2-12: the platform overview: centres, students, tutors, decisions and database health.
   test("should show real statistics", async ({ page }) => {
-    await expect(page.getByText("Total Courses")).toBeVisible();
-    await expect(page.getByText("Avg Progress")).toBeVisible();
-    await expect(page.getByText("Active Users")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Platform overview" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Students", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Tutors", exact: true })).toBeVisible();
+    await expect(page.getByText("Connected")).toBeVisible();
   });
 
   test("should display quick action buttons", async ({ page }) => {
@@ -46,8 +47,10 @@ test.describe("Admin Dashboard", () => {
     }
   });
 
-  test("should show recent enrollments section", async ({ page }) => {
-    await expect(page.getByText("Recent Enrollments")).toBeVisible();
+  test("should show centres, decisions and recent admin sign-ins", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: "Centres", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Needs a decision" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Recent admin sign-ins" })).toBeVisible();
   });
 
   test("should have sign out button", async ({ page }) => {

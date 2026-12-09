@@ -1,5 +1,5 @@
-// @featuretrace:list-toolkit — Admin classes: search name/teacher, sortable Class name, pages (UX-7c; was uncapped).
-// @featuretrace:p7-admin — Template B: a seat bar per class (one tick per student, amber above 6) and a worded warning above 6.
+// @featuretrace:list-toolkit — Admin classes: search name/tutor, sortable Class name, pages (UX-7c; was uncapped).
+// @featuretrace:p7-admin — Template B: a seat bar per class (one tick per student, amber above 6), "6 of 18 places taken" (R2-12) and a worded warning above 6.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(ADMIN_CLASSES_SPEC) → adminClassesWhere (centre, active) → table
 // Related: lib/list-specs.ts, components/list/*, components/ui/SeatBar.tsx, lib/tutoring/capacity.ts
@@ -68,7 +68,7 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
         <ListToolbar
           id="classes"
           label="Classes"
-          searchLabel="Search class or teacher"
+          searchLabel="Search class or tutor"
           stateKey={stateKey}
           clearHref={BASE}
           filtered={filtered}
@@ -115,13 +115,13 @@ export default async function AdminClassesPage({ searchParams }: { searchParams:
                     <span className="flex flex-col gap-1">
                       <span className="flex items-center gap-2">
                         <SeatBar count={n} recommended={EFFECTIVE_GROUP_SIZE} />
-                        <span className="font-mono text-xs text-ink-2 dark:text-gray-300">
-                          {n} / {cls.maxCapacity}
+                        <span className="text-xs text-ink-2 dark:text-gray-300">
+                          {n} of {cls.maxCapacity} places taken
                         </span>
                       </span>
                       {(over || capOver) && (
                         <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
-                          {over ? `${n - EFFECTIVE_GROUP_SIZE} above ${EFFECTIVE_GROUP_SIZE}` : `Room for ${cls.maxCapacity}, above ${EFFECTIVE_GROUP_SIZE}`}
+                          {over ? `${n - EFFECTIVE_GROUP_SIZE} above ${EFFECTIVE_GROUP_SIZE}` : `Group size ${cls.maxCapacity} is above ${EFFECTIVE_GROUP_SIZE}`}
                         </span>
                       )}
                     </span>

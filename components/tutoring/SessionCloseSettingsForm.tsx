@@ -50,7 +50,7 @@ export default function SessionCloseSettingsForm(props: Props) {
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <p className="text-[13px] text-ink-2 dark:text-gray-300">
         {centre
-          ? "A tutor can reopen a session they ended for a few minutes, and complete its wrap-up for some days. Leave a box blank to use the organisation's value; this centre can shorten it but not lengthen it."
+          ? "A tutor can reopen a session they ended for a few minutes, and complete its wrap-up for some days. Leave a box blank to use the platform value shown in it; this centre can shorten it but not lengthen it."
           : "Defaults for every centre. A centre admin or supervisor can shorten them for their centre."}
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -64,7 +64,7 @@ export default function SessionCloseSettingsForm(props: Props) {
               step={1}
               required={!centre}
               value={values[k]}
-              placeholder={props.scope === "centre" ? `${props.organisation[k]} (organisation)` : undefined}
+              placeholder={props.scope === "centre" ? `Platform: ${props.organisation[k]}` : undefined}
               onChange={(e) => setValues((v) => ({ ...v, [k]: e.target.value }))}
               className={`${inputClass} mt-1`}
             />

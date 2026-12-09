@@ -12,7 +12,6 @@ import { turnaroundSummary } from "@/lib/marking/turnaround";
 import { rubricScores } from "@/lib/marking/moderation";
 import { RUBRIC_LIBRARY, rubricFor } from "@/lib/marking/rubrics";
 import { ownershipCounts } from "@/lib/admin/curriculum-owner";
-import { roleBars, statusBars } from "@/lib/admin/system-analytics";
 import { SaveStatus } from "@/components/templates/SaveStatus";
 import { ChoiceGroup } from "@/components/settings/ChoiceGroup";
 
@@ -136,19 +135,6 @@ describe("rubric library", () => {
 describe("curriculum ownership", () => {
   it("counts platform rows (no centre) and centre-owned rows", () => {
     expect(ownershipCounts([{ centreId: null }, { centreId: "c1" }, { centreId: null }])).toEqual({ platform: 2, centre: 1 });
-  });
-});
-
-describe("system analytics", () => {
-  it("users by role: fixed role order, words, role-tint bars", () => {
-    expect(roleBars([{ role: "TEACHER", _count: 3 }, { role: "STUDENT", _count: 10 }, { role: "ASSESSOR", _count: 1 }])).toEqual([
-      { label: "Student", value: 10, color: "#0E7C86" },
-      { label: "Tutor", value: 3, color: "#2F62B8" },
-      { label: "Assessor", value: 1, color: "#A23B7A" },
-    ]);
-  });
-  it("courses by status in words, published first", () => {
-    expect(statusBars([{ status: "DRAFT", _count: 2 }, { status: "PUBLISHED", _count: 5 }]).map((b) => `${b.label}:${b.value}`)).toEqual(["Published:5", "Draft:2"]);
   });
 });
 

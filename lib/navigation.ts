@@ -233,8 +233,12 @@ export function crumbsFor(pathname: string, role: string | undefined, names: Rec
     // Skip folders that have no page of their own (e.g. /dashboard/tutor/attendance).
     while (path && !SECTION_ROOTS.has(path) && !match(path)) path = parentOf(path);
   }
-  return [home, ...trail];
+  // R2-12: the student profile is shared; above it, a centre leader's "My Students" (a tutor-only page) is their student list.
+  const leader = role === "CENTER_ADMIN" || role === "CENTER_SUPERVISOR" || role === "SUPER_ADMIN";
+  return [home, ...trail.map((c, i) => (leader && i < trail.length - 1 && c.href === "/dashboard/tutor/students" ? LEADER_STUDENTS : c))];
 }
+
+const LEADER_STUDENTS: Crumb = { label: "Students", href: "/admin/users?role=STUDENT" };
 
 function parentOf(path: string): string | null {
   const i = path.lastIndexOf("/");

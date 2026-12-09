@@ -388,7 +388,7 @@ export function getActionCardsForRole(
       return [
         {
           title: "All Users",
-          description: "Manage users across centers",
+          description: "Manage users across centres",
           icon: createElement(Users, { className: "w-6 h-6" }),
           href: "/admin/users",
         },
@@ -406,7 +406,7 @@ export function getActionCardsForRole(
         },
         {
           title: "All Courses",
-          description: "Browse courses across centers",
+          description: "Browse courses across centres",
           icon: createElement(BookOpen, { className: "w-6 h-6" }),
           href: "/admin/courses",
         },
@@ -419,7 +419,7 @@ export function getActionCardsForRole(
         },
         {
           title: "Classes",
-          description: "Manage class cohorts across centers",
+          description: "Manage class cohorts across centres",
           icon: createElement(LayoutList, { className: "w-6 h-6" }),
           href: "/admin/classes",
         },

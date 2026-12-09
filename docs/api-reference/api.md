@@ -463,6 +463,21 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## Review 2 changes (R2-12, admin screens)
+
+#### PATCH /api/v1/courses/:id (new)
+Body `{ "status": "DRAFT" | "PUBLISHED" | "ARCHIVED" }`. Super admin or centre admin; the course must be in the viewer's
+centre (403 otherwise, a super admin any centre). Publishing a course with no lessons → 400
+`{ "error": "A course needs at least one lesson before it is published. Add a lesson, then publish." }`. Unknown status → 400.
+Audited (`Course`, before/after status). `centreId` in the body → 403.
+
+#### POST /api/academic/classes · PATCH /api/academic/classes/:id
+`gradeMin` / `gradeMax` are school years: `0` = Foundation … `12` = Year 12, blank/null = no limit (numbers or numeric
+strings). Outside that range → 400; From Year after To Year → 400 `"From Year must be the same as or before To Year."`. On
+PATCH a single end is checked against the stored other end. Error words now say "tutor" and "centre".
+
+---
+
 ## Review 2 changes (R2-3, overdue invoices)
 
 #### GET /api/finance/invoices
