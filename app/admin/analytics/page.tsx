@@ -33,7 +33,13 @@ export default async function AdminAnalyticsPage({ searchParams }: { searchParam
   // Edge (R2-12): a super admin with no centre picked sees every centre (totals + one row each); periods in their home centre's time.
   const scope = analyticsScope(user.role, user.centerId, typeof sp.centre === "string" ? sp.centre : undefined, allCentres);
   const centres = scope.centreIds ? allCentres.filter((c) => scope.centreIds?.includes(c.id)) : allCentres;
-  const ranges = periodRanges(period, new Date(), await centreTimezone(scope.picked ?? user.centerId));
+  const clockCentre = scope.picked ?? user.centerId;
+  // Term dates (R2-4) come from the same centre as the clock.
+  const [tz, clock] = await Promise.all([
+    centreTimezone(clockCentre),
+    prisma.center.findUnique({ where: { id: clockCentre }, select: { settings: true } }),
+  ]);
+  const ranges = periodRanges(period, new Date(), tz, clock?.settings ?? null);
   const centre = scope.centreIds ? { centreId: { in: scope.centreIds } } : {};
   const inPeriod: Prisma.SessionWhereInput = { ...centre, startTime: { gte: ranges.current.start, lt: ranges.current.end }, status: { not: "CANCELLED" } };
 
