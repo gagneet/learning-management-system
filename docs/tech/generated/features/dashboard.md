@@ -382,13 +382,13 @@ None found.
 - `POST /api/academic/attendance/bulk`
 - `POST /api/academic/sessions/{dynamic}/wrap-up`
 - `POST /api/v1/consents`
+- `GET /api/academic/paper-work/{dynamic}/file`
 - `POST /api/v1/marking-queue/claim`
 - `POST /api/v1/student-placements/{dynamic}/lesson-completions`
 - `PATCH /api/v1/homework/{dynamic}`
 - `PATCH /api/academic/paper-work/{dynamic}`
-- `GET /api/academic/paper-work/{dynamic}/file`
-- `POST /api/academic/paper-work`
 - `PATCH /api/academic/plan-items/{dynamic}`
+- `POST /api/academic/paper-work`
 - `POST /api/v1/tutor-notes`
 - `POST /api/v1/promotion-tests/{dynamic}/attempts`
 - `POST /api/v1/absences`
@@ -409,12 +409,12 @@ None found.
 - `POST /api/tickets`
 - `POST /api/academic/sessions/manage`
 - `GET /api/v1/supervisor-overview/export`
-- `POST /api/v1/student-goals`
 - `DELETE /api/v1/student-goals/{dynamic}`
 - `GET /api/v1/student-goals/{dynamic}`
 - `PATCH /api/v1/student-goals/{dynamic}`
-- `POST /api/v1/exercises/{dynamic}/check`
+- `POST /api/v1/student-goals`
 - `POST /api/v1/exercises/{dynamic}/start`
+- `POST /api/v1/exercises/{dynamic}/check`
 - `POST /api/v1/exercises/{dynamic}/submit`
 - `PATCH /api/academic/session-reports/{dynamic}`
 
@@ -435,13 +435,13 @@ Start with `repolens analyze --query dashboard`. If you add runtime telemetry, c
 | `POST /api/academic/attendance/bulk` | outbound request | no static caller found → POST /api/academic/attendance/bulk → app/api/academic/attendance/bulk/route.ts:25 → AttendanceRecord → AuditEvent → CatchUpPackage → Session | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/sessions/{sessionId}/wrap-up` | outbound request | no static caller found → POST /api/academic/sessions/{sessionId}/wrap-up → app/api/academic/sessions/[sessionId]/wrap-up/route.ts:70 → AcademicProfile → AgeAssessmentLesson → AgeLessonCompletion → AttendanceRecord → AuditEvent → Center → Notification → PlatformSetting → Session → SessionOutcome → SessionPlanItem → SessionReport → StudentAgeAssessment → StudentSessionEnrollment → TutorStar → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/consents` | outbound request | no static caller found → POST /api/v1/consents → app/api/v1/consents/route.ts:37 → AuditEvent → GuardianConsent → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/academic/paper-work/{id}/file` | outbound request | no static caller found → GET /api/academic/paper-work/{id}/file → app/api/academic/paper-work/[id]/file/route.ts:12 → PaperWork | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/marking-queue/claim` | outbound request | no static caller found → POST /api/v1/marking-queue/claim → app/api/v1/marking-queue/claim/route.ts:20 → AgeLessonCompletion → AgePromotionAttempt → AuditEvent → HomeworkAssignment → PaperWork → User → WorkMark | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/student-placements/{id}/lesson-completions` | outbound request | no static caller found → POST /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:128 → AcademicProfile → AgeAssessmentLesson → AgeLessonCompletion → AgePromotionTest → AuditEvent → Center → GamificationProfile → Notification → PlatformSetting → StudentAgeAssessment → User → WorkMark → XPTransaction | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/homework/{param1}` | outbound request | no static caller found → PATCH /api/v1/homework/{param1} → no handler found | route registration and HTTP method | unresolved |
 | `PATCH /api/academic/paper-work/{id}` | outbound request | no static caller found → PATCH /api/academic/paper-work/{id} → app/api/academic/paper-work/[id]/route.ts:18 → ActivityLog → AuditEvent → PaperWork → StudentSessionEnrollment → User → WorkMark | the client and handler locations, then each store boundary | exact |
-| `GET /api/academic/paper-work/{id}/file` | outbound request | no static caller found → GET /api/academic/paper-work/{id}/file → app/api/academic/paper-work/[id]/file/route.ts:12 → PaperWork | the client and handler locations, then each store boundary | exact |
-| `POST /api/academic/paper-work` | outbound request | no static caller found → POST /api/academic/paper-work → app/api/academic/paper-work/route.ts:32 → ActivityLog → AuditEvent → GuardianConsent → PaperWork → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/academic/plan-items/{id}` | outbound request | no static caller found → PATCH /api/academic/plan-items/{id} → app/api/academic/plan-items/[id]/route.ts:26 → ActivityLog → AuditEvent → ExerciseAttempt → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `POST /api/academic/paper-work` | outbound request | no static caller found → POST /api/academic/paper-work → app/api/academic/paper-work/route.ts:32 → ActivityLog → AuditEvent → GuardianConsent → PaperWork → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/tutor-notes` | outbound request | no static caller found → POST /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:141 → ActivityLog → AuditEvent → StudentSessionEnrollment → TutorNote → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/promotion-tests/{id}/attempts` | outbound request | no static caller found → POST /api/v1/promotion-tests/{id}/attempts → app/api/v1/promotion-tests/[id]/attempts/route.ts:248 → AgeAssessmentHistory → AgeAssessmentLesson → AgePromotionAttempt → AgePromotionTest → AssessmentAge → AuditEvent → GamificationProfile → Notification → StudentAgeAssessment → XPTransaction | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/absences` | outbound request | no static caller found → POST /api/v1/absences → app/api/v1/absences/route.ts:39 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
@@ -462,12 +462,12 @@ Start with `repolens analyze --query dashboard`. If you add runtime telemetry, c
 | `POST /api/tickets` | outbound request | no static caller found → POST /api/tickets → app/api/tickets/route.ts:144 → AuditEvent → Center → Notification → SLAConfig → StudentSessionEnrollment → Ticket → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/sessions/manage` | outbound request | no static caller found → POST /api/academic/sessions/manage → app/api/academic/sessions/manage/route.ts:37 → AgeAssessmentLesson → AuditEvent → Center → ClassCohort → Session → SessionPlanItem → StudentAgeAssessment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/supervisor-overview/export` | outbound request | no static caller found → GET /api/v1/supervisor-overview/export → app/api/v1/supervisor-overview/export/route.ts:12 → AgeLessonCompletion → AgePromotionTest → AttendanceRecord → CatchUpPackage → Center → HomeworkAssignment → Invoice → PaperWork → Payment → Refund → Session → StudentAgeAssessment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/student-goals` | outbound request | no static caller found → POST /api/v1/student-goals → app/api/v1/student-goals/route.ts:101 → AuditEvent → Center → StudentGoal → User | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/v1/student-goals/{id}` | outbound request | no static caller found → DELETE /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:180 → AuditEvent → StudentGoal | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-goals/{id}` | outbound request | no static caller found → GET /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:25 → StudentGoal | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/student-goals/{id}` | outbound request | no static caller found → PATCH /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:87 → AuditEvent → Center → GamificationProfile → StudentGoal → XPTransaction | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/exercises/{id}/check` | outbound request | no static caller found → POST /api/v1/exercises/{id}/check → app/api/v1/exercises/[id]/check/route.ts:26 → ExerciseAttempt | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-goals` | outbound request | no static caller found → POST /api/v1/student-goals → app/api/v1/student-goals/route.ts:101 → AuditEvent → Center → StudentGoal → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/exercises/{id}/start` | outbound request | no static caller found → POST /api/v1/exercises/{id}/start → app/api/v1/exercises/[id]/start/route.ts:14 → ActivityLog → Exercise → ExerciseAttempt → HomeworkAssignment → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/exercises/{id}/check` | outbound request | no static caller found → POST /api/v1/exercises/{id}/check → app/api/v1/exercises/[id]/check/route.ts:26 → ExerciseAttempt | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/exercises/{id}/submit` | outbound request | no static caller found → POST /api/v1/exercises/{id}/submit → app/api/v1/exercises/[id]/submit/route.ts:14 → ActivityLog → ExerciseAttempt → HomeworkAssignment → HomeworkExercise → SessionPlanItem → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/academic/session-reports/{id}` | outbound request | no static caller found → PATCH /api/academic/session-reports/{id} → app/api/academic/session-reports/[id]/route.ts:23 → AuditEvent → Center → Notification → SessionReport | the client and handler locations, then each store boundary | exact |
 

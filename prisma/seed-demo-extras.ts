@@ -1,10 +1,11 @@
 // @featuretrace:demo-seed — Demo data that makes every designed screen reachable: one student per age band,
-// a session that is live right now with a realistic room, tutor stars, a class goal, and supervisor money on (D5 switch).
+// a session that is live right now with a realistic room (and a small English one for teacher.english@), tutor stars, a class
+// goal, and supervisor money on (D5 switch).
 // Layer: seed
 // Data flow: prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,
 //            seedRecognition (after) → tutor console, student homes, awards, parent dashboard (centre-scoped)
 // Related: lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*
-// Tests: tests/demo-seed.spec.ts
+// Tests: tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts
 //
 // Birth dates are computed from the day the seed runs, so the three age-band students stay in their band.
 import type { prisma as Client } from '../lib/prisma';
@@ -96,21 +97,51 @@ export async function seedAgeStudents(db: Db, ctx: Ctx) {
   return { ageStudents, roomStudents };
 }
 
-/** A hybrid session that started 25 minutes ago and runs 90 minutes, so the tutor console has something live. */
-export async function seedLiveSession(db: Db, ctx: Ctx, studentIds: string[]) {
-  const start = new Date(ctx.now.getTime() - 25 * MIN);
+export interface LiveRoom {
+  title: string;
+  description: string;
+  room: string;
+  mode: 'HYBRID' | 'PHYSICAL';
+  /** Started this many minutes before the seed runs… */
+  minutesAgo: number;
+  /** …and runs this long. */
+  minutes: number;
+  /** The tutor; ctx.teacherId (teacher@lms.com) when not given. */
+  tutorId?: string;
+}
+
+/** teacher@lms.com's big hybrid room. */
+export const LIVE_ROOM: LiveRoom = {
+  title: 'Maths & English — Room 2',
+  description: 'Mixed-level group: computer practice, written work and one-to-one teaching.',
+  room: 'Room 2', mode: 'HYBRID', minutesAgo: 25, minutes: 90,
+};
+
+/** Teacher English (Daniel Wright, teacher.english@lms.com): three of his Foundation–Year 2 students, in his own room. */
+export const ENGLISH_LIVE = {
+  title: 'English — Foundation to Year 2 (Room 6)',
+  description: 'Phonics, reading and sentence work at each child\'s Skill Map step.',
+  room: 'Room 6', mode: 'PHYSICAL', minutesAgo: 15, minutes: 60,
+  tutorEmail: 'teacher.english@lms.com',
+  studentEmails: ['ruby.tran@lms.com', 'noah.kelly@lms.com', 'aisha.khan@lms.com'],
+} as const satisfies LiveRoom & { tutorEmail: string; studentEmails: readonly string[] };
+
+/** A session that is live right now (default: LIVE_ROOM for teacher@lms.com), so the tutor console has something live. */
+export async function seedLiveSession(db: Db, ctx: Ctx, studentIds: string[], room: LiveRoom = LIVE_ROOM) {
+  const start = new Date(ctx.now.getTime() - room.minutesAgo * MIN);
+  const tutorId = room.tutorId ?? ctx.teacherId;
   const session = await db.session.create({
     data: {
-      title: 'Maths & English — Room 2',
-      description: 'Mixed-level group: computer practice, written work and one-to-one teaching.',
+      title: room.title,
+      description: room.description,
       provider: 'TEAMS',
       startTime: start,
-      endTime: new Date(start.getTime() + 90 * MIN),
-      duration: 90,
+      endTime: new Date(start.getTime() + room.minutes * MIN),
+      duration: room.minutes,
       status: 'LIVE',
-      sessionMode: 'HYBRID',
-      physicalLocation: 'Room 2',
-      tutorId: ctx.teacherId,
+      sessionMode: room.mode,
+      physicalLocation: room.room,
+      tutorId,
       centreId: ctx.centreId,
     },
   });
@@ -126,7 +157,7 @@ export async function seedLiveSession(db: Db, ctx: Ctx, studentIds: string[]) {
       status: { not: 'CANCELLED' },
       startTime: { lt: session.endTime ?? start },
       endTime: { gt: start },
-      OR: [{ tutorId: ctx.teacherId }, { physicalLocation: 'Room 2' }, { studentEnrollments: { some: { studentId: { in: studentIds } } } }],
+      OR: [{ tutorId }, { physicalLocation: room.room }, { studentEnrollments: { some: { studentId: { in: studentIds } } } }],
     },
     data: { status: 'CANCELLED' },
   });
@@ -138,7 +169,7 @@ type Scenario = 'help' | 'idle' | 'stuck' | 'on_track' | 'tutor' | 'done';
 const SCENARIOS: Scenario[] = ['help', 'on_track', 'idle', 'stuck', 'on_track', 'tutor', 'help', 'on_track', 'done', 'idle', 'on_track', 'on_track'];
 
 /** Moves the generated plans part-way through the lesson and adds help requests, heartbeats, visits and video joins. */
-export async function animateLiveSession(db: Db, ctx: Ctx, sessionId: string) {
+export async function animateLiveSession(db: Db, ctx: Ctx, sessionId: string, helpMessages: [string, string] = ["I don't get how to carry the 1 in question 4.", 'Can you check my answer before I move on?']) {
   const enrolments = await db.studentSessionEnrollment.findMany({
     where: { sessionId },
     orderBy: { createdAt: 'asc' },
@@ -171,7 +202,7 @@ export async function animateLiveSession(db: Db, ctx: Ctx, sessionId: string) {
         data: {
           studentId: e.studentId, sessionId, enrollmentId: e.id, centreId: ctx.centreId,
           priority: i === 0 ? 'HIGH' : 'URGENT', status: 'PENDING', createdAt: ago(i === 0 ? 4 : 2),
-          message: i === 0 ? "I don't get how to carry the 1 in question 4." : 'Can you check my answer before I move on?',
+          message: i === 0 ? helpMessages[0] : helpMessages[1],
         },
       });
     }

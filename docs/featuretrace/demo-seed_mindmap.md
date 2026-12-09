@@ -14,6 +14,8 @@ mindmap
     m6["🧪 Test"]
       m7["demo-term-seed.test.ts"]
         m8["The demo term: a weekly after-school timetable in the centre…"]
-      m9["demo-seed.spec.ts"]
-        m10["The demo data reaches the designed screens: a live room, one…"]
+      m9["seed-english-live.test.ts"]
+        m10["A second live room: Teacher English (Daniel Wright) with thr…"]
+      m11["demo-seed.spec.ts"]
+        m12["The demo data reaches the designed screens: a live room, one…"]
 ```
