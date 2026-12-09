@@ -46,9 +46,12 @@ export default async function AppShell({ children }: { children: ReactNode }) {
       prisma.user.findUnique({ where: { id: u.id }, select: { dateOfBirth: true, avatar: true } }),
       gamificationFor(u.centerId),
     ]);
+    // The band is worked out from the date of birth on every render, so it moves on the 9th birthday (next page load).
     tier = studentTier(me?.dateOfBirth);
     user.avatar = me?.avatar;
     user.rewards = settings.enabled;
+    // R2-9: ages 5–8 see Courses only when enrolled in one; older students keep the catalogue.
+    if (tier === "tier1") user.courses = (await prisma.enrollment.count({ where: { userId: u.id } })) > 0;
   } else if (u.role === "PARENT") {
     const [rows, jar] = await Promise.all([
       prisma.user.findMany({ where: { parentId: u.id }, select: { id: true, name: true }, orderBy: { name: "asc" } }),

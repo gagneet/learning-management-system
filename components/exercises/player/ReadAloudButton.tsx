@@ -10,7 +10,8 @@ import { Square, Volume2 } from "lucide-react";
 const noop = () => () => {};
 const canSpeak = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
-export function ReadAloudButton({ text }: { text: string }) {
+/** `label` names what is read (e.g. "Read the hint to me", R2-8); it is also the button's accessible name. */
+export function ReadAloudButton({ text, label = "Read aloud" }: { text: string; label?: string }) {
   const supported = useSyncExternalStore(noop, canSpeak, () => true);
   const [speaking, setSpeaking] = useState(false);
 
@@ -45,7 +46,7 @@ export function ReadAloudButton({ text }: { text: string }) {
       className="flex h-11 items-center gap-2 rounded-xl border border-[#E2E8E6] bg-white px-4 text-[15px] text-ink hover:border-[#D9D4CA] dark:border-gray-600 dark:bg-gray-800 dark:text-white"
     >
       {speaking ? <Square aria-hidden className="h-[18px] w-[18px]" /> : <Volume2 aria-hidden className="h-[18px] w-[18px]" />}
-      {speaking ? "Stop reading" : "Read aloud"}
+      {speaking ? "Stop reading" : label}
     </button>
   );
 }

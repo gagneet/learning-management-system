@@ -10,7 +10,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Lightbulb } from "lucide-react";
-import { AUTO_GRADABLE_TYPES, type PublicQuestion } from "@/lib/exercises";
+import { AUTO_GRADABLE_TYPES, resumedSupport, type PublicQuestion } from "@/lib/exercises";
 import {
   fractionsIn,
   isFractionQuestion,
@@ -23,12 +23,13 @@ import {
   type Feedback,
 } from "@/lib/exercise-player";
 import { PlayerHeader } from "./player/PlayerHeader";
-import { FeedbackPanel, FractionVisual, GoalsCard, ITEM_STATE_CLASS, OptionButton, type Goal, type ItemState } from "./player/parts";
+import { FeedbackPanel, FractionVisual, GoalsCard, HandedInTries, ITEM_STATE_CLASS, OptionButton, type Goal, type ItemState } from "./player/parts";
 import { ToolsCard } from "./player/ToolsCard";
 import { BreakPrompt } from "./player/BreakPrompt";
 
 type Answer = { selectedOption?: number; answer?: string };
-type Result = { autoGraded: boolean; score: number | null; maxScore: number; percentageScore: number | null };
+/** `attempt.itemSupport` (R2-8): tries per question, shown after hand-in. */
+type Result = { autoGraded: boolean; score: number | null; maxScore: number; percentageScore: number | null; attempt?: { itemSupport?: unknown } | null };
 /** Per item: right on a Check, saved for the tutor, or moved past. */
 type ItemOutcome = "correct" | "saved" | "skipped" | "shown";
 type Checked = { index: number; feedback: Feedback; correct: boolean | null; answerKey: string };
@@ -51,6 +52,8 @@ interface Props {
   /** Where "back" goes (defaults to homework). */
   backTo?: { href: string; label: string };
   lastResult: { score: number | null; maxScore: number; status: string; submittedAt: string | null } | null;
+  /** Ages 5–8 (R2-8 item 4): a hint is one sentence and can be read aloud. */
+  young?: boolean;
 }
 
 const hasAnswer = (a: Answer | undefined) => a !== undefined && (a.selectedOption !== undefined || (a.answer ?? "").trim() !== "");
@@ -64,7 +67,7 @@ const primaryBase =
 const tealButton =
   "bg-[#0E7C86] text-white hover:bg-[#0B6A73] disabled:bg-[#E2E8E6] disabled:text-ink-3 dark:disabled:bg-gray-700 dark:disabled:text-gray-300";
 
-export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, sessionEnrollmentId, lastResult, backTo }: Props) {
+export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, sessionEnrollmentId, lastResult, backTo, young = false }: Props) {
   const router = useRouter();
   const total = exercise.questions.length;
   const gradable = AUTO_GRADABLE_TYPES.includes(exercise.exerciseType);
@@ -158,6 +161,10 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not start the exercise");
       setAttemptId(json.data.id);
+      // R2-8: a resumed attempt keeps its tries and its shown answers (the server counts on from the same rows).
+      const resumed = resumedSupport(json.data.itemSupport);
+      setTries(resumed.tries);
+      setOutcomes(Object.fromEntries(resumed.shown.map((i) => [i, "shown" as const])));
       startedAt.current = Date.now();
       showQuestion(0);
     } catch (e) {
@@ -264,6 +271,7 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
         ) : (
           <p className="font-read text-xl text-ink dark:text-gray-100">Your answers are waiting for your tutor to mark them.</p>
         )}
+        <HandedInTries total={total} support={result.attempt?.itemSupport} />
         <Link href={exitHref} data-primary className={`${primaryBase} w-fit ${tealButton}`}>
           Back to {backTo?.label ?? "homework"}
           <ArrowRight aria-hidden className="h-5 w-5" />
@@ -390,7 +398,7 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
         </div>
       )}
 
-      {feedback && <FeedbackPanel feedback={feedback} />}
+      {feedback && <FeedbackPanel feedback={feedback} readAloud={young} />}
       {hint && hintOpen && !feedback && (
         <p className="rounded-[18px] border-2 border-[#CDE7E6] bg-[#F0F9F8] px-5 py-4 font-read text-lg text-ink dark:border-teal-800 dark:bg-teal-900/30 dark:text-gray-100">
           {hint}

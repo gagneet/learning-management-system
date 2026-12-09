@@ -644,6 +644,15 @@ A **student** now receives only their own `studentEnrollments` and `attendanceRe
 #### Student routes once ended for that student
 `PATCH /api/academic/plan-items/[id]` (student), `POST /api/v1/help-requests` and `POST /api/academic/paper-work` (student) return **409** `"Your tutor has finished this session for you."`. Staff are unaffected.
 
+#### POST /api/v1/help-requests: one already open (R2-9)
+When the student already has an open request (`PENDING`/`ACKNOWLEDGED`/`IN_PROGRESS`) in the session, the **409** now also
+carries `"code": "HELP_ALREADY_OPEN"` (`lib/help-requests.ts`). Student pages treat it as "your tutor knows", not an error,
+and word it by age band. The `error` text is unchanged.
+
+#### POST /api/v1/exercises/[id]/submit: tries per question (R2-8)
+Unchanged response; `data.attempt.itemSupport` (`[{questionIndex, wrong, shown}]`) is what the player's handed-in screen
+reads to show "3 tries · answer shown". The tutor's marking view shows the same words per question (`reviewAnswers(…, itemSupport)`).
+
 ---
 
 ## v2 Changes (2.0.0-beta.6)
