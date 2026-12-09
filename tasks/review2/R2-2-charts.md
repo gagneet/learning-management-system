@@ -1,4 +1,4 @@
-# R2-2: Charts: logic and rendering (todo, P2)
+# R2-2: Charts: logic and rendering (in progress, P2)
 
 Every chart was read against its own data table (each chart has one, for screen readers) and looked at in a 1140 px window.
 The numbers in the charts match their tables everywhere. What is wrong is below.
@@ -16,6 +16,20 @@ The numbers in the charts match their tables everywhere. What is wrong is below.
 | 9 | Admin → System Analytics, "Courses by status" | A chart with one bar ("Published 4") | A figure, not a chart, when there is one category |
 | 10 | Supervisor "Level tests per week" | "Tests taken" and "Passed" lie exactly on top of each other; only one line is visible | Draw Passed as points or a filled share of the taken bar |
 | 11 | Progress bars by year group | A group of one student is a full-width bar next to a group of seven | Keep (the n is beside it), but grey out groups under 3 or add "1 student" in words |
+
+**Checked against master (2.1.0 + R2-1, R2-3, CUR) before starting**: every cause holds as written. Where it was built:
+- #1 `axisTicks(max, n, whole)` in `components/charts/scale.ts` (beside `niceMax`, the owner); `LineChart` uses it for any 0-based
+  axis without a fixed top (callers pass `min={0}`), whole ticks when every value is an integer. The parent chart keeps its year axis.
+- #2 the first and last x labels anchor inwards (`start` / `end`).
+- #3 `percentDelta`: below `MIN_PERCENT_BASE` (10) it says "Up from 1 (vs Term 3)"; above ±999 % it says "+999%+".
+- #4 `countDelta`: null when the earlier period had none.
+- #5 value after the bar; the tutor + backlog row splits only from `xl` (1280 px).
+- #6 two reasons, then "+N more" (full list for screen readers and in the tooltip).
+- #7 the revenue chart notes "last 6 weeks / 6 months / 12 months" (its buckets come from `revenueBuckets`, not the KPI period).
+- #8 `LineSeries.step`; #10 `LineSeries.dots` (Passed as filled dots on top of Tests taken).
+- #9 `BarChart` with one category renders a figure (every caller, not only Admin analytics).
+- #11 year groups under 3 students are greyed out (`StackRow.dim`).
+- Visual check at four widths waits for the E2E database (not built yet).
 
 **Scope**: `components/charts/LineChart.tsx`, `components/charts/scale.ts`, `lib/supervisor-analytics.ts` (`percentDelta`, `countDelta`),
 `app/dashboard/supervisor/*` overview parts, `app/dashboard/parent/ParentDashboardView.tsx`, `app/admin/analytics`.

@@ -130,6 +130,37 @@ describe("SupervisorAnalyticsView", () => {
     expect(fin).not.toContain("At-risk students");
   });
 
+  it("R2-2: the revenue chart says which months it covers for each period", () => {
+    const revenue = { buckets: [{ label: "Nov", collected: 950, outstanding: 200 }], overdueInvoices: 0 };
+    const of = (period: SupervisorView["period"]) => text(renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view({ revenue, period }) })));
+    expect(of("term")).toContain("AUD · last 6 months");
+    expect(of("week")).toContain("AUD · last 6 weeks");
+    expect(of("year")).toContain("AUD · last 12 months");
+  });
+
+  it("R2-2: the tutor's group size sits after the bar, never under the ideal marker; the card takes a full row below xl", () => {
+    const html = renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view() }));
+    expect(html).not.toMatch(/absolute[^>]*>6\.8/);
+    expect(html).toMatch(/flex-1[^>]*>(<span[^>]*><\/span>)+<\/div><span[^>]*>6\.8/);
+    expect(html).toContain("xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]");
+  });
+
+  it("R2-2: at-risk shows two reasons and \"+N more\"; the full list stays for screen readers", () => {
+    const reasons = ["Missed 3 sessions", "2.1 yrs behind in numeracy", "No homework in 3 weeks", "Low first-try accuracy"];
+    const risk = { ...view().risk!, rows: [{ ...view().risk!.rows[0], reasons }] };
+    const t = text(renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view({ risk }) })));
+    expect(t).toContain("+2 more");
+    expect(t).toContain("Low first-try accuracy");
+    const one = text(renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view() })));
+    expect(one).not.toContain("more");
+  });
+
+  it("R2-2: a year group under 3 students is greyed out", () => {
+    const progress = { rows: [{ label: "Year 9–10", values: { behind2: 0, behind1: 0, within: 1, ahead: 0 }, n: 1 }, ...view().progress.rows], counted: 5 };
+    const html = renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view({ progress }) }));
+    expect(html.match(/opacity-40/g)).toHaveLength(1);
+  });
+
   it("unplaced students keep their placement links", () => {
     const html = renderToStaticMarkup(
       h(SupervisorAnalyticsView, { v: view({ unplaced: { students: [{ id: "u1", name: "Sam", email: "sam@x" }], canPlace: true } }) }),

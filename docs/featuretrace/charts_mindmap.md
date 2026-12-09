@@ -23,6 +23,8 @@ mindmap
       m15["scale.ts"]
         m16["Pure scale maths for the plain SVG/flex charts: axis tops, l…"]
     m17["🧪 Test"]
-      m18["charts-scale.test.ts"]
-        m19["Scale maths behind the plain SVG/flex charts (no chart libra…"]
+      m18["charts-render.test.ts"]
+        m19["R2-2: what the charts draw (ticks, edge labels, steps, dots,…"]
+      m20["charts-scale.test.ts"]
+        m21["Scale maths behind the plain SVG/flex charts (no chart libra…"]
 ```

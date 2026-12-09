@@ -115,7 +115,7 @@ export default async function AssessmentKPIsPage() {
             xLabels={weekLabels}
             series={[
               { label: "Tests taken", color: "#2F62B8", values: testsWeekly },
-              { label: "Passed", color: "#2E7D4F", values: passedWeekly, dashed: true },
+              { label: "Passed", color: "#2E7D4F", values: passedWeekly, dots: true },
             ]}
             min={0}
           />

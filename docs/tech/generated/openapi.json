@@ -7247,6 +7247,122 @@
         ]
       }
     },
+    "/api/v1/skill-checks": {
+      "post": {
+        "operationId": "post_api_v1_skill_checks",
+        "summary": "Handled by POST (app/api/v1/skill-checks/route.ts)",
+        "tags": [
+          "skill-checks"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/skill-checks/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx:24",
+          "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx:42"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentHistory",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AssessmentAge",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SkillCheckResult",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "skill-checks",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/skill-steps/{code}": {
+      "patch": {
+        "operationId": "patch_api_v1_skill_steps_code",
+        "summary": "Handled by PATCH (app/api/v1/skill-steps/[code]/route.ts)",
+        "tags": [
+          "skill-steps"
+        ],
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/skill-steps/[code]/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/skill-map/StepEditor.tsx:21"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SkillStep",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "skill-steps",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/v1/student-goals": {
       "get": {
         "operationId": "get_api_v1_student_goals",
@@ -8208,7 +8324,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384"
+          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:396"
         ],
         "x-repolens-stores": [
           {
@@ -8683,6 +8799,12 @@
     },
     {
       "name": "sessions"
+    },
+    {
+      "name": "skill-checks"
+    },
+    {
+      "name": "skill-steps"
     },
     {
       "name": "student-goals"

@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/charts-scale.test.ts` |
-| Files in chain | 8 |
+| Files in chain | 9 |
 
 ---
 
@@ -91,7 +91,15 @@
 
 ### 🧪 Test Layer
 
-**Step 8** — `tests/api/charts-scale.test.ts`
+**Step 8** — `tests/api/charts-render.test.ts`
+
+> R2-2: what the charts draw (ticks, edge labels, steps, dots, one-category figure, small groups).
+
+**Data flow:** tests → LineChart · BarChart · StackedBars (renderToStaticMarkup) (global)
+
+---
+
+**Step 9** — `tests/api/charts-scale.test.ts`
 
 > Scale maths behind the plain SVG/flex charts (no chart library).
 

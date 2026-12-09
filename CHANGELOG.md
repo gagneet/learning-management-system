@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `publicQuestions()` also removes `hint` and `hints`, so a question's hint reaches a student only when the player hands it out (R2-8).
 
 ### Fixed
+- **Charts read right** (R2-2): count charts get whole-number ticks (0, 5, 10, 15, 20, not 4.8, 9.5 …) via `axisTicks` in
+  `components/charts/scale.ts`; the first and last x labels are no longer cut off; "Lessons mastered +13100%" becomes
+  "Up from 1 (vs Term 3)" (no percentage below a baseline of 10, none above ±999 %); "Active students +16 vs 2025" is gone
+  when the earlier period had none; the tutor utilisation value sits after its bar and the card takes a full row below 1280 px;
+  at-risk students show two reasons and "+N more"; the revenue chart says which months it covers; the parent's age-expected
+  line steps instead of sloping; "Passed" level tests show as dots over "Tests taken"; a chart with one category is a figure;
+  year groups under 3 students are greyed out.
 - **A student can reach the level test** (R2-1): "ready for the level test" needed 25 lessons, but levels have 4–6, so nobody could
   get there. A placement is now ready when every active lesson of its level (for that subject and centre, a centre lesson
   replacing the platform one) is mastered, and a lesson is mastered only at or above the student's pass mark (WF-3g:
