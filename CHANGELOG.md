@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Seed: re-seeding an existing database now gives Mia Chen, Leo Okafor and Ava Robinson their own parents (R2-13 item 3). The
+  student upsert kept the old Parent 2 link on update, so only a fresh database got it right. `prisma/seed-demo-extras.ts`.
+
 ## [2.2.0] - 2026-12-09
 
 Features from the second all-roles review (R2-4, R2-5, R2-6, R2-8, R2-9, R2-11, R2-12, R2-13): people managed in the app

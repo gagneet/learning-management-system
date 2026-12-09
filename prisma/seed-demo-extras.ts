@@ -49,7 +49,8 @@ async function upsertStudent(db: Db, ctx: Ctx, s: { email: string; name: string;
   const dateOfBirth = bornAgo(ctx.now, s.years, 3);
   return db.user.upsert({
     where: { email: s.email },
-    update: { dateOfBirth, centerId: ctx.centreId, name: s.name },
+    // parentId on update too: a re-seed of an existing database must drop an old link (R2-13 item 3).
+    update: { dateOfBirth, centerId: ctx.centreId, name: s.name, parentId },
     create: { email: s.email, name: s.name, password: ctx.password, role: 'STUDENT', centerId: ctx.centreId, parentId, dateOfBirth },
   });
 }
