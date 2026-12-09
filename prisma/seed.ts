@@ -84,6 +84,7 @@ async function main() {
   // Clean up existing data in correct order (respecting foreign keys)
   console.log('🧹 Cleaning up existing data...');
 
+  await prisma.workMark.deleteMany({}); // R2-11: marks point at items by id (no FK), so clear them first
   await prisma.paperWork.deleteMany({});
   await prisma.guardianConsent.deleteMany({});
   await prisma.ticketComment.deleteMany({});
