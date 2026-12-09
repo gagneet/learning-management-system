@@ -4,6 +4,7 @@
 // Data flow: assessment page rows (centre students + placements) → filters → heat cells; Bulk place → POST /api/v1/student-placements/bulk
 // Related: app/dashboard/tutor/assessment/page.tsx
 //          lib/assessment-grid.ts (AGE_BANDS heat scale)
+import { SUBJECT_LABEL } from "@/lib/subjects";
 import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -48,7 +49,7 @@ const PLACEMENT_METHODS = [
 
 const ALL_SUBJECTS_VALUE = "__ALL__";
 const BAND = Object.fromEntries(AGE_BANDS.map((b) => [b.key, b]));
-const SUBJECT_SHORT: Record<string, string> = { ENGLISH: "English", MATHEMATICS: "Maths", SCIENCE: "Science", STEM: "STEM", READING: "Reading", WRITING: "Writing" };
+const SUBJECT_SHORT: Record<string, string> = SUBJECT_LABEL;
 const subjectLabel = (s: string) => SUBJECT_SHORT[s] ?? s.charAt(0) + s.slice(1).toLowerCase();
 const CONTROL = "inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border px-3 text-sm font-medium";
 

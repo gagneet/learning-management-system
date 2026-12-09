@@ -37,7 +37,10 @@ export const PRIORITY_BADGE: Record<TicketPriority, string> = {
 };
 
 export const label = (v: string) => v.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
-export const ticketTypeWord = (t: TicketType, parent: boolean): string => (parent && t === "GENERAL" ? "Question" : label(t));
+export const ticketTypeWord = (t: TicketType, parent: boolean): string => (parent && t === "GENERAL" ? "Question" : t === "IT" ? "IT" : label(t));
+/** R2-10: the type filter's options: a parent sees only the types a parent can raise, in a parent's words. */
+export const ticketTypeOptions = (parent: boolean): [TicketType, string][] =>
+  (parent ? PARENT_TICKET_TYPES : TICKET_TYPES).map((t) => [t, ticketTypeWord(t, parent)]);
 
 /** Open tickets past their SLA deadline (or flagged by the escalation job). */
 export function isTicketOverdue(t: { status: TicketStatus; slaDueAt: Date; isOverdue: boolean }, now = new Date()) {

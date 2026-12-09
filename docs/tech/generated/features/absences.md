@@ -42,8 +42,8 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| DELETE | `/api/v1/absences` | app/api/v1/absences/route.ts:166 | components/parent/WithdrawAbsenceButton.tsx:23 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
-| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:39 | components/parent/ReportAbsenceButton.tsx:108 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+| DELETE | `/api/v1/absences` | app/api/v1/absences/route.ts:166 | components/parent/WithdrawAbsenceButton.tsx:34 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
+| POST | `/api/v1/absences` | app/api/v1/absences/route.ts:39 | components/parent/ReportAbsenceButton.tsx:111 | AttendanceRecord, AuditEvent, CatchUpPackage, Center, Notification, StudentSessionEnrollment, User | exact |
 
 ## Pages
 
@@ -79,8 +79,8 @@ Start with `repolens analyze --query absences`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `DELETE /api/v1/absences` | feature endpoint | components/parent/WithdrawAbsenceButton.tsx:23 → DELETE /api/v1/absences → app/api/v1/absences/route.ts:166 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:108 → POST /api/v1/absences → app/api/v1/absences/route.ts:39 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/absences` | feature endpoint | components/parent/WithdrawAbsenceButton.tsx:34 → DELETE /api/v1/absences → app/api/v1/absences/route.ts:166 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/absences` | feature endpoint | components/parent/ReportAbsenceButton.tsx:111 → POST /api/v1/absences → app/api/v1/absences/route.ts:39 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

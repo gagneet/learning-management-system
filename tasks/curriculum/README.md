@@ -31,3 +31,7 @@ Known limits
   for lessons that still exist; re-seeding replaces the platform lessons.
 - A Level Test's numeric answers are compared as text, so only whole-number questions are used there.
 - English questions are fixed, so Forms A and B share a step's four questions between them; Maths forms use different numbers.
+
+**Decision (2026-12-09)**: re-placing a student whose earlier placement was archived (`placeFromCheck`, and
+`POST /api/v1/student-placements`) keeps the original `initialAgeId`: "initial level" means the student's first-ever placement
+in the subject, not the latest intake.

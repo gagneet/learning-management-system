@@ -49,7 +49,7 @@
 | `parent-assessment` | 3 | frontend, test | — | — |
 | `parent-overview` | 6 | domain, frontend, test | — | — |
 | `parent-session` | 9 | domain, frontend, router, test | — | — |
-| `parent-sessions` | 4 | domain, frontend, test | — | — |
+| `parent-sessions` | 6 | config, domain, frontend, test | — | — |
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
 | `promotion-readiness` | 4 | domain, script, service | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |

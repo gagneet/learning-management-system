@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/parent-sessions.test.ts` |
-| Files in chain | 4 |
+| Test files | `tests/api/parent-polish.test.ts`, `tests/api/parent-sessions.test.ts` |
+| Files in chain | 6 |
 
 ---
 
@@ -60,9 +60,30 @@
 
 ---
 
+### 🔧 Config Layer
+
+**Step 4** — `lib/subjects.ts`
+
+> R2-10: one word per tuition subject on every screen ("Maths" for students, parents and staff).
+
+**Data flow:** SUBJECT_LABEL → parent overview / levels, student home, tutor screens, planner (global)
+
+**Related files:**
+- `lib/parent-overview.ts (subjectName), lib/student-home.ts, lib/tutoring/my-day.ts, lib/tutor-students.ts`
+
+---
+
 ### 🧪 Test Layer
 
-**Step 4** — `tests/api/parent-sessions.test.ts`
+**Step 5** — `tests/api/parent-polish.test.ts`
+
+> R2-10: parent pages tell the truth without a reload (session rows, levels, words, menu).
+
+**Data flow:** tests → sessionRows · ParentSessionsView · completionsAtLevel · subjectName · ticket type words · ParentNav (centre-scoped)
+
+---
+
+**Step 6** — `tests/api/parent-sessions.test.ts`
 
 > Parent Sessions page: the child's upcoming sessions and the past four weeks, grouped by day in centre time.
 

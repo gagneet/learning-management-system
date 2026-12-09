@@ -9,10 +9,10 @@
 //          app/dashboard/parent/ParentDashboardView.tsx
 //          app/dashboard/parent/sessions/ParentSessionsView.tsx
 // Tests: tests/api/parent-dashboard-view.test.ts, tests/api/parent-sessions.test.ts, tests/new-screens.spec.ts (dialog focus/Escape)
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarX, Check } from "lucide-react";
-import { ABSENCE_REASON_MAX, LATE_MINUTES_MAX, LATE_MINUTES_MIN, noticeLabel, type AbsenceKind } from "@/lib/absences";
+import { ABSENCE_REASON_MAX, LATE_MINUTES_MAX, LATE_MINUTES_MIN, type AbsenceKind } from "@/lib/absences";
 import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates/FormPage";
 
 const TRIGGER = {
@@ -39,6 +39,8 @@ export interface ReportAbsenceProps {
   notice?: string | null;
   /** WF-14b: offer "Joining online" (a hybrid session with an online link). */
   online?: boolean;
+  /** R2-10: why "Joining online" is not offered (a hybrid session without a link). */
+  onlineNote?: string | null;
   variant?: keyof typeof TRIGGER;
 }
 
@@ -53,10 +55,11 @@ export function AbsenceReported({ variant = "row", notice }: { variant?: keyof t
 
 const KIND_LABEL: Record<AbsenceKind, string> = { ABSENT: "Absent", LATE: "Will be late", ONLINE: "Joining online instead of in the room" };
 
-export default function ReportAbsenceButton({ sessionId, studentId, childName, sessionLabel, reported: initial, notice: initialNotice = null, online = false, variant = "row" }: ReportAbsenceProps) {
+export default function ReportAbsenceButton({ sessionId, studentId, childName, sessionLabel, reported, notice = null, online = false, onlineNote = null, variant = "row" }: ReportAbsenceProps) {
   const router = useRouter();
-  const [reported, setReported] = useState(initial);
-  const [notice, setNotice] = useState(initialNotice);
+  // R2-10: what was reported comes from the server (props), never a local copy that "Take back" could leave stale.
+  // Between the POST and the refreshed props the row says "Saving…".
+  const [refreshing, startRefresh] = useTransition();
   const [kind, setKind] = useState<AbsenceKind>("ABSENT");
   const [minutes, setMinutes] = useState("");
   const [open, setOpen] = useState(false);
@@ -121,10 +124,8 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
         setError(data?.error ?? "Couldn't report the absence. Please try again.");
         return;
       }
-      if (kind === "ABSENT") setReported(true);
-      else setNotice(noticeLabel({ status: "PENDING", parentNotice: kind, lateMinutes: minutes ? Number(minutes) : null }));
       setOpen(false);
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch {
       setError("Couldn't reach the centre. Check your connection and try again.");
     } finally {
@@ -133,6 +134,7 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
   };
 
   if (reported || notice) return <AbsenceReported variant={variant} notice={reported ? null : notice} />;
+  if (refreshing) return <span role="status" className={DONE[variant]}>Saving…</span>;
   const kinds: AbsenceKind[] = online ? ["ABSENT", "LATE", "ONLINE"] : ["ABSENT", "LATE"];
 
   return (
@@ -177,6 +179,7 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
                 </label>
               ))}
             </fieldset>
+            {onlineNote && <p className="text-[13px] text-ink-2 dark:text-gray-300">{onlineNote}.</p>}
             {kind === "LATE" && (
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={`${id}-minutes`} className={labelClass}>

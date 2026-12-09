@@ -1,7 +1,7 @@
 {
   "tag": "parent-sessions",
   "generated_by": "repolens featuretrace map",
-  "node_count": 4,
+  "node_count": 6,
   "nodes": [
     {
       "file": "app/dashboard/parent/sessions/ParentSessionsView.tsx",
@@ -59,6 +59,36 @@
       "tests": [
         "tests/api/parent-sessions.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/subjects.ts",
+      "tag": "parent-sessions",
+      "layer": "config",
+      "description": "R2-10: one word per tuition subject on every screen (\"Maths\" for students, parents and staff).",
+      "data_flow": "SUBJECT_LABEL → parent overview / levels, student home, tutor screens, planner (global)",
+      "related": [
+        "lib/parent-overview.ts (subjectName), lib/student-home.ts, lib/tutoring/my-day.ts, lib/tutor-students.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-polish.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/parent-polish.test.ts",
+      "tag": "parent-sessions",
+      "layer": "test",
+      "description": "R2-10: parent pages tell the truth without a reload (session rows, levels, words, menu).",
+      "data_flow": "tests → sessionRows · ParentSessionsView · completionsAtLevel · subjectName · ticket type words · ParentNav (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -204,6 +234,24 @@
       "to": "lib/parent-overview.ts (dayLabel, whenLabel)",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "lib/subjects.ts",
+      "to": "parent overview / levels, student home, tutor screens, planner (global)",
+      "type": "data_flow",
+      "label": "SUBJECT_LABEL → parent overview / levels, student home, tutor screens, planner (global)"
+    },
+    {
+      "from": "lib/subjects.ts",
+      "to": "lib/parent-overview.ts (subjectName), lib/student-home.ts, lib/tutoring/my-day.ts, lib/tutor-students.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/parent-polish.test.ts",
+      "to": "sessionRows · ParentSessionsView · completionsAtLevel · subjectName · ticket type words · ParentNav (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → sessionRows · ParentSessionsView · completionsAtLevel · subjectName · ticket type words · ParentNav (centre-scoped)"
     },
     {
       "from": "tests/api/parent-sessions.test.ts",

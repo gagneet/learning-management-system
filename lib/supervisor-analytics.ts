@@ -357,7 +357,7 @@ export function mergeRisk(signals: RiskSignal[]): RiskRow[] {
 }
 
 const SUBJECT_WORDS: Record<string, string> = {
-  MATHEMATICS: "numeracy",
+  MATHEMATICS: "maths",
   ENGLISH: "English",
   SCIENCE: "science",
   STEM: "STEM",

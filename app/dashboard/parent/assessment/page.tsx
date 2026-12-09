@@ -14,7 +14,7 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel, yearLevelRange, type LevelSource } from "@/lib/tutoring/levels";
 import { chronoAge, expectedYear, levelGap } from "@/lib/supervisor-analytics";
-import { CHANGE_WORDS, levelStory, progressTag, subjectName, yearName } from "@/lib/parent-overview";
+import { CHANGE_WORDS, completionsAtLevel, levelStory, progressTag, subjectName, yearName } from "@/lib/parent-overview";
 import { lessonVerdict, levelProgress, nextStepText, VERDICT_LABEL } from "@/lib/academic/promotion-readiness";
 import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
@@ -68,7 +68,7 @@ export default async function ParentAssessmentPage() {
         currentAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
         initialAge: { select: { ageYear: true, ageMonth: true, displayLabel: true, australianYear: true } },
         lessonCompletions: {
-          select: { id: true, status: true, percentageScore: true, score: true, maxScore: true, completedAt: true, feedback: true, lesson: { select: { lessonNumber: true, title: true } } },
+          select: { id: true, status: true, percentageScore: true, score: true, maxScore: true, completedAt: true, feedback: true, lesson: { select: { lessonNumber: true, title: true, assessmentAgeId: true } } },
           orderBy: { lesson: { lessonNumber: "asc" } },
         },
         historyLog: {
@@ -138,7 +138,8 @@ export default async function ParentAssessmentPage() {
         next: nextStepText(lp),
         ready: lp.ready,
         started: `Started at ${family(p.initialAge ?? p.currentAge)} on ${date(p.placedAt)}`,
-        lessons: p.lessonCompletions.map((c) => ({
+        // R2-10: only this level's lessons (a promoted student's earlier lessons stay with the level they were done at)
+        lessons: completionsAtLevel(p.lessonCompletions, p.currentAgeId).map((c) => ({
           id: c.id,
           number: c.lesson.lessonNumber,
           title: c.lesson.title,

@@ -34,7 +34,7 @@ describe("year levels", () => {
   });
 
   it("subject names and progress tags in family words", () => {
-    expect(subjectName("MATHEMATICS")).toBe("Numeracy");
+    expect(subjectName("MATHEMATICS")).toBe("Maths") // R2-10: the word the student sees;
     expect(subjectName("ENGLISH")).toBe("English");
     expect(progressTag(-1.4)).toBe("help");
     expect(progressTag(-0.5)).toBe("on");

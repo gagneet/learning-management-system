@@ -6,6 +6,7 @@
 //          components/tutoring/LevelGapBar.tsx
 // Tests: tests/api/tutor-students.test.ts
 
+import { subjectLabel } from "@/lib/subjects";
 import { levelProgress } from "@/lib/academic/promotion-readiness";
 import type { Prisma } from "@prisma/client";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
@@ -99,9 +100,8 @@ export const flagsFor = (s: FlagCounts, readyToPromote: boolean): StudentFlag[] 
     absentLast: s.attendanceRecords[0]?.status === "ABSENT",
   });
 
-const SHORT: Record<string, string> = { MATHEMATICS: "Maths" };
-/** MATHEMATICS → Maths, ENGLISH → English. */
-export const subjectShort = (s: string): string => SHORT[s] ?? s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
+/** MATHEMATICS → Maths, ENGLISH → English (lib/subjects.ts). */
+export const subjectShort = subjectLabel;
 
 export interface LevelCard {
   subject: string;

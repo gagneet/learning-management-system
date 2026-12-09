@@ -255,7 +255,7 @@ describe("compactAud", () => {
 
 describe("subjectWord", () => {
   it("names subjects the way a sentence needs them", () => {
-    expect(subjectWord("MATHEMATICS")).toBe("numeracy");
+    expect(subjectWord("MATHEMATICS")).toBe("maths") // R2-10;
     expect(subjectWord("ENGLISH")).toBe("English");
     expect(subjectWord("READING")).toBe("reading");
   });

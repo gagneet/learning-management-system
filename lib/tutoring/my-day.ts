@@ -140,14 +140,7 @@ export function waitWords(ms: number): string {
   return `${Math.floor(ms / DAY)} d`;
 }
 
-export const SUBJECT_LABEL: Record<TuitionSubject, string> = {
-  ENGLISH: "English",
-  MATHEMATICS: "Maths",
-  SCIENCE: "Science",
-  STEM: "STEM",
-  READING: "Reading",
-  WRITING: "Writing",
-};
+export { SUBJECT_LABEL } from "@/lib/subjects";
 
 /** "L7.2 · Lesson 4 · Multiplying decimals" (level omitted when unknown). */
 export function lessonLine(lesson: { lessonNumber: number; title: string }, level: string | null): string {
