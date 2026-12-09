@@ -25,6 +25,7 @@ export async function loadRisk(centreId: string | undefined, now: Date) {
         id: true,
         name: true,
         dateOfBirth: true,
+        foundationYear: true,
         studentAgeAssessments: {
           where: { status: { not: "ARCHIVED" } },
           select: { subject: true, currentAge: { select: { ageYear: true, ageMonth: true } }, placedBy: { select: { name: true } } },
@@ -84,5 +85,5 @@ export async function loadRisk(centreId: string | undefined, now: Date) {
   }
   for (const c of overdueCatchups) add(c.studentId, "catch-up", "catch-up overdue", c.session.tutor.name);
 
-  return { signals, attendanceBy, latestTutor, dateOfBirth: (id: string) => byId.get(id)?.dateOfBirth ?? null };
+  return { signals, attendanceBy, latestTutor, dateOfBirth: (id: string) => byId.get(id)?.dateOfBirth ?? null, foundationYear: (id: string) => byId.get(id)?.foundationYear ?? null };
 }

@@ -11,7 +11,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
-import { chronoAge, levelGap, progressByYear, subjectWord } from "@/lib/supervisor-analytics";
+import { chronoAge, levelGap, progressByYear, subjectWord, type ProgressStudent } from "@/lib/supervisor-analytics";
 import { subjectName } from "@/lib/parent-overview";
 import { progressByGroup } from "@/lib/supervisor/assessment-analytics";
 import { AssessmentAnalyticsView, type AnalyticsData } from "./AssessmentAnalyticsView";
@@ -46,7 +46,7 @@ export default async function AssessmentAnalyticsPage() {
         readyForPromotion: true,
         lessonsCompleted: true,
         studentId: true,
-        student: { select: { dateOfBirth: true } },
+        student: { select: { dateOfBirth: true, foundationYear: true } },
         placedBy: { select: { name: true } },
         currentAge: { select: { ageYear: true, ageMonth: true } },
       },
@@ -74,9 +74,9 @@ export default async function AssessmentAnalyticsPage() {
   }));
 
   // Per student (for the year-group chart): their placements' levels.
-  const byStudent = new Map<string, { dob: Date | null; levels: { ageYear: number; ageMonth: number }[] }>();
+  const byStudent = new Map<string, ProgressStudent>();
   for (const p of placements) {
-    const s = byStudent.get(p.studentId) ?? { dob: p.student.dateOfBirth, levels: [] };
+    const s = byStudent.get(p.studentId) ?? { dob: p.student.dateOfBirth, foundationYear: p.student.foundationYear, levels: [] };
     s.levels.push(p.currentAge);
     byStudent.set(p.studentId, s);
   }
@@ -102,7 +102,7 @@ export default async function AssessmentAnalyticsPage() {
       promoted,
       noDob: withGap.filter((p) => p.gap === null).length,
     },
-    byYear: progressByYear([...byStudent.values()], now),
+    byYear: progressByYear([...byStudent.values()], now, tz),
     bySubject: progressByGroup(withGap.map((p) => ({ group: subjectName(p.subject), gap: p.gap }))),
     byTutor: progressByGroup(withGap.map((p) => ({ group: p.placedBy.name ?? "Unknown", gap: p.gap }))),
     subjects: [...subjects.entries()]

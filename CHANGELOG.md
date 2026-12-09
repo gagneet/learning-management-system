@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **School terms** (R2-4): "Term 4" now means the centre's own Term 4, not October to December. Centre Settings → **School
+  terms** shows this year's and next year's dates, pre-filled with the NSW public school dates (eastern division), for a
+  centre admin to change (Western division, independent schools, other states). The overview header reads "Term 4 2026",
+  with "(default NSW dates)" until the centre saves its own; in the holidays it shows the term just ended against the one
+  before. The parent's chart plots real terms, and the age-expected Year is the child's school year (the one recorded at
+  enrolment, else from date of birth with the NSW cut-off of turning 5 by 31 July), so it no longer changes on the birthday.
+  School-holiday weeks in the attendance strips are marked as holidays, not as missed. `GET/PUT
+  /api/academic/centre-settings/terms`, `lib/academic/school-terms.ts`; no migration (`Center.settings.terms`).
 - **Staff in the app** (R2-5b): Users → **Add staff** (tutor, assessor, supervisor, finance admin; a super admin also adds
   centre admins). On a staff member's page a centre admin changes the role (a move down applies at once; a move up waits in
   Governance → Approvals for another admin), hands over their upcoming sessions and opened marking to colleagues (sessions

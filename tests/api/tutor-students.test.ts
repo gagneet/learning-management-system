@@ -11,10 +11,11 @@ const born = (y: number, m = 1) => new Date(Date.UTC(y, m - 1, 1));
 
 describe("tutor students", () => {
   it("names the school year a child of this age is usually in", () => {
-    expect(schoolYearLabel(born(2016, 6), NOW)).toBe("Year 5"); // 10
-    expect(schoolYearLabel(born(2021, 6), NOW)).toBe("Foundation"); // 5
-    expect(schoolYearLabel(born(2000), NOW)).toBe("Year 12");
-    expect(schoolYearLabel(null, NOW)).toBeNull();
+    expect(schoolYearLabel(born(2016, 6), null, 2026)).toBe("Year 5"); // turned 5 by 31 July 2021
+    expect(schoolYearLabel(born(2021, 6), null, 2026)).toBe("Foundation");
+    expect(schoolYearLabel(born(2000), null, 2026)).toBe("Year 12");
+    expect(schoolYearLabel(null, null, 2026)).toBeNull();
+    expect(schoolYearLabel(born(2016, 6), 2022, 2026)).toBe("Year 4"); // R2-4: the recorded school year wins
   });
 
   it("averages level minus age across subjects; no birthday or no placement is null", () => {
