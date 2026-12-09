@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { FormSection, inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
 
-export default function NewGoalForm({ studentId }: { studentId: string }) {
+export default function NewGoalForm({ studentId, todayKey }: { studentId: string; todayKey: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -75,7 +75,7 @@ export default function NewGoalForm({ studentId }: { studentId: string }) {
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="goal-date" className={labelClass}>By when (optional)</label>
-            <input id="goal-date" type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={inputClass} />
+            <input id="goal-date" type="date" min={todayKey} value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className={inputClass} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">

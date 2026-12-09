@@ -355,6 +355,19 @@ Invoices are never set to OVERDUE by the API; the enum value stays for old rows.
 
 ---
 
+## Review 2 changes (R2-7, student goals)
+
+#### POST /api/v1/student-goals · PATCH /api/v1/student-goals/:id
+`goalText` is trimmed and must not be empty (max 500). `targetDate` is `YYYY-MM-DD`, today or later in the student's centre
+timezone (400 otherwise); on PATCH `""` or `null` clears it. `category` is `ACADEMIC`, `PERSONAL`, `SKILL` or null.
+PATCH: a student may set `isAchieved` on their own goal (true sets `achievedAt`, false clears it); a student earns no points for
+it, staff confirming pays `GOAL_REACHED` once per goal. Students under 14 may only change `isAchieved`. Another student's goal → 404.
+
+#### DELETE /api/v1/student-goals/:id
+Now also a student aged 14+ for their own goal (was admins only). Another student's goal → 404; under 14 → 403.
+
+---
+
 ## Review 2 changes (R2-1, promotion readiness)
 
 #### PATCH /api/v1/student-placements/[id]

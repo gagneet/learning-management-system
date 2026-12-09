@@ -9,6 +9,7 @@ import { POST } from "@/app/api/v1/student-goals/route";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn() }));
+vi.mock("@/lib/academic/route-helpers", async (orig) => ({ ...(await orig<object>()), centreTimezone: vi.fn(async () => "Australia/Sydney") }));
 vi.mock("@/lib/prisma", () => ({
   prisma: { user: { findUnique: vi.fn() }, studentGoal: { create: vi.fn() } },
 }));

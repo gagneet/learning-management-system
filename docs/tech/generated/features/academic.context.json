@@ -1762,6 +1762,14 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261209150000_skill_map/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209160000_skill_checks/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }

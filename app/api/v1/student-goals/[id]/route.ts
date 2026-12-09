@@ -13,7 +13,10 @@ import {
 } from "@/lib/api-utils";
 import { awardXP } from "@/lib/gamification-utils";
 import { XP_AWARDS } from "@/lib/config/gamification";
-import { parseDate } from "@/lib/academic/route-helpers";
+import { centreTimezone } from "@/lib/academic/route-helpers";
+import { canCreateGoals, goalFields, type GoalFields } from "@/lib/student-pages";
+import { studentTier } from "@/lib/student-band";
+import { dayKey } from "@/lib/student-home";
 import type { Role } from "@prisma/client";
 import { auditDelete, auditUpdate } from "@/lib/audit";
 
@@ -107,69 +110,42 @@ export async function PATCH(
   }
 
   try {
-    const body = await request.json();
-    const {
-      goalText,
-      category,
-      targetDate,
-      isAchieved,
-    } = body;
+    const body = (await request.json()) as Record<string, unknown>;
+    const { isAchieved } = body;
 
-    // Get existing goal
     const existingGoal = await prisma.studentGoal.findUnique({
       where: { id: goalId },
-      include: {
-        student: {
-          select: {
-            centerId: true,
-          },
-        },
-      },
+      include: { student: { select: { centerId: true, dateOfBirth: true } } },
     });
 
-    if (!existingGoal) {
+    // A student never learns whether another student's goal exists (R2-7).
+    if (!existingGoal || (user.role === "STUDENT" && existingGoal.studentId !== user.id)) {
       return notFoundResponse("Goal");
     }
 
-    // Authorization
-    if (user.role === "STUDENT" && existingGoal.studentId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
-
-    if (
-      user.role !== "SUPER_ADMIN" &&
-      user.role !== "STUDENT"
-    ) {
-      const accessError = checkCenterAccess(
-        user.role,
-        user.centerId,
-        existingGoal.student.centerId
-      );
+    if (user.role !== "SUPER_ADMIN" && user.role !== "STUDENT") {
+      const accessError = checkCenterAccess(user.role, user.centerId, existingGoal.student.centerId);
       if (accessError) return accessError;
     }
 
     if (isAchieved !== undefined && typeof isAchieved !== "boolean") {
       return NextResponse.json({ error: "isAchieved must be a boolean" }, { status: 400 });
     }
-    // Achievement pays XP, so only staff can confirm it (students could otherwise farm XP).
-    if (isAchieved !== undefined && user.role === "STUDENT") {
-      return NextResponse.json({ error: "Only staff can mark goals as achieved" }, { status: 403 });
+    const fields = goalFields(body, dayKey(new Date(), await centreTimezone(existingGoal.student.centerId)), false);
+    if ("error" in fields) {
+      return NextResponse.json({ error: fields.error }, { status: 400 });
     }
-    const parsedTarget = targetDate ? parseDate(targetDate) : null;
-    if (targetDate && !parsedTarget) {
-      return NextResponse.json({ error: "Invalid targetDate" }, { status: 400 });
+    // Under 14 the tutor sets the goal with the student: they may tick it off, not rewrite it.
+    if (user.role === "STUDENT" && Object.keys(fields.data).length > 0 && !canCreateGoals(studentTier(existingGoal.student.dateOfBirth))) {
+      return NextResponse.json({ error: "Your tutor sets your goals with you." }, { status: 403 });
     }
 
-    const goalUpdatePayload: {
-      goalText?: string;
-      category?: string;
-      targetDate?: Date | null;
-      isAchieved?: boolean;
-    } = {};
-    if (goalText !== undefined) goalUpdatePayload.goalText = goalText;
-    if (category !== undefined) goalUpdatePayload.category = category;
-    if (targetDate !== undefined) goalUpdatePayload.targetDate = parsedTarget;
-    if (isAchieved !== undefined) goalUpdatePayload.isAchieved = isAchieved;
+    const goalUpdatePayload: GoalFields & { isAchieved?: boolean; achievedAt?: Date | null } = { ...fields.data };
+    if (isAchieved !== undefined) {
+      goalUpdatePayload.isAchieved = isAchieved;
+      // R2-7: done records the day; undo clears it. Points are paid at most once per goal (awardXP skips a repeat).
+      goalUpdatePayload.achievedAt = isAchieved ? (existingGoal.isAchieved ? existingGoal.achievedAt : new Date()) : null;
+    }
 
     const updatedGoal = await prisma.$transaction(async (tx) => {
       const goal = await tx.studentGoal.update({
@@ -177,29 +153,14 @@ export async function PATCH(
         data: goalUpdatePayload,
         include: { student: { select: { id: true, name: true, email: true } } },
       });
-
-      // XP is paid once per goal: achievedAt is set the first time and never cleared,
-      // and the conditional update makes concurrent requests pay at most once.
-      if (isAchieved) {
-        const { count } = await tx.studentGoal.updateMany({
-          where: { id: goalId, achievedAt: null },
-          data: { achievedAt: new Date() },
-        });
-        if (count === 1) {
-          await awardXP(
-            existingGoal.studentId,
-            XP_AWARDS.GOAL_REACHED,
-            `Goal achieved: ${goal.goalText}`,
-            "GOAL_COMPLETE",
-            tx,
-            goalId
-          );
-        }
+      // Points only when staff confirm a goal: a student ticking their own goal earns none (mastery-only points).
+      if (isAchieved === true && user.role !== "STUDENT") {
+        await awardXP(existingGoal.studentId, XP_AWARDS.GOAL_REACHED, `Goal achieved: ${goal.goalText}`, "GOAL_COMPLETE", tx, goalId);
       }
       return goal;
     });
 
-    const { goalText: newText, ...changed } = goalUpdatePayload;
+    const { goalText: newText, achievedAt: _achievedAt, ...changed } = goalUpdatePayload;
     await auditUpdate(
       user.id, user.name ?? "", user.role as Role, "StudentGoal", goalId,
       { category: existingGoal.category, targetDate: existingGoal.targetDate, isAchieved: existingGoal.isAchieved },
@@ -229,8 +190,8 @@ export async function DELETE(
   const { user } = session;
   const { id: goalId } = await params;
 
-  // Only admins can delete goals
-  if (!["SUPER_ADMIN", "CENTER_ADMIN"].includes(user.role)) {
+  // Admins, and students 14+ for their own goals (R2-7).
+  if (!["SUPER_ADMIN", "CENTER_ADMIN", "STUDENT"].includes(user.role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -242,21 +203,26 @@ export async function DELETE(
         student: {
           select: {
             centerId: true,
+            dateOfBirth: true,
           },
         },
       },
     });
 
-    if (!existing) {
+    if (!existing || (user.role === "STUDENT" && existing.studentId !== user.id)) {
       return NextResponse.json(
         { success: false, error: "Goal not found" },
         { status: 404 }
       );
     }
+    if (user.role === "STUDENT" && !canCreateGoals(studentTier(existing.student.dateOfBirth))) {
+      return NextResponse.json({ error: "Your tutor sets your goals with you." }, { status: 403 });
+    }
 
     // Verify center access
     if (
       user.role !== "SUPER_ADMIN" &&
+      user.role !== "STUDENT" &&
       existing.student.centerId !== user.centerId
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

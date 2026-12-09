@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `publicQuestions()` also removes `hint` and `hints`, so a question's hint reaches a student only when the player hands it out (R2-8).
 
 ### Fixed
+- **Goals a student can finish** (R2-7): on My Goals a student ticks a goal done and can undo it; ages 14+ also edit its text
+  and date and remove it (with a few seconds to undo). A target date before today (in the centre's zone) is refused by the form
+  and the API, and empty text is refused. Ticking your own goal earns no points; staff confirming a goal still pays them once.
+  Another student's goal answers 404.
 - **A student can reach the level test** (R2-1): "ready for the level test" needed 25 lessons, but levels have 4–6, so nobody could
   get there. A placement is now ready when every active lesson of its level (for that subject and centre, a centre lesson
   replacing the platform one) is mastered, and a lesson is mastered only at or above the student's pass mark (WF-3g:

@@ -7,10 +7,13 @@ import SessionsView, { type UpcomingRow } from "@/components/student-pages/Sessi
 import HomeworkView, { type HomeworkViewRow } from "@/components/student-pages/HomeworkView";
 import HelpRequestRows from "@/components/student-pages/HelpRequestRows";
 import GoalsView from "@/components/student-pages/GoalsView";
+import GoalActions from "@/app/dashboard/student/goals/GoalActions";
 import CatchUpsView from "@/components/student-pages/CatchUpsView";
 import CatchUpPlayerView, { catchUpGoals } from "@/components/student-pages/CatchUpPlayerView";
 import AssessmentView, { type SubjectMap } from "@/components/student-pages/AssessmentView";
 import { ListPage } from "@/components/templates";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
@@ -93,8 +96,8 @@ describe("HelpRequestRows", () => {
 
 describe("GoalsView", () => {
   const goals = [
-    { id: "g1", text: "Times tables", category: "ACADEMIC", achieved: false, dueText: "By 20 Dec", tone: "normal" as const },
-    { id: "g2", text: "Read a book", category: null, achieved: true, dueText: "Achieved 20 Nov", tone: "done" as const },
+    { id: "g1", text: "Times tables", category: "ACADEMIC", achieved: false, dueText: "By 20 Dec", tone: "normal" as const, targetKey: "2026-12-20" },
+    { id: "g2", text: "Read a book", category: null, achieved: true, dueText: "Achieved 20 Nov", tone: "done" as const, targetKey: null },
   ];
   it("under 14: tutor-set goals, an achieved meter, no form", () => {
     const html = renderToStaticMarkup(h(GoalsView, { audience: "student", canCreate: false, goals }));
@@ -107,6 +110,18 @@ describe("GoalsView", () => {
     const html = renderToStaticMarkup(h(GoalsView, { audience: "student", canCreate: true, goals: [], form: h("form", null, "f") }));
     expect(html).toContain("<form>f</form>");
     expect(text(html)).toContain("No goals yet. Set your first one above.");
+  });
+  it("R2-7: each goal gets its actions; the tick names the goal; done goals offer undo, not edit; under 14 no edit or remove", () => {
+    const row = (canEdit: boolean) => (g: (typeof goals)[number]) =>
+      h(GoalActions, { id: g.id, text: g.text, achieved: g.achieved, targetKey: g.targetKey, todayKey: "2026-12-09", canEdit });
+    const html = renderToStaticMarkup(h(GoalsView, { audience: "student", canCreate: true, goals, actions: row(true) }));
+    expect(html).toContain(`aria-label="Mark &#x27;Times tables&#x27; as done"`);
+    expect(html).toContain(`aria-label="Mark &#x27;Read a book&#x27; as not done"`);
+    expect(html.match(/aria-label="Edit /g)).toHaveLength(1);
+    expect(html.match(/aria-label="Remove /g)).toHaveLength(2);
+    const young = renderToStaticMarkup(h(GoalsView, { audience: "young", canCreate: false, goals, actions: row(false) }));
+    expect(young).not.toMatch(/aria-label="(Edit|Remove) /);
+    expect(young).toContain("as done");
   });
 });
 

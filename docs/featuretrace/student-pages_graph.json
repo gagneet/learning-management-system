@@ -1,7 +1,7 @@
 {
   "tag": "student-pages",
   "generated_by": "repolens featuretrace map",
-  "node_count": 20,
+  "node_count": 22,
   "nodes": [
     {
       "file": "app/dashboard/student/assessment/page.tsx",
@@ -63,6 +63,21 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/goals/GoalActions.tsx",
+      "tag": "student-pages",
+      "layer": "frontend",
+      "description": "R2-7: one goal's actions for its student: done / undo, edit (14+), remove with undo (14+).",
+      "data_flow": "buttons → PATCH / DELETE /api/v1/student-goals/[id] (own goal; the API checks age and dates) → router.refresh (centre-scoped)",
+      "related": [
+        "components/student-pages/GoalsView.tsx, app/api/v1/student-goals/[id]/route.ts, lib/student-pages.ts (goalFields)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
     },
     {
       "file": "app/dashboard/student/goals/NewGoalForm.tsx",
@@ -279,6 +294,19 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/student-goals-actions.test.ts",
+      "tag": "student-pages",
+      "layer": "test",
+      "description": "R2-7: a student finishes, undoes, edits and removes their own goals; dates from today on.",
+      "data_flow": "tests → goalFields (pure) · POST / PATCH / DELETE /api/v1/student-goals (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/student-goals-tier.test.ts",
       "tag": "student-pages",
       "layer": "test",
@@ -388,6 +416,24 @@
     {
       "from": "app/dashboard/student/catchups/page.tsx",
       "to": "components/student-pages/CatchUpsView.tsx, lib/student-pages.ts, lib/student-home.ts (weeklyRun)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/goals/GoalActions.tsx",
+      "to": "PATCH / DELETE /api/v1/student-goals/[id] (own goal; the API checks age and dates)",
+      "type": "data_flow",
+      "label": "buttons → PATCH / DELETE /api/v1/student-goals/[id] (own goal; the API checks age and dates)"
+    },
+    {
+      "from": "app/dashboard/student/goals/GoalActions.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH / DELETE /api/v1/student-goals/[id] (own goal; the API checks age and dates) → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/goals/GoalActions.tsx",
+      "to": "components/student-pages/GoalsView.tsx, app/api/v1/student-goals/[id]/route.ts, lib/student-pages.ts (goalFields)",
       "type": "related",
       "label": ""
     },
@@ -666,6 +712,12 @@
       "to": "lib/student-band.ts (age tier)",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "tests/api/student-goals-actions.test.ts",
+      "to": "goalFields (pure) · POST / PATCH / DELETE /api/v1/student-goals (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → goalFields (pure) · POST / PATCH / DELETE /api/v1/student-goals (centre-scoped)"
     },
     {
       "from": "tests/api/student-goals-tier.test.ts",

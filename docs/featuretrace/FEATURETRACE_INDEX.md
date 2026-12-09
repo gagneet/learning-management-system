@@ -59,10 +59,11 @@
 | `session-reopen` | 3 | router, service, test | — | — |
 | `session-report` | 12 | domain, frontend, router, service, test | — | — |
 | `session-wrap-up` | 12 | domain, frontend, router, service, test, unknown | — | — |
+| `skill-map` | 20 | config, domain, frontend, router, seed, service | — | — |
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |
 | `student-home` | 9 | domain, frontend, service, test | — | — |
-| `student-pages` | 20 | domain, frontend, service, test | — | — |
+| `student-pages` | 22 | domain, frontend, service, test | — | — |
 | `supervisor-analytics` | 6 | domain, frontend, service, test | — | — |
 | `supervisor-export` | 3 | router, service, test | — | — |
 | `supervisor-money` | 4 | frontend, router, service, test | — | — |

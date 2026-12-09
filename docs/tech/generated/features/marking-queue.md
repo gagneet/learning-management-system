@@ -43,29 +43,31 @@ mindmap
       m33["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
       m34["prisma/migrations/20261208170000_attempt_first_try/migration.sql"]
       m35["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
-      m36["prisma/schema.prisma"]
-    m37["Code: frontend"]
-      m38["app/dashboard/assessor/AssessorQueue.tsx"]
-      m39["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
-    m40["Stores"]
-      m41["XPTransaction (PostgreSQL table)"]
-      m42["GamificationProfile (PostgreSQL table)"]
-      m43["PaperWork (PostgreSQL table)"]
-      m44["HomeworkAssignment (PostgreSQL table)"]
-      m45["AgeLessonCompletion (PostgreSQL table)"]
-      m46["AgePromotionAttempt (PostgreSQL table)"]
-      m47["AgeAssessmentLesson (PostgreSQL table)"]
-      m48["AcademicProfile (PostgreSQL table)"]
-      m49["StudentSessionEnrollment (PostgreSQL table)"]
-      m50["ActivityLog (PostgreSQL table)"]
-      m51["Center (PostgreSQL table)"]
-      m52["AuditEvent (PostgreSQL table)"]
-      m53["WorkMark (PostgreSQL table)"]
-      m54["User (PostgreSQL table)"]
-      m55["StudentAgeAssessment (PostgreSQL table)"]
-      m56["ExerciseAttempt (PostgreSQL table)"]
-    m57["Gaps"]
-      m58["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/marking-queue/route.ts"]
+      m36["prisma/migrations/20261209150000_skill_map/migration.sql"]
+      m37["prisma/migrations/20261209160000_skill_checks/migration.sql"]
+      m38["prisma/schema.prisma"]
+    m39["Code: frontend"]
+      m40["app/dashboard/assessor/AssessorQueue.tsx"]
+      m41["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
+    m42["Stores"]
+      m43["XPTransaction (PostgreSQL table)"]
+      m44["GamificationProfile (PostgreSQL table)"]
+      m45["PaperWork (PostgreSQL table)"]
+      m46["HomeworkAssignment (PostgreSQL table)"]
+      m47["AgeLessonCompletion (PostgreSQL table)"]
+      m48["AgePromotionAttempt (PostgreSQL table)"]
+      m49["AgeAssessmentLesson (PostgreSQL table)"]
+      m50["AcademicProfile (PostgreSQL table)"]
+      m51["StudentSessionEnrollment (PostgreSQL table)"]
+      m52["ActivityLog (PostgreSQL table)"]
+      m53["Center (PostgreSQL table)"]
+      m54["AuditEvent (PostgreSQL table)"]
+      m55["WorkMark (PostgreSQL table)"]
+      m56["User (PostgreSQL table)"]
+      m57["StudentAgeAssessment (PostgreSQL table)"]
+      m58["ExerciseAttempt (PostgreSQL table)"]
+    m59["Gaps"]
+      m60["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/marking-queue/route.ts"]
 ```
 
 ## Endpoints
@@ -114,6 +116,8 @@ None found.
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/migrations/20261208170000_attempt_first_try/migration.sql | model |
 | prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql | model |
+| prisma/migrations/20261209150000_skill_map/migration.sql | model |
+| prisma/migrations/20261209160000_skill_checks/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

@@ -11,6 +11,7 @@ flowchart LR
         n_app_dashboard_student_catchups__id__StudentCatchUpActions_tsx["StudentCatchUpActions.tsx<br/><small>The student's own catch-up steps: Start working / …</small>"]
         n_app_dashboard_student_catchups__id__page_tsx["page.tsx<br/><small>/dashboard/student/catchups/(id): the student's ow…</small>"]
         n_app_dashboard_student_catchups_page_tsx["page.tsx<br/><small>/dashboard/student/catchups: the student's own cat…</small>"]
+        n_app_dashboard_student_goals_GoalActions_tsx["GoalActions.tsx<br/><small>R2-7: one goal's actions for its student: done / u…</small>"]
         n_app_dashboard_student_goals_NewGoalForm_tsx["NewGoalForm.tsx<br/><small>Ages 14+ set their own goal: text, kind, optional …</small>"]
         n_app_dashboard_student_goals_page_tsx["page.tsx<br/><small>/dashboard/student/goals: the student's own goals;…</small>"]
         n_app_dashboard_student_homework_page_tsx["page.tsx<br/><small>/dashboard/student/homework: the student's own hom…</small>"]
@@ -36,6 +37,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_student_goals_actions_test_ts["student-goals-actions.test.ts<br/><small>R2-7: a student finishes, undoes, edits and remove…</small>"]
         n_tests_api_student_goals_tier_test_ts["student-goals-tier.test.ts<br/><small>Goals by age: students 14+ set their own goals; yo…</small>"]
         n_tests_api_student_pages_views_test_ts["student-pages-views.test.ts<br/><small>Student list/detail pages render from their views:…</small>"]
         n_tests_api_student_pages_test_ts["student-pages.test.ts<br/><small>Pure shaping for the student list/detail pages: se…</small>"]
@@ -59,6 +61,11 @@ flowchart LR
     n_flow_n_app_dashboard_student_catchups_page_tsx_0 --> n_flow_n_app_dashboard_student_catchups_page_tsx_1
     n_flow_n_app_dashboard_student_catchups_page_tsx_2["CatchUpPackage + AttendanceRecord (own, centre-scoped)"]
     n_flow_n_app_dashboard_student_catchups_page_tsx_1 --> n_flow_n_app_dashboard_student_catchups_page_tsx_2
+    n_flow_n_app_dashboard_student_goals_GoalActions_tsx_0["buttons"]
+    n_flow_n_app_dashboard_student_goals_GoalActions_tsx_1["PATCH / DELETE /api/v1/student-goals/[id] (own goal; the API checks age and dates)"]
+    n_flow_n_app_dashboard_student_goals_GoalActions_tsx_0 --> n_flow_n_app_dashboard_student_goals_GoalActions_tsx_1
+    n_flow_n_app_dashboard_student_goals_GoalActions_tsx_2["router.refresh (centre-scoped)"]
+    n_flow_n_app_dashboard_student_goals_GoalActions_tsx_1 --> n_flow_n_app_dashboard_student_goals_GoalActions_tsx_2
     n_flow_n_app_dashboard_student_goals_NewGoalForm_tsx_0["form"]
     n_flow_n_app_dashboard_student_goals_NewGoalForm_tsx_1["POST /api/v1/student-goals (own id; the API refuses under-14s)"]
     n_flow_n_app_dashboard_student_goals_NewGoalForm_tsx_0 --> n_flow_n_app_dashboard_student_goals_NewGoalForm_tsx_1
@@ -121,6 +128,9 @@ flowchart LR
     n_app_dashboard_student_assessment_page_tsx --> n_flow_n_lib_student_pages_ts_1
     n_flow_n_lib_student_pages_ts_2["the page's view"]
     n_flow_n_lib_student_pages_ts_1 --> n_flow_n_lib_student_pages_ts_2
+    n_flow_n_tests_api_student_goals_actions_test_ts_0["tests"]
+    n_flow_n_tests_api_student_goals_actions_test_ts_1["goalFields (pure) · POST / PATCH / DELETE /api/v1/student-goals (centre-scoped)"]
+    n_flow_n_tests_api_student_goals_actions_test_ts_0 --> n_flow_n_tests_api_student_goals_actions_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_dashboard_student_assessment_page_tsx -.- n_components_student_pages_AssessmentView_tsx
@@ -134,11 +144,11 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_student_assessment_page_tsx,n_app_dashboard_student_catchups__id__StudentCatchUpActions_tsx,n_app_dashboard_student_catchups__id__page_tsx,n_app_dashboard_student_catchups_page_tsx,n_app_dashboard_student_goals_NewGoalForm_tsx,n_app_dashboard_student_goals_page_tsx,n_app_dashboard_student_homework_page_tsx,n_app_dashboard_student_sessions_page_tsx,n_components_student_pages_AssessmentView_tsx,n_components_student_pages_CatchUpPlayerView_tsx,n_components_student_pages_CatchUpsView_tsx,n_components_student_pages_GoalsView_tsx,n_components_student_pages_HomeworkView_tsx,n_components_student_pages_SessionsView_tsx,n_components_tutoring_DeviceCheck_tsx frontendClass
+    class n_app_dashboard_student_assessment_page_tsx,n_app_dashboard_student_catchups__id__StudentCatchUpActions_tsx,n_app_dashboard_student_catchups__id__page_tsx,n_app_dashboard_student_catchups_page_tsx,n_app_dashboard_student_goals_GoalActions_tsx,n_app_dashboard_student_goals_NewGoalForm_tsx,n_app_dashboard_student_goals_page_tsx,n_app_dashboard_student_homework_page_tsx,n_app_dashboard_student_sessions_page_tsx,n_components_student_pages_AssessmentView_tsx,n_components_student_pages_CatchUpPlayerView_tsx,n_components_student_pages_CatchUpsView_tsx,n_components_student_pages_GoalsView_tsx,n_components_student_pages_HomeworkView_tsx,n_components_student_pages_SessionsView_tsx,n_components_tutoring_DeviceCheck_tsx frontendClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_student_context_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_student_pages_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_student_goals_tier_test_ts,n_tests_api_student_pages_views_test_ts,n_tests_api_student_pages_test_ts testClass
+    class n_tests_api_student_goals_actions_test_ts,n_tests_api_student_goals_tier_test_ts,n_tests_api_student_pages_views_test_ts,n_tests_api_student_pages_test_ts testClass
 ```
