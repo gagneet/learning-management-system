@@ -112,7 +112,7 @@ mindmap
       m103["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
       m104["prisma/migrations/20261209150000_skill_map/migration.sql"]
       m105["prisma/migrations/20261209160000_skill_checks/migration.sql"]
-      m79["… 1 more in the tables below"]
+      m79["… 2 more in the tables below"]
     m106["Code: frontend"]
       m107["app/admin/classes/#91;id#93;/edit/EditClassForm.tsx"]
       m108["app/admin/classes/#91;id#93;/edit/StudentManagement.tsx"]
@@ -216,7 +216,7 @@ mindmap
 | GET | `/api/academic/centre-settings/privacy` | app/api/academic/centre-settings/privacy/route.ts:21 | none found | Center | exact |
 | GET | `/api/academic/sessions/{sessionId}/students` | app/api/academic/sessions/[sessionId]/students/route.ts:24 | none found | Session, StudentSessionEnrollment | exact |
 | POST | `/api/academic/sessions/manage` | app/api/academic/sessions/manage/route.ts:37 | components/tutoring/PlanSessionForm.tsx:125 | AgeAssessmentLesson, AuditEvent, Center, ClassCohort, Session, SessionPlanItem, StudentAgeAssessment, StudentSessionEnrollment, User | exact |
-| PATCH | `/api/academic/classes/{id}` | app/api/academic/classes/[id]/route.ts:12 | app/admin/classes/[id]/edit/EditClassForm.tsx:38 | AuditEvent, Center, ClassCohort, User | exact |
+| PATCH | `/api/academic/classes/{id}` | app/api/academic/classes/[id]/route.ts:12 | app/admin/classes/[id]/edit/EditClassForm.tsx:39 | AuditEvent, Center, ClassCohort, User | exact |
 | DELETE | `/api/academic/classes/{id}/members` | app/api/academic/classes/[id]/members/route.ts:84 | app/admin/classes/[id]/edit/StudentManagement.tsx:54 | AuditEvent, ClassCohort, ClassMembership | exact |
 | GET | `/api/academic/classes` | app/api/academic/classes/route.ts:15 | none found | ClassCohort | exact |
 | GET | `/api/academic/platform-settings/session-close` | app/api/academic/platform-settings/session-close/route.ts:15 | none found | PlatformSetting | exact |
@@ -373,6 +373,7 @@ None found.
 | prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql | model |
 | prisma/migrations/20261209150000_skill_map/migration.sql | model |
 | prisma/migrations/20261209160000_skill_checks/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -442,7 +443,7 @@ Start with `repolens analyze --query academic`. If you add runtime telemetry, ca
 | `GET /api/academic/centre-settings/privacy` | feature endpoint | no static caller found → GET /api/academic/centre-settings/privacy → app/api/academic/centre-settings/privacy/route.ts:21 → Center | the client and handler locations, then each store boundary | exact |
 | `GET /api/academic/sessions/{sessionId}/students` | feature endpoint | no static caller found → GET /api/academic/sessions/{sessionId}/students → app/api/academic/sessions/[sessionId]/students/route.ts:24 → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/sessions/manage` | feature endpoint | components/tutoring/PlanSessionForm.tsx:125 → POST /api/academic/sessions/manage → app/api/academic/sessions/manage/route.ts:37 → AgeAssessmentLesson → AuditEvent → Center → ClassCohort → Session → SessionPlanItem → StudentAgeAssessment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/academic/classes/{id}` | feature endpoint | app/admin/classes/[id]/edit/EditClassForm.tsx:38 → PATCH /api/academic/classes/{id} → app/api/academic/classes/[id]/route.ts:12 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/academic/classes/{id}` | feature endpoint | app/admin/classes/[id]/edit/EditClassForm.tsx:39 → PATCH /api/academic/classes/{id} → app/api/academic/classes/[id]/route.ts:12 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/academic/classes/{id}/members` | feature endpoint | app/admin/classes/[id]/edit/StudentManagement.tsx:54 → DELETE /api/academic/classes/{id}/members → app/api/academic/classes/[id]/members/route.ts:84 → AuditEvent → ClassCohort → ClassMembership | the client and handler locations, then each store boundary | exact |
 | `GET /api/academic/classes` | feature endpoint | no static caller found → GET /api/academic/classes → app/api/academic/classes/route.ts:15 → ClassCohort | the client and handler locations, then each store boundary | exact |
 | `GET /api/academic/platform-settings/session-close` | feature endpoint | no static caller found → GET /api/academic/platform-settings/session-close → app/api/academic/platform-settings/session-close/route.ts:15 → PlatformSetting | the client and handler locations, then each store boundary | exact |

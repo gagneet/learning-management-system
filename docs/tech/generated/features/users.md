@@ -17,14 +17,15 @@ mindmap
       m7["app/api/users/theme/route.ts"]
     m8["Code: model"]
       m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m10["prisma/schema.prisma"]
-    m11["Code: frontend"]
-      m12["app/dashboard/profile/ProfileForm.tsx"]
-      m13["contexts/ThemeContext.tsx"]
-    m14["Stores"]
-      m15["User (PostgreSQL table)"]
-    m16["Gaps"]
-      m17["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
+      m10["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m11["prisma/schema.prisma"]
+    m12["Code: frontend"]
+      m13["app/dashboard/profile/ProfileForm.tsx"]
+      m14["contexts/ThemeContext.tsx"]
+    m15["Stores"]
+      m16["User (PostgreSQL table)"]
+    m17["Gaps"]
+      m18["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
 ```
 
 ## Endpoints
@@ -48,6 +49,7 @@ None found.
 | app/dashboard/profile/ProfileForm.tsx | frontend |
 | contexts/ThemeContext.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

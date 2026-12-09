@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Families in the app** (R2-5a): Users → **Add family** creates the parent; the family's page adds each child (name, email,
+  date of birth, school year), lists the children and links to a Starting Point Check for their levels. Any parent or student
+  in your centre can be edited or deactivated / reactivated from their page. Deactivated people can't sign in (an open
+  session ends within 5 minutes) and drop out of the planner, class, assessment, fee and homework pickers; nothing is
+  deleted. No password is typed or shown: new accounts sign in once R2-5c's invitations arrive. Every change is audited.
+  `POST /api/v1/families`, `POST /api/v1/families/{id}/students`, `PATCH /api/v1/people/{id}`. Migration
+  `20261210100000_people_management` (nullable `User.phone`, `deactivatedAt`, `foundationYear`).
+
 ## [2.1.1] - 2026-12-09
 
 Fixes from the second all-roles review (R2-1, R2-2, R2-3, R2-7, R2-10, R2-14) and the Skill Map curriculum (CUR-1 to

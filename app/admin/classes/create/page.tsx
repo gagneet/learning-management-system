@@ -24,7 +24,7 @@ export default async function CreateClassPage() {
 
   // Fetch teachers for the center
   const teachers = await prisma.user.findMany({
-    where: { centerId: user.centerId, role: "TEACHER" },
+    where: { centerId: user.centerId, role: "TEACHER", deactivatedAt: null },
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });

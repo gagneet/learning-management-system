@@ -33,6 +33,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | dashboard | 40 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
 | docs | 0 | none found | [open](features/docs.md#debugging-plan) | `repolens analyze --query docs` |
 | exercises | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/exercises.md#debugging-plan) | `repolens analyze --query exercises` |
+| families | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/families.md#debugging-plan) | `repolens analyze --query families` |
 | features | 0 | none found | [open](features/features.md#debugging-plan) | `repolens analyze --query features` |
 | finance | 12 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/finance.md#debugging-plan) | `repolens analyze --query finance` |
 | gamification | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/gamification.md#debugging-plan) | `repolens analyze --query gamification` |
@@ -49,6 +50,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | login | 0 | none found | [open](features/login.md#debugging-plan) | `repolens analyze --query login` |
 | marking-queue | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/marking-queue.md#debugging-plan) | `repolens analyze --query marking-queue` |
 | notifications | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/notifications.md#debugging-plan) | `repolens analyze --query notifications` |
+| people | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/people.md#debugging-plan) | `repolens analyze --query people` |
 | privacy | 0 | none found | [open](features/privacy.md#debugging-plan) | `repolens analyze --query privacy` |
 | promotion-tests | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/promotion-tests.md#debugging-plan) | `repolens analyze --query promotion-tests` |
 | recordings | 1 | API_CALL_WITHOUT_HANDLER, DYNAMIC_HTTP_REQUEST | [open](features/recordings.md#debugging-plan) | `repolens analyze --query recordings` |

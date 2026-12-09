@@ -15,7 +15,8 @@ import ListToolbar from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
-import { DataTable, ListPage, TD, TH } from "@/components/templates";
+import { DataTable, ListPage, TD, TH, primaryButton } from "@/components/templates";
+import Link from "next/link";
 import { RoleChip } from "@/components/ui/RoleChip";
 import { ROLE_TINTS } from "@/lib/design/tokens";
 
@@ -44,7 +45,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     prisma.user.count({ where }),
     prisma.user.findMany({
       where,
-      select: { id: true, email: true, name: true, role: true, createdAt: true, center: { select: { id: true, name: true, timezone: true } } },
+      select: { id: true, email: true, name: true, role: true, createdAt: true, deactivatedAt: true, center: { select: { id: true, name: true, timezone: true } } },
       orderBy: ORDER[p.sort](p.dir),
       skip: p.skip,
       take: p.take,
@@ -55,7 +56,13 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     <ListPage
       eyebrow={user.role === "SUPER_ADMIN" ? "All centres" : user.centerName}
       title="Users"
-      description="Everyone with a sign-in, by role. Search, filter by role, or sort a column."
+      description="Everyone with a sign-in, by role. Search, filter by role, or sort a column. Open a name to edit a family."
+      actions={
+        // R2-5a: families are added here; staff come with R2-5b.
+        <Link href="/admin/users/families/new" className={primaryButton}>
+          Add family
+        </Link>
+      }
       toolbar={
         <ListToolbar
           id="users"
@@ -101,7 +108,10 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                       >
                         {initials(u.name)}
                       </span>
-                      <span className="font-medium">{u.name}</span>
+                      <span>
+                        <Link href={`${BASE}/${u.id}`} className="font-medium underline-offset-4 hover:underline">{u.name}</Link>
+                        {u.deactivatedAt && <span className="ml-2 text-xs text-ink-3 dark:text-gray-400">Deactivated</span>}
+                      </span>
                     </span>
                   </td>
                   <td className={`${TD} text-ink-2 dark:text-gray-300`}>{u.email}</td>

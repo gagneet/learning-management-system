@@ -25,20 +25,21 @@ mindmap
       m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m16["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
       m17["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m18["prisma/schema.prisma"]
-    m19["Code: frontend"]
-      m20["app/dashboard/student/goals/GoalActions.tsx"]
-      m21["app/dashboard/student/goals/NewGoalForm.tsx"]
-    m22["Stores"]
-      m23["XPTransaction (PostgreSQL table)"]
-      m24["GamificationProfile (PostgreSQL table)"]
-      m25["Center (PostgreSQL table)"]
-      m26["StudentGoal (PostgreSQL table)"]
-      m27["AuditEvent (PostgreSQL table)"]
-      m28["User (PostgreSQL table)"]
-    m29["Gaps"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-goals/route.ts"]
-      m31["DYNAMIC_HTTP_REQUEST app/dashboard/student/goals/GoalActions.tsx:39"]
+      m18["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m19["prisma/schema.prisma"]
+    m20["Code: frontend"]
+      m21["app/dashboard/student/goals/GoalActions.tsx"]
+      m22["app/dashboard/student/goals/NewGoalForm.tsx"]
+    m23["Stores"]
+      m24["XPTransaction (PostgreSQL table)"]
+      m25["GamificationProfile (PostgreSQL table)"]
+      m26["Center (PostgreSQL table)"]
+      m27["StudentGoal (PostgreSQL table)"]
+      m28["AuditEvent (PostgreSQL table)"]
+      m29["User (PostgreSQL table)"]
+    m30["Gaps"]
+      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-goals/route.ts"]
+      m32["DYNAMIC_HTTP_REQUEST app/dashboard/student/goals/GoalActions.tsx:39"]
 ```
 
 ## Endpoints
@@ -69,6 +70,7 @@ None found.
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

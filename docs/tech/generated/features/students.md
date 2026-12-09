@@ -24,20 +24,21 @@ mindmap
       m14["prisma/migrations/20261201150000_spelling_age/migration.sql"]
       m15["prisma/migrations/20261208170000_attempt_first_try/migration.sql"]
       m16["prisma/migrations/20261209160000_skill_checks/migration.sql"]
-      m17["prisma/schema.prisma"]
-    m18["Stores"]
-      m19["SubjectAssessment (PostgreSQL table)"]
-      m20["AcademicProfileLog (PostgreSQL table)"]
-      m21["AuditEvent (PostgreSQL table)"]
-      m22["User (PostgreSQL table)"]
-      m23["Course (PostgreSQL table)"]
-      m24["ExerciseAttempt (PostgreSQL table)"]
-      m25["ContentUnit (PostgreSQL table)"]
-    m26["Gaps"]
-      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/assessments/route.ts"]
+      m17["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m18["prisma/schema.prisma"]
+    m19["Stores"]
+      m20["SubjectAssessment (PostgreSQL table)"]
+      m21["AcademicProfileLog (PostgreSQL table)"]
+      m22["AuditEvent (PostgreSQL table)"]
+      m23["User (PostgreSQL table)"]
+      m24["Course (PostgreSQL table)"]
+      m25["ExerciseAttempt (PostgreSQL table)"]
+      m26["ContentUnit (PostgreSQL table)"]
+    m27["Gaps"]
       m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/assessments/route.ts"]
       m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/assessments/route.ts"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/next-content/route.ts"]
+      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/assessments/route.ts"]
+      m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/students/#91;id#93;/next-content/route.ts"]
 ```
 
 ## Endpoints
@@ -65,6 +66,7 @@ None found.
 | prisma/migrations/20261201150000_spelling_age/migration.sql | model |
 | prisma/migrations/20261208170000_attempt_first_try/migration.sql | model |
 | prisma/migrations/20261209160000_skill_checks/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

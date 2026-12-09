@@ -25,17 +25,18 @@ mindmap
       m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m16["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
       m17["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m18["prisma/schema.prisma"]
-    m19["Code: frontend"]
-      m20["components/NotificationProvider.tsx"]
-    m21["Stores"]
-      m22["User (PostgreSQL table)"]
-      m23["Enrollment (PostgreSQL table)"]
-      m24["StudentSessionEnrollment (PostgreSQL table)"]
-      m25["Notification (PostgreSQL table)"]
-    m26["Gaps"]
-      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/notifications/route.ts"]
+      m18["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m19["prisma/schema.prisma"]
+    m20["Code: frontend"]
+      m21["components/NotificationProvider.tsx"]
+    m22["Stores"]
+      m23["User (PostgreSQL table)"]
+      m24["Enrollment (PostgreSQL table)"]
+      m25["StudentSessionEnrollment (PostgreSQL table)"]
+      m26["Notification (PostgreSQL table)"]
+    m27["Gaps"]
       m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/notifications/route.ts"]
+      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/notifications/route.ts"]
 ```
 
 ## Endpoints
@@ -43,12 +44,12 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | POST | `/api/notifications` | app/api/notifications/route.ts:66 | none found | Enrollment, Notification, StudentSessionEnrollment, User | exact |
-| POST | `/api/notifications/read-all` | app/api/notifications/read-all/route.ts:6 | components/NotificationProvider.tsx:66 | Notification | exact |
+| POST | `/api/notifications/read-all` | app/api/notifications/read-all/route.ts:6 | components/NotificationProvider.tsx:68 | Notification | exact |
 | PATCH | `/api/notifications` | app/api/notifications/route.ts:33 | none found | Notification | exact |
-| DELETE | `/api/notifications` | app/api/notifications/route.ts:170 | components/NotificationProvider.tsx:84 | Notification | exact |
-| DELETE | `/api/notifications/{id}` | app/api/notifications/[id]/route.ts:6 | components/NotificationProvider.tsx:75 | Notification | exact |
-| POST | `/api/notifications/{id}/read` | app/api/notifications/[id]/read/route.ts:6 | components/NotificationProvider.tsx:55 | Notification | exact |
-| GET | `/api/notifications` | app/api/notifications/route.ts:6 | components/NotificationProvider.tsx:39 | Notification | exact |
+| DELETE | `/api/notifications` | app/api/notifications/route.ts:170 | components/NotificationProvider.tsx:86 | Notification | exact |
+| DELETE | `/api/notifications/{id}` | app/api/notifications/[id]/route.ts:6 | components/NotificationProvider.tsx:77 | Notification | exact |
+| POST | `/api/notifications/{id}/read` | app/api/notifications/[id]/read/route.ts:6 | components/NotificationProvider.tsx:57 | Notification | exact |
+| GET | `/api/notifications` | app/api/notifications/route.ts:6 | components/NotificationProvider.tsx:41 | Notification | exact |
 
 ## Pages
 
@@ -66,6 +67,7 @@ None found.
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -84,12 +86,12 @@ Start with `repolens analyze --query notifications`. If you add runtime telemetr
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `POST /api/notifications` | feature endpoint | no static caller found → POST /api/notifications → app/api/notifications/route.ts:66 → Enrollment → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/notifications/read-all` | feature endpoint | components/NotificationProvider.tsx:66 → POST /api/notifications/read-all → app/api/notifications/read-all/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
+| `POST /api/notifications/read-all` | feature endpoint | components/NotificationProvider.tsx:68 → POST /api/notifications/read-all → app/api/notifications/read-all/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/notifications` | feature endpoint | no static caller found → PATCH /api/notifications → app/api/notifications/route.ts:33 → Notification | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/notifications` | feature endpoint | components/NotificationProvider.tsx:84 → DELETE /api/notifications → app/api/notifications/route.ts:170 → Notification | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/notifications/{id}` | feature endpoint | components/NotificationProvider.tsx:75 → DELETE /api/notifications/{id} → app/api/notifications/[id]/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
-| `POST /api/notifications/{id}/read` | feature endpoint | components/NotificationProvider.tsx:55 → POST /api/notifications/{id}/read → app/api/notifications/[id]/read/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
-| `GET /api/notifications` | feature endpoint | components/NotificationProvider.tsx:39 → GET /api/notifications → app/api/notifications/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/notifications` | feature endpoint | components/NotificationProvider.tsx:86 → DELETE /api/notifications → app/api/notifications/route.ts:170 → Notification | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/notifications/{id}` | feature endpoint | components/NotificationProvider.tsx:77 → DELETE /api/notifications/{id} → app/api/notifications/[id]/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
+| `POST /api/notifications/{id}/read` | feature endpoint | components/NotificationProvider.tsx:57 → POST /api/notifications/{id}/read → app/api/notifications/[id]/read/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
+| `GET /api/notifications` | feature endpoint | components/NotificationProvider.tsx:41 → GET /api/notifications → app/api/notifications/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

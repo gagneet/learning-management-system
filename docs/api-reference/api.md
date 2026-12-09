@@ -279,6 +279,31 @@ List all student traits visible to the caller.
 
 ## v2 Endpoints (2.0.0-beta.2)
 
+### Families and people (R2-5a)
+
+Centre admins, supervisors and super admins (in their own session's centre) add, edit and deactivate **parents and
+students**; staff are R2-5b. The centre always comes from the session: `centreId`/`centerId` in a body is 400. Nobody types
+or sees a password: new accounts get one nobody knows, and the person sets their own from an invitation (R2-5c). Every
+create and change is audited (`User`, before/after, client IP). Errors: 401, 403 (other roles), 400 (invalid field, with a
+sentence to show), 409 (email already used).
+
+#### POST /api/v1/families
+Adds a parent. Body `{ "name": "Ann Lee", "email": "ann@example.com", "phone": "0400 000 000" }` (phone optional). 201
+`{ "data": { "id", "name", "email", "phone", "role": "PARENT", "centerId" } }`.
+
+#### POST /api/v1/families/{parentId}/students
+Adds a student under the parent, in the parent's (= your) centre. Body
+`{ "name": "Sam Lee", "email": "sam@example.com", "dateOfBirth": "2018-02-03", "schoolYear": 3 }`. `dateOfBirth` is
+required, not in the future (centre time); `schoolYear` 0 (Foundation)–12 or null, stored as `foundationYear` (this year − school
+year) so it moves up each January. The age tier follows the date of birth. 404 when the parent is not a parent in your centre;
+409 when the family is deactivated.
+
+#### PATCH /api/v1/people/{id}
+Edits a parent or student in your centre: any of `name`, `email`, `phone` (parent), `dateOfBirth`, `schoolYear` (student), and
+`active` (false = deactivate: sets `deactivatedAt`; true = reactivate). Any other key (including `role`) is 400; you can't
+deactivate yourself (400); a staff account is 403. A deactivated person can't sign in, an open session ends at the next token
+refresh (≤ 5 min), and they leave the student/tutor pickers; their records stay.
+
 ### Absences
 
 #### POST /api/v1/absences
