@@ -16,7 +16,7 @@ import { roleLabel } from "@/lib/navigation";
 import { FormPage, FormSection } from "@/components/templates";
 import { RoleChip } from "@/components/ui/RoleChip";
 import PageCrumb from "@/components/navigation/PageCrumb";
-import { ActiveToggle, AddStudentForm, EditPersonForm, HandoverForm, RoleForm } from "../PeopleForms";
+import { ActiveToggle, AddStudentForm, EditPersonForm, HandoverForm, InviteButton, RoleForm } from "../PeopleForms";
 import { canAssignRole, isStaffRole, roleChangeOf, STAFF_MANAGERS, STAFF_ROLES } from "@/lib/staff";
 import { heldWork } from "@/lib/staff-db";
 
@@ -69,6 +69,10 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         }),
       ])
     : [null, null, []];
+  // R2-5c: the latest invitation, for "Send invitation" / "Send a new link" (the reset) and its state.
+  const lastInvite = accountControl && p.id !== user.id
+    ? await prisma.invitation.findFirst({ where: { userId: p.id }, orderBy: { createdAt: "desc" }, select: { createdAt: true, expiresAt: true, usedAt: true } })
+    : null;
   const pendingMove = pendingRole ? roleChangeOf(pendingRole.metadata) : null;
   const roleOptions = STAFF_ROLES.filter((r) => r === p.role || canAssignRole(user.role as Role, r)).map((r) => ({ value: r, label: roleLabel(r) }));
   const year = schoolYearOf(p.foundationYear, thisYear);
@@ -135,7 +139,7 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         </FormSection>
       )}
       {p.role === "PARENT" && editable && !p.deactivatedAt && (
-        <FormSection title="Add a student" description="The parent gives consents (photos, recording) on their Permissions page once they can sign in.">
+        <FormSection title="Add a student" description="When the parent first signs in (from their invitation), their home asks them to choose photo and recording permissions for each child.">
           <AddStudentForm parentId={p.id} todayKey={todayKey} />
         </FormSection>
       )}
@@ -173,6 +177,25 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
             tutors={colleagues.filter((c) => c.role !== "ASSESSOR")}
             markers={colleagues}
           />
+        </FormSection>
+      )}
+
+      {accountControl && p.id !== user.id && !p.deactivatedAt && (
+        <FormSection
+          title="Sign-in"
+          as="section"
+          description="They choose their own password from an invitation link (it works once, for 7 days). A new link is also how to reset a forgotten password; it stops any older link working."
+        >
+          {lastInvite && (
+            <p className="text-sm text-ink-2 dark:text-gray-300">
+              {lastInvite.usedAt
+                ? `Password set from an invitation on ${formatInZone(lastInvite.usedAt, tz, "date")}.`
+                : lastInvite.expiresAt > now
+                  ? `Invitation sent ${formatInZone(lastInvite.createdAt, tz, "date")}; it works until ${formatInZone(lastInvite.expiresAt, tz, "date")}.`
+                  : `The last invitation (${formatInZone(lastInvite.createdAt, tz, "date")}) has expired or was replaced.`}
+            </p>
+          )}
+          <InviteButton personId={p.id} name={p.name} again={!!lastInvite} />
         </FormSection>
       )}
 

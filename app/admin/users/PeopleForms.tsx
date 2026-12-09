@@ -321,3 +321,157 @@ export function HandoverForm({ personId, sessions, marking, tutors, markers }: {
     </form>
   );
 }
+
+interface InviteResult {
+  name: string;
+  emailed: boolean;
+  link?: string;
+  error?: string;
+}
+
+async function sendInvite(personId: string, name: string): Promise<InviteResult> {
+  const res = await fetch(`/api/v1/people/${personId}/invite`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  const json = (await res.json().catch(() => ({}))) as { data?: { emailed: boolean; link?: string }; error?: string };
+  return res.ok && json.data ? { name, ...json.data } : { name, emailed: false, error: json.error ?? "That didn't send. Try again." };
+}
+
+/** What happened to one invitation: emailed, or the link to copy (shown once) when email isn't set up. */
+function InviteOutcome({ r }: { r: InviteResult }) {
+  const [copied, setCopied] = useState(false);
+  if (r.error) return <Problem text={`${r.name}: ${r.error}`} />;
+  if (r.emailed) return <p role="status" className="text-sm text-need-ok dark:text-green-300">Invitation emailed to {r.name}. The link works once, for 7 days.</p>;
+  return (
+    <div role="status" className="flex flex-col gap-1.5 text-sm">
+      <p className="text-ink dark:text-white">Email isn&apos;t set up for this centre: copy the link and send it to {r.name}. It works once, for 7 days, and isn&apos;t shown again.</p>
+      <span className="flex flex-wrap gap-2">
+        <input readOnly value={r.link} aria-label={`Invitation link for ${r.name}`} onFocus={(e) => e.currentTarget.select()} className={`${inputClass} min-w-0 flex-1 font-mono text-xs`} />
+        <button type="button" className={secondaryButton} onClick={() => navigator.clipboard.writeText(r.link ?? "").then(() => setCopied(true))}>
+          {copied ? "Copied" : "Copy link"}
+        </button>
+      </span>
+    </div>
+  );
+}
+
+/** R2-5c: send the invitation (first password); "Send a new link" is the reset and stops any older link working. */
+export function InviteButton({ personId, name, again }: { personId: string; name: string; again: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<InviteResult | null>(null);
+  const run = async () => {
+    setBusy(true);
+    setResult(await sendInvite(personId, name));
+    setBusy(false);
+    router.refresh();
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <div><button type="button" onClick={run} disabled={busy} className={secondaryButton}>{busy ? "Sending…" : again ? "Send a new link" : "Send invitation"}</button></div>
+      {result && <InviteOutcome r={result} />}
+    </div>
+  );
+}
+
+interface ImportRowResult {
+  line: number;
+  name: string;
+  parent?: "create" | "reuse";
+  student?: "create" | "update";
+  error?: string;
+}
+
+const ACTION_WORDS = { create: "New", reuse: "Existing", update: "Update" } as const;
+
+/** R2-5c: paste or choose a CSV, check it (dry run), then apply; afterwards, invite the new parents. */
+export function ImportForm() {
+  const id = useId();
+  const [csv, setCsv] = useState("");
+  const [checked, setChecked] = useState<string | null>(null);
+  const [results, setResults] = useState<ImportRowResult[] | null>(null);
+  const [applied, setApplied] = useState(false);
+  const [newParents, setNewParents] = useState<{ id: string; name: string }[]>([]);
+  const [invites, setInvites] = useState<InviteResult[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const run = async (mode: "dry-run" | "apply") => {
+    setBusy(true);
+    setError(null);
+    const res = await fetch("/api/v1/people/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ csv, mode }) });
+    const json = (await res.json().catch(() => ({}))) as { results?: ImportRowResult[]; newParents?: { id: string; name: string }[]; error?: string };
+    setBusy(false);
+    setResults(json.results ?? null);
+    if (!res.ok) return setError(json.error ?? "That didn't work. Try again.");
+    setChecked(csv);
+    if (mode === "apply") {
+      setApplied(true);
+      setNewParents(json.newParents ?? []);
+    }
+  };
+  const inviteAll = async () => {
+    setBusy(true);
+    const out: InviteResult[] = [];
+    for (const p of newParents) out.push(await sendInvite(p.id, p.name)); // one at a time: the same route as the person page
+    setInvites(out);
+    setBusy(false);
+  };
+  const errors = results?.filter((r) => r.error).length ?? 0;
+  const canApply = !applied && checked === csv && results !== null && errors === 0;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${id}-file`} className={labelClass}>Choose a CSV file</label>
+        <input id={`${id}-file`} type="file" accept=".csv,text/csv" className="text-sm" onChange={async (e) => {
+          const file = e.currentTarget.files?.[0];
+          if (file) setCsv(await file.text());
+        }} />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={`${id}-csv`} className={labelClass}>Or paste it here</label>
+        <textarea id={`${id}-csv`} rows={8} value={csv} onChange={(e) => { setCsv(e.target.value); setApplied(false); }} spellCheck={false} className={`${inputClass} h-auto font-mono text-xs`} />
+      </div>
+      <Problem text={error} />
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={busy || !csv.trim()} onClick={() => run("dry-run")} className={secondaryButton}>{busy ? "Checking…" : "Check (dry run)"}</button>
+        <button type="button" disabled={busy || !canApply} onClick={() => run("apply")} className={primaryButton}>Apply</button>
+      </div>
+      {results && (
+        <>
+          <p role="status" className="text-sm text-ink dark:text-white">
+            {applied ? "Imported." : "Nothing is saved yet."} {results.length} row{results.length === 1 ? "" : "s"}, {errors} with an error{errors ? ": fix them and check again." : "."}
+          </p>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Import result per row">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Import result per row</caption>
+              <thead>
+                <tr className="text-ink-2 dark:text-gray-300">
+                  <th scope="col" className="py-1 pr-4">Line</th>
+                  <th scope="col" className="py-1 pr-4">Student</th>
+                  <th scope="col" className="py-1 pr-4">Parent</th>
+                  <th scope="col" className="py-1 pr-4">Student account</th>
+                  <th scope="col" className="py-1">Problem</th>
+                </tr>
+              </thead>
+              <tbody>
+                {results.map((r) => (
+                  <tr key={r.line} className="border-t border-line dark:border-gray-700">
+                    <td className="py-1 pr-4 font-mono text-xs">{r.line}</td>
+                    <td className="py-1 pr-4">{r.name || "—"}</td>
+                    <td className="py-1 pr-4">{r.parent ? ACTION_WORDS[r.parent] : "—"}</td>
+                    <td className="py-1 pr-4">{r.student ? ACTION_WORDS[r.student] : "—"}</td>
+                    <td className="py-1 text-[#B42318] dark:text-red-300">{r.error ?? ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      {applied && newParents.length > 0 && invites.length === 0 && (
+        <div><button type="button" disabled={busy} onClick={inviteAll} className={primaryButton}>{busy ? "Sending…" : `Send invitations to the ${newParents.length} new parent${newParents.length === 1 ? "" : "s"}`}</button></div>
+      )}
+      {invites.map((r) => <InviteOutcome key={r.name + (r.link ?? "")} r={r} />)}
+    </div>
+  );
+}

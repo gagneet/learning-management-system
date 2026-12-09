@@ -3,6 +3,7 @@
 // @featuretrace:payment-instructions — The payments card opens the soonest unpaid invoice: "Pay now" only with the centre's instructions set.
 // Layer: frontend
 // Data flow: auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)
+// R2-5c: a first-sign-in card leads to Permissions while a child has no photo/recording decision (childrenAwaitingConsent).
 // Related: lib/parent-overview.ts
 //          lib/parent-child.ts
 //          app/dashboard/parent/ParentDashboardView.tsx
@@ -43,6 +44,9 @@ import {
   yearName,
 } from "@/lib/parent-overview";
 import { ParentDashboardView, type ParentView } from "./ParentDashboardView";
+import Link from "next/link";
+import { primaryButton } from "@/components/templates";
+import { childrenAwaitingConsent } from "@/lib/tutoring/consent";
 
 const AVATARS = ["#0E7C86", "#2F62B8", "#A23B7A", "#2E7D4F"]; // white initials at ≥ 4.5:1
 const PRESENT = ["PRESENT", "LATE"] as const;
@@ -319,8 +323,24 @@ export default async function ParentDashboardPage() {
     payments,
   };
 
+  // R2-5c: until every child has a photo and recording decision, the home leads with a card to Permissions (no redirect).
+  const awaiting = new Set(await childrenAwaitingConsent(prisma, children.map((c) => c.id)));
+  const waitingNames = children.filter((c) => awaiting.has(c.id)).map((c) => first(c.name));
+
   return (
     <main id="main-content" className={PAGE}>
+      {waitingNames.length > 0 && (
+        <section aria-labelledby="consent-card" className="mb-6 rounded-card border-2 border-[#0E7C86] bg-white px-5 py-4 dark:bg-gray-800">
+          <h2 id="consent-card" className="text-base font-semibold text-ink dark:text-white">
+            Before {waitingNames.length === 1 ? `${waitingNames[0]}'s` : "your children's"} first session: choose photo and recording permissions
+          </h2>
+          <p className="mt-1 text-sm text-ink-2 dark:text-gray-300">
+            Tell the centre whether tutors may photograph written work and whether online sessions may be recorded
+            {waitingNames.length > 1 ? ` (for ${waitingNames.join(", ")})` : ""}. You can change these at any time.
+          </p>
+          <Link href="/dashboard/parent/permissions" className={`${primaryButton} mt-3`}>Choose permissions</Link>
+        </section>
+      )}
       <ParentDashboardView v={view} />
     </main>
   );

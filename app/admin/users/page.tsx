@@ -59,10 +59,13 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
       title="Users"
       description="Everyone with a sign-in, by role. Search, filter by role, or sort a column. Open a name to edit them."
       actions={
-        // R2-5a: families (centre admin, supervisor); R2-5b: staff (centre admin).
+        // R2-5a: families (centre admin, supervisor); R2-5c: import them from a CSV; R2-5b: staff (centre admin).
         <span className="flex flex-wrap gap-2">
           <Link href="/admin/users/families/new" className={primaryButton}>
             Add family
+          </Link>
+          <Link href="/admin/users/import" className={secondaryButton}>
+            Import families
           </Link>
           {STAFF_MANAGERS.includes(user.role as Role) && (
             <Link href="/admin/users/staff/new" className={secondaryButton}>

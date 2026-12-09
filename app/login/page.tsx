@@ -9,6 +9,7 @@ import { demoAccounts } from "@/lib/demo-accounts";
 // Read the flag per request, not at build time, so the same build can run with or without demo logins.
 export const dynamic = "force-dynamic";
 
-export default function LoginPage() {
-  return <LoginForm demo={demoAccounts(process.env)} />;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ password?: string }> }) {
+  const { password } = await searchParams;
+  return <LoginForm demo={demoAccounts(process.env)} passwordSet={password === "set"} />;
 }

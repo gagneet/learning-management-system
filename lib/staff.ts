@@ -1,9 +1,10 @@
 // @featuretrace:people — R2-5b: the staff rules (pure): who adds which role, which moves need an approval, who may approve.
 // Layer: domain
 // Data flow: actor role + target role → canAssignRole / roleChange / roleChangeBlock → staff routes and approvals (centre-scoped)
-// Related: lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/governance/approvals/[id]/approve/route.ts
+// Related: lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/v1/people/[id]/invite/route.ts (accountBlock), app/api/governance/approvals/[id]/approve/route.ts
 // Tests: tests/api/staff.test.ts
 import type { Role } from "@prisma/client";
+import { FAMILY_ROLES } from "@/lib/people";
 
 export const STAFF_ROLES = ["TEACHER", "ASSESSOR", "FINANCE_ADMIN", "CENTER_SUPERVISOR", "CENTER_ADMIN"] as const satisfies readonly Role[];
 export type StaffRole = (typeof STAFF_ROLES)[number];
@@ -43,4 +44,16 @@ export function roleChangeOf(metadata: unknown): { from: StaffRole; to: StaffRol
   return typeof from === "string" && typeof to === "string" && isStaffRole(from) && isStaffRole(to)
     ? { from, to, name: typeof name === "string" ? name : "" }
     : null;
+}
+
+/**
+ * Why `actor` (already a family manager) may not manage `person`'s account (details, deactivation, invitation), or null.
+ * Families: any family manager. Staff: a centre admin; another centre admin's account: a super admin; your own details are yours.
+ */
+export function accountBlock(actor: { id: string; role: Role }, person: { id: string; role: Role | string }): string | null {
+  if ((FAMILY_ROLES as readonly string[]).includes(person.role)) return null;
+  if (!isStaffRole(person.role)) return "This account can't be changed here.";
+  if (!STAFF_MANAGERS.includes(actor.role)) return "Staff accounts are managed by a centre admin.";
+  if (person.role === "CENTER_ADMIN" && actor.role !== "SUPER_ADMIN" && person.id !== actor.id) return "Only a super admin can change another centre admin's account.";
+  return null;
 }
