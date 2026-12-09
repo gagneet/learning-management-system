@@ -126,7 +126,8 @@ export function planImport(rows: ImportRow[], existing: ExistingPerson[], centre
     const stu = byEmail.get(r.student.email);
     if (stu && stu.role === "STUDENT" && stu.centerId !== centreId) return { ...base, error: "This student is in another centre. Moving a student between centres isn't done by import." };
     if (stu && stu.role !== "STUDENT") return { ...base, error: "The student's email belongs to someone in another role or centre." };
-    const parent = par || newParents.has(r.parent.email) ? "reuse" : "create";
+    // An existing parent, or one created by an earlier row of this file (no id until apply).
+    const parent = (par || newParents.has(r.parent.email)) ? "reuse" : "create";
     newParents.add(r.parent.email);
     return { ...base, parent, student: stu ? "update" : "create", ...(par && { parentId: par.id }), ...(stu && { studentId: stu.id }) };
   });
