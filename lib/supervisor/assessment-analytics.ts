@@ -5,6 +5,7 @@
 // Tests: tests/api/assessment-analytics.test.ts
 import { gapBucket, type GapBucket } from "@/components/charts/scale";
 import { chronoAge, levelGap, type ProgressRow } from "@/lib/supervisor-analytics";
+import { SUBJECT_LABEL } from "@/lib/subjects";
 
 /** One row per group with each gap bucket counted; placements with no gap (no date of birth) are left out. Largest groups first. */
 export function progressByGroup(items: { group: string; gap: number | null }[], limit = 8): ProgressRow[] {
@@ -44,6 +45,22 @@ export function studentGap(
   if (!dob || ps.length === 0) return null;
   const age = chronoAge(dob, now);
   return Math.round((ps.reduce((a, p) => a + levelGap(age, p.currentAge.ageYear, p.currentAge.ageMonth), 0) / ps.length) * 10) / 10;
+}
+
+/**
+ * R2-14: a class's level gap for one student. A class in a levelled subject (English, Maths…) reads that subject only;
+ * a course class ("Computer science") has no level gap ("n/a"); a class with no subject averages every placement.
+ */
+export function classSubjectGap(
+  classSubject: string | null,
+  dob: Date | null,
+  placements: { subject: string; currentAge: { ageYear: number; ageMonth: number } }[],
+  now: Date,
+): { levelled: boolean; gap: number | null } {
+  if (!classSubject) return { levelled: true, gap: studentGap(dob, placements, now) };
+  const key = classSubject.trim().toUpperCase() === "MATHS" ? "MATHEMATICS" : classSubject.trim().toUpperCase();
+  if (!(key in SUBJECT_LABEL)) return { levelled: false, gap: null };
+  return { levelled: true, gap: studentGap(dob, placements, now, key) };
 }
 
 /** Gap bucket counts (nulls skipped), for one class's distribution bar. */

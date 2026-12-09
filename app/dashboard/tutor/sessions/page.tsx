@@ -5,6 +5,7 @@
 // Related: lib/list-specs.ts, components/list/ListToolbar.tsx
 //          components/tutoring/SessionListParts.tsx
 //          lib/tutoring/session-views.ts (monthGrid, seatsLabel)
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
@@ -92,7 +93,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
     const prev = shiftMonth(year, month, -1);
     const next = shiftMonth(year, month, 1);
     const monthHref = (y: number, mo: number) => `${BASE}?view=calendar&month=${monthParam(y, mo)}`;
-    const time = (d: Date) => d.toLocaleTimeString("en-AU", { timeZone, hour: "numeric", minute: "2-digit" });
+    const time = (d: Date) => formatInZone(d, timeZone, "time");
 
     return (
       <ListPage
@@ -191,7 +192,7 @@ export default async function TutorSessionsPage({ searchParams }: { searchParams
     }),
     prisma.session.count({ where: pastWhere }),
   ]);
-  const day = (d: Date) => d.toLocaleString("en-AU", { timeZone, day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+  const day = (d: Date) => formatInZone(d, timeZone, "dateTime");
 
   return (
     <ListPage {...header} toolbar={viewSwitch()}>

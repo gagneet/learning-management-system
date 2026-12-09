@@ -2,6 +2,7 @@
 // Layer: frontend
 // Data flow: RBAC + centre / parent check → StudentAgeAssessment (+ lessons, attempts, history) → AssessmentReportClient
 // Related: app/dashboard/tutor/students/[studentId]/assessment/report/AssessmentReportClient.tsx
+import { formatInZone } from "@/lib/academic/timezone";
 import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
@@ -97,13 +98,7 @@ export default async function AssessmentReportPage({ params }: Props) {
 
   // The student's own centre (a super admin or parent sees it on that centre's calendar).
   const timeZone = await centreTimezone(student.centerId);
-  const reportDate = new Date().toLocaleDateString("en-AU", {
-    timeZone,
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const reportDate = formatInZone(new Date(), timeZone, "longDate");
 
   return (
     <>

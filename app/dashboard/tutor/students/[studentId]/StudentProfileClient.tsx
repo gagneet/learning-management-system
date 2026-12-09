@@ -519,7 +519,7 @@ export function StudentProfileClient({
                 {enrollments.slice(0, 6).map((e) => (
                   <li key={e.id} className="rounded-card border border-line bg-white px-5 py-4 dark:border-gray-700 dark:bg-gray-800">
                     <p className="font-medium text-ink dark:text-white">{e.course.title}</p>
-                    <p className="text-xs text-ink-2 dark:text-gray-300">Teacher: {e.course.teacher.name}</p>
+                    <p className="text-xs text-ink-2 dark:text-gray-300">Tutor: {e.course.teacher.name}</p>
                     <div className="mt-2 flex items-center gap-2">
                       <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-subtle dark:bg-gray-700" aria-hidden="true">
                         <span className="block h-full rounded-full bg-role-tutor" style={{ width: `${e.progress}%` }} />

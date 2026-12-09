@@ -4,6 +4,7 @@
 // Related: lib/help-inbox.ts, lib/list-params.ts, components/help/HelpRequestDetailPage.tsx,
 //          app/dashboard/{tutor,supervisor}/help/page.tsx
 // Tests: tests/help-inbox.spec.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
@@ -151,7 +152,7 @@ export default async function HelpRequestList({
                       {` · ${r.priority.toLowerCase()} priority · `}
                       {open
                         ? `waiting ${formatDuration(now.getTime() - r.createdAt.getTime())}`
-                        : <time dateTime={r.createdAt.toISOString()}>{r.createdAt.toLocaleString("en-AU", { timeZone: tz, dateStyle: "medium", timeStyle: "short" })}</time>}
+                        : <time dateTime={r.createdAt.toISOString()}>{formatInZone(r.createdAt, tz, "dateTime")}</time>}
                     </span>
                     {centreView && (
                       <span className="mt-1 block text-sm text-gray-700 dark:text-gray-300">

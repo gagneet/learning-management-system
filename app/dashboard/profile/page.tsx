@@ -2,6 +2,7 @@
 // Layer: router
 // Data flow: auth() → prisma.user (own record + role relations) → ProfileForm (PATCH /api/users/me) + read-only sections
 // Related: app/dashboard/profile/ProfileForm.tsx, lib/profile-rules.ts, components/ui/RoleChip.tsx
+import { formatInZone } from "@/lib/academic/timezone";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -14,7 +15,7 @@ import { RoleChip } from "@/components/ui/RoleChip";
 import { Chip } from "@/components/ui/Chip";
 import ProfileForm from "./ProfileForm";
 
-const dateText = (d: Date | null | undefined) => (d ? d.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "Not set");
+const dateText = (d: Date | null | undefined) => (d ? formatInZone(d, "UTC", "date") : "Not set");
 const initials = (name: string) => name.split(" ").filter(Boolean).map((n) => n[0]).join("").toUpperCase().slice(0, 2) || "?";
 const dt = "text-[13px] text-ink-2 dark:text-gray-300";
 const dd = "text-sm font-medium text-ink dark:text-white";

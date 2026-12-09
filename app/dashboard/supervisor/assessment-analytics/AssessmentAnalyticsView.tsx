@@ -5,6 +5,7 @@
 // Related: app/dashboard/supervisor/assessment-analytics/page.tsx
 //          components/templates/AnalyticsPage.tsx
 // Tests: tests/api/assessment-analytics.test.ts
+import { METRIC_HINT } from "@/lib/supervisor-analytics";
 import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { AnalyticsPage, DataTable, TD, TH, type Kpi } from "@/components/templates";
@@ -47,7 +48,7 @@ export function AssessmentAnalyticsView({ d }: { d: AnalyticsData }) {
   const strip: Kpi[] = [
     { label: "Active placements", value: kpis.placements, delta: `${kpis.students} student${kpis.students === 1 ? "" : "s"}`, trend: "none" },
     { label: "Ready to promote", value: kpis.ready, delta: "Waiting for a level test", trend: "none" },
-    { label: "Lessons done", value: new Intl.NumberFormat("en-AU").format(kpis.lessons), delta: "At current levels", trend: "none" },
+    { label: "Lessons mastered", hint: METRIC_HINT.lessonsMastered, value: new Intl.NumberFormat("en-AU").format(kpis.lessons), delta: "At current levels", trend: "none" },
     { label: "Promotion pass rate", value: rate === null ? "—" : `${rate}%`, delta: `${kpis.promoted} of ${kpis.attempts} tests, 30 days`, trend: "none" },
   ];
 

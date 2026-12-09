@@ -5,6 +5,7 @@
 // Related: components/session/MultiStudentSessionPage.tsx
 //          lib/tutoring/video-tiles.ts
 //          lib/video-service.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import { auth } from "@/lib/auth";
 import { redirect, notFound } from "next/navigation";
 import { videoService } from "@/lib/video-service";
@@ -163,7 +164,7 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
   const timeZone = await centreTimezone(sessionData.centreId);
   const now = new Date();
   const minutes = sessionData.duration || (sessionData.endTime ? Math.round((sessionData.endTime.getTime() - sessionData.startTime.getTime()) / 60_000) : null);
-  const when = `${sessionData.startTime.toLocaleString("en-AU", { timeZone, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}${minutes ? ` · ${minutes} min` : ""}`;
+  const when = `${formatInZone(sessionData.startTime, timeZone, "dayDateTime")}${minutes ? ` · ${minutes} min` : ""}`;
 
   // Tutor only: a snapshot of the console's need states (hybrid: an open video join = online).
   const tiles = isTutor
@@ -210,7 +211,7 @@ export default async function VideoSessionPage({ params }: VideoSessionPageProps
         isTutor={isTutor}
         tutorName={sessionData.tutor.name || "Unknown Tutor"}
         tiles={tiles}
-        tilesAsOf={now.toLocaleTimeString("en-AU", { timeZone, hour: "numeric", minute: "2-digit" })}
+        tilesAsOf={formatInZone(now, timeZone, "time")}
       />
     </>
   );

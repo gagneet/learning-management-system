@@ -5,6 +5,7 @@
 // Related: lib/help-inbox.ts, lib/help-requests.ts, components/help/HelpRequestList.tsx (the tutor inbox, same filters),
 //          components/help/HelpRequestActions.tsx, components/templates/QueueLayout.tsx
 // Tests: tests/help-inbox.spec.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -79,7 +80,7 @@ export default async function SupervisorHelpQueuePage({ searchParams }: { search
     `Acknowledged ${r.acknowledgedAt ? `in ${formatDuration(r.acknowledgedAt.getTime() - r.createdAt.getTime())}` : "—"} · Resolved ${
       r.resolvedAt ? `in ${formatDuration(r.resolvedAt.getTime() - r.createdAt.getTime())}` : "—"
     }`;
-  const when = (d: Date) => d.toLocaleString("en-AU", { timeZone: tz, dateStyle: "medium", timeStyle: "short" });
+  const when = (d: Date) => formatInZone(d, tz, "dateTime");
 
   return (
     <QueueLayout

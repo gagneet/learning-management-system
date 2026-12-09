@@ -1,0 +1,49 @@
+{
+  "tag": "notifications",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 1,
+  "nodes": [
+    {
+      "file": "lib/notification-poll.ts",
+      "tag": "notifications",
+      "layer": "service",
+      "description": "R2-14: the bell's poll stops on 401 (signed out or session expired) instead of failing every 30 s.",
+      "data_flow": "GET /api/notifications every `every` ms → onData; 401 → stop + onUnauthorised (global)",
+      "related": [
+        "components/NotificationProvider.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/consistency.test.ts"
+      ],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "lib/notification-poll.ts",
+      "to": "onData; 401",
+      "type": "data_flow",
+      "label": "GET /api/notifications every `every` ms → onData; 401"
+    },
+    {
+      "from": "lib/notification-poll.ts",
+      "to": "stop + onUnauthorised (global)",
+      "type": "data_flow",
+      "label": "onData; 401 → stop + onUnauthorised (global)"
+    },
+    {
+      "from": "lib/notification-poll.ts",
+      "to": "components/NotificationProvider.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

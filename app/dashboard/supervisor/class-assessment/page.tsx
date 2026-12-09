@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { subjectName } from "@/lib/parent-overview";
-import { gapCounts, studentGap } from "@/lib/supervisor/assessment-analytics";
+import { classSubjectGap, gapCounts } from "@/lib/supervisor/assessment-analytics";
 import { AnalyticsPage, DataTable, TD, TH, type Kpi } from "@/components/templates";
 import { StackedBars } from "@/components/charts/StackedBars";
 import { GAP_BUCKETS } from "@/components/charts/scale";
@@ -49,14 +49,12 @@ export default async function ClassAssessmentIndexPage() {
   });
 
   const now = new Date();
-  // The class's own subject when its students are placed in it, else every placement.
+  // R2-14: a levelled class reads its own subject only; a course class ("Computer science") shows n/a.
   const rows = classes.map((c) => {
-    const subject = c.subject?.toUpperCase() ?? null;
-    const gaps = c.members.map(({ student: s }) => {
-      const own = subject ? studentGap(s.dateOfBirth, s.studentAgeAssessments, now, subject) : null;
-      return own ?? studentGap(s.dateOfBirth, s.studentAgeAssessments, now);
-    });
-    return { ...c, students: c.members.length, counts: gapCounts(gaps), placed: gaps.filter((g) => g !== null).length };
+    const gaps = c.members.map(({ student: s }) => classSubjectGap(c.subject, s.dateOfBirth, s.studentAgeAssessments, now));
+    const levelled = gaps.length === 0 || gaps[0].levelled;
+    const g = gaps.map((x) => x.gap);
+    return { ...c, levelled, students: c.members.length, counts: gapCounts(g), placed: g.filter((x) => x !== null).length };
   });
   const totalStudents = rows.reduce((a, r) => a + r.students, 0);
   const behind2 = rows.reduce((a, r) => a + r.counts.behind2, 0);
@@ -111,11 +109,19 @@ export default async function ClassAssessmentIndexPage() {
                       {r.name}
                     </Link>
                   </th>
-                  <td className={TD}>{r.subject ? subjectName(r.subject.toUpperCase()) : "—"}</td>
+                  <td className={TD}>{r.subject ? subjectName(r.subject.toUpperCase() === "MATHS" ? "MATHEMATICS" : r.subject.toUpperCase()) : "—"}</td>
                   <td className={`${TD} text-ink-2 dark:text-gray-300`}>{r.teacher.name ?? "—"}</td>
                   <td className={`${TD} text-right tabular-nums`}>{r.students}</td>
-                  <td className={`${TD} text-right tabular-nums ${r.counts.behind2 ? "font-semibold text-[#C2362B] dark:text-red-300" : ""}`}>{r.counts.behind2}</td>
-                  <td className={`${TD} text-right tabular-nums`}>{r.counts.within + r.counts.ahead}</td>
+                  {r.levelled ? (
+                    <>
+                      <td className={`${TD} text-right tabular-nums ${r.counts.behind2 ? "font-semibold text-[#C2362B] dark:text-red-300" : ""}`}>{r.counts.behind2}</td>
+                      <td className={`${TD} text-right tabular-nums`}>{r.counts.within + r.counts.ahead}</td>
+                    </>
+                  ) : (
+                    <td colSpan={2} className={`${TD} text-right text-ink-3 dark:text-gray-400`}>
+                      n/a <span className="sr-only">(no levels in this subject)</span>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -58,8 +58,8 @@ describe("POST /api/tickets: Ask about this session", () => {
     expect(res.status).toBe(201);
     const data = m(prisma.ticket.create).mock.calls[0][0].data;
     expect(data).toMatchObject({ assignedToId: "t1", centreId: "c1", createdById: "p1", type: "GENERAL" });
-    expect(data.subject).toBe("Question about Jane's session on Wed 9 Dec · 4:00 PM");
-    expect(data.description).toBe('About Jane Johnson\'s session "Maths" on Wed 9 Dec · 4:00 PM with John Teacher.\n\nHow did the fractions go today?');
+    expect(data.subject).toBe("Question about Jane's session on Wed 9 Dec · 4:00 pm");
+    expect(data.description).toBe('About Jane Johnson\'s session "Maths" on Wed 9 Dec · 4:00 pm with John Teacher.\n\nHow did the fractions go today?');
     expect(m(prisma.notification.create).mock.calls[0][0].data).toMatchObject({ userId: "t1", type: "TICKET_ASKED", link: "/dashboard/tutor/tickets/tk1" });
   });
 

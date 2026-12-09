@@ -189,6 +189,6 @@ describe("RoomAtAGlance", () => {
 });
 
 it("sessionTimesLabel: times in the centre zone and where", () => {
-  expect(sessionTimesLabel({ startTime: start, endTime: at(90), sessionMode: "HYBRID", physicalLocation: "Room 2" }, "Australia/Sydney")).toBe("4:00 – 5:30 PM · Room 2 + Online");
-  expect(sessionTimesLabel({ startTime: start, endTime: null, sessionMode: "ONLINE", physicalLocation: null }, "Australia/Sydney")).toBe("4:00 PM · Online");
+  expect(sessionTimesLabel({ startTime: start, endTime: at(90), sessionMode: "HYBRID", physicalLocation: "Room 2" }, "Australia/Sydney")).toBe("4:00 – 5:30 pm · Room 2 + Online");
+  expect(sessionTimesLabel({ startTime: start, endTime: null, sessionMode: "ONLINE", physicalLocation: null }, "Australia/Sydney")).toBe("4:00 pm · Online");
 });

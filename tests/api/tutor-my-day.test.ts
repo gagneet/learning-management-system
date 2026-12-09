@@ -45,7 +45,7 @@ describe("greeting and date", () => {
     expect(firstName("  ")).toBe("");
   });
   it("formats a clock time in the zone", () => {
-    expect(clock(at("18:00"), TZ)).toBe("6:00 PM");
+    expect(clock(at("18:00"), TZ)).toBe("6:00 pm");
   });
 });
 
@@ -76,7 +76,7 @@ describe("session rows", () => {
     expect(sessionMode("ONLINE", "ignored")).toEqual({ kind: "online", label: "Online" });
   });
   it("sums the day up for the stat tile", () => {
-    expect(sessionsDelta([done, live, next], now, TZ)).toBe("1 live now · next at 6:00 PM");
+    expect(sessionsDelta([done, live, next], now, TZ)).toBe("1 live now · next at 6:00 pm");
     expect(sessionsDelta([done], now, TZ)).toBe("All finished");
     // Due now and still inside its time: not started yet. Past its end and never started: say that instead.
     expect(sessionsDelta([done, late], now, TZ)).toBe("Not started yet");

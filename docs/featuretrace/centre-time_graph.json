@@ -1,7 +1,7 @@
 {
   "tag": "centre-time",
   "generated_by": "repolens featuretrace map",
-  "node_count": 11,
+  "node_count": 12,
   "nodes": [
     {
       "file": "app/dashboard/supervisor/governance/audit/page.tsx",
@@ -130,6 +130,19 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/consistency.test.ts",
+      "tag": "centre-time",
+      "layer": "test",
+      "description": "R2-14: one date/time format, one name per figure, and quiet after sign-out.",
+      "data_flow": "tests → formatInZone · clock/whenLabel · pollNotifications · classSubjectGap · METRIC_HINT · source scans (global)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/format-in-zone.test.ts",
       "tag": "centre-time",
       "layer": "test",
@@ -225,6 +238,12 @@
       "to": "tasks/workflow/WF-1-centre-time-everywhere.md",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "tests/api/consistency.test.ts",
+      "to": "formatInZone · clock/whenLabel · pollNotifications · classSubjectGap · METRIC_HINT · source scans (global)",
+      "type": "data_flow",
+      "label": "tests → formatInZone · clock/whenLabel · pollNotifications · classSubjectGap · METRIC_HINT · source scans (global)"
     },
     {
       "from": "tests/api/format-in-zone.test.ts",

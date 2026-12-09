@@ -1,5 +1,6 @@
 "use client";
 
+import type { ClassCohort } from "@prisma/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -9,7 +10,7 @@ interface Teacher {
 }
 
 interface EditClassFormProps {
-  classData: any;
+  classData: Pick<ClassCohort, "id" | "name" | "subject" | "teacherId" | "startDate" | "endDate" | "maxCapacity" | "gradeMin" | "gradeMax">;
   teachers: Teacher[];
 }
 
@@ -54,8 +55,8 @@ export function EditClassForm({ classData, teachers }: EditClassFormProps) {
       }
 
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update class");
     } finally {
       setIsLoading(false);
     }
@@ -83,7 +84,7 @@ export function EditClassForm({ classData, teachers }: EditClassFormProps) {
         />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Teacher</label>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Tutor</label>
         <select
           value={formData.teacherId}
           onChange={(e) => setFormData({ ...formData, teacherId: e.target.value })}

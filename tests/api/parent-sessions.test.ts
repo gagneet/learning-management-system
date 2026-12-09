@@ -18,7 +18,7 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "
 const row = (over: Partial<SessionInput> = {}): SessionInput => ({
   id: "se1",
   title: "Maths & Reading",
-  startTime: new Date("2026-12-07T05:00:00Z"), // Mon 7 Dec 4:00 PM
+  startTime: new Date("2026-12-07T05:00:00Z"), // Mon 7 Dec 4:00 pm
   status: "SCHEDULED",
   sessionMode: "PHYSICAL",
   tutorName: "Priya Sharma",
@@ -71,7 +71,7 @@ describe("parent sessions shaping", () => {
       NOW,
       TZ,
     );
-    expect(up).toMatchObject({ time: "4:00 PM", place: "In room", upcoming: true, canReport: true, reported: false, status: null, label: "Mon 7 Dec · 4:00 PM · Maths & Reading" });
+    expect(up).toMatchObject({ time: "4:00 pm", place: "In room", upcoming: true, canReport: true, reported: false, status: null, label: "Mon 7 Dec · 4:00 pm · Maths & Reading" });
     expect(reported).toMatchObject({ canReport: true, reported: true });
     expect(past).toMatchObject({ upcoming: false, canReport: false, place: "Online", status: { label: "Attended" } });
     expect(cancelled).toMatchObject({ upcoming: true, canReport: false, status: { label: "Session cancelled" } });
@@ -106,7 +106,7 @@ describe("ParentSessionsView", () => {
     expect(t).toContain("Upcoming");
     expect(t).toContain("Past four weeks");
     expect(t).toContain("Mon 7 Dec");
-    expect(t).toMatch(/4:00 PM Maths & Reading In room · Priya Sharma/);
+    expect(t).toMatch(/4:00 pm Maths & Reading In room · Priya Sharma/);
     expect(t).toContain("Absent");
   });
 

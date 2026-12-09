@@ -43,12 +43,12 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | POST | `/api/notifications` | app/api/notifications/route.ts:66 | none found | Enrollment, Notification, StudentSessionEnrollment, User | exact |
-| POST | `/api/notifications/read-all` | app/api/notifications/read-all/route.ts:6 | components/NotificationProvider.tsx:79 | Notification | exact |
+| POST | `/api/notifications/read-all` | app/api/notifications/read-all/route.ts:6 | components/NotificationProvider.tsx:66 | Notification | exact |
 | PATCH | `/api/notifications` | app/api/notifications/route.ts:33 | none found | Notification | exact |
-| DELETE | `/api/notifications` | app/api/notifications/route.ts:170 | components/NotificationProvider.tsx:97 | Notification | exact |
-| DELETE | `/api/notifications/{id}` | app/api/notifications/[id]/route.ts:6 | components/NotificationProvider.tsx:88 | Notification | exact |
-| POST | `/api/notifications/{id}/read` | app/api/notifications/[id]/read/route.ts:6 | components/NotificationProvider.tsx:68 | Notification | exact |
-| GET | `/api/notifications` | app/api/notifications/route.ts:6 | components/NotificationProvider.tsx:40 | Notification | exact |
+| DELETE | `/api/notifications` | app/api/notifications/route.ts:170 | components/NotificationProvider.tsx:84 | Notification | exact |
+| DELETE | `/api/notifications/{id}` | app/api/notifications/[id]/route.ts:6 | components/NotificationProvider.tsx:75 | Notification | exact |
+| POST | `/api/notifications/{id}/read` | app/api/notifications/[id]/read/route.ts:6 | components/NotificationProvider.tsx:55 | Notification | exact |
+| GET | `/api/notifications` | app/api/notifications/route.ts:6 | components/NotificationProvider.tsx:39 | Notification | exact |
 
 ## Pages
 
@@ -84,12 +84,12 @@ Start with `repolens analyze --query notifications`. If you add runtime telemetr
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `POST /api/notifications` | feature endpoint | no static caller found → POST /api/notifications → app/api/notifications/route.ts:66 → Enrollment → Notification → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/notifications/read-all` | feature endpoint | components/NotificationProvider.tsx:79 → POST /api/notifications/read-all → app/api/notifications/read-all/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
+| `POST /api/notifications/read-all` | feature endpoint | components/NotificationProvider.tsx:66 → POST /api/notifications/read-all → app/api/notifications/read-all/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/notifications` | feature endpoint | no static caller found → PATCH /api/notifications → app/api/notifications/route.ts:33 → Notification | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/notifications` | feature endpoint | components/NotificationProvider.tsx:97 → DELETE /api/notifications → app/api/notifications/route.ts:170 → Notification | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/notifications/{id}` | feature endpoint | components/NotificationProvider.tsx:88 → DELETE /api/notifications/{id} → app/api/notifications/[id]/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
-| `POST /api/notifications/{id}/read` | feature endpoint | components/NotificationProvider.tsx:68 → POST /api/notifications/{id}/read → app/api/notifications/[id]/read/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
-| `GET /api/notifications` | feature endpoint | components/NotificationProvider.tsx:40 → GET /api/notifications → app/api/notifications/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/notifications` | feature endpoint | components/NotificationProvider.tsx:84 → DELETE /api/notifications → app/api/notifications/route.ts:170 → Notification | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/notifications/{id}` | feature endpoint | components/NotificationProvider.tsx:75 → DELETE /api/notifications/{id} → app/api/notifications/[id]/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
+| `POST /api/notifications/{id}/read` | feature endpoint | components/NotificationProvider.tsx:55 → POST /api/notifications/{id}/read → app/api/notifications/[id]/read/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
+| `GET /api/notifications` | feature endpoint | components/NotificationProvider.tsx:39 → GET /api/notifications → app/api/notifications/route.ts:6 → Notification | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

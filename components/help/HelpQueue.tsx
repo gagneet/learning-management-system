@@ -7,6 +7,7 @@
 //          components/help/HelpQueueRow.tsx
 //          lib/help-inbox.ts, lib/help-detail.ts, lib/help-requests.ts
 // Tests: tests/help-inbox.spec.ts, tests/help-requests.spec.ts, tests/api/help-queue.test.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
@@ -153,7 +154,7 @@ export default async function HelpQueue({
   const steps = helpTimeline(req, events);
   const staff = HELP_STAFF_ROLES.includes(user.role);
   const consoleHref = staff && req.enrollmentId && canRunConsole(user, req.session) ? `/dashboard/tutor/sessions/${req.session.id}/live?focus=${req.enrollmentId}` : null;
-  const when = (d: Date) => d.toLocaleString("en-AU", { timeZone: tz, dateStyle: "medium", timeStyle: "short" });
+  const when = (d: Date) => formatInZone(d, tz, "dateTime");
 
   const preview = (
     <>

@@ -13,13 +13,19 @@ export function isValidTimeZone(timeZone: unknown): timeZone is string {
 }
 
 /** How formatInZone writes an instant. All are Australian (day-first) and in the given zone. */
-export type ZonedFormat = "time" | "date" | "dayDate" | "numericDate" | "dateTime" | "dayDateTime" | "stamp";
+export type ZonedFormat = "time" | "date" | "dayMonth" | "monthYear" | "longDate" | "dayDate" | "numericDate" | "dateTime" | "dayDateTime" | "longDateTime" | "stamp";
 
 const ZONED_FORMATS: Record<ZonedFormat, Intl.DateTimeFormatOptions> = {
   /** 4:25 pm */
   time: { hour: "numeric", minute: "2-digit" },
   /** 8 Dec 2026 */
   date: { day: "numeric", month: "short", year: "numeric" },
+  /** 8 Dec (charts, short lists) */
+  dayMonth: { day: "numeric", month: "short" },
+  /** December 2026 */
+  monthYear: { month: "long", year: "numeric" },
+  /** Tuesday 8 December 2026 (printed reports) */
+  longDate: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
   /** Tue 8 Dec */
   dayDate: { weekday: "short", day: "numeric", month: "short" },
   /** 08/12/2026 */
@@ -28,6 +34,8 @@ const ZONED_FORMATS: Record<ZonedFormat, Intl.DateTimeFormatOptions> = {
   dateTime: { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" },
   /** Tue 8 Dec, 4:25 pm */
   dayDateTime: { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" },
+  /** Tuesday 8 December 2026, 4:25 pm (a session's own page) */
+  longDateTime: { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" },
   /** 08/12/2026, 4:33:10 pm (audit rows) */
   stamp: { day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" },
 };
@@ -43,7 +51,8 @@ export function formatInZone(value: Date | string | null | undefined, timeZone: 
   const instant = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(instant.getTime())) return "—";
   const zone = isValidTimeZone(timeZone) ? timeZone : DEFAULT_TIMEZONE;
-  return new Intl.DateTimeFormat("en-AU", { ...ZONED_FORMATS[format], timeZone: zone }).format(instant);
+  // R2-14: one style everywhere: "Tue 8 Dec, 4:30 pm" (en-AU puts a comma after the weekday; the design has none).
+  return new Intl.DateTimeFormat("en-AU", { ...ZONED_FORMATS[format], timeZone: zone }).format(instant).replace(/^([A-Za-z]+),/, "$1");
 }
 
 /** Calendar parts of an instant as seen in `timeZone` (month is 0-based). Unknown zone → DEFAULT_TIMEZONE, as in formatInZone. */

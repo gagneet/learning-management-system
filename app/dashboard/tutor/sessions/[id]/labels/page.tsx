@@ -4,6 +4,7 @@
 // Data flow: auth() → canRunConsole → enrolments + WRITTEN plan items → paperTag → QR SVG; PaperUpload(tag) → POST paper-work (centre-scoped)
 // Related: lib/tutoring/paper.ts
 //          components/tutoring/PaperUpload.tsx
+import { formatInZone } from "@/lib/academic/timezone";
 import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { auth } from "@/lib/auth";
@@ -52,7 +53,7 @@ export default async function PaperLabelsPage({ params }: { params: Promise<{ id
   );
 
   const timeZone = await centreTimezone(s.centreId);
-  const when = s.startTime.toLocaleString("en-AU", { timeZone, weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+  const when = formatInZone(s.startTime, timeZone, "longDateTime");
   const students = new Set(labels.map((l) => l.student)).size;
 
   return (

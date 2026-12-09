@@ -6,6 +6,7 @@
 //          lib/supervisor-analytics.ts
 //          app/dashboard/supervisor/assessment-analytics/AssessmentAnalyticsView.tsx
 // Tests: tests/api/assessment-analytics.test.ts, tests/assessment-phase3-ui.spec.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -90,7 +91,7 @@ export default async function AssessmentAnalyticsPage() {
     subjects.set(p.subject, s);
   }
 
-  const date = (d: Date) => d.toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: tz });
+  const date = (d: Date) => formatInZone(d, tz, "dayMonth");
   const data: AnalyticsData = {
     kpis: {
       placements: placements.length,

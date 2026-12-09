@@ -130,7 +130,7 @@ export default function LessonPlanPreview({
 
       {showTeacherNotes && plan.teacherNotes.trim().length > 0 ? (
         <section className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 shadow-sm dark:border-amber-800 dark:bg-amber-950/20">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Teacher notes</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Tutor notes</h3>
           <MathText content={plan.teacherNotes} className="mt-4 text-sm text-gray-700 dark:text-gray-200" />
         </section>
       ) : null}
