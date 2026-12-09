@@ -61,7 +61,7 @@ function PlaceChip({ place, location }: { place: Place; location: string | null 
   );
 }
 
-function UpcomingItem({ s }: { s: UpcomingRow }) {
+function UpcomingItem({ s, young }: { s: UpcomingRow; young: boolean }) {
   const joinCls =
     "relative z-10 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-role-student px-4 text-sm font-semibold text-white hover:bg-[#0B6A73]";
   return (
@@ -69,7 +69,7 @@ function UpcomingItem({ s }: { s: UpcomingRow }) {
       <span className="font-mono text-sm text-ink-2 dark:text-gray-300">{s.timeText}</span>
       <div className="flex min-w-0 flex-col gap-1">
         <h4 className="min-w-0">
-          <Link href={`/dashboard/student/session/${s.id}`} className={ROW_LINK}>
+          <Link href={`/dashboard/student/session/${s.id}`} className={`${ROW_LINK} ${young ? "!text-2xl" : ""}`}>
             {s.title}
           </Link>
         </h4>
@@ -79,7 +79,7 @@ function UpcomingItem({ s }: { s: UpcomingRow }) {
             <User className="h-3.5 w-3.5" aria-hidden="true" />
             {s.tutorName}
           </span>
-          {s.minutes !== null && (
+          {s.minutes !== null && !young && (
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               {s.minutes} min
@@ -117,8 +117,10 @@ export default function SessionsView({
   upcoming: { key: string; label: string; items: UpcomingRow[] }[];
   past: PastRow[];
 }) {
+  // R2-9: ages 5–8 get the big title (ListPage), bigger row names, no minutes.
+  const young = audience === "young";
   return (
-    <ListPage audience={audience} title="My Sessions" description="Your lessons coming up, and the ones you've been to.">
+    <ListPage audience={audience} title="My Sessions" description={young ? "Your lessons." : "Your lessons coming up, and the ones you've been to."}>
       <section aria-labelledby="upcoming-title" className="flex flex-col gap-4">
         <h2 id="upcoming-title" className={H2}>Upcoming Sessions</h2>
         {upcoming.length === 0 ? (
@@ -134,7 +136,7 @@ export default function SessionsView({
               </h3>
               <ul>
                 {day.items.map((s) => (
-                  <UpcomingItem key={s.id} s={s} />
+                  <UpcomingItem key={s.id} s={s} young={young} />
                 ))}
               </ul>
             </section>

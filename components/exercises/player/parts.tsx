@@ -6,7 +6,9 @@
 // Tests: tests/api/lesson-player.test.ts
 import type { ReactNode } from "react";
 import { BookOpen, Check, Lightbulb, Save, X } from "lucide-react";
-import type { Feedback, Fraction, SegmentState } from "@/lib/exercise-player";
+import { firstSentence, type Feedback, type Fraction, type SegmentState } from "@/lib/exercise-player";
+import { supportFor, triesText } from "@/lib/exercises";
+import { ReadAloudButton } from "./ReadAloudButton";
 
 /** Answer-area states, shared by option buttons and text inputs. */
 export type ItemState = "idle" | "selected" | "correct" | "incorrect";
@@ -114,14 +116,25 @@ const FEEDBACK_STYLE: Record<Feedback["tone"], { box: string; disc: string; titl
   },
 };
 
-export function FeedbackPanel({ feedback }: { feedback: Feedback }) {
+/**
+ * `readAloud` (ages 5–8, R2-8 item 4): a hint is cut to one sentence and gets a speaker button (a native button, so it
+ * works from the keyboard; its visible text is its name).
+ */
+export function FeedbackPanel({ feedback, readAloud = false }: { feedback: Feedback; readAloud?: boolean }) {
   const s = FEEDBACK_STYLE[feedback.tone];
+  const hint = readAloud && feedback.tone === "incorrect";
+  const body = hint ? firstSentence(feedback.body) : feedback.body;
   return (
     <div role="status" className={`flex items-start gap-4 rounded-[18px] border-2 px-5 py-5 sm:gap-[18px] sm:px-6 ${s.box}`}>
       <span className={`flex h-12 w-12 flex-none items-center justify-center rounded-full text-white ${s.disc}`}>{s.icon}</span>
       <div className="flex flex-1 flex-col gap-1.5">
         <strong className={`text-xl font-semibold sm:text-[22px] ${s.title}`}>{feedback.title}</strong>
-        <p className="font-read text-lg leading-normal text-ink dark:text-gray-100 sm:text-[19px]">{feedback.body}</p>
+        <p className={`font-read leading-normal text-ink dark:text-gray-100 ${hint ? "text-2xl" : "text-lg sm:text-[19px]"}`}>{body}</p>
+        {hint && body && (
+          <div className="mt-1">
+            <ReadAloudButton text={body} label="Read the hint to me" />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -229,5 +242,20 @@ export function FractionStrips() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** R2-8 item 3: after hand-in, the questions that took more than one try or had their answer shown. Nothing when none did. */
+export function HandedInTries({ total, support }: { total: number; support: unknown }) {
+  const rows = Array.from({ length: total }, (_, i) => ({ i, text: triesText(supportFor(support, i)) })).filter((r) => r.text);
+  if (rows.length === 0) return null;
+  return (
+    <ul className="flex flex-col gap-1.5 font-read text-lg text-ink-2 dark:text-gray-300">
+      {rows.map((r) => (
+        <li key={r.i}>
+          Question {r.i + 1} · {r.text}
+        </li>
+      ))}
+    </ul>
   );
 }

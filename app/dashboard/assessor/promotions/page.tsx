@@ -8,7 +8,6 @@ import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { loadQueue, loadTurnaround, queueRowView } from "@/lib/marking/load";
 import { queueKpis, typeCounts } from "@/lib/marking/queue";
-import { visibleTo } from "@/lib/marking/ownership";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import AssessorQueue from "../AssessorQueue";
 
@@ -19,11 +18,11 @@ export default async function PromotionTestsPage({ searchParams }: { searchParam
   const sp = await searchParams;
 
   const [all, turnaround, timeZone] = await Promise.all([
-    loadQueue(session.user.centerId),
+    loadQueue(session.user.centerId, session.user.role),
     loadTurnaround(session.user.centerId, session.user.id),
     centreTimezone(session.user.centerId),
   ]);
-  const tests = all.filter((i) => i.kind === "PROMOTION" && visibleTo(session.user.role, i.owner));
+  const tests = all.filter((i) => i.kind === "PROMOTION");
   const rows = tests.map((i) => queueRowView(i, session.user));
 
   return (

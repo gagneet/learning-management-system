@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { canUseExercise, EXERCISE_OWNER_SELECT, exerciseLessonTitle, publicQuestions } from "@/lib/exercises";
 import { lessonPath, subjectName } from "@/lib/exercise-player";
 import ExercisePlayer from "@/components/exercises/ExercisePlayer";
+import { studentContext } from "@/lib/student-context";
 import PageCrumb from "@/components/navigation/PageCrumb";
 
 const LESSON_BACK = /^\/dashboard\/student\/assessment\/[\w-]+\/lesson\/[\w-]+$/;
@@ -99,6 +100,7 @@ export default async function ExercisePage({
             lessonTitle,
             questions: publicQuestions(exercise.questions),
           }}
+          young={(await studentContext(user)).tier === "tier1"}
           homeworkAssignmentId={homeworkRow?.id}
           sessionEnrollmentId={ownEnrollment ? enrollment : undefined}
           backTo={

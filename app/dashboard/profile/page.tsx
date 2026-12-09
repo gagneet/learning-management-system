@@ -6,7 +6,7 @@ import { formatInZone } from "@/lib/academic/timezone";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getXpForNextLevel } from "@/lib/config/gamification";
+import { masteryPoints } from "@/lib/config/gamification";
 import { gamificationFor } from "@/lib/gamification-settings";
 import { ageInYears, studentMayWriteFreeText } from "@/lib/profile-rules";
 import { ROLE_TINTS } from "@/lib/design/tokens";
@@ -31,7 +31,8 @@ export default async function ProfilePage() {
     include: {
       center: { select: { name: true, slug: true } },
       academicProfile: true,
-      gamificationProfile: true,
+      gamificationProfile: { select: { xp: true, totalXP: true } },
+      _count: { select: { badgeAwards: { where: { badge: { isActive: true } } } } },
       parent: { select: { id: true, name: true, email: true } },
       children: { select: { id: true, name: true, email: true, role: true } },
       taughtCourses: { select: { id: true, title: true, status: true }, take: 10 },
@@ -122,11 +123,11 @@ export default async function ProfilePage() {
 
       {isStudent && rewards && user.gamificationProfile && (
         <FormSection as="section" id="rewards" title="Rewards">
+          {/* R2-6: the same number and name as My awards; no points-derived level (research rule 5). */}
           <dl className="grid gap-3 sm:grid-cols-3">
             {([
-              ["Level", user.gamificationProfile.level],
-              ["XP", user.gamificationProfile.xp],
-              ["XP to next level", getXpForNextLevel(user.gamificationProfile.xp)],
+              ["Mastery points", masteryPoints(user.gamificationProfile)],
+              ["Badges", user._count.badgeAwards],
             ] as const).map(([k, v]) => (
               <div key={k}>
                 <dt className={dt}>{k}</dt>

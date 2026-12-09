@@ -1,4 +1,4 @@
-# R2-8: Exercise feedback that helps on the second try (mostly done in CUR-8, P2)
+# R2-8: Exercise feedback that helps on the second try (built, branch `r2-8-9-student-band`, with R2-9)
 
 **Decision (2026-12-09)**: three wrong tries before the worked answer (as built in CUR-8, PR #128: `revealAfter`, fewer when a multiple-choice question would run out of options).
 
@@ -44,3 +44,18 @@
 try; hint, then a different message, then the worked answer), per-question tries stored in `ExerciseAttempt.itemSupport`, the key sent
 only at the reveal and only for that question, and "N answers shown" on the tutor's wrap-up. Left: tries on the student's handed-in
 screen and in the marking view (item 3), read-aloud of the hint (item 4), and the resumed-exercise edge test.
+
+**Built (branch `r2-8-9-student-band`, one PR with R2-9)**
+- Item 3: `triesText()` in `lib/exercises.ts` ("3 tries · answer shown"; a right answer after misses reads "N tries"; right first
+  time shows nothing, so a clean run looks as before). The handed-in screen lists the questions that took tries
+  (`HandedInTries` in `components/exercises/player/parts.tsx`, read from the submit response's `attempt.itemSupport`); the
+  tutor's marking view shows the same words under each answer (`reviewAnswers(exercise, answers, itemSupport)`,
+  `ATTEMPT_SELECT` now selects `itemSupport`, `components/exercises/AttemptReview.tsx`).
+- Resume: the start route already hands back the in-progress attempt; the player now restores its tries and shown answers from
+  it (`resumedSupport()`), and the check route counts on from the stored rows. Edge test in `tests/api/exercise-support.test.ts`.
+- Item 4: ages 5–8 (`studentContext` tier1 on the exercise page) get a wrong-try hint cut to one sentence (`firstSentence()`),
+  in Atkinson at 24 px, with a "Read the hint to me" button (`FeedbackPanel readAloud`, reusing the player's `ReadAloudButton`
+  with a `label`): a native button (keyboard operable), its visible text is its accessible name; hidden where the browser has
+  no speech.
+- The key still reaches the browser only at the reveal: nothing new is sent before it (the result screen reads tries, not keys).
+- Not done: the parent's view of tries (no parent screen shows per-question work today).

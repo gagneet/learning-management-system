@@ -9,6 +9,7 @@ import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 import { payLessonMastery } from "@/lib/rewards/mastery";
+import { awardBadgesFor } from "@/lib/rewards/badges";
 import { markBlock, releaseClaim } from "@/lib/marking/ownership-db";
 
 // @featuretrace:marking-ownership — Marking a submitted lesson (MARKED / NEEDS_REVISION): refused when the assessor owns it or someone else's draft holds it.
@@ -359,6 +360,8 @@ export async function POST(
         title: completion.lesson.title,
       });
     }
+    // R2-6: after the recount (a finished level is flagged above), award any badge newly earned.
+    if (status === "MARKED" || status === "COMPLETED") await awardBadgesFor(placement.studentId, placement.centreId);
 
     // ── Notify tutor when student submits a lesson for marking ──────────────
     if (status === "SUBMITTED" && user.role === "STUDENT") {

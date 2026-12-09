@@ -5,6 +5,7 @@
 //          app/dashboard/tutor/marking/page.tsx
 //          app/dashboard/tutor/homework/[id]/page.tsx
 //          app/dashboard/assessor/AssessorQueue.tsx
+// R2-8: under each answer, the tries it took and whether the answer was shown (ExerciseAttempt.itemSupport).
 // @featuretrace:centre-time — Hand-in times on the centre's clock (timeZone prop from the marking pages).
 import type { AnswerReview } from "@/lib/exercises";
 import { formatInZone } from "@/lib/academic/timezone";
@@ -56,7 +57,10 @@ export default function AttemptReview({ attempts, emptyText, timeZone }: { attem
                   return (
                     <tr key={i}>
                       <td className="py-1 pr-2">{r.question}</td>
-                      <td className="py-1 pr-2 font-medium">{r.given || <span className="italic text-ink-3 dark:text-gray-400">no answer</span>}</td>
+                      <td className="py-1 pr-2 font-medium">
+                        {r.given || <span className="italic text-ink-3 dark:text-gray-400">no answer</span>}
+                        {r.tries && <span className="block text-xs font-normal text-ink-2 dark:text-gray-300">{r.tries}</span>}
+                      </td>
                       <td className="py-1 pr-2">{r.expected || "—"}</td>
                       <td className={`py-1 font-bold ${v.cls}`}>
                         <span aria-hidden="true">{v.mark}</span>

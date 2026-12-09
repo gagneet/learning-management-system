@@ -11,6 +11,7 @@ import { isEffectiveForCentre, resolveLessons, visibleCurriculum } from "@/lib/a
 import { LessonDetailClient } from "./LessonDetailClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { studentTier } from "@/lib/student-band";
 
 export default async function LessonDetailPage({
   params,
@@ -95,6 +96,7 @@ export default async function LessonDetailPage({
       <LessonDetailClient
         placementId={placementId}
         timeZone={await centreTimezone(placement.centreId)}
+        young={studentTier((await prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true } }))?.dateOfBirth) === "tier1"}
         placement={{
           id: placement.id,
           subject: placement.subject,

@@ -48,6 +48,12 @@ export function isFractionQuestion(q: { question: string; type?: unknown } | und
   return !!q && (q.type === "fraction" || fractionsIn(q.question).length > 0);
 }
 
+/** R2-8 item 4: ages 5–8 get one sentence of a hint (read aloud on request). */
+export function firstSentence(text: string): string {
+  const t = text.trim();
+  return t.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t;
+}
+
 export type FeedbackTone = "correct" | "incorrect" | "saved" | "shown";
 export interface Feedback {
   tone: FeedbackTone;

@@ -15,14 +15,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { centreTimezone } from "@/lib/academic/route-helpers";
+import { centreTimezone, zonedParts } from "@/lib/academic/route-helpers";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel } from "@/lib/tutoring/levels";
 import { starsForStudent } from "@/lib/rewards/load";
 import { canJoinOnline, isAbsent, noticeLabel } from "@/lib/absences";
 import { recentAttendance } from "@/lib/parent-sessions";
 import { catchUpLine } from "@/lib/parent-session";
-import { chronoAge, expectedYear, levelGap, periodRanges } from "@/lib/supervisor-analytics";
+import { chronoAge, levelGap, periodRanges } from "@/lib/supervisor-analytics";
+import { expectedSchoolYear } from "@/lib/academic/school-terms";
 import { dayRangeInZone, formatInZone } from "@/lib/academic/timezone";
 import { payLabel, readPaymentInstructions } from "@/lib/payment-instructions";
 import {
@@ -63,14 +64,16 @@ export default async function ParentDashboardPage() {
   const { user } = session;
   if (user.role !== "PARENT") redirect("/dashboard");
 
-  const [children, jar, tz] = await Promise.all([
+  const [children, jar, tz, centre] = await Promise.all([
     prisma.user.findMany({
       where: { parentId: user.id, role: "STUDENT" },
-      select: { id: true, name: true, dateOfBirth: true },
+      select: { id: true, name: true, dateOfBirth: true, foundationYear: true },
       orderBy: { name: "asc" },
     }),
     cookies(),
     centreTimezone(user.centerId),
+    // How families pay (WF-12) and the centre's school terms (R2-4)
+    prisma.center.findUnique({ where: { id: user.centerId }, select: { settings: true } }),
   ]);
   const child = selectedChild(children, jar.get(CHILD_COOKIE)?.value);
 
@@ -84,10 +87,14 @@ export default async function ParentDashboardPage() {
   }
 
   const now = new Date();
-  const term = periodRanges("term", now, tz).current;
+  const settings = centre?.settings ?? null;
+  const term = periodRanges("term", now, tz, settings).current;
   const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
+  const calendarYear = zonedParts(now, tz).year;
+  // R2-4: the school year (recorded, else from date of birth with the cut-off), the same all year
+  const expectedYr = expectedSchoolYear(child.dateOfBirth, child.foundationYear, calendarYear);
 
-  const [placements, recent, next, attendance, homework, catchup, unpaid, stars, termStars, centre] = await Promise.all([
+  const [placements, recent, next, attendance, homework, catchup, unpaid, stars, termStars] = await Promise.all([
     prisma.studentAgeAssessment.findMany({
       where: { studentId: child.id, status: { not: "ARCHIVED" } },
       select: {
@@ -159,11 +166,11 @@ export default async function ParentDashboardPage() {
       orderBy: { session: { startTime: "asc" } },
     }),
     prisma.attendanceRecord.findMany({
-      where: { studentId: child.id, status: { in: [...MARKED] }, session: { startTime: { gte: term.start, lte: now } } },
+      where: { studentId: child.id, status: { in: [...MARKED] }, session: { startTime: { gte: term.start, lte: term.end } } },
       select: { status: true },
     }),
     prisma.homeworkAssignment.findMany({
-      where: { studentId: child.id, dueDate: { gte: term.start, lte: now } },
+      where: { studentId: child.id, dueDate: { gte: term.start, lte: term.end } },
       select: { status: true },
     }),
     prisma.catchUpPackage.findFirst({
@@ -179,9 +186,7 @@ export default async function ParentDashboardPage() {
     }),
     // Tutor recognition: the latest star and how many this term (no XP, no ranks)
     starsForStudent(child.id, 1),
-    prisma.tutorStar.count({ where: { studentId: child.id, createdAt: { gte: term.start } } }),
-    // How families pay (WF-12): the button says "Pay now" only when the centre has said how
-    prisma.center.findUnique({ where: { id: user.centerId }, select: { settings: true } }),
+    prisma.tutorStar.count({ where: { studentId: child.id, createdAt: { gte: term.start, lte: term.end } } }),
   ]);
 
   // ── How {child} is going ───────────────────────────────────────────────────
@@ -206,7 +211,7 @@ export default async function ParentDashboardPage() {
       subject: p.subject,
       name: subjectName(p.subject),
       level,
-      expected: age === null ? null : `Age-expected: ${yearName(expectedYear(age))}`,
+      expected: expectedYr === null ? null : `Age-expected: ${yearName(expectedYr)}`,
       tag: gap === null ? null : progressTag(gap),
       done: lp.mastered,
       total: lp.required,
@@ -218,14 +223,14 @@ export default async function ParentDashboardPage() {
   let chart: ParentView["chart"] = null;
   const charted = [...placements].sort((a, b) => b.historyLog.length - a.historyLog.length)[0];
   if (charted && child.dateOfBirth) {
-    const terms = termPoints(now, tz);
+    const terms = termPoints(now, tz, settings);
     const history = [
       { at: charted.placedAt, year: (charted.initialAge ?? charted.currentAge).australianYear },
       ...charted.historyLog.map((h) => ({ at: h.createdAt, year: h.toAge.australianYear })),
       { at: now, year: charted.currentAge.australianYear },
     ];
     const level = levelByTerm(history, terms);
-    const expected = expectedByTerm(child.dateOfBirth, terms);
+    const expected = expectedByTerm(child, terms, calendarYear);
     const axis = level.some((x) => x !== null) ? yearAxis([...level, ...expected]) : null;
     if (axis) chart = { subject: subjectName(charted.subject), labels: terms.map((t) => t.label), level, expected, ...axis };
   }

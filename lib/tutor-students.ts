@@ -1,4 +1,4 @@
-// @featuretrace:tutor-students — My Students rows: school year from age, average level gap across subjects, flags as words.
+// @featuretrace:tutor-students — My Students rows: school year (recorded, else from date of birth), average level gap across subjects, flags as words.
 // Layer: domain
 // Data flow: tutorStudentWhere (course enrolments + sessions, centre-scoped) → User (dob) + StudentAgeAssessment (current levels) + help / homework / catch-ups / attendance counts → table row
 // Related: app/dashboard/tutor/students/page.tsx
@@ -10,6 +10,7 @@ import { subjectLabel } from "@/lib/subjects";
 import { levelProgress } from "@/lib/academic/promotion-readiness";
 import type { Prisma } from "@prisma/client";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
+import { expectedSchoolYear } from "@/lib/academic/school-terms";
 
 /**
  * The tutor's students: enrolled in one of the tutor's courses, or booked into a session the tutor runs
@@ -26,21 +27,17 @@ export function tutorStudentWhere(tutorId: string, centreId: string): Prisma.Use
   };
 }
 
-// The same maths as lib/supervisor-analytics.ts (chronoAge, levelGap, expectedYear), kept here because that module
+// The same maths as lib/supervisor-analytics.ts (chronoAge, levelGap), kept here because that module
 // imports the database helpers and this one is also used by client components.
 const YEAR_MS = 365.25 * 86_400_000;
 /** Age in years as a decimal. */
 export const chronoAge = (dob: Date, now: Date): number => (now.getTime() - dob.getTime()) / YEAR_MS;
 const levelGap = (age: number, ageYear: number, ageMonth: number) => Math.round((ageYear + ageMonth / 12 - age) * 10) / 10;
-const expectedYear = (age: number) => Math.max(0, Math.min(12, Math.floor(age) - 5));
 
-/** "Foundation", "Year 5" — the year a child of this age is usually in (no school year is stored). */
-export function schoolYearLabel(dob: Date | null, now: Date): string | null {
-  if (!dob) return null;
-  const age = chronoAge(dob, now);
-  if (age < 0) return null;
-  const y = expectedYear(age);
-  return y === 0 ? "Foundation" : `Year ${y}`;
+/** "Foundation", "Year 5": the recorded school year, else from date of birth with the cut-off (R2-4: same all year). */
+export function schoolYearLabel(dob: Date | null, foundationYear: number | null | undefined, calendarYear: number): string | null {
+  const y = expectedSchoolYear(dob, foundationYear, calendarYear);
+  return y === null ? null : y === 0 ? "Foundation" : `Year ${y}`;
 }
 
 /** Mean of (level − age) in years across the student's subjects; null without a birthday or a placement. */

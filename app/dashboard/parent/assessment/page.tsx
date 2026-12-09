@@ -10,10 +10,11 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { centreTimezone } from "@/lib/academic/route-helpers";
+import { centreTimezone, zonedParts } from "@/lib/academic/route-helpers";
 import { CHILD_COOKIE, selectedChild } from "@/lib/parent-child";
 import { levelLabel, yearLevelRange, type LevelSource } from "@/lib/tutoring/levels";
-import { chronoAge, expectedYear, levelGap } from "@/lib/supervisor-analytics";
+import { chronoAge, levelGap } from "@/lib/supervisor-analytics";
+import { expectedSchoolYear } from "@/lib/academic/school-terms";
 import { CHANGE_WORDS, completionsAtLevel, levelStory, progressTag, subjectName, yearName } from "@/lib/parent-overview";
 import { lessonVerdict, levelProgress, nextStepText, VERDICT_LABEL } from "@/lib/academic/promotion-readiness";
 import { withLessonsRequired } from "@/lib/academic/promotion-readiness-db";
@@ -38,7 +39,7 @@ export default async function ParentAssessmentPage() {
   if (user.role !== "PARENT") redirect("/dashboard");
 
   const [children, jar, tz] = await Promise.all([
-    prisma.user.findMany({ where: { parentId: user.id, role: "STUDENT" }, select: { id: true, name: true, dateOfBirth: true }, orderBy: { name: "asc" } }),
+    prisma.user.findMany({ where: { parentId: user.id, role: "STUDENT" }, select: { id: true, name: true, dateOfBirth: true, foundationYear: true }, orderBy: { name: "asc" } }),
     cookies(),
     centreTimezone(user.centerId),
   ]);
@@ -107,6 +108,8 @@ export default async function ParentAssessmentPage() {
   // Families see Year levels only: every level becomes a label here, so no assessment age reaches the browser.
   const family = (age: LevelSource) => levelLabel(age, "FAMILY");
   const age = child.dateOfBirth ? chronoAge(child.dateOfBirth, now) : null;
+  // R2-4: the school year (recorded, else from date of birth with the cut-off), the same all year
+  const expectedYr = expectedSchoolYear(child.dateOfBirth, child.foundationYear, zonedParts(now, tz).year);
   // R2-1: "Mastered" only at the child's pass mark; below it "Needs another go".
   const passMark = ((await masteryRulesFor(user.centerId, [child.id])).get(child.id) ?? DEFAULT_RULES).passMark;
   const lessonWords = (c: Parameters<typeof lessonVerdict>[0]) => {
@@ -131,7 +134,7 @@ export default async function ParentAssessmentPage() {
         subject: p.subject,
         name: subjectName(p.subject),
         level,
-        expected: age === null ? null : `Age-expected: ${yearName(expectedYear(age))}`,
+        expected: expectedYr === null ? null : `Age-expected: ${yearName(expectedYr)}`,
         tag: gap === null ? null : progressTag(gap),
         done: lp.mastered,
         total: lp.required,

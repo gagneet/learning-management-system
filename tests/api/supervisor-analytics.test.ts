@@ -7,7 +7,6 @@ import {
   attendanceWeeks,
   compactAud,
   countDelta,
-  expectedYear,
   markingBacklog,
   mergeRisk,
   parsePeriod,
@@ -39,27 +38,15 @@ describe("parsePeriod", () => {
 });
 
 describe("periodRanges", () => {
-  it("term = the calendar quarter in centre time, compared with the same elapsed time last term", () => {
-    const r = periodRanges("term", NOW, TZ);
-    expect(r.label).toBe("Term 4");
+  it("term = the centre's school term (R2-4; detailed cases in tests/api/school-terms.test.ts)", () => {
+    const r = periodRanges("term", NOW, TZ, null);
+    expect(r.label).toBe("Term 4 2026");
     expect(r.vsLabel).toBe("vs Term 3");
-    expect(r.current.start.toISOString()).toBe("2026-09-30T14:00:00.000Z"); // 1 Oct 00:00 AEST (+10)
     expect(r.current.end).toBe(NOW);
-    expect(r.previous.start.toISOString()).toBe("2026-06-30T14:00:00.000Z"); // 1 Jul 00:00 AEST
-    const elapsed = NOW.getTime() - r.current.start.getTime();
-    expect(r.previous.end.getTime() - r.previous.start.getTime()).toBe(elapsed);
-  });
-
-  it("Term 1 compares with Term 4 of the previous year (negative month wraps correctly; review on #88)", () => {
-    const feb = new Date("2026-02-10T01:00:00Z");
-    const r = periodRanges("term", feb, TZ);
-    expect(r.current.start.toISOString()).toBe("2025-12-31T13:00:00.000Z"); // 1 Jan 2026 00:00 AEDT (+11)
-    expect(r.previous.start.toISOString()).toBe("2025-09-30T14:00:00.000Z"); // 1 Oct 2025 00:00 AEST (+10)
-    expect(r.vsLabel).toBe("vs Term 4");
   });
 
   it("week starts on Monday in centre time", () => {
-    const r = periodRanges("week", NOW, TZ);
+    const r = periodRanges("week", NOW, TZ, null);
     expect(r.current.start.toISOString()).toBe("2026-11-29T13:00:00.000Z"); // Mon 30 Nov 00:00 AEDT
     expect(r.label).toBe("Week of 30 Nov");
     expect(r.previous.start.toISOString()).toBe("2026-11-22T13:00:00.000Z");
@@ -67,17 +54,16 @@ describe("periodRanges", () => {
   });
 
   it("year starts on 1 January; Term 1 compares with Term 4 of last year", () => {
-    const y = periodRanges("year", NOW, TZ);
+    const y = periodRanges("year", NOW, TZ, null);
     expect(y.label).toBe("2026");
     expect(y.current.start.toISOString()).toBe("2025-12-31T13:00:00.000Z");
-    const t1 = periodRanges("term", new Date("2026-02-10T00:00:00Z"), TZ);
-    expect(t1.label).toBe("Term 1");
+    const t1 = periodRanges("term", new Date("2026-02-10T00:00:00Z"), TZ, null);
+    expect(t1.label).toBe("Term 1 2026");
     expect(t1.vsLabel).toBe("vs Term 4");
-    expect(t1.previous.start.toISOString()).toBe("2025-09-30T14:00:00.000Z");
   });
 
   it("the three periods give different ranges", () => {
-    const starts = (["week", "term", "year"] as const).map((p) => periodRanges(p, NOW, TZ).current.start.getTime());
+    const starts = (["week", "term", "year"] as const).map((p) => periodRanges(p, NOW, TZ, null).current.start.getTime());
     expect(new Set(starts).size).toBe(3);
   });
 });
@@ -111,24 +97,18 @@ describe("progressByYear", () => {
     const { rows, counted } = progressByYear(
       [
         { dob: dob(10.5), levels: [{ ageYear: 8, ageMonth: 1 }] }, // Year 5, gap ≈ −2.4 → behind2
-        { dob: dob(10.2), levels: [{ ageYear: 10, ageMonth: 1 }, { ageYear: 11, ageMonth: 1 }] }, // avg gap ≈ +0.4 → within
-        { dob: dob(7.1), levels: [{ ageYear: 9, ageMonth: 1 }] }, // Year 2, gap ≈ +2 → ahead
+        { dob: dob(10.4), levels: [{ ageYear: 10, ageMonth: 1 }, { ageYear: 11, ageMonth: 1 }] }, // born July 2016: Year 5, avg gap ≈ +0.2 → within
+        { dob: dob(7.1), levels: [{ ageYear: 9, ageMonth: 1 }] }, // born Oct 2019: Year 1, gap ≈ +2 → ahead
         { dob: null, levels: [{ ageYear: 9, ageMonth: 1 }] }, // no DOB: not counted
         { dob: dob(9), levels: [] }, // not placed: not counted
       ],
       NOW,
+      TZ,
     );
     expect(counted).toBe(3);
     expect(rows.map((r) => r.label)).toEqual(["F–Year 2", "Year 5–6"]);
     expect(rows[0].values.ahead).toBe(1);
     expect(rows[1]).toMatchObject({ n: 2, values: { behind2: 1, behind1: 0, within: 1, ahead: 0 } });
-  });
-
-  it("expectedYear: age 5 is Foundation, 10 is Year 5, capped at Year 12", () => {
-    expect(expectedYear(5.4)).toBe(0);
-    expect(expectedYear(10.9)).toBe(5);
-    expect(expectedYear(19)).toBe(12);
-    expect(expectedYear(3)).toBe(0);
   });
 });
 
