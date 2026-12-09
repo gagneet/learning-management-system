@@ -1,4 +1,4 @@
-# R2-14: One format, one name, and quiet after sign-out (in progress, P3)
+# R2-14: One format, one name, and quiet after sign-out (done in 2.1.1, P3)
 
 | # | Seen | Change |
 |---|---|---|

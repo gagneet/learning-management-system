@@ -1,4 +1,4 @@
-# R2-10: Parent: small things that mislead (in progress, P3)
+# R2-10: Parent: small things that mislead (done in 2.1.1, P3)
 
 | # | Seen (Robert Johnson, child Jane) | Cause / change |
 |---|---|---|
