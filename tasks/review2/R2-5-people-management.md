@@ -34,4 +34,4 @@ CSV template per user type and a per-row result (https://help.managebac.com/hc/e
 - Positive: family + two children; staff added and seen in the planner's tutor list; import dry run then apply
 - Edge: a parent who is also a tutor (one email, two roles?) — decide; twins with the same name; moving a student to another centre
 
-**Decision needed**: one sign-in with several roles, or one account per role (today: one role per account).
+**Decision (2026-12-09)**: one account per role, as today. A person with two roles has two accounts.

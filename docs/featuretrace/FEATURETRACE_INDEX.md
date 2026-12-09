@@ -21,7 +21,7 @@
 | `catchups` | 2 | service, test | — | — |
 | `centre-privacy` | 4 | frontend, router, service, test | — | — |
 | `centre-time` | 11 | frontend, test, unknown | — | — |
-| `charts` | 8 | domain, frontend, test | — | — |
+| `charts` | 9 | domain, frontend, test | — | — |
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
 | `demo-logins` | 3 | domain, frontend, test | — | — |
@@ -59,6 +59,7 @@
 | `session-reopen` | 3 | router, service, test | — | — |
 | `session-report` | 12 | domain, frontend, router, service, test | — | — |
 | `session-wrap-up` | 12 | domain, frontend, router, service, test, unknown | — | — |
+| `skill-map` | 20 | config, domain, frontend, router, seed, service | — | — |
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |
 | `student-home` | 9 | domain, frontend, service, test | — | — |

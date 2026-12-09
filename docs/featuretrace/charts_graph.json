@@ -1,7 +1,7 @@
 {
   "tag": "charts",
   "generated_by": "repolens featuretrace map",
-  "node_count": 8,
+  "node_count": 9,
   "nodes": [
     {
       "file": "components/charts/AttendanceStrip.tsx",
@@ -115,6 +115,19 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/charts-render.test.ts",
+      "tag": "charts",
+      "layer": "test",
+      "description": "R2-2: what the charts draw (ticks, edge labels, steps, dots, one-category figure, small groups).",
+      "data_flow": "tests → LineChart · BarChart · StackedBars (renderToStaticMarkup) (global)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/charts-scale.test.ts",
       "tag": "charts",
       "layer": "test",
@@ -208,6 +221,12 @@
       "to": "components/ui/SeatBar.tsx",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "tests/api/charts-render.test.ts",
+      "to": "LineChart · BarChart · StackedBars (renderToStaticMarkup) (global)",
+      "type": "data_flow",
+      "label": "tests → LineChart · BarChart · StackedBars (renderToStaticMarkup) (global)"
     },
     {
       "from": "tests/api/charts-scale.test.ts",

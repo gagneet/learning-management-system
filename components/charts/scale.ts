@@ -20,6 +20,19 @@ export function niceMax(max: number): number {
   return Number((n * mag).toPrecision(12));
 }
 
+/**
+ * R2-2: a 0-based axis for `max` with about `n` steps. `whole` (counts) keeps every tick a whole number, so a max of 19
+ * gives 0, 5, 10, 15, 20 and a max of 1 gives 0 and 1, never 4.8 or 0.25.
+ */
+export function axisTicks(max: number, n = 4, whole = false): { top: number; ticks: number[] } {
+  const steps = Math.max(1, Math.floor(n));
+  const nice = niceMax(max);
+  const step = whole ? Math.max(1, Math.ceil(nice / steps)) : nice / steps;
+  const top = whole ? Math.max(step, step * Math.ceil(Math.max(0, max) / step)) : nice;
+  const count = Math.round(top / step);
+  return { top, ticks: Array.from({ length: count + 1 }, (_, i) => Number((i * step).toPrecision(12))) };
+}
+
 /** Linear map from a domain to a range. A flat domain maps everything to the start of the range. */
 export function linear([d0, d1]: [number, number], [r0, r1]: [number, number]): (v: number) => number {
   const span = d1 - d0;

@@ -1,0 +1,146 @@
+{
+  "group": "skill-steps",
+  "build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
+  "complete": false,
+  "note": "A feature group is a route area named by its first path segment, not a business feature.",
+  "pages": [],
+  "endpoints": [
+    {
+      "method": "PATCH",
+      "path": "/api/v1/skill-steps/{code}",
+      "handlers": [
+        {
+          "symbol": "PATCH",
+          "file": "app/api/v1/skill-steps/[code]/route.ts",
+          "line": 22
+        }
+      ],
+      "callers": [
+        "app/admin/skill-map/StepEditor.tsx:21"
+      ],
+      "stores": [
+        "AgeAssessmentLesson",
+        "AuditEvent",
+        "SkillStep"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    }
+  ],
+  "files": [
+    {
+      "path": "app/admin/skill-map/StepEditor.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/api/v1/skill-steps/[code]/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209150000_skill_map/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
+    }
+  ],
+  "stores": [
+    {
+      "name": "SkillStep",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AgeAssessmentLesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    }
+  ],
+  "calls_to_other_groups": [],
+  "gaps": [],
+  "debugging": {
+    "mode": "static guidance; no code or production instrumentation is installed",
+    "impact_query": "repolens analyze --query skill-steps",
+    "traces": [
+      {
+        "request": "PATCH /api/v1/skill-steps/{code}",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/admin/skill-map/StepEditor.tsx:21",
+          "PATCH /api/v1/skill-steps/{code}",
+          "app/api/v1/skill-steps/[code]/route.ts:22",
+          "AgeAssessmentLesson",
+          "AuditEvent",
+          "SkillStep"
+        ],
+        "caller_locations": [
+          "app/admin/skill-map/StepEditor.tsx:21"
+        ],
+        "handler_locations": [
+          "app/api/v1/skill-steps/[code]/route.ts:22"
+        ],
+        "stores": [
+          "AgeAssessmentLesson",
+          "AuditEvent",
+          "SkillStep"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      }
+    ],
+    "diagnostics": [],
+    "safe_runtime_fields_if_instrumented": [
+      "trace or request id",
+      "route template",
+      "HTTP method",
+      "status code",
+      "duration",
+      "error class",
+      "store operation"
+    ],
+    "do_not_record": [
+      "request or response bodies",
+      "authorization headers",
+      "cookies",
+      "secrets"
+    ]
+  },
+  "unknowns": [
+    "Business purpose and rules: the source shows what the code touches, not why.",
+    "Authorization: middleware, guards and server-action checks are not modelled.",
+    "Request and response shapes the source does not declare as models.",
+    "Runtime behaviour: which branches run, feature flags, environment configuration."
+  ]
+}

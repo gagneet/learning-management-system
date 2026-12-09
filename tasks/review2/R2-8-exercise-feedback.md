@@ -1,5 +1,7 @@
 # R2-8: Exercise feedback that helps on the second try (mostly done in CUR-8, P2)
 
+**Decision (2026-12-09)**: three wrong tries before the worked answer (as built in CUR-8, PR #128: `revealAfter`, fewer when a multiple-choice question would run out of options).
+
 **Seen (Mia, 5–8, "Quick practice", 4 number questions)**
 - A wrong number: "That number doesn't match. Try again." The second and third wrong tries get the same sentence. Tries are
   unlimited; the right answer is never shown and no hint appears.

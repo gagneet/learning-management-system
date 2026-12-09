@@ -169,7 +169,7 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
                 xLabels={v.chart.labels}
                 series={[
                   { label: v.chart.subject, color: "#5B4FC4", values: v.chart.level },
-                  { label: "Age-expected", color: SERIES.reference, values: v.chart.expected, dashed: true },
+                  { label: "Age-expected", color: SERIES.reference, values: v.chart.expected, dashed: true, step: true },
                 ]}
                 min={v.chart.min}
                 max={v.chart.max}

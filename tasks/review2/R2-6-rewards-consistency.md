@@ -1,5 +1,7 @@
 # R2-6: Rewards that match what students actually do (todo, P2)
 
+**Decision (2026-12-09)**: a badge already awarded is kept when moderation later changes the mark that earned it.
+
 **Seen**
 - All three band students: "Badges 0 of 8". The eight badges are about courses ("Complete your first course", "Early Adopter",
   "Help 5 classmates"); "First Steps: complete your first lesson (not yet)" sits beside "5 lessons mastered".

@@ -27,10 +27,22 @@ export function BarChart({
   max?: number;
   format?: (v: number) => string;
 }) {
+  const table = { columns: ["", valueLabel], rows: data.map((d) => [d.label, format(d.value)]) };
+  // R2-2: one category is a figure, not a chart with one bar.
+  if (data.length === 1 && !reference) {
+    return (
+      <ChartFrame title={title} note={note} action={action} table={table}>
+        <p className="flex items-baseline gap-2 py-2">
+          <span className="text-[26px] font-semibold leading-tight text-ink dark:text-white">{format(data[0].value)}</span>
+          <span className="text-sm text-ink-2 dark:text-gray-300">{data[0].label}</span>
+        </p>
+      </ChartFrame>
+    );
+  }
   const top = max ?? niceMax(Math.max(0, ...data.map((d) => d.value), reference?.value ?? 0));
   const refColor = reference?.color ?? "#2E7D4F";
   return (
-    <ChartFrame title={title} note={note} action={action} table={{ columns: ["", valueLabel], rows: data.map((d) => [d.label, format(d.value)]) }}>
+    <ChartFrame title={title} note={note} action={action} table={table}>
       <div className="relative flex items-end gap-2.5 border-b border-line pl-7 dark:border-gray-600" style={{ height }}>
         {reference && (
           <>

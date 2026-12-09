@@ -30,27 +30,28 @@ mindmap
       m20["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
       m21["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
       m22["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m23["prisma/schema.prisma"]
-    m24["Code: frontend"]
-      m25["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
-      m26["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
-    m27["Stores"]
-      m28["AgePromotionTest (PostgreSQL table)"]
-      m29["User (PostgreSQL table)"]
-      m30["AgePromotionAttempt (PostgreSQL table)"]
-      m31["XPTransaction (PostgreSQL table)"]
-      m32["GamificationProfile (PostgreSQL table)"]
-      m33["StudentAgeAssessment (PostgreSQL table)"]
-      m34["Notification (PostgreSQL table)"]
-      m35["AssessmentAge (PostgreSQL table)"]
-      m36["AuditEvent (PostgreSQL table)"]
-      m37["AgeAssessmentLesson (PostgreSQL table)"]
-      m38["AgeAssessmentHistory (PostgreSQL table)"]
-    m39["Gaps"]
-      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/attempts/route"]
-      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/route.ts"]
+      m23["prisma/migrations/20261209150000_skill_map/migration.sql"]
+      m24["prisma/schema.prisma"]
+    m25["Code: frontend"]
+      m26["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
+      m27["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
+    m28["Stores"]
+      m29["AgePromotionTest (PostgreSQL table)"]
+      m30["User (PostgreSQL table)"]
+      m31["AgePromotionAttempt (PostgreSQL table)"]
+      m32["XPTransaction (PostgreSQL table)"]
+      m33["GamificationProfile (PostgreSQL table)"]
+      m34["StudentAgeAssessment (PostgreSQL table)"]
+      m35["Notification (PostgreSQL table)"]
+      m36["AssessmentAge (PostgreSQL table)"]
+      m37["AuditEvent (PostgreSQL table)"]
+      m38["AgeAssessmentLesson (PostgreSQL table)"]
+      m39["AgeAssessmentHistory (PostgreSQL table)"]
+    m40["Gaps"]
+      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/attempts/route"]
       m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/route.ts"]
-      m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/route.ts"]
+      m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/#91;id#93;/route.ts"]
+      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/promotion-tests/route.ts"]
 ```
 
 ## Endpoints
@@ -86,6 +87,7 @@ None found.
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
+| prisma/migrations/20261209150000_skill_map/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

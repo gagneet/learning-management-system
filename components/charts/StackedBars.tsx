@@ -18,6 +18,8 @@ export interface StackRow {
   values: Record<string, number>;
   /** Short text at the end of a horizontal row (e.g. the number of students). */
   aside?: string;
+  /** Too few students to read as a share: the bar is greyed out (R2-2). */
+  dim?: boolean;
 }
 
 const fill = (s: StackSeries) =>
@@ -90,8 +92,11 @@ export function StackedBars({
       <div className="mt-3 flex flex-col gap-2.5">
         {rows.map((r, i) => (
           <div key={r.label} className={`grid ${asides ? "grid-cols-[72px_minmax(0,1fr)_36px]" : "grid-cols-[72px_minmax(0,1fr)]"} items-center gap-3 text-[13px]`}>
-            <span className="truncate text-ink dark:text-gray-100">{r.label}</span>
-            <div className="flex h-5 overflow-hidden rounded-md bg-subtle dark:bg-gray-700">
+            <span className="truncate text-ink dark:text-gray-100">
+              {r.label}
+              {r.dim && <span className="sr-only"> (small group)</span>}
+            </span>
+            <div className={`flex h-5 overflow-hidden rounded-md bg-subtle dark:bg-gray-700 ${r.dim ? "opacity-40" : ""}`} title={r.dim ? "small group" : undefined}>
               {series.map((s, j) =>
                 cells[i][j] > 0 ? (
                   <span

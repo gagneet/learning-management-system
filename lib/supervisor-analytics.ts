@@ -269,18 +269,25 @@ export interface Delta {
   tone: DeltaTone;
 }
 
-/** "+14% vs Term 3" (green when up, amber when down). Null when there is nothing to compare with. */
+/** Below this earlier value a percentage misleads (1 → 132 is "+13100%"): say where it came from instead (R2-2). */
+export const MIN_PERCENT_BASE = 10;
+const MAX_PERCENT = 999;
+
+/** "+14% vs Term 3" (green when up, amber when down); "Up from 1 (vs Term 3)" on a tiny baseline; capped at ±999%. Null without a baseline. */
 export function percentDelta(current: number, previous: number, vs: string, higherIsBetter = true): Delta | null {
   if (!(previous > 0)) return null;
+  if (current === previous) return { text: `No change ${vs}`, tone: "neutral" };
+  const tone: DeltaTone = current > previous === higherIsBetter ? "up" : "warn";
+  if (previous < MIN_PERCENT_BASE) return { text: `${current > previous ? "Up" : "Down"} from ${previous} (${vs})`, tone };
   const change = Math.round(((current - previous) / previous) * 100);
   if (change === 0) return { text: `No change ${vs}`, tone: "neutral" };
-  const better = change > 0 === higherIsBetter;
-  return { text: `${change > 0 ? "+" : "−"}${Math.abs(change)}% ${vs}`, tone: better ? "up" : "warn" };
+  const size = Math.abs(change) > MAX_PERCENT ? `${MAX_PERCENT}%+` : `${Math.abs(change)}%`;
+  return { text: `${change > 0 ? "+" : "−"}${size} ${vs}`, tone };
 }
 
-/** "+9 vs Term 3" for counts (green when up). Null when both are zero. */
+/** "+9 vs Term 3" for counts (green when up). Null when the earlier period had none: there is nothing to compare with (R2-2). */
 export function countDelta(current: number, previous: number, vs: string): Delta | null {
-  if (current === 0 && previous === 0) return null;
+  if (previous === 0) return null;
   const d = current - previous;
   if (d === 0) return { text: `No change ${vs}`, tone: "neutral" };
   return { text: `${d > 0 ? "+" : "−"}${Math.abs(d)} ${vs}`, tone: d > 0 ? "up" : "warn" };

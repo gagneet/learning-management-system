@@ -22,15 +22,16 @@ mindmap
       m12["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
       m13["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
       m14["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m15["prisma/schema.prisma"]
-    m16["Code: frontend"]
-      m17["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
-    m18["Stores"]
-      m19["AgeAssessmentLesson (PostgreSQL table)"]
-      m20["AuditEvent (PostgreSQL table)"]
-      m21["Exercise (PostgreSQL table)"]
-    m22["Gaps"]
-      m23["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/route.ts"]
+      m15["prisma/migrations/20261209150000_skill_map/migration.sql"]
+      m16["prisma/schema.prisma"]
+    m17["Code: frontend"]
+      m18["app/admin/assessments/#91;levelId#93;/AssessmentLevelDetailClient.tsx"]
+    m19["Stores"]
+      m20["AgeAssessmentLesson (PostgreSQL table)"]
+      m21["AuditEvent (PostgreSQL table)"]
+      m22["Exercise (PostgreSQL table)"]
+    m23["Gaps"]
+      m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/lessons/#91;lessonId#93;/route.ts"]
 ```
 
 ## Endpoints
@@ -57,6 +58,7 @@ None found.
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
+| prisma/migrations/20261209150000_skill_map/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

@@ -178,6 +178,20 @@ describe("deltas", () => {
     expect(percentDelta(100, 100, "vs Term 3")?.tone).toBe("neutral");
   });
 
+  it("R2-2 negative: a tiny baseline is not a percentage, and no delta is above ±999%", () => {
+    expect(percentDelta(132, 1, "vs Term 3")).toEqual({ text: "Up from 1 (vs Term 3)", tone: "up" });
+    expect(percentDelta(2, 9, "vs Term 3")).toEqual({ text: "Down from 9 (vs Term 3)", tone: "warn" });
+    expect(percentDelta(5000, 10, "vs Term 3")).toEqual({ text: "+999%+ vs Term 3", tone: "up" });
+    expect(percentDelta(9, 10, "vs Term 3")?.text).toBe("−10% vs Term 3");
+    // Words give the direction, tone whether it is good: lower-is-better and falling = "Down", green (as "−10%" is).
+    expect(percentDelta(2, 9, "vs Term 3", false)).toEqual({ text: "Down from 9 (vs Term 3)", tone: "up" });
+    expect(percentDelta(90, 100, "vs Term 3", false)).toEqual({ text: "−10% vs Term 3", tone: "up" });
+  });
+
+  it("R2-2 negative: no count comparison against an empty earlier period", () => {
+    expect(countDelta(16, 0, "vs 2025")).toBeNull();
+  });
+
   it("countDelta: signed difference", () => {
     expect(countDelta(186, 177, "vs Term 3")).toEqual({ text: "+9 vs Term 3", tone: "up" });
     expect(countDelta(3, 5, "vs last week")).toEqual({ text: "−2 vs last week", tone: "warn" });
