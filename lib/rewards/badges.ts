@@ -86,6 +86,6 @@ async function notifyEarned(studentId: string, names: string[]) {
     ...(student?.parentId ? [createNotification("CHILD_BADGE_EARNED", student.parentId, { badgeName, studentName: student.name ?? "Your child", studentId })] : []),
   ]);
   await prisma.notification.createMany({
-    data: rows.map((n) => ({ type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { badgeName: n.data?.badgeName ?? null } })),
+    data: rows.map((n) => ({ type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { ...n.data } })),
   });
 }

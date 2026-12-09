@@ -129,6 +129,8 @@ describe("awardBadgesFor", () => {
     expect(rows.map((r: { userId: string }) => r.userId)).toEqual(["s1", "p1"]);
     expect(rows[0].message).toContain("Level Up");
     expect(rows[1].message).toBe('Mia Chen earned the "Level Up" badge.');
+    // Review on #140: the stored data keeps who earned it, for re-rendering.
+    expect(rows[1].data).toMatchObject({ badgeName: "Level Up", studentName: "Mia Chen" });
 
     // Marking again: already held, nobody is told twice.
     vi.clearAllMocks();
