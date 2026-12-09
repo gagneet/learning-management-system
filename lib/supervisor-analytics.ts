@@ -7,6 +7,7 @@
 // Tests: tests/api/supervisor-analytics.test.ts
 import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
 import { gapBucket, type GapBucket } from "@/components/charts/scale";
+import { dateKeyInZone, expectedSchoolYear, termEnd, termStart, termsFor } from "@/lib/academic/school-terms";
 
 export type Period = "week" | "term" | "year";
 
@@ -31,12 +32,14 @@ export interface PeriodRanges {
   current: Range;
   /** The same elapsed time into the previous period, so partial periods compare fairly. */
   previous: Range;
-  /** "Term 4", "Week of 30 Nov", "2026". */
+  /** "Term 4 2026", "Week of 30 Nov", "2026". */
   label: string;
   /** "vs Term 3", "vs last week", "vs 2025". */
   vsLabel: string;
-  /** "this term" / "this week" / "this year" (KPI labels). */
+  /** "this term" ("last term" in the holidays) / "this week" / "this year" (KPI labels). */
   thisLabel: string;
+  /** R2-4: the term comes from the built-in NSW dates because the centre set none ("(default NSW dates)"). */
+  defaultTerms: boolean;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -52,40 +55,56 @@ function mondayParts(now: Date, tz: string): { year: number; month: number; day:
 }
 
 /**
- * Date ranges for the period switch, in the centre's timezone. Terms follow calendar quarters
- * (Term 1 = Jan–Mar … Term 4 = Oct–Dec), which is close to the Australian school terms.
+ * Date ranges for the period switch, in the centre's timezone. A term is the centre's school term (R2-4,
+ * Center.settings.terms, default NSW dates): the current one, or in the holidays the most recent one, against the previous term.
  */
-export function periodRanges(period: Period, now: Date, tz: string): PeriodRanges {
+export function periodRanges(period: Period, now: Date, tz: string, centreSettings: unknown): PeriodRanges {
   const p = zonedParts(now, tz);
   let start: Date;
+  let end = now;
   let prevStart: Date;
+  let prevCap: Date;
   let label: string;
   let vsLabel: string;
   let thisLabel: string;
+  let defaultTerms = false;
   if (period === "week") {
     const m = mondayParts(now, tz);
     start = zonedTimeToUtc(m.year, m.month, m.day, 0, 0, tz);
     prevStart = zonedTimeToUtc(m.year, m.month, m.day - 7, 0, 0, tz);
+    prevCap = start;
     label = `Week of ${m.day} ${MONTHS[m.month]}`;
     vsLabel = "vs last week";
     thisLabel = "this week";
   } else if (period === "year") {
     start = zonedTimeToUtc(p.year, 0, 1, 0, 0, tz);
     prevStart = zonedTimeToUtc(p.year - 1, 0, 1, 0, 0, tz);
+    prevCap = start;
     label = String(p.year);
     vsLabel = `vs ${p.year - 1}`;
     thisLabel = "this year";
   } else {
-    const q = Math.floor(p.month / 3);
-    start = zonedTimeToUtc(p.year, q * 3, 1, 0, 0, tz);
-    prevStart = zonedTimeToUtc(p.year, q * 3 - 3, 1, 0, 0, tz);
-    label = `Term ${q + 1}`;
-    vsLabel = `vs Term ${q === 0 ? 4 : q}`;
-    thisLabel = "this term";
+    const before = termsFor(centreSettings, p.year - 1);
+    const current = termsFor(centreSettings, p.year);
+    const all = [...before.terms.map((t) => ({ t, year: p.year - 1 })), ...current.terms.map((t) => ({ t, year: p.year }))];
+    const today = dateKeyInZone(now, tz);
+    // Terms are never empty (defaults), and last year's Term 4 always starts before today.
+    const i = all.map((x) => x.t.start <= today).lastIndexOf(true);
+    const cur = all[i];
+    const prev = all[i - 1] ?? cur;
+    start = termStart(cur.t, tz);
+    const curEnd = termEnd(cur.t, tz);
+    if (curEnd < now) end = curEnd;
+    prevStart = termStart(prev.t, tz);
+    prevCap = termEnd(prev.t, tz);
+    label = `Term ${cur.t.term} ${cur.year}`;
+    vsLabel = `vs Term ${prev.t.term}`;
+    thisLabel = end === now ? "this term" : "last term";
+    defaultTerms = (cur.year === p.year ? current : before).isDefault;
   }
-  const elapsed = Math.max(0, now.getTime() - start.getTime());
-  const prevEnd = new Date(Math.min(start.getTime(), prevStart.getTime() + elapsed));
-  return { current: { start, end: now }, previous: { start: prevStart, end: prevEnd }, label, vsLabel, thisLabel };
+  const elapsed = Math.max(0, end.getTime() - start.getTime());
+  const prevEnd = new Date(Math.min(prevCap.getTime(), prevStart.getTime() + elapsed));
+  return { current: { start, end }, previous: { start: prevStart, end: prevEnd }, label, vsLabel, thisLabel, defaultTerms };
 }
 
 export interface Bucket extends Range {
@@ -138,11 +157,6 @@ export function levelGap(age: number, ageYear: number, ageMonth: number): number
   return Math.round((ageYear + ageMonth / 12 - age) * 10) / 10;
 }
 
-/** The school year a child of this age is usually in: 5 → Foundation (0), 10 → Year 5, capped to Foundation–Year 12. */
-export function expectedYear(age: number): number {
-  return Math.max(0, Math.min(12, Math.floor(age) - 5));
-}
-
 export const YEAR_GROUPS: { label: string; lo: number; hi: number }[] = [
   { label: "F–Year 2", lo: 0, hi: 2 },
   { label: "Year 3–4", lo: 3, hi: 4 },
@@ -154,6 +168,8 @@ export const YEAR_GROUPS: { label: string; lo: number; hi: number }[] = [
 
 export interface ProgressStudent {
   dob: Date | null;
+  /** R2-4: the recorded school year (User.foundationYear) wins over date of birth. */
+  foundationYear?: number | null;
   /** Current level of each placement. */
   levels: { ageYear: number; ageMonth: number }[];
 }
@@ -168,7 +184,8 @@ export interface ProgressRow {
  * Student progress vs level by year group: each placed student with a date of birth counts once,
  * in the bucket of their average gap across subjects. Empty year groups are left out.
  */
-export function progressByYear(students: ProgressStudent[], now: Date): { rows: ProgressRow[]; counted: number } {
+export function progressByYear(students: ProgressStudent[], now: Date, tz: string): { rows: ProgressRow[]; counted: number } {
+  const calendarYear = zonedParts(now, tz).year;
   const rows: ProgressRow[] = YEAR_GROUPS.map((g) => ({ label: g.label, values: { behind2: 0, behind1: 0, within: 0, ahead: 0 }, n: 0 }));
   let counted = 0;
   for (const s of students) {
@@ -176,7 +193,7 @@ export function progressByYear(students: ProgressStudent[], now: Date): { rows: 
     const age = chronoAge(s.dob, now);
     if (age < 0) continue;
     const gap = s.levels.reduce((a, l) => a + levelGap(age, l.ageYear, l.ageMonth), 0) / s.levels.length;
-    const year = expectedYear(age);
+    const year = expectedSchoolYear(s.dob, s.foundationYear, calendarYear) ?? 0;
     const gi = YEAR_GROUPS.findIndex((g) => year >= g.lo && year <= g.hi);
     if (gi === -1) continue;
     rows[gi].values[gapBucket(gap)] += 1;
@@ -311,11 +328,20 @@ export function attendanceRate(statuses: string[]): number | null {
   return Math.round((marked.filter((s) => PRESENT.has(s)).length / marked.length) * 1000) / 10;
 }
 
+/** One week of the attendance strip: attended, missed, or a school-holiday week the student wasn't there (R2-4). */
+export type AttendanceWeek = boolean | "holiday";
+
 /**
  * Attendance over the last `weeks` weeks, oldest first: attended when the student was present in any
  * session that week, missed when they were only marked absent/excused. Weeks with nothing marked are left out.
+ * R2-4: with `isHoliday`, a week wholly in the school holidays without attendance is "holiday", not missed.
  */
-export function attendanceWeeks(records: { at: Date; status: string }[], now: Date, weeks = 8): boolean[] {
+export function attendanceWeeks(
+  records: { at: Date; status: string }[],
+  now: Date,
+  weeks = 8,
+  isHoliday?: (start: Date, end: Date) => boolean,
+): AttendanceWeek[] {
   const slots: (boolean | null)[] = Array.from({ length: weeks }, () => null);
   for (const r of records) {
     if (!MARKED.has(r.status)) continue;
@@ -324,7 +350,14 @@ export function attendanceWeeks(records: { at: Date; status: string }[], now: Da
     const i = weeks - 1 - ago;
     slots[i] = slots[i] === true || PRESENT.has(r.status);
   }
-  return slots.filter((s): s is boolean => s !== null);
+  const out: AttendanceWeek[] = [];
+  slots.forEach((s, i) => {
+    if (s === null) return;
+    const ago = weeks - 1 - i;
+    const end = new Date(now.getTime() - ago * 7 * DAY);
+    out.push(s === false && isHoliday?.(new Date(end.getTime() - 7 * DAY), end) ? "holiday" : s);
+  });
+  return out;
 }
 
 export interface RiskSignal {

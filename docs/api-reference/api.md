@@ -386,6 +386,29 @@ Turns the switch on or off for the caller's centre (from the session). Audited.
 
 **Response (200):** the saved value. **Errors:** 400 (not a boolean, or `centreId` in the body), 401, 403
 
+### Centre settings: school terms (R2-4)
+
+#### GET /api/academic/centre-settings/terms
+The caller's centre's term dates for this year and next (centre time). A year the centre hasn't set comes from the built-in
+NSW public school dates (eastern division) with `isDefault: true`.
+
+**Authorization:** `CENTRE_SETTINGS_MANAGE` permission
+
+**Response (200):**
+```json
+{ "years": [{ "year": 2026, "isDefault": true, "terms": [{ "term": 1, "start": "2026-02-02", "end": "2026-04-02" }, "…"] }] }
+```
+
+#### PUT /api/academic/centre-settings/terms
+Saves one year's four terms into `Center.settings.terms[year]` for the caller's centre (from the session). Audited.
+
+**Authorization:** `CENTRE_SETTINGS_MANAGE` permission
+
+**Request Body:** `{ "year": 2027, "terms": [{ "term": 1, "start": "2027-02-10", "end": "2027-04-09" }, …4 terms] }`
+(calendar days, inclusive; terms 1–4 in order, start ≤ end, no overlap, all inside the year)
+
+**Response (200):** `{ year, terms, isDefault: false }`. **Errors:** 400 (invalid dates), 401, 403 (no permission, or `centreId` in the body)
+
 ---
 
 ## v2 Endpoints (2.0.0-beta.3)
