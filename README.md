@@ -15,6 +15,7 @@ A comprehensive web-based platform for managing courses, users, and learning con
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 
 ### Coming in 2.2.0
+- **Invitations and import** (R2-5c): people set their own password from an invitation link (7 days, single-use; a new link is the reset); Users → Import families from a CSV with a dry run first; parents are asked for photo and recording permissions on their home at first sign-in.
 - **Assessor demo and consistent demo data** (R2-11, R2-13): the assessor has work, moderation and turnaround charts after a seed; the turnaround tile and the queue agree; plans in whole five minutes; `npm run seed:check`.
 - **Badges that match tutoring** (R2-6): First Steps, Level Up, Caught Up, Never Give Up and Ten Sessions, awarded as the work happens (student and parent told once); one name, Mastery points, on every page; no points-derived level.
 - **Ages 5–8 past Home** (R2-9): "Your tutor knows. They are coming." on a second help tap and a Help is coming card on Home; tutor-led steps without Start; sessions and lessons in the band's words (no minutes, difficulty or codes); Courses only when enrolled; a prize-shop-off page instead of a 404.

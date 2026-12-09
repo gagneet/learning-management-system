@@ -60,6 +60,7 @@ model Center {
   sessionReports SessionReport[]
   paperWork               PaperWork[]
   guardianConsents        GuardianConsent[]
+  invitations             Invitation[]
   workMarks               WorkMark[]             @relation("CentreWorkMarks")
   tutorStars              TutorStar[]            @relation("CentreTutorStars")
   groupGoals              GroupGoal[]            @relation("CentreGroupGoals")
@@ -219,6 +220,7 @@ model User {
   paperMarked   PaperWork[] @relation("PaperWorkMarker")
 
   consentsAsStudent GuardianConsent[] @relation("ConsentStudent")
+  invitations       Invitation[]
   consentsGiven     GuardianConsent[] @relation("ConsentGuardian")
   consentsRecorded  GuardianConsent[] @relation("ConsentRecorder")
   workMarks         WorkMark[]        @relation("WorkMarkMarker")
@@ -2442,6 +2444,23 @@ model GuardianConsent {
   withdrawnAt   DateTime?
 
   @@index([studentId, kind])
+  @@index([centreId])
+}
+
+/// R2-5c: a link to set a first password (or a new one). Only the sha256 of the token is kept; 7 days, single-use.
+model Invitation {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  centreId    String
+  centre      Center    @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
   @@index([centreId])
 }
 

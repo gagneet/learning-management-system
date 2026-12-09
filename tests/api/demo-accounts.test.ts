@@ -34,7 +34,7 @@ describe("/login page", () => {
   it("renders no credentials when demo logins are off", async () => {
     process.env = { ...OLD, DEMO_LOGINS: "false" };
     const { default: LoginPage } = await import("@/app/login/page");
-    const html = renderToStaticMarkup(LoginPage());
+    const html = renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve({}) }));
     expect(html).not.toContain("Try a demo account");
     expect(html).not.toContain("admin123");
     expect(html).not.toContain("@lms.com");
@@ -42,6 +42,11 @@ describe("/login page", () => {
   it("renders the buttons when on", async () => {
     process.env = { ...OLD, DEMO_LOGINS: "true" };
     const { default: LoginPage } = await import("@/app/login/page");
-    expect(renderToStaticMarkup(LoginPage())).toContain("Assessor");
+    expect(renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve({}) }))).toContain("Assessor");
+  });
+  it("R2-5c: after an invitation, ?password=set says the password is set", async () => {
+    const { default: LoginPage } = await import("@/app/login/page");
+    expect(renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve({ password: "set" }) }))).toContain("Password set");
+    expect(renderToStaticMarkup(await LoginPage({ searchParams: Promise.resolve({}) }))).not.toContain("Password set");
   });
 });

@@ -4,6 +4,7 @@
 // Related: app/api/v1/consents/route.ts
 //          app/api/sessions/[id]/video/create/route.ts
 //          app/api/academic/paper-work/route.ts
+//          app/dashboard/parent/page.tsx (R2-5c: childrenAwaitingConsent, the first-sign-in card)
 // Tests: tests/api/tutoring-consent.test.ts
 import type { ConsentKind, Prisma, PrismaClient } from "@prisma/client";
 
@@ -46,4 +47,18 @@ export async function recordingBlockers(
 ): Promise<{ id: string; name: string }[]> {
   const missing = new Set(await studentsWithoutConsent(db, enrolments.map((e) => e.student.id), "RECORDING"));
   return enrolments.filter((e) => missing.has(e.student.id)).map((e) => ({ id: e.student.id, name: e.student.name ?? "Student" }));
+}
+
+/**
+ * R2-5c: the ids from `studentIds` with no decision yet (granted or refused, current policy) for a kind the Permissions page
+ * asks. The parent home shows "Before your child's first session…" until none are left.
+ */
+export async function childrenAwaitingConsent(db: Db, studentIds: string[]): Promise<string[]> {
+  if (studentIds.length === 0) return [];
+  const rows = await db.guardianConsent.findMany({
+    where: { studentId: { in: studentIds }, kind: { in: [...CONSENT_KINDS] }, policyVersion: CONSENT_POLICY_VERSION },
+    select: { studentId: true, kind: true },
+  });
+  const decided = new Set(rows.map((r) => `${r.studentId}:${r.kind}`));
+  return studentIds.filter((id) => CONSENT_KINDS.some((k) => !decided.has(`${id}:${k}`)));
 }
