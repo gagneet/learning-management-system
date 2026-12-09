@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { recordWork } from "@/lib/tutoring/work-record";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
 import { payLessonMastery } from "@/lib/rewards/mastery";
+import { awardBadgesFor } from "@/lib/rewards/badges";
 import { lessonStrand, rubricFor, RUBRIC_MAX, validateRubricMark, type Criterion } from "./rubrics";
 import { persistMark, type MarkDb } from "./claim";
 import { sortQueue, type QueueItem, type Turnaround } from "./queue";
@@ -285,6 +286,8 @@ export async function saveMark(input: SaveMarkInput): Promise<SaveMarkResult> {
         });
         await refreshLessonProgress(l.placement);
         await payLessonMastery({ studentId: l.placement.studentId, centreId: input.centreId, completionId: input.itemId, percentage: pct, title: l.lesson.title });
+        // R2-6: a re-release after moderation may lower the mark; a badge already earned is kept (decision 2026-12-09).
+        await awardBadgesFor(l.placement.studentId, input.centreId);
         break;
       }
       case "PROMOTION":

@@ -1,3 +1,4 @@
+import { awardBadgesFor } from '@/lib/rewards/badges';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
@@ -193,6 +194,8 @@ export async function POST(request: NextRequest) {
           afterState: { sessionId, studentId, status },
           centreId: sessionData.centreId,
         });
+        // R2-6: a session attended can earn the sessions badge.
+        if (status === 'PRESENT' || status === 'LATE') await awardBadgesFor(studentId, sessionData.centreId);
       } catch (error: unknown) {
         console.error('Error marking attendance record:', error);
         results.errors.push({

@@ -161,7 +161,7 @@ export async function loadStudentHome(
       where: { studentId: user.id, centreId, session: { startTime: { gte: runFrom, lte: now } } },
       select: { status: true, session: { select: { startTime: true } }, catchUpPackage: { select: { status: true } } },
     }),
-    settings.enabled ? prisma.badgeAward.count({ where: { userId: user.id } }) : Promise.resolve(0),
+    settings.enabled ? prisma.badgeAward.count({ where: { userId: user.id, badge: { isActive: true } } }) : Promise.resolve(0),
     settings.enabled ? prisma.tutorStar.count({ where: { studentId: user.id } }) : Promise.resolve(0),
     prisma.studentGoal.findMany({
       where: { studentId: user.id },

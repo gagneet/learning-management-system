@@ -7,11 +7,12 @@
 // Tests: tests/api/student-awards.test.ts
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Award, BookOpen, Calculator, FlaskConical, PenLine, Sparkles, Star, TrendingUp, Users, type LucideIcon } from "lucide-react";
+import { Award, BookOpen, CalendarCheck, Calculator, Clock, FlaskConical, Footprints, PenLine, RotateCcw, Sparkles, Star, TrendingUp, Users, type LucideIcon } from "lucide-react";
 import type { BadgeCategory, TuitionSubject } from "@prisma/client";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { MASTERY_RULES, type BadgeTile, type Certificates, type PrizeState } from "@/lib/student-awards";
 import type { SubjectLevel } from "@/lib/student-home";
+import type { BadgeRule } from "@/lib/config/gamification";
 import ChoosePrizeButton from "./ChoosePrizeButton";
 
 export interface PrizeView {
@@ -33,11 +34,15 @@ export interface AwardsViewData {
   prizeShop: boolean;
   balance: number;
   prizes: PrizeView[];
+  /** R2-6: the 5–8 band sees each badge as a picture with one short line (its name). */
+  young?: boolean;
 }
 
 const CARD = "rounded-card-student border border-[#E2E8E6] bg-white dark:border-gray-700 dark:bg-gray-800";
 const SUBJECT_ICON: Partial<Record<TuitionSubject, LucideIcon>> = { MATHEMATICS: Calculator, SCIENCE: FlaskConical, STEM: FlaskConical, WRITING: PenLine };
 const BADGE_ICON: Record<BadgeCategory, LucideIcon> = { COMPLETION: Sparkles, MASTERY: TrendingUp, SOCIAL: Users, SPECIAL: Star, STREAK: Award };
+/** One picture per badge in the tutoring set; anything else falls back to its category. */
+const RULE_ICON: Record<BadgeRule, LucideIcon> = { lessons_mastered: Footprints, level_finished: TrendingUp, catchup_on_time: Clock, tried_again: RotateCcw, sessions_attended: CalendarCheck };
 
 function Section({ title, icon, aside, children }: { title: string; icon?: ReactNode; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -95,7 +100,7 @@ export function PrizeShelf({ prizes, aside }: { prizes: PrizeView[]; aside?: Rea
 }
 
 export default function AwardsView({ data }: { data: AwardsViewData }) {
-  const { levels, points, badges, certificates, stars, prizeShop, prizes } = data;
+  const { levels, points, badges, certificates, stars, prizeShop, prizes, young = false } = data;
   const earnedCount = badges.filter((b) => b.earned).length;
 
   return (
@@ -153,28 +158,29 @@ export default function AwardsView({ data }: { data: AwardsViewData }) {
           ) : (
             <ul className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
               {badges.map((b) => {
-                const Icon = BADGE_ICON[b.category];
+                const Icon = b.rule ? RULE_ICON[b.rule] : BADGE_ICON[b.category];
                 return (
                   <li
                     key={b.id}
-                    className={`flex items-center gap-3.5 rounded-2xl border p-3.5 ${
+                    data-badge={b.rule ?? b.category}
+                    className={`flex items-center gap-3.5 rounded-2xl border p-3.5 ${young ? "flex-col text-center" : ""} ${
                       b.earned ? "border-[#E2E8E6] bg-white dark:border-gray-600 dark:bg-gray-800" : "border-[#EEF2F1] bg-[#F6F8F7] dark:border-gray-700 dark:bg-gray-900"
                     }`}
                   >
                     <span
-                      className={`flex h-[54px] w-[54px] flex-none items-center justify-center rounded-full ${
+                      className={`flex ${young ? "h-[80px] w-[80px]" : "h-[54px] w-[54px]"} flex-none items-center justify-center rounded-full ${
                         b.earned ? "bg-[#FFF1C9] text-[#8A5A00]" : "bg-[#EEF2F1] text-ink-3 dark:bg-gray-700 dark:text-gray-400"
                       }`}
                       aria-hidden="true"
                     >
-                      <Icon className="h-[26px] w-[26px]" />
+                      <Icon className={young ? "h-10 w-10" : "h-[26px] w-[26px]"} />
                     </span>
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <strong className={`text-sm font-semibold ${b.earned ? "text-ink dark:text-white" : "text-ink-2 dark:text-gray-300"}`}>
                         {b.name}
                         <span className="sr-only">{b.earned ? " (earned)" : " (not yet)"}</span>
                       </strong>
-                      <span className="text-xs leading-snug text-ink-2 dark:text-gray-300">{b.criteria}</span>
+                      {!young && <span className="text-xs leading-snug text-ink-2 dark:text-gray-300">{b.criteria}</span>}
                     </div>
                   </li>
                 );

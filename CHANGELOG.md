@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Badges that match tutoring** (R2-6): five badges a student can actually earn: First Steps (first lesson mastered), Level
+  Up (every lesson of a level mastered), Caught Up (a catch-up finished by its due date), Never Give Up (a lesson mastered
+  after the tutor chose Repeat) and Ten Sessions (10 sessions attended). They are awarded as the lesson is marked, the wrap-up
+  or attendance is saved or the catch-up is finished, and the student and their parent are told once. None compares children
+  or pays points; a badge stays when moderation later changes the mark; nothing is awarded while the centre's rewards are off.
+  The course-era badges are archived (kept for students who hold them, no longer listed). Ages 5–8 see each badge as a picture
+  with its name. One name for the number, **Mastery points**, on My awards, My prizes, the profile and the tutor's student
+  page; the profile no longer prints a points-derived "Level" or "XP to next level". The awards page lists every way to earn
+  points (tutor stars included). `lib/rewards/badges.ts`, `lib/config/gamification.ts`; migration
+  `20261211110000_r2_6_tutoring_badges` (data only). Seed: points are the sum of each student's seeded point events and badges
+  come from the seeded records (`prisma/seed-rewards.ts`).
 - **Ages 5–8 past Home, and tries after hand-in** (R2-9, R2-8): a second tap on "I need help" no longer shows an error:
   the button says "Your tutor knows. They are coming." and Home shows a **Help is coming** card until the tutor resolves it.
   A step led by the tutor says "With your tutor" and has no Start button. My Sessions, the session page and the lesson page

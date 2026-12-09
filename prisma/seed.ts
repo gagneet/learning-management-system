@@ -12,7 +12,8 @@ import { levelTestRows, seedSkillMap, seedStartingPointChecks, skillLessons } fr
 import { seedSkillTutors } from './seed-skill-tutors';
 import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place, ENGLISH_LIVE } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
-import { calculateLevel } from '../lib/config/gamification';
+import { TUTORING_BADGES, calculateLevel } from '../lib/config/gamification';
+import { seedPointsAndBadges } from './seed-rewards';
 import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
 import { seedTimetable, seedParents, seedMonthlyFees } from './seed-demo-term';
 import { oneOffSessions, type OneOffSession } from './seed-one-off-sessions';
@@ -3190,51 +3191,15 @@ async function main() {
   console.log('  ✓ Pending approval workflows');
   console.log('  ✓ Complete audit trail for compliance');
 
-  // Seed badge definitions (Phase 1 - Enhanced Gamification)
+  // R2-6: the tutoring badge set (lib/config/gamification.ts); anything else is archived, never deleted.
+  // Badges are awarded at the end by seedPointsAndBadges, from the seeded records, as the product would.
   console.log('🎖️  Seeding badge definitions...');
-
-  const BADGE_DEFINITIONS = [
-    // Completion badges
-    { name: 'First Steps', description: 'Complete your first lesson', category: 'COMPLETION', tier: 'BRONZE', xpValue: 10, criteria: { type: 'lesson_count', count: 1 } },
-    { name: 'Course Conqueror', description: 'Complete your first course', category: 'COMPLETION', tier: 'SILVER', xpValue: 100, criteria: { type: 'course_completion', count: 1 } },
-    { name: 'Learning Legend', description: 'Complete 5 courses', category: 'COMPLETION', tier: 'GOLD', xpValue: 500, criteria: { type: 'course_completion', count: 5 } },
-    // Streak badges
-    { name: 'Week Warrior', description: '7-day attendance streak', category: 'STREAK', tier: 'BRONZE', xpValue: 50, criteria: { type: 'attendance_streak', days: 7 } },
-    { name: 'Month Master', description: '30-day attendance streak', category: 'STREAK', tier: 'SILVER', xpValue: 200, criteria: { type: 'attendance_streak', days: 30 } },
-    { name: 'Dedication Champion', description: '100-day attendance streak', category: 'STREAK', tier: 'PLATINUM', xpValue: 1000, criteria: { type: 'attendance_streak', days: 100 } },
-    // Mastery badges
-    { name: 'Perfect Score', description: 'Get 100% on a quiz', category: 'MASTERY', tier: 'GOLD', xpValue: 50, criteria: { type: 'quiz_perfect', count: 1 } },
-    { name: 'Quiz Master', description: 'Get 100% on 10 quizzes', category: 'MASTERY', tier: 'PLATINUM', xpValue: 500, criteria: { type: 'quiz_perfect', count: 10 } },
-    // Social badges
-    { name: 'Helpful Friend', description: 'Help 5 classmates', category: 'SOCIAL', tier: 'SILVER', xpValue: 25, criteria: { type: 'peer_help', count: 5 } },
-    { name: 'Team Player', description: 'Participate in 10 group activities', category: 'SOCIAL', tier: 'GOLD', xpValue: 100, criteria: { type: 'group_activity', count: 10 } },
-    // Special badges
-    { name: 'Early Adopter', description: 'One of the first 100 users', category: 'SPECIAL', tier: 'PLATINUM', xpValue: 100, criteria: { type: 'user_id_range', max: 100 } },
-  ];
-
-  for (const badge of BADGE_DEFINITIONS) {
-    await prisma.badgeDefinition.upsert({
-      where: { name: badge.name },
-      update: badge,
-      create: badge,
-    });
+  for (const badge of TUTORING_BADGES) {
+    const row = { ...badge, criteria: { ...badge.criteria }, isActive: true };
+    await prisma.badgeDefinition.upsert({ where: { name: badge.name }, update: row, create: row });
   }
-
-  console.log(`✅ Seeded ${BADGE_DEFINITIONS.length} badge definitions`);
-
-  // Badge awards (catalogue badges only; one per student per badge)
-  const badgeId = async (name: string) => (await prisma.badgeDefinition.findUniqueOrThrow({ where: { name } })).id;
-  const firstSteps = await badgeId('First Steps');
-  const perfectScore = await badgeId('Perfect Score');
-  await prisma.badgeAward.createMany({
-    data: [
-      { userId: student1.id, badgeId: firstSteps },
-      { userId: student1.id, badgeId: perfectScore },
-      { userId: student2.id, badgeId: firstSteps },
-      { userId: student4.id, badgeId: firstSteps },
-    ],
-    skipDuplicates: true,
-  });
+  await prisma.badgeDefinition.updateMany({ where: { name: { notIn: TUTORING_BADGES.map((b) => b.name) } }, data: { isActive: false } });
+  console.log(`✅ Seeded ${TUTORING_BADGES.length} badge definitions`);
 
   // =============================================================================
   // COMPLEX EDGE CASES (Phase 3)
@@ -3798,6 +3763,9 @@ async function main() {
   console.log(`✅ Live session "${liveSession.title}" for teacher@lms.com with ${liveCount} students; ${stars} tutor stars; class goal`);
   await enableSupervisorMoney(prisma, center1.id);
   console.log('  Main Campus: supervisors can see money (Centre Settings → Staff access)');
+  // R2-6 / R2-13 #8: last, so every seeded lesson, goal, star and redemption is in the points and badges.
+  const rewards = await seedPointsAndBadges(prisma);
+  console.log(`✅ Mastery points from ${rewards.events} seeded events for ${rewards.students} students; ${rewards.badges} badges awarded`);
   console.log('  Age-band students (password student123): student.young@lms.com (5–8), student.middle@lms.com (9–13), student.teen@lms.com (14+)');
 }
 
