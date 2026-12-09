@@ -21,7 +21,7 @@
 | `catchups` | 2 | service, test | — | — |
 | `centre-privacy` | 4 | frontend, router, service, test | — | — |
 | `centre-time` | 11 | frontend, test, unknown | — | — |
-| `charts` | 8 | domain, frontend, test | — | — |
+| `charts` | 9 | domain, frontend, test | — | — |
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
 | `demo-logins` | 3 | domain, frontend, test | — | — |

@@ -1,7 +1,8 @@
 // @featuretrace:charts — Scale maths behind the plain SVG/flex charts (no chart library).
 // Layer: test
 // Related: components/charts/scale.ts
-import { diverging, gapBucket, gapTone, linePath, linear, niceMax, pct, seatTicks, stackPercents } from "@/components/charts/scale";
+import {
+  axisTicks, diverging, gapBucket, gapTone, linePath, linear, niceMax, pct, seatTicks, stackPercents } from "@/components/charts/scale";
 
 describe("niceMax", () => {
   it("rounds a maximum up to a readable axis top", () => {
@@ -91,5 +92,19 @@ describe("linePath", () => {
     expect(linePath([[0, 10], [5, 20], [10, 15]])).toBe("M0 10L5 20L10 15");
     expect(linePath([[0, 10], null, [10, 15], [20, 5]])).toBe("M0 10M10 15L20 5");
     expect(linePath([])).toBe("");
+  });
+});
+
+describe("axisTicks (R2-2)", () => {
+  it("positive: counts get whole, evenly spaced ticks from 0", () => {
+    expect(axisTicks(19, 4, true)).toEqual({ top: 20, ticks: [0, 5, 10, 15, 20] });
+    expect(axisTicks(1, 4, true)).toEqual({ top: 1, ticks: [0, 1] });
+    expect(axisTicks(6, 4, true)).toEqual({ top: 6, ticks: [0, 2, 4, 6] });
+    expect(axisTicks(5, 4, true)).toEqual({ top: 6, ticks: [0, 2, 4, 6] });
+  });
+  it("edge: all zero → a 0–1 axis; fractions keep quarter steps; large values stay whole", () => {
+    expect(axisTicks(0, 4, true)).toEqual({ top: 1, ticks: [0, 1] });
+    expect(axisTicks(0.7, 4, false)).toEqual({ top: 0.8, ticks: [0, 0.2, 0.4, 0.6, 0.8] });
+    expect(axisTicks(1234, 4, true).ticks).toEqual([0, 400, 800, 1200, 1600]);
   });
 });

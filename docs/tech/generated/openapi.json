@@ -8338,7 +8338,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:384"
+          "app/dashboard/supervisor/SupervisorAnalyticsView.tsx:396"
         ],
         "x-repolens-stores": [
           {

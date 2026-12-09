@@ -67,6 +67,9 @@ export interface SupervisorView {
 }
 
 const UNPLACED_SHOWN = 10;
+/** R2-2: a year group smaller than this is greyed out: one student is not a share. */
+const SMALL_GROUP = 3;
+const REASONS_SHOWN = 2;
 
 /** CSV of this overview for the selected period (same data and money rules). */
 export const EXPORT_HREF = "/api/v1/supervisor-overview/export";
@@ -135,18 +138,21 @@ function ProgressCard({ progress }: { progress: SupervisorView["progress"] }) {
       title="Student progress vs. level"
       note={`by year group · ${progress.counted} student${progress.counted === 1 ? "" : "s"}`}
       series={GAP_BUCKETS.map((b) => ({ key: b.key, label: b.label, color: b.color }))}
-      rows={progress.rows.map((r) => ({ label: r.label, values: r.values, aside: String(r.n) }))}
+      rows={progress.rows.map((r) => ({ label: r.label, values: r.values, aside: String(r.n), dim: r.n < SMALL_GROUP }))}
       mode="percent"
       inlineLabels={false}
     />
   );
 }
 
-function RevenueCard({ revenue }: { revenue: NonNullable<SupervisorView["revenue"]> }) {
+/** R2-2: the revenue chart's span (its buckets: revenueBuckets), which is not the KPI period. */
+const REVENUE_SPAN: Record<Period, string> = { week: "last 6 weeks", term: "last 6 months", year: "last 12 months" };
+
+function RevenueCard({ revenue, period }: { revenue: NonNullable<SupervisorView["revenue"]>; period: Period }) {
   return (
     <StackedBars
       title="Revenue & outstanding fees"
-      note="AUD"
+      note={`AUD · ${REVENUE_SPAN[period]}`}
       orientation="vertical"
       mode="absolute"
       height={196}
@@ -200,18 +206,17 @@ function TutorCard({ tutors, href }: { tutors: TutorRow[]; href: string | null }
                       {t.avg === null ? (
                         <span className="text-xs text-ink-3 dark:text-gray-400">No sessions</span>
                       ) : (
-                        <div className="relative h-3.5 rounded bg-subtle dark:bg-gray-700">
-                          <span
-                            className="absolute inset-y-0 left-0 rounded"
-                            style={{ width: `${w}%`, background: t.avg > EFFECTIVE_GROUP_SIZE ? SERIES.overCapacity : "#C0601A" }}
-                            aria-hidden="true"
-                          />
-                          <span className="absolute -inset-y-[3px] w-0.5 bg-ink dark:bg-white" style={{ left: `${ideal}%` }} aria-hidden="true" />
-                          <span
-                            // Past ~8 the number sits inside the (light amber) bar, in ink in every theme.
-                            className={`absolute -top-px font-mono text-[11px] text-ink ${w > 80 ? "" : "dark:text-white"}`}
-                            style={{ left: w > 80 ? `calc(${w}% - 30px)` : `calc(${w}% + 6px)` }}
-                          >
+                        // R2-2: the value after the bar, so the ideal marker never strikes through it.
+                        <div className="flex items-center gap-2">
+                          <div className="relative h-3.5 flex-1 rounded bg-subtle dark:bg-gray-700">
+                            <span
+                              className="absolute inset-y-0 left-0 rounded"
+                              style={{ width: `${w}%`, background: t.avg > EFFECTIVE_GROUP_SIZE ? SERIES.overCapacity : "#C0601A" }}
+                              aria-hidden="true"
+                            />
+                            <span className="absolute -inset-y-[3px] w-0.5 bg-ink dark:bg-white" style={{ left: `${ideal}%` }} aria-hidden="true" />
+                          </div>
+                          <span className="w-8 shrink-0 text-right font-mono text-[11px] text-ink dark:text-white">
                             {t.avg.toFixed(1)}
                             {t.avg > EFFECTIVE_GROUP_SIZE && <span className="sr-only"> (above {EFFECTIVE_GROUP_SIZE})</span>}
                           </span>
@@ -304,10 +309,17 @@ function RiskCard({ risk }: { risk: NonNullable<SupervisorView["risk"]> }) {
                   </th>
                   <td className="py-2.5 pr-3 text-ink-2 dark:text-gray-300">{r.year ?? "—"}</td>
                   <td className="py-2.5 pr-3">
+                    {/* R2-2: two reasons and "+N more" keep a student to one or two lines; the rest stay for screen readers. */}
                     <ul className="flex flex-wrap gap-1.5">
-                      {r.reasons.map((w) => (
+                      {r.reasons.slice(0, REASONS_SHOWN).map((w) => (
                         <li key={w} className="rounded-[10px] bg-subtle px-2 py-0.5 text-xs text-ink dark:bg-gray-700 dark:text-gray-100">{w}</li>
                       ))}
+                      {r.reasons.length > REASONS_SHOWN && (
+                        <li className="px-1 py-0.5 text-xs text-ink-2 dark:text-gray-300" title={r.reasons.slice(REASONS_SHOWN).join(" · ")}>
+                          <span aria-hidden="true">+{r.reasons.length - REASONS_SHOWN} more</span>
+                          <span className="sr-only">{r.reasons.slice(REASONS_SHOWN).join(", ")}</span>
+                        </li>
+                      )}
                     </ul>
                   </td>
                   <td className="py-2.5 pr-3">
@@ -365,7 +377,7 @@ function UnplacedCard({ unplaced }: { unplaced: SupervisorView["unplaced"] }) {
 
 export function SupervisorAnalyticsView({ v }: { v: SupervisorView }) {
   const progress = <ProgressCard key="progress" progress={v.progress} />;
-  const revenue = v.revenue ? <RevenueCard key="revenue" revenue={v.revenue} /> : null;
+  const revenue = v.revenue ? <RevenueCard key="revenue" revenue={v.revenue} period={v.period} /> : null;
   const charts = v.financeFirst ? [revenue, progress] : [progress, revenue];
 
   return (
@@ -410,7 +422,7 @@ export function SupervisorAnalyticsView({ v }: { v: SupervisorView }) {
 
       <div className={`grid gap-5 ${revenue ? "lg:grid-cols-2" : ""}`}>{charts}</div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <TutorCard tutors={v.tutors} href={v.tutorsHref} />
         <BacklogCard backlog={v.backlog} />
       </div>

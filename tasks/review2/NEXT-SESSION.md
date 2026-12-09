@@ -14,8 +14,8 @@ and what was checked in the code; treat "Seen" as a report to reproduce, not as 
 changing anything, and if a finding is wrong, say so in the slice file and skip it.
 
 Work in this order, one PR per slice (R2-5 is three PRs: 5a, 5b, 5c):
-  Release 2.0.1 (fixes):  R2-1, R2-3, R2-2, R2-7, R2-10, R2-14
-  Release 2.1.0 (features and seed):  R2-5a, R2-5b, R2-5c, R2-6, R2-11, R2-13, R2-8, R2-4, R2-9, R2-12
+  Release 2.1.1 (fixes; was "2.0.1" before 2.1.0 shipped):  R2-1, R2-3, R2-2, R2-7, R2-10, R2-14
+  Release 2.2.0 (features and seed; was "2.1.0"):  R2-5a, R2-5b, R2-5c, R2-6, R2-11, R2-13, R2-8, R2-4, R2-9, R2-12
 R2-11 and the promotion-test part of R2-13 need R2-1 merged first. R2-6 needs R2-1's "mastered" rule.
 
 Decisions already made (do not ask again):
@@ -25,11 +25,11 @@ Decisions already made (do not ask again):
   becomes ready, and Assessment Levels and the supervisor overview flag "no test for this level".
 - R2-3: do not store OVERDUE; derive it from due date, balance and the centre's day in one function, and use it everywhere.
 - R2-6: one name, "Mastery points"; level is always computed from points.
-Decisions to ask me before starting that slice (stop and ask, with your recommendation):
-- R2-5: one sign-in with several roles, or one account per role (today: one per account).
-- R2-4: where a student's school year comes from (recorded at enrolment, or age and a state cut-off date).
-- R2-6: after a mark is changed by moderation, is an awarded badge kept or removed.
-- R2-8: the number of tries before the worked answer is shown (the slice proposes 3).
+Decisions taken 2026-12-09 (were open; do not ask again):
+- R2-5: one account per role (as today).
+- R2-4: the school year is recorded at enrolment.
+- R2-6: a badge already awarded is kept when moderation later changes the mark.
+- R2-8: three wrong tries before the worked answer (shipped in CUR-8, PR #128).
 
 First task of the session, before R2-1: R2-11 says the assessor's Home tile ("4 in the queue, 1 past SLA") disagrees with the
 queue page (0). Find both queries and write the cause into R2-11-assessor-demo.md. Read-only.

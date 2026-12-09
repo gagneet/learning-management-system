@@ -22,6 +22,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_charts_render_test_ts["charts-render.test.ts<br/><small>R2-2: what the charts draw (ticks, edge labels, st…</small>"]
         n_tests_api_charts_scale_test_ts["charts-scale.test.ts<br/><small>Scale maths behind the plain SVG/flex charts (no c…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -32,6 +33,9 @@ flowchart LR
     n_flow_n_components_charts_scale_ts_0 --> n_flow_n_components_charts_scale_ts_1
     n_flow_n_components_charts_scale_ts_2["BarChart / DivergingBars / StackedBars / LineChart / SeatBar"]
     n_flow_n_components_charts_scale_ts_1 --> n_flow_n_components_charts_scale_ts_2
+    n_flow_n_tests_api_charts_render_test_ts_0["tests"]
+    n_flow_n_tests_api_charts_render_test_ts_1["LineChart · BarChart · StackedBars (renderToStaticMarkup) (global)"]
+    n_flow_n_tests_api_charts_render_test_ts_0 --> n_flow_n_tests_api_charts_render_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
     n_components_charts_AttendanceStrip_tsx -.- n_components_charts_scale_ts
@@ -47,5 +51,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_components_charts_scale_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_charts_scale_test_ts testClass
+    class n_tests_api_charts_render_test_ts,n_tests_api_charts_scale_test_ts testClass
 ```

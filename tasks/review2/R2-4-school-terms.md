@@ -1,5 +1,7 @@
 # R2-4: Terms are school terms; expected year follows the school year (todo, P2)
 
+**Decision (2026-12-09)**: the school year is recorded at enrolment (`User.schoolYear` or similar, asked by R2-5's add-student form).
+
 **Seen**: "Main Campus · Term 4", "vs Term 3", and the parent's "Term 1 … Term 4" chart. In code a term is a calendar quarter
 (`termPoints()` in `lib/parent-overview.ts`: "Terms 1–4 of the current year (calendar quarters)"). The parent chart's
 age-expected line moves from Year 4 to Year 5 between Term 1 and Term 2, because `expectedByTerm()` takes the child's age on the
