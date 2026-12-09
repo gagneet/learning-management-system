@@ -25,6 +25,9 @@ describe("one format (R2-14 #1)", () => {
     expect(formatInZone(at, "Australia/Sydney", "dayDate")).toBe("Tue 8 Dec");
     expect(formatInZone(at, "Australia/Perth", "dayDateTime")).toBe("Tue 8 Dec, 1:30 pm");
     expect(formatInZone(at, "Australia/Sydney", "date")).toBe("8 Dec 2026");
+    expect(formatInZone(at, "Australia/Sydney", "longDateTime")).toBe("Tuesday 8 December 2026, 4:30 pm");
+    expect(formatInZone(at, "Australia/Sydney", "longDate")).toBe("Tuesday 8 December 2026");
+    expect(formatInZone(at, "Australia/Sydney", "dayMonth")).toBe("8 Dec");
     expect(clock(at, "Australia/Sydney")).toBe("4:30 pm");
     expect(whenLabel(at, "Australia/Sydney")).toBe("Tue 8 Dec · 4:30 pm");
   });

@@ -51,8 +51,12 @@ export function formatInZone(value: Date | string | null | undefined, timeZone: 
   const instant = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(instant.getTime())) return "—";
   const zone = isValidTimeZone(timeZone) ? timeZone : DEFAULT_TIMEZONE;
-  // R2-14: one style everywhere: "Tue 8 Dec, 4:30 pm" (en-AU puts a comma after the weekday; the design has none).
-  return new Intl.DateTimeFormat("en-AU", { ...ZONED_FORMATS[format], timeZone: zone }).format(instant).replace(/^([A-Za-z]+),/, "$1");
+  // R2-14: one style everywhere: "Tue 8 Dec, 4:30 pm". en-AU puts a comma after the weekday (the design has none) and
+  // joins a long date to its time with " at "; both are normalised so every preset separates date and time with ", ".
+  return new Intl.DateTimeFormat("en-AU", { ...ZONED_FORMATS[format], timeZone: zone })
+    .format(instant)
+    .replace(/^([A-Za-z]+),/, "$1")
+    .replace(/ at (\d)/, ", $1");
 }
 
 /** Calendar parts of an instant as seen in `timeZone` (month is 0-based). Unknown zone → DEFAULT_TIMEZONE, as in formatInZone. */
