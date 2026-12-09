@@ -1,5 +1,9 @@
 # Next session (written 2026-12-09, after review 2)
 
+**Done (2026-12-09)**: every slice below shipped: R2-1, R2-2, R2-3, R2-7, R2-10, R2-14 in 2.1.1 and R2-4, R2-5a/b/c, R2-6,
+R2-8 (rest), R2-9, R2-11, R2-12, R2-13 in 2.2.0 (PRs #129–#144). 2.2.0 is deployed with migrations and a fresh seed. The prompt
+below is kept as a record; it is not the next task.
+
 Paste the prompt below into a new Claude Code session in `/home/gagneet/lms` (after `git pull`, so `tasks/review2/` is there).
 
 ---
