@@ -62,7 +62,11 @@ export default function GoalActions({
 
   function remove(): void {
     setRemoving(true);
-    timer.current = setTimeout(() => void send("DELETE"), UNDO_MS);
+    timer.current = setTimeout(async () => {
+      timer.current = null;
+      // A failed delete brings the goal back with the error, so the student can try again.
+      if (!(await send("DELETE"))) setRemoving(false);
+    }, UNDO_MS);
   }
 
   function undoRemove(): void {
@@ -75,7 +79,8 @@ export default function GoalActions({
     return (
       <p role="status" className="flex flex-wrap items-center gap-3 text-sm text-ink-2 dark:text-gray-300">
         Goal removed.
-        <button type="button" onClick={undoRemove} className={secondaryButton}>Undo</button>
+        {/* Once the delete is on its way, undo can no longer stop it. */}
+        <button type="button" onClick={undoRemove} disabled={busy} className={secondaryButton}>Undo</button>
       </p>
     );
   }
