@@ -17,7 +17,13 @@ flowchart LR
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
+    subgraph n_config["🔧 Config"]
+        n_lib_subjects_ts{"subjects.ts<br/><small>R2-10: one word per tuition subject on every scree…</small>"}
+    end
+    style n_config fill:#99f6e4,color:#134e4a
+
     subgraph n_test["🧪 Test"]
+        n_tests_api_parent_polish_test_ts["parent-polish.test.ts<br/><small>R2-10: parent pages tell the truth without a reloa…</small>"]
         n_tests_api_parent_sessions_test_ts["parent-sessions.test.ts<br/><small>Parent Sessions page: the child's upcoming session…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -46,6 +52,12 @@ flowchart LR
     n_flow_n_lib_parent_sessions_ts_1 --> n_flow_n_lib_parent_sessions_ts_2
     n_flow_n_lib_parent_sessions_ts_3["ParentSessionsView (centre-scoped)"]
     n_flow_n_lib_parent_sessions_ts_2 --> n_flow_n_lib_parent_sessions_ts_3
+    n_flow_n_lib_subjects_ts_0["SUBJECT_LABEL"]
+    n_flow_n_lib_subjects_ts_1["parent overview / levels, student home, tutor screens, planner (global)"]
+    n_flow_n_lib_subjects_ts_0 --> n_flow_n_lib_subjects_ts_1
+    n_flow_n_tests_api_parent_polish_test_ts_0["tests"]
+    n_flow_n_tests_api_parent_polish_test_ts_1["sessionRows · ParentSessionsView · completionsAtLevel · subjectName · ticket type words · ParentNav (centre-scoped)"]
+    n_flow_n_tests_api_parent_polish_test_ts_0 --> n_flow_n_tests_api_parent_polish_test_ts_1
     n_flow_n_tests_api_parent_sessions_test_ts_0["enrolment rows"]
     n_flow_n_tests_api_parent_sessions_test_ts_1["sessionRows"]
     n_flow_n_tests_api_parent_sessions_test_ts_0 --> n_flow_n_tests_api_parent_sessions_test_ts_1
@@ -65,5 +77,7 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_parent_sessions_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_parent_sessions_test_ts testClass
+    class n_tests_api_parent_polish_test_ts,n_tests_api_parent_sessions_test_ts testClass
+    classDef configClass fill:#99f6e4,stroke:#9ca3af,color:#134e4a
+    class n_lib_subjects_ts configClass
 ```

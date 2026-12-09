@@ -75,7 +75,7 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | GET | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:13 | none found | StudentAgeAssessment, User | exact |
-| POST | `/api/v1/student-placements/bulk` | app/api/v1/student-placements/bulk/route.ts:25 | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:121 | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
+| POST | `/api/v1/student-placements/bulk` | app/api/v1/student-placements/bulk/route.ts:25 | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:122 | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
 | GET | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:20 | none found | AgeLessonCompletion, StudentAgeAssessment | exact |
 | POST | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:128 | none found | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
 | GET | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:10 | none found | StudentAgeAssessment | exact |
@@ -136,7 +136,7 @@ Start with `repolens analyze --query student-placements`. If you add runtime tel
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `GET /api/v1/student-placements` | feature endpoint | no static caller found → GET /api/v1/student-placements → app/api/v1/student-placements/route.ts:13 → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/student-placements/bulk` | feature endpoint | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:121 → POST /api/v1/student-placements/bulk → app/api/v1/student-placements/bulk/route.ts:25 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-placements/bulk` | feature endpoint | app/dashboard/tutor/assessment/AssessmentGridClient.tsx:122 → POST /api/v1/student-placements/bulk → app/api/v1/student-placements/bulk/route.ts:25 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:20 → AgeLessonCompletion → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/student-placements` | feature endpoint | no static caller found → POST /api/v1/student-placements → app/api/v1/student-placements/route.ts:128 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-placements/{id}` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:10 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |

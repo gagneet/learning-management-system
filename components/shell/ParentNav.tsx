@@ -14,6 +14,20 @@ import Wayfinding, { useTrail } from "./Breadcrumbs";
 import ChildSwitcher from "./ChildSwitcher";
 import { activeHref } from "./SideNav";
 
+/** Tabs always shown; the rest sit in "More" below 1200 px. */
+const SHOWN = 4;
+const TAB = "flex h-10 [@media(pointer:coarse)]:h-11 items-center whitespace-nowrap rounded-[10px] px-3.5 text-sm transition-colors duration-150";
+const ON = "bg-[var(--role-pill)] font-semibold text-[var(--role-ink)] dark:bg-gray-700 dark:text-white";
+const OFF = "text-ink-2 hover:text-ink dark:text-gray-300 dark:hover:text-white";
+
+function Tab({ href, title, on }: { href: string; title: string; on: boolean }) {
+  return (
+    <Link href={href} aria-current={on ? "page" : undefined} className={`${TAB} ${on ? ON : OFF}`}>
+      {title}
+    </Link>
+  );
+}
+
 export default function ParentNav({ user, kids, selectedId }: { user: ShellUser; kids: ChildRef[]; selectedId: string | null }) {
   const items = getNavForRole("PARENT").map((n) => (n.title === "Home" ? { ...n, title: "Overview" } : n));
   const { crumbs, back } = useTrail(user.role);
@@ -24,24 +38,33 @@ export default function ParentNav({ user, kids, selectedId }: { user: ShellUser;
         <Link href="/dashboard/parent" aria-label="AetherLearn home" className="mr-4 flex min-h-11 shrink-0 items-center lg:mr-7">
           <Image src="/aetherlearn-header-logo.png" alt="AetherLearn" width={152} height={38} className="h-[38px] w-auto" priority />
         </Link>
-        <nav aria-label="Main" className="min-w-0 flex-1 overflow-x-auto">
+        <nav aria-label="Main" className="min-w-0 flex-1">
+          {/* R2-10: below 1200 px the tabs past the fourth fold into "More", so nothing is cut off or scrolls sideways. */}
           <ul className="flex items-center gap-1">
-            {items.map((n) => {
-              const on = n.href === current;
-              return (
-                <li key={n.href} className="shrink-0">
-                  <Link
-                    href={n.href}
-                    aria-current={on ? "page" : undefined}
-                    className={`flex h-10 [@media(pointer:coarse)]:h-11 items-center whitespace-nowrap rounded-[10px] px-3.5 text-sm transition-colors duration-150 ${
-                      on ? "bg-[var(--role-pill)] font-semibold text-[var(--role-ink)] dark:bg-gray-700 dark:text-white" : "text-ink-2 hover:text-ink dark:text-gray-300 dark:hover:text-white"
-                    }`}
+            {items.map((n, i) => (
+              <li key={n.href} className={`shrink-0 ${i >= SHOWN ? "hidden min-[1200px]:block" : ""}`}>
+                <Tab href={n.href} title={n.title} on={n.href === current} />
+              </li>
+            ))}
+            {items.length > SHOWN && (
+              <li className="shrink-0 min-[1200px]:hidden">
+                <details className="relative min-[1200px]:hidden">
+                  <summary
+                    aria-current={items.slice(SHOWN).some((n) => n.href === current) ? "page" : undefined}
+                    className={`${TAB} cursor-pointer list-none ${items.slice(SHOWN).some((n) => n.href === current) ? ON : OFF}`}
                   >
-                    {n.title}
-                  </Link>
-                </li>
-              );
-            })}
+                    More
+                  </summary>
+                  <ul className="absolute right-0 z-50 mt-1 flex min-w-[200px] flex-col gap-1 rounded-[12px] border border-line bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                    {items.slice(SHOWN).map((n) => (
+                      <li key={n.href}>
+                        <Tab href={n.href} title={n.title} on={n.href === current} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            )}
           </ul>
         </nav>
         <ChildSwitcher kids={kids} selectedId={selectedId} />

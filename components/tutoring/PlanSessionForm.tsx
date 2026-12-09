@@ -11,6 +11,7 @@
 //          lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)
 //          lib/tutoring/booking-conflicts.ts (overlaps — same rule as the server)
 // Tests: tests/api/booking-conflicts.test.ts
+import { SUBJECT_LABEL } from "@/lib/subjects";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Laptop, PencilLine, Search, User, type LucideIcon } from "lucide-react";
@@ -50,14 +51,7 @@ interface Props {
   timezone: string;
 }
 
-const SUBJECT_NAMES: Record<string, string> = {
-  ENGLISH: "English",
-  MATHEMATICS: "Maths",
-  SCIENCE: "Science",
-  STEM: "STEM",
-  READING: "Reading",
-  WRITING: "Writing",
-};
+const SUBJECT_NAMES: Record<string, string> = SUBJECT_LABEL;
 const subjectName = (s: string) => SUBJECT_NAMES[s] ?? s;
 const LANE_ICON: Record<PlanItemKind, LucideIcon> = { COMPUTER: Laptop, TUTOR_LED: User, WRITTEN: PencilLine };
 const COLUMN = "flex min-h-0 flex-col rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800";

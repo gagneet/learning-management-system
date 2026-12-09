@@ -50,6 +50,7 @@ export default async function ParentSessionsPage() {
         id: true,
         title: true,
         startTime: true,
+        endTime: true,
         status: true,
         sessionMode: true,
         meetingLink: true,
@@ -61,13 +62,14 @@ export default async function ParentSessionsPage() {
 
   const [upcoming, past] = await Promise.all([
     prisma.studentSessionEnrollment.findMany({
-      where: { studentId: child.id, session: { startTime: { gt: now } } },
+      // R2-10: a session still running is listed here as "Happening now", not under the past weeks.
+      where: { studentId: child.id, session: { OR: [{ startTime: { gt: now } }, { startTime: { lte: now }, endTime: { gt: now } }] } },
       select,
       orderBy: { session: { startTime: "asc" } },
       take: UPCOMING_MAX,
     }),
     prisma.studentSessionEnrollment.findMany({
-      where: { studentId: child.id, session: { startTime: { gte: since, lte: now } } },
+      where: { studentId: child.id, session: { startTime: { gte: since, lte: now }, OR: [{ endTime: null }, { endTime: { lte: now } }] } },
       select,
       orderBy: { session: { startTime: "desc" } },
     }),
@@ -77,6 +79,7 @@ export default async function ParentSessionsPage() {
     id: e.session.id,
     title: e.session.title,
     startTime: e.session.startTime,
+    endTime: e.session.endTime,
     status: e.session.status,
     sessionMode: e.session.sessionMode,
     tutorName: e.session.tutor.name,

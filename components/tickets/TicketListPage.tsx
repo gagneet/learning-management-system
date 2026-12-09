@@ -20,7 +20,7 @@ import { DataTable, ListPage, TD, TH } from "@/components/templates";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 import {
-  PRIORITY_BADGE, STATUS_BADGE, TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES,
+  PRIORITY_BADGE, STATUS_BADGE, TICKET_PRIORITIES, TICKET_STATUSES, ticketTypeOptions, ticketTypeWord,
   badge, label, slaChip,
 } from "./ticketUi";
 
@@ -109,13 +109,15 @@ export default async function TicketListPage({
             filtered={filtered}
             total={total}
             noun={["ticket", "tickets"]}
-            selects={([
-              ["status", "Status", TICKET_STATUSES, status],
-              ["priority", "Priority", TICKET_PRIORITIES, priority],
-              ["type", "Type", TICKET_TYPES, type],
-            ] as const).map(([name, text, options, value]) => ({
-              name, label: text, value, any: "All", options: options.map((o) => [o, label(o)] as const),
-            }))}
+            selects={[
+              ...([
+                ["status", "Status", TICKET_STATUSES, status],
+                ["priority", "Priority", TICKET_PRIORITIES, priority],
+              ] as const).map(([name, text, options, value]) => ({
+                name, label: text, value, any: "All", options: options.map((o) => [o, label(o)] as const),
+              })),
+              { name: "type", label: "Type", value: type, any: "All", options: ticketTypeOptions(user.role === "PARENT") },
+            ]}
           >
             {/* Keep the column sort when filters are applied from the form. */}
             {current.sort && <input type="hidden" name="sort" value={current.sort} />}
@@ -158,7 +160,7 @@ export default async function TicketListPage({
                     </Link>
                   </td>
                   <td className={`${TD} font-medium`}>{t.subject}</td>
-                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{label(t.type)}</td>
+                  <td className={`${TD} text-ink-2 dark:text-gray-300`}>{ticketTypeWord(t.type, user.role === "PARENT")}</td>
                   <td className={TD}><span className={`${badge} ${PRIORITY_BADGE[t.priority]}`}>{label(t.priority)}</span></td>
                   <td className={TD}><span className={`${badge} ${STATUS_BADGE[t.status]}`}>{label(t.status)}</span></td>
                   <td className={`${TD} whitespace-nowrap`}>

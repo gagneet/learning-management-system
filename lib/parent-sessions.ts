@@ -16,6 +16,8 @@ export interface SessionInput {
   id: string;
   title: string;
   startTime: Date;
+  /** R2-10: with it, a session between its start and end is "Happening now". */
+  endTime?: Date | null;
   status: string;
   sessionMode: string;
   tutorName: string | null;
@@ -52,6 +54,8 @@ export interface SessionRow {
   notice: string | null;
   /** WF-14b: the report dialog may offer "joining online" (hybrid with a link). */
   online: boolean;
+  /** R2-10: a hybrid session without a link says so instead of quietly leaving "joining online" out. */
+  onlineNote: string | null;
   /** "Mon 7 Dec · 4:00 PM · Maths & Reading" for the dialog. */
   label: string;
 }
@@ -65,6 +69,7 @@ export interface DayGroup {
 export const placeLabel = (mode: string): string => (mode === "ONLINE" ? "Online" : mode === "HYBRID" ? "In room or online" : "In room");
 
 const NEUTRAL = { bg: "#F3F1EC", ink: "#4A5260" };
+const HAPPENING_NOW: Tone = { label: "Happening now", bg: "#EAF0FA", ink: "#1E4A94" };
 const WORDS: Record<string, Tone> = {
   PRESENT: { label: "Attended", bg: "#E9F5EE", ink: "#2E7D4F" },
   LATE: { label: "Late", bg: "#FDF1E6", ink: "#9A4A0C" },
@@ -96,9 +101,12 @@ const timeOf = (d: Date, tz: string): string => whenLabel(d, tz).split(" · ")[1
 
 export function sessionRows(rows: SessionInput[], now: Date, tz: string): SessionRow[] {
   return rows.map((r) => {
-    const upcoming = r.startTime > now;
     const cancelled = r.status === "CANCELLED";
-    const canReport = upcoming && r.status === "SCHEDULED";
+    // R2-10: between its start and its end a session is happening, not "Not marked".
+    const live = !cancelled && r.startTime <= now && !!r.endTime && r.endTime > now;
+    const upcoming = r.startTime > now || live;
+    const canReport = r.startTime > now && r.status === "SCHEDULED";
+    const online = canJoinOnline({ sessionMode: r.sessionMode, meetingLink: r.meetingLink ?? null });
     return {
       id: r.id,
       startTime: r.startTime,
@@ -106,12 +114,13 @@ export function sessionRows(rows: SessionInput[], now: Date, tz: string): Sessio
       title: r.title,
       place: placeLabel(r.sessionMode),
       tutor: r.tutorName ?? "Your tutor",
-      status: !upcoming || cancelled ? attendanceWord(r.status, r.attendance) : null,
+      status: live ? HAPPENING_NOW : !upcoming || cancelled ? attendanceWord(r.status, r.attendance) : null,
       upcoming,
       canReport,
       reported: isAbsent(r.attendance),
       notice: noticeLabel({ status: r.attendance, parentNotice: r.parentNotice, lateMinutes: r.lateMinutes }),
-      online: canJoinOnline({ sessionMode: r.sessionMode, meetingLink: r.meetingLink ?? null }),
+      online,
+      onlineNote: r.sessionMode === "HYBRID" && !online ? "Online joining isn't set up for this session" : null,
       label: `${whenLabel(r.startTime, tz)} · ${r.title}`,
     };
   });

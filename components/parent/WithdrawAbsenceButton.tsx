@@ -11,10 +11,21 @@ import { useRouter } from "next/navigation";
 import { secondaryButton } from "@/components/templates/FormPage";
 
 /** `notice` (WF-14b): the parent said late / joining online; the button takes that back instead. */
-export default function WithdrawAbsenceButton({ sessionId, studentId, childName, notice }: { sessionId: string; studentId: string; childName: string; notice?: string | null }) {
+export default function WithdrawAbsenceButton({
+  sessionId, studentId, childName, notice, sessionLabel,
+}: {
+  sessionId: string;
+  studentId: string;
+  childName: string;
+  notice?: string | null;
+  /** R2-10: names the session, so two "Take back" buttons on one page are told apart ("Thu 10 Dec · 4:00 PM · Maths"). */
+  sessionLabel?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const words = notice ? `Take back "${notice}"` : `${childName} can come after all`;
 
   const withdraw = async () => {
     setBusy(true);
@@ -39,8 +50,15 @@ export default function WithdrawAbsenceButton({ sessionId, studentId, childName,
 
   return (
     <span className="flex flex-col items-start gap-1">
-      <button type="button" onClick={withdraw} disabled={busy} className={secondaryButton}>
-        {busy ? "Saving…" : notice ? `Take back "${notice}"` : `${childName} can come after all`}
+      <button
+        type="button"
+        onClick={withdraw}
+        disabled={busy}
+        className={secondaryButton}
+        // The name keeps the visible words first (label in name) and adds the session.
+        aria-label={sessionLabel ? `${busy ? "Saving…" : words}: ${sessionLabel}` : undefined}
+      >
+        {busy ? "Saving…" : words}
       </button>
       {error && (
         <span role="alert" className="text-[13px] text-[#B42318] dark:text-red-300">

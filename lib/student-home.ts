@@ -6,6 +6,7 @@
 //          lib/tutoring/workspace.ts (currentPlanItem)
 //          lib/tutoring/levels.ts (students see Year levels only)
 // Tests: tests/api/student-home.test.ts
+import { SUBJECT_LABEL } from "@/lib/subjects";
 import type { AttendanceStatus, CatchUpStatus, HomeworkStatus, PlanItemKind, PlanItemStatus, SessionStatus, TuitionSubject } from "@prisma/client";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import { YEAR_LEVEL_PENDING } from "@/lib/tutoring/levels";
@@ -15,14 +16,7 @@ const DAY = 86_400_000;
 
 /** Every assessment level has 25 progressive lessons, then a promotion test. */
 
-export const SUBJECT_NAME: Record<TuitionSubject, string> = {
-  MATHEMATICS: "Maths",
-  ENGLISH: "English",
-  READING: "Reading",
-  WRITING: "Writing",
-  SCIENCE: "Science",
-  STEM: "STEM",
-};
+export const SUBJECT_NAME: Record<TuitionSubject, string> = SUBJECT_LABEL;
 
 // ── Dates in the centre's zone ────────────────────────────────────────────────
 

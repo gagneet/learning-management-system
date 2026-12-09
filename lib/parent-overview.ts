@@ -6,6 +6,7 @@
 //          app/dashboard/parent/ParentDashboardView.tsx
 //          lib/tutoring/levels.ts (levelLabel FAMILY)
 // Tests: tests/api/parent-overview.test.ts
+import { subjectLabel } from "@/lib/subjects";
 import { zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
 import { chronoAge, expectedYear } from "@/lib/supervisor-analytics";
 
@@ -21,15 +22,13 @@ export const yearName = (n: number): string => (n === 0 ? "Foundation" : `Year $
 /** Short axis label: "F", "Yr 4". */
 export const yearShort = (n: number): string => (n === 0 ? "F" : `Yr ${Math.round(n)}`);
 
-const SUBJECT_NAMES: Record<string, string> = {
-  MATHEMATICS: "Numeracy",
-  ENGLISH: "English",
-  READING: "Reading",
-  WRITING: "Writing",
-  SCIENCE: "Science",
-  STEM: "STEM",
-};
-export const subjectName = (s: string): string => SUBJECT_NAMES[s] ?? s.charAt(0) + s.slice(1).toLowerCase();
+/** R2-10: the same word the student sees ("Maths", not "Numeracy"): lib/subjects.ts. */
+export const subjectName = subjectLabel;
+
+/** R2-10: a placement's lessons at its current level only (completions from an earlier level stay with that level). */
+export function completionsAtLevel<T extends { lesson: { assessmentAgeId: string } }>(completions: T[], currentAgeId: string): T[] {
+  return completions.filter((c) => c.lesson.assessmentAgeId === currentAgeId);
+}
 
 export type ProgressTag = "ahead" | "on" | "help";
 export const TAGS: Record<ProgressTag, { label: string; bg: string; ink: string }> = {

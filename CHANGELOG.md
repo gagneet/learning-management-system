@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `publicQuestions()` also removes `hint` and `hints`, so a question's hint reaches a student only when the player hands it out (R2-8).
 
 ### Fixed
+- **Parent pages tell the truth without a reload** (R2-10): after "Take back" the row offers "Absent or late?" again at once;
+  each take-back button names its session; a hybrid session without a link says online joining isn't set up; the session
+  running now shows "Happening now" under Upcoming instead of "Not marked"; the parent menu folds into "More" below 1200 px;
+  Year levels lists only the current level's lessons; "Maths" is the subject's name for parents too (was "Numeracy"); the
+  parent's ticket filter offers only Question and Complaint, and "IT" is capitalised for staff.
 - **Goals a student can finish** (R2-7): on My Goals a student ticks a goal done and can undo it; ages 14+ also edit its text
   and date and remove it (with a few seconds to undo). A target date before today (in the centre's zone) is refused by the form
   and the API, and empty text is refused. Ticking your own goal earns no points; staff confirming a goal still pays them once.
