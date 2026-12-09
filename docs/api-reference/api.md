@@ -395,6 +395,29 @@ Turns the switch on or off for the caller's centre (from the session). Audited.
 
 **Response (200):** the saved value. **Errors:** 400 (not a boolean, or `centreId` in the body), 401, 403
 
+### Centre settings: school terms (R2-4)
+
+#### GET /api/academic/centre-settings/terms
+The caller's centre's term dates for this year and next (centre time). A year the centre hasn't set comes from the built-in
+NSW public school dates (eastern division) with `isDefault: true`.
+
+**Authorization:** `CENTRE_SETTINGS_MANAGE` permission
+
+**Response (200):**
+```json
+{ "years": [{ "year": 2026, "isDefault": true, "terms": [{ "term": 1, "start": "2026-02-02", "end": "2026-04-02" }, "…"] }] }
+```
+
+#### PUT /api/academic/centre-settings/terms
+Saves one year's four terms into `Center.settings.terms[year]` for the caller's centre (from the session). Audited.
+
+**Authorization:** `CENTRE_SETTINGS_MANAGE` permission
+
+**Request Body:** `{ "year": 2027, "terms": [{ "term": 1, "start": "2027-02-10", "end": "2027-04-09" }, …4 terms] }`
+(calendar days, inclusive; terms 1–4 in order, start ≤ end, no overlap, all inside the year)
+
+**Response (200):** `{ year, terms, isDefault: false }`. **Errors:** 400 (invalid dates), 401, 403 (no permission, or `centreId` in the body)
+
 ---
 
 ## v2 Endpoints (2.0.0-beta.3)
@@ -629,6 +652,15 @@ A **student** now receives only their own `studentEnrollments` and `attendanceRe
 
 #### Student routes once ended for that student
 `PATCH /api/academic/plan-items/[id]` (student), `POST /api/v1/help-requests` and `POST /api/academic/paper-work` (student) return **409** `"Your tutor has finished this session for you."`. Staff are unaffected.
+
+#### POST /api/v1/help-requests: one already open (R2-9)
+When the student already has an open request (`PENDING`/`ACKNOWLEDGED`/`IN_PROGRESS`) in the session, the **409** now also
+carries `"code": "HELP_ALREADY_OPEN"` (`lib/help-requests.ts`). Student pages treat it as "your tutor knows", not an error,
+and word it by age band. The `error` text is unchanged.
+
+#### POST /api/v1/exercises/[id]/submit: tries per question (R2-8)
+Unchanged response; `data.attempt.itemSupport` (`[{questionIndex, wrong, shown}]`) is what the player's handed-in screen
+reads to show "3 tries · answer shown". The tutor's marking view shows the same words per question (`reviewAnswers(…, itemSupport)`).
 
 ---
 

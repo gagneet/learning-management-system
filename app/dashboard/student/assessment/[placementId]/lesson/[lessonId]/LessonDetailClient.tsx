@@ -59,6 +59,8 @@ interface Props {
   exercises?: { id: string; title: string; questionCount: number; done: boolean }[];
   /** The placement's centre zone (centreTimezone()). */
   timeZone: string;
+  /** Ages 5–8 (R2-9): "English · lesson 6", no difficulty, minutes, codes or the adult description. */
+  young?: boolean;
 }
 
 /** Status always shows as a word; colour only supports it. */
@@ -90,6 +92,7 @@ export function LessonDetailClient({
   totalLessons,
   exercises = [],
   timeZone,
+  young = false,
 }: Props) {
   const shortDate = (iso: string | null) => formatInZone(iso, timeZone, "date");
   const [currentStatus, setCurrentStatus] = useState(completion?.status ?? "NOT_STARTED");
@@ -151,7 +154,7 @@ export function LessonDetailClient({
   const path = lessonPath([subjectName(lesson.subject), `Level ${placement.currentAge.displayLabel}`, lesson.title]);
   const readText = [
     lesson.title + ".",
-    lesson.description,
+    young ? null : lesson.description,
     ...(lesson.learningObjectives ?? []).map((o) => o.objective),
   ]
     .filter(Boolean)
@@ -175,7 +178,7 @@ export function LessonDetailClient({
   ];
 
   const timeField = (id: string, label: string) => (
-    <div>
+    <div className="young-hide">
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink-2 dark:text-gray-300">
         {label}
       </label>
@@ -235,15 +238,21 @@ export function LessonDetailClient({
           <section className="flex flex-col gap-8 rounded-[24px] border border-[#E2E8E6] bg-white px-5 py-7 dark:border-gray-700 dark:bg-gray-800 sm:px-12 sm:py-10">
             <div className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="font-mono text-[13px] text-ink-2 dark:text-gray-300">
-                  LESSON {lesson.lessonNumber} OF {totalLessons}
-                </span>
+                {young ? (
+                  <span className="font-read text-xl text-ink-2 dark:text-gray-300">
+                    {subjectName(lesson.subject)} · lesson {lesson.lessonNumber}
+                  </span>
+                ) : (
+                  <span className="font-mono text-[13px] text-ink-2 dark:text-gray-300">
+                    LESSON {lesson.lessonNumber} OF {totalLessons}
+                  </span>
+                )}
                 <span className={`rounded-full px-3 py-1 text-sm font-medium ${status.className}`}>{status.label}</span>
               </div>
-              <h1 className="font-read text-[26px] font-medium leading-[1.3] text-ink dark:text-white sm:text-[34px]">{lesson.title}</h1>
+              <h1 className={`font-read font-medium leading-[1.3] text-ink dark:text-white ${young ? "text-[40px] sm:text-[48px]" : "text-[26px] sm:text-[34px]"}`}>{lesson.title}</h1>
             </div>
 
-            {lesson.description && (
+            {lesson.description && !young && (
               <p className="whitespace-pre-wrap font-read text-lg leading-relaxed text-ink dark:text-gray-100 sm:text-[19px]">{lesson.description}</p>
             )}
 
@@ -303,7 +312,7 @@ export function LessonDetailClient({
             <div className="flex flex-col gap-4 border-t border-[#E2E8E6] pt-6 dark:border-gray-700">
               {currentStatus === "NOT_STARTED" && (
                 <div className="flex flex-wrap items-center gap-4">
-                  <p className="text-[15px] text-ink-2 dark:text-gray-300">About {lesson.estimatedMinutes} minutes.</p>
+                  {!young && <p className="text-[15px] text-ink-2 dark:text-gray-300">About {lesson.estimatedMinutes} minutes.</p>}
                   <button type="button" onClick={() => updateStatus("IN_PROGRESS")} disabled={loading} data-primary className={`${primary} ml-auto`}>
                     {loading ? "Starting…" : "Start lesson"}
                     <ArrowRight aria-hidden className="h-5 w-5" />
@@ -398,25 +407,29 @@ export function LessonDetailClient({
                 <dt className={infoLabel}>Level</dt>
                 <dd className={infoValue}>{levelName}</dd>
               </div>
-              <div className={info}>
-                <dt className={infoLabel}>Time</dt>
-                <dd className={infoValue}>About {lesson.estimatedMinutes} min</dd>
-              </div>
-              <div className={info}>
-                <dt className={infoLabel}>Difficulty</dt>
-                <dd className={infoValue}>{difficulty >= 75 ? "Challenging" : difficulty >= 50 ? "Moderate" : "Foundational"}</dd>
-              </div>
+              {!young && (
+                <>
+                  <div className={info}>
+                    <dt className={infoLabel}>Time</dt>
+                    <dd className={infoValue}>About {lesson.estimatedMinutes} min</dd>
+                  </div>
+                  <div className={info}>
+                    <dt className={infoLabel}>Difficulty</dt>
+                    <dd className={infoValue}>{difficulty >= 75 ? "Challenging" : difficulty >= 50 ? "Moderate" : "Foundational"}</dd>
+                  </div>
+                </>
+              )}
               <div className={info}>
                 <dt className={infoLabel}>Lessons mastered at this level</dt>
                 <dd className={infoValue}>{placement.lessonsCompleted} of {placement.lessonsRequired}</dd>
               </div>
-              {lesson.strandArea && (
+              {lesson.strandArea && !young && (
                 <div className={info}>
                   <dt className={infoLabel}>Strand</dt>
                   <dd className={infoValue}>{lesson.strandArea}</dd>
                 </div>
               )}
-              {lesson.curriculumCode && (
+              {lesson.curriculumCode && !young && (
                 <div className={info}>
                   <dt className={infoLabel}>Curriculum code</dt>
                   <dd className={`${infoValue} font-mono`}>{lesson.curriculumCode}</dd>

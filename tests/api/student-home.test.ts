@@ -77,7 +77,7 @@ describe("youngSteps", () => {
       { id: "1", title: "A", kind: "TUTOR_LED" as const, minutes: 5, state: "now" as const },
       { id: "2", title: "B", kind: "COMPUTER" as const, minutes: 5, state: "todo" as const },
     ];
-    expect(youngSteps(steps).map((s) => s.look)).toEqual(["now", "later"]);
+    expect(youngSteps(steps).map((s) => s.look)).toEqual(["tutor", "later"]); // R2-9: a tutor-led step is never "Now" (no Start button)
   });
 });
 

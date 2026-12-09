@@ -159,4 +159,10 @@ describe("charts carry their data as a table for screen readers", () => {
     expect(html.match(/data-week="missed"/g)).toHaveLength(1);
     expect(html).toContain("Attended 3 of 4 weeks");
   });
+  it("AttendanceStrip: a school-holiday week is labelled, not counted as missed (R2-4)", () => {
+    const html = renderToStaticMarkup(h(AttendanceStrip, { weeks: [true, "holiday", false] }));
+    expect(html.match(/data-week="missed"/g)).toHaveLength(1);
+    expect(html).toContain('data-week="holiday"');
+    expect(html).toContain("Attended 1 of 2 weeks, 1 school holiday week");
+  });
 });

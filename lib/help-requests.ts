@@ -5,8 +5,16 @@
 //          components/help/HelpRequestActions.tsx, components/tutoring/TutorConsole.tsx
 // Tests: tests/api/help-requests.test.ts
 import type { HelpRequestStatus, Prisma } from "@prisma/client";
+import type { StudentTier } from "@/lib/student-band";
 
 export const OPEN_HELP_STATUSES = ["PENDING", "ACKNOWLEDGED", "IN_PROGRESS"] as const satisfies readonly HelpRequestStatus[];
+
+/** R2-9: the 409 a student gets when they already have a request open in this session; the page words it by band. */
+export const HELP_ALREADY_OPEN = "HELP_ALREADY_OPEN";
+
+/** What the help button says while a request is open: short and calm for ages 5–8. */
+export const helpOpenText = (tier: StudentTier): string =>
+  tier === "tier1" ? "Your tutor knows. They are coming." : "Your tutor already knows you need help. They will come as soon as they can.";
 
 /** Terminal states (RESOLVED, CANCELLED) cannot be reopened. */
 export const ALLOWED_TRANSITIONS: Record<HelpRequestStatus, readonly HelpRequestStatus[]> = {

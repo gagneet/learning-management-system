@@ -21,6 +21,8 @@ export interface ShellUser {
   centreName?: string | null;
   /** Students: the centre's rewards switch (lib/gamification-settings.ts). false hides the awards link; default shown. */
   rewards?: boolean;
+  /** Students 5–8 (R2-9): enrolled in a course. false hides Courses; unset (older students, staff) shows it. */
+  courses?: boolean;
   /** Tutors: the session they are running now (shell nav "Live session"). */
   liveSession?: { href: string; title: string } | null;
   /** Supervisors: the centre's D5 money switch (lib/supervisor-money.ts). */
@@ -29,7 +31,10 @@ export interface ShellUser {
 
 /** The student's awards page; hidden from the shell while the centre's rewards are switched off. */
 export { AWARDS_HREF };
-export const showsNavItem = (user: Pick<ShellUser, "rewards">, href: string): boolean => user.rewards !== false || href !== AWARDS_HREF;
+export const COURSES_HREF = "/courses";
+/** Awards only while rewards are on; Courses only when the student can use it (R2-9). */
+export const showsNavItem = (user: Pick<ShellUser, "rewards" | "courses">, href: string): boolean =>
+  (user.rewards !== false || href !== AWARDS_HREF) && (user.courses !== false || href !== COURSES_HREF);
 
 export const initials = (name: string): string =>
   name

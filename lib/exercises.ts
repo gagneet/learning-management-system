@@ -250,6 +250,25 @@ export function withSupport(stored: unknown, row: ItemSupport): ItemSupport[] {
   return [...rest, row].sort((a, b) => a.questionIndex - b.questionIndex);
 }
 
+/**
+ * R2-8 item 3: what the student and the tutor read about a question's tries after hand-in. Null when it was right first
+ * time (that run looks as it always did). A shown answer counts the wrong tries; otherwise the last answer is one more try.
+ */
+export function triesText(row: ItemSupport | undefined): string | null {
+  if (!row || (row.wrong === 0 && !row.shown)) return null;
+  if (row.shown) return `${row.wrong} ${row.wrong === 1 ? "try" : "tries"} · answer shown`;
+  return `${row.wrong + 1} tries`;
+}
+
+/** R2-8: a resumed attempt picks up where it left off: wrong tries per question and the questions whose answer was shown. */
+export function resumedSupport(stored: unknown): { tries: Record<number, number>; shown: number[] } {
+  const rows = Array.isArray(stored)
+    ? (stored as Partial<ItemSupport>[]).map((r) => (typeof r?.questionIndex === "number" ? supportFor(stored, r.questionIndex) : undefined))
+    : [];
+  const ok = rows.filter((r): r is ItemSupport => r !== undefined);
+  return { tries: Object.fromEntries(ok.map((r) => [r.questionIndex, r.wrong])), shown: ok.filter((r) => r.shown).map((r) => r.questionIndex) };
+}
+
 /** Wrong tries before the answer is shown: three, or fewer when a multiple-choice question would run out of options. */
 export function revealAfter(question: unknown): number {
   const options = (question as { options?: unknown } | undefined)?.options;
@@ -315,12 +334,16 @@ export interface AnswerReview {
   expected: string;
   /** null = not auto-gradable, the tutor decides. */
   correct: boolean | null;
+  /** R2-8: "3 tries · answer shown"; null when right first time or not recorded. */
+  tries: string | null;
 }
 
 /** Staff-only: each question with the student's answer, the key and the verdict (never send to students). */
 export function reviewAnswers(
   exercise: { exerciseType: string; questions: unknown; expectedAnswers: unknown },
   answers: unknown,
+  /** ExerciseAttempt.itemSupport (R2-8). */
+  support?: unknown,
 ): AnswerReview[] {
   const questions = Array.isArray(exercise.questions) ? (exercise.questions as { question?: unknown; options?: unknown }[]) : [];
   const expected = Array.isArray(exercise.expectedAnswers) ? (exercise.expectedAnswers as ExpectedAnswer[]) : [];
@@ -342,6 +365,7 @@ export function reviewAnswers(
       given: show(a?.selectedOption ?? a?.answer),
       expected: e ? show(answerKey(e)) : "",
       correct: gradable && e ? isCorrect(exercise.exerciseType, e, a) : null,
+      tries: triesText(supportFor(support, i)),
     };
   });
 }

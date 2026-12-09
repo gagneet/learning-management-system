@@ -5,7 +5,8 @@
 // Layer: service
 // Data flow: session + period → periodRanges (centre timezone) → Prisma (centre-scoped) → lib/supervisor-analytics → SupervisorView
 // Related: app/dashboard/supervisor/page.tsx, app/dashboard/supervisor/export/route.ts, lib/supervisor/export.ts
-import { dayRangeInZone } from "@/lib/academic/timezone";
+import { dayRangeInZone, zonedParts } from "@/lib/academic/timezone";
+import { expectedSchoolYear, isHolidaySpan } from "@/lib/academic/school-terms";
 import { isOverdue, UNPAID_STATUSES } from "@/lib/finance/display";
 import { levelKey, levelsWithoutTest } from "@/lib/academic/promotion-readiness-db";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
@@ -20,7 +21,6 @@ import {
   chronoAge,
   compactAud,
   countDelta,
-  expectedYear,
   levelGap,
   markingBacklog,
   mergeRisk,
@@ -63,9 +63,15 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
   const centre: { centreId?: string } = user.role === "SUPER_ADMIN" ? {} : { centreId: user.centerId ?? "none" };
   const userCentre: Prisma.UserWhereInput = user.role === "SUPER_ADMIN" ? {} : { centerId: user.centerId ?? "none" };
 
-  const tz = await centreTimezone(user.centerId);
+  const [tz, home] = await Promise.all([
+    centreTimezone(user.centerId),
+    // R2-4: the centre's school terms (Center.settings.terms); a super admin's "All centres" uses their home centre's.
+    user.centerId ? prisma.center.findUnique({ where: { id: user.centerId }, select: { settings: true } }) : null,
+  ]);
+  const settings = home?.settings ?? null;
   const now = new Date();
-  const ranges = periodRanges(period, now, tz);
+  const calendarYear = zonedParts(now, tz).year;
+  const ranges = periodRanges(period, now, tz, settings);
   const { current, previous } = ranges;
   const inRange = (r: Range) => ({ gte: r.start, lt: r.end });
   const sessionsIn = (r: Range): Prisma.SessionWhereInput => ({ ...centre, startTime: inRange(r), status: { not: "CANCELLED" } });
@@ -91,6 +97,7 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
         id: true,
         name: true,
         dateOfBirth: true,
+        foundationYear: true,
         studentAgeAssessments: {
           where: { status: { not: "ARCHIVED" } },
           select: { subject: true, currentAge: { select: { ageYear: true, ageMonth: true } }, placedBy: { select: { name: true } } },
@@ -206,8 +213,9 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
 
   // ── Progress vs level ──────────────────────────────────────────────────────
   const progress = progressByYear(
-    students.map((s) => ({ dob: s.dateOfBirth, levels: s.studentAgeAssessments.map((p) => p.currentAge) })),
+    students.map((s) => ({ dob: s.dateOfBirth, foundationYear: s.foundationYear, levels: s.studentAgeAssessments.map((p) => p.currentAge) })),
     now,
+    tz,
   );
 
   // ── Tutors and marking backlog ─────────────────────────────────────────────
@@ -291,12 +299,13 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
 
     const merged = mergeRisk(signals);
     const all = merged.map((r) => {
-        const dob = byId.get(r.studentId)?.dateOfBirth ?? null;
+        const s = byId.get(r.studentId);
+        const year = expectedSchoolYear(s?.dateOfBirth ?? null, s?.foundationYear, calendarYear);
         return {
           ...r,
           tutor: r.tutor ?? latestTutor(r.studentId),
-          year: dob ? yearName(expectedYear(chronoAge(dob, now))) : null,
-          weeks: attendanceWeeks(attendanceBy.get(r.studentId) ?? [], now),
+          year: year === null ? null : yearName(year),
+          weeks: attendanceWeeks(attendanceBy.get(r.studentId) ?? [], now, 8, (a, b) => isHolidaySpan(settings, tz, a, b)),
           href: managesUsers ? `/dashboard/tutor/students/${r.studentId}/assessment` : null,
         };
       });
@@ -306,7 +315,7 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
   const centreName = user.role === "SUPER_ADMIN" ? "All centres" : (user.centerName ?? "Centre");
   const view: SupervisorView = {
     base: BASE,
-    eyebrow: `${centreName} · ${ranges.label}`,
+    eyebrow: `${centreName} · ${ranges.label}${ranges.defaultTerms ? " (default NSW dates)" : ""}`,
     period,
     financeFirst: isFinance,
     kpis,
