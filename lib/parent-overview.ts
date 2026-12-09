@@ -6,6 +6,7 @@
 //          app/dashboard/parent/ParentDashboardView.tsx
 //          lib/tutoring/levels.ts (levelLabel FAMILY)
 // Tests: tests/api/parent-overview.test.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import { subjectLabel } from "@/lib/subjects";
 import { zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
 import { chronoAge, expectedYear } from "@/lib/supervisor-analytics";
@@ -85,7 +86,7 @@ const dayKey = (d: Date, tz: string) => fmt(tz, { year: "numeric", month: "2-dig
 /** "Today" or "Mon 30 Nov" in centre time. */
 export function dayLabel(d: Date, now: Date, tz: string): string {
   if (dayKey(d, tz) === dayKey(now, tz)) return "Today";
-  return fmt(tz, { weekday: "short", day: "numeric", month: "short" }).format(d).replace(",", "");
+  return formatInZone(d, tz, "dayDate");
 }
 
 /** "today", "yesterday", "Tuesday" within the week, else "Wed 18 Nov" (centre time) — for "Priya Sharma · Tuesday". */
@@ -102,13 +103,11 @@ export function relativeDay(d: Date, now: Date, tz: string): string {
 }
 
 /** "18 Nov" in centre time. */
-export const dayMonth = (d: Date, tz: string): string => fmt(tz, { day: "numeric", month: "short" }).format(d);
+export const dayMonth = (d: Date, tz: string): string => formatInZone(d, tz, "dayMonth");
 
-/** "Mon 7 Dec · 4:00 PM" in centre time. */
+/** "Mon 7 Dec · 4:00 pm" in centre time (R2-14: formatInZone's one style). */
 export function whenLabel(d: Date, tz: string): string {
-  const day = fmt(tz, { weekday: "short", day: "numeric", month: "short" }).format(d).replace(",", "");
-  const time = fmt(tz, { hour: "numeric", minute: "2-digit", hour12: true }).format(d).replace(/\s?([ap])\.?m\.?/i, (_, p: string) => ` ${p.toUpperCase()}M`);
-  return `${day} · ${time}`;
+  return `${formatInZone(d, tz, "dayDate")} · ${formatInZone(d, tz, "time")}`;
 }
 
 export type ModeId = "ONLINE" | "PHYSICAL" | "HYBRID";

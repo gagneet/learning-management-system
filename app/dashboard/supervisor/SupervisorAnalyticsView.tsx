@@ -36,6 +36,8 @@ export interface Kpi {
   /** Users icon (group size) or alert icon (overdue) instead of the trend arrow. */
   icon?: "users" | "alert";
   href?: string;
+  /** R2-14: what the figure counts and for which period (tooltip + screen-reader text). */
+  hint?: string;
 }
 
 export interface RiskView extends RiskRow {
@@ -90,6 +92,7 @@ function KpiTile({ k }: { k: Kpi }) {
   const Icon = k.icon === "users" ? Users : k.icon === "alert" ? AlertTriangle : k.delta?.tone === "warn" ? TrendingDown : TrendingUp;
   return (
     <article
+      title={k.hint}
       className={`relative flex flex-col gap-1.5 rounded-[14px] border border-line bg-white px-[18px] py-4 dark:border-gray-700 dark:bg-gray-800 ${
         k.href ? "transition-colors duration-150 ease-out hover:border-line-hover has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role,#C0601A)] dark:hover:border-gray-500" : ""
       }`}
@@ -102,6 +105,7 @@ function KpiTile({ k }: { k: Kpi }) {
         ) : (
           k.label
         )}
+        {k.hint && <span className="sr-only">: {k.hint}</span>}
       </p>
       <p className="text-[26px] font-semibold leading-tight tracking-[-0.01em] text-ink dark:text-white">{k.value}</p>
       {k.delta && (

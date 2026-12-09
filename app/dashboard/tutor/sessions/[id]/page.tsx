@@ -121,7 +121,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
   const rate = total > 0 ? Math.round((attended / total) * 100) : 0;
 
   const mins = sessionMinutes(s);
-  const when = s.startTime.toLocaleString("en-AU", { timeZone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
+  const when = formatInZone(s.startTime, timeZone, "longDateTime");
   const live = s.status === "LIVE";
   // Ended or cancelled: nothing left to start. The next job is the register.
   const over = s.status === "COMPLETED" || s.status === "CANCELLED";
@@ -331,7 +331,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
                     </span>
                     {r.markedAt && (
                       <span className="font-mono text-xs text-ink-2 dark:text-gray-300">
-                        Marked {r.markedAt.toLocaleTimeString("en-AU", { timeZone, hour: "numeric", minute: "2-digit" })}
+                        Marked {formatInZone(r.markedAt, timeZone, "time")}
                       </span>
                     )}
                   </li>

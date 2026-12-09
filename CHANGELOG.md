@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `publicQuestions()` also removes `hint` and `hints`, so a question's hint reaches a student only when the player hands it out (R2-8).
 
 ### Fixed
+- **One format, one name, and quiet after sign-out** (R2-14): dates and times read the same on every page ("Tue 8 Dec,
+  4:30 pm"); the overview's "Lessons mastered" (which counted every marked lesson) is "Lessons marked", and Assessment
+  Analytics' "Lessons done" is "Lessons mastered"; each figure's hint says what it counts and for which period
+  (`docs/metrics.md`); Class Assessment shows "n/a" for course classes and no longer mixes in other subjects' levels; the
+  notification bell stops polling on 401 and goes to sign-in; "Tutor" replaces the last "Teacher" labels.
 - **Parent pages tell the truth without a reload** (R2-10): after "Take back" the row offers "Absent or late?" again at once;
   each take-back button names its session; a hybrid session without a link says online joining isn't set up; the session
   running now shows "Happening now" under Upcoming instead of "Not marked"; the parent menu folds into "More" below 1200 px;

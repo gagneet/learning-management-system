@@ -378,3 +378,13 @@ export function compactAud(v: number): string {
   if (a >= 1000) return `${sign}$${(a / 1000).toFixed(1).replace(/\.0$/, "")}k`;
   return `${sign}$${Math.round(a)}`;
 }
+
+/**
+ * R2-14: what each supervisor figure counts, for its tile's hint (docs/metrics.md is the glossary).
+ * One name per figure: "Lessons marked" (any score, in the period) is not "Lessons mastered" (at the pass mark, current level).
+ */
+export const METRIC_HINT = {
+  activeStudents: (period: string) => `Students booked into at least one session ${period}`,
+  lessonsMarked: (period: string) => `Level lessons marked ${period}, at any score`,
+  lessonsMastered: "Lessons mastered at each student's current level, at their pass mark",
+} as const;

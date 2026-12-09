@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import { Notification } from '@/lib/notifications';
+import { pollNotifications } from '@/lib/notification-poll';
+import { useRouter } from 'next/navigation';
 
 interface NotificationContextType {
   notifications: Notification[];
@@ -30,31 +32,18 @@ interface NotificationProviderProps {
 
 export function NotificationProvider({ children, userId }: NotificationProviderProps) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const router = useRouter();
 
-  // Poll for new notifications every 30 seconds
+  // Poll every 30 s while signed in (no userId → no poll). R2-14: a 401 stops it and goes to /login.
   useEffect(() => {
     if (!userId) return;
-
-    const fetchNotifications = async () => {
-      try {
-        const res = await fetch('/api/notifications');
-        if (res.ok) {
-          const data = await res.json();
-          setNotifications(data.notifications || []);
-        }
-      } catch (error) {
-        console.error('Failed to fetch notifications:', error);
-      }
-    };
-
-    // Initial fetch
-    fetchNotifications();
-
-    // Poll every 30 seconds
-    const interval = setInterval(fetchNotifications, 30000);
-
-    return () => clearInterval(interval);
-  }, [userId]);
+    return pollNotifications<Notification>({
+      get: () => fetch('/api/notifications'),
+      every: 30000,
+      onData: setNotifications,
+      onUnauthorised: () => router.replace('/login'),
+    });
+  }, [userId, router]);
 
   // Compute unread count as derived value
   const unreadCount = notifications.filter(n => !n.read).length;

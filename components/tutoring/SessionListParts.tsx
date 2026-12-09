@@ -6,6 +6,7 @@
 //          app/dashboard/tutor/sessions/[id]/page.tsx
 //          lib/tutoring/session-views.ts
 //          lib/tutoring/my-day.ts (sessionMode)
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import type { SessionMode, SessionStatus } from "@prisma/client";
 import { Armchair, Monitor, Play, Video } from "lucide-react";
@@ -91,7 +92,7 @@ export function SessionActions({ s }: { s: SessionRow }) {
 /** One upcoming session: the title is the card's link; date/time, mode, a seat bar; actions stay their own targets. */
 export function SessionCard({ s, timeZone }: { s: SessionRow; timeZone: string }) {
   const mins = sessionMinutes(s);
-  const when = s.startTime.toLocaleString("en-AU", { timeZone, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  const when = formatInZone(s.startTime, timeZone, "dayDateTime");
   return (
     <LinkCard
       href={`/dashboard/tutor/sessions/${s.id}`}

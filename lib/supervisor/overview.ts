@@ -36,6 +36,7 @@ import {
   type Period,
   type Range,
   type RiskSignal,
+  METRIC_HINT,
 } from "@/lib/supervisor-analytics";
 import type { Kpi, SupervisorView } from "@/app/dashboard/supervisor/SupervisorAnalyticsView";
 
@@ -129,6 +130,7 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
   const academicKpis: Kpi[] = [
     {
       label: "Active students",
+      hint: METRIC_HINT.activeStudents(ranges.thisLabel),
       value: String(activeNow.length),
       delta: countDelta(activeNow.length, activePrev.length, ranges.vsLabel),
       href: usersHref("STUDENT"),
@@ -145,7 +147,13 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
             ? { text: `${above} session${above === 1 ? "" : "s"} above ${EFFECTIVE_GROUP_SIZE}`, tone: "warn" }
             : { text: `None above ${EFFECTIVE_GROUP_SIZE}`, tone: "up" },
     },
-    { label: "Lessons mastered", value: new Intl.NumberFormat("en-AU").format(masteredNow), delta: percentDelta(masteredNow, masteredPrev, ranges.vsLabel) },
+    // R2-14: these are marked level lessons at any score, so they are not called "mastered".
+    {
+      label: "Lessons marked",
+      hint: METRIC_HINT.lessonsMarked(ranges.thisLabel),
+      value: new Intl.NumberFormat("en-AU").format(masteredNow),
+      delta: percentDelta(masteredNow, masteredPrev, ranges.vsLabel),
+    },
   ];
 
   let moneyKpis: Kpi[];

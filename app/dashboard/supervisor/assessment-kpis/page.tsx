@@ -4,6 +4,7 @@
 // Data flow: auth → Prisma (placements, completions, promotion attempts; centre-scoped) → weeklyCounts → AnalyticsPage / LineChart / BarChart
 // Related: lib/supervisor/assessment-analytics.ts, app/api/v1/assessment-export/route.ts, components/templates/AnalyticsPage.tsx
 // Tests: tests/api/assessment-analytics.test.ts, tests/assessment-phase7-8.spec.ts
+import { METRIC_HINT } from "@/lib/supervisor-analytics";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Download } from "lucide-react";
@@ -85,7 +86,7 @@ export default async function AssessmentKPIsPage() {
       trend: "none",
     },
     { label: "No progress", value: noProgress, delta: "Placed 7+ days, 0 lessons", trend: noProgress > 0 ? "bad" : "none" },
-    { label: "Lessons marked, this week", value: thisWeek, delta: `${lastWeek} the week before`, trend: thisWeek >= lastWeek ? "good" : "bad", direction: thisWeek >= lastWeek ? "up" : "down" },
+    { label: "Lessons marked, this week", hint: METRIC_HINT.lessonsMarked("this week"), value: thisWeek, delta: `${lastWeek} the week before`, trend: thisWeek >= lastWeek ? "good" : "bad", direction: thisWeek >= lastWeek ? "up" : "down" },
   ];
 
   return (

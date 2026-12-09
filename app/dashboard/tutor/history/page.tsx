@@ -3,6 +3,7 @@
 // Layer: frontend
 // Data flow: searchParams → parseListParams(TUTOR_HISTORY_SPEC) → Session (this tutor, COMPLETED) + attendance + note counts → table
 // Related: lib/list-specs.ts, components/list/ListToolbar.tsx, components/templates/ListPage.tsx
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Prisma } from "@prisma/client";
@@ -67,7 +68,7 @@ export default async function SessionHistoryPage({ searchParams }: { searchParam
       take: p.take,
     }),
   ]);
-  const time = (d: Date) => d.toLocaleTimeString("en-AU", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+  const time = (d: Date) => formatInZone(d, tz, "time");
 
   return (
     <ListPage
@@ -129,7 +130,7 @@ export default async function SessionHistoryPage({ searchParams }: { searchParam
                     <ModeChip mode={s.sessionMode} physicalLocation={s.physicalLocation} />
                   </td>
                   <td className={`${TD} whitespace-nowrap font-mono text-xs`}>
-                    {s.startTime.toLocaleDateString("en-AU", { timeZone: tz, dateStyle: "medium" })}
+                    {formatInZone(s.startTime, tz, "date")}
                     <span className="block text-ink-2 dark:text-gray-300">
                       {time(s.startTime)}{s.endTime && ` – ${time(s.endTime)}`}
                     </span>

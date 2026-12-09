@@ -3,6 +3,7 @@
 // Data flow: WorkMark (RELEASED, last 8 weeks) → turnaroundSummary → app/dashboard/assessor/turnaround/page.tsx (template G)
 // Related: lib/marking/queue.ts (SLA_HOURS, median), lib/marking/load.ts (loadReleasedMarks)
 // Tests: tests/api/p7-admin-pages.test.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import { median, SLA_HOURS } from "./queue";
 
 export interface ReleasedMark {
@@ -28,7 +29,7 @@ const mondayUtc = (d: Date) => {
   const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
   return t - ((new Date(t).getUTCDay() + 6) % 7) * DAY;
 };
-const dayLabel = (t: number) => new Date(t).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+const dayLabel = (t: number) => formatInZone(new Date(t), "UTC", "dayMonth");
 
 function stats(rows: { hours: number }[]) {
   return { released: rows.length, medianHours: median(rows.map((r) => r.hours)), breaches: rows.filter((r) => r.hours > SLA_HOURS).length };

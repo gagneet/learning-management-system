@@ -17,7 +17,7 @@ import { WeekCalendar } from "./WeekCalendar";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const shift = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
-const short = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString("en-AU", { day: "numeric", month: "short", timeZone: "UTC" });
+const short = (date: string) => formatInZone(`${date}T00:00:00Z`, "UTC", "dayMonth");
 
 export default async function ClassSchedulePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ week?: string }> }) {
   const session = await auth();

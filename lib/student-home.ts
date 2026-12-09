@@ -6,6 +6,7 @@
 //          lib/tutoring/workspace.ts (currentPlanItem)
 //          lib/tutoring/levels.ts (students see Year levels only)
 // Tests: tests/api/student-home.test.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import { SUBJECT_LABEL } from "@/lib/subjects";
 import type { AttendanceStatus, CatchUpStatus, HomeworkStatus, PlanItemKind, PlanItemStatus, SessionStatus, TuitionSubject } from "@prisma/client";
 import { currentPlanItem } from "@/lib/tutoring/workspace";
@@ -44,7 +45,7 @@ export function relativeDay(d: Date, now: Date, tz: string): string {
 }
 
 export function timeText(d: Date, tz: string): string {
-  return new Intl.DateTimeFormat("en-AU", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(d);
+  return formatInZone(d, tz, "time");
 }
 
 export function longDate(d: Date, tz: string): string {

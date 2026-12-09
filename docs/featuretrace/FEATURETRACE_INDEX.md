@@ -20,7 +20,7 @@
 | `catchup-sla` | 4 | domain, script, test | — | — |
 | `catchups` | 2 | service, test | — | — |
 | `centre-privacy` | 4 | frontend, router, service, test | — | — |
-| `centre-time` | 11 | frontend, test, unknown | — | — |
+| `centre-time` | 12 | frontend, test, unknown | — | — |
 | `charts` | 9 | domain, frontend, test | — | — |
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
@@ -42,6 +42,7 @@
 | `marking-ownership` | 6 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |
+| `notifications` | 1 | service | — | — |
 | `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |

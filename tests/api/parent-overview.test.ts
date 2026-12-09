@@ -84,7 +84,7 @@ describe("labels", () => {
   });
 
   it("whenLabel: day and time", () => {
-    expect(whenLabel(new Date("2026-12-07T05:00:00Z"), TZ)).toBe("Mon 7 Dec · 4:00 PM");
+    expect(whenLabel(new Date("2026-12-07T05:00:00Z"), TZ)).toBe("Mon 7 Dec · 4:00 pm");
   });
 
   it("mode, fraction", () => {

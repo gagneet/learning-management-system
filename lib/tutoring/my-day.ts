@@ -5,6 +5,7 @@
 //          app/dashboard/tutor/_home/MyDayView.tsx
 //          app/dashboard/tutor/_home/MyDayClient.tsx
 // Tests: tests/api/tutor-my-day.test.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import type { SessionMode, SessionStatus, TuitionSubject } from "@prisma/client";
 import { zonedParts, zonedTimeToUtc } from "@/lib/academic/timezone";
 
@@ -30,9 +31,9 @@ export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
-/** "6:00 PM" in the zone. */
+/** "6:00 pm" in the zone (R2-14: formatInZone's one time style). */
 export function clock(d: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", hour12: true }).format(d);
+  return formatInZone(d, timeZone, "time");
 }
 
 export interface SessionTimes {

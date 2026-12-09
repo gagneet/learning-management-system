@@ -3,6 +3,7 @@
 // Related: components/help/HelpQueue.tsx
 //          components/templates/QueueLayout.tsx (queueRowClass)
 // Tests: tests/api/help-queue.test.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
 import type { HelpRequestPriority, HelpRequestStatus } from "@prisma/client";
 import { queueRowClass } from "@/components/templates/QueueLayout";
@@ -47,7 +48,7 @@ export default function HelpQueueRow({ r, href, selected, now, tz }: { r: HelpQu
           </span>
         ) : (
           <time dateTime={r.createdAt.toISOString()} className="font-mono text-[11px] text-ink-2 dark:text-gray-300">
-            {r.createdAt.toLocaleString("en-AU", { timeZone: tz, day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+            {formatInZone(r.createdAt, tz, "dayDateTime")}
           </time>
         )}
       </span>

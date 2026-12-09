@@ -9,7 +9,7 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Files in chain | 11 |
+| Files in chain | 12 |
 
 ---
 
@@ -46,7 +46,15 @@
 
 ---
 
-**Step 3** — `tests/api/format-in-zone.test.ts`
+**Step 3** — `tests/api/consistency.test.ts`
+
+> R2-14: one date/time format, one name per figure, and quiet after sign-out.
+
+**Data flow:** tests → formatInZone · clock/whenLabel · pollNotifications · classSubjectGap · METRIC_HINT · source scans (global)
+
+---
+
+**Step 4** — `tests/api/format-in-zone.test.ts`
 
 > Dates and times are shown in the centre's timezone and Australian format, whatever the server or browser zone is.
 
@@ -58,7 +66,7 @@
 
 ---
 
-**Step 4** — `tests/centre-time.spec.ts`
+**Step 5** — `tests/centre-time.spec.ts`
 
 > E2E (WF-1): one session shows the same start time on the register, the student's session page and
 
@@ -75,43 +83,43 @@
 
 ### 📦 Uncategorised (add `Layer:` to improve this tour)
 
-**Step 5** — `app/dashboard/supervisor/governance/audit/page.tsx`
+**Step 6** — `app/dashboard/supervisor/governance/audit/page.tsx`
 
 > Audit rows stamped in the centre zone; From/To are the centre's calendar days (dayRange), not UTC days.
 
 ---
 
-**Step 6** — `components/exercises/AttemptReview.tsx`
+**Step 7** — `components/exercises/AttemptReview.tsx`
 
 > Hand-in times on the centre's clock (timeZone prop from the marking pages).
 
 ---
 
-**Step 7** — `components/tutoring/ConsentSettings.tsx`
+**Step 8** — `components/tutoring/ConsentSettings.tsx`
 
 > "Allowed since" on the centre's calendar (timeZone prop from the permissions page).
 
 ---
 
-**Step 8** — `components/tutoring/PaperMarkForm.tsx`
+**Step 9** — `components/tutoring/PaperMarkForm.tsx`
 
 > Upload time on the centre's clock (ConsoleSession.timeZone).
 
 ---
 
-**Step 9** — `lib/academic/timezone.ts`
+**Step 10** — `lib/academic/timezone.ts`
 
 > Pure timezone helpers (no Prisma, no Next server imports) so client components can use them.
 
 ---
 
-**Step 10** — `lib/list-specs.ts`
+**Step 11** — `lib/list-specs.ts`
 
 > dayRange: From/To filters as the centre's midnight-to-midnight (transactions, audit log).
 
 ---
 
-**Step 11** — `lib/marking/tutor-load.ts`
+**Step 12** — `lib/marking/tutor-load.ts`
 
 > Homework due dates in the centre zone; returns the zone for the queue's hand-in times.
 

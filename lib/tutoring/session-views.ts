@@ -7,6 +7,7 @@
 //          app/dashboard/tutor/sessions/page.tsx
 //          app/dashboard/tutor/sessions/[id]/page.tsx
 // Tests: tests/api/tutor-session-views.test.ts
+import { formatInZone } from "@/lib/academic/timezone";
 import type { AttendanceLocation, PlanItemKind, SessionMode } from "@prisma/client";
 import { buildStudentPlan, type PlanItemDraft } from "@/lib/tutoring/plan";
 import { groupByLocation, studentLocation, type ConsoleLocation } from "@/lib/tutoring/console";
@@ -121,7 +122,7 @@ export function monthGrid<S extends { startTime: Date }>(
     return { key, day: d.getUTCDate(), inMonth, isToday: key === today, sessions: inMonth ? byDay.get(key) ?? [] : [] };
   });
   const weeks = Array.from({ length: cells / 7 }, (_, w) => days.slice(w * 7, w * 7 + 7));
-  const label = first.toLocaleDateString("en-AU", { month: "long", year: "numeric", timeZone: "UTC" });
+  const label = formatInZone(first, "UTC", "monthYear");
   return { label, weeks };
 }
 

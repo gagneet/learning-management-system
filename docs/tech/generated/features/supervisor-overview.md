@@ -53,7 +53,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/supervisor-overview/export` | app/api/v1/supervisor-overview/export/route.ts:12 | app/dashboard/supervisor/SupervisorAnalyticsView.tsx:396 | AgeLessonCompletion, AgePromotionTest, AttendanceRecord, CatchUpPackage, Center, HomeworkAssignment, Invoice, PaperWork, Payment, Refund, Session, StudentAgeAssessment, StudentSessionEnrollment, User | exact |
+| GET | `/api/v1/supervisor-overview/export` | app/api/v1/supervisor-overview/export/route.ts:12 | app/dashboard/supervisor/SupervisorAnalyticsView.tsx:400 | AgeLessonCompletion, AgePromotionTest, AttendanceRecord, CatchUpPackage, Center, HomeworkAssignment, Invoice, PaperWork, Payment, Refund, Session, StudentAgeAssessment, StudentSessionEnrollment, User | exact |
 
 ## Pages
 
@@ -94,7 +94,7 @@ Start with `repolens analyze --query supervisor-overview`. If you add runtime te
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/supervisor-overview/export` | feature endpoint | app/dashboard/supervisor/SupervisorAnalyticsView.tsx:396 → GET /api/v1/supervisor-overview/export → app/api/v1/supervisor-overview/export/route.ts:12 → AgeLessonCompletion → AgePromotionTest → AttendanceRecord → CatchUpPackage → Center → HomeworkAssignment → Invoice → PaperWork → Payment → Refund → Session → StudentAgeAssessment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/supervisor-overview/export` | feature endpoint | app/dashboard/supervisor/SupervisorAnalyticsView.tsx:400 → GET /api/v1/supervisor-overview/export → app/api/v1/supervisor-overview/export/route.ts:12 → AgeLessonCompletion → AgePromotionTest → AttendanceRecord → CatchUpPackage → Center → HomeworkAssignment → Invoice → PaperWork → Payment → Refund → Session → StudentAgeAssessment → StudentSessionEnrollment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 
