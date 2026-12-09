@@ -335,6 +335,36 @@ marking: also an assessor). Each upcoming session moves unless it clashes with t
 Decided by a centre admin (a move to centre admin: a super admin), never by the requester (403). The requester may withdraw
 it with `/reject`.
 
+### Invitations and import (R2-5c)
+
+The only way anyone sets a password. Staff never type or see one.
+
+#### POST /api/v1/people/{id}/invite
+Who: as for editing the person (families: centre admin or supervisor; staff: centre admin; another centre admin: super
+admin); own centre only (404 otherwise); a centre in the body is refused (400); a deactivated person is a 409. Creates a
+fresh invitation (7 days, single-use; only the sha256 of the 256-bit token is stored) and expires that person's older unused
+ones, so it is also the reset ("Send a new link"). Emails the link with `sendEmail()` when email is configured. 201
+`{ "data": { "id", "expiresAt", "emailed", "link"? } }`: `link` only when it wasn't emailed, for staff to pass on. Audited
+(`Invitation`, no token).
+
+#### POST /api/invitations/accept (no sign-in)
+Body `{ "token", "password" }`. Password: at least 10 characters and not the email (400). Unknown, used or expired tokens and
+deactivated accounts all get the same 410 `{ "error" }`. The link is marked used and the bcrypt hash set in one transaction
+(`updateMany` where `usedAt` is null), so a second accept gets 410. 200 `{ "ok": true }`; the page then opens
+`/login?password=set`. Audited as an update of the user (no password). Page: `/invite/{token}`.
+
+#### POST /api/v1/people/import
+Centre admin, supervisor (and super admin, in their session's centre). Body `{ "csv", "mode": "dry-run" | "apply" }`. Columns:
+`parent_name, parent_email, parent_phone (optional), student_name, student_email, date_of_birth (YYYY-MM-DD), school_year
+(F or 0–12, optional)`, one row per student, at most 500 rows. 400 `{ "error" }` for an unknown or missing column, no rows or
+too many. Otherwise each row: `{ "line", "name", "parent": "create" | "reuse", "student": "create" | "update", "error"? }`;
+row errors: a field `personFields` refuses (missing, bad or future date), a bad school year, an email already in the file for
+someone else, an email used by someone of another role or centre, a student in another centre (never moved), a deactivated
+parent. A student already in this centre with that email is updated (name, date of birth, school year); a parent with that
+email is reused. `dry-run` → 200 `{ "results" }`, saves nothing. `apply` → 422 `{ "error", "results" }` if any row has an
+error, else 200 `{ "results", "newParents": [{ "id", "name" }] }`, all in one transaction, each create and update audited.
+No invitations are sent; the import page offers "Send invitations to the N new parents" (the invite route, one by one).
+
 ### Absences
 
 #### POST /api/v1/absences

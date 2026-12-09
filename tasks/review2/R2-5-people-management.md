@@ -1,4 +1,4 @@
-# R2-5: Add, edit and deactivate people in the app (in progress, P1: R2-5a and R2-5b built)
+# R2-5: Add, edit and deactivate people in the app (done: R2-5a, R2-5b, R2-5c)
 
 **Seen**: "Manage Users" (supervisor) and "All Users" (admin) are a list with search, role filter and sort. There is no way to
 add a student, a parent or a tutor, change a name or date of birth, link a child to a parent, move someone to another centre,
@@ -66,3 +66,34 @@ CSV template per user type and a per-row result (https://help.managebac.com/hc/e
   deactivated.
 - Proposal not taken: reassigning a tutor's courses (`Course.teacherId`) on deactivation. Courses are history; they stay.
 - Edge decided: a parent who is also a tutor has two accounts (the 2026-12-09 decision); family accounts never change role.
+
+**R2-5c built (2026-12-09)**
+- Schema: `Invitation` (userId, centreId, tokenHash unique, expiresAt, usedAt, createdById). Migration
+  `20261211100000_invitations`, additive. Only the sha256 of a 32-byte base64url token is stored; the token is in the link only.
+- Rules (pure): `lib/invitations.ts` (`newInviteToken`, `hashToken`, `passwordProblem`: 10+ characters, not the email;
+  `INVITE_DAYS` 7; `INVITE_GONE`, the one calm message). Who may manage an account is now one function shared by the edit and
+  invite routes: `accountBlock` in `lib/staff.ts` (families: centre admin or supervisor; staff: centre admin; another centre
+  admin: super admin).
+- Routes: `POST /api/v1/people/[id]/invite` (expires older unused links, so it is also the reset; emails via `sendEmail()`, and
+  returns the link only when it wasn't emailed); `POST /api/invitations/accept` (no sign-in; hash lookup; unused, unexpired,
+  account active; bcrypt 10; `updateMany` where `usedAt` null inside the transaction that sets the password, so it is
+  single-use under races). Neither `proxy.ts` nor `lib/auth.ts` guards routes (pages and routes check `auth()` themselves), so
+  `/invite/*` and the accept route are reachable signed out with no change there.
+- Screens: `/invite/[token]` (password twice; a bad link gets the calm message and "Go to sign in"), `/login?password=set`
+  ("Password set — sign in…"), the person page's **Sign-in** card (state of the last invitation; "Send invitation" / "Send a
+  new link"; "Email isn't set up for this centre: copy the link and send it"), Users → **Import families**
+  (`/admin/users/import`: template download, file or paste, Check (dry run) → Apply → "Send invitations to the N new parents").
+- Import: `lib/people-import.ts` (`IMPORT_TEMPLATE`, `parseCsv` RFC 4180 with no new dependency, `readImport` with
+  `personFields`, `planImport`), route `POST /api/v1/people/import`.
+- First sign-in consents: `childrenAwaitingConsent` (`lib/tutoring/consent.ts`): a child with no decision (granted or refused,
+  current policy) for a kind Permissions asks; the parent home leads with "Before {child}'s first session: choose photo and
+  recording permissions" → Permissions. No redirect. The add-student form now says the parent is asked at first sign-in.
+- Decisions: an unknown or missing column refuses the whole file (the header is wrong for every row); a row with more cells
+  than columns is a row error. Apply runs only when no row has an error (fix and check again), so a file is all-or-nothing.
+  A parent email repeated in the file is one parent (first row's name and phone). An updated student keeps their email, parent
+  link and centre. New accounts from one import share one unusable bcrypt hash (one hash per row would take minutes for 500
+  rows; nobody knows the password either way). Twins with the same name are fine: an email each. Moving a student to another
+  centre by import is a row error. A link shown to staff (email off) is shown once; an emailed link isn't shown at all.
+  Accepting doesn't sign anyone out (sessions refresh every 5 minutes as before).
+- Not done: rate limiting on accept (256-bit tokens make guessing irrelevant; nginx already limits /api); a "forgot password"
+  self-service form (the reset is staff sending a new link, as the slice asks).

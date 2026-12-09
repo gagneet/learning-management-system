@@ -12,7 +12,7 @@ import { clientIp } from "@/lib/request-ip";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { FAMILY_ROLES, personFields, type FamilyRole } from "@/lib/people";
 import { familyRequest, type FamilyRequest } from "@/lib/people-db";
-import { canAssignRole, isStaffRole, ROLE_CHANGE_DAYS, roleChange, STAFF_MANAGERS } from "@/lib/staff";
+import { accountBlock, canAssignRole, isStaffRole, ROLE_CHANGE_DAYS, roleChange } from "@/lib/staff";
 import { heldWork, isLastCentreAdmin } from "@/lib/staff-db";
 
 const EDITABLE = new Set(["name", "email", "phone", "dateOfBirth", "schoolYear", "active", "role"]);
@@ -35,12 +35,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const family = (FAMILY_ROLES as readonly string[]).includes(person.role);
   const staff = isStaffRole(person.role);
   // R2-5b: staff are managed by a centre admin (a super admin's account by nobody here); a centre admin's role and account
-  // by a super admin only.
-  if (!family && !staff) return json({ error: "This account can't be changed here." }, 403);
-  if (staff && !STAFF_MANAGERS.includes(user.role)) return json({ error: "Staff accounts are managed by a centre admin." }, 403);
-  // Another centre admin's account (details, role, deactivation) is a super admin's to change; your own details are yours.
-  const peerAdmin = person.role === "CENTER_ADMIN" && user.role !== "SUPER_ADMIN" && person.id !== user.id;
-  if (peerAdmin) return json({ error: "Only a super admin can change another centre admin's account." }, 403);
+  // by a super admin only (accountBlock, shared with the R2-5c invite route).
+  const blocked = accountBlock(user, person);
+  if (blocked) return json({ error: blocked }, 403);
 
   if ("role" in body) {
     if (Object.keys(body).length > 1) return json({ error: "Change the role on its own." }, 400);

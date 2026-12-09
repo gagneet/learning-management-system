@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Invitations, import and first sign-in** (R2-5c): a person's page has **Send invitation** (later **Send a new link**, the
+  password reset): a link to choose their own password, emailed when email is set up, otherwise shown once to copy
+  ("Email isn't set up for this centre: copy the link and send it"). Links last 7 days and work once; only a hash is kept.
+  `/invite/[token]` sets the password (10+ characters, not the email) and sends the person to sign in with "Password set".
+  Users → **Import families**: a CSV template (one row per student), a dry run showing what each row will do, then apply in one
+  go; existing students in the centre are updated, parents reused, nobody in another centre touched; afterwards "Send
+  invitations to the N new parents". A parent whose child has no photo or recording decision sees "Before your child's first
+  session: choose photo and recording permissions" on their home. Routes `POST /api/v1/people/[id]/invite`,
+  `POST /api/invitations/accept`, `POST /api/v1/people/import`; migration `20261211100000_invitations` (`Invitation`).
 - **Staff in the app** (R2-5b): Users → **Add staff** (tutor, assessor, supervisor, finance admin; a super admin also adds
   centre admins). On a staff member's page a centre admin changes the role (a move down applies at once; a move up waits in
   Governance → Approvals for another admin), hands over their upcoming sessions and opened marking to colleagues (sessions

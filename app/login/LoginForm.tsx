@@ -13,7 +13,8 @@ import { inputClass, labelClass, primaryButton } from "@/components/templates/Fo
 import type { DemoAccount } from "@/lib/demo-accounts";
 import { signInAndOpenDashboard } from "./sign-in";
 
-export default function LoginForm({ demo }: { demo: DemoAccount[] }) {
+/** `passwordSet`: arrived from an invitation link (R2-5c) with a new password. */
+export default function LoginForm({ demo, passwordSet = false }: { demo: DemoAccount[]; passwordSet?: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -52,6 +53,12 @@ export default function LoginForm({ demo }: { demo: DemoAccount[] }) {
             <h1 className="text-[30px] font-semibold tracking-[-0.02em] text-ink dark:text-white">Welcome back</h1>
             <p className="text-[15px] text-ink-2 dark:text-gray-300">Sign in with the email address your centre set up for you.</p>
           </header>
+
+          {passwordSet && (
+            <p role="status" className="rounded-[10px] border border-line bg-white px-3 py-2.5 text-sm text-ink dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+              Password set — sign in with your email and new password.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5 rounded-card border border-line bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
             <div className="flex flex-col gap-1.5">
