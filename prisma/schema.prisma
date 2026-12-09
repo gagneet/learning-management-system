@@ -846,6 +846,8 @@ enum ApprovalType {
   TUTOR_OVERRIDE
   PAYROLL_EXCEPTION
   FEE_WAIVER
+  /// R2-5b: moving a staff member to a higher role (metadata: from, to, name); applied when approved.
+  ROLE_CHANGE
 }
 
 enum ApprovalStatus {

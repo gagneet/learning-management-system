@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Staff in the app** (R2-5b): Users → **Add staff** (tutor, assessor, supervisor, finance admin; a super admin also adds
+  centre admins). On a staff member's page a centre admin changes the role (a move down applies at once; a move up waits in
+  Governance → Approvals for another admin), hands over their upcoming sessions and opened marking to colleagues (sessions
+  that would clash stay put and are named), and deactivates them once nothing is held. The centre's only centre admin can't
+  be moved down or deactivated. Migration `20261210110000_role_change_approval` (`ApprovalType.ROLE_CHANGE`).
 - **A live room for Teacher English** (seed): `teacher.english@lms.com` (Daniel Wright) now has a session that is live when
   the seed runs: Ruby Tran, Noah Kelly and Aisha Khan (Foundation to Year 2) in Room 6, one asking for help with a word, one
   on track, one gone quiet, each on their own English plan. His timetabled sessions that would clash step aside. Shows after

@@ -21,26 +21,28 @@ mindmap
       m11["lib/audit.ts"]
     m12["Code: model"]
       m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m14["prisma/schema.prisma"]
-    m15["Code: frontend"]
-      m16["components/governance/ApprovalActions.tsx"]
-    m17["Stores"]
-      m18["AuditEvent (PostgreSQL table)"]
+      m14["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m15["prisma/schema.prisma"]
+    m16["Code: frontend"]
+      m17["components/governance/ApprovalActions.tsx"]
+    m18["Stores"]
       m19["ApprovalRequest (PostgreSQL table)"]
       m20["Refund (PostgreSQL table)"]
-      m21["StudentAccount (PostgreSQL table)"]
-      m22["Invoice (PostgreSQL table)"]
-    m23["Gaps"]
-      m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/approvals/route.ts"]
+      m21["AuditEvent (PostgreSQL table)"]
+      m22["User (PostgreSQL table)"]
+      m23["StudentAccount (PostgreSQL table)"]
+      m24["Invoice (PostgreSQL table)"]
+    m25["Gaps"]
+      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/approvals/route.ts"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/governance/approvals/{id}/reject` | app/api/governance/approvals/[id]/reject/route.ts:24 | components/governance/ApprovalActions.tsx:24 | ApprovalRequest, AuditEvent, Refund | exact |
+| POST | `/api/governance/approvals/{id}/reject` | app/api/governance/approvals/[id]/reject/route.ts:25 | components/governance/ApprovalActions.tsx:24 | ApprovalRequest, AuditEvent, Refund | exact |
 | GET | `/api/governance/approvals` | app/api/governance/approvals/route.ts:22 | none found | ApprovalRequest | exact |
-| POST | `/api/governance/approvals/{id}/approve` | app/api/governance/approvals/[id]/approve/route.ts:24 | components/governance/ApprovalActions.tsx:24 | ApprovalRequest, AuditEvent, Invoice, Refund, StudentAccount | exact |
+| POST | `/api/governance/approvals/{id}/approve` | app/api/governance/approvals/[id]/approve/route.ts:25 | components/governance/ApprovalActions.tsx:24 | ApprovalRequest, AuditEvent, Invoice, Refund, StudentAccount, User | exact |
 
 ## Pages
 
@@ -57,6 +59,7 @@ None found.
 | components/governance/ApprovalActions.tsx | frontend |
 | lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
@@ -73,9 +76,9 @@ Start with `repolens analyze --query governance`. If you add runtime telemetry, 
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/governance/approvals/{id}/reject` | feature endpoint | components/governance/ApprovalActions.tsx:24 → POST /api/governance/approvals/{id}/reject → app/api/governance/approvals/[id]/reject/route.ts:24 → ApprovalRequest → AuditEvent → Refund | the client and handler locations, then each store boundary | exact |
+| `POST /api/governance/approvals/{id}/reject` | feature endpoint | components/governance/ApprovalActions.tsx:24 → POST /api/governance/approvals/{id}/reject → app/api/governance/approvals/[id]/reject/route.ts:25 → ApprovalRequest → AuditEvent → Refund | the client and handler locations, then each store boundary | exact |
 | `GET /api/governance/approvals` | feature endpoint | no static caller found → GET /api/governance/approvals → app/api/governance/approvals/route.ts:22 → ApprovalRequest | the client and handler locations, then each store boundary | exact |
-| `POST /api/governance/approvals/{id}/approve` | feature endpoint | components/governance/ApprovalActions.tsx:24 → POST /api/governance/approvals/{id}/approve → app/api/governance/approvals/[id]/approve/route.ts:24 → ApprovalRequest → AuditEvent → Invoice → Refund → StudentAccount | the client and handler locations, then each store boundary | exact |
+| `POST /api/governance/approvals/{id}/approve` | feature endpoint | components/governance/ApprovalActions.tsx:24 → POST /api/governance/approvals/{id}/approve → app/api/governance/approvals/[id]/approve/route.ts:25 → ApprovalRequest → AuditEvent → Invoice → Refund → StudentAccount → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

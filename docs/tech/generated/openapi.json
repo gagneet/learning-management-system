@@ -3906,7 +3906,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/governance/approvals/[id]/approve/route.ts",
-          "line": 24
+          "line": 25
         },
         "x-repolens-resolution": [
           "exact"
@@ -3933,6 +3933,10 @@
           },
           {
             "name": "StudentAccount",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
             "kind": "postgres_table"
           }
         ],
@@ -3970,7 +3974,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/governance/approvals/[id]/reject/route.ts",
-          "line": 24
+          "line": 25
         },
         "x-repolens-resolution": [
           "exact"
@@ -7061,12 +7065,82 @@
         "x-repolens-handler": {
           "symbol": "PATCH",
           "file": "app/api/v1/people/[id]/route.ts",
-          "line": 17
+          "line": 21
         },
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [],
+        "x-repolens-callers": [
+          "app/admin/users/PeopleForms.tsx:246"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ApprovalRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "people",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/people/{id}/handover": {
+      "post": {
+        "operationId": "post_api_v1_people_id_handover",
+        "summary": "Handled by POST (app/api/v1/people/[id]/handover/route.ts)",
+        "tags": [
+          "people"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/people/[id]/handover/route.ts",
+          "line": 22
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/admin/users/PeopleForms.tsx:288"
+        ],
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
@@ -7077,7 +7151,15 @@
             "kind": "postgres_table"
           },
           {
+            "name": "Session",
+            "kind": "postgres_table"
+          },
+          {
             "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
             "kind": "postgres_table"
           }
         ],
@@ -7511,6 +7593,51 @@
           "authentication",
           "query parameters",
           "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/staff": {
+      "post": {
+        "operationId": "post_api_v1_staff",
+        "summary": "Handled by POST (app/api/v1/staff/route.ts)",
+        "tags": [
+          "staff"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/staff/route.ts",
+          "line": 16
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "staff",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
           "request body",
           "response schema"
         ]
@@ -8978,6 +9105,9 @@
     },
     {
       "name": "skill-steps"
+    },
+    {
+      "name": "staff"
     },
     {
       "name": "student-goals"

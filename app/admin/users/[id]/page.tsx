@@ -1,4 +1,5 @@
-// @featuretrace:people — R2-5a: a person's page: details (editable for a family in your centre), family links, starting levels, deactivate.
+// @featuretrace:people — R2-5a/b: a person's page: details, family links, starting levels; for staff: role (upward → approval),
+// hand over sessions and marking; deactivate.
 // Layer: frontend
 // Data flow: session + id → prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped)
 // Related: app/admin/users/PeopleForms.tsx, app/api/v1/people/[id]/route.ts, app/api/v1/families/[id]/students/route.ts
@@ -15,7 +16,9 @@ import { roleLabel } from "@/lib/navigation";
 import { FormPage, FormSection } from "@/components/templates";
 import { RoleChip } from "@/components/ui/RoleChip";
 import PageCrumb from "@/components/navigation/PageCrumb";
-import { ActiveToggle, AddStudentForm, EditPersonForm } from "../PeopleForms";
+import { ActiveToggle, AddStudentForm, EditPersonForm, HandoverForm, RoleForm } from "../PeopleForms";
+import { canAssignRole, isStaffRole, roleChangeOf, STAFF_MANAGERS, STAFF_ROLES } from "@/lib/staff";
+import { heldWork } from "@/lib/staff-db";
 
 const link = "font-medium text-[var(--role-ink,#0E6E78)] underline-offset-4 hover:underline dark:text-blue-300";
 
@@ -41,9 +44,32 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
   const tz = await centreTimezone(p.centerId);
   const todayKey = dayKey(new Date(), tz);
   const thisYear = Number(todayKey.slice(0, 4));
-  // Families in your own centre are edited here; staff are R2-5b; another centre is read-only (the centre comes from your sign-in).
-  const editable = p.centerId === user.centerId && (FAMILY_ROLES as readonly string[]).includes(p.role);
-  const kind = p.role === "PARENT" ? "PARENT" : "STUDENT";
+  // Families in your own centre are edited here (centre admin, supervisor); staff by a centre admin (R2-5b), a centre admin's
+  // role and account by a super admin; another centre is read-only (the centre comes from your sign-in).
+  const sameCentre = p.centerId === user.centerId;
+  const isStaff = isStaffRole(p.role);
+  const staffManager = STAFF_MANAGERS.includes(user.role as Role);
+  const editable = sameCentre && ((FAMILY_ROLES as readonly string[]).includes(p.role) || (isStaff && staffManager));
+  const accountControl = editable && !(p.role === "CENTER_ADMIN" && user.role !== "SUPER_ADMIN");
+  const kind = p.role === "PARENT" ? "PARENT" : p.role === "STUDENT" ? "STUDENT" : "STAFF";
+  const now = new Date();
+  const staffTools = isStaff && accountControl && p.id !== user.id;
+  const [held, pendingRole, colleagues] = staffTools
+    ? await Promise.all([
+        heldWork(prisma, p.id, p.centerId, now),
+        prisma.approvalRequest.findFirst({
+          where: { type: "ROLE_CHANGE", resourceType: "User", resourceId: p.id, status: "PENDING", expiresAt: { gt: now } },
+          select: { requestedByName: true, metadata: true },
+        }),
+        prisma.user.findMany({
+          where: { centerId: p.centerId, deactivatedAt: null, id: { not: p.id }, role: { in: ["TEACHER", "ASSESSOR", "CENTER_SUPERVISOR", "CENTER_ADMIN"] } },
+          select: { id: true, name: true, role: true },
+          orderBy: { name: "asc" },
+        }),
+      ])
+    : [null, null, []];
+  const pendingMove = pendingRole ? roleChangeOf(pendingRole.metadata) : null;
+  const roleOptions = STAFF_ROLES.filter((r) => r === p.role || canAssignRole(user.role as Role, r)).map((r) => ({ value: r, label: roleLabel(r) }));
   const year = schoolYearOf(p.foundationYear, thisYear);
   const dob = p.dateOfBirth ? p.dateOfBirth.toISOString().slice(0, 10) : null;
 
@@ -126,7 +152,30 @@ export default async function PersonPage({ params, searchParams }: { params: Pro
         </FormSection>
       )}
 
-      {editable && p.id !== user.id && (
+      {staffTools && (
+        <FormSection title="Role" as="section" description="Moving someone down applies at once. Moving them up waits for another admin's approval.">
+          {pendingMove && (
+            <p role="status" className="text-sm text-ink dark:text-white">
+              Waiting for approval: {roleLabel(pendingMove.from)} → {roleLabel(pendingMove.to)} (asked by {pendingRole?.requestedByName}).
+            </p>
+          )}
+          {!p.deactivatedAt && <RoleForm personId={p.id} current={p.role} roles={roleOptions} />}
+        </FormSection>
+      )}
+
+      {staffTools && held && (held.sessions > 0 || held.marking > 0) && (
+        <FormSection title="Hand over" as="section" description="Before they leave, move their upcoming sessions and the marking they have opened to colleagues. Sessions that clash with the colleague's own stay put and are named.">
+          <HandoverForm
+            personId={p.id}
+            sessions={held.sessions}
+            marking={held.marking}
+            tutors={colleagues.filter((c) => c.role !== "ASSESSOR")}
+            markers={colleagues}
+          />
+        </FormSection>
+      )}
+
+      {accountControl && p.id !== user.id && (
         <FormSection title="Account" as="section" description="Deactivating stops sign-in and removes them from pickers. Nothing is deleted.">
           <ActiveToggle personId={p.id} name={p.name} active={!p.deactivatedAt} />
         </FormSection>

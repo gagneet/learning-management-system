@@ -3,6 +3,7 @@
 // Layer: frontend
 // Data flow: searchParams → parseListParams(APPROVALS_SPEC) → approvalsWhere (centre) → queue rows → selected request → ApprovalActions
 // Related: lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx
+import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -79,7 +80,12 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   const expired = a ? a.status === "PENDING" && a.expiresAt < now : false;
   const own = a ? a.requestedById === user.id : false;
-  const allowed = a ? a.type !== "REFUND" || canApproveRefunds : false;
+  const roleMove = a?.type === "ROLE_CHANGE" ? roleChangeOf(a.metadata) : null;
+  const allowed = a
+    ? a.type === "ROLE_CHANGE"
+      ? !!roleMove && roleChangeBlock(user, { requestedById: a.requestedById, to: roleMove.to }) === null
+      : a.type !== "REFUND" || canApproveRefunds
+    : false;
   const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && allowed && (canApprove || canReject));
   const metadata = a?.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata) ? a.metadata : {};
 
