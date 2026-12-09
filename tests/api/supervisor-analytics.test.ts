@@ -183,6 +183,9 @@ describe("deltas", () => {
     expect(percentDelta(2, 9, "vs Term 3")).toEqual({ text: "Down from 9 (vs Term 3)", tone: "warn" });
     expect(percentDelta(5000, 10, "vs Term 3")).toEqual({ text: "+999%+ vs Term 3", tone: "up" });
     expect(percentDelta(9, 10, "vs Term 3")?.text).toBe("−10% vs Term 3");
+    // Words give the direction, tone whether it is good: lower-is-better and falling = "Down", green (as "−10%" is).
+    expect(percentDelta(2, 9, "vs Term 3", false)).toEqual({ text: "Down from 9 (vs Term 3)", tone: "up" });
+    expect(percentDelta(90, 100, "vs Term 3", false)).toEqual({ text: "−10% vs Term 3", tone: "up" });
   });
 
   it("R2-2 negative: no count comparison against an empty earlier period", () => {
