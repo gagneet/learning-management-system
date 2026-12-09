@@ -1,6 +1,7 @@
 // @featuretrace:student-home — Loads everything the student home shows, for the signed-in student only, in the centre's zone.
 // Layer: service
 // Data flow: app/dashboard/student/page.tsx → loadStudentHome → Prisma (own rows, centre-scoped) → lib/student-home.ts → StudentHomeView
+// Tests: tests/api/student-young-band.test.ts (loadOpenHelp)
 // Related: lib/student-home.ts
 //          components/student-home/YoungHome.tsx
 //          components/student-home/MiddleHome.tsx
@@ -12,6 +13,7 @@ import { centreTimezone, dayRangeInZone } from "@/lib/academic/route-helpers";
 import { gamificationFor } from "@/lib/gamification-settings";
 import { studentTier, type StudentTier } from "@/lib/student-band";
 import { groupGoalForStudent, type GroupGoalView } from "@/lib/rewards/load";
+import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import {
   SUBJECT_NAME,
   dueThisWeek,
@@ -78,11 +80,22 @@ export interface StudentHomeView {
   nextSession: NextSessionView | null;
   upcomingAssessment: { title: string; detail: string } | null;
   goals: { id: string; text: string; achieved: boolean; targetText: string | null }[];
+  /** R2-9: the student's help request still open (pending, seen or being helped); Home says help is coming. */
+  openHelp: { id: string } | null;
 }
 
 export type { PlanItemKind };
 
 const OPEN_SESSION: SessionStatus[] = ["SCHEDULED", "LIVE"];
+
+/** R2-9: the student's open help request in their centre, newest first; null once it is resolved or cancelled. */
+export function loadOpenHelp(studentId: string, centreId: string | undefined): Promise<{ id: string } | null> {
+  return prisma.helpRequest.findFirst({
+    where: { studentId, centreId, status: { in: [...OPEN_HELP_STATUSES] } },
+    select: { id: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
 
 export async function loadStudentHome(
   user: { id: string; name?: string | null; centerId: string | null | undefined; centerName?: string | null },
@@ -98,7 +111,7 @@ export async function loadStudentHome(
   const { start, end } = dayRangeInZone(now, tz);
   const runFrom = new Date(now.getTime() - 6 * 7 * 86_400_000);
 
-  const [todaySessions, upcoming, homework, placements, note, attendance, badgeCount, starCount, goals] = await Promise.all([
+  const [todaySessions, upcoming, homework, placements, note, attendance, badgeCount, starCount, goals, openHelp] = await Promise.all([
     prisma.session.findMany({
       where: { centreId, startTime: { gte: start, lt: end }, status: { in: [...OPEN_SESSION, "COMPLETED"] }, studentEnrollments: { some: { studentId: user.id } } },
       select: {
@@ -156,6 +169,7 @@ export async function loadStudentHome(
       orderBy: [{ isAchieved: "asc" }, { createdAt: "desc" }],
       take: 4,
     }),
+    loadOpenHelp(user.id, centreId),
   ]);
 
   const focus = focusSession(todaySessions, now);
@@ -219,6 +233,7 @@ export async function loadStudentHome(
           external: Boolean(next.meetingLink),
         }
       : null,
+    openHelp,
     upcomingAssessment: promo ? { title: `${promo.subjectName} promotion test`, detail: `${promo.yearLabel} → next level · ask your tutor for the date` } : null,
     goals: goals.map((g) => ({
       id: g.id,

@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Ages 5–8 past Home, and tries after hand-in** (R2-9, R2-8): a second tap on "I need help" no longer shows an error:
+  the button says "Your tutor knows. They are coming." and Home shows a **Help is coming** card until the tutor resolves it.
+  A step led by the tutor says "With your tutor" and has no Start button. My Sessions, the session page and the lesson page
+  drop minutes, difficulty and curriculum codes for this band, and the lesson reads "English · lesson 6". The menu shows
+  Courses only to a 5–8 student enrolled in one. With the centre's prize shop off, the awards address explains instead of a
+  404. After handing in, the student sees which questions took tries ("Question 2 · 3 tries · answer shown"), and the tutor's
+  marking view shows the same per question; a resumed exercise keeps its tries. Ages 5–8 get the hint as one sentence with a
+  "Read the hint to me" button. `POST /api/v1/help-requests` 409 now carries `code: "HELP_ALREADY_OPEN"`. No migration.
 - **Staff in the app** (R2-5b): Users → **Add staff** (tutor, assessor, supervisor, finance admin; a super admin also adds
   centre admins). On a staff member's page a centre admin changes the role (a move down applies at once; a move up waits in
   Governance → Approvals for another admin), hands over their upcoming sessions and opened marking to colleagues (sessions

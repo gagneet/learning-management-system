@@ -1,10 +1,11 @@
 // @featuretrace:student-awards — "My prizes": the prize shelf plus what the student chose and whether the desk has it ready (AwardRedemption.status).
 // Layer: frontend
-// Data flow: auth() → gamificationFor(centre).prizeShop (else 404) → Prisma (own redemptions, centre prizes) → PrizeShelf + history
+// Data flow: auth() → gamificationFor(centre).prizeShop (else a page that says there is no shop, R2-9) → Prisma (own redemptions, centre prizes) → PrizeShelf + history
 // Related: components/student-awards/AwardsView.tsx (PrizeShelf)
 //          lib/student-awards.ts
 //          app/api/v1/awards/[id]/redeem/route.ts
-import { notFound, redirect } from "next/navigation";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { gamificationFor } from "@/lib/gamification-settings";
@@ -26,8 +27,18 @@ export default async function AwardsRedemptionPage() {
   if (!session) redirect("/login");
   const { user } = session;
   if (user.role !== "STUDENT") redirect("/dashboard");
-  // Prize shop is a centre opt-in, off by default.
-  if (!(await gamificationFor(user.centerId)).prizeShop || !user.centerId) notFound();
+  // Prize shop is a centre opt-in, off by default. R2-9: an old link (notification, bookmark) explains instead of a 404.
+  if (!user.centerId || !(await gamificationFor(user.centerId)).prizeShop) {
+    return (
+      <main id="main-content" className="flex flex-col gap-4 px-4 pb-12 pt-8 sm:px-10">
+        <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[34px] dark:text-white">My prizes</h1>
+        <p className="font-read text-xl text-ink-2 dark:text-gray-300">Your centre doesn&apos;t have a prize shop. Ask your tutor about other rewards.</p>
+        <Link href="/dashboard/student" data-primary className="inline-flex min-h-11 w-fit items-center rounded-xl bg-role-student px-5 font-semibold text-white hover:bg-[#0B6A73]">
+          Back to Home
+        </Link>
+      </main>
+    );
+  }
 
   const now = new Date();
   const [tz, profile, awards, redemptions] = await Promise.all([

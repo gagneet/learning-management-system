@@ -18,6 +18,7 @@ import { PLACE_LABEL, placeOf } from "@/lib/student-pages";
 import { formatInZone } from "@/lib/academic/timezone";
 import type { PlanItemKind, PlanItemStatus } from "@prisma/client";
 import type { StudentWorkspaceView, WorkspaceItem } from "@/lib/tutoring/workspace";
+import { HELP_ALREADY_OPEN, helpOpenText } from "@/lib/help-requests";
 
 const KIND: Record<PlanItemKind, { label: string; Icon: LucideIcon }> = {
   COMPUTER: { label: "On the computer", Icon: Laptop },
@@ -35,7 +36,8 @@ const BIG =
 const PRIMARY = `${BIG} bg-role-student text-white hover:bg-[#0B6A73]`;
 const SECONDARY = `${BIG} border-2 border-[#E2E8E6] bg-white text-ink hover:border-[#D9D4CA] dark:border-gray-600 dark:bg-gray-800 dark:text-white`;
 
-export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
+/** `young` (ages 5–8, R2-9): no minutes, the band's help wording. */
+export default function StudentWorkspace({ ws, young = false }: { ws: StudentWorkspaceView; young?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +54,11 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
     setBusy(true);
     setError(null);
     const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!res.ok) setError(((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Something went wrong. Please ask your tutor.");
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+      // R2-9: a request already open is not an error; the refresh shows "Your tutor knows".
+      if (data.code !== HELP_ALREADY_OPEN) setError(data.error ?? "Something went wrong. Please ask your tutor.");
+    }
     setBusy(false);
     router.refresh();
   }
@@ -130,7 +136,8 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
                   <div className="flex min-w-0 flex-col">
                     <p className="text-[22px] font-semibold text-ink dark:text-white">{KIND[current.kind].label}</p>
                     <p className="font-read text-lg text-ink-2 dark:text-gray-200">
-                      {current.exerciseTitle ?? current.title} · about {current.plannedMinutes} minutes
+                      {current.exerciseTitle ?? current.title}
+                      {!young && ` · about ${current.plannedMinutes} minutes`}
                     </p>
                   </div>
                 </div>
@@ -182,7 +189,7 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
             <h2 id="help-title" className="text-[17px] font-semibold text-ink dark:text-white">Stuck?</h2>
             {ws.openHelpRequest ? (
               <div className="flex flex-col gap-2">
-                <p role="status" className="font-read text-lg text-ink dark:text-gray-100">{HELP_STATUS[ws.openHelpRequest.status] ?? "Help is on the way."}</p>
+                <p role="status" className="font-read text-lg text-ink dark:text-gray-100">{young ? helpOpenText("tier1") : (HELP_STATUS[ws.openHelpRequest.status] ?? "Help is on the way.")}</p>
                 {ws.openHelpRequest.responseText && (
                   <p className="rounded-xl bg-[#F0F9F8] px-4 py-3 font-read text-lg text-[#0E4F56] dark:bg-teal-900/30 dark:text-teal-100">
                     <span className="font-semibold">Your tutor says:</span> {ws.openHelpRequest.responseText}
@@ -267,7 +274,8 @@ export default function StudentWorkspace({ ws }: { ws: StudentWorkspaceView }) {
                         </span>
                         <span className="flex items-center gap-1 text-xs text-ink-2 dark:text-gray-300">
                           <k.Icon className="h-3 w-3" aria-hidden="true" />
-                          {k.label} · {DONE_MARK[i.status] || `${i.plannedMinutes} min`}
+                          {k.label}
+                          {(DONE_MARK[i.status] || !young) && ` · ${DONE_MARK[i.status] || `${i.plannedMinutes} min`}`}
                         </span>
                       </span>
                     </li>

@@ -1,15 +1,17 @@
 // @featuretrace:student-home — Ages 5–8 home: "Hi {name}!", three huge step cards, the reading path and My stars. No numbers but the stars.
 // Layer: frontend
 // Data flow: StudentHomeView (lib/student-home-data.ts) → cards; Start = the plan's current step
+// R2-9: "Help is coming" card while a help request is open; a tutor-led step says "With your tutor" and has no Start.
 // Related: design_handoff_aetherlearn/designs/Student Home - Young (5-8).dc.html
 //          lib/student-home.ts (youngSteps, pathWindow, readingFirst)
 //          components/student-home/ReadAloudButton.tsx
-// Tests: tests/api/student-home-views.test.ts
+// Tests: tests/api/student-home-views.test.ts, tests/api/student-young-band.test.ts
 import Link from "next/link";
 import type { ComponentType } from "react";
-import { Check, Laptop, Map as MapIcon, PencilLine, Play, Star, User, type LucideIcon } from "lucide-react";
+import { Check, Hand, Laptop, Map as MapIcon, PencilLine, Play, Star, User, type LucideIcon } from "lucide-react";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { pathWindow, readingFirst, youngSteps, type YoungLook } from "@/lib/student-home";
+import { helpOpenText } from "@/lib/help-requests";
 import type { StudentHomeView } from "@/lib/student-home-data";
 import ReadAloudButton from "./ReadAloudButton";
 
@@ -24,7 +26,7 @@ interface Look {
   picture: string;
 }
 
-function lookFor(look: YoungLook, tutor: string): Look {
+function lookFor(look: YoungLook): Look {
   switch (look) {
     case "done":
       return {
@@ -47,7 +49,7 @@ function lookFor(look: YoungLook, tutor: string): Look {
     case "tutor":
       return {
         card: "border-[3px] border-dashed border-[#D9CBAE] bg-white dark:border-gray-600 dark:bg-gray-800",
-        disc: "bg-[#EFE6D3] text-[#5A5170] dark:bg-gray-700 dark:text-gray-200", DiscIcon: User, word: `With ${tutor}`, wordCls: "text-[#5A5170] dark:text-gray-300",
+        disc: "bg-[#EFE6D3] text-[#5A5170] dark:bg-gray-700 dark:text-gray-200", DiscIcon: User, word: "With your tutor", wordCls: "text-[#5A5170] dark:text-gray-300",
         picture: "bg-[#F6EFE0] text-[#5A5170] dark:bg-gray-700 dark:text-gray-200",
       };
     default:
@@ -60,15 +62,14 @@ function lookFor(look: YoungLook, tutor: string): Look {
 }
 
 export default function YoungHome({ view }: { view: StudentHomeView }) {
-  const { firstName, today, rewards, stars, tutorNote, levels } = view;
+  const { firstName, today, rewards, stars, tutorNote, levels, openHelp } = view;
   const cards = today ? youngSteps(today.steps) : [];
   const path = readingFirst(levels);
   const win = path ? pathWindow(path.done, path.total) : null;
-  const now = cards.find((c) => c.look === "now");
+  const now = cards.find((c) => c.state === "now");
   const next = cards.find((c) => c.state === "todo");
   const intro = cards.length > 0 ? "Here is your plan for today." : "No lesson today. Have a great day!";
-  const spoken = [`Hi ${firstName}!`, intro, now && `Now: ${now.title}.`, next && `Then: ${next.title}.`].filter(Boolean).join(" ");
-  const tutor = today?.tutorName ?? "your tutor";
+  const spoken = [`Hi ${firstName}!`, openHelp && helpOpenText("tier1"), intro, now && `Now: ${now.title}.`, next && `Then: ${next.title}.`].filter(Boolean).join(" ");
 
   return (
     <main id="main-content" className="flex flex-col gap-7 px-4 pb-12 pt-9 sm:px-12">
@@ -80,10 +81,26 @@ export default function YoungHome({ view }: { view: StudentHomeView }) {
         <ReadAloudButton text={spoken} />
       </header>
 
+      {/* R2-9: while a help request is open, Home says so (the help button shows the same words). */}
+      {openHelp && (
+        <Link
+          href={`/dashboard/student/help/${openHelp.id}`}
+          className="flex items-center gap-5 rounded-card-young border-[3px] border-[#F2C4BF] bg-[#FDECEA] px-8 py-6 text-[#8A2F28] transition-colors duration-150 hover:border-[#E5484D] dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+        >
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#C2362B] text-white" aria-hidden="true">
+            <Hand className="h-9 w-9" />
+          </span>
+          <span className="flex flex-col gap-1">
+            <strong className="text-[30px] font-semibold leading-tight">Help is coming</strong>
+            <span className="font-read text-2xl">{helpOpenText("tier1")}</span>
+          </span>
+        </Link>
+      )}
+
       {cards.length > 0 && (
         <section aria-label="Today" className="grid gap-6 md:grid-cols-3">
           {cards.map((c) => {
-            const l = lookFor(c.look, tutor);
+            const l = lookFor(c.look);
             const Pic = KIND_ICON[c.kind] ?? Laptop;
             const body = (
               <>
