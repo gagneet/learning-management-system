@@ -79,8 +79,9 @@ function defaultTerms(year: number): SchoolTerm[] {
 
 /** The centre's terms for `year` (Center.settings.terms[year]); without valid centre dates, the NSW defaults, flagged. */
 export function termsFor(centreSettings: unknown, year: number): { terms: SchoolTerm[]; isDefault: boolean } {
-  const s = centreSettings && typeof centreSettings === "object" ? (centreSettings as Record<string, unknown>) : {};
-  const all = s.terms && typeof s.terms === "object" ? (s.terms as Record<string, unknown>) : {};
+  const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+  const s = isRecord(centreSettings) ? centreSettings : {};
+  const all = isRecord(s.terms) ? s.terms : {};
   const own = checkTerms(year, all[String(year)]);
   return own.ok ? { terms: own.terms, isDefault: false } : { terms: defaultTerms(year), isDefault: true };
 }
@@ -119,7 +120,7 @@ export function isHolidaySpan(centreSettings: unknown, tz: string, start: Date, 
 }
 
 /**
- * The school year a student is in this calendar year (0 = Foundation, capped 0–12): the recorded one (User.foundationYear,
+ * The school year a student is in this calendar year (0 = Foundation, capped at 12; null before Foundation or when unknown): the recorded one (User.foundationYear,
  * see schoolYearOf in lib/people.ts) wins; otherwise from date of birth with the NSW cut-off (turns 5 by 31 July → starts
  * Foundation that year). Never changes on the birthday.
  */
@@ -129,5 +130,6 @@ export function expectedSchoolYear(dob: Date | null, foundationYear: number | nu
     const afterCutoff = dob.getUTCMonth() > 6; // August or later
     fy = dob.getUTCFullYear() + 5 + (afterCutoff ? 1 : 0);
   }
-  return fy === null ? null : Math.max(0, Math.min(12, calendarYear - fy));
+  if (fy === null || calendarYear < fy) return null;
+  return Math.min(12, calendarYear - fy);
 }

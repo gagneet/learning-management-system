@@ -23,7 +23,11 @@ import { auth as authFn } from "@/lib/auth";
 import { auditUpdate } from "@/lib/audit";
 import { GET, PUT } from "@/app/api/academic/centre-settings/terms/route";
 
-vi.mock("@/lib/prisma", () => ({ prisma: { center: { findUnique: vi.fn(), update: vi.fn() } } }));
+vi.mock("@/lib/prisma", () => {
+  const p: Record<string, unknown> = { center: { findUnique: vi.fn(), update: vi.fn() }, $queryRaw: vi.fn() };
+  p.$transaction = vi.fn((fn: (tx: unknown) => unknown) => fn(p));
+  return { prisma: p };
+});
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditUpdate: vi.fn() }));
 const findCentre = prisma.center.findUnique as unknown as Mock;
@@ -110,7 +114,7 @@ describe("expectedSchoolYear", () => {
   it("the NSW cut-off: turns 5 by 31 July starts Foundation that year, after it the next year", () => {
     expect(expectedSchoolYear(new Date("2016-07-31T00:00:00Z"), null, 2026)).toBe(5);
     expect(expectedSchoolYear(new Date("2016-08-01T00:00:00Z"), null, 2026)).toBe(4);
-    expect(expectedSchoolYear(new Date("2023-01-01T00:00:00Z"), null, 2026)).toBe(0); // not at school yet
+    expect(expectedSchoolYear(new Date("2023-01-01T00:00:00Z"), null, 2026)).toBeNull(); // not at school yet (review on #137: not Foundation)
     expect(expectedSchoolYear(null, null, 2026)).toBeNull();
   });
   it("a recorded school year overrides date of birth; repeating or accelerated, the record wins", () => {
@@ -217,5 +221,16 @@ describe("PUT /api/academic/centre-settings/terms", () => {
     const json = (await (await GET()).json()) as { years: { year: number; isDefault: boolean }[] };
     expect(json.years).toHaveLength(2);
     expect(json.years.every((y) => y.isDefault)).toBe(true);
+  });
+});
+
+describe("review on #137", () => {
+  it("edge: a child not yet at school has no expected year (not Foundation)", () => {
+    expect(expectedSchoolYear(null, 2029, 2027)).toBeNull();
+    expect(expectedSchoolYear(new Date("2024-03-01"), null, 2027)).toBeNull();
+    expect(expectedSchoolYear(null, 2027, 2027)).toBe(0);
+  });
+  it("negative: terms stored as an array are ignored (NSW defaults, flagged)", () => {
+    expect(termsFor({ terms: [] }, 2027).isDefault).toBe(true);
   });
 });

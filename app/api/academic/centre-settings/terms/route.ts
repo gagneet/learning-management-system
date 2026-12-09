@@ -41,12 +41,17 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
     const parsed = parseTermsInput(body);
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
-    const centre = await prisma.center.findUnique({ where: { id: centreId }, select: { settings: true } });
-    const current = asObject(centre?.settings);
-    const before = asObject(current.terms as Prisma.JsonValue | undefined);
     const key = String(parsed.year);
     const terms = parsed.terms.map((t) => ({ ...t }));
-    await prisma.center.update({ where: { id: centreId }, data: { settings: { ...current, terms: { ...before, [key]: terms } } } });
+    // Read-modify-write under a row lock, so two saves (e.g. this year and next) can't drop each other's dates.
+    const before = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "Center" WHERE id = ${centreId} FOR UPDATE`;
+      const centre = await tx.center.findUnique({ where: { id: centreId }, select: { settings: true } });
+      const current = asObject(centre?.settings);
+      const prior = asObject(current.terms as Prisma.JsonValue | undefined);
+      await tx.center.update({ where: { id: centreId }, data: { settings: { ...current, terms: { ...prior, [key]: terms } } } });
+      return prior;
+    });
 
     await auditUpdate(
       session.user.id,

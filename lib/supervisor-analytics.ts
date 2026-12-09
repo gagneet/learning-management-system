@@ -193,7 +193,8 @@ export function progressByYear(students: ProgressStudent[], now: Date, tz: strin
     const age = chronoAge(s.dob, now);
     if (age < 0) continue;
     const gap = s.levels.reduce((a, l) => a + levelGap(age, l.ageYear, l.ageMonth), 0) / s.levels.length;
-    const year = expectedSchoolYear(s.dob, s.foundationYear, calendarYear) ?? 0;
+    const year = expectedSchoolYear(s.dob, s.foundationYear, calendarYear);
+    if (year === null) continue; // not yet at school: in no year group
     const gi = YEAR_GROUPS.findIndex((g) => year >= g.lo && year <= g.hi);
     if (gi === -1) continue;
     rows[gi].values[gapBucket(gap)] += 1;
