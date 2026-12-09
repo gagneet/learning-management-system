@@ -52,7 +52,7 @@
 | `parent-session` | 9 | domain, frontend, router, test | — | — |
 | `parent-sessions` | 6 | config, domain, frontend, test | — | — |
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
-| `people` | 9 | domain, frontend, router, service, test | — | — |
+| `people` | 15 | domain, frontend, router, service, test | — | — |
 | `promotion-readiness` | 4 | domain, script, service | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
 | `session-close-settings` | 6 | domain, frontend, router, test | — | — |

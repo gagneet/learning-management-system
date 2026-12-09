@@ -9,7 +9,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
-import { auditApprove } from "@/lib/audit";
+import { auditApprove, auditUpdate } from "@/lib/audit";
+import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
 import { parseRequestBody } from "@/lib/api-utils";
 import { Role } from "@prisma/client";
 import { approveRefund, clientIp, errorToResponse } from "@/app/api/finance/_lib/shared";
@@ -59,25 +60,45 @@ export async function POST(
       return NextResponse.json({ error: "Forbidden - Missing refund approval permission" }, { status: 403 });
     }
 
+    // R2-5b: a role change is decided by a centre admin (a move to centre admin by a super admin), never by its requester.
+    const roleMove = approval.type === "ROLE_CHANGE" ? roleChangeOf(approval.metadata) : null;
+    if (approval.type === "ROLE_CHANGE") {
+      const block = roleMove ? roleChangeBlock(session.user, { requestedById: approval.requestedById, to: roleMove.to }) : "This request is incomplete.";
+      if (block) return NextResponse.json({ error: block }, { status: 403 });
+    }
+
     if (approval.status === "PENDING" && approval.expiresAt < new Date()) {
       return NextResponse.json({ error: "Approval request has expired" }, { status: 400 });
     }
 
-    // Atomic PENDING -> APPROVED transition (prevents double-processing)
-    const flipped = await prisma.approvalRequest.updateMany({
-      where: { id, status: "PENDING" },
-      data: {
-        status: "APPROVED",
-        approvedById: session.user.id,
-        approvedByName: session.user.name || session.user.email || "Unknown",
-        approvedAt: new Date(),
-        comment: body.comments,
-      },
+    // Atomic PENDING -> APPROVED transition (prevents double-processing; expiry checked in the same write). R2-5b: a role
+    // change is applied in the same transaction, so an approval is never consumed without its move.
+    const flipped = await prisma.$transaction(async (tx) => {
+      const res = await tx.approvalRequest.updateMany({
+        where: { id, status: "PENDING", expiresAt: { gt: new Date() } },
+        data: {
+          status: "APPROVED",
+          approvedById: session.user.id,
+          approvedByName: session.user.name || session.user.email || "Unknown",
+          approvedAt: new Date(),
+          comment: body.comments,
+        },
+      });
+      let roleApplied = false;
+      if (res.count === 1 && roleMove) {
+        // Applied only if they still hold the old role and are active (a later change or deactivation wins).
+        const applied = await tx.user.updateMany({
+          where: { id: approval.resourceId, centerId: approval.centreId, role: roleMove.from, deactivatedAt: null },
+          data: { role: roleMove.to },
+        });
+        roleApplied = applied.count === 1;
+      }
+      return { count: res.count, roleApplied };
     });
 
     if (flipped.count !== 1) {
       return NextResponse.json(
-        { error: `Approval request is already ${approval.status.toLowerCase()}` },
+        { error: approval.status === "PENDING" ? "Approval request has expired" : `Approval request is already ${approval.status.toLowerCase()}` },
         { status: 400 }
       );
     }
@@ -90,6 +111,13 @@ export async function POST(
       if (refund) {
         await approveRefund(refund.id, session.user, clientIp(request));
       }
+    }
+
+    if (roleMove && flipped.roleApplied) {
+      await auditUpdate(
+        session.user.id, session.user.name || session.user.email || "Unknown", session.user.role as Role, "User", approval.resourceId,
+        { role: roleMove.from }, { role: roleMove.to }, approval.centreId, clientIp(request),
+      );
     }
 
     await auditApprove(

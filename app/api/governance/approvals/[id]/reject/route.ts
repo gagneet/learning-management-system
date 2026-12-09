@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
@@ -57,6 +58,13 @@ export async function POST(
 
     if (approval.type === "REFUND" && !hasPermission(session, Permissions.FINANCE_REFUND_APPROVE)) {
       return NextResponse.json({ error: "Forbidden - Missing refund approval permission" }, { status: 403 });
+    }
+
+    // R2-5b: a role change is turned down by whoever may approve it, or withdrawn by the person who asked.
+    if (approval.type === "ROLE_CHANGE" && approval.requestedById !== session.user.id) {
+      const move = roleChangeOf(approval.metadata);
+      const block = move ? roleChangeBlock(session.user, { requestedById: approval.requestedById, to: move.to }) : null;
+      if (block) return NextResponse.json({ error: block }, { status: 403 });
     }
 
     const now = new Date();

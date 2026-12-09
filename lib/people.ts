@@ -30,7 +30,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
  * On create, name and email (and a student's date of birth) are required; on edit only the fields sent change.
  * The school year is stored as the calendar year the child was in Foundation (see schoolYearOf).
  */
-export function personFields(body: Record<string, unknown>, role: FamilyRole, todayKey: string, create: boolean): { data: PersonData } | { error: string } {
+export function personFields(body: Record<string, unknown>, role: FamilyRole | "STAFF", todayKey: string, create: boolean): { data: PersonData } | { error: string } {
   const data: PersonData = {};
   if (create || "name" in body) {
     const name = typeof body.name === "string" ? body.name.trim().replace(/\s+/g, " ") : "";

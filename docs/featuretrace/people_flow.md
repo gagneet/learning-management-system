@@ -8,36 +8,42 @@ flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
         n_app_admin_users_PeopleForms_tsx["PeopleForms.tsx<br/><small>R2-5a: the family forms: add a family, add a stude…</small>"]
-        n_app_admin_users__id__page_tsx["page.tsx<br/><small>R2-5a: a person's page: details (editable for a fa…</small>"]
+        n_app_admin_users__id__page_tsx["page.tsx<br/><small>R2-5a/b: a person's page: details, family links, s…</small>"]
         n_app_admin_users_families_new_page_tsx["page.tsx<br/><small>R2-5a: 'Add family' page: the parent first, then t…</small>"]
+        n_app_admin_users_staff_new_page_tsx["page.tsx<br/><small>R2-5b: 'Add staff' page: the roles offered are the…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
     subgraph n_router["🔌 Router"]
         n_app_api_v1_families__id__students_route_ts["route.ts<br/><small>R2-5a: 'Add student' under a family: the student j…</small>"]
         n_app_api_v1_families_route_ts["route.ts<br/><small>R2-5a: 'Add family': a parent account in the calle…</small>"]
+        n_app_api_v1_people__id__handover_route_ts["route.ts<br/><small>R2-5b: hand a staff member's upcoming sessions and…</small>"]
         n_app_api_v1_people__id__route_ts["route.ts<br/><small>R2-5a: edit a parent or student (name, email, phon…</small>"]
+        n_app_api_v1_staff_route_ts["route.ts<br/><small>R2-5b: 'Add staff': a tutor, assessor, supervisor …</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
 
     subgraph n_service["⚙️ Service"]
         n_lib_people_db_ts("people-db.ts<br/><small>R2-5a: shared request handling for the family rout…</small>")
+        n_lib_staff_db_ts("staff-db.ts<br/><small>R2-5b: what a staff member still holds (upcoming s…</small>")
     end
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_domain["🏛 Domain"]
         n_lib_people_ts{{"people.ts<br/><small>R2-5a: the rules for adding and editing a family m…</small>"}}
+        n_lib_staff_ts{{"staff.ts<br/><small>R2-5b: the staff rules (pure): who adds which role…</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
         n_tests_api_people_test_ts["people.test.ts<br/><small>R2-5a: families and students added, edited and dea…</small>"]
+        n_tests_api_staff_test_ts["staff.test.ts<br/><small>R2-5b: staff added by a centre admin, role changes…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_admin_users_PeopleForms_tsx_0["form"]
-    n_flow_n_app_admin_users_PeopleForms_tsx_1["POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id]"]
+    n_flow_n_app_admin_users_PeopleForms_tsx_1["POST /api/v1/families | …/students | /api/v1/staff | PATCH /api/v1/people/[id] | POST …/handover"]
     n_flow_n_app_admin_users_PeopleForms_tsx_0 --> n_flow_n_app_admin_users_PeopleForms_tsx_1
     n_flow_n_app_admin_users_PeopleForms_tsx_2["router (centre-scoped)"]
     n_flow_n_app_admin_users_PeopleForms_tsx_1 --> n_flow_n_app_admin_users_PeopleForms_tsx_2
@@ -51,6 +57,13 @@ flowchart LR
     n_flow_n_app_admin_users_families_new_page_tsx_0 --> n_flow_n_app_admin_users_families_new_page_tsx_1
     n_flow_n_app_admin_users_families_new_page_tsx_2["POST /api/v1/families (centre-scoped)"]
     n_flow_n_app_admin_users_families_new_page_tsx_1 --> n_flow_n_app_admin_users_families_new_page_tsx_2
+    n_flow_n_app_admin_users_staff_new_page_tsx_0["session (centre admin / super admin)"]
+    n_flow_n_app_admin_users_staff_new_page_tsx_1["canAssignRole"]
+    n_flow_n_app_admin_users_staff_new_page_tsx_0 --> n_flow_n_app_admin_users_staff_new_page_tsx_1
+    n_flow_n_app_admin_users_staff_new_page_tsx_2["NewStaffForm"]
+    n_flow_n_app_admin_users_staff_new_page_tsx_1 --> n_flow_n_app_admin_users_staff_new_page_tsx_2
+    n_flow_n_app_admin_users_staff_new_page_tsx_3["POST /api/v1/staff (centre-scoped)"]
+    n_flow_n_app_admin_users_staff_new_page_tsx_2 --> n_flow_n_app_admin_users_staff_new_page_tsx_3
     n_flow_n_app_api_v1_families__id__students_route_ts_0["POST body"]
     n_flow_n_app_api_v1_families__id__students_route_ts_1["familyRequest"]
     n_flow_n_app_api_v1_families__id__students_route_ts_0 --> n_flow_n_app_api_v1_families__id__students_route_ts_1
@@ -71,6 +84,11 @@ flowchart LR
     n_flow_n_app_api_v1_families_route_ts_2 --> n_flow_n_app_api_v1_families_route_ts_3
     n_flow_n_app_api_v1_families_route_ts_4["auditCreate (centre-scoped)"]
     n_flow_n_app_api_v1_families_route_ts_3 --> n_flow_n_app_api_v1_families_route_ts_4
+    n_flow_n_app_api_v1_people__id__handover_route_ts_0["POST { sessionsTo?, markingTo? }"]
+    n_flow_n_app_api_v1_people__id__handover_route_ts_1["familyRequest(STAFF_MANAGERS)"]
+    n_flow_n_app_api_v1_people__id__handover_route_ts_0 --> n_flow_n_app_api_v1_people__id__handover_route_ts_1
+    n_flow_n_app_api_v1_people__id__handover_route_ts_2["colleagues (same centre, active, right role)"]
+    n_flow_n_app_api_v1_people__id__handover_route_ts_1 --> n_flow_n_app_api_v1_people__id__handover_route_ts_2
     n_flow_n_app_api_v1_people__id__route_ts_0["PATCH body"]
     n_flow_n_app_api_v1_people__id__route_ts_1["familyRequest"]
     n_flow_n_app_api_v1_people__id__route_ts_0 --> n_flow_n_app_api_v1_people__id__route_ts_1
@@ -82,6 +100,17 @@ flowchart LR
     n_flow_n_app_api_v1_people__id__route_ts_3 --> n_flow_n_app_api_v1_people__id__route_ts_4
     n_flow_n_app_api_v1_people__id__route_ts_5["auditUpdate (centre-scoped)"]
     n_flow_n_app_api_v1_people__id__route_ts_4 --> n_flow_n_app_api_v1_people__id__route_ts_5
+    n_flow_n_app_api_v1_staff_route_ts_0["POST body"]
+    n_flow_n_app_api_v1_staff_route_ts_1["familyRequest(STAFF_MANAGERS)"]
+    n_flow_n_app_api_v1_staff_route_ts_0 --> n_flow_n_app_api_v1_staff_route_ts_1
+    n_flow_n_app_api_v1_staff_route_ts_2["canAssignRole"]
+    n_flow_n_app_api_v1_staff_route_ts_1 --> n_flow_n_app_api_v1_staff_route_ts_2
+    n_flow_n_app_api_v1_staff_route_ts_3["personFields(STAFF)"]
+    n_flow_n_app_api_v1_staff_route_ts_2 --> n_flow_n_app_api_v1_staff_route_ts_3
+    n_flow_n_app_api_v1_staff_route_ts_4["prisma.user.create"]
+    n_flow_n_app_api_v1_staff_route_ts_3 --> n_flow_n_app_api_v1_staff_route_ts_4
+    n_flow_n_app_api_v1_staff_route_ts_5["auditCreate (centre-scoped)"]
+    n_flow_n_app_api_v1_staff_route_ts_4 --> n_flow_n_app_api_v1_staff_route_ts_5
     n_flow_n_lib_people_db_ts_0["request + session"]
     n_flow_n_lib_people_db_ts_1["familyRequest (role check, preventCentreIdInjection, centre 'today')"]
     n_flow_n_lib_people_db_ts_0 --> n_flow_n_lib_people_db_ts_1
@@ -94,21 +123,34 @@ flowchart LR
     n_flow_n_lib_people_ts_1 --> n_flow_n_lib_people_ts_2
     n_flow_n_lib_people_ts_3["POST /api/v1/families, …/students, PATCH /api/v1/people/[id] (centre-scoped)"]
     n_flow_n_lib_people_ts_2 --> n_flow_n_lib_people_ts_3
+    n_flow_n_lib_staff_db_ts_0["user id + centre"]
+    n_flow_n_lib_staff_db_ts_1["prisma.session / workMark / user (centre-scoped)"]
+    n_flow_n_lib_staff_db_ts_0 --> n_flow_n_lib_staff_db_ts_1
+    n_flow_n_lib_staff_db_ts_2["PATCH /api/v1/people/[id], POST …/handover"]
+    n_flow_n_lib_staff_db_ts_1 --> n_flow_n_lib_staff_db_ts_2
+    n_flow_n_lib_staff_ts_0["actor role + target role"]
+    n_flow_n_lib_staff_ts_1["canAssignRole / roleChange / roleChangeBlock"]
+    n_flow_n_lib_staff_ts_0 --> n_flow_n_lib_staff_ts_1
+    n_flow_n_lib_staff_ts_2["staff routes and approvals (centre-scoped)"]
+    n_flow_n_lib_staff_ts_1 --> n_flow_n_lib_staff_ts_2
     n_flow_n_tests_api_people_test_ts_0["tests"]
     n_flow_n_tests_api_people_test_ts_1["personFields · signInBlocked (pure) · POST /api/v1/families · POST /api/v1/families/[id]/students · PATCH /api/v1/people/[id]"]
     n_flow_n_tests_api_people_test_ts_0 --> n_flow_n_tests_api_people_test_ts_1
+    n_flow_n_tests_api_staff_test_ts_0["tests"]
+    n_flow_n_tests_api_staff_test_ts_1["canAssignRole · roleChange · roleChangeBlock (pure) · POST /api/v1/staff · PATCH /api/v1/people/[id]"]
+    n_flow_n_tests_api_staff_test_ts_0 --> n_flow_n_tests_api_staff_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_admin_users_PeopleForms_tsx,n_app_admin_users__id__page_tsx,n_app_admin_users_families_new_page_tsx frontendClass
+    class n_app_admin_users_PeopleForms_tsx,n_app_admin_users__id__page_tsx,n_app_admin_users_families_new_page_tsx,n_app_admin_users_staff_new_page_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_v1_families__id__students_route_ts,n_app_api_v1_families_route_ts,n_app_api_v1_people__id__route_ts routerClass
+    class n_app_api_v1_families__id__students_route_ts,n_app_api_v1_families_route_ts,n_app_api_v1_people__id__handover_route_ts,n_app_api_v1_people__id__route_ts,n_app_api_v1_staff_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
-    class n_lib_people_db_ts serviceClass
+    class n_lib_people_db_ts,n_lib_staff_db_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_people_ts domainClass
+    class n_lib_people_ts,n_lib_staff_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_people_test_ts testClass
+    class n_tests_api_people_test_ts,n_tests_api_staff_test_ts testClass
 ```

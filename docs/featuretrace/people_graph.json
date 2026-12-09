@@ -1,14 +1,14 @@
 {
   "tag": "people",
   "generated_by": "repolens featuretrace map",
-  "node_count": 9,
+  "node_count": 15,
   "nodes": [
     {
       "file": "app/admin/users/PeopleForms.tsx",
       "tag": "people",
       "layer": "frontend",
       "description": "R2-5a: the family forms: add a family, add a student under it, edit a person, deactivate / reactivate.",
-      "data_flow": "form → POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id] → router (centre-scoped)",
+      "data_flow": "form → POST /api/v1/families | …/students | /api/v1/staff | PATCH /api/v1/people/[id] | POST …/handover → router (centre-scoped)",
       "related": [
         "app/admin/users/families/new/page.tsx, app/admin/users/[id]/page.tsx, lib/people.ts"
       ],
@@ -24,7 +24,7 @@
       "file": "app/admin/users/[id]/page.tsx",
       "tag": "people",
       "layer": "frontend",
-      "description": "R2-5a: a person's page: details (editable for a family in your centre), family links, starting levels, deactivate.",
+      "description": "R2-5a/b: a person's page: details, family links, starting levels; for staff: role (upward → approval),",
       "data_flow": "session + id → prisma.user (same centre unless SUPER_ADMIN, read-only then) → PeopleForms (centre-scoped)",
       "related": [
         "app/admin/users/PeopleForms.tsx, app/api/v1/people/[id]/route.ts, app/api/v1/families/[id]/students/route.ts"
@@ -43,6 +43,21 @@
       "data_flow": "session (centre admin / supervisor) → NewFamilyForm → POST /api/v1/families (centre-scoped)",
       "related": [
         "app/admin/users/PeopleForms.tsx, app/admin/users/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/users/staff/new/page.tsx",
+      "tag": "people",
+      "layer": "frontend",
+      "description": "R2-5b: \"Add staff\" page: the roles offered are the ones the caller may give.",
+      "data_flow": "session (centre admin / super admin) → canAssignRole → NewStaffForm → POST /api/v1/staff (centre-scoped)",
+      "related": [
+        "app/admin/users/PeopleForms.tsx, lib/staff.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -85,6 +100,23 @@
       "line_no": 1
     },
     {
+      "file": "app/api/v1/people/[id]/handover/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "R2-5b: hand a staff member's upcoming sessions and claimed marking to colleagues before they leave.",
+      "data_flow": "POST { sessionsTo?, markingTo? } → familyRequest(STAFF_MANAGERS) → colleagues (same centre, active, right role)",
+      "related": [
+        "lib/staff-db.ts, app/api/v1/people/[id]/route.ts, app/admin/users/[id]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/staff.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "app/api/v1/people/[id]/route.ts",
       "tag": "people",
       "layer": "router",
@@ -98,6 +130,23 @@
       "tables": [],
       "tests": [
         "tests/api/people.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/staff/route.ts",
+      "tag": "people",
+      "layer": "router",
+      "description": "R2-5b: \"Add staff\": a tutor, assessor, supervisor or finance admin (centre admin), or a centre admin",
+      "data_flow": "POST body → familyRequest(STAFF_MANAGERS) → canAssignRole → personFields(STAFF) → prisma.user.create → auditCreate (centre-scoped)",
+      "related": [
+        "lib/staff.ts, lib/people-db.ts, app/admin/users/staff/new/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/staff.test.ts"
       ],
       "line_no": 1
     },
@@ -136,6 +185,40 @@
       "line_no": 1
     },
     {
+      "file": "lib/staff-db.ts",
+      "tag": "people",
+      "layer": "service",
+      "description": "R2-5b: what a staff member still holds (upcoming sessions, claimed marking), handing it over, and the",
+      "data_flow": "user id + centre → prisma.session / workMark / user (centre-scoped) → PATCH /api/v1/people/[id], POST …/handover",
+      "related": [
+        "lib/staff.ts, lib/tutoring/booking-conflicts.ts (findConflicts)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/staff.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/staff.ts",
+      "tag": "people",
+      "layer": "domain",
+      "description": "R2-5b: the staff rules (pure): who adds which role, which moves need an approval, who may approve.",
+      "data_flow": "actor role + target role → canAssignRole / roleChange / roleChangeBlock → staff routes and approvals (centre-scoped)",
+      "related": [
+        "lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/governance/approvals/[id]/approve/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/staff.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/people.test.ts",
       "tag": "people",
       "layer": "test",
@@ -147,20 +230,33 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/staff.test.ts",
+      "tag": "people",
+      "layer": "test",
+      "description": "R2-5b: staff added by a centre admin, role changes (upward ones approved by someone else),",
+      "data_flow": "tests → canAssignRole · roleChange · roleChangeBlock (pure) · POST /api/v1/staff · PATCH /api/v1/people/[id]",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
     {
       "from": "app/admin/users/PeopleForms.tsx",
-      "to": "POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id]",
+      "to": "POST /api/v1/families | …/students | /api/v1/staff | PATCH /api/v1/people/[id] | POST …/handover",
       "type": "data_flow",
-      "label": "form → POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id]"
+      "label": "form → POST /api/v1/families | …/students | /api/v1/staff | PATCH /api/v1/people/[id] | POST …/handover"
     },
     {
       "from": "app/admin/users/PeopleForms.tsx",
       "to": "router (centre-scoped)",
       "type": "data_flow",
-      "label": "POST /api/v1/families | POST /api/v1/families/[id]/students | PATCH /api/v1/people/[id] → router (centre-scoped)"
+      "label": "POST /api/v1/families | …/students | /api/v1/staff | PATCH /api/v1/people/[id] | POST …/handover → router (centre-scoped)"
     },
     {
       "from": "app/admin/users/PeopleForms.tsx",
@@ -201,6 +297,30 @@
     {
       "from": "app/admin/users/families/new/page.tsx",
       "to": "app/admin/users/PeopleForms.tsx, app/admin/users/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/users/staff/new/page.tsx",
+      "to": "canAssignRole",
+      "type": "data_flow",
+      "label": "session (centre admin / super admin) → canAssignRole"
+    },
+    {
+      "from": "app/admin/users/staff/new/page.tsx",
+      "to": "NewStaffForm",
+      "type": "data_flow",
+      "label": "canAssignRole → NewStaffForm"
+    },
+    {
+      "from": "app/admin/users/staff/new/page.tsx",
+      "to": "POST /api/v1/staff (centre-scoped)",
+      "type": "data_flow",
+      "label": "NewStaffForm → POST /api/v1/staff (centre-scoped)"
+    },
+    {
+      "from": "app/admin/users/staff/new/page.tsx",
+      "to": "app/admin/users/PeopleForms.tsx, lib/staff.ts",
       "type": "related",
       "label": ""
     },
@@ -271,6 +391,24 @@
       "label": ""
     },
     {
+      "from": "app/api/v1/people/[id]/handover/route.ts",
+      "to": "familyRequest(STAFF_MANAGERS)",
+      "type": "data_flow",
+      "label": "POST { sessionsTo?, markingTo? } → familyRequest(STAFF_MANAGERS)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/handover/route.ts",
+      "to": "colleagues (same centre, active, right role)",
+      "type": "data_flow",
+      "label": "familyRequest(STAFF_MANAGERS) → colleagues (same centre, active, right role)"
+    },
+    {
+      "from": "app/api/v1/people/[id]/handover/route.ts",
+      "to": "lib/staff-db.ts, app/api/v1/people/[id]/route.ts, app/admin/users/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "app/api/v1/people/[id]/route.ts",
       "to": "familyRequest",
       "type": "data_flow",
@@ -303,6 +441,42 @@
     {
       "from": "app/api/v1/people/[id]/route.ts",
       "to": "lib/people.ts, lib/people-db.ts, lib/auth.ts (signInBlocked), app/admin/users/[id]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/staff/route.ts",
+      "to": "familyRequest(STAFF_MANAGERS)",
+      "type": "data_flow",
+      "label": "POST body → familyRequest(STAFF_MANAGERS)"
+    },
+    {
+      "from": "app/api/v1/staff/route.ts",
+      "to": "canAssignRole",
+      "type": "data_flow",
+      "label": "familyRequest(STAFF_MANAGERS) → canAssignRole"
+    },
+    {
+      "from": "app/api/v1/staff/route.ts",
+      "to": "personFields(STAFF)",
+      "type": "data_flow",
+      "label": "canAssignRole → personFields(STAFF)"
+    },
+    {
+      "from": "app/api/v1/staff/route.ts",
+      "to": "prisma.user.create",
+      "type": "data_flow",
+      "label": "personFields(STAFF) → prisma.user.create"
+    },
+    {
+      "from": "app/api/v1/staff/route.ts",
+      "to": "auditCreate (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma.user.create → auditCreate (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/staff/route.ts",
+      "to": "lib/staff.ts, lib/people-db.ts, app/admin/users/staff/new/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -349,10 +523,52 @@
       "label": ""
     },
     {
+      "from": "lib/staff-db.ts",
+      "to": "prisma.session / workMark / user (centre-scoped)",
+      "type": "data_flow",
+      "label": "user id + centre → prisma.session / workMark / user (centre-scoped)"
+    },
+    {
+      "from": "lib/staff-db.ts",
+      "to": "PATCH /api/v1/people/[id], POST …/handover",
+      "type": "data_flow",
+      "label": "prisma.session / workMark / user (centre-scoped) → PATCH /api/v1/people/[id], POST …/handover"
+    },
+    {
+      "from": "lib/staff-db.ts",
+      "to": "lib/staff.ts, lib/tutoring/booking-conflicts.ts (findConflicts)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/staff.ts",
+      "to": "canAssignRole / roleChange / roleChangeBlock",
+      "type": "data_flow",
+      "label": "actor role + target role → canAssignRole / roleChange / roleChangeBlock"
+    },
+    {
+      "from": "lib/staff.ts",
+      "to": "staff routes and approvals (centre-scoped)",
+      "type": "data_flow",
+      "label": "canAssignRole / roleChange / roleChangeBlock → staff routes and approvals (centre-scoped)"
+    },
+    {
+      "from": "lib/staff.ts",
+      "to": "lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/governance/approvals/[id]/approve/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/api/people.test.ts",
       "to": "personFields · signInBlocked (pure) · POST /api/v1/families · POST /api/v1/families/[id]/students · PATCH /api/v1/people/[id]",
       "type": "data_flow",
       "label": "tests → personFields · signInBlocked (pure) · POST /api/v1/families · POST /api/v1/families/[id]/students · PATCH /api/v1/people/[id]"
+    },
+    {
+      "from": "tests/api/staff.test.ts",
+      "to": "canAssignRole · roleChange · roleChangeBlock (pure) · POST /api/v1/staff · PATCH /api/v1/people/[id]",
+      "type": "data_flow",
+      "label": "tests → canAssignRole · roleChange · roleChangeBlock (pure) · POST /api/v1/staff · PATCH /api/v1/people/[id]"
     }
   ],
   "data_stores": {

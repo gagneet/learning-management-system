@@ -15,7 +15,8 @@ import ListToolbar from "@/components/list/ListToolbar";
 import Pager from "@/components/list/Pager";
 import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
-import { DataTable, ListPage, TD, TH, primaryButton } from "@/components/templates";
+import { DataTable, ListPage, TD, TH, primaryButton, secondaryButton } from "@/components/templates";
+import { STAFF_MANAGERS } from "@/lib/staff";
 import Link from "next/link";
 import { RoleChip } from "@/components/ui/RoleChip";
 import { ROLE_TINTS } from "@/lib/design/tokens";
@@ -56,12 +57,19 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     <ListPage
       eyebrow={user.role === "SUPER_ADMIN" ? "All centres" : user.centerName}
       title="Users"
-      description="Everyone with a sign-in, by role. Search, filter by role, or sort a column. Open a name to edit a family."
+      description="Everyone with a sign-in, by role. Search, filter by role, or sort a column. Open a name to edit them."
       actions={
-        // R2-5a: families are added here; staff come with R2-5b.
-        <Link href="/admin/users/families/new" className={primaryButton}>
-          Add family
-        </Link>
+        // R2-5a: families (centre admin, supervisor); R2-5b: staff (centre admin).
+        <span className="flex flex-wrap gap-2">
+          <Link href="/admin/users/families/new" className={primaryButton}>
+            Add family
+          </Link>
+          {STAFF_MANAGERS.includes(user.role as Role) && (
+            <Link href="/admin/users/staff/new" className={secondaryButton}>
+              Add staff
+            </Link>
+          )}
+        </span>
       }
       toolbar={
         <ListToolbar

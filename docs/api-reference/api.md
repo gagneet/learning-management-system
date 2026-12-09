@@ -304,6 +304,37 @@ Edits a parent or student in your centre: any of `name`, `email`, `phone` (paren
 deactivate yourself (400); a staff account is 403. A deactivated person can't sign in, an open session ends at the next token
 refresh (≤ 5 min), and they leave the student/tutor pickers; their records stay.
 
+### Staff (R2-5b)
+
+A centre admin adds and changes staff in their own centre; a super admin also adds and changes centre admins. Supervisors
+and finance admins can't. Same conventions as families: centre from the session, no passwords, every change audited.
+
+#### POST /api/v1/staff
+Body `{ "name", "email", "phone"?, "role" }`, role one of `TEACHER`, `ASSESSOR`, `FINANCE_ADMIN`, `CENTER_SUPERVISOR`,
+`CENTER_ADMIN` (super admin only). 201 `{ "data": { "id", "name", "email", "role", "centerId" } }`. 400 not a staff role,
+403 a role you can't give, 409 email in use.
+
+#### PATCH /api/v1/people/{id} (staff)
+As for families (name, email, phone, `active`), plus `role`, sent on its own:
+- a move down, or between peers (tutor ↔ assessor, supervisor ↔ finance admin), applies at once: 200;
+- a move up creates a `ROLE_CHANGE` approval (`metadata: { from, to, name }`, 7 days) and leaves the role as it is: 202
+  `{ "pending": "<approval id>" }`; 409 when one is already waiting.
+
+Refused: your own role (400), a family account (400), a role you can't give or a centre admin's role unless you are a super
+admin (403), the centre's only active centre admin moved down or deactivated (409). `active: false` is 409
+`{ "held": { "sessions", "marking" } }` while they still tutor upcoming or live sessions or hold opened (draft) marks.
+
+#### POST /api/v1/people/{id}/handover
+Body `{ "sessionsTo"?, "markingTo"? }`: an active colleague in your centre (sessions: tutor, supervisor or centre admin;
+marking: also an assessor). Each upcoming session moves unless it clashes with the colleague's own sessions
+(`findConflicts`, tutor only); draft marks move to the new marker. 200
+`{ "moved": { "sessions", "marking" }, "skipped": [{ "id", "title", "startTime" }] }`. Audited once.
+
+#### ROLE_CHANGE approvals
+`POST /api/governance/approvals/{id}/approve` applies the move only if the person still has the old role and is active.
+Decided by a centre admin (a move to centre admin: a super admin), never by the requester (403). The requester may withdraw
+it with `/reject`.
+
 ### Absences
 
 #### POST /api/v1/absences

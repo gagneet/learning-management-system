@@ -2,25 +2,25 @@ flowchart LR
   subgraph frontend["Pages and clients"]
     f0["absences: 0 pages, 2 files"]
     f1["academic: 0 pages, 22 files"]
-    f2["admin: 14 pages, 14 files"]
+    f2["admin: 15 pages, 15 files"]
     f6["assessment-levels: 0 pages, 1 file"]
     f7["assessments: 0 pages, 1 file"]
-    f8["auth: 0 pages, 1 file"]
-    f10["awards: 0 pages, 1 file"]
-    f11["catchups: 0 pages, 2 files"]
-    f12["consents: 0 pages, 1 file"]
-    f13["courses: 3 pages, 3 files"]
-    f14["dashboard: 82 pages, 82 files"]
-    f15["exercises: 0 pages, 1 file"]
-    f19["governance: 0 pages, 1 file"]
-    f21["lesson-builder: 0 pages, 1 file"]
-    f22["lesson-marking-queue: 0 pages, 1 file"]
-    f23["lessons: 0 pages, 1 file"]
-    f24["marking-queue: 0 pages, 2 files"]
-    f25["notifications: 0 pages, 1 file"]
-    f27["promotion-tests: 0 pages, 2 files"]
-    f29["skill-checks: 0 pages, 2 files"]
-    f30["skill-steps: 0 pages, 1 file"]
+    f9["awards: 0 pages, 1 file"]
+    f10["catchups: 0 pages, 2 files"]
+    f11["consents: 0 pages, 1 file"]
+    f12["courses: 3 pages, 3 files"]
+    f13["dashboard: 82 pages, 82 files"]
+    f14["exercises: 0 pages, 1 file"]
+    f18["governance: 0 pages, 1 file"]
+    f20["lesson-builder: 0 pages, 1 file"]
+    f21["lesson-marking-queue: 0 pages, 1 file"]
+    f22["lessons: 0 pages, 1 file"]
+    f23["marking-queue: 0 pages, 2 files"]
+    f24["notifications: 0 pages, 1 file"]
+    f25["people: 0 pages, 1 file"]
+    f26["promotion-tests: 0 pages, 2 files"]
+    f28["skill-checks: 0 pages, 2 files"]
+    f29["skill-steps: 0 pages, 1 file"]
     f31["student-goals: 0 pages, 2 files"]
     f32["student-placements: 0 pages, 3 files"]
     f33["student-traits: 0 pages, 1 file"]
@@ -38,27 +38,27 @@ flowchart LR
     a5["assessment-kpis: 1 endpoint"]
     a6["assessment-levels: 6 endpoints"]
     a7["assessments: 2 endpoints"]
-    a8["auth: 2 endpoints"]
-    a9["award-redemptions: 3 endpoints"]
-    a10["awards: 6 endpoints"]
-    a11["catchups: 1 endpoint"]
-    a12["consents: 2 endpoints"]
-    a15["exercises: 4 endpoints"]
-    a16["families: 2 endpoints"]
-    a17["finance: 12 endpoints"]
-    a18["gamification: 2 endpoints"]
-    a19["governance: 3 endpoints"]
-    a20["group-goals: 1 endpoint"]
-    a21["lesson-builder: 1 endpoint"]
-    a22["lesson-marking-queue: 1 endpoint"]
-    a23["lessons: 2 endpoints"]
-    a24["marking-queue: 3 endpoints"]
-    a25["notifications: 7 endpoints"]
-    a26["people: 1 endpoint"]
-    a27["promotion-tests: 6 endpoints"]
-    a28["sessions: 5 endpoints"]
-    a29["skill-checks: 1 endpoint"]
-    a30["skill-steps: 1 endpoint"]
+    a8["award-redemptions: 3 endpoints"]
+    a9["awards: 6 endpoints"]
+    a10["catchups: 1 endpoint"]
+    a11["consents: 2 endpoints"]
+    a14["exercises: 4 endpoints"]
+    a15["families: 2 endpoints"]
+    a16["finance: 12 endpoints"]
+    a17["gamification: 2 endpoints"]
+    a18["governance: 3 endpoints"]
+    a19["group-goals: 1 endpoint"]
+    a20["lesson-builder: 1 endpoint"]
+    a21["lesson-marking-queue: 1 endpoint"]
+    a22["lessons: 2 endpoints"]
+    a23["marking-queue: 3 endpoints"]
+    a24["notifications: 7 endpoints"]
+    a25["people: 2 endpoints"]
+    a26["promotion-tests: 6 endpoints"]
+    a27["sessions: 5 endpoints"]
+    a28["skill-checks: 1 endpoint"]
+    a29["skill-steps: 1 endpoint"]
+    a30["staff: 1 endpoint"]
     a31["student-goals: 5 endpoints"]
     a32["student-placements: 7 endpoints"]
     a33["student-traits: 2 endpoints"]
@@ -72,35 +72,35 @@ flowchart LR
   subgraph code["Code"]
     c0["absences: 12 files"]
     c1["academic: 89 files"]
-    c2["admin: 15 files"]
+    c2["admin: 17 files"]
     c3["assessment-export: 4 files"]
     c4["assessment-grid: 7 files"]
     c5["assessment-kpis: 4 files"]
     c6["assessment-levels: 12 files"]
     c7["assessments: 7 files"]
-    c8["auth: 1 file"]
-    c9["award-redemptions: 8 files"]
-    c10["awards: 11 files"]
-    c11["catchups: 4 files"]
-    c12["consents: 6 files"]
-    c13["courses: 2 files"]
-    c14["dashboard: 52 files"]
-    c15["exercises: 15 files"]
-    c16["families: 8 files"]
-    c17["finance: 15 files"]
-    c18["gamification: 10 files"]
-    c19["governance: 7 files"]
-    c20["group-goals: 7 files"]
-    c21["lesson-builder: 4 files"]
-    c22["lesson-marking-queue: 4 files"]
-    c23["lessons: 10 files"]
-    c24["marking-queue: 32 files"]
-    c25["notifications: 9 files"]
-    c26["people: 7 files"]
-    c27["promotion-tests: 15 files"]
-    c28["sessions: 21 files"]
-    c29["skill-checks: 10 files"]
-    c30["skill-steps: 9 files"]
+    c8["award-redemptions: 8 files"]
+    c9["awards: 11 files"]
+    c10["catchups: 4 files"]
+    c11["consents: 6 files"]
+    c12["courses: 2 files"]
+    c13["dashboard: 52 files"]
+    c14["exercises: 15 files"]
+    c15["families: 8 files"]
+    c16["finance: 15 files"]
+    c17["gamification: 10 files"]
+    c18["governance: 8 files"]
+    c19["group-goals: 7 files"]
+    c20["lesson-builder: 4 files"]
+    c21["lesson-marking-queue: 4 files"]
+    c22["lessons: 10 files"]
+    c23["marking-queue: 32 files"]
+    c24["notifications: 9 files"]
+    c25["people: 13 files"]
+    c26["promotion-tests: 15 files"]
+    c27["sessions: 21 files"]
+    c28["skill-checks: 10 files"]
+    c29["skill-steps: 9 files"]
+    c30["staff: 7 files"]
     c31["student-goals: 10 files"]
     c32["student-placements: 25 files"]
     c33["student-traits: 5 files"]
@@ -125,35 +125,35 @@ flowchart LR
     s10["AssessmentAge (PostgreSQL table)"]
     s11["CatchUpPackage (PostgreSQL table)"]
     s12["Notification (PostgreSQL table)"]
-    s13["ActivityLog (PostgreSQL table)"]
-    s14["AttendanceRecord (PostgreSQL table)"]
-    s15["ClassCohort (PostgreSQL table)"]
-    s16["Exercise (PostgreSQL table)"]
-    s17["ExerciseAttempt (PostgreSQL table)"]
-    s18["HomeworkAssignment (PostgreSQL table)"]
-    s19["AcademicProfile (PostgreSQL table)"]
-    s20["AgeAssessmentHistory (PostgreSQL table)"]
-    s21["AgePromotionAttempt (PostgreSQL table)"]
-    s22["AgePromotionTest (PostgreSQL table)"]
-    s23["GuardianConsent (PostgreSQL table)"]
-    s24["Invoice (PostgreSQL table)"]
-    s25["PaperWork (PostgreSQL table)"]
-    s26["PlatformSetting (PostgreSQL table)"]
-    s27["Refund (PostgreSQL table)"]
-    s28["Session (PostgreSQL table)"]
-    s29["WorkMark (PostgreSQL table)"]
-    s30["Award (PostgreSQL table)"]
-    s31["AwardRedemption (PostgreSQL table)"]
-    s32["Enrollment (PostgreSQL table)"]
-    s33["HelpRequest (PostgreSQL table)"]
-    s34["Lesson (PostgreSQL table)"]
-    s35["Payment (PostgreSQL table)"]
-    s36["SkillStep (PostgreSQL table)"]
-    s37["StudentAccount (PostgreSQL table)"]
-    s38["SubjectAssessment (PostgreSQL table)"]
-    s39["TutorStar (PostgreSQL table)"]
-    s40["AcademicProfileLog (PostgreSQL table)"]
-    s41["ApprovalRequest (PostgreSQL table)"]
+    s13["Session (PostgreSQL table)"]
+    s14["WorkMark (PostgreSQL table)"]
+    s15["ActivityLog (PostgreSQL table)"]
+    s16["AttendanceRecord (PostgreSQL table)"]
+    s17["ClassCohort (PostgreSQL table)"]
+    s18["Exercise (PostgreSQL table)"]
+    s19["ExerciseAttempt (PostgreSQL table)"]
+    s20["HomeworkAssignment (PostgreSQL table)"]
+    s21["AcademicProfile (PostgreSQL table)"]
+    s22["AgeAssessmentHistory (PostgreSQL table)"]
+    s23["AgePromotionAttempt (PostgreSQL table)"]
+    s24["AgePromotionTest (PostgreSQL table)"]
+    s25["ApprovalRequest (PostgreSQL table)"]
+    s26["GuardianConsent (PostgreSQL table)"]
+    s27["Invoice (PostgreSQL table)"]
+    s28["PaperWork (PostgreSQL table)"]
+    s29["PlatformSetting (PostgreSQL table)"]
+    s30["Refund (PostgreSQL table)"]
+    s31["Award (PostgreSQL table)"]
+    s32["AwardRedemption (PostgreSQL table)"]
+    s33["Enrollment (PostgreSQL table)"]
+    s34["HelpRequest (PostgreSQL table)"]
+    s35["Lesson (PostgreSQL table)"]
+    s36["Payment (PostgreSQL table)"]
+    s37["SkillStep (PostgreSQL table)"]
+    s38["StudentAccount (PostgreSQL table)"]
+    s39["SubjectAssessment (PostgreSQL table)"]
+    s40["TutorStar (PostgreSQL table)"]
+    s41["AcademicProfileLog (PostgreSQL table)"]
     s42["BadgeAward (PostgreSQL table)"]
     s43["BadgeDefinition (PostgreSQL table)"]
     s44["FeePlan (PostgreSQL table)"]
@@ -177,7 +177,7 @@ flowchart LR
   a1 --> c1
   a10 --> c10
   a11 --> c11
-  a12 --> c12
+  a14 --> c14
   a15 --> c15
   a16 --> c16
   a17 --> c17
@@ -212,74 +212,75 @@ flowchart LR
   a9 --> c9
   f0 --> a0
   f1 --> a1
-  f1 --> a22
-  f1 --> a24
+  f1 --> a21
+  f1 --> a23
   f1 --> a32
   f10 --> a10
   f11 --> a11
-  f12 --> a12
-  f14 --> a0
-  f14 --> a1
-  f14 --> a10
-  f14 --> a11
-  f14 --> a12
-  f14 --> a15
-  f14 --> a19
-  f14 --> a21
-  f14 --> a24
-  f14 --> a27
-  f14 --> a29
-  f14 --> a3
-  f14 --> a31
-  f14 --> a32
-  f14 --> a33
-  f14 --> a35
-  f14 --> a36
-  f14 --> a37
-  f14 --> a38
-  f14 --> a39
-  f14 --> a7
-  f15 --> a15
-  f19 --> a19
+  f13 --> a0
+  f13 --> a1
+  f13 --> a10
+  f13 --> a11
+  f13 --> a14
+  f13 --> a18
+  f13 --> a20
+  f13 --> a23
+  f13 --> a26
+  f13 --> a28
+  f13 --> a3
+  f13 --> a31
+  f13 --> a32
+  f13 --> a33
+  f13 --> a35
+  f13 --> a36
+  f13 --> a37
+  f13 --> a38
+  f13 --> a39
+  f13 --> a7
+  f13 --> a9
+  f14 --> a14
+  f18 --> a18
   f2 --> a1
-  f2 --> a27
-  f2 --> a30
+  f2 --> a25
+  f2 --> a26
+  f2 --> a29
   f2 --> a6
+  f20 --> a20
+  f21 --> a1
   f21 --> a21
-  f22 --> a1
   f22 --> a22
+  f22 --> a26
+  f23 --> a1
   f23 --> a23
-  f23 --> a27
-  f24 --> a1
+  f23 --> a32
   f24 --> a24
-  f24 --> a32
   f25 --> a25
-  f27 --> a23
-  f27 --> a27
-  f27 --> a37
+  f26 --> a22
+  f26 --> a26
+  f26 --> a37
+  f28 --> a28
   f29 --> a29
-  f30 --> a30
   f31 --> a31
   f32 --> a1
-  f32 --> a24
+  f32 --> a23
   f32 --> a32
   f33 --> a33
   f33 --> a37
   f35 --> a35
   f36 --> a36
-  f37 --> a27
+  f37 --> a26
   f37 --> a33
   f37 --> a37
   f38 --> a38
   f39 --> a39
   f6 --> a6
   f7 --> a7
-  f8 --> a8
+  f9 --> a9
   c0 --> s0
   c0 --> s1
   c0 --> s11
   c0 --> s12
-  c0 --> s14
+  c0 --> s16
   c0 --> s2
   c0 --> s5
   c1 --> s0
@@ -294,16 +295,16 @@ flowchart LR
   c1 --> s18
   c1 --> s19
   c1 --> s2
-  c1 --> s23
-  c1 --> s25
+  c1 --> s20
+  c1 --> s21
   c1 --> s26
   c1 --> s28
   c1 --> s29
   c1 --> s3
-  c1 --> s33
   c1 --> s34
-  c1 --> s39
+  c1 --> s35
   c1 --> s4
+  c1 --> s40
   c1 --> s46
   c1 --> s47
   c1 --> s5
@@ -314,172 +315,175 @@ flowchart LR
   c1 --> s8
   c1 --> s9
   c10 --> s0
-  c10 --> s1
-  c10 --> s2
-  c10 --> s3
-  c10 --> s30
-  c10 --> s31
-  c10 --> s7
+  c10 --> s11
   c11 --> s0
-  c11 --> s11
-  c12 --> s0
-  c12 --> s1
-  c12 --> s23
+  c11 --> s1
+  c11 --> s26
+  c12 --> s35
+  c12 --> s8
+  c13 --> s0
+  c13 --> s1
+  c13 --> s10
+  c13 --> s11
+  c13 --> s13
+  c13 --> s14
+  c13 --> s15
+  c13 --> s16
+  c13 --> s17
+  c13 --> s18
+  c13 --> s19
+  c13 --> s2
+  c13 --> s20
+  c13 --> s21
+  c13 --> s22
+  c13 --> s23
+  c13 --> s24
+  c13 --> s25
+  c13 --> s26
+  c13 --> s27
+  c13 --> s28
+  c13 --> s29
+  c13 --> s3
+  c13 --> s30
+  c13 --> s31
+  c13 --> s32
+  c13 --> s33
   c13 --> s34
+  c13 --> s36
+  c13 --> s37
+  c13 --> s38
+  c13 --> s39
+  c13 --> s4
+  c13 --> s40
+  c13 --> s42
+  c13 --> s43
+  c13 --> s44
+  c13 --> s45
+  c13 --> s47
+  c13 --> s48
+  c13 --> s49
+  c13 --> s5
+  c13 --> s50
+  c13 --> s51
+  c13 --> s52
+  c13 --> s53
+  c13 --> s55
+  c13 --> s6
   c13 --> s8
-  c14 --> s0
-  c14 --> s1
-  c14 --> s10
-  c14 --> s11
-  c14 --> s13
-  c14 --> s14
+  c13 --> s9
   c14 --> s15
-  c14 --> s16
-  c14 --> s17
   c14 --> s18
   c14 --> s19
-  c14 --> s2
   c14 --> s20
-  c14 --> s21
-  c14 --> s22
-  c14 --> s23
-  c14 --> s24
-  c14 --> s25
-  c14 --> s26
-  c14 --> s27
-  c14 --> s28
-  c14 --> s29
-  c14 --> s3
-  c14 --> s30
-  c14 --> s31
-  c14 --> s32
-  c14 --> s33
-  c14 --> s35
-  c14 --> s36
-  c14 --> s37
-  c14 --> s38
-  c14 --> s39
-  c14 --> s4
-  c14 --> s41
-  c14 --> s42
-  c14 --> s43
-  c14 --> s44
-  c14 --> s45
-  c14 --> s47
-  c14 --> s48
-  c14 --> s49
+  c14 --> s46
   c14 --> s5
-  c14 --> s50
-  c14 --> s51
-  c14 --> s52
-  c14 --> s53
-  c14 --> s55
-  c14 --> s6
-  c14 --> s8
-  c14 --> s9
-  c15 --> s13
-  c15 --> s16
-  c15 --> s17
-  c15 --> s18
-  c15 --> s46
-  c15 --> s5
-  c15 --> s59
+  c14 --> s59
+  c15 --> s0
+  c15 --> s1
+  c15 --> s2
   c16 --> s0
   c16 --> s1
   c16 --> s2
+  c16 --> s27
+  c16 --> s30
+  c16 --> s36
+  c16 --> s38
+  c16 --> s44
   c17 --> s0
   c17 --> s1
   c17 --> s2
-  c17 --> s24
-  c17 --> s27
-  c17 --> s35
-  c17 --> s37
-  c17 --> s44
+  c17 --> s3
+  c17 --> s42
+  c17 --> s43
+  c17 --> s7
   c18 --> s0
   c18 --> s1
-  c18 --> s2
-  c18 --> s3
-  c18 --> s42
-  c18 --> s43
-  c18 --> s7
+  c18 --> s25
+  c18 --> s27
+  c18 --> s30
+  c18 --> s38
   c19 --> s0
-  c19 --> s24
-  c19 --> s27
-  c19 --> s37
-  c19 --> s41
+  c19 --> s17
+  c19 --> s45
   c2 --> s1
   c2 --> s10
-  c2 --> s15
+  c2 --> s13
+  c2 --> s14
+  c2 --> s17
   c2 --> s2
-  c2 --> s26
-  c2 --> s32
-  c2 --> s36
+  c2 --> s25
+  c2 --> s29
+  c2 --> s33
+  c2 --> s37
   c2 --> s54
   c2 --> s6
   c2 --> s8
-  c20 --> s0
-  c20 --> s15
-  c20 --> s45
-  c21 --> s34
-  c21 --> s8
-  c22 --> s9
+  c20 --> s35
+  c20 --> s8
+  c21 --> s9
+  c22 --> s0
+  c22 --> s18
+  c22 --> s6
   c23 --> s0
-  c23 --> s16
+  c23 --> s1
+  c23 --> s14
+  c23 --> s15
+  c23 --> s19
+  c23 --> s2
+  c23 --> s20
+  c23 --> s21
+  c23 --> s23
+  c23 --> s28
+  c23 --> s3
+  c23 --> s4
+  c23 --> s5
   c23 --> s6
-  c24 --> s0
+  c23 --> s7
+  c23 --> s9
   c24 --> s1
-  c24 --> s13
-  c24 --> s17
-  c24 --> s18
-  c24 --> s19
-  c24 --> s2
-  c24 --> s21
-  c24 --> s25
-  c24 --> s29
-  c24 --> s3
-  c24 --> s4
+  c24 --> s12
+  c24 --> s33
   c24 --> s5
-  c24 --> s6
-  c24 --> s7
-  c24 --> s9
+  c25 --> s0
   c25 --> s1
-  c25 --> s12
-  c25 --> s32
-  c25 --> s5
+  c25 --> s13
+  c25 --> s14
+  c25 --> s2
+  c25 --> s25
   c26 --> s0
   c26 --> s1
-  c26 --> s2
+  c26 --> s10
+  c26 --> s12
+  c26 --> s22
+  c26 --> s23
+  c26 --> s24
+  c26 --> s3
+  c26 --> s4
+  c26 --> s6
+  c26 --> s7
   c27 --> s0
   c27 --> s1
-  c27 --> s10
-  c27 --> s12
-  c27 --> s20
-  c27 --> s21
-  c27 --> s22
-  c27 --> s3
-  c27 --> s4
-  c27 --> s6
-  c27 --> s7
+  c27 --> s11
+  c27 --> s13
+  c27 --> s16
+  c27 --> s2
+  c27 --> s26
+  c27 --> s34
+  c27 --> s5
+  c27 --> s53
   c28 --> s0
   c28 --> s1
-  c28 --> s11
-  c28 --> s14
-  c28 --> s2
-  c28 --> s23
-  c28 --> s28
-  c28 --> s33
-  c28 --> s5
-  c28 --> s53
+  c28 --> s10
+  c28 --> s22
+  c28 --> s4
+  c28 --> s48
   c29 --> s0
-  c29 --> s1
-  c29 --> s10
-  c29 --> s20
-  c29 --> s4
-  c29 --> s48
+  c29 --> s37
+  c29 --> s6
   c3 --> s4
   c30 --> s0
-  c30 --> s36
-  c30 --> s6
+  c30 --> s1
+  c30 --> s2
   c31 --> s0
   c31 --> s1
   c31 --> s2
@@ -490,11 +494,11 @@ flowchart LR
   c32 --> s1
   c32 --> s10
   c32 --> s12
-  c32 --> s19
+  c32 --> s14
   c32 --> s2
-  c32 --> s20
+  c32 --> s21
   c32 --> s22
-  c32 --> s26
+  c32 --> s24
   c32 --> s29
   c32 --> s3
   c32 --> s4
@@ -507,22 +511,22 @@ flowchart LR
   c33 --> s8
   c34 --> s0
   c34 --> s1
-  c34 --> s17
-  c34 --> s38
-  c34 --> s40
+  c34 --> s19
+  c34 --> s39
+  c34 --> s41
   c34 --> s58
   c34 --> s8
   c35 --> s1
   c35 --> s11
-  c35 --> s14
-  c35 --> s18
+  c35 --> s13
+  c35 --> s16
   c35 --> s2
-  c35 --> s22
+  c35 --> s20
   c35 --> s24
-  c35 --> s25
   c35 --> s27
   c35 --> s28
-  c35 --> s35
+  c35 --> s30
+  c35 --> s36
   c35 --> s4
   c35 --> s5
   c35 --> s9
@@ -534,38 +538,45 @@ flowchart LR
   c36 --> s51
   c37 --> s0
   c37 --> s1
-  c37 --> s13
+  c37 --> s15
   c37 --> s5
   c37 --> s52
   c38 --> s0
   c38 --> s1
   c38 --> s2
   c38 --> s3
-  c38 --> s39
+  c38 --> s40
   c38 --> s7
   c39 --> s1
   c4 --> s1
-  c4 --> s15
+  c4 --> s17
   c4 --> s4
   c5 --> s10
-  c5 --> s21
+  c5 --> s23
   c5 --> s4
   c5 --> s9
   c6 --> s0
   c6 --> s10
-  c6 --> s16
+  c6 --> s18
   c6 --> s6
   c7 --> s0
   c7 --> s1
-  c7 --> s38
-  c7 --> s40
+  c7 --> s39
+  c7 --> s41
   c7 --> s8
+  c8 --> s0
+  c8 --> s1
+  c8 --> s3
+  c8 --> s31
+  c8 --> s32
+  c8 --> s7
   c9 --> s0
   c9 --> s1
+  c9 --> s2
   c9 --> s3
-  c9 --> s30
   c9 --> s31
+  c9 --> s32
   c9 --> s7
-  %% 15 more groups not drawn (--max-groups 40)
+  %% 16 more groups not drawn (--max-groups 40)
   %% 7 more stores not drawn
 %% produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter

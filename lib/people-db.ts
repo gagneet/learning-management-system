@@ -24,11 +24,11 @@ export interface FamilyRequest {
 const fail = (error: string, status: number) => ({ res: NextResponse.json({ error }, { status }) });
 
 /** 401 / 403 / 400, or the caller, the JSON body (no centre in it) and the centre's today. */
-export async function familyRequest(request: Request): Promise<{ ok: FamilyRequest } | { res: NextResponse }> {
+export async function familyRequest(request: Request, managers: readonly Role[] = FAMILY_MANAGERS): Promise<{ ok: FamilyRequest } | { res: NextResponse }> {
   const session = await auth();
   if (!session?.user) return fail("Unauthorized", 401);
   const role = session.user.role as Role;
-  if (!FAMILY_MANAGERS.includes(role)) return fail("Only a centre admin or supervisor can do this.", 403);
+  if (!managers.includes(role)) return fail(managers.includes("CENTER_SUPERVISOR") ? "Only a centre admin or supervisor can do this." : "Only a centre admin can do this.", 403);
   let body: unknown;
   try {
     body = await request.json();

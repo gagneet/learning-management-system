@@ -12,7 +12,7 @@
         {
           "symbol": "POST",
           "file": "app/api/governance/approvals/[id]/reject/route.ts",
-          "line": 24
+          "line": 25
         }
       ],
       "callers": [
@@ -54,7 +54,7 @@
         {
           "symbol": "POST",
           "file": "app/api/governance/approvals/[id]/approve/route.ts",
-          "line": 24
+          "line": 25
         }
       ],
       "callers": [
@@ -65,7 +65,8 @@
         "AuditEvent",
         "Invoice",
         "Refund",
-        "StudentAccount"
+        "StudentAccount",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -103,21 +104,29 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261210100000_people_management/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
   ],
   "stores": [
     {
-      "name": "AuditEvent",
-      "kind": "postgres_table"
-    },
-    {
       "name": "ApprovalRequest",
       "kind": "postgres_table"
     },
     {
       "name": "Refund",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
       "kind": "postgres_table"
     },
     {
@@ -149,7 +158,7 @@
         "static_chain": [
           "components/governance/ApprovalActions.tsx:24",
           "POST /api/governance/approvals/{id}/reject",
-          "app/api/governance/approvals/[id]/reject/route.ts:24",
+          "app/api/governance/approvals/[id]/reject/route.ts:25",
           "ApprovalRequest",
           "AuditEvent",
           "Refund"
@@ -158,7 +167,7 @@
           "components/governance/ApprovalActions.tsx:24"
         ],
         "handler_locations": [
-          "app/api/governance/approvals/[id]/reject/route.ts:24"
+          "app/api/governance/approvals/[id]/reject/route.ts:25"
         ],
         "stores": [
           "ApprovalRequest",
@@ -199,25 +208,27 @@
         "static_chain": [
           "components/governance/ApprovalActions.tsx:24",
           "POST /api/governance/approvals/{id}/approve",
-          "app/api/governance/approvals/[id]/approve/route.ts:24",
+          "app/api/governance/approvals/[id]/approve/route.ts:25",
           "ApprovalRequest",
           "AuditEvent",
           "Invoice",
           "Refund",
-          "StudentAccount"
+          "StudentAccount",
+          "User"
         ],
         "caller_locations": [
           "components/governance/ApprovalActions.tsx:24"
         ],
         "handler_locations": [
-          "app/api/governance/approvals/[id]/approve/route.ts:24"
+          "app/api/governance/approvals/[id]/approve/route.ts:25"
         ],
         "stores": [
           "ApprovalRequest",
           "AuditEvent",
           "Invoice",
           "Refund",
-          "StudentAccount"
+          "StudentAccount",
+          "User"
         ],
         "resolution": [
           "exact"
