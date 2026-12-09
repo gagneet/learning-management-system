@@ -114,7 +114,7 @@ describe("GET /api/v1/marking-queue", () => {
     auth.mockResolvedValueOnce({ user: { id: "u", role: "ASSESSOR", centerId: "c1" } });
     const res = await get();
     expect(res.status).toBe(200);
-    expect(loadQueue).toHaveBeenCalledWith("c1");
+    expect(loadQueue).toHaveBeenCalledWith("c1", "ASSESSOR");
     const body = await res.json();
     expect(body).toMatchObject({ items: [], counts: { All: 0 }, kpis: { waiting: 0 } });
   });

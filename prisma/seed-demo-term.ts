@@ -34,15 +34,18 @@ export interface Slot {
   room: string | null;
 }
 
-/** The centre's week: after school on weekdays, Saturday mornings. Tutor 0 = John, tutor 1 = Maria. */
+/**
+ * The centre's week: after school on weekdays, Saturday mornings. Tutor 0 = John, tutor 1 = Maria. R2-13: named by day and
+ * time, not by year range, because each group mixes levels (every student works on their own level plan).
+ */
 export const TIMETABLE: Slot[] = [
-  { tutor: 0, weekday: 1, hour: 16, minute: 0, minutes: 90, title: 'Maths & English — Years 3–5', mode: 'PHYSICAL', room: 'Room 2' },
-  { tutor: 0, weekday: 3, hour: 16, minute: 0, minutes: 90, title: 'Maths & English — Years 5–7', mode: 'HYBRID', room: 'Room 2' },
+  { tutor: 0, weekday: 1, hour: 16, minute: 0, minutes: 90, title: 'Mon 4 pm Maths & English', mode: 'PHYSICAL', room: 'Room 2' },
+  { tutor: 0, weekday: 3, hour: 16, minute: 0, minutes: 90, title: 'Wed 4 pm Maths & English (hybrid)', mode: 'HYBRID', room: 'Room 2' },
   // 8:30, clear of the 10:00 one-off sessions in prisma/seed.ts when "today" is a Saturday (WF-10).
-  { tutor: 0, weekday: 6, hour: 8, minute: 30, minutes: 60, title: 'Saturday Maths (online)', mode: 'ONLINE', room: null },
-  { tutor: 1, weekday: 2, hour: 16, minute: 30, minutes: 90, title: 'Maths — Years 6–8', mode: 'PHYSICAL', room: 'Room 1' },
-  { tutor: 1, weekday: 4, hour: 16, minute: 30, minutes: 90, title: 'English & Maths — mixed levels', mode: 'HYBRID', room: 'Room 1' },
-  { tutor: 1, weekday: 6, hour: 11, minute: 0, minutes: 60, title: 'Saturday English', mode: 'PHYSICAL', room: 'Room 1' },
+  { tutor: 0, weekday: 6, hour: 8, minute: 30, minutes: 60, title: 'Sat 8:30 am Maths (online)', mode: 'ONLINE', room: null },
+  { tutor: 1, weekday: 2, hour: 16, minute: 30, minutes: 90, title: 'Tue 4:30 pm Maths', mode: 'PHYSICAL', room: 'Room 1' },
+  { tutor: 1, weekday: 4, hour: 16, minute: 30, minutes: 90, title: 'Thu 4:30 pm English & Maths (hybrid)', mode: 'HYBRID', room: 'Room 1' },
+  { tutor: 1, weekday: 6, hour: 11, minute: 0, minutes: 60, title: 'Sat 11 am English', mode: 'PHYSICAL', room: 'Room 1' },
 ];
 
 export interface Occurrence {
@@ -321,11 +324,59 @@ export async function seedParents(db: Db, ctx: Pick<TermCtx, 'centreId' | 'paren
   return orphans.length;
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** "November 2026": the calendar month of `d` in the centre's zone (R2-13: an invoice item names the invoice's own month). */
+export function monthName(d: Date, timeZone: string): string {
+  const p = zonedParts(d, timeZone);
+  return `${MONTHS[p.month]} ${p.year}`;
+}
+
+/**
+ * "Term 4 2026": the Australian school term `d` falls in (R2-13: southern-hemisphere names, never "Spring 2026").
+ * ponytail: month bands (Jan–Apr, May–Jun, Jul–Sep, Oct–Dec), not each state's dates; holidays count as the term before.
+ */
+export function termName(d: Date, timeZone: string): string {
+  const p = zonedParts(d, timeZone);
+  const term = p.month <= 3 ? 1 : p.month <= 5 ? 2 : p.month <= 8 ? 3 : 4;
+  return `Term ${term} ${p.year}`;
+}
+
+/**
+ * R2-13: when a student joined. Students placed before the term (`earliest` more than 90 days back) get a date spread over
+ * the year before it (some in the previous calendar year, so year-on-year views have history); later arrivals (the Skill
+ * Map intake) joined two days before their first placement. Deterministic by position.
+ */
+export function joinDate(now: Date, earliest: Date | null, index: number): Date {
+  const first = earliest ?? now;
+  if (now.getTime() - first.getTime() <= 90 * DAY) return new Date(first.getTime() - 2 * DAY);
+  return new Date(Math.min(first.getTime(), now.getTime() - (190 + ((index * 37) % 260)) * DAY));
+}
+
+/** "Member since" for every student from `joinDate`, and each parent from their first child's. Returns the students updated. */
+export async function spreadJoinDates(db: Db, ctx: { centreId: string; now: Date }): Promise<number> {
+  const students = await db.user.findMany({
+    where: { centerId: ctx.centreId, role: 'STUDENT' },
+    select: { id: true, parentId: true, studentAgeAssessments: { select: { placedAt: true }, orderBy: { placedAt: 'asc' }, take: 1 } },
+    orderBy: { email: 'asc' },
+  });
+  const parentJoined = new Map<string, Date>();
+  for (const [i, s] of students.entries()) {
+    const joined = joinDate(ctx.now, s.studentAgeAssessments[0]?.placedAt ?? null, i);
+    await db.user.update({ where: { id: s.id }, data: { createdAt: joined } });
+    const had = s.parentId ? parentJoined.get(s.parentId) : undefined;
+    if (s.parentId && (!had || joined < had)) parentJoined.set(s.parentId, joined);
+  }
+  for (const [id, joined] of parentJoined) await db.user.update({ where: { id }, data: { createdAt: joined } });
+  return students.length;
+}
+
 /** Monthly fees for every student without an account yet: earlier months paid, card families pay this month's the next day, one family a month behind. */
 export async function seedMonthlyFees(db: Db, ctx: TermCtx): Promise<number> {
   const students = await db.user.findMany({
     where: { centerId: ctx.centreId, role: 'STUDENT', studentAccount: null },
-    select: { id: true, name: true },
+    // R2-13: billing starts in the month of the first placement (the Skill Map intake joined three weeks ago).
+    select: { id: true, name: true, studentAgeAssessments: { select: { placedAt: true }, orderBy: { placedAt: 'asc' }, take: 1 } },
     orderBy: { email: 'asc' },
   });
   const p = zonedParts(ctx.now, ctx.timeZone);
@@ -339,6 +390,8 @@ export async function seedMonthlyFees(db: Db, ctx: TermCtx): Promise<number> {
     const autopay = si % 3 === 0;
     for (let back = MONTHS_BACK; back >= 0; back--) {
       const issue = zonedTimeToUtc(p.year, p.month - back, 1, 9, 0, ctx.timeZone);
+      const firstPlaced = s.studentAgeAssessments[0]?.placedAt;
+      if (firstPlaced && zonedTimeToUtc(p.year, p.month - back + 1, 1, 0, 0, ctx.timeZone) <= firstPlaced) continue; // before they joined
       const due = new Date(issue.getTime() + 14 * DAY);
       const ip = zonedParts(issue, ctx.timeZone);
       const payDate = new Date(issue.getTime() + (autopay ? 1 : 3 + (si % 9)) * DAY);
@@ -352,7 +405,7 @@ export async function seedMonthlyFees(db: Db, ctx: TermCtx): Promise<number> {
           issueDate: issue, dueDate: due, sentAt: issue, status,
           subtotal: fee, tax: 0, total: fee, paidAmount: settled ? fee : 0, balance: settled ? 0 : fee,
           notes: `Monthly tutoring — ${s.name}`, centreId: ctx.centreId, createdAt: issue,
-          lineItems: { create: { description: 'Weekly tutoring, 2 sessions a week', quantity: 1, unitPrice: fee, amount: fee, order: 1 } },
+          lineItems: { create: { description: `Weekly tutoring, 2 sessions a week — ${monthName(issue, ctx.timeZone)}`, quantity: 1, unitPrice: fee, amount: fee, order: 1 } },
         },
       });
       invoices++;

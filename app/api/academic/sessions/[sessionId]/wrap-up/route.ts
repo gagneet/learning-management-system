@@ -25,6 +25,7 @@ import { loadWrapUp } from "@/lib/tutoring/wrap-up-load";
 import { carryAfterWrapUp } from "@/lib/tutoring/carry-over";
 import { applyAdvances, type OutcomeChange } from "@/lib/tutoring/outcome-progress";
 import { refreshLessonProgress } from "@/lib/academic/lesson-progress";
+import { awardBadgesFor } from "@/lib/rewards/badges";
 import { buildReportBody, readReviewReports } from "@/lib/tutoring/session-report";
 import { notifyReleased, releasedEnrolments, ReportReleasedError, saveReports } from "@/lib/tutoring/session-report-db";
 import { starLabel } from "@/lib/rewards/stars";
@@ -166,6 +167,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return { placements: await applyAdvances(tx, { centreId: s.centreId, sessionId: s.id, now, byId: user.id, changes }), reportIds };
     });
     for (const p of advanced.placements) await refreshLessonProgress(p);
+    // R2-6: Advance and Repeat outcomes, and the attendance behind them, can earn a badge.
+    for (const r of rows) await awardBadgesFor(r.studentId, s.centreId);
     await notifyReleased(advanced.reportIds);
 
     await auditUpdate(

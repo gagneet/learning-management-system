@@ -118,14 +118,17 @@ export function planSteps(items: PlanItemRow[], ids: { sessionId: string; enroll
 
 export type YoungLook = "done" | "now" | "paper" | "tutor" | "later";
 
-/** Ages 5–8: three big cards around the current step (the last done one, now, the next). */
+/**
+ * Ages 5–8: three big cards around the current step (the last done one, now, the next).
+ * A tutor-led step is always "With your tutor", even when it is the current one: there is nothing to Start (R2-9).
+ */
 export function youngSteps(steps: PlanStep[]): (PlanStep & { look: YoungLook })[] {
   const at = steps.findIndex((s) => s.state === "now");
   const centre = at === -1 ? steps.length - 1 : at;
   const start = Math.max(0, Math.min(centre - 1, steps.length - 3));
   return steps.slice(start, start + 3).map((s) => ({
     ...s,
-    look: s.state === "done" ? "done" : s.state === "now" ? "now" : s.kind === "WRITTEN" ? "paper" : s.kind === "TUTOR_LED" ? "tutor" : "later",
+    look: s.state === "done" ? "done" : s.kind === "TUTOR_LED" ? "tutor" : s.state === "now" ? "now" : s.kind === "WRITTEN" ? "paper" : "later",
   }));
 }
 

@@ -2,6 +2,7 @@
 // @featuretrace:p7-admin — Template F: sectioned settings (tutoring, rewards switch, supervisor money (D5), privacy, devices); each section saves on its own.
 // @featuretrace:payment-instructions — "Payments": how families pay their invoices (bank transfer, BPAY, at the centre).
 // @featuretrace:mastery-rules — "Ending sessions" → "Advance or repeat": the centre's pass mark and time factor; the organisation's band (super admin).
+// @featuretrace:school-terms — "School terms": the centre's term dates for this year and next (R2-4), pre-filled with NSW dates.
 // @featuretrace:session-close-settings — "Ending sessions": the centre's reopen window and wrap-up expiry (centre admin, supervisor), organisation defaults (super admin).
 // Layer: frontend
 // Data flow: this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)
@@ -32,6 +33,9 @@ import { centreBand } from "@/lib/tutoring/mastery-rules";
 import { centreMasteryRules } from "@/lib/tutoring/mastery-rules-db";
 import ReviewReportsForm from "@/components/tutoring/ReviewReportsForm";
 import { readReviewReports } from "@/lib/tutoring/session-report";
+import SchoolTermsForm from "@/components/SchoolTermsForm";
+import { termsFor } from "@/lib/academic/school-terms";
+import { centreTimezone, zonedParts } from "@/lib/academic/route-helpers";
 
 export default async function CentreSettingsPage() {
   const session = await auth();
@@ -90,6 +94,7 @@ export default async function CentreSettingsPage() {
     );
   }
 
+  const thisYear = zonedParts(new Date(), await centreTimezone(user.centerId)).year;
   return (
     <FormPage
       eyebrow={centre?.name ?? "Your centre"}
@@ -97,11 +102,14 @@ export default async function CentreSettingsPage() {
       description={
         user.role === "SUPER_ADMIN"
           ? `Settings of ${centre?.name ?? "your home centre"} (your home centre), and the organisation defaults for all centres under Ending sessions. Each section saves on its own.`
-          : "Tutoring groups and lessons, rewards, payments, staff access, privacy and shared devices. Each section saves on its own."
+          : "Tutoring groups and lessons, school terms, rewards, payments, staff access, privacy and shared devices. Each section saves on its own."
       }
     >
       <FormSection as="section" id="tutoring" title="Tutoring" description="Group sizes and lesson length">
         <TutoringSettingsForm initial={readTutoringSettings(settings)} ceiling={GROUP_SIZE_CEILING} />
+      </FormSection>
+      <FormSection as="section" id="school-terms" title="School terms" description="This year's and next year's term dates">
+        <SchoolTermsForm years={[thisYear, thisYear + 1].map((y) => ({ year: y, ...termsFor(settings, y) }))} />
       </FormSection>
       {ending}
       <FormSection as="section" id="rewards" title="Rewards" description="XP, levels, badges and the prize shop">

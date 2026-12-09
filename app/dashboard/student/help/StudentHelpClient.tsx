@@ -10,6 +10,7 @@ import { FormPage, FormSection, labelClass, inputClass } from "@/components/temp
 import { Banner } from "@/components/ui/Banner";
 import HelpRequestRows, { type HelpRequestRow } from "@/components/student-pages/HelpRequestRows";
 import { HELP_PICTURES, type HelpPicture } from "@/lib/student-pages";
+import { HELP_ALREADY_OPEN, helpOpenText } from "@/lib/help-requests";
 import type { StudentTier } from "@/lib/student-band";
 
 const PICTURE_ICON: Record<HelpPicture["id"], LucideIcon> = { stuck: CircleHelp, read: BookOpen, computer: MonitorX, finished: CircleCheck };
@@ -17,10 +18,12 @@ const PICTURE_ICON: Record<HelpPicture["id"], LucideIcon> = { stuck: CircleHelp,
 interface Props {
   tier: StudentTier;
   helpRequests: HelpRequestRow[];
+  /** R2-9: a request is already open in this live session; the button shows that instead of asking again. */
+  helpOpen: boolean;
   liveEnrollment: { id: string; sessionTitle: string; workingOn: string | null; exerciseId: string | null } | null;
 }
 
-export default function StudentHelpClient({ tier, helpRequests, liveEnrollment }: Props) {
+export default function StudentHelpClient({ tier, helpRequests, helpOpen, liveEnrollment }: Props) {
   const young = tier === "tier1";
   const [message, setMessage] = useState("");
   const [picture, setPicture] = useState<HelpPicture["id"] | null>(null);
@@ -28,6 +31,7 @@ export default function StudentHelpClient({ tier, helpRequests, liveEnrollment }
   const [requests, setRequests] = useState(helpRequests);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [open, setOpen] = useState(helpOpen);
 
   async function submit(e: FormEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
@@ -42,7 +46,7 @@ export default function StudentHelpClient({ tier, helpRequests, liveEnrollment }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ sessionEnrollmentId: liveEnrollment.id, helpText, exerciseId: liveEnrollment.exerciseId ?? undefined }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; data?: { id: string; message: string | null; status: HelpRequestStatus; sessionId: string } };
+      const data = (await res.json().catch(() => ({}))) as { error?: string; code?: string; data?: { id: string; message: string | null; status: HelpRequestStatus; sessionId: string } };
       if (res.ok && data.data) {
         const created = data.data;
         setRequests((prev) => [
@@ -60,6 +64,10 @@ export default function StudentHelpClient({ tier, helpRequests, liveEnrollment }
         setMessage("");
         setPicture(null);
         setSuccess("Your tutor has been told you need help.");
+        setOpen(true);
+      } else if (data.code === HELP_ALREADY_OPEN) {
+        // R2-9: a second tap is not an error; the button says the tutor knows.
+        setOpen(true);
       } else {
         setError(data.error || "That didn't work. Please try again, or put your hand up.");
       }
@@ -133,14 +141,14 @@ export default function StudentHelpClient({ tier, helpRequests, liveEnrollment }
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || open}
               data-primary
               className={`inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[#C2362B] px-6 font-semibold text-white transition-colors duration-150 hover:bg-[#A82E24] disabled:opacity-60 ${
                 young ? "min-h-[88px] w-full text-2xl" : "min-h-[56px] self-start text-lg"
               }`}
             >
               <Hand className={young ? "h-8 w-8" : "h-5 w-5"} aria-hidden="true" />
-              {submitting ? "Asking…" : "I need help"}
+              {open ? helpOpenText(tier) : submitting ? "Asking…" : "I need help"}
             </button>
           </form>
         )}

@@ -1,7 +1,11 @@
 // R2-8: feedback that helps on the second try. A wrong try earns a hint, the third wrong try shows the worked
 // answer, junk in a number box is not a try, and nothing about the key leaves the server before the reveal.
-import { checkWithSupport, revealAfter, supportFor, withSupport, type ItemSupport } from "@/lib/exercises";
-import { itemFeedback } from "@/lib/exercise-player";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { checkWithSupport, revealAfter, resumedSupport, reviewAnswers, supportFor, triesText, withSupport, type ItemSupport } from "@/lib/exercises";
+import { firstSentence, itemFeedback } from "@/lib/exercise-player";
+import { FeedbackPanel, HandedInTries } from "@/components/exercises/player/parts";
+import AttemptReview from "@/components/exercises/AttemptReview";
 
 const numeric = {
   exerciseType: "NUMERICAL",
@@ -112,5 +116,65 @@ describe("what the student reads", () => {
 
   it("a first-time right answer reads as it did before", () => {
     expect(itemFeedback(item, { gradable: true, correct: true, explanation: null })).toEqual({ tone: "correct", title: "Yes, that's it!", body: "That's the right number. Your working got you there." });
+  });
+});
+
+// R2-8 items 3 and 4: tries on the handed-in screen and in the marking view; the hint read aloud for ages 5–8.
+describe("tries after hand-in (item 3)", () => {
+  it("positive: a revealed question reads '3 tries · answer shown'; a right answer after misses counts its tries", () => {
+    expect(triesText({ questionIndex: 1, wrong: 3, shown: true })).toBe("3 tries · answer shown");
+    expect(triesText({ questionIndex: 0, wrong: 1, shown: true })).toBe("1 try · answer shown");
+    expect(triesText({ questionIndex: 0, wrong: 2, shown: false })).toBe("3 tries");
+  });
+
+  it("a first-time right answer shows nothing (looks as it did before)", () => {
+    expect(triesText(undefined)).toBeNull();
+    expect(triesText({ questionIndex: 0, wrong: 0, shown: false })).toBeNull();
+  });
+
+  it("the handed-in screen lists only the questions that needed tries", () => {
+    const html = renderToStaticMarkup(h(HandedInTries, { total: 3, support: [{ questionIndex: 1, wrong: 3, shown: true }] }));
+    expect(html).toContain("Question 2");
+    expect(html).toContain("3 tries · answer shown");
+    expect(html).not.toContain("Question 1");
+    expect(renderToStaticMarkup(h(HandedInTries, { total: 3, support: [] }))).toBe("");
+    expect(renderToStaticMarkup(h(HandedInTries, { total: 3, support: "junk" }))).toBe("");
+  });
+
+  it("the tutor's marking view gets the same words per question", () => {
+    const review = reviewAnswers(numeric, [{ questionIndex: 0, answer: 7 }, { questionIndex: 1, answer: 4 }], [{ questionIndex: 0, wrong: 3, shown: true }]);
+    expect(review.map((r) => r.tries)).toEqual(["3 tries · answer shown", null]);
+    expect(reviewAnswers(numeric, []).every((r) => r.tries === null)).toBe(true);
+    const html = renderToStaticMarkup(
+      h(AttemptReview, { timeZone: "Australia/Sydney", emptyText: "", attempts: [{ id: "a1", exerciseTitle: "Quick practice", score: 1, maxScore: 2, submittedAt: null, review }] }),
+    );
+    expect(html).toContain("3 tries · answer shown");
+  });
+
+  it("edge: a resumed exercise keeps its attempt count (the player starts from the stored tries)", () => {
+    // The start route hands back the in-progress attempt with its itemSupport; the check route counts on from it.
+    expect(resumedSupport([{ questionIndex: 0, wrong: 2, shown: false }, { questionIndex: 2, wrong: 3, shown: true }, { junk: 1 }])).toEqual({
+      tries: { 0: 2, 2: 3 },
+      shown: [2],
+    });
+    expect(resumedSupport(undefined)).toEqual({ tries: {}, shown: [] });
+    // And the next wrong try on the server is the third: the answer is shown.
+    expect(checkWithSupport(numeric, 0, { answer: "9" }, supportFor([{ questionIndex: 0, wrong: 2, shown: false }], 0)).shown).toEqual({ answer: "7", explanation: "3 + 4 = 7." });
+  });
+});
+
+describe("hint read aloud for ages 5–8 (item 4)", () => {
+  it("one sentence: the first sentence of a longer hint", () => {
+    expect(firstSentence("Count on from 4. Use your fingers.")).toBe("Count on from 4.");
+    expect(firstSentence("Count on from 4")).toBe("Count on from 4");
+    expect(firstSentence("  ")).toBe("");
+  });
+
+  it("a11y: the speaker button has an accessible name and is a real button (keyboard operable)", () => {
+    const html = renderToStaticMarkup(h(FeedbackPanel, { feedback: { tone: "incorrect", title: "Not quite. Here is a hint.", body: "Count on from 4." }, readAloud: true }));
+    expect(html).toMatch(/<button type="button"[^>]*>/);
+    expect(html).toContain("Read the hint to me");
+    expect(html).toContain("font-read");
+    expect(renderToStaticMarkup(h(FeedbackPanel, { feedback: { tone: "incorrect", title: "t", body: "b" } }))).not.toContain("<button");
   });
 });

@@ -4,6 +4,7 @@ import { CatchUpStatus, Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { auditUpdate } from "@/lib/audit";
+import { awardBadgesFor } from "@/lib/rewards/badges";
 import { allowedCatchUpMoves } from "@/components/catchups/transitions";
 
 const STAFF_ROLES: string[] = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR", "TEACHER"];
@@ -94,6 +95,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     pkg.centreId,
     clientIp(request)
   );
+
+  // R2-6: finished by its due date earns the catch-up badge.
+  if (data.status === "COMPLETED") await awardBadgesFor(pkg.studentId, pkg.centreId);
 
   const updated = await prisma.catchUpPackage.findUnique({ where: { id } });
   return NextResponse.json({ success: true, data: updated });

@@ -31,7 +31,7 @@ export default async function StudentSessionPage({ params }: { params: Promise<{
     <PageBody audience={ctx.audience} className="mx-auto w-full max-w-[1360px]" width="full">
       <PageCrumb label={ws.session.title} />
       {ws.session.status !== "COMPLETED" && ws.session.status !== "CANCELLED" && !ws.endedAt && <AutoRefresh everyMs={REFRESH_MS} />}
-      <StudentWorkspace ws={ws} />
+      <StudentWorkspace ws={ws} young={ctx.tier === "tier1"} />
     </PageBody>
   );
 }

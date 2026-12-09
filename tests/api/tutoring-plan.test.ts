@@ -27,8 +27,26 @@ describe("tutorSlotMinutes", () => {
   it("splits the lesson between students, at most 20 minutes each", () => {
     expect(tutorSlotMinutes(60, 1)).toBe(20);
     expect(tutorSlotMinutes(60, 3)).toBe(20);
-    expect(tutorSlotMinutes(60, 5)).toBe(12);
-    expect(tutorSlotMinutes(60, 25)).toBe(2);
+    expect(tutorSlotMinutes(60, 5)).toBe(10); // R2-13: whole five minutes (12 → 10)
+    expect(tutorSlotMinutes(90, 12)).toBe(5); // was 7, which gave the seed's 14 / 7 / 69 plan
+    expect(tutorSlotMinutes(60, 25)).toBe(2); // under five: kept, so tutor blocks still never overlap (and the plan warns)
+  });
+});
+
+describe("R2-13: plan durations", () => {
+  it("every block is a multiple of five minutes and the blocks sum to the session length", () => {
+    for (const lessonMinutes of [30, 45, 60, 90]) {
+      for (let size = 1; size <= Math.floor(lessonMinutes / 5); size++) {
+        for (const plan of plansFor(size, lessonMinutes)) {
+          expect(plan.every((i) => i.plannedMinutes % 5 === 0 && i.startMinute % 5 === 0), `${lessonMinutes}/${size}`).toBe(true);
+          expect(plan.reduce((s, i) => s + i.plannedMinutes, 0)).toBe(lessonMinutes);
+        }
+      }
+    }
+  });
+  it("edge: a 5-minute leftover is not split into 3 + 2", () => {
+    const plan = buildStudentPlan({ index: 0, groupSize: 2, lessonMinutes: 10, lesson });
+    expect(plan.map((i) => [i.kind, i.plannedMinutes])).toEqual([["TUTOR_LED", 5], ["COMPUTER", 5]]);
   });
 });
 

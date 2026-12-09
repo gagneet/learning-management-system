@@ -8,8 +8,8 @@
 // Tests: tests/api/parent-overview.test.ts
 import { formatInZone } from "@/lib/academic/timezone";
 import { subjectLabel } from "@/lib/subjects";
-import { zonedParts, zonedTimeToUtc } from "@/lib/academic/route-helpers";
-import { chronoAge, expectedYear } from "@/lib/supervisor-analytics";
+import { zonedParts } from "@/lib/academic/route-helpers";
+import { expectedSchoolYear, termEnd, termStart, termsFor } from "@/lib/academic/school-terms";
 
 /** "Foundation" → 0, "Year 7" → 7; anything else → null. */
 export function yearOrdinal(label: string | null | undefined): number | null {
@@ -51,13 +51,13 @@ export interface TermPoint {
   at: Date | null;
 }
 
-/** Terms 1–4 of the current year (calendar quarters, centre time). */
-export function termPoints(now: Date, tz: string): TermPoint[] {
+/** Terms 1–4 of the current year: the centre's school terms (R2-4, default NSW dates), in centre time. */
+export function termPoints(now: Date, tz: string, centreSettings: unknown): TermPoint[] {
   const { year } = zonedParts(now, tz);
-  return [0, 1, 2, 3].map((q) => {
-    const start = zonedTimeToUtc(year, q * 3, 1, 0, 0, tz);
-    const end = zonedTimeToUtc(year, q * 3 + 3, 1, 0, 0, tz);
-    return { label: `Term ${q + 1}`, at: start > now ? null : end < now ? new Date(end.getTime() - 1) : now };
+  return termsFor(centreSettings, year).terms.map((t) => {
+    const start = termStart(t, tz);
+    const end = termEnd(t, tz);
+    return { label: `Term ${t.term}`, at: start > now ? null : end < now ? new Date(end.getTime() - 1) : now };
   });
 }
 
@@ -75,9 +75,14 @@ export function levelByTerm(history: { at: Date; year: string | null }[], terms:
   });
 }
 
-/** Age-expected Year level at each term (null for terms to come). */
-export function expectedByTerm(dob: Date, terms: TermPoint[]): (number | null)[] {
-  return terms.map((t) => (t.at ? expectedYear(chronoAge(dob, t.at)) : null));
+/** Age-expected Year level at each term (null for terms to come): the school year, so the same all year (R2-4). */
+export function expectedByTerm(
+  student: { dateOfBirth: Date | null; foundationYear: number | null },
+  terms: TermPoint[],
+  calendarYear: number,
+): (number | null)[] {
+  const y = expectedSchoolYear(student.dateOfBirth, student.foundationYear, calendarYear);
+  return terms.map((t) => (t.at ? y : null));
 }
 
 const fmt = (tz: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-AU", { timeZone: tz, ...o });

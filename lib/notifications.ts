@@ -19,6 +19,8 @@ export type NotificationType =
   | 'HOMEWORK_SUBMITTED'
   | 'HOMEWORK_GRADED'
   | 'ACHIEVEMENT_EARNED'
+  // R2-6: a child earned a badge (parent told)
+  | 'CHILD_BADGE_EARNED'
   | 'SESSION_STARTING'
   | 'SESSION_CANCELLED'
   | 'PARENT_MESSAGE'
@@ -95,6 +97,13 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     title: '🏆 Achievement Unlocked!',
     getMessage: (data) => `Congratulations! You earned "${data.badgeName}"`,
     getLink: () => `/dashboard/student/gamification`,
+    priority: 'LOW',
+  },
+  CHILD_BADGE_EARNED: {
+    type: 'CHILD_BADGE_EARNED',
+    title: 'Badge earned',
+    getMessage: (data) => `${data.studentName} earned the "${data.badgeName}" badge.`,
+    getLink: () => `/dashboard/parent`,
     priority: 'LOW',
   },
   SESSION_STARTING: {
@@ -263,6 +272,7 @@ export function getNotificationIcon(type: NotificationType): string {
     HOMEWORK_SUBMITTED: '📝',
     HOMEWORK_GRADED: '✅',
     ACHIEVEMENT_EARNED: '🏆',
+    CHILD_BADGE_EARNED: '🏅',
     SESSION_STARTING: '🔔',
     SESSION_CANCELLED: '❌',
     PARENT_MESSAGE: '💬',

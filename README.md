@@ -16,6 +16,11 @@ Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 
 ### Coming in 2.2.0
 - **Admin screens in the new design** (R2-12): a platform overview Home for the super admin, System Analytics that measure sessions, attendance and marking by centre, From Year / To Year on classes, and a course can't be published without a lesson.
+- **Assessor demo and consistent demo data** (R2-11, R2-13): the assessor has work, moderation and turnaround charts after a seed; the turnaround tile and the queue agree; plans in whole five minutes; `npm run seed:check`.
+- **Badges that match tutoring** (R2-6): First Steps, Level Up, Caught Up, Never Give Up and Ten Sessions, awarded as the work happens (student and parent told once); one name, Mastery points, on every page; no points-derived level.
+- **Ages 5–8 past Home** (R2-9): "Your tutor knows. They are coming." on a second help tap and a Help is coming card on Home; tutor-led steps without Start; sessions and lessons in the band's words (no minutes, difficulty or codes); Courses only when enrolled; a prize-shop-off page instead of a 404.
+- **Tries after hand-in** (R2-8): "3 tries · answer shown" on the student's result and in the tutor's marking view; resumed exercises keep their tries; ages 5–8 can have the hint read aloud.
+- **School terms** (R2-4): terms are the centre's school terms (Centre Settings → School terms, NSW dates by default); the expected Year follows the school year, not the birthday; holiday weeks show as holidays.
 - **Staff in the app** (R2-5b): Users → Add staff; role changes (upward ones approved by another admin); hand over sessions and marking, then deactivate.
 - **Families in the app** (R2-5a): Users → Add family (the parent), then add each child on the family's page (date of birth, school year); edit details; deactivate or reactivate anyone in a family. Deactivated people can't sign in and leave the pickers; nothing is deleted.
 
@@ -453,7 +458,7 @@ You can log in with these credentials:
 
 **Parents:**
 - **Parent 1 (2 children)**: parent1@lms.com / admin123
-- **Parent 2 (4 children, incl. the three age-band students)**: parent2@lms.com / admin123
+- **Parent 2 (1 child)**: parent2@lms.com / admin123 (the age-band students have their own: parent.chen@, parent.okafor@, parent.robinson@lms.com / admin123)
 - **Parent 3 (1 child)**: parent3@lms.com / admin123
 
 **Students:**

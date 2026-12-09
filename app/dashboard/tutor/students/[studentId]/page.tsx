@@ -24,7 +24,7 @@ import { SubjectChip } from "@/components/ui/Chip";
 import GiveStar from "@/components/tutoring/GiveStar";
 import { StudentProfileClient } from "./StudentProfileClient";
 import { centreTimezone } from "@/lib/academic/route-helpers";
-import { formatInZone } from "@/lib/academic/timezone";
+import { formatInZone, zonedParts } from "@/lib/academic/timezone";
 
 interface StudentProfilePageProps {
   params: Promise<{
@@ -84,6 +84,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
         email: true,
         avatar: true,
         dateOfBirth: true,
+        foundationYear: true,
         ageTier: true,
         createdAt: true,
       },
@@ -94,7 +95,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
       where: { userId: studentId },
     }),
 
-    prisma.badgeAward.findMany({ ...badgeAwardArgs, where: { userId: studentId } }),
+    prisma.badgeAward.findMany({ ...badgeAwardArgs, where: { userId: studentId, badge: { isActive: true } } }),
 
     // Gamification Profile with awards
     prisma.gamificationProfile.findUnique({
@@ -341,7 +342,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
   const now = new Date();
   const [timeZone, mastery] = await Promise.all([centreTimezone(user.centerId), centreMasteryRules(user.centerId)]);
   const cards = levelCards(await withLessonsRequired(placements), student.dateOfBirth, now);
-  const year = schoolYearLabel(student.dateOfBirth, now);
+  const year = schoolYearLabel(student.dateOfBirth, student.foundationYear, zonedParts(now, timeZone).year);
   const age = student.dateOfBirth ? Math.floor(chronoAge(student.dateOfBirth, now)) : null;
 
   return (

@@ -7,12 +7,14 @@
 // Tests: tests/api/student-awards.test.ts
 import type { BadgeCategory, RedemptionStatus, TuitionSubject } from "@prisma/client";
 import { SUBJECT_NAME } from "@/lib/student-home";
+import { XP_AWARDS, readBadgeCriteria, type BadgeRule } from "@/lib/config/gamification";
 
-/** How points are meant to be earned (research rule 1). Shown as the rules; the ledger change is a later phase. */
+/** How points are earned (research rule 1); the same amounts as XP_AWARDS in lib/config/gamification.ts. */
 export const MASTERY_RULES: ReadonlyArray<{ points: number; label: string }> = [
-  { points: 50, label: "lesson mastered" },
-  { points: 150, label: "goal reached" },
-  { points: 200, label: "promotion test passed" },
+  { points: XP_AWARDS.LESSON_MASTERED, label: "lesson or homework mastered" },
+  { points: XP_AWARDS.GOAL_REACHED, label: "goal reached" },
+  { points: XP_AWARDS.PROMOTION_PASSED, label: "promotion test passed" },
+  { points: XP_AWARDS.TUTOR_STAR, label: "star from your tutor" },
 ];
 
 export interface BadgeTile {
@@ -21,17 +23,19 @@ export interface BadgeTile {
   criteria: string;
   earned: boolean;
   category: BadgeCategory;
+  /** R2-6: what the badge counts (picks its picture); null for a badge outside the tutoring set. */
+  rule: BadgeRule | null;
 }
 
-/** Active badges, earned first. Streak badges are never shown (research rule 17). */
+/** Active badges, earned first. Archived (inactive) and streak badges are never shown (research rule 17), even when held. */
 export function badgeTiles(
-  defs: { id: string; name: string; description: string; category: BadgeCategory; isActive: boolean }[],
+  defs: { id: string; name: string; description: string; category: BadgeCategory; isActive: boolean; criteria?: unknown }[],
   awards: { badgeId: string; awardedAt: Date }[],
 ): BadgeTile[] {
   const earned = new Set(awards.map((a) => a.badgeId));
   const tiles = defs
     .filter((d) => d.isActive && d.category !== "STREAK")
-    .map((d) => ({ id: d.id, name: d.name, criteria: d.description, earned: earned.has(d.id), category: d.category }));
+    .map((d) => ({ id: d.id, name: d.name, criteria: d.description, earned: earned.has(d.id), category: d.category, rule: readBadgeCriteria(d.criteria)?.type ?? null }));
   return [...tiles.filter((t) => t.earned), ...tiles.filter((t) => !t.earned)];
 }
 

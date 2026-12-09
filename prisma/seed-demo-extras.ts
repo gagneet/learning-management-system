@@ -38,7 +38,6 @@ const ROOM_STUDENTS = [
 
 interface Ctx {
   centreId: string;
-  parentId: string;
   teacherId: string;
   classId: string;
   password: string;
@@ -58,7 +57,7 @@ async function upsertStudent(db: Db, ctx: Ctx, s: { email: string; name: string;
 export async function place(db: Db, ctx: Pick<Ctx, 'ageLevelMap' | 'teacherId' | 'centreId' | 'now'>, studentId: string, subject: 'ENGLISH' | 'MATHEMATICS', ageYear: number, done: number) {
   const ageId = ctx.ageLevelMap[`${ageYear}-1`];
   if (!ageId) return;
-  await db.studentAgeAssessment.create({
+  const placement = await db.studentAgeAssessment.create({
     data: {
       studentId, subject, currentAgeId: ageId, initialAgeId: ageId,
       currentLessonNumber: Math.min(done + 1, 6), lessonsCompleted: done,
@@ -67,13 +66,29 @@ export async function place(db: Db, ctx: Pick<Ctx, 'ageLevelMap' | 'teacherId' |
       placedAt: new Date(ctx.now.getTime() - 26 * 7 * DAY), // joined two terms ago
     },
   });
+  // R2-6: the lessons counted as done are real marked lessons, so mastery points and badges follow from them.
+  const lessons = await db.ageAssessmentLesson.findMany({
+    where: { assessmentAgeId: ageId, subject, centreId: null, lessonNumber: { lte: done } },
+    select: { id: true, lessonNumber: true },
+  });
+  await db.ageLessonCompletion.createMany({
+    data: lessons.map((l) => {
+      const gradedAt = new Date(ctx.now.getTime() - (done - l.lessonNumber + 1) * 7 * DAY);
+      return {
+        studentId, placementId: placement.id, lessonId: l.id, centreId: ctx.centreId, status: 'MARKED',
+        score: 85, maxScore: 100, percentageScore: 85, completedAt: gradedAt, gradedAt, gradedById: ctx.teacherId,
+      };
+    }),
+    skipDuplicates: true,
+  });
 }
 
 /** One student per age band (5–8, 9–13, 14+), plus five more so the live room is a realistic size. */
 export async function seedAgeStudents(db: Db, ctx: Ctx) {
   const ageStudents = [];
   for (const s of AGE_STUDENTS) {
-    const u = await upsertStudent(db, ctx, s, ctx.parentId);
+    // R2-13: no parent here: seedParents gives each band student their own family's parent (parent.chen@ …).
+    const u = await upsertStudent(db, ctx, s, null);
     await db.gamificationProfile.upsert({
       where: { userId: u.id },
       update: { xp: s.xp, totalXP: s.xp },

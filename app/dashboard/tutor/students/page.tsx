@@ -18,7 +18,7 @@ import { DataTable, ListPage, TD, TH } from "@/components/templates";
 import { SubjectChip } from "@/components/ui/Chip";
 import { LevelGapBar } from "@/components/tutoring/LevelGapBar";
 import { averageGap, flagCountsSelect, flagsFor, schoolYearLabel, subjectShort, tutorStudentWhere, type FlagTone } from "@/lib/tutor-students";
-import { centreTimezone } from "@/lib/academic/route-helpers";
+import { centreTimezone, zonedParts } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 
 const BASE = "/dashboard/tutor/students";
@@ -62,7 +62,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
       skip: p.skip,
       take: p.take,
       select: {
-        id: true, name: true, email: true, dateOfBirth: true,
+        id: true, name: true, email: true, dateOfBirth: true, foundationYear: true,
         studentAgeAssessments: {
           select: { subject: true, readyForPromotion: true, currentAge: { select: { displayLabel: true, ageYear: true, ageMonth: true } } },
           orderBy: { subject: "asc" },
@@ -85,7 +85,7 @@ export default async function TutorStudentsPage({ searchParams }: { searchParams
       id: s.id,
       name: s.name,
       email: s.email,
-      year: schoolYearLabel(s.dateOfBirth, now),
+      year: schoolYearLabel(s.dateOfBirth, s.foundationYear, zonedParts(now, timeZone).year),
       levels: s.studentAgeAssessments.map((a) => ({ subject: subjectShort(a.subject), label: a.currentAge.displayLabel })),
       gap: averageGap(s.dateOfBirth, s.studentAgeAssessments.map((a) => a.currentAge), now),
       last,

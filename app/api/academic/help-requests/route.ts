@@ -3,6 +3,7 @@
 // Layer: router
 // Data flow: student help page → POST /api/academic/help-requests → HelpRequest + recordWork(HELP_REQUESTED) (centre-scoped)
 // Related: lib/tutoring/work-record.ts
+//          lib/help-requests.ts (HELP_ALREADY_OPEN: the 409 code a student page words by band, R2-9)
 // Table: HelpRequest, ActivityLog
 // Tests: tests/api/tutoring-work-record.test.ts
 import { clientIp } from "@/lib/request-ip";
@@ -17,6 +18,7 @@ import { HelpRequestPriority, HelpRequestStatus, type Prisma } from "@prisma/cli
 import { privacyFor } from "@/lib/centre-privacy";
 import { createNotification } from "@/lib/notifications";
 import { ENDED_FOR_STUDENT } from "@/lib/tutoring/session-end";
+import { HELP_ALREADY_OPEN } from "@/lib/help-requests";
 
 // GET /api/v1/help-requests - List help requests
 export async function GET(request: NextRequest) {
@@ -245,11 +247,7 @@ export async function POST(request: NextRequest) {
 
     if (existingRequest) {
       return NextResponse.json(
-        {
-          success: false,
-          error:
-            "You already have an active help request. Please wait for it to be resolved.",
-        },
+        { success: false, error: "You already have an active help request. Please wait for it to be resolved.", code: HELP_ALREADY_OPEN },
         { status: 409 }
       );
     }
@@ -297,7 +295,7 @@ export async function POST(request: NextRequest) {
       // DB partial unique index: one active request per student per session (race-safe)
       if (isUniqueViolation(error)) {
         return NextResponse.json(
-          { success: false, error: "You already have an active help request. Please wait for it to be resolved." },
+          { success: false, error: "You already have an active help request. Please wait for it to be resolved.", code: HELP_ALREADY_OPEN },
           { status: 409 }
         );
       }

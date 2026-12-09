@@ -32,7 +32,7 @@ export function lessonObjectives(v: unknown): string[] {
 }
 
 export const ATTEMPT_SELECT = {
-  id: true, status: true, score: true, maxScore: true, submittedAt: true, answers: true,
+  id: true, status: true, score: true, maxScore: true, submittedAt: true, answers: true, itemSupport: true,
   exercise: { select: { title: true, exerciseType: true, questions: true, expectedAnswers: true } },
 } satisfies Prisma.ExerciseAttemptSelect;
 type AttemptRow = Prisma.ExerciseAttemptGetPayload<{ select: typeof ATTEMPT_SELECT }>;
@@ -43,7 +43,7 @@ export const toWork = (a: AttemptRow): AttemptWork => ({
   score: a.score,
   maxScore: a.maxScore,
   submittedAt: a.submittedAt?.toISOString() ?? null,
-  review: reviewAnswers(a.exercise, a.answers),
+  review: reviewAnswers(a.exercise, a.answers, a.itemSupport),
 });
 
 const HOMEWORK_SELECT = {
