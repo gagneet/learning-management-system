@@ -59,7 +59,7 @@ Analysis complete: **no**
 - [sessions](features/sessions.md) ([context](features/sessions.context.json)): 0 pages, 5 endpoints, 10 stores
 - [skill-checks](features/skill-checks.md) ([context](features/skill-checks.context.json)): 0 pages, 1 endpoint, 6 stores
 - [skill-steps](features/skill-steps.md) ([context](features/skill-steps.context.json)): 0 pages, 1 endpoint, 3 stores
-- [student-goals](features/student-goals.md) ([context](features/student-goals.context.json)): 0 pages, 5 endpoints, 5 stores
+- [student-goals](features/student-goals.md) ([context](features/student-goals.context.json)): 0 pages, 5 endpoints, 6 stores
 - [student-placements](features/student-placements.md) ([context](features/student-placements.context.json)): 0 pages, 7 endpoints, 15 stores
 - [student-traits](features/student-traits.md) ([context](features/student-traits.context.json)): 0 pages, 2 endpoints, 4 stores
 - [students](features/students.md) ([context](features/students.context.json)): 0 pages, 4 endpoints, 7 stores

@@ -12,12 +12,15 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 84
+          "line": 87
         }
       ],
-      "callers": [],
+      "callers": [
+        "app/dashboard/student/goals/GoalActions.tsx:39"
+      ],
       "stores": [
         "AuditEvent",
+        "Center",
         "GamificationProfile",
         "StudentGoal",
         "XPTransaction"
@@ -34,10 +37,12 @@
         {
           "symbol": "DELETE",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 219
+          "line": 180
         }
       ],
-      "callers": [],
+      "callers": [
+        "app/dashboard/student/goals/GoalActions.tsx:39"
+      ],
       "stores": [
         "AuditEvent",
         "StudentGoal"
@@ -54,7 +59,7 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/student-goals/route.ts",
-          "line": 98
+          "line": 101
         }
       ],
       "callers": [
@@ -62,6 +67,7 @@
       ],
       "stores": [
         "AuditEvent",
+        "Center",
         "StudentGoal",
         "User"
       ],
@@ -77,10 +83,12 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-goals/[id]/route.ts",
-          "line": 22
+          "line": 25
         }
       ],
-      "callers": [],
+      "callers": [
+        "app/dashboard/student/goals/GoalActions.tsx:39"
+      ],
       "stores": [
         "StudentGoal"
       ],
@@ -96,7 +104,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/student-goals/route.ts",
-          "line": 12
+          "line": 15
         }
       ],
       "callers": [],
@@ -120,8 +128,16 @@
       "layer": "router"
     },
     {
+      "path": "app/dashboard/student/goals/GoalActions.tsx",
+      "layer": "frontend"
+    },
+    {
       "path": "app/dashboard/student/goals/NewGoalForm.tsx",
       "layer": "frontend"
+    },
+    {
+      "path": "lib/academic/route-helpers.ts",
+      "layer": "service"
     },
     {
       "path": "lib/audit.ts",
@@ -133,6 +149,10 @@
     },
     {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
       "layer": "model"
     },
     {
@@ -154,6 +174,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
+    {
       "name": "StudentGoal",
       "kind": "postgres_table"
     },
@@ -171,26 +195,14 @@
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
-      "message": "No static frontend caller was found for DELETE /api/v1/student-goals/{dynamic}.",
-      "evidence": "app/api/v1/student-goals/[id]/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
-      "message": "No static frontend caller was found for GET /api/v1/student-goals/{dynamic}.",
-      "evidence": "app/api/v1/student-goals/[id]/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
-      "message": "No static frontend caller was found for PATCH /api/v1/student-goals/{dynamic}.",
-      "evidence": "app/api/v1/student-goals/[id]/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
       "message": "No static frontend caller was found for GET /api/v1/student-goals.",
       "evidence": "app/api/v1/student-goals/route.ts"
+    },
+    {
+      "code": "DYNAMIC_HTTP_REQUEST",
+      "severity": "info",
+      "message": "HTTP URL or method requires runtime values.",
+      "evidence": "app/dashboard/student/goals/GoalActions.tsx:39"
     }
   ],
   "debugging": {
@@ -202,20 +214,24 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "no static caller found",
+          "app/dashboard/student/goals/GoalActions.tsx:39",
           "PATCH /api/v1/student-goals/{id}",
-          "app/api/v1/student-goals/[id]/route.ts:84",
+          "app/api/v1/student-goals/[id]/route.ts:87",
           "AuditEvent",
+          "Center",
           "GamificationProfile",
           "StudentGoal",
           "XPTransaction"
         ],
-        "caller_locations": [],
+        "caller_locations": [
+          "app/dashboard/student/goals/GoalActions.tsx:39"
+        ],
         "handler_locations": [
-          "app/api/v1/student-goals/[id]/route.ts:84"
+          "app/api/v1/student-goals/[id]/route.ts:87"
         ],
         "stores": [
           "AuditEvent",
+          "Center",
           "GamificationProfile",
           "StudentGoal",
           "XPTransaction"
@@ -230,15 +246,17 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "no static caller found",
+          "app/dashboard/student/goals/GoalActions.tsx:39",
           "DELETE /api/v1/student-goals/{id}",
-          "app/api/v1/student-goals/[id]/route.ts:219",
+          "app/api/v1/student-goals/[id]/route.ts:180",
           "AuditEvent",
           "StudentGoal"
         ],
-        "caller_locations": [],
+        "caller_locations": [
+          "app/dashboard/student/goals/GoalActions.tsx:39"
+        ],
         "handler_locations": [
-          "app/api/v1/student-goals/[id]/route.ts:219"
+          "app/api/v1/student-goals/[id]/route.ts:180"
         ],
         "stores": [
           "AuditEvent",
@@ -256,8 +274,9 @@
         "static_chain": [
           "app/dashboard/student/goals/NewGoalForm.tsx:25",
           "POST /api/v1/student-goals",
-          "app/api/v1/student-goals/route.ts:98",
+          "app/api/v1/student-goals/route.ts:101",
           "AuditEvent",
+          "Center",
           "StudentGoal",
           "User"
         ],
@@ -265,10 +284,11 @@
           "app/dashboard/student/goals/NewGoalForm.tsx:25"
         ],
         "handler_locations": [
-          "app/api/v1/student-goals/route.ts:98"
+          "app/api/v1/student-goals/route.ts:101"
         ],
         "stores": [
           "AuditEvent",
+          "Center",
           "StudentGoal",
           "User"
         ],
@@ -282,14 +302,16 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "no static caller found",
+          "app/dashboard/student/goals/GoalActions.tsx:39",
           "GET /api/v1/student-goals/{id}",
-          "app/api/v1/student-goals/[id]/route.ts:22",
+          "app/api/v1/student-goals/[id]/route.ts:25",
           "StudentGoal"
         ],
-        "caller_locations": [],
+        "caller_locations": [
+          "app/dashboard/student/goals/GoalActions.tsx:39"
+        ],
         "handler_locations": [
-          "app/api/v1/student-goals/[id]/route.ts:22"
+          "app/api/v1/student-goals/[id]/route.ts:25"
         ],
         "stores": [
           "StudentGoal"
@@ -306,13 +328,13 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/student-goals",
-          "app/api/v1/student-goals/route.ts:12",
+          "app/api/v1/student-goals/route.ts:15",
           "StudentGoal",
           "User"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/student-goals/route.ts:12"
+          "app/api/v1/student-goals/route.ts:15"
         ],
         "stores": [
           "StudentGoal",
@@ -325,7 +347,8 @@
       }
     ],
     "diagnostics": [
-      "API_HANDLER_WITHOUT_STATIC_CALLER"
+      "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "DYNAMIC_HTTP_REQUEST"
     ],
     "safe_runtime_fields_if_instrumented": [
       "trace or request id",

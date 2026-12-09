@@ -18,36 +18,38 @@ mindmap
       m8["app/api/v1/student-goals/#91;id#93;/route.ts"]
       m9["app/api/v1/student-goals/route.ts"]
     m10["Code: service"]
-      m11["lib/audit.ts"]
-      m12["lib/gamification-utils.ts"]
-    m13["Code: model"]
-      m14["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m15["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m16["prisma/schema.prisma"]
-    m17["Code: frontend"]
-      m18["app/dashboard/student/goals/NewGoalForm.tsx"]
-    m19["Stores"]
-      m20["XPTransaction (PostgreSQL table)"]
-      m21["GamificationProfile (PostgreSQL table)"]
-      m22["StudentGoal (PostgreSQL table)"]
-      m23["AuditEvent (PostgreSQL table)"]
-      m24["User (PostgreSQL table)"]
-    m25["Gaps"]
-      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-goals/#91;id#93;/route.ts"]
-      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-goals/#91;id#93;/route.ts"]
-      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-goals/#91;id#93;/route.ts"]
-      m29["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-goals/route.ts"]
+      m11["lib/academic/route-helpers.ts"]
+      m12["lib/audit.ts"]
+      m13["lib/gamification-utils.ts"]
+    m14["Code: model"]
+      m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m16["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m17["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m18["prisma/schema.prisma"]
+    m19["Code: frontend"]
+      m20["app/dashboard/student/goals/GoalActions.tsx"]
+      m21["app/dashboard/student/goals/NewGoalForm.tsx"]
+    m22["Stores"]
+      m23["XPTransaction (PostgreSQL table)"]
+      m24["GamificationProfile (PostgreSQL table)"]
+      m25["Center (PostgreSQL table)"]
+      m26["StudentGoal (PostgreSQL table)"]
+      m27["AuditEvent (PostgreSQL table)"]
+      m28["User (PostgreSQL table)"]
+    m29["Gaps"]
+      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-goals/route.ts"]
+      m31["DYNAMIC_HTTP_REQUEST app/dashboard/student/goals/GoalActions.tsx:39"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/v1/student-goals/{id}` | app/api/v1/student-goals/[id]/route.ts:84 | none found | AuditEvent, GamificationProfile, StudentGoal, XPTransaction | exact |
-| DELETE | `/api/v1/student-goals/{id}` | app/api/v1/student-goals/[id]/route.ts:219 | none found | AuditEvent, StudentGoal | exact |
-| POST | `/api/v1/student-goals` | app/api/v1/student-goals/route.ts:98 | app/dashboard/student/goals/NewGoalForm.tsx:25 | AuditEvent, StudentGoal, User | exact |
-| GET | `/api/v1/student-goals/{id}` | app/api/v1/student-goals/[id]/route.ts:22 | none found | StudentGoal | exact |
-| GET | `/api/v1/student-goals` | app/api/v1/student-goals/route.ts:12 | none found | StudentGoal, User | exact |
+| PATCH | `/api/v1/student-goals/{id}` | app/api/v1/student-goals/[id]/route.ts:87 | app/dashboard/student/goals/GoalActions.tsx:39 | AuditEvent, Center, GamificationProfile, StudentGoal, XPTransaction | exact |
+| DELETE | `/api/v1/student-goals/{id}` | app/api/v1/student-goals/[id]/route.ts:180 | app/dashboard/student/goals/GoalActions.tsx:39 | AuditEvent, StudentGoal | exact |
+| POST | `/api/v1/student-goals` | app/api/v1/student-goals/route.ts:101 | app/dashboard/student/goals/NewGoalForm.tsx:25 | AuditEvent, Center, StudentGoal, User | exact |
+| GET | `/api/v1/student-goals/{id}` | app/api/v1/student-goals/[id]/route.ts:25 | app/dashboard/student/goals/GoalActions.tsx:39 | StudentGoal | exact |
+| GET | `/api/v1/student-goals` | app/api/v1/student-goals/route.ts:15 | none found | StudentGoal, User | exact |
 
 ## Pages
 
@@ -59,10 +61,13 @@ None found.
 |---|---|
 | app/api/v1/student-goals/[id]/route.ts | router |
 | app/api/v1/student-goals/route.ts | router |
+| app/dashboard/student/goals/GoalActions.tsx | frontend |
 | app/dashboard/student/goals/NewGoalForm.tsx | frontend |
+| lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
 | lib/gamification-utils.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/schema.prisma | model |
 
@@ -70,10 +75,8 @@ None found.
 
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-goals/[id]/route.ts | No static frontend caller was found for DELETE /api/v1/student-goals/{dynamic}. |
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-goals/[id]/route.ts | No static frontend caller was found for GET /api/v1/student-goals/{dynamic}. |
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-goals/[id]/route.ts | No static frontend caller was found for PATCH /api/v1/student-goals/{dynamic}. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-goals/route.ts | No static frontend caller was found for GET /api/v1/student-goals. |
+| DYNAMIC_HTTP_REQUEST | info | app/dashboard/student/goals/GoalActions.tsx:39 | HTTP URL or method requires runtime values. |
 
 ## Debugging plan
 
@@ -83,11 +86,11 @@ Start with `repolens analyze --query student-goals`. If you add runtime telemetr
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/v1/student-goals/{id}` | feature endpoint | no static caller found → PATCH /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:84 → AuditEvent → GamificationProfile → StudentGoal → XPTransaction | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/v1/student-goals/{id}` | feature endpoint | no static caller found → DELETE /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:219 → AuditEvent → StudentGoal | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/student-goals` | feature endpoint | app/dashboard/student/goals/NewGoalForm.tsx:25 → POST /api/v1/student-goals → app/api/v1/student-goals/route.ts:98 → AuditEvent → StudentGoal → User | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/student-goals/{id}` | feature endpoint | no static caller found → GET /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:22 → StudentGoal | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/student-goals` | feature endpoint | no static caller found → GET /api/v1/student-goals → app/api/v1/student-goals/route.ts:12 → StudentGoal → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/student-goals/{id}` | feature endpoint | app/dashboard/student/goals/GoalActions.tsx:39 → PATCH /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:87 → AuditEvent → Center → GamificationProfile → StudentGoal → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/student-goals/{id}` | feature endpoint | app/dashboard/student/goals/GoalActions.tsx:39 → DELETE /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:180 → AuditEvent → StudentGoal | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-goals` | feature endpoint | app/dashboard/student/goals/NewGoalForm.tsx:25 → POST /api/v1/student-goals → app/api/v1/student-goals/route.ts:101 → AuditEvent → Center → StudentGoal → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/student-goals/{id}` | feature endpoint | app/dashboard/student/goals/GoalActions.tsx:39 → GET /api/v1/student-goals/{id} → app/api/v1/student-goals/[id]/route.ts:25 → StudentGoal | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/student-goals` | feature endpoint | no static caller found → GET /api/v1/student-goals → app/api/v1/student-goals/route.ts:15 → StudentGoal → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

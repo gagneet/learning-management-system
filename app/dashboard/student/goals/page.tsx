@@ -9,6 +9,8 @@ import { studentContext } from "@/lib/student-context";
 import { canCreateGoals, goalRows } from "@/lib/student-pages";
 import GoalsView from "@/components/student-pages/GoalsView";
 import NewGoalForm from "./NewGoalForm";
+import GoalActions from "./GoalActions";
+import { dayKey } from "@/lib/student-home";
 
 export default async function GoalsPage() {
   const session = await auth();
@@ -25,13 +27,15 @@ export default async function GoalsPage() {
     }),
   ]);
   const canCreate = canCreateGoals(ctx.tier);
+  const todayKey = dayKey(now, ctx.tz);
 
   return (
     <GoalsView
       audience={ctx.audience}
       canCreate={canCreate}
       goals={goalRows(goals, now, ctx.tz)}
-      form={canCreate ? <NewGoalForm studentId={user.id} /> : undefined}
+      form={canCreate ? <NewGoalForm studentId={user.id} todayKey={todayKey} /> : undefined}
+      actions={(g) => <GoalActions id={g.id} text={g.text} achieved={g.achieved} targetKey={g.targetKey} todayKey={todayKey} canEdit={canCreate} />}
     />
   );
 }

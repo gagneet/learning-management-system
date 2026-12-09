@@ -7,6 +7,9 @@ import { auditCreate } from "@/lib/audit";
 import { studentTier } from "@/lib/student-band";
 import { canCreateGoals } from "@/lib/student-pages";
 import { achievedFilter } from "@/lib/goal-filters";
+import { goalFields } from "@/lib/student-pages";
+import { dayKey } from "@/lib/student-home";
+import { centreTimezone } from "@/lib/academic/route-helpers";
 
 // GET /api/v1/student-goals - List student goals
 export async function GET(request: NextRequest) {
@@ -119,17 +122,10 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { studentId, category, goalText, targetDate } = body;
+    const { studentId } = body;
 
-    // Validation
-    if (!studentId || !goalText) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "studentId and goalText are required",
-        },
-        { status: 400 }
-      );
+    if (!studentId) {
+      return NextResponse.json({ success: false, error: "studentId is required" }, { status: 400 });
     }
 
     // Verify student exists and access
@@ -174,13 +170,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    // R2-7: text required; a target date from today on in the student's centre zone.
+    const fields = goalFields(body, dayKey(new Date(), await centreTimezone(student.centerId)), true);
+    if ("error" in fields) {
+      return NextResponse.json({ success: false, error: fields.error }, { status: 400 });
+    }
+
     // Create student goal
     const goal = await prisma.studentGoal.create({
       data: {
         studentId,
-        category,
-        goalText,
-        targetDate: targetDate ? new Date(targetDate) : null,
+        goalText: fields.data.goalText ?? "",
+        category: fields.data.category ?? null,
+        targetDate: fields.data.targetDate ?? null,
         isAchieved: false,
       },
       include: {

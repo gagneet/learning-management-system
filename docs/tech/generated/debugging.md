@@ -30,7 +30,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | consents | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/consents.md#debugging-plan) | `repolens analyze --query consents` |
 | contact | 0 | none found | [open](features/contact.md#debugging-plan) | `repolens analyze --query contact` |
 | courses | 0 | none found | [open](features/courses.md#debugging-plan) | `repolens analyze --query courses` |
-| dashboard | 37 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
+| dashboard | 40 | none found | [open](features/dashboard.md#debugging-plan) | `repolens analyze --query dashboard` |
 | docs | 0 | none found | [open](features/docs.md#debugging-plan) | `repolens analyze --query docs` |
 | exercises | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/exercises.md#debugging-plan) | `repolens analyze --query exercises` |
 | features | 0 | none found | [open](features/features.md#debugging-plan) | `repolens analyze --query features` |
@@ -56,7 +56,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | sessions | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/sessions.md#debugging-plan) | `repolens analyze --query sessions` |
 | skill-checks | 1 | none found | [open](features/skill-checks.md#debugging-plan) | `repolens analyze --query skill-checks` |
 | skill-steps | 1 | none found | [open](features/skill-steps.md#debugging-plan) | `repolens analyze --query skill-steps` |
-| student-goals | 5 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-goals.md#debugging-plan) | `repolens analyze --query student-goals` |
+| student-goals | 5 | API_HANDLER_WITHOUT_STATIC_CALLER, DYNAMIC_HTTP_REQUEST | [open](features/student-goals.md#debugging-plan) | `repolens analyze --query student-goals` |
 | student-placements | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-placements.md#debugging-plan) | `repolens analyze --query student-placements` |
 | student-traits | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/student-traits.md#debugging-plan) | `repolens analyze --query student-traits` |
 | students | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/students.md#debugging-plan) | `repolens analyze --query students` |

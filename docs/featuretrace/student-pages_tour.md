@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/student-pages-views.test.ts`, `tests/api/student-pages.test.ts` |
-| Files in chain | 20 |
+| Files in chain | 22 |
 
 ---
 
@@ -63,7 +63,18 @@
 
 ---
 
-**Step 5** — `app/dashboard/student/goals/NewGoalForm.tsx`
+**Step 5** — `app/dashboard/student/goals/GoalActions.tsx`
+
+> R2-7: one goal's actions for its student: done / undo, edit (14+), remove with undo (14+).
+
+**Data flow:** buttons → PATCH / DELETE /api/v1/student-goals/[id] (own goal; the API checks age and dates) → router.refresh (centre-scoped)
+
+**Related files:**
+- `components/student-pages/GoalsView.tsx, app/api/v1/student-goals/[id]/route.ts, lib/student-pages.ts (goalFields)`
+
+---
+
+**Step 6** — `app/dashboard/student/goals/NewGoalForm.tsx`
 
 > Ages 14+ set their own goal: text, kind, optional date → POST /api/v1/student-goals → refresh.
 
@@ -74,7 +85,7 @@
 
 ---
 
-**Step 6** — `app/dashboard/student/goals/page.tsx`
+**Step 7** — `app/dashboard/student/goals/page.tsx`
 
 > /dashboard/student/goals: the student's own goals; ages 14+ can add one, younger see tutor-set goals.
 
@@ -85,7 +96,7 @@
 
 ---
 
-**Step 7** — `app/dashboard/student/homework/page.tsx`
+**Step 8** — `app/dashboard/student/homework/page.tsx`
 
 > /dashboard/student/homework: the student's own homework, To do / Marked (?status=GRADED).
 
@@ -97,7 +108,7 @@
 
 ---
 
-**Step 8** — `app/dashboard/student/sessions/page.tsx`
+**Step 9** — `app/dashboard/student/sessions/page.tsx`
 
 > /dashboard/student/sessions: the student's own upcoming (by day) and past sessions.
 
@@ -109,7 +120,7 @@
 
 ---
 
-**Step 9** — `components/student-pages/AssessmentView.tsx`
+**Step 10** — `components/student-pages/AssessmentView.tsx`
 
 > My Assessment (template A): per subject, the level's lessons as a path (5–8) or bar (9+) and the next promotion test.
 
@@ -121,7 +132,7 @@
 
 ---
 
-**Step 10** — `components/student-pages/CatchUpPlayerView.tsx`
+**Step 11** — `components/student-pages/CatchUpPlayerView.tsx`
 
 > Catch-up (template E): a player frame around the missed lesson's plan, the tutor's notes and resources.
 
@@ -133,7 +144,7 @@
 
 ---
 
-**Step 11** — `components/student-pages/CatchUpsView.tsx`
+**Step 12** — `components/student-pages/CatchUpsView.tsx`
 
 > Catch-ups (template B): "repair your week" for ages 9+ (the weekly run on top), rows by due date.
 
@@ -144,7 +155,7 @@
 
 ---
 
-**Step 12** — `components/student-pages/GoalsView.tsx`
+**Step 13** — `components/student-pages/GoalsView.tsx`
 
 > My Goals (template B): goal cards with an achieved meter; ages 14+ add their own, younger see tutor-set goals.
 
@@ -155,7 +166,7 @@
 
 ---
 
-**Step 13** — `components/student-pages/HomeworkView.tsx`
+**Step 14** — `components/student-pages/HomeworkView.tsx`
 
 > Homework (template B): To do / Marked tabs in the URL; rows like the Middle home (progress bar, due chip).
 
@@ -166,7 +177,7 @@
 
 ---
 
-**Step 14** — `components/student-pages/SessionsView.tsx`
+**Step 15** — `components/student-pages/SessionsView.tsx`
 
 > My Sessions (template B): upcoming grouped by day, in-room/online chip, Join only from 5 min before.
 
@@ -177,7 +188,7 @@
 
 ---
 
-**Step 15** — `components/tutoring/DeviceCheck.tsx`
+**Step 16** — `components/tutoring/DeviceCheck.tsx`
 
 > Camera and microphone check before an online lesson: live preview + mic level, nothing recorded or sent.
 
@@ -190,7 +201,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 16** — `lib/student-context.ts`
+**Step 17** — `lib/student-context.ts`
 
 > Who the signed-in student is for page layout: age tier (from date of birth) and the centre's zone.
 
@@ -203,7 +214,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 17** — `lib/student-pages.ts`
+**Step 18** — `lib/student-pages.ts`
 
 > Pure shaping for the student list/detail pages (sessions, homework, help, goals, catch-ups, levels).
 
@@ -217,7 +228,15 @@
 
 ### 🧪 Test Layer
 
-**Step 18** — `tests/api/student-goals-tier.test.ts`
+**Step 19** — `tests/api/student-goals-actions.test.ts`
+
+> R2-7: a student finishes, undoes, edits and removes their own goals; dates from today on.
+
+**Data flow:** tests → goalFields (pure) · POST / PATCH / DELETE /api/v1/student-goals (centre-scoped)
+
+---
+
+**Step 20** — `tests/api/student-goals-tier.test.ts`
 
 > Goals by age: students 14+ set their own goals; younger students' goals are set by staff.
 
@@ -226,7 +245,7 @@
 
 ---
 
-**Step 19** — `tests/api/student-pages-views.test.ts`
+**Step 21** — `tests/api/student-pages-views.test.ts`
 
 > Student list/detail pages render from their views: one h1, the tier's layout, honest links, no emoji.
 
@@ -235,7 +254,7 @@
 
 ---
 
-**Step 20** — `tests/api/student-pages.test.ts`
+**Step 22** — `tests/api/student-pages.test.ts`
 
 > Pure shaping for the student list/detail pages: sessions by day, join window, homework tabs,
 

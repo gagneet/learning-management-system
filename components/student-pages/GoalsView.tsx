@@ -14,13 +14,15 @@ import type { StudentContext } from "@/lib/student-context";
 const CATEGORY: Record<string, string> = { ACADEMIC: "Learning", PERSONAL: "Personal", SKILL: "Skill" };
 
 export default function GoalsView({
-  audience, canCreate, goals, form,
+  audience, canCreate, goals, form, actions,
 }: {
   audience: StudentContext["audience"];
   canCreate: boolean;
   goals: GoalRow[];
   /** The "new goal" form (ages 14+). */
   form?: ReactNode;
+  /** R2-7: a goal's actions (done / undo, edit, remove), drawn by the page. */
+  actions?: (g: GoalRow) => ReactNode;
 }) {
   const achieved = goals.filter((g) => g.achieved).length;
   const young = audience === "young";
@@ -73,6 +75,7 @@ export default function GoalsView({
               </div>
               <p className={`font-read text-ink dark:text-white ${young ? "text-xl" : "text-lg"}`}>{g.text}</p>
               {g.dueText && <p className={`text-[13px] font-semibold ${DUE_TONE[g.tone]}`}>{g.dueText}</p>}
+              {actions?.(g)}
             </li>
           ))}
         </ul>

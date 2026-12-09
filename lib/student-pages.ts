@@ -143,6 +143,48 @@ export interface GoalRow {
   achieved: boolean;
   dueText: string | null;
   tone: "soon" | "normal" | "done";
+  /** The target day as "2026-12-20" (stored as UTC midnight), for the edit form; null without one. */
+  targetKey: string | null;
+}
+
+export const GOAL_CATEGORIES = ["ACADEMIC", "PERSONAL", "SKILL"] as const;
+export const GOAL_TEXT_MAX = 500;
+export interface GoalFields {
+  goalText?: string;
+  category?: string | null;
+  targetDate?: Date | null;
+}
+
+/**
+ * R2-7: a goal's fields from a request body. `todayKey` is today in the centre's zone ("2026-12-09"): a target date before it is
+ * refused, today is fine. `create` requires the text; on an edit only the fields sent change, and an empty date clears it.
+ * Dates are stored as UTC midnight of the chosen day, as before.
+ */
+export function goalFields(body: Record<string, unknown>, todayKey: string, create: boolean): { data: GoalFields } | { error: string } {
+  const data: GoalFields = {};
+  if (create || body.goalText !== undefined) {
+    const text = typeof body.goalText === "string" ? body.goalText.trim() : "";
+    if (!text) return { error: "Write the goal first." };
+    if (text.length > GOAL_TEXT_MAX) return { error: `Keep it under ${GOAL_TEXT_MAX} characters.` };
+    data.goalText = text;
+  }
+  if (body.targetDate !== undefined) {
+    const raw = body.targetDate;
+    if (raw === null || raw === "") data.targetDate = null;
+    else {
+      const day = typeof raw === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw) : null;
+      const at = day ? new Date(Date.UTC(Number(day[1]), Number(day[2]) - 1, Number(day[3]))) : null;
+      if (!day || !at || at.toISOString().slice(0, 10) !== raw) return { error: "That date isn't valid." };
+      if (raw < todayKey) return { error: "Pick today or a later date." };
+      data.targetDate = at;
+    }
+  }
+  if (body.category !== undefined) {
+    if (body.category === null || body.category === "") data.category = null;
+    else if (typeof body.category === "string" && (GOAL_CATEGORIES as readonly string[]).includes(body.category)) data.category = body.category;
+    else return { error: "Unknown kind of goal." };
+  }
+  return { data };
 }
 
 /** Open goals first (soonest target, undated last), then achieved ones. */
@@ -151,10 +193,12 @@ export function goalRows(goals: GoalInput[], now: Date, tz: string): GoalRow[] {
   return [...goals]
     .sort((a, b) => at(a) - at(b) || (a.targetDate?.getTime() ?? 0) - (b.targetDate?.getTime() ?? 0))
     .map((g) => {
-      if (g.isAchieved) return { id: g.id, text: g.goalText, category: g.category, achieved: true, dueText: g.achievedAt ? `Achieved ${shortDay(g.achievedAt, tz)}` : "Achieved", tone: "done" };
-      if (!g.targetDate) return { id: g.id, text: g.goalText, category: g.category, achieved: false, dueText: null, tone: "normal" };
+      const targetKey = g.targetDate ? g.targetDate.toISOString().slice(0, 10) : null;
+      if (g.isAchieved) return { targetKey, id: g.id, text: g.goalText, category: g.category, achieved: true, dueText: g.achievedAt ? `Achieved ${shortDay(g.achievedAt, tz)}` : "Achieved", tone: "done" };
+      if (!g.targetDate) return { targetKey, id: g.id, text: g.goalText, category: g.category, achieved: false, dueText: null, tone: "normal" };
       const diff = dayDiff(g.targetDate, now, tz);
       return {
+        targetKey,
         id: g.id,
         text: g.goalText,
         category: g.category,

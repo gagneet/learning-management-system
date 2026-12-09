@@ -31,7 +31,7 @@ flowchart LR
     f27["promotion-tests: 0 pages, 2 files"]
     f29["skill-checks: 0 pages, 2 files"]
     f30["skill-steps: 0 pages, 1 file"]
-    f31["student-goals: 0 pages, 1 file"]
+    f31["student-goals: 0 pages, 2 files"]
     f32["student-placements: 0 pages, 3 files"]
     f33["student-traits: 0 pages, 1 file"]
     f35["supervisor-overview: 0 pages, 1 file"]
@@ -107,7 +107,7 @@ flowchart LR
     c28["sessions: 20 files"]
     c29["skill-checks: 9 files"]
     c30["skill-steps: 9 files"]
-    c31["student-goals: 7 files"]
+    c31["student-goals: 9 files"]
     c32["student-placements: 24 files"]
     c33["student-traits: 4 files"]
     c34["students: 9 files"]
@@ -485,6 +485,7 @@ flowchart LR
   c30 --> s6
   c31 --> s0
   c31 --> s1
+  c31 --> s2
   c31 --> s3
   c31 --> s49
   c31 --> s7
