@@ -1,4 +1,4 @@
-# R2-8: Exercise feedback that helps on the second try (todo, P2)
+# R2-8: Exercise feedback that helps on the second try (mostly done in CUR-8, P2)
 
 **Seen (Mia, 5–8, "Quick practice", 4 number questions)**
 - A wrong number: "That number doesn't match. Try again." The second and third wrong tries get the same sentence. Tries are
@@ -37,3 +37,8 @@
 - Negative: non-numeric input does not increase attempts; the answer endpoint refuses a reveal before the third wrong try
 - Positive: wrong, wrong, wrong → reveal, "needed help" stored, exercise can be handed in
 - Edge: question with no authored hints; multiple choice with two options (reveal after one wrong); resumed exercise keeps the attempt count
+
+**Status (CUR-8, branch `feature/skill-map-curriculum`)**: done on the server and in the player: items 1 and 2 (not-a-number is not a
+try; hint, then a different message, then the worked answer), per-question tries stored in `ExerciseAttempt.itemSupport`, the key sent
+only at the reveal and only for that question, and "N answers shown" on the tutor's wrap-up. Left: tries on the student's handed-in
+screen and in the marking view (item 3), read-aloud of the hint (item 4), and the resumed-exercise edge test.

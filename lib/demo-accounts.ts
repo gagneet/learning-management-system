@@ -17,6 +17,8 @@ const ACCOUNTS: DemoAccount[] = [
   { label: "Student, 9–13", email: "student.middle@lms.com", password: "student123" },
   { label: "Student, 14+", email: "student.teen@lms.com", password: "student123" },
   { label: "Teacher", email: "teacher@lms.com", password: "teacher123" },
+  { label: "Teacher Mathematics", email: "teacher.maths@lms.com", password: "teacher123" },
+  { label: "Teacher English", email: "teacher.english@lms.com", password: "teacher123" },
   { label: "Assessor", email: "assessor@lms.com", password: "admin123" },
   { label: "Parent", email: "parent1@lms.com", password: "admin123" },
   { label: "Supervisor", email: "supervisor@lms.com", password: "admin123" },

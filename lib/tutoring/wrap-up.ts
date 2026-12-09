@@ -46,6 +46,8 @@ export interface WrapUpAttempt {
   answers?: unknown;
   /** First Check verdicts, [{questionIndex, correct}] (ExerciseAttempt.firstTry). */
   firstTry?: unknown;
+  /** R2-8: wrong tries and "answer shown" per question (ExerciseAttempt.itemSupport). */
+  itemSupport?: unknown;
 }
 export interface LessonGroup {
   ageLessonId: string | null;
@@ -112,6 +114,15 @@ export function firstTryPercent(items: WrapUpItem[], attempts: WrapUpAttempt[]):
     }
   }
   return total > 0 ? Math.round((right / total) * 100) : null;
+}
+
+/** R2-8: questions whose answer had to be shown, over the same latest attempts as `scorePercent`. */
+export function answersShown(items: WrapUpItem[], attempts: WrapUpAttempt[]): number {
+  let shown = 0;
+  for (const a of latestAttempts(items, attempts)) {
+    if (Array.isArray(a.itemSupport)) shown += (a.itemSupport as { shown?: unknown }[]).filter((r) => r?.shown === true).length;
+  }
+  return shown;
 }
 
 /**

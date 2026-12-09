@@ -51,6 +51,7 @@ model Center {
 
   // Phase 2: Australian Tuition Centre Assessment System
   centreAgeAssessments    StudentAgeAssessment[] @relation("CentreAgeAssessments")
+  skillCheckResults       SkillCheckResult[]
   centreLessonCompletions AgeLessonCompletion[]  @relation("CentreLessonCompletions")
   centrePromotionAttempts AgePromotionAttempt[]  @relation("CentrePromotionAttempts")
   centreAssessmentHistory AgeAssessmentHistory[] @relation("CentreAssessmentHistory")
@@ -197,6 +198,8 @@ model User {
   // Phase 2: Australian Tuition Centre Assessment System
   studentAgeAssessments    StudentAgeAssessment[] @relation("StudentAgeAssessments")
   placedAgeAssessments     StudentAgeAssessment[] @relation("PlacedByTeacher")
+  skillChecksTaken         SkillCheckResult[]     @relation("SkillCheckStudent")
+  skillChecksRecorded      SkillCheckResult[]     @relation("SkillCheckRecorder")
   studentLessonCompletions AgeLessonCompletion[]  @relation("StudentLessonCompletions")
   gradedLessonCompletions  AgeLessonCompletion[]  @relation("GradedLessonCompletions")
   studentPromotionAttempts AgePromotionAttempt[]  @relation("StudentPromotionAttempts")
@@ -1563,6 +1566,8 @@ model ExerciseAttempt {
   questionTimes        Json? // [{questionIndex, timeSpentSeconds}]
   /// WF-3e: the first Check verdict per question, [{questionIndex, correct}]; later checks do not change it.
   firstTry             Json?
+  /// R2-8: wrong tries per question and whether the answer was shown, [{questionIndex, wrong, shown}].
+  itemSupport          Json?
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
 
@@ -2101,6 +2106,10 @@ model AgeAssessmentLesson {
   exercises   Exercise[] @relation("LevelLessonExercises")
   contentData Json? // Additional content config: videos, worksheets, docs
 
+  // Skill Map: the step this lesson teaches (null for lessons outside the map, e.g. Science or STEM projects)
+  skillStepId String?
+  skillStep   SkillStep? @relation(fields: [skillStepId], references: [id], onDelete: SetNull)
+
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2114,6 +2123,7 @@ model AgeAssessmentLesson {
   @@index([centreId])
   @@index([assessmentAgeId, subject])
   @@index([subject])
+  @@index([skillStepId])
 }
 
 // Student's current assessment age placement per subject
@@ -2548,4 +2558,113 @@ model SessionReport {
 
   @@index([centreId, status])
   @@index([releasedById])
+}
+
+// -----------------------------------------------------------------------------
+// Skill Map (platform curriculum backbone; global, not centre-scoped)
+// Strand → Topic → Step. A topic's steps climb across school years (its ladder); a level lesson teaches one step.
+// Names and code formats: lib/curriculum/terms.ts. Content: lib/curriculum/{maths,english}.ts via prisma/seed-curriculum.ts.
+// -----------------------------------------------------------------------------
+
+enum SkillNodeKind {
+  STRAND // e.g. Number (matches the Australian Curriculum strand)
+  TOPIC // e.g. Fractions
+}
+
+model SkillNode {
+  id            String         @id @default(cuid())
+  subject       TuitionSubject
+  kind          SkillNodeKind
+  code          String         @unique // "MA-NUM" (strand), "MA-FRAC" (topic)
+  title         String
+  description   String?        @db.Text
+  parentId      String? // a topic's strand; null for a strand
+  sequenceOrder Int
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  parent   SkillNode?  @relation("SkillTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children SkillNode[] @relation("SkillTree")
+  steps    SkillStep[]
+
+  @@index([subject, kind])
+  @@index([parentId])
+}
+
+model SkillStep {
+  id                String         @id @default(cuid())
+  topicId           String
+  subject           TuitionSubject // denormalised from the topic for the per-year listing
+  code              String         @unique // "MA-FRAC-4A"
+  yearLevel         Int // aligned school year: 0 = Foundation, 1–10
+  sequenceOrder     Int // teaching order within subject + year (the platform lesson number)
+  title             String
+  goal              String         @db.Text // what the student can do after this step
+  curriculumCodes   String[] // Australian Curriculum content description codes, e.g. ["AC9M4N03"]
+  curriculumVersion String         @default("AC9.0")
+  isActive          Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  topic   SkillNode             @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  lessons AgeAssessmentLesson[]
+
+  @@unique([subject, yearLevel, sequenceOrder])
+  @@index([topicId, yearLevel])
+}
+
+// The short mixed paper that shows where a new student should start (two forms per year and subject).
+// Staff-only: questions carry the key, a hint and the worked answer. Scoring: lib/curriculum/papers.ts.
+model StartingPointCheck {
+  id           String         @id @default(cuid())
+  code         String         @unique // "SPC-MA-4-A"
+  subject      TuitionSubject
+  yearLevel    Int // 0 = Foundation, 1–10
+  form         String // "A" | "B": same steps, different questions
+  title        String
+  instructions String         @db.Text
+  questions    Json // [{id, text, type, options?, correctAnswer, marks, stepCode, curriculumCode, hint, explanation, passage?}]
+  totalMarks   Int
+  timeLimit    Int // minutes
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([subject, yearLevel, form])
+}
+
+enum SkillCheckKind {
+  STARTING_POINT // the mixed paper for a year, answered on screen
+  LISTEN_IN // the student answers aloud, the tutor taps right or wrong
+}
+
+// One sitting of a Starting Point Check or a Listen-in Check (centre-scoped; append-only).
+// Marking and the start-here rule: lib/curriculum/papers.ts; saving and placing: lib/curriculum/check-results.ts.
+model SkillCheckResult {
+  id             String         @id @default(cuid())
+  centreId       String
+  studentId      String
+  kind           SkillCheckKind
+  code           String // "SPC-MA-4-A" or "LI-EN-F-LETTERS"
+  subject        TuitionSubject
+  yearLevel      Int // 0 = Foundation, 1–10
+  answers        Json // Starting Point: {questionId: given}; Listen-in: [true, false, …] in prompt order
+  score          Int
+  total          Int
+  percent        Int
+  steps          Json? // [{stepCode, correct, total}]
+  gaps           String[] // step codes with nothing right: where teaching begins
+  recommendation String? // START_BELOW | START_HERE | TRY_ABOVE (Starting Point only)
+  placementId    String? // the placement this result created, if the tutor placed from it
+  note           String?        @db.Text
+  recordedById   String
+  createdAt      DateTime       @default(now())
+
+  centre     Center @relation(fields: [centreId], references: [id], onDelete: Cascade)
+  student    User   @relation("SkillCheckStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  recordedBy User   @relation("SkillCheckRecorder", fields: [recordedById], references: [id])
+
+  @@index([centreId, studentId])
+  @@index([studentId, kind, createdAt])
 }

@@ -30,7 +30,7 @@ import { BreakPrompt } from "./player/BreakPrompt";
 type Answer = { selectedOption?: number; answer?: string };
 type Result = { autoGraded: boolean; score: number | null; maxScore: number; percentageScore: number | null };
 /** Per item: right on a Check, saved for the tutor, or moved past. */
-type ItemOutcome = "correct" | "saved" | "skipped";
+type ItemOutcome = "correct" | "saved" | "skipped" | "shown";
 type Checked = { index: number; feedback: Feedback; correct: boolean | null; answerKey: string };
 
 interface Props {
@@ -216,10 +216,24 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Could not check this answer");
-      const verdict: { gradable: boolean; correct: boolean | null; explanation: string | null } = json.data;
+      const verdict: {
+        gradable: boolean;
+        correct: boolean | null;
+        explanation: string | null;
+        invalid?: boolean;
+        wrongTries?: number;
+        hint?: string | null;
+        shown?: { answer: string; explanation: string | null } | null;
+      } = json.data;
+      // R2-8: text in a number box is not a try.
+      if (verdict.invalid) {
+        setError("Type a number, like 12.");
+        return;
+      }
       const feedback = itemFeedback({ exerciseType: exercise.exerciseType, question: q.question, type: q.type }, verdict);
       setChecked({ index, feedback, correct: verdict.gradable ? verdict.correct : null, answerKey: keyOf(answer) });
       if (!verdict.gradable) setOutcomes((o) => ({ ...o, [index]: "saved" }));
+      else if (verdict.shown) setOutcomes((o) => ({ ...o, [index]: "shown" }));
       else if (verdict.correct) setOutcomes((o) => ({ ...o, [index]: "correct" }));
       else setTries((t) => ({ ...t, [index]: (t[index] ?? 0) + 1 }));
     } catch (e) {
@@ -293,11 +307,12 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
   const a = answers[index];
   const outcome = outcomes[index];
   const shown = checked?.index === index ? checked : null;
-  const isRight = outcome === "correct" || outcome === "saved";
+  // "shown": the tries ran out and the worked answer is on screen; the question is finished but not counted right.
+  const isRight = outcome === "correct" || outcome === "saved" || outcome === "shown";
   const sameAsChecked = shown !== null && shown.answerKey === keyOf(a);
   // Wrong-answer feedback stays only while the checked answer is unchanged; a new pick is a retry.
-  const feedback = shown && (shown.correct !== false || sameAsChecked) ? shown.feedback : null;
-  const wrongNow = shown?.correct === false && sameAsChecked;
+  const feedback = shown && (shown.correct !== false || sameAsChecked || outcome === "shown") ? shown.feedback : null;
+  const wrongNow = shown?.correct === false && sameAsChecked && outcome !== "shown";
   const stateFor = (selected: boolean): ItemState =>
     !selected ? "idle" : outcome === "correct" ? "correct" : wrongNow ? "incorrect" : "selected";
   const setAnswer = (value: Answer) => {

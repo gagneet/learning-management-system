@@ -108,6 +108,9 @@ const ANSWER_KEY_FIELDS = [
   "acceptableVariants",
   "tolerance",
   "explanation",
+  // Hints are answer-key material until the player hands them out one wrong try at a time (R2-8).
+  "hint",
+  "hints",
 ];
 
 export type PublicQuestion = { question: string; options?: string[]; type?: string; [k: string]: unknown };
@@ -222,6 +225,86 @@ export function checkOneAnswer(
   const question = Array.isArray(exercise.questions) ? (exercise.questions[questionIndex] as Record<string, unknown> | undefined) : undefined;
   const raw = (expected as Record<string, unknown>).explanation ?? question?.explanation;
   return { gradable: true, correct: true, explanation: isBlank(raw) ? null : String(raw) };
+}
+
+/** R2-8: how many wrong tries a question has had in an attempt, and whether its answer has been shown. */
+export interface ItemSupport {
+  questionIndex: number;
+  wrong: number;
+  shown: boolean;
+}
+
+/** The stored support row for a question; undefined when there is none or it is malformed. */
+export function supportFor(stored: unknown, questionIndex: number): ItemSupport | undefined {
+  if (!Array.isArray(stored)) return undefined;
+  const row = (stored as Partial<ItemSupport>[]).find((r) => r?.questionIndex === questionIndex);
+  if (!row || typeof row.wrong !== "number" || !Number.isInteger(row.wrong) || row.wrong < 0) return undefined;
+  return { questionIndex, wrong: row.wrong, shown: row.shown === true };
+}
+
+/** The stored list with one question's row replaced or added, in question order. */
+export function withSupport(stored: unknown, row: ItemSupport): ItemSupport[] {
+  const rest = (Array.isArray(stored) ? (stored as Partial<ItemSupport>[]) : [])
+    .map((r) => (typeof r?.questionIndex === "number" ? supportFor(stored, r.questionIndex) : undefined))
+    .filter((r): r is ItemSupport => r !== undefined && r.questionIndex !== row.questionIndex);
+  return [...rest, row].sort((a, b) => a.questionIndex - b.questionIndex);
+}
+
+/** Wrong tries before the answer is shown: three, or fewer when a multiple-choice question would run out of options. */
+export function revealAfter(question: unknown): number {
+  const options = (question as { options?: unknown } | undefined)?.options;
+  return Array.isArray(options) ? Math.max(1, Math.min(3, options.length - 1)) : 3;
+}
+
+export interface SupportedCheck extends ItemCheck {
+  /** Not an answer at all (text in a number box): tell the student, count nothing. */
+  invalid: boolean;
+  wrongTries: number;
+  /** The author's hint for this wrong try; null when there is none (the player then gives a strategy). */
+  hint: string | null;
+  /** Set once the tries run out: the answer and the worked solution. The only path by which a key reaches a student early. */
+  shown: { answer: string; explanation: string | null } | null;
+}
+
+/**
+ * R2-8: check one item and decide what help it earns. Wrong try n gets the author's nth hint; when the tries run out
+ * the answer is shown and the question counts as "needed help". Text in a number box is not a try. The score is
+ * untouched: this only shapes feedback and what is recorded for the tutor.
+ */
+export function checkWithSupport(
+  exercise: { exerciseType: string; questions: unknown; expectedAnswers: unknown },
+  questionIndex: number,
+  answer: StudentAnswer,
+  prior: ItemSupport | undefined,
+): SupportedCheck {
+  const wrongSoFar = prior?.wrong ?? 0;
+  const question = Array.isArray(exercise.questions) ? (exercise.questions[questionIndex] as Record<string, unknown> | undefined) : undefined;
+  const expected = Array.isArray(exercise.expectedAnswers)
+    ? (exercise.expectedAnswers as ExpectedAnswer[]).find((e, i) => (e?.questionIndex ?? i) === questionIndex)
+    : undefined;
+  const gradable = AUTO_GRADABLE_TYPES.includes(exercise.exerciseType) && expected !== undefined && !isBlank(answerKey(expected));
+  if (!gradable) return { ...checkOneAnswer(exercise, questionIndex, answer), invalid: false, wrongTries: wrongSoFar, hint: null, shown: null };
+
+  const rawWhy = (expected as Record<string, unknown>).explanation ?? question?.explanation;
+  const why = typeof rawWhy === "string" && rawWhy.trim() ? rawWhy : null;
+  const reveal = (): SupportedCheck["shown"] => {
+    const key = answerKey(expected);
+    const options = Array.isArray(question?.options) ? (question.options as unknown[]).map(String) : null;
+    return { answer: exercise.exerciseType === "MULTIPLE_CHOICE" && options ? (options[Number(key)] ?? String(key)) : String(key), explanation: why };
+  };
+  if (prior?.shown) return { gradable: true, correct: false, explanation: null, invalid: false, wrongTries: wrongSoFar, hint: null, shown: reveal() };
+  if (exercise.exerciseType === "NUMERICAL" && !Number.isFinite(parseNumber(answer.answer))) {
+    return { gradable: true, correct: null, explanation: null, invalid: true, wrongTries: wrongSoFar, hint: null, shown: null };
+  }
+
+  const base = checkOneAnswer(exercise, questionIndex, answer);
+  if (base.correct) return { ...base, invalid: false, wrongTries: wrongSoFar, hint: null, shown: null };
+
+  const wrongTries = wrongSoFar + 1;
+  if (wrongTries >= revealAfter(question)) return { gradable: true, correct: false, explanation: null, invalid: false, wrongTries, hint: null, shown: reveal() };
+  const hints = Array.isArray(question?.hints) ? (question.hints as unknown[]) : [question?.hint];
+  const hint = hints[wrongTries - 1];
+  return { gradable: true, correct: false, explanation: null, invalid: false, wrongTries, hint: typeof hint === "string" && hint.trim() ? hint : null, shown: null };
 }
 
 export interface AnswerReview {

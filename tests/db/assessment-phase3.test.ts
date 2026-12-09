@@ -8,6 +8,7 @@
  *   • Seed data expected shape for Phase 3
  */
 import { CONTENT_SUBJECTS, contentLessons } from "@/prisma/seed-level-exercises";
+import { levelTestRows, skillLessons } from "@/prisma/seed-curriculum";
 
 // ── Types (matching the Prisma schema) ────────────────────────────────────────
 
@@ -147,8 +148,8 @@ describe("Promotion Outcome Classification", () => {
     expect(classifyOutcome(50, sampleTest)).toBe("FAILED");
   });
 
-  test("Jane's seed attempt (88.6%) yields PROMOTED", () => {
-    const result = classifyOutcome(88.6, { totalMarks: 35, passingScore: 70, excellenceScore: 90 });
+  test("Jane's seed attempt (10 of 12, 83.3%) yields PROMOTED", () => {
+    const result = classifyOutcome(83.3, { totalMarks: 12, passingScore: 70, excellenceScore: 90 });
     expect(result).toBe("PROMOTED");
   });
 });
@@ -293,40 +294,28 @@ describe("CSV Export Data Shape", () => {
 });
 
 describe("Promotion Test Seed Shape", () => {
-  test("Year 3 English promotion test has correct structure", () => {
-    // Shape matching what the seed creates
-    const sampleTest = {
-      title: "Year 3 English Promotion Assessment",
-      subject: "ENGLISH",
-      totalMarks: 35,
-      passingScore: 70,
-      excellenceScore: 90,
-      timeLimit: 60,
-      isAutoGraded: false,
-      questions: [
-        { id: "q1", text: "Identify the main idea.", type: "SHORT_ANSWER", marks: 10 },
-        { id: "q2", text: "Vocabulary question.", type: "MULTIPLE_CHOICE", marks: 5, options: ["Careful", "Careless", "Fast", "Slow"], correctAnswer: "Careful" },
-        { id: "q3", text: "Write a summary.", type: "SHORT_ANSWER", marks: 15 },
-        { id: "q4", text: "Reading age score.", type: "NUMERICAL", marks: 5 },
-      ],
-    };
+  test("Year 3 English Level Test has the shape the seed creates", () => {
+    const [row] = levelTestRows({ "8-1": "age-8" }).filter((r) => r.subject === "ENGLISH");
+    const questions = row.questions as { id: string; marks: number; type: string; correctAnswer: string }[];
 
-    expect(sampleTest.totalMarks).toBe(35);
-    expect(sampleTest.passingScore).toBe(70);
-    expect(sampleTest.questions).toHaveLength(4);
-    expect(sampleTest.questions.reduce((a, q) => a + q.marks, 0)).toBe(35);
-    expect(sampleTest.isAutoGraded).toBe(false);
+    expect(row.title).toBe("Level Test: English, Year 3");
+    expect(row.assessmentAgeId).toBe("age-8");
+    expect(row.passingScore).toBe(70);
+    expect(row.excellenceScore).toBe(90);
+    expect(row.isAutoGraded).toBe(true);
+    expect(questions).toHaveLength(12); // two from each of the level's six steps
+    expect(questions.reduce((a, q) => a + q.marks, 0)).toBe(row.totalMarks);
   });
 
-  test("Jane's seeded promotion attempt passes at 88.6%", () => {
-    const testConfig: PromotionTest = { totalMarks: 35, passingScore: 70, excellenceScore: 90 };
+  test("Jane's seeded promotion attempt passes at 10 of 12", () => {
+    const testConfig: PromotionTest = { totalMarks: 12, passingScore: 70, excellenceScore: 90 };
     const attempt: PromotionAttempt = {
-      score: 31,
-      percentageScore: 88.6,
-      outcome: classifyOutcome(88.6, testConfig),
+      score: 10,
+      percentageScore: 83.3,
+      outcome: classifyOutcome(83.3, testConfig),
     };
     expect(attempt.outcome).toBe("PROMOTED");
-    expect(attempt.percentageScore).toBeCloseTo(88.6, 0);
+    expect(attempt.percentageScore).toBeCloseTo(83.3, 0);
   });
 });
 
@@ -341,10 +330,12 @@ describe("Assessment Age Level Seed Shape", () => {
     { ageYear: 11, ageMonth: 1, displayLabel: "11.01", australianYear: "Year 6" },
     { ageYear: 12, ageMonth: 1, displayLabel: "12.01", australianYear: "Year 7" },
     { ageYear: 13, ageMonth: 1, displayLabel: "13.01", australianYear: "Year 8" },
+    { ageYear: 14, ageMonth: 1, displayLabel: "14.01", australianYear: "Year 9" },
+    { ageYear: 15, ageMonth: 1, displayLabel: "15.01", australianYear: "Year 10" },
   ];
 
-  test("9 age levels are defined in seed", () => {
-    expect(AGE_LEVEL_DEFS).toHaveLength(9);
+  test("11 age levels are defined in seed", () => {
+    expect(AGE_LEVEL_DEFS).toHaveLength(11);
   });
 
   test("all ageMonth values are 1", () => {
@@ -360,18 +351,24 @@ describe("Assessment Age Level Seed Shape", () => {
     }
   });
 
-  test("Australian year labels cover Foundation through Year 8", () => {
+  test("Australian year labels cover Foundation through Year 10", () => {
     const labels = AGE_LEVEL_DEFS.map((d) => d.australianYear);
     expect(labels).toContain("Foundation");
     expect(labels).toContain("Year 1");
     expect(labels).toContain("Year 8");
+    expect(labels).toContain("Year 10");
   });
 
-  test("lesson count: 9 levels × (6 each for English, Maths, Science, Reading, Writing + 4 STEM projects) = 306 total", () => {
+  test("lesson count: 11 levels × (Skill Map lessons for English and Maths + 6 each for Science, Reading, Writing + 5 STEM projects) = 408 total", () => {
     const total = AGE_LEVEL_DEFS.reduce(
-      (sum, d) => sum + 6 * 2 + CONTENT_SUBJECTS.reduce((n, s) => n + contentLessons(s, d.ageYear).length, 0),
+      (sum, d) =>
+        sum +
+        skillLessons("ENGLISH", d.ageYear).length +
+        skillLessons("MATHEMATICS", d.ageYear).length +
+        CONTENT_SUBJECTS.reduce((n, s) => n + contentLessons(s, d.ageYear).length, 0),
       0,
     );
-    expect(total).toBe(306);
+    expect(total).toBe(66 + 89 + 11 * (6 * 3 + 5));
+    expect(total).toBe(408);
   });
 });

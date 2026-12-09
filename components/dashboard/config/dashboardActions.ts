@@ -430,6 +430,12 @@ export function getActionCardsForRole(
           href: "/admin/assessments",
         },
         {
+          title: "Skill Map",
+          description: "Edit the steps of the English and Mathematics curriculum",
+          icon: createElement(Grid3x3, { className: "w-6 h-6" }),
+          href: "/admin/skill-map",
+        },
+        {
           title: "Approvals",
           description: "Review pending approval requests",
           icon: createElement(ClipboardCheck, { className: "w-6 h-6" }),

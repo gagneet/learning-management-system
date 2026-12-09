@@ -146,17 +146,53 @@ describe("POST /api/v1/exercises/[id]/check", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       success: true,
-      data: { questionIndex: 0, gradable: true, correct: true, explanation: "C is three quarter-steps from 0." },
+      data: { questionIndex: 0, gradable: true, correct: true, explanation: "C is three quarter-steps from 0.", invalid: false, wrongTries: 0, hint: null, shown: null },
     });
   });
 
   it("negative: a wrong answer's response carries no answer key, no explanation and no questions", async () => {
     const res = await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 0 } });
     const raw = await res.text();
-    expect(JSON.parse(raw)).toEqual({ success: true, data: { questionIndex: 0, gradable: true, correct: false, explanation: null } });
+    expect(JSON.parse(raw)).toEqual({
+      success: true,
+      data: { questionIndex: 0, gradable: true, correct: false, explanation: null, invalid: false, wrongTries: 1, hint: null, shown: null },
+    });
     for (const leak of ["correctOption", "expectedAnswers", "\"answer\"", "explanation\":\"", "questions", "quarter-steps"]) {
       expect(raw).not.toContain(leak);
     }
+  });
+
+  it("R2-8: refuses a reveal before the tries run out, then shows the answer once and records it", async () => {
+    (prisma.exerciseAttempt.updateMany as Mock).mockClear();
+    // Second wrong try (four options: shown after the third).
+    (prisma.exerciseAttempt.findUnique as Mock).mockResolvedValueOnce({ ...attempt, itemSupport: [{ questionIndex: 0, wrong: 1, shown: false }] });
+    const early = await (await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 1 } })).text();
+    expect(JSON.parse(early).data).toMatchObject({ correct: false, wrongTries: 2, shown: null });
+    expect(early).not.toContain("quarter-steps");
+
+    // Third wrong try.
+    (prisma.exerciseAttempt.findUnique as Mock).mockResolvedValueOnce({ ...attempt, itemSupport: [{ questionIndex: 0, wrong: 2, shown: false }] });
+    const res = await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 3 } });
+    expect((await res.json()).data).toMatchObject({ correct: false, wrongTries: 3, shown: { answer: "C", explanation: "C is three quarter-steps from 0." } });
+    const saved = (prisma.exerciseAttempt.updateMany as Mock).mock.calls.at(-1)?.[0].data.itemSupport;
+    expect(saved).toEqual([{ questionIndex: 0, wrong: 3, shown: true }]);
+
+    // A super admin previewing changes nothing on the student's record.
+    (prisma.exerciseAttempt.updateMany as Mock).mockClear();
+    (auth as Mock).mockResolvedValueOnce({ user: { id: "admin", role: "SUPER_ADMIN", centerId: null } });
+    await call({ attemptId: "att-1", questionIndex: 0, answer: { selectedOption: 0 } });
+    expect(prisma.exerciseAttempt.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("R2-8: text in a number box is not a try", async () => {
+    (prisma.exerciseAttempt.updateMany as Mock).mockClear();
+    (prisma.exerciseAttempt.findUnique as Mock).mockResolvedValueOnce({
+      ...attempt,
+      exercise: { exerciseType: "NUMERICAL", questions: [{ question: "3 + 4 = ?" }], expectedAnswers: [{ questionIndex: 0, answer: 7 }] },
+    });
+    const res = await call({ attemptId: "att-1", questionIndex: 0, answer: { answer: "abc" } });
+    expect((await res.json()).data).toMatchObject({ invalid: true, correct: null, wrongTries: 0, shown: null });
+    expect(prisma.exerciseAttempt.updateMany).not.toHaveBeenCalled();
   });
 
   it("rejects signed-out callers, other students' attempts and finished attempts", async () => {
