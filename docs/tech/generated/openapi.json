@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -768,7 +768,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:38"
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -4106,7 +4106,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:84"
+          "components/NotificationProvider.tsx:86"
         ],
         "x-repolens-stores": [
           {
@@ -4142,7 +4142,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:39"
+          "components/NotificationProvider.tsx:41"
         ],
         "x-repolens-stores": [
           {
@@ -4262,7 +4262,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:66"
+          "components/NotificationProvider.tsx:68"
         ],
         "x-repolens-stores": [
           {
@@ -4309,7 +4309,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:75"
+          "components/NotificationProvider.tsx:77"
         ],
         "x-repolens-stores": [
           {
@@ -4356,7 +4356,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:55"
+          "components/NotificationProvider.tsx:57"
         ],
         "x-repolens-stores": [
           {
@@ -6537,6 +6537,105 @@
         ]
       }
     },
+    "/api/v1/families": {
+      "post": {
+        "operationId": "post_api_v1_families",
+        "summary": "Handled by POST (app/api/v1/families/route.ts)",
+        "tags": [
+          "families"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/families/route.ts",
+          "line": 15
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "families",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/families/{id}/students": {
+      "post": {
+        "operationId": "post_api_v1_families_id_students",
+        "summary": "Handled by POST (app/api/v1/families/[id]/students/route.ts)",
+        "tags": [
+          "families"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/families/[id]/students/route.ts",
+          "line": 16
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "families",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/v1/group-goals": {
       "post": {
         "operationId": "post_api_v1_group_goals",
@@ -6933,6 +7032,60 @@
         "x-repolens-gaps": [
           "authentication",
           "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/people/{id}": {
+      "patch": {
+        "operationId": "patch_api_v1_people_id",
+        "summary": "Handled by PATCH (app/api/v1/people/[id]/route.ts)",
+        "tags": [
+          "people"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PATCH",
+          "file": "app/api/v1/people/[id]/route.ts",
+          "line": 17
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Center",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "people",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
           "request body",
           "response schema"
         ]
@@ -8779,6 +8932,9 @@
       "name": "exercises"
     },
     {
+      "name": "families"
+    },
+    {
       "name": "finance"
     },
     {
@@ -8807,6 +8963,9 @@
     },
     {
       "name": "notifications"
+    },
+    {
+      "name": "people"
     },
     {
       "name": "promotion-tests"

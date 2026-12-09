@@ -224,6 +224,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261210100000_people_management/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }

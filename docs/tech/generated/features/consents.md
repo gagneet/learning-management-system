@@ -18,15 +18,16 @@ mindmap
     m8["Code: model"]
       m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m10["prisma/migrations/20261201120000_guardian_consent/migration.sql"]
-      m11["prisma/schema.prisma"]
-    m12["Code: frontend"]
-      m13["components/tutoring/ConsentSettings.tsx"]
-    m14["Stores"]
-      m15["User (PostgreSQL table)"]
-      m16["GuardianConsent (PostgreSQL table)"]
-      m17["AuditEvent (PostgreSQL table)"]
-    m18["Gaps"]
-      m19["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/consents/route.ts"]
+      m11["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m12["prisma/schema.prisma"]
+    m13["Code: frontend"]
+      m14["components/tutoring/ConsentSettings.tsx"]
+    m15["Stores"]
+      m16["User (PostgreSQL table)"]
+      m17["GuardianConsent (PostgreSQL table)"]
+      m18["AuditEvent (PostgreSQL table)"]
+    m19["Gaps"]
+      m20["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/consents/route.ts"]
 ```
 
 ## Endpoints
@@ -49,6 +50,7 @@ None found.
 | lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201120000_guardian_consent/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

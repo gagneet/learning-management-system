@@ -71,7 +71,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     }),
     canInvoice
       ? prisma.user.findMany({
-          where: { centerId: centreId, role: "STUDENT" },
+          where: { centerId: centreId, role: "STUDENT", deactivatedAt: null },
           select: { id: true, name: true },
           orderBy: { name: "asc" },
         })

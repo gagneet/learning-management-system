@@ -17,13 +17,14 @@ mindmap
       m7["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
       m8["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
       m9["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m10["prisma/schema.prisma"]
-    m11["Stores"]
-      m12["ClassCohort (PostgreSQL table)"]
-      m13["User (PostgreSQL table)"]
-      m14["StudentAgeAssessment (PostgreSQL table)"]
-    m15["Gaps"]
-      m16["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/assessment-grid/route.ts"]
+      m10["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m11["prisma/schema.prisma"]
+    m12["Stores"]
+      m13["ClassCohort (PostgreSQL table)"]
+      m14["User (PostgreSQL table)"]
+      m15["StudentAgeAssessment (PostgreSQL table)"]
+    m16["Gaps"]
+      m17["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/assessment-grid/route.ts"]
 ```
 
 ## Endpoints
@@ -45,6 +46,7 @@ None found.
 | prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
 | prisma/migrations/20261201030000_tutoring_group_size/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

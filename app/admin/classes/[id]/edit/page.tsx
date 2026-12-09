@@ -44,6 +44,7 @@ export default async function EditClassPage({
       where: {
         centerId: user.centerId,
         role: "TEACHER",
+        deactivatedAt: null,
       },
       select: { id: true, name: true },
     }),
@@ -51,6 +52,7 @@ export default async function EditClassPage({
       where: {
         centerId: user.centerId,
         role: "STUDENT",
+        deactivatedAt: null,
       },
       select: { id: true, name: true, email: true },
     }),

@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
+import { signInBlocked } from "@/lib/people";
 import bcrypt from "bcryptjs";
 import type { Role } from "@prisma/client";
 import {
@@ -29,7 +30,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           include: { center: true },
         });
 
-        if (!user) {
+        // R2-5a: a deactivated account cannot sign in (its record and history stay).
+        if (!user || signInBlocked(user)) {
           return null;
         }
 
@@ -103,10 +105,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token.sub && Date.now() - refreshedAt > ROLE_REFRESH_INTERVAL_MS) {
         const current = await prisma.user.findUnique({
           where: { id: token.sub },
-          select: { role: true, centerId: true, center: { select: { name: true } } },
+          select: { role: true, centerId: true, deactivatedAt: true, center: { select: { name: true } } },
         });
-        if (!current) {
-          return null; // user deleted: invalidate the session
+        if (!current || signInBlocked(current)) {
+          return null; // user deleted or deactivated (R2-5a): invalidate the session within 5 minutes
         }
         token.role = current.role;
         token.centerId = current.centerId;

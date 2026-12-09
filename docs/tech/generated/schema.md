@@ -983,6 +983,9 @@ erDiagram
     themepreference themePreference
     text centerId FK
     text parentId FK
+    timestamp_3 deactivatedAt
+    int foundationYear
+    text phone
   }
   e71["VideoParticipant"] {
     text id PK
@@ -1364,7 +1367,7 @@ erDiagram
 | `TicketComment` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `TutorNote` | PostgreSQL table | 9 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `TutorStar` | PostgreSQL table | 8 | prisma/migrations/20261202150000_rewards_mastery/migration.sql, prisma/migrations/20261202170000_rewards_keep_history/migration.sql | yes |
-| `User` | PostgreSQL table | 17 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `User` | PostgreSQL table | 20 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261210100000_people_management/migration.sql | yes |
 | `VideoParticipant` | PostgreSQL table | 10 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `WorkMark` | PostgreSQL table | 16 | prisma/migrations/20261202120000_assessor_role/migration.sql | yes |
 | `XPTransaction` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
