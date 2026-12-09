@@ -17,6 +17,7 @@ Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 ### Coming in 2.2.0
 - **Ages 5–8 past Home** (R2-9): "Your tutor knows. They are coming." on a second help tap and a Help is coming card on Home; tutor-led steps without Start; sessions and lessons in the band's words (no minutes, difficulty or codes); Courses only when enrolled; a prize-shop-off page instead of a 404.
 - **Tries after hand-in** (R2-8): "3 tries · answer shown" on the student's result and in the tutor's marking view; resumed exercises keep their tries; ages 5–8 can have the hint read aloud.
+- **School terms** (R2-4): terms are the centre's school terms (Centre Settings → School terms, NSW dates by default); the expected Year follows the school year, not the birthday; holiday weeks show as holidays.
 - **Staff in the app** (R2-5b): Users → Add staff; role changes (upward ones approved by another admin); hand over sessions and marking, then deactivate.
 - **Families in the app** (R2-5a): Users → Add family (the parent), then add each child on the family's page (date of birth, school year); edit details; deactivate or reactivate anyone in a family. Deactivated people can't sign in and leave the pickers; nothing is deleted.
 

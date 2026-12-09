@@ -43,18 +43,18 @@ describe("year levels", () => {
 });
 
 describe("term line", () => {
-  it("terms 1–4 of this year; past terms end at the term end, this term at now, later terms null", () => {
-    const terms = termPoints(NOW, TZ);
+  it("school terms 1–4 of this year (R2-4: NSW default); past terms end at the term end, this term at now, later terms null", () => {
+    const terms = termPoints(NOW, TZ, null);
     expect(terms.map((t) => t.label)).toEqual(["Term 1", "Term 2", "Term 3", "Term 4"]);
     expect(terms[3].at).toEqual(NOW);
-    expect(terms[2].at!.toISOString()).toBe("2026-09-30T13:59:59.999Z");
-    const early = termPoints(new Date("2026-05-10T00:00:00Z"), TZ);
+    expect(terms[2].at!.toISOString()).toBe("2026-09-25T13:59:59.999Z");
+    const early = termPoints(new Date("2026-05-10T00:00:00Z"), TZ, null);
     expect(early[2].at).toBeNull();
     expect(early[3].at).toBeNull();
   });
 
   it("levelByTerm: latest placement change on or before each term end", () => {
-    const terms = termPoints(NOW, TZ);
+    const terms = termPoints(NOW, TZ, null);
     const levels = levelByTerm(
       [
         { at: new Date("2026-05-01T00:00:00Z"), year: "Year 3" },
@@ -66,10 +66,11 @@ describe("term line", () => {
     expect(levels).toEqual([null, 3, 3, 4]);
   });
 
-  it("expectedByTerm: from date of birth", () => {
-    const terms = termPoints(NOW, TZ);
-    const dob = new Date("2016-06-15T00:00:00Z"); // 9 until mid-June 2026, then 10
-    expect(expectedByTerm(dob, terms)).toEqual([4, 5, 5, 5]);
+  it("expectedByTerm: the school year, the same all year (R2-4), not changing on the birthday", () => {
+    const terms = termPoints(NOW, TZ, null);
+    const dob = new Date("2016-06-15T00:00:00Z"); // 9 until mid-June 2026, then 10; Foundation 2021 → Year 5 all 2026
+    expect(expectedByTerm({ dateOfBirth: dob, foundationYear: null }, terms, 2026)).toEqual([5, 5, 5, 5]);
+    expect(expectedByTerm({ dateOfBirth: dob, foundationYear: 2022 }, terms, 2026)).toEqual([4, 4, 4, 4]);
   });
 });
 
