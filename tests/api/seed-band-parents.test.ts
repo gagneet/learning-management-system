@@ -13,7 +13,7 @@ describe("seedAgeStudents on an existing database", () => {
       classMembership: { createMany: any() },
     };
     const ctx = { centreId: "c1", password: "h", now: new Date("2026-12-09T00:00:00Z"), ageLevelMap: {}, teacherId: "t1" };
-    await seedAgeStudents(db as never, ctx as never).catch(() => undefined);
+    await seedAgeStudents(db as never, ctx as never);
     expect(upserts.length).toBeGreaterThan(0);
     for (const u of upserts) expect(u.update).toHaveProperty("parentId", null);
   });
