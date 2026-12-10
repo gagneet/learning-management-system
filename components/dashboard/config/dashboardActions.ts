@@ -12,6 +12,7 @@ import {
   MessageCircle,
   Target,
   ClipboardList,
+  Inbox,
   Users,
   PlusCircle,
   BarChart3,
@@ -418,6 +419,13 @@ export function getActionCardsForRole(
           description: "Review admin sign-in history",
           icon: createElement(ClipboardList, { className: "w-6 h-6" }),
           href: "/admin/login-logs",
+        },
+        {
+          // WEB-3: Book a demo requests from the public site
+          title: "Enquiries",
+          description: "Demo requests from parents and centres",
+          icon: createElement(Inbox, { className: "w-6 h-6" }),
+          href: "/admin/enquiries",
         },
         {
           title: "All Courses",

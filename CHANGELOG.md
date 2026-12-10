@@ -21,6 +21,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `_CAPTIONS`; read at build time). `preload="none"`, so nothing downloads until play. Unset = no section.
 
 ### Added
+- **Lesson pack to print** (LP-4): on the Skill Map, a step with a lesson plan prints a pack. **Student copy**: a
+  worksheet in three tiers (**Getting there**, **On track**, **Stretch**; 10–15 questions from the plan's guided,
+  independent and fast-finisher practice plus the step's own questions, never the same question twice on a sheet).
+  **Answer copy** (staff only, like the whole Skill Map): the tutor's lesson plan on its own page, then the worksheet with
+  the key. Mathematics has **New numbers**. Foundation–Year 2 sheets print large with room to write; the step code and the
+  Practice Sheet's QR (`AL:SHEET:<code>`) stay on the sheet. No schema change.
+
+- **Online lesson for students** (LP-3): a level lesson with a lesson plan has **Learn the lesson**, on the lesson page in
+  **My Assessment** and on the **Now** box of a session. It runs **Learn** → **See it** (worked examples, **Show the
+  answer**) → **Try one** (one guided question: a hint after one wrong try, the answer after two) → **Quick Check**, with
+  **Skip to the Quick Check**. Ages 5–8 get one idea per screen and **Read to me**; 14+ get fewer screens. Students get
+  only `studentView` of the plan (no support note, no practice answers). Opening it and finishing Try one from a plan item
+  show in the tutor's work record (**Opened the lesson**, **Finished Try one**). New page
+  `/dashboard/student/lessons/[lessonId]` and route `GET/POST /api/v1/student-lessons/[lessonId]`. No schema change.
 - **Explainer videos** (GD-5): "Learning with AetherLearn" (children, 67 s: Pip leads Mia through a lesson, a hint, help and a
   badge) and "Your child's tutoring, at a glance" (parents, 89 s: Kestrel walks through the parent tour), built with HyperFrames from
   read-only captures of the demo site. Sources in `media/explainers/`; MP4s on the GitHub release. Music CC BY 3.0 (credits in
@@ -35,6 +49,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   LP-13). Lessons keep their numbers, titles and exercises. Needs a re-seed to take effect; no migration.
 
 
+- Enquiries (WEB-1): a Book a demo request from the public site is stored as an `Enquiry` (new table, additive
+  migration), checked on the server, with a hidden honeypot field and a limit of 5 per IP an hour. When
+  `ENQUIRY_NOTIFY_TO` is set and email is configured, the owner gets an email.
+- Book a demo form (WEB-2) on `/contact` replaces the email link: parent or centre, name, email, phone (optional),
+  child's school year, suburb or centre, message and consent. Works without JavaScript. `/privacy` has a new
+  "Enquiries and demo requests" section. Every **Book a demo** link goes to the form, and phones get it in the site menu.
+- Enquiries list (WEB-3) for the super admin at `/admin/enquiries` (new **Enquiries** card): search, filter by status,
+  and mark each request New, Contacted or Closed; every change is audited.
 - Year 5 lesson plans (LP-10): all 14 Year 5 Skill Map steps (8 Mathematics, 6 English) now have a tutor lesson plan,
   45 minutes each, shown on the step page, in the planner and in the live console. Four English plans read the Year 5
   passage. Not yet reviewed by a teacher.
