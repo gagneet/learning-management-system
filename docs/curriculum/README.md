@@ -42,11 +42,19 @@ From these the seed makes, for each of the 11 levels: one lesson per step with a
 and STEM 5 projects per band, in four bands (Foundation–Year 2, Years 3–5, Years 6–8, Years 9–10), from
 `prisma/seed-level-exercises.ts`. Those four subjects are not yet in the Skill Map and carry no curriculum codes.
 
-## Lesson plans (planned)
+## Lesson plans
 
-A step today has a Quick Check and a Practice Sheet, but nothing to teach from. Lesson plans for the tutor, an online lesson
-for the student and a paper lesson pack, for Years 1–6 first, are planned in [tasks/lessons/](../../tasks/lessons/README.md)
-(LP-1 to LP-13). Plans will live in `AgeAssessmentLesson.contentData`, so a centre's copy of a lesson carries its own plan.
+A lesson plan is what a tutor teaches a step's lesson from (featuretrace tag `lesson-plans`; slices in
+[tasks/lessons/](../../tasks/lessons/README.md)).
+
+- Shape: `LessonPlan` in `lib/curriculum/lesson-plan.ts`, version 1. Checked by `parseLessonPlan(json, estimatedMinutes)`.
+  The exit check is the step's Quick Check, by reference; the plan never copies its questions.
+- Platform plans are code: `lib/curriculum/plans/<english|maths>-<year>.ts`, each a `Record<stepCode, LessonPlan>`,
+  gathered in `plans/index.ts` (`PLATFORM_PLANS`). The seed writes them to `AgeAssessmentLesson.contentData.lessonPlan`.
+- Reading a plan: `lessonPlanOf(row)` on the row `resolveLessons` chose. A platform lesson reads its step's plan from code
+  first (new content is live without a re-seed); a centre copy reads only its own stored plan. A switched-off step has none.
+- Students get `studentView(plan)`: no support note, no practice answers, worked-example answers only once revealed.
+- `contentData` may hold other keys; write a plan with `withPlan(contentData, plan)` so they are kept.
 
 ## Where things are
 

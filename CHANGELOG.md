@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Lesson plan format** (LP-1): one `LessonPlan` shape (`lib/curriculum/lesson-plan.ts`): objective, success criteria,
+  new words, warm-up, teach with worked examples, guided and independent practice, fast-finisher, support note,
+  resources and timings. Checked by `parseLessonPlan` (lengths, 1–5 success criteria, at least one worked example,
+  minutes within the lesson's time). Platform plans live in code (`lib/curriculum/plans/`, keyed by step code); the seed
+  writes them to `AgeAssessmentLesson.contentData.lessonPlan`, and a centre copy of a lesson carries its own. No schema
+  change.
+
 ## [2.2.1] - 2026-12-10
 
 Documentation and planning release; no code paths change. Includes the seed fix merged after 2.2.0.
