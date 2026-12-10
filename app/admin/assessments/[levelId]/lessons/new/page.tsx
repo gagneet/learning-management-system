@@ -56,8 +56,8 @@ export default async function NewCentreLessonPage({ params, searchParams }: {
       ) : (
         <>
           <p className="text-sm text-ink-2 dark:text-gray-300">
-            The lesson is for your centre only. It is added after the level&apos;s {lessons.length} lessons, so a student needs to master
-            {" "}{lessons.length + 1} lessons before the promotion test. It has {minutes} minutes.
+            The lesson is for your centre only. It becomes lesson {lessonNumber}, so a student at this level needs to master
+            {" "}{lessons.length + 1} lessons instead of {lessons.length} before the promotion test. It has {minutes} minutes.
           </p>
           <LessonPlanEditor
             action={`/api/v1/assessment-levels/${levelId}/lessons`}

@@ -5,8 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { setLessonExercises } from "@/lib/exercises";
 import type { Prisma, Role } from "@prisma/client";
 import { parseLessonPlan, withPlan } from "@/lib/curriculum/lesson-plan";
-
-const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 import { auditCreate, auditUpdate } from "@/lib/audit";
 
 class ExerciseLinkError extends Error {}
@@ -18,6 +16,8 @@ import {
   resolveLessons,
   visibleCurriculum,
 } from "@/lib/academic/curriculum";
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 const VALID_SUBJECTS = [
   "ENGLISH",
