@@ -2,12 +2,13 @@
 // Layer: service
 // Data flow: /contact form → app/contact/actions.ts → submitEnquiry(form, clientIp) → Enquiry (+ sendEmail to ENQUIRY_NOTIFY_TO) (global)
 // Related: prisma/schema.prisma (Enquiry), lib/email.ts, lib/request-ip.ts
-// Tests: tests/api/enquiry.test.ts
+// Tests: tests/api/enquiry.test.ts, tests/api/admin-enquiries.test.ts (setEnquiryStatus)
 // Never looks up users: the reply is the same whether or not the email has an account.
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { yearLabel } from "@/lib/curriculum/terms";
+import { auditUpdate } from "@/lib/audit";
 
 /** Enquiries one IP may send per hour. Counted from stored rows, so it holds across every PM2 process. */
 export const ENQUIRY_LIMIT = 5;
@@ -103,4 +104,24 @@ export async function submitEnquiry(form: FormData, ip: string | undefined): Pro
   const to = process.env.ENQUIRY_NOTIFY_TO;
   if (to) await sendEmail({ to, ...ownerEmail(parsed.data) });
   return { status: "sent" };
+}
+
+const STATUSES = ["NEW", "CONTACTED", "CLOSED"] as const;
+type EnquiryStatusValue = (typeof STATUSES)[number];
+
+/** WEB-3: the super admin marks an enquiry New, Contacted or Closed; each change is audited (in their home centre's log). */
+export async function setEnquiryStatus(
+  user: { id: string; name?: string | null; role: string; centerId: string },
+  id: string,
+  status: string,
+  ip: string | undefined,
+): Promise<{ ok: true } | { error: string }> {
+  if (user.role !== "SUPER_ADMIN") return { error: "Only the super admin can change enquiries." };
+  if (!STATUSES.includes(status as EnquiryStatusValue)) return { error: "Choose New, Contacted or Closed." };
+  const before = await prisma.enquiry.findUnique({ where: { id }, select: { id: true, status: true } });
+  if (!before) return { error: "That enquiry no longer exists." };
+  if (before.status === status) return { ok: true };
+  await prisma.enquiry.update({ where: { id }, data: { status: status as EnquiryStatusValue } });
+  await auditUpdate(user.id, user.name ?? "", "SUPER_ADMIN", "Enquiry", id, { status: before.status }, { status }, user.centerId, ip);
+  return { ok: true };
 }
