@@ -85,6 +85,13 @@ describe("positive", () => {
 });
 
 describe("edge", () => {
+  it("a ticket reply never links off the app, whatever basePath says (review on #151)", () => {
+    const link = (basePath: string) => NOTIFICATION_TEMPLATES.TICKET_REPLY.getLink({ basePath, ticketId: "t1" });
+    expect(link("/dashboard/parent/tickets")).toBe("/dashboard/parent/tickets/t1");
+    expect(link("https://evil.example")).toBe("/dashboard/supervisor/tickets/t1");
+    expect(link("//evil.example")).toBe("/dashboard/supervisor/tickets/t1");
+  });
+
   it("notifyAll([]) writes nothing", async () => {
     expect(await notifyAll([])).toBe(0);
     expect(createMany).not.toHaveBeenCalled();
