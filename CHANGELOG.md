@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Moderation** (OPS-10): a draft sent to moderation no longer shows "Being marked by" to a second assessor; any assessor
+  can moderate it. A released mark stays as it is.
+
+### Added
+- **Second opinion from the tutor's queue** (OPS-10): in a centre with an assessor, a tutor can tick **Send to an assessor
+  for a second opinion** on a lesson or homework; it moves to the assessor. New `POST /api/v1/marking-queue/flag`.
+
 - **Refunds can be rejected** (OPS-8): whoever may approve a refund can now **Reject** it on **Transactions**, with a reason
   (shown on the row, kept in the audit log). New `POST /api/finance/refunds/[id]/reject`; new nullable column
   `Refund.rejectionReason` (migration `20261212090000_refund_rejection_reason`).

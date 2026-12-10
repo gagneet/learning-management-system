@@ -68,7 +68,9 @@ Open **Moderation**. It lists marks sent for a second marker, newest first, with
 - For a **Draft**, press **Open in marking queue**, check the scores against the work, adjust them and release.
 - For a **Released** mark, the family can already see it. If you disagree, talk to the person who marked it.
 
-If the queue shows "Being marked by" another assessor, they still hold the draft. Ask them to finish or release it.
+A draft sent to moderation is open to you even when another assessor marked it first: opening it doesn't take it from
+them, and the mark you save or release replaces theirs. A tutor can also send a lesson or homework here; it shows the
+tutor as the marker and no rubric scores yet.
 
 ### Check the rubrics
 
@@ -95,7 +97,8 @@ Two charts show the centre's median turnaround and SLA breaches by week, against
 ## Things to know
 
 - **48 hours.** The target is a released mark within 48 hours of hand-in.
-- **One marker at a time.** Opening an item claims it. If someone else has it, you can read it but they finish it.
+- **One marker at a time.** Opening an item claims it. If someone else has it, you can read it but they finish it. Work
+  sent to moderation is the exception: any assessor may moderate it.
 - **Feedback is shared.** Students and parents read your feedback, so write it for them.
 - **Centre time.** Every date and time is in your centre's time zone.
 - **Your centre only.** You see work from your own centre.

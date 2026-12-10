@@ -174,6 +174,10 @@ the top. Opening an item claims it, so nobody else marks it at the same time.
 5. Press **Mark complete** (lessons), **Save grade** (homework) or **Save mark** (paper). For a lesson that needs more
    work, press **Needs revision**.
 
+Not sure about a lesson or homework? If your centre has an assessor, tick **Send to an assessor for a second opinion**
+and press **Send to assessor** instead. The assessor marks it, and it leaves your queue. Paper work already goes to the
+assessor.
+
 Below the queue are students who need attention (started one of your courses but under half way) and students who
 haven't started.
 
