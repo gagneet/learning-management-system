@@ -1,6 +1,6 @@
 # NOT-3 Inline messages and Banner from one token
 
-**Status (2026-12-10):** In review: PR #158.
+**Status (2026-12-10):** Done (2.5.0, PR #158).
 
 ## Goal
 One way to say "that didn't work" or "done" next to a button, and one set of notice colours.

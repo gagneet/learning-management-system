@@ -52,7 +52,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | lessons | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/lessons.md#debugging-plan) | `repolens analyze --query lessons` |
 | login | 0 | none found | [open](features/login.md#debugging-plan) | `repolens analyze --query login` |
 | marking-queue | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/marking-queue.md#debugging-plan) | `repolens analyze --query marking-queue` |
-| notifications | 7 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/notifications.md#debugging-plan) | `repolens analyze --query notifications` |
+| notifications | 5 | none found | [open](features/notifications.md#debugging-plan) | `repolens analyze --query notifications` |
 | people | 4 | DYNAMIC_HTTP_REQUEST | [open](features/people.md#debugging-plan) | `repolens analyze --query people` |
 | privacy | 0 | none found | [open](features/privacy.md#debugging-plan) | `repolens analyze --query privacy` |
 | promotion-tests | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/promotion-tests.md#debugging-plan) | `repolens analyze --query promotion-tests` |

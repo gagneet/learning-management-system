@@ -16,8 +16,8 @@
         }
       ],
       "callers": [
-        "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
-        "components/catchups/CatchUpControls.tsx:37"
+        "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:22",
+        "components/catchups/CatchUpControls.tsx:38"
       ],
       "stores": [
         "AcademicProfile",
@@ -59,6 +59,10 @@
     },
     {
       "path": "lib/gamification-settings.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/notifications-db.ts",
       "layer": "service"
     },
     {
@@ -156,15 +160,15 @@
       "kind": "postgres_table"
     },
     {
-      "name": "Notification",
-      "kind": "postgres_table"
-    },
-    {
       "name": "BadgeDefinition",
       "kind": "postgres_table"
     },
     {
       "name": "BadgeAward",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Notification",
       "kind": "postgres_table"
     }
   ],
@@ -179,8 +183,8 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
-          "components/catchups/CatchUpControls.tsx:37",
+          "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:22",
+          "components/catchups/CatchUpControls.tsx:38",
           "PATCH /api/catchups/{id}",
           "app/api/catchups/[id]/route.ts:18",
           "AcademicProfile",
@@ -198,8 +202,8 @@
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
-          "components/catchups/CatchUpControls.tsx:37"
+          "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:22",
+          "components/catchups/CatchUpControls.tsx:38"
         ],
         "handler_locations": [
           "app/api/catchups/[id]/route.ts:18"

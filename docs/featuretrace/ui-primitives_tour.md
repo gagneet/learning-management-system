@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/ui-primitives.test.ts` |
-| Files in chain | 8 |
+| Files in chain | 7 |
 
 ---
 
@@ -18,16 +18,7 @@
 
 ### 🖥 Frontend Layer
 
-**Step 1** — `components/ui/Banner.tsx`
-
-> Inline banner: warning (amber), info (blue), danger (red), success (green). Icon + words, never colour alone.
-
-**Related files:**
-- `components/tutoring/GroupSizeWarning.tsx`
-
----
-
-**Step 2** — `components/ui/Chip.tsx`
+**Step 1** — `components/ui/Chip.tsx`
 
 > Small pill chips: subject (Maths/English/Reading/Writing tints) and a neutral/tinted generic chip.
 
@@ -36,13 +27,13 @@
 
 ---
 
-**Step 3** — `components/ui/LevelProgress.tsx`
+**Step 2** — `components/ui/LevelProgress.tsx`
 
 > Progress through a level's lessons: segmented bar (9+), stepping-stone path (5–8).
 
 ---
 
-**Step 4** — `components/ui/NeedChip.tsx`
+**Step 3** — `components/ui/NeedChip.tsx`
 
 > Need state as colour plus word (Needs help, Idle, Stuck, Waiting for you, On track, Not here yet, Done).
 
@@ -51,7 +42,7 @@
 
 ---
 
-**Step 5** — `components/ui/PageHeader.tsx`
+**Step 4** — `components/ui/PageHeader.tsx`
 
 > Page header: mono eyebrow, H1 (30/600, −0.02em), optional description, actions on the right.
 
@@ -60,7 +51,7 @@
 
 ---
 
-**Step 6** — `components/ui/SeatBar.tsx`
+**Step 5** — `components/ui/SeatBar.tsx`
 
 > Seat bar: one 6×12 tick per student, ticks past the recommended 6 in amber; the words say the same.
 
@@ -69,7 +60,7 @@
 
 ---
 
-**Step 7** — `components/ui/Segmented.tsx`
+**Step 6** — `components/ui/Segmented.tsx`
 
 > Segmented switch (view / period): #F3F1EC track, white active. Links when URL-driven, buttons otherwise.
 
@@ -77,7 +68,7 @@
 
 ### 🧪 Test Layer
 
-**Step 8** — `tests/api/ui-primitives.test.ts`
+**Step 7** — `tests/api/ui-primitives.test.ts`
 
 > Shared redesign primitives render the right semantics (labels with colour, real controls, data tables for charts).
 

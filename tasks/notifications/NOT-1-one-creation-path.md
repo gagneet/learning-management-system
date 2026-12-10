@@ -1,6 +1,6 @@
 # NOT-1 One server path for creating notifications
 
-**Status (2026-12-10):** In review: PR #151.
+**Status (2026-12-10):** Done (2.5.0, PR #151).
 
 ## Goal
 Every notification row is written by one helper, so each has a template title, a message, a link and a priority, and a

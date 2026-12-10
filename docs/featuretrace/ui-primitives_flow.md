@@ -7,7 +7,6 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
-        n_components_ui_Banner_tsx["Banner.tsx<br/><small>Inline banner: warning (amber), info (blue), dange…</small>"]
         n_components_ui_Chip_tsx["Chip.tsx<br/><small>Small pill chips: subject (Maths/English/Reading/W…</small>"]
         n_components_ui_LevelProgress_tsx["LevelProgress.tsx<br/><small>Progress through a level's lessons: segmented bar …</small>"]
         n_components_ui_NeedChip_tsx["NeedChip.tsx<br/><small>Need state as colour plus word (Needs help, Idle, …</small>"]
@@ -28,7 +27,6 @@ flowchart LR
     n_components_ui_PageHeader_tsx -.- n_components_ui_Segmented_tsx
     n_tests_api_ui_primitives_test_ts -.- n_components_ui_PageHeader_tsx
     n_tests_api_ui_primitives_test_ts -.- n_components_ui_Segmented_tsx
-    n_tests_api_ui_primitives_test_ts -.- n_components_ui_Banner_tsx
     n_tests_api_ui_primitives_test_ts -.- n_components_ui_LevelProgress_tsx
     n_tests_api_ui_primitives_test_ts -.- n_components_ui_SeatBar_tsx
     n_tests_api_ui_primitives_test_ts -.- n_components_ui_NeedChip_tsx
@@ -36,7 +34,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_components_ui_Banner_tsx,n_components_ui_Chip_tsx,n_components_ui_LevelProgress_tsx,n_components_ui_NeedChip_tsx,n_components_ui_PageHeader_tsx,n_components_ui_SeatBar_tsx,n_components_ui_Segmented_tsx frontendClass
+    class n_components_ui_Chip_tsx,n_components_ui_LevelProgress_tsx,n_components_ui_NeedChip_tsx,n_components_ui_PageHeader_tsx,n_components_ui_SeatBar_tsx,n_components_ui_Segmented_tsx frontendClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
     class n_tests_api_ui_primitives_test_ts testClass
 ```

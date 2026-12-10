@@ -97,6 +97,7 @@
 
 **Related files:**
 - `components/templates/FormPage.tsx (SaveBar renders the role="status" wrapper)`
+- `components/ui/Banner.tsx (FormMessage, NOT-3)`
 
 ---
 

@@ -98,7 +98,7 @@
         }
       ],
       "callers": [
-        "components/student-awards/ChoosePrizeButton.tsx:17"
+        "components/student-awards/ChoosePrizeButton.tsx:18"
       ],
       "stores": [
         "AuditEvent",
@@ -356,7 +356,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/student-awards/ChoosePrizeButton.tsx:17",
+          "components/student-awards/ChoosePrizeButton.tsx:18",
           "POST /api/v1/awards/{id}/redeem",
           "app/api/v1/awards/[id]/redeem/route.ts:23",
           "AuditEvent",
@@ -368,7 +368,7 @@
           "XPTransaction"
         ],
         "caller_locations": [
-          "components/student-awards/ChoosePrizeButton.tsx:17"
+          "components/student-awards/ChoosePrizeButton.tsx:18"
         ],
         "handler_locations": [
           "app/api/v1/awards/[id]/redeem/route.ts:23"

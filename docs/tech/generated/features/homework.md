@@ -20,7 +20,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/v1/homework/{param1}` | no handler | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:278 |  |  |
+| PATCH | `/api/v1/homework/{param1}` | no handler | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279 |  |  |
 
 ## Pages
 
@@ -46,7 +46,7 @@ Start with `repolens analyze --query homework`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/v1/homework/{param1}` | feature endpoint | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:278 → PATCH /api/v1/homework/{param1} → no handler found | route registration and HTTP method | unresolved |
+| `PATCH /api/v1/homework/{param1}` | feature endpoint | app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279 → PATCH /api/v1/homework/{param1} → no handler found | route registration and HTTP method | unresolved |
 
 ## Not known from the source
 

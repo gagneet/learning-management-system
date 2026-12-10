@@ -20,7 +20,6 @@ flowchart LR
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_domain["🏛 Domain"]
-        n_lib_notifications_ts{{"notifications.ts<br/><small>Notification templates; WF-5 adds SESSION_UNRESOLV…</small>"}}
         n_lib_tutoring_run_sheet_ts{{"run-sheet.ts<br/><small>Today's Sessions run-sheet rules: what each sessio…</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
@@ -59,11 +58,6 @@ flowchart LR
     n_flow_n_components_tutoring_ResolveSession_tsx_1 --> n_flow_n_components_tutoring_ResolveSession_tsx_2
     n_flow_n_components_tutoring_ResolveSession_tsx_3["register page or router.refresh (centre-scoped)"]
     n_flow_n_components_tutoring_ResolveSession_tsx_2 --> n_flow_n_components_tutoring_ResolveSession_tsx_3
-    n_flow_n_lib_notifications_ts_0["callers (routes, scheduled jobs)"]
-    n_flow_n_lib_notifications_ts_1["createNotification(type, userId, data)"]
-    n_flow_n_lib_notifications_ts_0 --> n_flow_n_lib_notifications_ts_1
-    n_flow_n_lib_notifications_ts_2["prisma.notification rows (global templates)"]
-    n_flow_n_lib_notifications_ts_1 --> n_flow_n_lib_notifications_ts_2
     n_flow_n_lib_tutoring_run_sheet_load_ts_0["tutor + centre"]
     n_flow_n_lib_tutoring_run_sheet_load_ts_1["Session (today, own) · CatchUpPackage (open, those students)"]
     n_flow_n_lib_tutoring_run_sheet_load_ts_0 --> n_flow_n_lib_tutoring_run_sheet_load_ts_1
@@ -101,7 +95,6 @@ flowchart LR
     n_components_tutoring_ResolveSession_tsx -.- n_lib_tutoring_run_sheet_ts
     n_components_tutoring_ResolveSession_tsx -.- n_app_dashboard_supervisor_today_page_tsx
     n_components_tutoring_ResolveSession_tsx -.- n_scripts_remindUnresolvedSessions_ts
-    n_lib_notifications_ts -.- n_scripts_remindUnresolvedSessions_ts
     n_lib_tutoring_run_sheet_load_ts -.- n_lib_tutoring_run_sheet_ts
     n_scripts_remindUnresolvedSessions_ts -.- n_lib_tutoring_run_sheet_ts
     n_tests_api_resolve_session_test_ts -.- n_components_tutoring_ResolveSession_tsx
@@ -111,7 +104,6 @@ flowchart LR
     n_tests_api_todays_sessions_test_ts -.- n_app_dashboard_tutor_my_day_page_tsx
     n_tests_api_unresolved_sessions_job_test_ts -.- n_scripts_remindUnresolvedSessions_ts
     n_tests_api_unresolved_sessions_job_test_ts -.- n_lib_tutoring_run_sheet_ts
-    n_tests_api_unresolved_sessions_job_test_ts -.- n_lib_notifications_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
@@ -119,7 +111,7 @@ flowchart LR
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_tutoring_run_sheet_load_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_notifications_ts,n_lib_tutoring_run_sheet_ts domainClass
+    class n_lib_tutoring_run_sheet_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
     class n_tests_api_resolve_session_test_ts,n_tests_api_todays_sessions_test_ts,n_tests_api_unresolved_sessions_job_test_ts testClass
     classDef scriptClass fill:#ddd6fe,stroke:#9ca3af,color:#3730a3

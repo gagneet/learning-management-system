@@ -44,7 +44,7 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | GET | `/api/v1/tutor-stars` | app/api/v1/tutor-stars/route.ts:61 | none found | TutorStar, User | exact |
-| POST | `/api/v1/tutor-stars` | app/api/v1/tutor-stars/route.ts:22 | components/tutoring/GiveStar.tsx:27 | AuditEvent, Center, GamificationProfile, TutorStar, User, XPTransaction | exact |
+| POST | `/api/v1/tutor-stars` | app/api/v1/tutor-stars/route.ts:22 | components/tutoring/GiveStar.tsx:28 | AuditEvent, Center, GamificationProfile, TutorStar, User, XPTransaction | exact |
 
 ## Pages
 
@@ -83,7 +83,7 @@ Start with `repolens analyze --query tutor-stars`. If you add runtime telemetry,
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `GET /api/v1/tutor-stars` | feature endpoint | no static caller found → GET /api/v1/tutor-stars → app/api/v1/tutor-stars/route.ts:61 → TutorStar → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/tutor-stars` | feature endpoint | components/tutoring/GiveStar.tsx:27 → POST /api/v1/tutor-stars → app/api/v1/tutor-stars/route.ts:22 → AuditEvent → Center → GamificationProfile → TutorStar → User → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/tutor-stars` | feature endpoint | components/tutoring/GiveStar.tsx:28 → POST /api/v1/tutor-stars → app/api/v1/tutor-stars/route.ts:22 → AuditEvent → Center → GamificationProfile → TutorStar → User → XPTransaction | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

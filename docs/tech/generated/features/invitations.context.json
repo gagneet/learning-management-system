@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/invite/[token]/InviteForm.tsx:23"
+        "app/invite/[token]/InviteForm.tsx:24"
       ],
       "stores": [
         "AuditEvent",
@@ -84,7 +84,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/invite/[token]/InviteForm.tsx:23",
+          "app/invite/[token]/InviteForm.tsx:24",
           "POST /api/invitations/accept",
           "app/api/invitations/accept/route.ts:18",
           "AuditEvent",
@@ -92,7 +92,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/invite/[token]/InviteForm.tsx:23"
+          "app/invite/[token]/InviteForm.tsx:24"
         ],
         "handler_locations": [
           "app/api/invitations/accept/route.ts:18"

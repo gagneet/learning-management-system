@@ -1,6 +1,6 @@
 # LP-8 Content: Year 3 lesson plans (English and Mathematics)
 
-**Status (2026-12-10):** In review: PR #166. Copies LP-6 (`LP-6-content-year-1.md`) with the year changed.
+**Status (2026-12-10):** Done (2.5.0, PR #166). Copies LP-6 (`LP-6-content-year-1.md`) with the year changed.
 
 ## Goal
 A full `LessonPlan` for each Year 3 step: 6 English and 8 Mathematics lessons, written for AetherLearn, aligned to v9.0.

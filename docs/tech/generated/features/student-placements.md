@@ -29,54 +29,55 @@ mindmap
       m19["lib/gamification-settings.ts"]
       m20["lib/gamification-utils.ts"]
       m21["lib/marking/ownership-db.ts"]
-      m22["lib/rewards/badges.ts"]
-      m23["lib/tutoring/mastery-rules-db.ts"]
-    m24["Code: model"]
-      m25["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m26["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m27["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m28["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m29["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m30["prisma/migrations/20261201150000_spelling_age/migration.sql"]
-      m31["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
-      m32["prisma/migrations/20261202120000_assessor_role/migration.sql"]
-      m33["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m34["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m35["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
-      m36["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
-      m37["prisma/migrations/20261209150000_skill_map/migration.sql"]
-      m38["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m39["prisma/schema.prisma"]
-    m40["Code: frontend"]
-      m41["app/dashboard/student/assessment/#91;placementId#93;/lesson/#91;lessonId#93;/LessonDetailCli"]
-      m42["app/dashboard/tutor/assessment/AssessmentGridClient.tsx"]
-      m43["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
-    m44["Stores"]
-      m45["User (PostgreSQL table)"]
-      m46["StudentAgeAssessment (PostgreSQL table)"]
-      m47["AssessmentAge (PostgreSQL table)"]
-      m48["AuditEvent (PostgreSQL table)"]
-      m49["AgeAssessmentHistory (PostgreSQL table)"]
-      m50["AgeLessonCompletion (PostgreSQL table)"]
-      m51["XPTransaction (PostgreSQL table)"]
-      m52["GamificationProfile (PostgreSQL table)"]
-      m53["AgeAssessmentLesson (PostgreSQL table)"]
-      m54["CatchUpPackage (PostgreSQL table)"]
-      m55["SessionOutcome (PostgreSQL table)"]
-      m56["AttendanceRecord (PostgreSQL table)"]
-      m57["AcademicProfile (PostgreSQL table)"]
-      m58["PlatformSetting (PostgreSQL table)"]
-      m59["Center (PostgreSQL table)"]
-      m60["Notification (PostgreSQL table)"]
-      m61["WorkMark (PostgreSQL table)"]
-      m62["AgePromotionTest (PostgreSQL table)"]
-      m63["BadgeDefinition (PostgreSQL table)"]
-      m64["BadgeAward (PostgreSQL table)"]
-    m65["Gaps"]
-      m66["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/lesson-comp"]
-      m67["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m22["lib/notifications-db.ts"]
+      m23["lib/rewards/badges.ts"]
+      m24["lib/tutoring/mastery-rules-db.ts"]
+    m25["Code: model"]
+      m26["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m27["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m28["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m29["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m30["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m31["prisma/migrations/20261201150000_spelling_age/migration.sql"]
+      m32["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
+      m33["prisma/migrations/20261202120000_assessor_role/migration.sql"]
+      m34["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m35["prisma/migrations/20261209130000_attendance_location/migration.sql"]
+      m36["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
+      m37["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
+      m38["prisma/migrations/20261209150000_skill_map/migration.sql"]
+      m39["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m40["prisma/schema.prisma"]
+    m41["Code: frontend"]
+      m42["app/dashboard/student/assessment/#91;placementId#93;/lesson/#91;lessonId#93;/LessonDetailCli"]
+      m43["app/dashboard/tutor/assessment/AssessmentGridClient.tsx"]
+      m44["app/dashboard/tutor/marking/TutorMarkingQueue.tsx"]
+    m45["Stores"]
+      m46["User (PostgreSQL table)"]
+      m47["StudentAgeAssessment (PostgreSQL table)"]
+      m48["AssessmentAge (PostgreSQL table)"]
+      m49["AuditEvent (PostgreSQL table)"]
+      m50["AgeAssessmentHistory (PostgreSQL table)"]
+      m51["AgeLessonCompletion (PostgreSQL table)"]
+      m52["XPTransaction (PostgreSQL table)"]
+      m53["GamificationProfile (PostgreSQL table)"]
+      m54["AgeAssessmentLesson (PostgreSQL table)"]
+      m55["CatchUpPackage (PostgreSQL table)"]
+      m56["SessionOutcome (PostgreSQL table)"]
+      m57["AttendanceRecord (PostgreSQL table)"]
+      m58["AcademicProfile (PostgreSQL table)"]
+      m59["Notification (PostgreSQL table)"]
+      m60["PlatformSetting (PostgreSQL table)"]
+      m61["Center (PostgreSQL table)"]
+      m62["WorkMark (PostgreSQL table)"]
+      m63["AgePromotionTest (PostgreSQL table)"]
+      m64["BadgeDefinition (PostgreSQL table)"]
+      m65["BadgeAward (PostgreSQL table)"]
+    m66["Gaps"]
+      m67["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/lesson-comp"]
       m68["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
-      m69["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/route.ts"]
+      m69["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/#91;id#93;/route.ts"]
+      m70["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-placements/route.ts"]
 ```
 
 ## Endpoints
@@ -88,7 +89,7 @@ mindmap
 | GET | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:21 | none found | AgeLessonCompletion, StudentAgeAssessment | exact |
 | POST | `/api/v1/student-placements` | app/api/v1/student-placements/route.ts:128 | none found | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment, User | exact |
 | GET | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:10 | none found | StudentAgeAssessment | exact |
-| POST | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:129 | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120, app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272 | AcademicProfile, AgeAssessmentHistory, AgeAssessmentLesson, AgeLessonCompletion, AgePromotionTest, AttendanceRecord, AuditEvent, BadgeAward, BadgeDefinition, CatchUpPackage, Center, GamificationProfile, Notification, PlatformSetting, SessionOutcome, StudentAgeAssessment, User, WorkMark, XPTransaction | exact |
+| POST | `/api/v1/student-placements/{id}/lesson-completions` | app/api/v1/student-placements/[id]/lesson-completions/route.ts:129 | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120, app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273 | AcademicProfile, AgeAssessmentHistory, AgeAssessmentLesson, AgeLessonCompletion, AgePromotionTest, AttendanceRecord, AuditEvent, BadgeAward, BadgeDefinition, CatchUpPackage, Center, GamificationProfile, Notification, PlatformSetting, SessionOutcome, StudentAgeAssessment, User, WorkMark, XPTransaction | exact |
 | PATCH | `/api/v1/student-placements/{id}` | app/api/v1/student-placements/[id]/route.ts:193 | none found | AgeAssessmentHistory, AssessmentAge, AuditEvent, StudentAgeAssessment | exact |
 
 ## Pages
@@ -113,6 +114,7 @@ None found.
 | lib/gamification-settings.ts | service |
 | lib/gamification-utils.ts | service |
 | lib/marking/ownership-db.ts | service |
+| lib/notifications-db.ts | service |
 | lib/rewards/badges.ts | service |
 | lib/tutoring/mastery-rules-db.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
@@ -153,7 +155,7 @@ Start with `repolens analyze --query student-placements`. If you add runtime tel
 | `GET /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:21 → AgeLessonCompletion → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/student-placements` | feature endpoint | no static caller found → POST /api/v1/student-placements → app/api/v1/student-placements/route.ts:128 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-placements/{id}` | feature endpoint | no static caller found → GET /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:10 → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120 → app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272 → POST /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:129 → AcademicProfile → AgeAssessmentHistory → AgeAssessmentLesson → AgeLessonCompletion → AgePromotionTest → AttendanceRecord → AuditEvent → BadgeAward → BadgeDefinition → CatchUpPackage → Center → GamificationProfile → Notification → PlatformSetting → SessionOutcome → StudentAgeAssessment → User → WorkMark → XPTransaction | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-placements/{id}/lesson-completions` | feature endpoint | app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120 → app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273 → POST /api/v1/student-placements/{id}/lesson-completions → app/api/v1/student-placements/[id]/lesson-completions/route.ts:129 → AcademicProfile → AgeAssessmentHistory → AgeAssessmentLesson → AgeLessonCompletion → AgePromotionTest → AttendanceRecord → AuditEvent → BadgeAward → BadgeDefinition → CatchUpPackage → Center → GamificationProfile → Notification → PlatformSetting → SessionOutcome → StudentAgeAssessment → User → WorkMark → XPTransaction | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/student-placements/{id}` | feature endpoint | no static caller found → PATCH /api/v1/student-placements/{id} → app/api/v1/student-placements/[id]/route.ts:193 → AgeAssessmentHistory → AssessmentAge → AuditEvent → StudentAgeAssessment | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

@@ -47,7 +47,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:141 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:384, app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172 | ActivityLog, AuditEvent, StudentSessionEnrollment, TutorNote, User | exact |
+| POST | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:141 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:385, app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172 | ActivityLog, AuditEvent, StudentSessionEnrollment, TutorNote, User | exact |
 | PATCH | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:107 | none found | AuditEvent, TutorNote | exact |
 | GET | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:9 | none found | TutorNote | exact |
 | GET | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:17 | none found | TutorNote, User | exact |
@@ -91,7 +91,7 @@ Start with `repolens analyze --query tutor-notes`. If you add runtime telemetry,
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/tutor-notes` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:384 → app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172 → POST /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:141 → ActivityLog → AuditEvent → StudentSessionEnrollment → TutorNote → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/tutor-notes` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:385 → app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172 → POST /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:141 → ActivityLog → AuditEvent → StudentSessionEnrollment → TutorNote → User | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → PATCH /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:107 → AuditEvent → TutorNote | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → GET /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:9 → TutorNote | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/tutor-notes` | feature endpoint | no static caller found → GET /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:17 → TutorNote → User | the client and handler locations, then each store boundary | exact |

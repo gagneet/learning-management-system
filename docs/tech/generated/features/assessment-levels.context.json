@@ -76,7 +76,7 @@
         }
       ],
       "callers": [
-        "app/admin/assessments/AssessmentAdminClient.tsx:81"
+        "app/admin/assessments/AssessmentAdminClient.tsx:82"
       ],
       "stores": [
         "AssessmentAge",
@@ -302,14 +302,14 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/assessments/AssessmentAdminClient.tsx:81",
+          "app/admin/assessments/AssessmentAdminClient.tsx:82",
           "PATCH /api/v1/assessment-levels/{id}",
           "app/api/v1/assessment-levels/[id]/route.ts:102",
           "AssessmentAge",
           "AuditEvent"
         ],
         "caller_locations": [
-          "app/admin/assessments/AssessmentAdminClient.tsx:81"
+          "app/admin/assessments/AssessmentAdminClient.tsx:82"
         ],
         "handler_locations": [
           "app/api/v1/assessment-levels/[id]/route.ts:102"

@@ -43,17 +43,17 @@ mindmap
       m33["WorkMark (PostgreSQL table)"]
       m34["ApprovalRequest (PostgreSQL table)"]
     m35["Gaps"]
-      m36["DYNAMIC_HTTP_REQUEST app/admin/users/PeopleForms.tsx:24"]
+      m36["DYNAMIC_HTTP_REQUEST app/admin/users/PeopleForms.tsx:25"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/people/import` | app/api/v1/people/import/route.ts:19 | app/admin/users/PeopleForms.tsx:400 | AuditEvent, Center, User | exact |
-| POST | `/api/v1/people/{id}/invite` | app/api/v1/people/[id]/invite/route.ts:15 | app/admin/users/PeopleForms.tsx:333 | AuditEvent, Center, Invitation, User | exact |
-| POST | `/api/v1/people/{id}/handover` | app/api/v1/people/[id]/handover/route.ts:22 | app/admin/users/PeopleForms.tsx:288 | AuditEvent, Center, Session, User, WorkMark | exact |
-| PATCH | `/api/v1/people/{id}` | app/api/v1/people/[id]/route.ts:21 | app/admin/users/PeopleForms.tsx:246 | ApprovalRequest, AuditEvent, Center, Session, User, WorkMark | exact |
+| POST | `/api/v1/people/import` | app/api/v1/people/import/route.ts:19 | app/admin/users/PeopleForms.tsx:398 | AuditEvent, Center, User | exact |
+| POST | `/api/v1/people/{id}/invite` | app/api/v1/people/[id]/invite/route.ts:15 | app/admin/users/PeopleForms.tsx:331 | AuditEvent, Center, Invitation, User | exact |
+| POST | `/api/v1/people/{id}/handover` | app/api/v1/people/[id]/handover/route.ts:22 | app/admin/users/PeopleForms.tsx:286 | AuditEvent, Center, Session, User, WorkMark | exact |
+| PATCH | `/api/v1/people/{id}` | app/api/v1/people/[id]/route.ts:21 | app/admin/users/PeopleForms.tsx:244 | ApprovalRequest, AuditEvent, Center, Session, User, WorkMark | exact |
 
 ## Pages
 
@@ -85,7 +85,7 @@ None found.
 
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
-| DYNAMIC_HTTP_REQUEST | info | app/admin/users/PeopleForms.tsx:24 | HTTP URL or method requires runtime values. |
+| DYNAMIC_HTTP_REQUEST | info | app/admin/users/PeopleForms.tsx:25 | HTTP URL or method requires runtime values. |
 
 ## Debugging plan
 
@@ -95,10 +95,10 @@ Start with `repolens analyze --query people`. If you add runtime telemetry, carr
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/people/import` | feature endpoint | app/admin/users/PeopleForms.tsx:400 → POST /api/v1/people/import → app/api/v1/people/import/route.ts:19 → AuditEvent → Center → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/people/{id}/invite` | feature endpoint | app/admin/users/PeopleForms.tsx:333 → POST /api/v1/people/{id}/invite → app/api/v1/people/[id]/invite/route.ts:15 → AuditEvent → Center → Invitation → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/people/{id}/handover` | feature endpoint | app/admin/users/PeopleForms.tsx:288 → POST /api/v1/people/{id}/handover → app/api/v1/people/[id]/handover/route.ts:22 → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/people/{id}` | feature endpoint | app/admin/users/PeopleForms.tsx:246 → PATCH /api/v1/people/{id} → app/api/v1/people/[id]/route.ts:21 → ApprovalRequest → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/people/import` | feature endpoint | app/admin/users/PeopleForms.tsx:398 → POST /api/v1/people/import → app/api/v1/people/import/route.ts:19 → AuditEvent → Center → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/people/{id}/invite` | feature endpoint | app/admin/users/PeopleForms.tsx:331 → POST /api/v1/people/{id}/invite → app/api/v1/people/[id]/invite/route.ts:15 → AuditEvent → Center → Invitation → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/people/{id}/handover` | feature endpoint | app/admin/users/PeopleForms.tsx:286 → POST /api/v1/people/{id}/handover → app/api/v1/people/[id]/handover/route.ts:22 → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/people/{id}` | feature endpoint | app/admin/users/PeopleForms.tsx:244 → PATCH /api/v1/people/{id} → app/api/v1/people/[id]/route.ts:21 → ApprovalRequest → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

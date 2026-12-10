@@ -39,13 +39,13 @@
 | `help-request` | 15 | domain, frontend, router, test | — | — |
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
-| `lesson-plans` | 41 | domain, frontend, router, seed, service, test | — | — |
+| `lesson-plans` | 43 | domain, frontend, router, seed, service, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
 | `marketing-site` | 48 | config, domain, frontend, router, service, test, unknown | — | — |
 | `marking-ownership` | 7 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |
-| `notifications` | 1 | service | — | — |
+| `notifications` | 9 | domain, frontend, router, service, test | — | — |
 | `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |
@@ -77,7 +77,7 @@
 | `supervisor-risk` | 1 | domain | — | — |
 | `theme-mode` | 4 | frontend, test | — | — |
 | `tickets` | 8 | frontend, test | — | — |
-| `todays-sessions` | 11 | domain, frontend, script, service, test | — | — |
+| `todays-sessions` | 10 | domain, frontend, script, service, test | — | — |
 | `touch-targets` | 1 | test | — | — |
 | `tutor-assessment` | 4 | frontend | — | — |
 | `tutor-assessment-create` | 2 | frontend | — | — |
@@ -101,7 +101,7 @@
 | `tutoring-work-record` | 7 | router, service, test | — | — |
 | `tutoring-workspace` | 5 | frontend, service, test | — | — |
 | `ui-card` | 4 | frontend, test | — | — |
-| `ui-primitives` | 8 | frontend, test | — | — |
+| `ui-primitives` | 7 | frontend, test | — | — |
 | `user-guides` | 13 | domain, frontend, router, test | — | — |
 | `wayfinding` | 16 | domain, frontend, router, test | — | — |
 | `wcag-audit` | 1 | test | — | — |

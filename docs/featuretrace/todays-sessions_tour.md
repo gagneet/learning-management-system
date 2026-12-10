@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/todays-sessions.test.ts`, `tests/api/todays-sessions.test.ts (neverStarted, the "resolve" check), tests/api/resolve-session.test.ts (both answers, the two-step cancel, errors)`, `tests/api/todays-sessions.test.ts, tests/api/parent-absence-notice.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
-| Files in chain | 11 |
+| Files in chain | 10 |
 
 ---
 
@@ -80,18 +80,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 6** — `lib/notifications.ts`
-
-> Notification templates; WF-5 adds SESSION_UNRESOLVED (tutor) and SESSIONS_UNRESOLVED_CENTRE (leaders after 24 h).
-
-**Data flow:** callers (routes, scheduled jobs) → createNotification(type, userId, data) → prisma.notification rows (global templates)
-
-**Related files:**
-- `scripts/remindUnresolvedSessions.ts`
-
----
-
-**Step 7** — `lib/tutoring/run-sheet.ts`
+**Step 6** — `lib/tutoring/run-sheet.ts`
 
 > Today's Sessions run-sheet rules: what each session needs before (plans, labels, absences, catch-ups) and after (register, paper).
 
@@ -106,7 +95,7 @@
 
 ### 📜 Script Layer
 
-**Step 8** — `scripts/remindUnresolvedSessions.ts`
+**Step 7** — `scripts/remindUnresolvedSessions.ts`
 
 > WF-5 daily reminder: sessions nobody started and nobody resolved. The tutor is told each day
 
@@ -121,7 +110,7 @@
 
 ### 🧪 Test Layer
 
-**Step 9** — `tests/api/resolve-session.test.ts`
+**Step 8** — `tests/api/resolve-session.test.ts`
 
 > WF-5: ResolveSession, a session that was never started. "It ran" → PUT COMPLETED (→ register),
 
@@ -133,7 +122,7 @@
 
 ---
 
-**Step 10** — `tests/api/todays-sessions.test.ts`
+**Step 9** — `tests/api/todays-sessions.test.ts`
 
 > Today's Sessions run-sheet: what each of today's sessions needs before and after, and who is coming.
 
@@ -146,7 +135,7 @@
 
 ---
 
-**Step 11** — `tests/api/unresolved-sessions-job.test.ts`
+**Step 10** — `tests/api/unresolved-sessions-job.test.ts`
 
 > WF-5 daily reminder: a session nobody started and nobody resolved. Its tutor is told every day,
 

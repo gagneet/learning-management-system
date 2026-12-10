@@ -1,25 +1,8 @@
 {
   "tag": "ui-primitives",
   "generated_by": "repolens featuretrace map",
-  "node_count": 8,
+  "node_count": 7,
   "nodes": [
-    {
-      "file": "components/ui/Banner.tsx",
-      "tag": "ui-primitives",
-      "layer": "frontend",
-      "description": "Inline banner: warning (amber), info (blue), danger (red), success (green). Icon + words, never colour alone.",
-      "data_flow": "",
-      "related": [
-        "components/tutoring/GroupSizeWarning.tsx"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/api/ui-primitives.test.ts"
-      ],
-      "line_no": 1
-    },
     {
       "file": "components/ui/Chip.tsx",
       "tag": "ui-primitives",
@@ -142,12 +125,6 @@
     }
   ],
   "edges": [
-    {
-      "from": "components/ui/Banner.tsx",
-      "to": "components/tutoring/GroupSizeWarning.tsx",
-      "type": "related",
-      "label": ""
-    },
     {
       "from": "components/ui/Chip.tsx",
       "to": "lib/design/tokens.ts (SUBJECT_CHIPS)",

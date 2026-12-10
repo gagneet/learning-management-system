@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -885,7 +885,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:45"
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:46"
         ],
         "x-repolens-stores": [
           {
@@ -1105,7 +1105,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:54"
+          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:55"
         ],
         "x-repolens-stores": [
           {
@@ -1315,7 +1315,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/help/HelpRequestActions.tsx:38"
+          "components/help/HelpRequestActions.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -1624,7 +1624,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/PaperUpload.tsx:38"
+          "components/tutoring/PaperUpload.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -1691,8 +1691,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:284",
-          "components/tutoring/PaperMarkForm.tsx:40"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:285",
+          "components/tutoring/PaperMarkForm.tsx:41"
         ],
         "x-repolens-stores": [
           {
@@ -1760,9 +1760,9 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:188",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:199"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:195",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:200"
         ],
         "x-repolens-stores": [
           {
@@ -2025,7 +2025,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/ReportReview.tsx:24"
+          "components/tutoring/ReportReview.tsx:25"
         ],
         "x-repolens-stores": [
           {
@@ -2286,7 +2286,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/ResolveSession.tsx:40",
+          "components/tutoring/ResolveSession.tsx:41",
           "components/tutoring/SessionCloseSettingsForm.tsx:35"
         ],
         "x-repolens-stores": [
@@ -3340,8 +3340,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21",
-          "components/catchups/CatchUpControls.tsx:37"
+          "app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:22",
+          "components/catchups/CatchUpControls.tsx:38"
         ],
         "x-repolens-stores": [
           {
@@ -4179,7 +4179,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/governance/ApprovalActions.tsx:24"
+          "components/governance/ApprovalActions.tsx:25"
         ],
         "x-repolens-stores": [
           {
@@ -4247,7 +4247,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/governance/ApprovalActions.tsx:24"
+          "components/governance/ApprovalActions.tsx:25"
         ],
         "x-repolens-stores": [
           {
@@ -4326,7 +4326,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/invite/[token]/InviteForm.tsx:23"
+          "app/invite/[token]/InviteForm.tsx:24"
         ],
         "x-repolens-stores": [
           {
@@ -4418,13 +4418,13 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/notifications/route.ts",
-          "line": 170
+          "line": 38
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:86"
+          "components/NotificationProvider.tsx:89"
         ],
         "x-repolens-stores": [
           {
@@ -4454,13 +4454,13 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/notifications/route.ts",
-          "line": 6
+          "line": 11
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:41"
+          "components/NotificationProvider.tsx:44"
         ],
         "x-repolens-stores": [
           {
@@ -4472,88 +4472,6 @@
         "x-repolens-gaps": [
           "authentication",
           "query parameters",
-          "response schema"
-        ]
-      },
-      "patch": {
-        "operationId": "patch_api_notifications",
-        "summary": "Handled by PATCH (app/api/notifications/route.ts)",
-        "tags": [
-          "notifications"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "PATCH",
-          "file": "app/api/notifications/route.ts",
-          "line": 33
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "Notification",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "notifications",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "request body",
-          "response schema"
-        ]
-      },
-      "post": {
-        "operationId": "post_api_notifications",
-        "summary": "Handled by POST (app/api/notifications/route.ts)",
-        "tags": [
-          "notifications"
-        ],
-        "parameters": [],
-        "responses": {
-          "default": {
-            "description": "Response not inferred from source"
-          }
-        },
-        "x-repolens-handler": {
-          "symbol": "POST",
-          "file": "app/api/notifications/route.ts",
-          "line": 66
-        },
-        "x-repolens-resolution": [
-          "exact"
-        ],
-        "x-repolens-callers": [],
-        "x-repolens-stores": [
-          {
-            "name": "Enrollment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "Notification",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "StudentSessionEnrollment",
-            "kind": "postgres_table"
-          },
-          {
-            "name": "User",
-            "kind": "postgres_table"
-          }
-        ],
-        "x-repolens-feature": "notifications",
-        "x-repolens-gaps": [
-          "authentication",
-          "query parameters",
-          "request body",
           "response schema"
         ]
       }
@@ -4580,7 +4498,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:68"
+          "components/NotificationProvider.tsx:71"
         ],
         "x-repolens-stores": [
           {
@@ -4627,7 +4545,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:77"
+          "components/NotificationProvider.tsx:80"
         ],
         "x-repolens-stores": [
           {
@@ -4674,7 +4592,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/NotificationProvider.tsx:57"
+          "components/NotificationProvider.tsx:60"
         ],
         "x-repolens-stores": [
           {
@@ -5019,8 +4937,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/parent/AskAboutSession.tsx:35",
-          "components/tickets/TicketCreateForm.tsx:26"
+          "components/parent/AskAboutSession.tsx:36",
+          "components/tickets/TicketCreateForm.tsx:27"
         ],
         "x-repolens-stores": [
           {
@@ -5531,13 +5449,13 @@
         "x-repolens-handler": {
           "symbol": "DELETE",
           "file": "app/api/v1/absences/route.ts",
-          "line": 166
+          "line": 156
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/parent/WithdrawAbsenceButton.tsx:34"
+          "components/parent/WithdrawAbsenceButton.tsx:35"
         ],
         "x-repolens-stores": [
           {
@@ -5597,7 +5515,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/parent/ReportAbsenceButton.tsx:111"
+          "components/parent/ReportAbsenceButton.tsx:112"
         ],
         "x-repolens-stores": [
           {
@@ -5916,7 +5834,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/assessments/AssessmentAdminClient.tsx:81"
+          "app/admin/assessments/AssessmentAdminClient.tsx:82"
         ],
         "x-repolens-stores": [
           {
@@ -6538,7 +6456,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/student-awards/ChoosePrizeButton.tsx:17"
+          "components/student-awards/ChoosePrizeButton.tsx:18"
         ],
         "x-repolens-stores": [
           {
@@ -6695,7 +6613,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/courses/CourseStatusButton.tsx:18"
+          "app/admin/courses/CourseStatusButton.tsx:19"
         ],
         "x-repolens-stores": [
           {
@@ -6796,7 +6714,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/exercises/ExercisePlayer.tsx:219"
+          "components/exercises/ExercisePlayer.tsx:216"
         ],
         "x-repolens-stores": [
           {
@@ -6844,7 +6762,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/exercises/ExercisePlayer.tsx:156"
+          "components/exercises/ExercisePlayer.tsx:153"
         ],
         "x-repolens-stores": [
           {
@@ -6912,7 +6830,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/exercises/ExercisePlayer.tsx:183"
+          "components/exercises/ExercisePlayer.tsx:180"
         ],
         "x-repolens-stores": [
           {
@@ -7252,7 +7170,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:250"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:251"
         ],
         "x-repolens-stores": [
           {
@@ -7360,8 +7278,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/assessor/AssessorQueue.tsx:164",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:217"
+          "app/dashboard/assessor/AssessorQueue.tsx:165",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:218"
         ],
         "x-repolens-stores": [
           {
@@ -7424,7 +7342,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:250"
         ],
         "x-repolens-stores": [
           {
@@ -7483,7 +7401,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/assessor/AssessorQueue.tsx:186"
+          "app/dashboard/assessor/AssessorQueue.tsx:187"
         ],
         "x-repolens-stores": [
           {
@@ -7606,7 +7524,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:400"
+          "app/admin/users/PeopleForms.tsx:398"
         ],
         "x-repolens-stores": [
           {
@@ -7661,7 +7579,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:246"
+          "app/admin/users/PeopleForms.tsx:244"
         ],
         "x-repolens-stores": [
           {
@@ -7729,7 +7647,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:288"
+          "app/admin/users/PeopleForms.tsx:286"
         ],
         "x-repolens-stores": [
           {
@@ -7793,7 +7711,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/users/PeopleForms.tsx:333"
+          "app/admin/users/PeopleForms.tsx:331"
         ],
         "x-repolens-stores": [
           {
@@ -7879,7 +7797,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:721"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:714"
         ],
         "x-repolens-stores": [
           {
@@ -8154,8 +8072,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx:24",
-          "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx:42"
+          "app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx:25",
+          "app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx:43"
         ],
         "x-repolens-stores": [
           {
@@ -8222,7 +8140,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/skill-map/StepEditor.tsx:21"
+          "app/admin/skill-map/StepEditor.tsx:22"
         ],
         "x-repolens-stores": [
           {
@@ -8353,7 +8271,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/student/goals/NewGoalForm.tsx:25"
+          "app/dashboard/student/goals/NewGoalForm.tsx:26"
         ],
         "x-repolens-stores": [
           {
@@ -8412,7 +8330,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/student/goals/GoalActions.tsx:39"
+          "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "x-repolens-stores": [
           {
@@ -8461,7 +8379,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/student/goals/GoalActions.tsx:39"
+          "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "x-repolens-stores": [
           {
@@ -8506,7 +8424,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/student/goals/GoalActions.tsx:39"
+          "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "x-repolens-stores": [
           {
@@ -8989,7 +8907,7 @@
         ],
         "x-repolens-callers": [
           "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273"
         ],
         "x-repolens-stores": [
           {
@@ -9139,7 +9057,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:359"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360"
         ],
         "x-repolens-stores": [
           {
@@ -9544,7 +9462,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:384",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:385",
           "app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172"
         ],
         "x-repolens-stores": [
@@ -9778,7 +9696,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/GiveStar.tsx:27"
+          "components/tutoring/GiveStar.tsx:28"
         ],
         "x-repolens-stores": [
           {
@@ -9978,7 +9896,7 @@
       "method": "PATCH",
       "path": "/api/v1/homework/{param1}",
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:278"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:279"
       ],
       "issues": [
         "No matching backend handler was found for PATCH /api/v1/homework/{dynamic}."

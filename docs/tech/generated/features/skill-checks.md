@@ -39,7 +39,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/skill-checks` | app/api/v1/skill-checks/route.ts:22 | app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx:24, app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx:42 | AgeAssessmentHistory, AssessmentAge, AuditEvent, SkillCheckResult, StudentAgeAssessment, User | exact |
+| POST | `/api/v1/skill-checks` | app/api/v1/skill-checks/route.ts:22 | app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx:25, app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx:43 | AgeAssessmentHistory, AssessmentAge, AuditEvent, SkillCheckResult, StudentAgeAssessment, User | exact |
 
 ## Pages
 
@@ -74,7 +74,7 @@ Start with `repolens analyze --query skill-checks`. If you add runtime telemetry
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/skill-checks` | feature endpoint | app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx:24 → app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx:42 → POST /api/v1/skill-checks → app/api/v1/skill-checks/route.ts:22 → AgeAssessmentHistory → AssessmentAge → AuditEvent → SkillCheckResult → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/skill-checks` | feature endpoint | app/dashboard/tutor/students/[studentId]/checks/ListenInForm.tsx:25 → app/dashboard/tutor/students/[studentId]/checks/StartingPointForm.tsx:43 → POST /api/v1/skill-checks → app/api/v1/skill-checks/route.ts:22 → AgeAssessmentHistory → AssessmentAge → AuditEvent → SkillCheckResult → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -36,7 +36,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/v1/courses/{id}` | app/api/v1/courses/[id]/route.ts:18 | app/admin/courses/CourseStatusButton.tsx:18 | AuditEvent, Course, Lesson | exact |
+| PATCH | `/api/v1/courses/{id}` | app/api/v1/courses/[id]/route.ts:18 | app/admin/courses/CourseStatusButton.tsx:19 | AuditEvent, Course, Lesson | exact |
 
 ## Pages
 
@@ -71,7 +71,7 @@ Start with `repolens analyze --query courses`. If you add runtime telemetry, car
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/v1/courses/{id}` | feature endpoint | app/admin/courses/CourseStatusButton.tsx:18 → PATCH /api/v1/courses/{id} → app/api/v1/courses/[id]/route.ts:18 → AuditEvent → Course → Lesson | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/courses/{id}` | feature endpoint | app/admin/courses/CourseStatusButton.tsx:19 → PATCH /api/v1/courses/{id} → app/api/v1/courses/[id]/route.ts:18 → AuditEvent → Course → Lesson | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

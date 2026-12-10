@@ -138,8 +138,8 @@
         }
       ],
       "callers": [
-        "components/parent/AskAboutSession.tsx:35",
-        "components/tickets/TicketCreateForm.tsx:26"
+        "components/parent/AskAboutSession.tsx:36",
+        "components/tickets/TicketCreateForm.tsx:27"
       ],
       "stores": [
         "AuditEvent",
@@ -207,6 +207,10 @@
     },
     {
       "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/notifications-db.ts",
       "layer": "service"
     },
     {
@@ -470,8 +474,8 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/parent/AskAboutSession.tsx:35",
-          "components/tickets/TicketCreateForm.tsx:26",
+          "components/parent/AskAboutSession.tsx:36",
+          "components/tickets/TicketCreateForm.tsx:27",
           "POST /api/tickets",
           "app/api/tickets/route.ts:144",
           "AuditEvent",
@@ -483,8 +487,8 @@
           "User"
         ],
         "caller_locations": [
-          "components/parent/AskAboutSession.tsx:35",
-          "components/tickets/TicketCreateForm.tsx:26"
+          "components/parent/AskAboutSession.tsx:36",
+          "components/tickets/TicketCreateForm.tsx:27"
         ],
         "handler_locations": [
           "app/api/tickets/route.ts:144"
