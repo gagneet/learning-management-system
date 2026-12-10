@@ -110,6 +110,10 @@ describe("HomeContent (WEB-4)", () => {
     expect(html).toContain("Check my answer");
     expect(html).not.toMatch(/"(hint|explanation|expectedAnswers)"/);
   });
+  it("has no video section while the explainer URLs are unset", () => {
+    expect(html).not.toContain("Watch how it works");
+    expect(html).not.toContain("<video");
+  });
   it("screenshots are real files with alt text", () => {
     for (const src of ["/marketing/parent-session.jpg", "/marketing/student-help.jpg"]) {
       expect(existsSync(`public${src}`)).toBe(true);
