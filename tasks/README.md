@@ -2,22 +2,29 @@
 
 One folder per feature. Each slice file is one PR: goal, scope, acceptance criteria, and a test list
 (negative / positive / edge) written before the code. Research behind each feature lives in `docs/research/`.
-Finished slices move to [archive/](archive/README.md). Statuses checked against the code on 2026-12-07.
+Finished slices move to [archive/](archive/README.md). Statuses checked against the code on 2026-12-10.
 
 ## Active
 
 | Folder | Feature | Status | Research |
 |---|---|---|---|
-| [gamification](gamification/README.md) | GAM-3 to GAM-6 (GAM-1 done, GAM-2 superseded: archived) | GAM-3, GAM-4, GAM-5 partly done; GAM-6 todo | `docs/research/gamification-young-learners.md` |
+| [lessons](lessons/README.md) | LP-1 to LP-13: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | Todo (planned 2026-12-10); 3 decisions waiting | `docs/curriculum/README.md` |
+| [guides](guides/README.md) | GD-1 to GD-5: role guides, help in the app, guided tour for parents and students, screenshots, explainer videos | GD-1 done (2.2.1); rest todo | |
+| [ops](ops/README.md) | OPS-1 to OPS-6: nodemailer alerts, cron jobs, E2E on a throwaway database, email, review 3 | OPS-6 done (2.2.1); rest todo | |
+| [curriculum](curriculum/README.md) | CUR-1 to CUR-15: Skill Map and tutor instruments | Done except CUR-12 (Science, Reading, Writing, STEM in the Skill Map) and CUR-13b (centre-authored steps); CUR-14 moved to lessons | `docs/curriculum/README.md` |
+| [gamification](gamification/README.md) | GAM-3 to GAM-6 | GAM-3, GAM-4, GAM-5 partly done; GAM-6 todo | `docs/research/gamification-young-learners.md` |
 | [scheduling](scheduling/) | SCH-1 to SCH-6: staff availability (online/physical), templates, session generation | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |
-| [workflow](workflow/README.md) | WF-1 to WF-14: issues from the all-roles live-session walkthrough of 2026-12-08 | Done in 2.0.0 (WF-9 left as is by decision); left: Playwright E2E on a non-production database, a test for the one-off seed sessions | `docs/research/session-close-and-resume.md` |
-| [review2](review2/README.md) | R2-1 to R2-14: issues and enhancements from the second all-roles review of 2026-12-09 (three student bands, parent, supervisor, assessor, admin, forms, charts) | 2.1.1 (2026-12-09): R2-1, R2-2, R2-3, R2-7, R2-10, R2-14 done, R2-8 partly (CUR-8). 2.2.0 (2026-12-09): R2-4, R2-5a/b/c, R2-6, R2-8 (rest), R2-9, R2-11, R2-12, R2-13 done; review 2 complete | Sources cited in each slice; `docs/research/gamification-young-learners.md` |
 | [staff-pay](staff-pay/) | PAY-1 to PAY-7: staff positions, rate cards, pay lines, approval/export, cost metrics dashboard | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |
+
+Gaps found while writing the role guides are listed in [OPS-5](ops/OPS-5-review-3.md).
+
+Suggested order: OPS-1 (2.2.2) → OPS-2 → LP-1, LP-2, LP-6 → OPS-3 → GD-2, GD-3 → the rest of lessons → GD-4, GD-5 → OPS-5.
+Small leftovers from done slices: a student-login check sitting (CUR-9), QR
+scan to file a paper upload (CUR-11), mobile path (`docs/research/mobile-app-options.md`).
 
 ## Open operational items
 
-- Install the session-expiry cron entry on the server (TODAY-3): `*/5 * * * * cd /home/gagneet/lms && npm run job:closeExpiredSessions`.
-  The daily jobs in CLAUDE.md (`job:escalateTickets`, `job:generateCatchups`, `job:updateOverdueCatchups`) aren't in the crontab either.
+See [ops/](ops/README.md) (OPS-2 is the cron entries; OPS-4 the email account).
 
 ## Archived (done)
 
@@ -27,3 +34,5 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 | [archive/ux](archive/ux/README.md) | UX-1 to UX-8: cards, lists, help requests, touch, young band, dead ends | #69, #74–#81 |
 | [archive/today](archive/today/README.md) | TODAY-1 to TODAY-3: Home tiles, Today's Sessions / Today in the centre, session expiry | #99, #100 |
 | [archive/gamification](archive/gamification/) | GAM-1 (done), GAM-2 (superseded by mastery-only XP), the old next-session prompt | #63, #90 |
+| [archive/workflow](archive/workflow/README.md) | WF-1 to WF-14: the all-roles live-session walkthrough of 2026-12-08 (WF-9 left as is by decision) | 2.0.0-beta.6 to 2.1.0 |
+| [archive/review2](archive/review2/README.md) | R2-1 to R2-14: the second all-roles review of 2026-12-09 | #129–#144 (2.1.1, 2.2.0) |

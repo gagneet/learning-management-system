@@ -1,5 +1,7 @@
 # Next session (written 2026-12-08, after 2.1.0)
 
+
+**Record only (archived 2026-12-10).** Items 2–4 are carried forward in `tasks/ops/` (OPS-1 security, OPS-3 E2E, OPS-4 email); item 5 became 2.2.0 (review 2).
 Paste the prompt below into a new Claude Code session in `/home/gagneet/lms`.
 
 ---

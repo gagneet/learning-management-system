@@ -1,0 +1,148 @@
+# Guide for centre admins
+
+## Who this is for
+
+This guide is for centre admins (the **Centre Admin** role, often called the Centre Head). You run one centre: its people, classes, settings and fees.
+
+What you can do:
+
+- Everything a supervisor can do: today's sessions, session reports, help requests, support tickets, families, analytics and assessment levels.
+- Add staff, change their role, hand over their work and deactivate them.
+- Decide role change requests from other admins.
+- Create and edit classes and their schedules.
+- Change every part of **Centre Settings**, including whether supervisors can see money and whether session reports are reviewed.
+- Create fee plans and invoices, record payments and ask for refunds.
+- Publish a course or move it back to draft.
+- Read the admin sign-in log.
+
+What you can't do:
+
+- Make anyone a centre admin, or change another centre admin's account. Only a super admin can.
+- Approve refunds. A finance admin does that.
+- Change the platform curriculum or the **Skill Map**. Only a super admin can. You can change your own centre's lessons and tests.
+- Change your own role or deactivate your own account.
+
+## Your Home
+
+When you sign in you land on **Centre overview** for your centre. Pick **Week**, **Term** or **Year**.
+
+- **Key figures**: **Active students**, **Attendance**, **Avg group size**, **Lessons marked**, revenue for the period (for example **Revenue, this term**) and **Outstanding** fees.
+- A banner appears when refund requests are waiting for approval.
+- **Student progress vs. level** and **Revenue & outstanding fees** charts.
+- **Tutor utilisation** and **Marking backlog** (target 48 hours).
+- **At-risk students** and **Students without a level placement**.
+- **Export report** downloads the overview as a spreadsheet file (CSV).
+
+The sidebar lists **Home**, then **Today in the centre**, **Classes**, **Class Assessment** and **Approvals**, then **Session reports**, **Manage Users**, **Assessment Analytics**, **Assessment KPIs**, **Assessment Risk**, **Assessment Levels**, **Help Requests**, **Support Tickets**, **Audit Log**, **Admin Login Logs**, **Transactions**, **Centre Settings** and **Fees & Invoices**.
+
+## How do I…
+
+### Add a family
+
+1. Open **Manage Users**, then **Add family**.
+2. Fill in the parent or carer: **Full name**, **Email** and **Phone (optional)**. Choose **Add family**.
+3. On the parent's page, under **Add a student**, fill in the child's **Full name**, **Email**, **Date of birth** and **School year (this year)**. Choose **Add student**. Repeat for each child.
+
+To add many families at once, use **Import families** on the **Users** page. Download the template, fill it in, choose **Check (dry run)**, fix any problems, then choose **Apply**.
+
+### Add a staff member
+
+1. Open **Manage Users**, then **Add staff**.
+2. Fill in **Full name**, **Email** and **Phone (optional)**, and pick a **Role**. You can add a tutor, assessor, finance admin or supervisor.
+3. Choose **Add staff member**. You are taken to their page.
+4. Under **Sign-in**, choose **Send invitation**. They set their own password from the link.
+
+If email is set up, the link is emailed. If not, the page shows it once: choose **Copy link** and send it yourself. The link works once, for 7 days. **Send a new link** is also how to reset a forgotten password.
+
+### Change a staff member's role
+
+1. Open **Manage Users** and open the person's name.
+2. Under **Role**, pick the new role and choose **Change role**.
+
+Moving someone down, or to a role at the same level, applies at once. Moving someone up waits for another admin's approval. The page says **Sent for approval** and shows **Waiting for approval** until it is decided. A role change request expires after 7 days.
+
+You can't decide a request you raised yourself. If you are the centre's only centre admin, a super admin decides it.
+
+### Decide a role change request
+
+1. Open **Approvals**. Pending requests are listed first.
+2. Choose a request to see who asked, when, and when it expires.
+3. Under **Decision**, add a **Comment** if you like. Choose **Approve**, or **Reject** (a reason is required to reject).
+
+The new role applies only if the person still holds the old role and is still active.
+
+### Hand over a staff member's work and deactivate them
+
+1. Open **Manage Users** and open the person's name.
+2. Under **Hand over**, pick who takes their upcoming sessions and who takes the marking they have opened. Choose **Hand over**. Sessions that clash with the colleague's own timetable stay put and are named.
+3. Under **Account**, choose **Deactivate [name]**, then **Deactivate** to confirm.
+
+You must hand over their upcoming sessions and marking first. They can't sign in and they leave the pickers. Nothing is deleted. To undo it, choose **Reactivate [name]**.
+
+The centre's only centre admin can't be deactivated or moved to another role. Make someone else centre admin first (a super admin does that).
+
+### Create a class
+
+1. Open **Classes**, then **New class**.
+2. Fill in the class, its tutor, its dates and the group, including **From Year** and **To Year**.
+3. Choose **Create class**.
+
+From the **Classes** list, use **Edit** to change a class and **Schedule** to see its sessions and schedule rules.
+
+### Change a centre setting
+
+1. Open **Centre Settings**. Each section saves on its own.
+2. Change what you need:
+   - **Tutoring**: **Default group size**, **Maximum group size** and **Lesson length (minutes)**. Choose **Save settings**. You get a warning above 6 students.
+   - **School terms**: this year's and next year's term dates.
+   - **Ending sessions**: **Reopen window (minutes)** and **Wrap-up open for (days)** (**Save centre values**). Your centre can shorten these but not lengthen them past the platform value.
+   - **Advance or repeat**: **Pass mark (%)** and **Time allowed (× planned)** (**Save**). A centre may go up to 20% below the platform standard, and never above the maximum.
+   - **Review session reports before families see them** (**Save report review**). On: a supervisor reads each report and sends it. Off: the report goes to the family as soon as the tutor saves the wrap-up.
+   - **Rewards**, **Payments** (how families pay), **Privacy** (what families can see) and **Devices** (this device only).
+   - **Staff access**: **Supervisors can see the centre's money** (**Save supervisor access**).
+
+### Review a session report and send it to the family
+
+1. Open **Session reports**.
+2. Under **Waiting for review**, read the report and edit **Note for [name]'s family** if needed.
+3. Choose **Save note**, or **Send to family**.
+
+### Create an invoice and record a payment
+
+1. Open **Fees & Invoices**.
+2. Under **New invoice**, pick the **Student**, a **Fee plan (optional)** or line items, and the **Due date**. Choose **Create invoice**.
+3. A new invoice starts as a draft. Choose **Send** in the list, or **Send invoice** on the invoice page.
+4. To record a payment, open the invoice. Under **Record a payment**, fill in the amount, **Method**, **Date** and **Reference**, then choose **Record payment**.
+
+To ask for a refund, open the invoice, choose **Request refund** next to the payment, fill in the amount and **Reason**, and choose **Submit**. A finance admin approves it.
+
+Fee plans are under **Fee plans** on the same page. Use **Create plan**, **Edit**, and **Archive** or **Reactivate**.
+
+### Publish a course or move it to draft
+
+The **All Courses** page is open to you but isn't in your sidebar. Go to `/admin/courses`.
+
+1. Find the course. Filter by status if it helps.
+2. Choose **Publish** or **Move to draft** on its row.
+
+### Check admin sign-ins
+
+Open **Admin Login Logs**. Search by email, name or IP, and filter by result.
+
+## Things to know
+
+- Everything is audited. **Audit Log** lists every privileged change in your centre, newest first, and you can filter it.
+- Dates and times are shown in your centre's time zone.
+- Supervisors don't see money unless you turn on **Supervisors can see the centre's money**. Even then they can only read invoices and payments.
+- Staff never set or see passwords. People choose their own from an invitation link.
+- Deactivating is never deleting. History stays.
+- Platform lessons and tests come from the super admin. Your centre's own lesson replaces the platform one for your centre only.
+
+## Getting help
+
+- Raise a ticket from **Support Tickets**.
+- Open **Help & support** or **Documentation** from the page footer.
+
+## Try it with a demo account
+
+Sign in as `centeradmin@lms.com` with password `admin123`.

@@ -42,7 +42,7 @@
 - `components/exercises/AttemptReview.tsx`
 - `components/tutoring/PaperMarkForm.tsx`
 - `components/tutoring/ConsentSettings.tsx`
-- `tasks/workflow/WF-1-centre-time-everywhere.md`
+- `tasks/archive/workflow/WF-1-centre-time-everywhere.md`
 
 ---
 
@@ -62,7 +62,7 @@
 
 **Related files:**
 - `lib/academic/timezone.ts`
-- `tasks/workflow/WF-1-centre-time-everywhere.md`
+- `tasks/archive/workflow/WF-1-centre-time-everywhere.md`
 
 ---
 
@@ -77,7 +77,7 @@
 - `app/dashboard/tutor/attendance/[sessionId]/page.tsx`
 - `components/tutoring/StudentWorkspace.tsx`
 - `app/dashboard/student/sessions/page.tsx`
-- `tasks/workflow/WF-1-centre-time-everywhere.md`
+- `tasks/archive/workflow/WF-1-centre-time-everywhere.md`
 
 ---
 

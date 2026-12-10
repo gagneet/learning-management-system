@@ -145,7 +145,7 @@
         "app/api/academic/students/[studentId]/mastery-rules/route.ts",
         "components/tutoring/MasteryRulesForm.tsx",
         "lib/tutoring/wrap-up.ts",
-        "tasks/workflow/WF-3g-mastery-rules.md"
+        "tasks/archive/workflow/WF-3g-mastery-rules.md"
       ],
       "toggle": null,
       "collections": [],
@@ -392,7 +392,7 @@
     },
     {
       "from": "lib/tutoring/mastery-rules.ts",
-      "to": "tasks/workflow/WF-3g-mastery-rules.md",
+      "to": "tasks/archive/workflow/WF-3g-mastery-rules.md",
       "type": "related",
       "label": ""
     },

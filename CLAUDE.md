@@ -564,7 +564,7 @@ Use demo credentials from database seed (3-month history):
 - After deployment, purge CloudFlare cache if CSS doesn't load
 - **No placeholder navigation**: action cards only point at built pages; `next.config.ts` has no redirects. Add a card when its page exists.
 - **Built screens**: finance (`/dashboard/supervisor/fees`, `fees/invoices/[id]`, `transactions`, `/dashboard/parent/payments`), tickets (`/dashboard/{supervisor,tutor,parent}/tickets[/id]`), governance (`/dashboard/supervisor/governance/{approvals,audit}`), exercise player (`/dashboard/student/exercises/[id]`), catch-up detail (`/dashboard/{student,tutor}/catchups/[id]`), help requests (inbox `/dashboard/{tutor,supervisor}/help`, detail `/dashboard/{tutor,supervisor,student}/help/[id]`), Today's Sessions (`/dashboard/tutor/my-day`), Today in the centre (`/dashboard/supervisor/today`), session reports (`/dashboard/supervisor/reports`, `/dashboard/parent/reports/[id]`)
-- **Workflow review** (`tasks/workflow/`, WF-1 to WF-14): open issues from the all-roles session walkthrough; `docs/research/session-close-and-resume.md` is the design for ending, resuming and reporting a session (WF-3)
+- **Workflow review** (`tasks/archive/workflow/`, WF-1 to WF-14, done) and **review 2** (`tasks/archive/review2/`, R2-1 to R2-14, done); `docs/research/session-close-and-resume.md` is the design for ending, resuming and reporting a session (WF-3)
 - **Student help page**: `/dashboard/student/help` submits help requests for the student's enrollment in a LIVE session via `/api/v1/help-requests`
 
 ## Testing
@@ -612,8 +612,8 @@ All documentation is organized under the `docs/` directory:
 - **Deployment Quick Start**: See `docs/deployment-quickstart.md` for quick setup
 - **Deployment Status**: See `docs/deployment-status.md` for current system state
 - **Deployment Notes**: See `docs/deployment-notes.md` for Tailwind/CSS notes
-- **CloudFlare Setup**: See `docs/cloudflare-tunnel-setup.md`
-- **CloudFlare Dashboard**: See `docs/cloudflare-dashboard-setup.md`
+- **CloudFlare Setup**: See `docs/deployment-operations/cloudflare-tunnel-setup.md`
+- **CloudFlare Dashboard**: See `docs/deployment-operations/cloudflare-dashboard-setup.md`
 - **Nginx Configuration**: Rate limits at `/config/nginx/lms` (login: 20/min, API: 100/min)
 - **Troubleshooting**: See `docs/troubleshooting.md` for common issues
 - **Implementation Summary**: See `docs/implementation-summary.md`

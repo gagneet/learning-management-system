@@ -111,4 +111,4 @@ summary (who attended, outcomes, unfinished work, marking still due).
 
 ## Slices
 
-See `tasks/workflow/WF-3-end-of-session.md` (WF-3a to WF-3f).
+See `tasks/archive/workflow/WF-3-end-of-session.md` (WF-3a to WF-3f).

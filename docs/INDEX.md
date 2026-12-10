@@ -1,7 +1,7 @@
 # 📚 LMS Documentation Index
 
-**Last Updated**: December 9, 2026
-**LMS Version**: 2.2.0 (AetherLearn redesign; 2.0.0 and 2.1.0 released 2026-12-08, 2.1.1 and 2.2.0 on 2026-12-09)
+**Last Updated**: December 10, 2026
+**LMS Version**: 2.2.1 (AetherLearn redesign; 2.0.0 and 2.1.0 released 2026-12-08, 2.1.1 and 2.2.0 on 2026-12-09, 2.2.1 on 2026-12-10)
 **Production URL**: https://lms.gagneet.com
 
 ---
@@ -11,7 +11,9 @@
 | Category | Document | Description |
 |----------|----------|-------------|
 | 🚀 **Getting Started** | [README](../README.md) | Project overview and quick start |
-| 📖 **User Guide** | [Quick Reference](user-guides/quickstart.md) | Common operations cheat sheet |
+| 📖 **User Guides** | [Guides by role](user-guides/roles/README.md) | Student, parent, tutor, assessor, supervisor, centre admin, finance admin, super admin; tours for parents and students |
+| 🧠 **Mind map** | [AetherLearn at a glance](architecture/product-mindmap.md) | What it does by role, and what is planned next |
+| 🗂️ **Tasks** | [Task index](../tasks/README.md) | Active slices (lessons, guides, ops, curriculum…) and the archive |
 | 🔧 **Setup** | [Production Deployment](deployment-operations/deployment-production.md) | Full production setup guide |
 | 🏗️ **Architecture** | [Technical Implementation](architecture/technical-implementation.md) | System architecture and design |
 | 📊 **Latest Changes** | [Changelog](../CHANGELOG.md) | Release history, one entry per tag |
@@ -47,8 +49,8 @@
 #### Infrastructure
 | Document | Purpose | For |
 |----------|---------|-----|
-| [CloudFlare Tunnel Setup](user-guides/cloudflare-tunnel-setup.md) | Tunnel configuration | DevOps |
-| [CloudFlare Dashboard](user-guides/cloudflare-dashboard-setup.md) | Dashboard hostname setup | DevOps |
+| [CloudFlare Tunnel Setup](deployment-operations/cloudflare-tunnel-setup.md) | Tunnel configuration | DevOps |
+| [CloudFlare Dashboard](deployment-operations/cloudflare-dashboard-setup.md) | Dashboard hostname setup | DevOps |
 
 ---
 
@@ -73,13 +75,8 @@
 | [Architecture Decisions](implementation-records/ADR.md) | Architectural decisions | ✅ Complete |
 
 #### Domain Specifications
-| Document | Domain | Models |
-|----------|--------|--------|
-| [Academic Domain](implementation-features/domain-academic.md) | Teaching & Learning | 8 models |
-| [Operations Domain](implementation-features/domain-operations.md) | Support & Ticketing | 4 models |
-| [Finance Domain](implementation-features/domain-finance.md) | Billing & Payments | 7 models |
-| [Governance Domain](implementation-features/domain-governance.md) | Audit & Approvals | 2 models |
-| [Infrastructure Domain](implementation-features/domain-infrastructure.md) | Assets & Inventory | 5 models |
+The per-domain spec files were retired; the current schema, by model, is generated: [Schema](tech/generated/schema.md) and
+[Architecture](tech/generated/architecture.md) (`repolens docs generate`).
 
 ---
 
@@ -88,17 +85,17 @@
 #### Feature Documentation
 | Document | Purpose | Audience |
 |----------|---------|----------|
-| [Features Overview](features-ux-design/features.md) | Complete feature inventory | All |
-| [API Documentation](features-ux-design/api.md) | REST API endpoints | Developers |
-| [Business Analysis](features-ux-design/business-technical-analysis.md) | Business vision & technical architecture | Product, Business |
-| [Technical Implementation](features-ux-design/technical-implementation.md) | Technical specs & wireframes | Developers |
+| [Features Overview](architecture/features.md) | Complete feature inventory | All |
+| [API Documentation](api-reference/api.md) | REST API endpoints | Developers |
+| [Business Analysis](business/business-technical-analysis.md) | Business vision & technical architecture | Product, Business |
+| [Technical Implementation](architecture/technical-implementation.md) | Technical specs & wireframes | Developers |
 
 #### Comprehensive Specifications
 | Document | Purpose | Detail Level |
 |----------|---------|--------------|
-| [LMS Comprehensive](features-ux-design/lms-comprehensive.md) | Full system specification | High |
-| [Extended Operations](features-ux-design/lms-extended-operations.md) | Operations features | High |
-| [UX & Gamification](features-ux-design/ux_gamification_and_design_patterns_for_aetherlearn_lms.md) | UX patterns & gamification | High |
+| [LMS Comprehensive](architecture/lms-comprehensive.md) | Full system specification | High |
+| [Extended Operations](architecture/lms-extended-operations.md) | Operations features | High |
+| [UX & Gamification](architecture/ux_gamification_and_design_patterns_for_aetherlearn_lms.md) | UX patterns & gamification | High |
 
 ---
 
@@ -107,25 +104,25 @@
 #### Core Documentation
 | Document | Purpose | Pages |
 |----------|---------|-------|
-| [Master Index](implementation-features/1_lms_master_index.md) | Documentation navigation | Overview |
-| [Technical Architecture](implementation-features/2_lms_technical_architecture.md) | System architecture | Detailed |
-| [Full API Specification](implementation-features/3_lms_full_api_specification.md) | Complete API docs | Comprehensive |
-| [Database Schema](implementation-features/4_lms_database_schema_data_models.md) | Data models & relationships | Complete |
-| [User Journey](implementation-features/5_lms_user_journey_expereince_flows.md) | User experience flows | Detailed |
-| [Role Features](implementation-features/6_lms_role_specific_features.md) | Features by role | Comprehensive |
-| [UI/UX Wireframes](implementation-features/7_lms_ui_ux_wireframes.md) | Interface designs | Visual |
-| [Infrastructure DevOps](implementation-features/8_lms_infrastructure_devops_specs.md) | DevOps & infrastructure | Technical |
-| [Roadmap](implementation-features/9_lms_roadmap_delivery_plan.md) | Delivery timeline | Strategic |
+| [Master Index](architecture/1_lms_master_index.md) | Documentation navigation | Overview |
+| [Technical Architecture](architecture/2_lms_technical_architecture.md) | System architecture | Detailed |
+| [Full API Specification](api-reference/3_lms_full_api_specification.md) | Complete API docs | Comprehensive |
+| [Database Schema](architecture/4_lms_database_schema_data_models.md) | Data models & relationships | Complete |
+| [User Journey](architecture/5_lms_user_journey_expereince_flows.md) | User experience flows | Detailed |
+| [Role Features](architecture/6_lms_role_specific_features.md) | Features by role | Comprehensive |
+| [UI/UX Wireframes](architecture/7_lms_ui_ux_wireframes.md) | Interface designs | Visual |
+| [Infrastructure DevOps](architecture/8_lms_infrastructure_devops_specs.md) | DevOps & infrastructure | Technical |
+| [Roadmap](architecture/9_lms_roadmap_delivery_plan.md) | Delivery timeline | Strategic |
 
 #### Supporting Documentation
 | Document | Purpose | Type |
 |----------|---------|------|
-| [Data Dictionary](implementation-features/lms_full_data_dictionary.md) | Complete data reference | Reference |
-| [Branding Guide](implementation-features/lms_branding_style_guide.md) | Brand guidelines | Design |
-| [User Manual](implementation-features/lms_centre_onboarding_user_manual.md) | Centre onboarding | Guide |
-| [GitHub Structure](implementation-features/lms_github_ready_folder_structure.md) | Repository organization | Reference |
-| [Pitch Deck](implementation-features/lms_pitch_deck_for_investors.md) | Investor presentation | Business |
-| [Consolidated PDF](implementation-features/lms_consolidated_pdf_version.md) | All-in-one documentation | Reference |
+| [Data Dictionary](research/lms_full_data_dictionary.md) | Complete data reference | Reference |
+| [Branding Guide](architecture/lms_branding_style_guide.md) | Brand guidelines | Design |
+| [User Manual](user-guides/lms_centre_onboarding_user_manual.md) | Centre onboarding | Guide |
+| [GitHub Structure](research/lms_github_ready_folder_structure.md) | Repository organization | Reference |
+| [Pitch Deck](business/lms_pitch_deck_for_investors.md) | Investor presentation | Business |
+| [Consolidated PDF](research/lms_consolidated_pdf_version.md) | All-in-one documentation | Reference |
 
 ---
 
@@ -142,31 +139,31 @@
 ## 🎯 Documentation by Role
 
 ### For Developers
-1. **Start Here**: [README](../README.md) → [Quick Start](deployment/deployment-quickstart.md)
-2. **Architecture**: [Technical Implementation](features-ux-design/technical-implementation.md)
-3. **API**: [API Documentation](features-ux-design/api.md) → [API Specification](implementation/TPM-API-SPEC.md)
-4. **Database**: [Database Plan](implementation/DB-PLAN.md) → [Schema](implementation-features/4_lms_database_schema_data_models.md)
-5. **Testing**: [Test Plan](implementation/TEST-PLAN.md)
+1. **Start Here**: [README](../README.md) → [Quick Start](deployment-operations/deployment-quickstart.md)
+2. **Architecture**: [Technical Implementation](architecture/technical-implementation.md)
+3. **API**: [API Documentation](api-reference/api.md) → [API Specification](implementation-records/TPM-API-SPEC.md)
+4. **Database**: [Database Plan](implementation-records/DB-PLAN.md) → [Schema](architecture/4_lms_database_schema_data_models.md)
+5. **Testing**: [Test Plan](implementation-records/TEST-PLAN.md)
 
 ### For DevOps/Admins
-1. **Setup**: [Production Deployment](deployment/deployment-production.md)
-2. **Infrastructure**: [CloudFlare Setup](user-guides/cloudflare-tunnel-setup.md)
-3. **Monitoring**: [Health Checks](deployment/deployment-status.md)
+1. **Setup**: [Production Deployment](deployment-operations/deployment-production.md)
+2. **Infrastructure**: [CloudFlare Setup](deployment-operations/cloudflare-tunnel-setup.md)
+3. **Monitoring**: [Health Checks](deployment-operations/deployment-status.md)
 4. **Troubleshooting**: [Troubleshooting Guide](user-guides/troubleshooting.md)
-5. **Rate Limits**: [Nginx Configuration](deployment/deployment-notes-rate-limits.md)
+5. **Rate Limits**: [Nginx Configuration](deployment-operations/deployment-notes-rate-limits.md)
 
 ### For Product/Business
-1. **Vision**: [Business Analysis](features-ux-design/business-technical-analysis.md)
-2. **Features**: [Features Overview](features-ux-design/features.md)
-3. **Requirements**: [Product Requirements](implementation/PO-PRD.md)
-4. **Roadmap**: [Delivery Plan](implementation-features/9_lms_roadmap_delivery_plan.md)
-5. **User Experience**: [User Journey](implementation-features/5_lms_user_journey_expereince_flows.md)
+1. **Vision**: [Business Analysis](business/business-technical-analysis.md)
+2. **Features**: [Features Overview](architecture/features.md)
+3. **Requirements**: [Product Requirements](implementation-records/PO-PRD.md)
+4. **Roadmap**: [Delivery Plan](architecture/9_lms_roadmap_delivery_plan.md)
+5. **User Experience**: [User Journey](architecture/5_lms_user_journey_expereince_flows.md)
 
 ### For Designers
-1. **UX**: [UX Wireframes](implementation/UX-WIREFRAMES.md)
-2. **Design Patterns**: [UX & Gamification](features-ux-design/ux_gamification_and_design_patterns_for_aetherlearn_lms.md)
-3. **Branding**: [Branding Guide](implementation-features/lms_branding_style_guide.md)
-4. **Wireframes**: [UI/UX Designs](implementation-features/7_lms_ui_ux_wireframes.md)
+1. **UX**: [UX Wireframes](implementation-records/UX-WIREFRAMES.md)
+2. **Design Patterns**: [UX & Gamification](architecture/ux_gamification_and_design_patterns_for_aetherlearn_lms.md)
+3. **Branding**: [Branding Guide](architecture/lms_branding_style_guide.md)
+4. **Wireframes**: [UI/UX Designs](architecture/7_lms_ui_ux_wireframes.md)
 
 ---
 
@@ -232,29 +229,30 @@
 
 **Authentication & Security**
 - [Security](../README.md#-security)
-- [RBAC](implementation-features/domain-governance.md)
-- [Audit Logging](implementation/DB-PLAN.md#governance-audit-logging)
+- [RBAC](../lib/rbac.ts)
+- [Audit Logging](implementation-records/DB-PLAN.md#governance-audit-logging)
 
 **Database**
 - [Schema Overview](../README.md#-database-schema)
-- [Database Plan](implementation/DB-PLAN.md)
-- [Data Models](implementation-features/4_lms_database_schema_data_models.md)
-- [Data Dictionary](implementation-features/lms_full_data_dictionary.md)
+- [Database Plan](implementation-records/DB-PLAN.md)
+- [Data Models](architecture/4_lms_database_schema_data_models.md)
+- [Data Dictionary](research/lms_full_data_dictionary.md)
 
 **API Development**
-- [API Docs](features-ux-design/api.md)
-- [API Specification](implementation/TPM-API-SPEC.md)
-- [Full API Spec](implementation-features/3_lms_full_api_specification.md)
+- [API Docs](api-reference/api.md)
+- [API Specification](implementation-records/TPM-API-SPEC.md)
+- [Full API Spec](api-reference/3_lms_full_api_specification.md)
 
 **Deployment**
-- [Local Development](deployment/deployment.md)
-- [Production Setup](deployment/deployment-production.md)
-- [Quick Start](deployment/deployment-quickstart.md)
+- [Local Development](deployment-operations/deployment.md)
+- [Production Setup](deployment-operations/deployment-production.md)
+- [Quick Start](deployment-operations/deployment-quickstart.md)
 
 **Features**
-- [Feature List](features-ux-design/features.md)
-- [Domain Specs](implementation-features/)
-- [Role Features](implementation-features/6_lms_role_specific_features.md)
+- [Feature List](architecture/features.md)
+- [Schema (generated)](tech/generated/schema.md)
+- [Product mind map](architecture/product-mindmap.md)
+- [Role Features](architecture/6_lms_role_specific_features.md)
 
 ---
 
@@ -263,7 +261,6 @@
 ### File Naming
 - Use lowercase with hyphens: `deployment-production.md`
 - Prefix numbered sequences: `1_lms_master_index.md`
-- Domain files: `domain-{name}.md`
 
 ### Document Structure
 1. **Title & Metadata** - Document name, date, version

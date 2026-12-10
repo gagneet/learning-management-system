@@ -19,11 +19,10 @@ Curriculum, Version 9.0. Design and names: `docs/curriculum/README.md`. Featuret
 | CUR-13 | Admin editing of steps | Done: Admin → Skill Map (platform admin): title, goal, curriculum codes, on/off; audited; the platform lesson follows. Questions, year and order stay in code; centre-authored steps are not built |
 | CUR-15 | Demo intake: Teacher Mathematics and Teacher English on the login screen, eleven students (Foundation to Year 10) placed from their checks, weekly groups of five and six | Done |
 | CUR-12 | Science, Reading, Writing and STEM into the Skill Map with v9.0 codes | Todo |
-| CUR-13 | Admin editing of steps (today the map is code and seed) and centre-authored steps | Todo |
-| CUR-14 | Lesson-plan template for tutor-led classes: warm-up, activity, resources, stations, fast-finisher, paired pre and post check | Todo |
+| CUR-13b | Centre-authored steps (the platform half is CUR-13 above) | Todo |
+| CUR-14 | Lesson-plan template for tutor-led classes: warm-up, activity, resources, stations, fast-finisher, paired pre and post check | Moved to [tasks/lessons/](../lessons/README.md) (LP-1 to LP-5) |
 
-Not run for this change: `repolens owners`, `repolens lens`, `repolens docs generate` and the featuretrace map regeneration
-(repolens was not available where the change was made). Run them before release.
+Repolens artefacts (owners, lens, generated docs, featuretrace maps) were regenerated for 2.2.1 (2026-12-10).
 
 Known limits
 - R2-1 (done in master) makes a placement ready when every active lesson of its level is mastered, so a level is now 6 English or

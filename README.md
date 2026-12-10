@@ -4,15 +4,19 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.2.0`** (released 2026-12-09). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.2.1`** (released 2026-12-10). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
+| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
+
+### New in 2.2.1
+- **User guides for every role** in [docs/user-guides/roles/](docs/user-guides/roles/README.md), with guided tours for parents and students.
+- **Plans for what comes next**: lesson plans and paper/online lessons for Years 1–6 ([tasks/lessons/](tasks/lessons/README.md)), help and tours in the app ([tasks/guides/](tasks/guides/README.md)), operations ([tasks/ops/](tasks/ops/README.md)); a [product mind map](docs/architecture/product-mindmap.md).
 
 ### New in 2.2.0
 - **Admin screens in the new design** (R2-12): a platform overview Home for the super admin, System Analytics that measure sessions, attendance and marking by centre, From Year / To Year on classes, and a course can't be published without a lesson.
@@ -35,7 +39,7 @@ Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
 - The seed's one-off demo sessions are tested never to clash; sign-in measured on the live site at about 1.2 s (150 ms latency)
 
 ### New in 2.0.0
-The redesign is signed off. Since 2.0.0-beta.6, from the all-roles workflow review (`tasks/workflow/`):
+The redesign is signed off. Since 2.0.0-beta.6, from the all-roles workflow review (`tasks/archive/workflow/`):
 - **Ending a session, properly:** end it for one student or everyone; a **wrap-up** per student (what they did, Advance / Repeat / Continue suggested from score and time, a note for the family); the tutor can **reopen** within a few minutes; unfinished work **carries over** to the next booked session; Advance moves the student on and re-points the next plan
 - **Session reports for families:** built from the wrap-up, reviewed by a supervisor (a centre setting), then sent in the app and by email
 - **Flexible pass mark and time factor:** the organisation sets a band, a centre picks its value (down to 20 % below the organisation's standard), and a tutor can adjust it for one student (±50 %), e.g. extra time as an adjustment
@@ -46,7 +50,7 @@ The redesign is signed off. Since 2.0.0-beta.6, from the all-roles workflow revi
 - **Faster sign-in** (one page load), centre time everywhere, and the version in the footer
 
 ### New in 2.0.0-beta.6
-From a walkthrough of one live session in every role (`tasks/workflow/`):
+From a walkthrough of one live session in every role (`tasks/archive/workflow/`):
 - **One time everywhere:** dates and times are the centre's, day-first, on the register, the student's session page, the console, audit log, approvals, tickets and payments (`formatInZone()`); before, the same 4:25 pm session also read 5:25 am and 10:55 am
 - **Ending a session:** "End session" asks first; a finished session leads to its register and can't be started again; the student's page notices within 30 s
 - **Sessions nobody started** get resolved: "It ran: take the register" or "It did not run", for the tutor and on Today in the centre; help requests left on ended sessions close themselves
@@ -665,8 +669,8 @@ All project documentation is organized under the `docs/` directory:
 | [Deployment Quick Start](docs/deployment-operations/deployment-quickstart.md) | Quick setup reference |
 | [Deployment Status](docs/deployment-operations/deployment-status.md) | Current production status |
 | [Deployment Notes](docs/deployment-operations/deployment-notes.md) | Tailwind CSS/build notes |
-| [CloudFlare Tunnel Setup](docs/user-guides/cloudflare-tunnel-setup.md) | Tunnel configuration |
-| [CloudFlare Dashboard](docs/user-guides/cloudflare-dashboard-setup.md) | Dashboard hostname setup |
+| [CloudFlare Tunnel Setup](docs/deployment-operations/cloudflare-tunnel-setup.md) | Tunnel configuration |
+| [CloudFlare Dashboard](docs/deployment-operations/cloudflare-dashboard-setup.md) | Dashboard hostname setup |
 | [Troubleshooting](docs/troubleshooting/troubleshooting.md) | Common issues and solutions |
 | [Implementation Summary](docs/deployment-operations/implementation-summary.md) | Deployment implementation details |
 | [Business Analysis](docs/business/business-technical-analysis.md) | Business vision and architecture |
