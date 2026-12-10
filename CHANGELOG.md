@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **English practice bank** (LP-14, part 1: Foundation to Year 2): each English step has its own practice questions
+  (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
+  English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
+  Years 3 to 10 follow in the next two PRs; until they land those steps print a shorter English sheet instead of the
+  Quick Check. Code-only content: no migration, no re-seed.
+
 - **Demo: a released session report** (OPS-19): the seed wraps up one recent completed session of a `parent1@lms.com`
   child and releases its report, built the way the wrap-up builds it (`loadWrapUp`, suggested outcomes,
   `buildReportBody`, `saveReports`), so the parent's report screen has something to show. `seedReleasedReport` in
