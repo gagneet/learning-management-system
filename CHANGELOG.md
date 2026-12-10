@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Centre copies of lessons** (LP-5, part 1): a supervisor or centre admin opens a lesson from **Assessment Levels** and
+  chooses **Copy to my centre**, then changes the lesson plan, the Quick Check wording and the resources in the editor
+  (checked on the server; every problem shown at its field). The copy is used for that centre everywhere (tutor plan,
+  student lesson, lesson pack, readiness) and no other centre is affected. **Use the platform version** switches the
+  copy off again; marked work keeps its record. When the platform plan changes after a copy, the editor says
+  "Platform version changed." Every copy, save and revert is audited. Routes `POST`/`DELETE
+  /api/v1/lessons/[lessonId]/centre-copy`, `PUT /api/v1/lessons/[lessonId]/plan`; page
+  `/admin/assessments/[levelId]/lessons/[lessonId]`. No migration.
+
+### Fixed
+- `GET /api/v1/assessment-levels/[id]/lessons` lists active lessons only, so a centre copy that was switched off no longer
+  hides the platform lesson.
+- A student's lesson opens the Quick Check of the lesson their centre uses (its own copy's), not the platform one.
+
 ## [2.6.0] - 2026-12-10
 
 Decisions of 2026-12-10 built: centre admins decide refunds; the super admin sees every centre (lists) or picks one (settings, Today); forgot password (off until email is set up); a News card for students aged 5–13; the seed refuses to erase a real organisation; Australian privacy rights on /privacy, /gdpr removed. Migration: `20261214090000_forgot_password` (additive). Re-seed: yes (marks the demo centres).

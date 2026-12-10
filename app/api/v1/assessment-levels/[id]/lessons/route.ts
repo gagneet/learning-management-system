@@ -49,7 +49,8 @@ export async function GET(
       );
     }
 
-    const where: Record<string, unknown> = { assessmentAgeId: id, ...visibleCurriculum(session.user.centerId) };
+    // Active rows only: a centre copy switched off (Use the platform version, LP-5) must not hide the platform lesson.
+    const where: Record<string, unknown> = { assessmentAgeId: id, isActive: true, ...visibleCurriculum(session.user.centerId) };
 
     if (subject) {
       if (!VALID_SUBJECTS.includes(subject)) {
