@@ -59,6 +59,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Confirm in place** (NOT-4, accessibility): the three browser "Are you sure?" dialogs (remove a student from a class,
   cancel a help request, archive a fee plan or approve a refund) now ask on the page with `components/ui/ConfirmButton.tsx`:
   the question names the thing, focus moves to **Keep**, Escape cancels, and focus returns to the button.
+- **Empty-state wording** (NOT-8): the empty lines that were faint grey are now `text-ink-2` and read "No X yet."
+  (class roster, catch-up resources, level lessons, promotion tests, linked exercises, lessons tracked). A student with
+  no placement now says "Give a Starting Point Check to place them." with a link to the student's checks, instead of
+  "Use the placement API". The assessment levels list says "No levels yet." or, when filtered, "No levels match.".
+  The roster adds "Add one from the list above.". There was no "Oops" or "Sorry, no" left to remove.
 - **Approvals: who decides** (OPS-17, ux): on **Approval Requests**, a pending request the viewer can't decide carries a
   grey **Waiting for a centre admin** label (**a super admin** for a move to centre admin, **a finance admin or centre
   admin** for a refund) in the list and on the request, and the **Decision** panel says so with no buttons. Supervisors

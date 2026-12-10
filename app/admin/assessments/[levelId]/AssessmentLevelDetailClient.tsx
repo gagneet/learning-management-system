@@ -354,7 +354,7 @@ function LessonInlineEditPanel({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-gray-400 dark:text-gray-500 italic mb-2">
+            <p className="mb-2 text-xs text-ink-2 dark:text-gray-300">
               No exercise IDs linked yet.
             </p>
           )}
@@ -513,8 +513,8 @@ function LessonsTab({
       {/* Lessons list — rows with inline expand */}
       {lessons.length === 0 ? (
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-12 text-center">
-          <p className="text-gray-400 dark:text-gray-500 text-sm">
-            No lessons found for{" "}
+          <p className="text-sm text-ink-2 dark:text-gray-300">
+            No lessons yet for{" "}
             {selectedSubject.charAt(0) + selectedSubject.slice(1).toLowerCase()} at this level.
           </p>
         </div>
@@ -951,11 +951,11 @@ function PromotionTestsTab({
       {/* Promotion test list */}
       {tests.length === 0 ? (
         <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-12 text-center">
-          <p className="text-gray-400 dark:text-gray-500 text-sm">
-            No promotion tests have been added for this level yet.
+          <p className="text-sm text-ink-2 dark:text-gray-300">
+            No promotion tests for this level yet.
           </p>
-          <p className="text-gray-400 dark:text-gray-500 text-xs mt-1">
-            Click &ldquo;Add Promotion Test&rdquo; above to create one.
+          <p className="mt-1 text-xs text-ink-2 dark:text-gray-300">
+            Choose &ldquo;Add Promotion Test&rdquo; above to add one.
           </p>
         </div>
       ) : (

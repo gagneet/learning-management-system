@@ -146,10 +146,8 @@ export function AssessmentAdminClient({ levels, stats }: Props) {
 
       {filtered.length === 0 ? (
         <div className="rounded-card border border-line bg-white px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-800">
-          <p className="text-base font-medium text-ink dark:text-white">No levels found</p>
-          <p className="mt-1 text-sm text-ink-2 dark:text-gray-300">
-            {search || activeOnly ? "Try a different search or turn off Active Only." : "No assessment levels have been created yet."}
-          </p>
+          <p className="text-base font-medium text-ink dark:text-white">{search || activeOnly ? "No levels match." : "No levels yet."}</p>
+          {(search || activeOnly) && <p className="mt-1 text-sm text-ink-2 dark:text-gray-300">Try a different search or turn off Active Only.</p>}
         </div>
       ) : (
         <DataTable caption="Assessment levels" minWidth={960}>

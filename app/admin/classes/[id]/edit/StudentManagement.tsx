@@ -123,7 +123,7 @@ export function StudentManagement({ classId, currentMembers, allStudents }: Stud
           </tbody>
         </table>
         {currentMembers.length === 0 && (
-          <div className="p-4 text-center text-gray-500 text-sm">No students in this class yet</div>
+          <p className="p-4 text-center text-sm text-ink-2 dark:text-gray-300">No students in this class yet. Add one from the list above.</p>
         )}
       </div>
     </div>
