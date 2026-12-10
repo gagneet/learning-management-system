@@ -11,7 +11,7 @@ failed notification never fails the action that caused it.
   `notifyAll(rows)` (`createMany`). Both build the row with `createNotification()`, never throw (log and return 0),
   return the number written. `extra` is the stored `data` when it differs from the template data.
 - `NotificationTemplate.getLink` becomes required: every type links somewhere in the app for its reader.
-- Move the 12 hand-written writers onto it: `api/academic/help-requests`, `api/v1/absences` (×3),
+- Move the 12 hand-written writers onto it (the absences route has three; the 13th writer, `POST /api/notifications`, is deleted below): `api/academic/help-requests`, `api/v1/absences` (×3),
   `api/tickets`, `api/tickets/[id]/comments`, `api/v1/student-placements/[id]/lesson-completions`,
   `api/v1/promotion-tests/[id]/attempts`, `lib/academic/lesson-progress.ts`, `lib/tutoring/session-report-db.ts`,
   `lib/rewards/badges.ts`, `scripts/remindUnresolvedSessions.ts`.
@@ -23,7 +23,8 @@ failed notification never fails the action that caused it.
 - `docs/api-reference/api.md` and CHANGELOG.
 
 ## Acceptance
-- `grep "notification.create"` finds only `lib/notifications-db.ts` (a test enforces it).
+- A static scan of `app/`, `lib/` and `scripts/` for `notification.create(` and `notification.createMany(` finds only
+  `lib/notifications-db.ts` (a test enforces it).
 - Every template's link starts with `/` and not `//`.
 
 ## Tests (tests/api/notifications-helper.test.ts)
