@@ -56,6 +56,25 @@ A lesson plan is what a tutor teaches a step's lesson from (featuretrace tag `le
 - Students get `studentView(plan)`: no support note, no practice answers, worked-example answers only once revealed.
 - `contentData` may hold other keys; write a plan with `withPlan(contentData, plan)` so they are kept.
 
+### Writing a year's plans
+
+Example: `lib/curriculum/plans/maths-1.ts` and `english-1.ts` (Year 1, LP-6). For another year, add
+`plans/maths-<year>.ts` and `plans/english-<year>.ts` the same way and spread them into `PLATFORM_PLANS`.
+
+- One plan per step of the year, keyed by step code (`stepsFor(ALL_STEPS, subject, year)`). Minutes add up to no more
+  than the lesson's time: 30 for Foundation–Year 2, 45 from Year 3 (`lessonMinutes`).
+- Objective as "I can …"; 2–3 success criteria; new words; a 5-minute warm-up that revises the step before; 2–3 worked
+  examples; 3–4 guided and 6–8 independent items; a fast finisher; a support note; resources any centre has.
+- Mathematics: worked example 1 uses objects (counters, MAB, coins…), 2 a drawing (number line, diagram), 3 numbers
+  only. Every calculation's answer carries its number sentence: `"13 (8 + 5 = 13)"`. Use + − × ÷ and `=`; fractions
+  as 3/4 and times as 3:15 are not read as sentences.
+- English: "I do: …" worked examples, guided titled "We do: …", independent titled "You do". Set `passageStep` to the
+  year's passage step (for example `EN-COMP-1A`) on plans that read it.
+- Original writing, Australian English and contexts. Never reuse a Quick Check or Practice Sheet question.
+- `tests/api/lesson-plan-content.test.ts` checks every registered plan: it parses, every number sentence is true, a
+  numeric worked answer shows its sentence, no US spelling from its list, no answers in `studentView`, no Quick Check
+  question reused. Copy its "Year 1 (LP-6)" block for the year's own counts.
+
 ## Where things are
 
 | File | Holds |
