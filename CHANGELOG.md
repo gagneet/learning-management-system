@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Approvals: who decides** (OPS-17, ux): on **Approval Requests**, a pending request the viewer can't decide carries a
+  grey **Waiting for a centre admin** label (**a super admin** for a move to centre admin, **a finance admin or centre
+  admin** for a refund) in the list and on the request, and the **Decision** panel says so with no buttons. Supervisors
+  and finance admins used to see these with only "You can't decide this kind of request." The routes still refuse.
+  `approvalWaitingFor` in `lib/approvals.ts`.
+
 ### Fixed
 - **Lesson-plan number-sentence check** (OPS-16, test): `tests/api/lesson-plan-content.test.ts` skipped any number
   sentence followed by a full stop ("so 7 + 5 = 12."), about 75 sentences across the plans. It now reads them; a full
