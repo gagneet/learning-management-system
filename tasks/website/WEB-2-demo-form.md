@@ -1,6 +1,6 @@
 # WEB-2 Book a demo form
 
-**Status:** Todo. Base: WEB-1.
+**Status:** In review: PR #173 (with WEB-1). Base: master.
 
 ## Goal
 `/contact` opens with a short **Book a demo** form that works without JavaScript and confirms in words.

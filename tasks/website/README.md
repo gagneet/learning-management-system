@@ -1,6 +1,6 @@
 # Public website: enquiries and demos (WEB-1 to WEB-8)
 
-**Status (2026-12-10):** Planned. Audit done against master `b1684ea` and the live site (2.3.0).
+**Status (2026-12-10):** In review (PRs #173 to #179). Audit done against master `b1684ea` and the live site (2.3.0).
 
 The public site (everything outside sign-in) should make a parent or a centre owner want to ask for a demo, and make it
 easy to ask. Today it talks mostly to centre staff, and the only way to ask is an email link.
@@ -65,16 +65,16 @@ with a single gentle flutter that stops under reduced motion. No invented number
 
 | Slice | PR | Base | What |
 |---|---|---|---|
-| [WEB-1](WEB-1-enquiry-model.md) | | master | `Enquiry` model, validation, honeypot, per-IP limit, email to the owner |
-| [WEB-2](WEB-2-demo-form.md) | | WEB-1 | Book a demo form on `/contact`, privacy notice, mobile header button |
-| [WEB-3](WEB-3-admin-enquiries.md) | | WEB-2 | `/admin/enquiries` list for the super admin, status changes audited |
-| [WEB-4](WEB-4-home-parents-children.md) | | master | Home rewritten for parents and children, Pip, stepper, FAQ, honest buttons |
-| [WEB-5](WEB-5-try-a-question.md) | | WEB-4 | Try a question: one Quick Check item per Year level, checked on the server |
-| [WEB-6](WEB-6-explainer-videos.md) | | WEB-5 | Explainer video slots from env URLs |
-| [WEB-7](WEB-7-seo.md) | | master | robots, sitemap, Open Graph image, root metadata |
-| [WEB-8](WEB-8-legal-claims.md) | | master | Remove FERPA and the 7-year retention claim |
+| [WEB-1](WEB-1-enquiry-model.md) | #173 | master | `Enquiry` model, validation, honeypot, per-IP limit, email to the owner |
+| [WEB-2](WEB-2-demo-form.md) | #173 | master (with WEB-1) | Book a demo form on `/contact`, privacy notice, mobile header button |
+| [WEB-3](WEB-3-admin-enquiries.md) | #174 | WEB-1/2 | `/admin/enquiries` list for the super admin, status changes audited |
+| [WEB-4](WEB-4-home-parents-children.md) | #175 | master | Home rewritten for parents and children, Pip, stepper, FAQ, honest buttons |
+| [WEB-5](WEB-5-try-a-question.md) | #176 | WEB-4 | Try a question: one Quick Check item per Year level, checked on the server |
+| [WEB-6](WEB-6-explainer-videos.md) | #177 | WEB-5 | Explainer video slots from env URLs |
+| [WEB-7](WEB-7-seo.md) | #178 | master | robots, sitemap, Open Graph image, root metadata |
+| [WEB-8](WEB-8-legal-claims.md) | #179 | master | Remove FERPA and the 7-year retention claim |
 
 ## Decisions for the owner
 - Where enquiry emails go: `ENQUIRY_NOTIFY_TO` (unset = no email; the list in the app is always there).
-- The video URLs: `NEXT_PUBLIC_VIDEO_CHILDREN_URL`, `NEXT_PUBLIC_VIDEO_PARENTS_URL` (plus optional poster and captions).
+- The video URLs: `EXPLAINER_CHILDREN_URL`, `EXPLAINER_PARENTS_URL` (plus optional `_POSTER`, `_CAPTIONS`), set before the build.
 - Whether to delete `public/aether-learn.png` (unused, 2.2 MB) and the `/gdpr` page (GDPR wording on an Australian site).

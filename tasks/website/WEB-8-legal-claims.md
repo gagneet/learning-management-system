@@ -1,6 +1,6 @@
 # WEB-8 Remove claims the product does not make
 
-**Status:** Todo.
+**Status:** In review: PR #179.
 
 ## Goal
 Legal pages say only what is true: no FERPA (US), no promised 7-year audit retention.

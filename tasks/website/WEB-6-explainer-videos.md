@@ -1,14 +1,14 @@
 # WEB-6 Explainer video slots
 
-**Status:** Todo. Base: WEB-5. Videos come from GD-5.
+**Status:** In review: PR #177 (base: #176's branch).
 
 ## Goal
 Show "Learning with AetherLearn" (children) and "Your child's tutoring, at a glance" (parents) when their MP4 URLs are set.
 
 ## Scope
 - `components/marketing/ExplainerVideo.tsx`: `<video controls preload="none" poster>` with an optional captions `<track>`;
-  renders nothing without a URL. URLs from `NEXT_PUBLIC_VIDEO_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS}`, documented in
-  `.env.production.template`.
+  renders nothing without a URL. URLs from `EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS}`, read at build time (the home page is static),
+  documented in `.env.production.template`. Only https://, http:// or site-relative URLs.
 
 ## Tests
 - Negative: no URL → no section, no heading.
