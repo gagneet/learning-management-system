@@ -36,7 +36,7 @@ Practice Sheet.
 | LP-7 | Content: Year 2 (same as LP-6) | Content | LP-1 | Todo |
 | LP-8 | Content: Year 3 | Content | LP-1 | Todo |
 | LP-9 | Content: Year 4 | Content | LP-1 | Todo |
-| [LP-10](LP-10-content-year-5.md) | Content: Year 5 | Content | LP-1 | In review |
+| [LP-10](LP-10-content-year-5.md) | Content: Year 5 | Content | LP-1 | In review: PR #168 |
 | LP-11 | Content: Year 6 | Content | LP-1 | Todo |
 | [LP-12](LP-12-stem-science.md) | Content: STEM and Science, Foundation–Year 2 and Years 3–5 bands (+ Year 6 from the 6–8 band) | Content | LP-1, CUR-12 | Todo |
 | LP-13 | Content: Reading and Writing, the same bands as LP-12 | Content | LP-1, CUR-12 | Todo |

@@ -1,6 +1,6 @@
 # LP-10 Content: Year 5 lesson plans (English and Mathematics)
 
-**Status (2026-12-10):** In review. Copies [LP-6](LP-6-content-year-1.md) with the year changed.
+**Status (2026-12-10):** In review: PR #168. Copies [LP-6](LP-6-content-year-1.md) with the year changed.
 
 ## Goal
 A full `LessonPlan` for each Year 5 step: 6 English and 8 Mathematics lessons, written for AetherLearn, aligned to v9.0.
