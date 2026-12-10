@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-10
+
+Security release: no open Dependabot alerts remain.
+
 ### Security
 - **nodemailer 10** (OPS-1): `nodemailer` 7.0.13 → 10.6.6, clearing every open Dependabot alert (4 high, 15 medium, 1 low;
   highest fix 10.1.4, address parser). `@types/nodemailer` removed: nodemailer 10 ships its own types. An `overrides` entry
@@ -1031,7 +1035,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.2...HEAD
+[2.2.2]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/gagneet/learning-management-system/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/gagneet/learning-management-system/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/gagneet/learning-management-system/compare/v2.1.0...v2.1.1
