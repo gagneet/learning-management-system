@@ -1,0 +1,357 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson.woff2") format("woff2");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson-bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+    }
+    #check-cam {
+      position: absolute;
+      left: 240px;
+      top: 60px;
+      width: 1440px;
+      height: 900px;
+    }
+    #check-screen {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 3px solid #f3e4c6;
+      box-shadow: 0 18px 44px rgba(28, 36, 48, 0.14);
+      background: #fff6e5;
+    }
+    #check-shot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+    }
+    .press {
+      position: absolute;
+      opacity: 0;
+    }
+    #check-start-press {
+      left: 213px;
+      top: 361px;
+      width: 152px;
+      height: 63px;
+      border-radius: 12px;
+      background: #0a4f56;
+    }
+    #check-help-ring {
+      left: 10px;
+      top: 793px;
+      width: 102px;
+      height: 102px;
+      border-radius: 51px;
+      border: 6px solid #c2362b;
+      background: transparent;
+    }
+    /* The question as the player shows it once Start is pressed (drawn: pressing Start on the live site would write an attempt). */
+    #q-card {
+      position: absolute;
+      left: 165px;
+      top: 105px;
+      width: 886px;
+      height: 560px;
+      background: #fff;
+      border: 2px solid #f3e4c6;
+      border-radius: 28px;
+      opacity: 0;
+    }
+    .q-step {
+      position: absolute;
+      left: 48px;
+      top: 36px;
+      font-size: 28px;
+      font-weight: 500;
+      color: #4a5260;
+    }
+    .q-text {
+      position: absolute;
+      left: 48px;
+      top: 92px;
+      font-family: "Atkinson Hyperlegible", sans-serif;
+      font-weight: 700;
+      font-size: 54px;
+      white-space: nowrap;
+    }
+    #q-input {
+      position: absolute;
+      left: 48px;
+      top: 200px;
+      width: 220px;
+      height: 96px;
+      border: 3px solid #d9d4ca;
+      border-radius: 18px;
+      background: #fff;
+    }
+    .q-digit {
+      position: absolute;
+      left: 30px;
+      top: 14px;
+      font-family: "Atkinson Hyperlegible", sans-serif;
+      font-weight: 700;
+      font-size: 56px;
+      opacity: 0;
+    }
+    #q-caret {
+      position: absolute;
+      left: 30px;
+      top: 20px;
+      width: 4px;
+      height: 56px;
+      background: #0e7c86;
+      opacity: 0;
+    }
+    #q-check {
+      position: absolute;
+      left: 300px;
+      top: 210px;
+      width: 190px;
+      height: 76px;
+      border-radius: 18px;
+      background: #0e7c86;
+      color: #fff;
+      font-size: 32px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 76px;
+    }
+    #q-hintbtn {
+      position: absolute;
+      left: 512px;
+      top: 210px;
+      width: 236px;
+      height: 76px;
+      border-radius: 18px;
+      border: 3px solid #d9d4ca;
+      font-size: 28px;
+      font-weight: 500;
+      text-align: center;
+      line-height: 70px;
+      color: #1c2430;
+    }
+    .fb {
+      position: absolute;
+      left: 48px;
+      top: 330px;
+      width: 790px;
+      height: 190px;
+      border-radius: 18px;
+      padding: 22px 30px;
+      opacity: 0;
+    }
+    #fb-wrong {
+      background: #fdf1e6;
+      border-left: 10px solid #c0601a;
+    }
+    #fb-right {
+      background: #e9f5ee;
+      border-left: 10px solid #2e7d4f;
+    }
+    .fb-title {
+      font-size: 34px;
+      font-weight: 600;
+    }
+    #fb-wrong .fb-title {
+      color: #7e3d12;
+    }
+    #fb-right .fb-title {
+      color: #1f5c39;
+    }
+    .fb-body {
+      margin-top: 8px;
+      font-family: "Atkinson Hyperlegible", sans-serif;
+      font-size: 34px;
+    }
+    .fb-read {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 6px 18px;
+      border: 2px solid #c9b79c;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 28px;
+      font-weight: 500;
+    }
+    /* Twelve paper counters: the hint, acted out. */
+    .ctr {
+      position: absolute;
+      top: 770px;
+      width: 40px;
+      height: 40px;
+      border-radius: 20px;
+      background: #f7a54a;
+      border: 3px solid #1c2430;
+      opacity: 0;
+    }
+    .ctr-lbl {
+      position: absolute;
+      top: 708px;
+      width: 120px;
+      text-align: center;
+      font-size: 40px;
+      font-weight: 700;
+      color: #0e6e78;
+      opacity: 0;
+    }
+    #check-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 40px;
+      height: 54px;
+      opacity: 0;
+    }
+    #check-flood {
+      position: absolute;
+      inset: 0;
+      background: #f08a24;
+    }
+    #check-flood-out {
+      position: absolute;
+      inset: 0;
+      background: #e04a44;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="check" data-width="1920" data-height="1080">
+    <div id="check-cam">
+      <div id="check-screen">
+        <img id="check-shot" src="assets/screens/check.jpg" alt="Quick Check: Halves and quarters, with Read aloud and Ask for help" />
+        <div id="check-start-press" class="press"></div>
+        <div id="check-help-ring" class="press"></div>
+        <div id="q-card">
+          <div id="q-step-1" class="q-step">Question 1 of 4</div>
+          <div id="q-step-2" class="q-step" style="opacity: 0">Question 2 of 4</div>
+          <div id="q-text-1" class="q-text">What is one quarter of 12?</div>
+          <div id="q-text-2" class="q-text" style="opacity: 0">What is one half of 34?</div>
+          <div id="q-input">
+            <div id="q-caret"></div>
+            <div id="q-d6" class="q-digit">6</div>
+            <div id="q-d3" class="q-digit">3</div>
+          </div>
+          <div id="q-check">Check</div>
+          <div id="q-hintbtn">Show a hint</div>
+          <div id="fb-wrong" class="fb">
+            <div class="fb-title">Not quite. Here is a hint.</div>
+            <div class="fb-body">Halve it, then halve again.</div>
+            <div class="fb-read">Read the hint to me</div>
+          </div>
+          <div id="fb-right" class="fb">
+            <div class="fb-title">Yes, that's it!</div>
+            <div class="fb-body">Half of 12 is 6, and half of 6 is 3.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ctr-1" class="ctr" style="left: 542px"></div>
+    <div id="ctr-2" class="ctr" style="left: 594px"></div>
+    <div id="ctr-3" class="ctr" style="left: 646px"></div>
+    <div id="ctr-4" class="ctr" style="left: 698px"></div>
+    <div id="ctr-5" class="ctr" style="left: 750px"></div>
+    <div id="ctr-6" class="ctr" style="left: 802px"></div>
+    <div id="ctr-7" class="ctr" style="left: 854px"></div>
+    <div id="ctr-8" class="ctr" style="left: 906px"></div>
+    <div id="ctr-9" class="ctr" style="left: 958px"></div>
+    <div id="ctr-10" class="ctr" style="left: 1010px"></div>
+    <div id="ctr-11" class="ctr" style="left: 1062px"></div>
+    <div id="ctr-12" class="ctr" style="left: 1114px"></div>
+    <div id="lbl-6a" class="ctr-lbl" style="left: 590px">6</div>
+    <div id="lbl-6b" class="ctr-lbl" style="left: 966px">6</div>
+    <div id="lbl-3" class="ctr-lbl" style="left: 530px">3</div>
+
+    <svg id="check-cursor" viewBox="0 0 40 54" aria-hidden="true">
+      <path d="M4 3 L4 44 L14 34 L21 50 L28 47 L21 31 L35 31 Z" fill="#1c2430" stroke="#fff" stroke-width="3" stroke-linejoin="round" />
+    </svg>
+
+    <div id="check-flood"></div>
+    <div id="check-flood-out"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Arrive from the orange of the Start button.
+    tl.fromTo("#check-flood", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.out" }, 0);
+    tl.fromTo("#check-cam", { scale: 1.06 }, { scale: 1, duration: 0.8, ease: "power3.out" }, 0);
+
+    // Pip presses the teal Start.
+    tl.fromTo("#check-start-press", { opacity: 0 }, { opacity: 0.4, duration: 0.06 }, 1.75);
+    tl.to("#check-start-press", { opacity: 0, duration: 0.25 }, 1.9);
+
+    // The first question prints onto the page.
+    tl.fromTo("#q-card", { opacity: 0, scaleY: 0.96, transformOrigin: "50% 0%" }, { opacity: 1, scaleY: 1, duration: 0.35, ease: "power3.out" }, 2.2);
+
+    // Mia's pointer: into the box, types 6, presses Check.
+    const cur = "#check-cursor";
+    tl.fromTo(cur, { opacity: 0, x: 900, y: 640 }, { opacity: 1, duration: 0.2 }, 2.7);
+    tl.to(cur, { x: 560, y: 410, duration: 0.6, ease: "power2.inOut" }, 2.9);
+    tl.fromTo("#q-caret", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 3.4);
+    tl.set("#q-caret", { opacity: 0 }, 3.6);
+    tl.fromTo("#q-d6", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.12 }, 3.6);
+    tl.to(cur, { x: 790, y: 410, duration: 0.45, ease: "power2.inOut" }, 3.9);
+    tl.to(cur, { scale: 0.85, duration: 0.06, yoyo: true, repeat: 1 }, 4.33);
+    tl.to("#q-check", { scale: 0.94, duration: 0.06, yoyo: true, repeat: 1 }, 4.33);
+    tl.to(cur, { opacity: 0, duration: 0.3 }, 5.0);
+
+    // Not quite: the hint.
+    tl.fromTo("#fb-wrong", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 4.6);
+
+    // Counters arrive one by one, then halve, then halve again.
+    for (let i = 1; i <= 12; i++) {
+      tl.fromTo(`#ctr-${i}`, { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.4)" }, 6.9 + i * 0.05);
+    }
+    for (let i = 1; i <= 6; i++) tl.to(`#ctr-${i}`, { x: -46, duration: 0.5, ease: "power3.inOut" }, 7.6);
+    for (let i = 7; i <= 12; i++) tl.to(`#ctr-${i}`, { x: 46, duration: 0.5, ease: "power3.inOut" }, 7.66);
+    tl.fromTo("#lbl-6a", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, 8.1);
+    tl.fromTo("#lbl-6b", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, 8.2);
+    tl.to("#lbl-6a", { opacity: 0, duration: 0.2 }, 9.0);
+    for (let i = 1; i <= 3; i++) tl.to(`#ctr-${i}`, { x: -86, backgroundColor: "#0e7c86", duration: 0.5, ease: "power3.inOut" }, 9.2);
+    tl.fromTo("#lbl-3", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.25 }, 9.7);
+
+    // Mia changes 6 to 3 and checks again.
+    tl.to(cur, { opacity: 1, x: 900, y: 600, duration: 0.01 }, 10.6);
+    tl.to(cur, { x: 560, y: 410, duration: 0.4, ease: "power2.inOut" }, 10.62);
+    tl.to("#q-d6", { opacity: 0, duration: 0.08 }, 11.1);
+    tl.fromTo("#q-d3", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.12 }, 11.35);
+    tl.to(cur, { x: 790, y: 410, duration: 0.3, ease: "power2.inOut" }, 11.45);
+    tl.to(cur, { scale: 0.85, duration: 0.06, yoyo: true, repeat: 1 }, 11.74);
+    tl.to("#q-check", { scale: 0.94, duration: 0.06, yoyo: true, repeat: 1 }, 11.74);
+    tl.to("#fb-wrong", { opacity: 0, duration: 0.15 }, 11.9);
+    tl.fromTo("#fb-right", { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 12.0);
+    tl.to(cur, { opacity: 0, duration: 0.3 }, 12.6);
+
+    // Counters leave; the next question.
+    for (let i = 1; i <= 12; i++) tl.to(`#ctr-${i}`, { opacity: 0, y: 20, duration: 0.3 }, 14 + i * 0.02);
+    tl.to(["#lbl-6b", "#lbl-3"], { opacity: 0, duration: 0.25 }, 14);
+    tl.to(["#fb-right", "#q-step-1", "#q-text-1", "#q-d3"], { opacity: 0, duration: 0.25 }, 15.8);
+    tl.fromTo(["#q-step-2", "#q-text-2"], { opacity: 0, x: 30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 16.05);
+
+    // The red Help button calls; Pip taps it and we dive in.
+    tl.fromTo("#check-help-ring", { opacity: 0.9, scale: 1 }, { opacity: 0, scale: 1.35, duration: 0.7, ease: "power2.out" }, 19.2);
+    tl.fromTo("#check-help-ring", { opacity: 0.9, scale: 1 }, { opacity: 0, scale: 1.35, duration: 0.7, ease: "power2.out", immediateRender: false }, 20.3);
+    tl.fromTo("#check-help-ring", { opacity: 0.9, scale: 1 }, { opacity: 0, scale: 1.35, duration: 0.7, ease: "power2.out", immediateRender: false }, 22.45);
+    tl.fromTo("#check-cam", { scale: 1, transformOrigin: "61px 844px" }, { scale: 7, duration: 1.15, ease: "power3.in", immediateRender: false }, 22.6);
+    tl.fromTo("#check-flood-out", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.in" }, 23.3);
+    window.__timelines["check"] = tl;
+  </script>
+</template>

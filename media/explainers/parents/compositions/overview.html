@@ -1,0 +1,119 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson.woff2") format("woff2");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson-bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+    }
+    #overview-cam {
+      position: absolute;
+      left: 240px;
+      top: 60px;
+      width: 1440px;
+      height: 900px;
+    }
+    #overview-screen {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #e8e4dc;
+      box-shadow: 0 18px 44px rgba(28, 36, 48, 0.12);
+      background: #fbfaf7;
+    }
+    #overview-page {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 1677px;
+    }
+    #overview-page > img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 1677px;
+    }
+    .ring {
+      position: absolute;
+      border: 5px solid #5b4fc4;
+      border-radius: 18px;
+      opacity: 0;
+    }
+    #overview-ring-chips {
+      left: 32px;
+      top: 260px;
+      width: 404px;
+      height: 76px;
+    }
+    #overview-ring-level {
+      left: 58px;
+      top: 412px;
+      width: 384px;
+      height: 204px;
+    }
+    #overview-ring-chart {
+      left: 58px;
+      top: 790px;
+      width: 768px;
+      height: 380px;
+    }
+    #overview-ring-switch {
+      left: 1168px;
+      top: 8px;
+      width: 124px;
+      height: 56px;
+    }
+
+  </style>
+  <div id="root" data-composition-id="overview" data-width="1920" data-height="1080">
+    <!-- Stop parent-2-overview and parent-4-progress: the Overview tab, the children, How Jane is going. -->
+    <div id="overview-cam">
+      <div id="overview-screen">
+        <div id="overview-page" data-hold>
+          <img id="overview-shot" src="assets/screens/overview.jpg" alt="Parent Overview: children, How Jane is going, Next session, Payments" />
+          <div id="overview-ring-chips" class="ring"></div>
+          <div id="overview-ring-level" class="ring"></div>
+          <div id="overview-ring-chart" class="ring"></div>
+          <div id="overview-ring-switch" class="ring"></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#overview-cam", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0);
+    tl.fromTo("#overview-ring-chips", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 1.2);
+    tl.to("#overview-ring-chips", { opacity: 0, duration: 0.3 }, 4.2);
+    tl.fromTo("#overview-ring-level", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 5.6);
+    tl.to("#overview-ring-level", { opacity: 0, duration: 0.3 }, 8.6);
+    tl.fromTo("#overview-ring-chart", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 10.6);
+    tl.to("#overview-ring-chart", { opacity: 0, duration: 0.3 }, 13.6);
+    tl.fromTo("#overview-ring-switch", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 15.4);
+    tl.to("#overview-ring-switch", { opacity: 0, duration: 0.3 }, 19.4);
+    tl.to("#overview-page", { y: -330, duration: 1.4, ease: "power2.inOut" }, 9.2);
+    tl.to("#overview-page", { y: 0, duration: 1.2, ease: "power2.inOut" }, 14.0);
+    tl.to("#overview-cam", { scale: 1.45, transformOrigin: "250px 470px", duration: 1.1, ease: "power3.inOut" }, 4.4);
+    tl.to("#overview-cam", { scale: 1, transformOrigin: "250px 470px", duration: 1.0, ease: "power3.inOut" }, 9.2);
+    tl.to("#overview-cam", { opacity: 0, x: -70, duration: 0.4, ease: "power2.in" }, 19.6);
+    window.__timelines["overview"] = tl;
+  </script>
+</template>

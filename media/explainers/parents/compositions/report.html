@@ -1,0 +1,116 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson.woff2") format("woff2");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson-bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+    }
+    #report-cam {
+      position: absolute;
+      left: 240px;
+      top: 60px;
+      width: 1440px;
+      height: 900px;
+    }
+    #report-screen {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #e8e4dc;
+      box-shadow: 0 18px 44px rgba(28, 36, 48, 0.12);
+      background: #fbfaf7;
+    }
+    #report-page {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 1133px;
+    }
+    #report-page > img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 1133px;
+    }
+    .ring {
+      position: absolute;
+      border: 5px solid #5b4fc4;
+      border-radius: 18px;
+      opacity: 0;
+    }
+    #report-ring-bell {
+      left: 1285px;
+      top: 10px;
+      width: 54px;
+      height: 54px;
+    }
+    #report-ring-work {
+      left: 290px;
+      top: 312px;
+      width: 860px;
+      height: 250px;
+    }
+    #report-ring-notes {
+      left: 290px;
+      top: 596px;
+      width: 560px;
+      height: 126px;
+    }
+    #report-ring-ask {
+      left: 293px;
+      top: 679px;
+      width: 200px;
+      height: 58px;
+    }
+
+  </style>
+  <div id="root" data-composition-id="report" data-width="1920" data-height="1080">
+    <!-- Stop parent-7-session-report: a session's page with what they worked on and the tutor's notes. -->
+    <div id="report-cam">
+      <div id="report-screen">
+        <div id="report-page" data-hold>
+          <img id="report-shot" src="assets/screens/session.jpg" alt="A past session: Attended, What they worked on, Notes from the tutor, Ask about this session" />
+          <div id="report-ring-bell" class="ring"></div>
+          <div id="report-ring-work" class="ring"></div>
+          <div id="report-ring-notes" class="ring"></div>
+          <div id="report-ring-ask" class="ring"></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#report-cam", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0);
+    tl.fromTo("#report-ring-bell", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 0.75);
+    tl.to("#report-ring-bell", { opacity: 0, duration: 0.3 }, 2.4);
+    tl.fromTo("#report-ring-work", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 1.6);
+    tl.to("#report-ring-work", { opacity: 0, duration: 0.3 }, 4.8);
+    tl.fromTo("#report-ring-notes", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 5.6);
+    tl.to("#report-ring-notes", { opacity: 0, duration: 0.3 }, 8.6);
+    tl.fromTo("#report-ring-ask", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 9.2);
+    tl.to("#report-ring-ask", { opacity: 0, duration: 0.3 }, 12.4);
+    tl.to("#report-page", { y: -150, duration: 1.2, ease: "power2.inOut" }, 4.9);
+    tl.to("#report-cam", { opacity: 0, x: -70, duration: 0.4, ease: "power2.in" }, 12.6);
+    window.__timelines["report"] = tl;
+  </script>
+</template>
