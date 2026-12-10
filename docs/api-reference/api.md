@@ -539,6 +539,21 @@ PATCH a single end is checked against the stored other end. Error words now say 
 
 ---
 
+## OPS-12 changes (super admin across centres)
+
+#### PUT /api/academic/centre-settings · …/terms · …/session-close · …/mastery-rules · …/session-reports · …/gamification · …/payment · …/supervisor-money · …/privacy
+New optional query `?centreId=` (never in the body: `centreId` in the body is still 403). A super admin's write goes to
+that centre and is audited with its `centreId`; unknown centre → 404 `{ "error": "Centre not found" }`. Any other role's
+`?centreId=` is ignored (their own centre, via `getCentreIdForQuery`). Without it, the session's centre as before.
+
+#### Pages (no API change)
+`/dashboard/supervisor/fees`, `/dashboard/supervisor/transactions`, `/dashboard/supervisor/tickets` and
+`/dashboard/supervisor/governance/audit` take `?centreId=` (a super admin: that centre, an unknown one = every centre;
+anyone else: ignored). `/admin/settings` and `/dashboard/supervisor/today` take `?centreId=` as the picked centre (a super
+admin; default the home centre). `/dashboard/supervisor/today` is now open to a super admin.
+
+---
+
 ## OPS-13 changes (centre admins decide refunds)
 
 #### POST /api/finance/refunds/[id]/approve · POST /api/finance/refunds/[id]/reject

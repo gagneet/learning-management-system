@@ -403,6 +403,13 @@ export function getActionCardsForRole(
     case "SUPER_ADMIN":
       return [
         {
+          // OPS-12: one centre at a time, picked on the page (home centre first).
+          title: "Today in the centre",
+          description: "Every session today in a centre you pick",
+          icon: createElement(CalendarDays, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/today",
+        },
+        {
           title: "All Users",
           description: "Manage users across centres",
           icon: createElement(Users, { className: "w-6 h-6" }),

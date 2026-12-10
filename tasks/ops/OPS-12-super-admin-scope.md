@@ -1,6 +1,23 @@
 # OPS-12 Super admin: which pages should be all-centre (decision for the owner)
 
-**Status (2026-12-10):** Decided (proposal as written; people in other centres stay read-only). See `tasks/DECISIONS-2026-12-10.md`.
+**Status (2026-12-10):** In review: PR #TBD. Decided (proposal as written; people in other centres stay read-only). See `tasks/DECISIONS-2026-12-10.md`.
+
+## Built
+- `lib/centre-scope.ts`: `centreOptions` (super admin: every centre, home first), `centreScope` (list scope; undefined =
+  every centre; anyone but a super admin gets `getCentreIdForQuery(session)`, so the URL can't move them), `pickedCentre`
+  (one centre for a picker; home, else the first centre when there is no home centre), `writeCentreId` (settings PUTs).
+- Fees, Transactions, Support Tickets, Audit Log: Centre column (when showing every centre) and Centre filter; row dates in
+  the row's centre zone. New invoices and fee plans still go to the home centre, so those forms show only while the home
+  centre is in view (all centres or home picked).
+- Centre Settings and Today in the centre: `CentrePicker` (GET form, `?centreId=`); every centre-settings PUT reads
+  `?centreId=` through `writeCentreId` and audits that centre. Today gains a super admin sidebar card.
+- Found on the way: the session PATCH route audited with the caller's centre; now the session's own centre.
+
+## Tests
+- `tests/api/centre-scope.test.ts`: negative (every other role passing `?centreId=` gets their own centre; unknown centre
+  ignored / 404 on write), positive (super admin all centres, filter narrows, picker), edge (super admin with no home centre).
+- `tests/api/centre-scope-writes.test.ts`: a settings write from a picked centre goes there and is audited there; a centre
+  admin's `?centreId=` is ignored; unknown centre 404; `centreId` in the body 403.
 
 ## Seen (2026-12-10)
 A super admin signs in with a home centre. Some pages already show every centre (Home overview, All Users, All Courses,

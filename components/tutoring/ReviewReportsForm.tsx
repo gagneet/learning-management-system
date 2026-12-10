@@ -9,8 +9,9 @@ import { useRouter } from "next/navigation";
 import { SaveBar, primaryButton } from "@/components/templates";
 import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
 import { checkBox, checkHint, checkRow } from "@/components/GamificationSettingsForm";
+import { centreQuery } from "@/lib/tenancy";
 
-export default function ReviewReportsForm({ initial }: { initial: boolean }) {
+export default function ReviewReportsForm({ initial, centreId }: { initial: boolean; centreId?: string }) {
   const router = useRouter();
   const [on, setOn] = useState(initial);
   const [status, setStatus] = useState<SaveState>({ kind: "idle" });
@@ -18,7 +19,7 @@ export default function ReviewReportsForm({ initial }: { initial: boolean }) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus({ kind: "saving" });
-    const res = await fetch("/api/academic/centre-settings/session-reports", {
+    const res = await fetch(`/api/academic/centre-settings/session-reports${centreQuery(centreId)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ reviewSessionReports: on }),
