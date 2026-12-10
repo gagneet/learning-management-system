@@ -1,6 +1,6 @@
 # Review 3: parent and student screens on a phone and a tablet
 
-**Status (2026-12-10):** Reviewed. Fixes in review: parent screens (M-1, M-2, M-6), ages 5–8 (M-3, M-7), other student
+**Status (2026-12-10):** Reviewed. Fixes in review: parent screens (M-1, M-2, M-6), ages 5–8 (M-3, M-7, M-10), other student
 screens (M-4, M-5, M-8, M-9). PR numbers in the table below.
 
 Part of `tasks/ops/OPS-5-review-3.md`.
@@ -38,20 +38,21 @@ Part of `tasks/ops/OPS-5-review-3.md`.
 |---|------|-------|-------|--------------------------|--------------------------|
 | M-1 | Every parent page (incl. profile, settings) | 390 | both | Page is 703–715 px wide; the header tabs run off the screen and the page scrolls sideways. | `components/shell/ParentNav.tsx`: 152 px logo + four `shrink-0` tabs + More + child switcher + bell + account in one row; the nav is `min-w-0 flex-1` with nothing to stop the tabs spilling out. |
 | M-2 | Every parent page | 820 | both | No overflow, but "Year Levels & Progress" runs under the child switcher and **Payments** and **More** are hidden behind it: Permissions and Support Tickets can't be reached from the menu. | Same row: four tabs (≈ 520 px) never fit beside the switcher below 1200 px (`SHOWN = 4`). |
-| M-3 | Every ages 5–8 page | 390 | both | Page is 436 px wide; the bottom rail runs off the right edge and the red **Help** button is cut in half. With the Courses tile (enrolled student) it would be ≈ 510 px. | `components/shell/YoungRail.tsx`: fixed 64 px tiles, 52 px avatar, 64 px Help and gaps add up to more than 390 px. |
+| M-3 | Every ages 5–8 page | 390 | both | Page is 436 px wide; the bottom rail runs off the right edge and the red **Help** button is cut in half. With the Courses tile (enrolled student) it would be ≈ 510 px. Worse than it looks: the phone widens its layout viewport to 436 × 944, so the sticky bar sits at 861–944 px, **below the visible 844 px screen** — Help and the tiles can't be seen without zooming out. | `components/shell/YoungRail.tsx`: fixed 64 px tiles, 52 px avatar, 64 px Help and gaps add up to more than 390 px. |
 | M-4 | Ages 9–13 Home | 390 | both | Page is 675 px wide; the whole column widens to fit the **Continue: …** button on one line. | `components/student-home/MiddleHome.tsx`: the page grid has no columns below `lg`, so its implicit track grows to the min-content of the `truncate` (nowrap) span, which has no `min-w-0` inside the flex button. |
 | M-5 | Ages 14+ Home | 390 | both | Page is 583 px wide; the Subjects card is 566 px. | `components/student-home/TeenHome.tsx`: same implicit grid track, sized by the Subjects table's `min-w-[520px]`, so its `overflow-x-auto` wrapper never gets to scroll. |
 | M-6 | Parent Permissions | 390 | both | The description under "Session recordings" and "Photos of written work" is squeezed into a 70 px column, one or two words a line. | `components/tutoring/ConsentSettings.tsx`: the text is `flex-1` (basis 0) in a wrapping row, so the switch (≈ 170 px) never wraps below it. |
 | M-7 | Ages 5–8 Home | 820 | both | The three plan cards sit in three ≈ 180 px columns: titles wrap to six lines and **Start** fills its button edge to edge. | `components/student-home/YoungHome.tsx`: `md:grid-cols-3` starts at 768 px, where the rail leaves about 600 px. |
 | M-8 | Ages 9–13 header | 390 | both | No **Ask for help** button on a phone; the tab row scrolls sideways with "My Sessions" cut and **More** off screen, with no sign there is more. | `components/shell/StudentTabs.tsx`: `HelpButton` is `hidden sm:inline-flex`; five tabs in an `overflow-x-auto` strip. |
 | M-9 | Parent Overview and Year Levels; 14+ Subjects; 9–13 and 5–8 level maps | both | dark | Lessons not yet done are drawn light grey or white, brighter than the done ones, so the bar reads the wrong way round; 5–8 stepping stones to come are white discs. | `components/ui/LevelProgress.tsx`: the "to do" colour `#E3E1DC` is an inline style with no dark value; the path variant uses `bg-white` with no `dark:` class. |
+| M-10 | Every ages 5–8 page | 390 | both | The account menu (avatar on the bottom bar) opens to the right of the avatar, at 372–632 px: off the screen. | `components/shell/AccountMenu.tsx`: the `rail` variant always opens `left-full`, which suits the tablet side rail but not the phone bottom bar. |
 
 ## Fixes
 
 | Findings | Fix | PR |
 |----------|-----|----|
 | M-1, M-2, M-6 | Parent header: below 768 px every tab sits under **Menu** (small logo; the child switcher shows initials, the name stays for screen readers); from 768 px Overview and Sessions show and the rest sit under **More**; all tabs from 1200 px. Permissions: the words keep a 15rem basis so the switch wraps under them. | see PR list |
-| M-3, M-7 | Ages 5–8 rail: below 768 px the tiles share the row (`flex-1`, up to 64 px), Help and the avatar shrink to 56/44 px. Home plan cards: three columns from 1024 px. | see PR list |
+| M-3, M-7, M-10 | Ages 5–8 rail: below 768 px the tiles share the row (`flex-1`, up to 64 px), Help is 56 px; the account menu opens upwards from the bottom bar. Home plan cards: three columns from 1024 px. | see PR list |
 | M-4, M-5, M-8, M-9 | `grid-cols-1` on the 9–13 and 14+ Home grids (and `min-w-0` on the truncated Continue label); 9–13 header: tabs under **Menu** below 640 px and the help button shown as **Help**; `LevelProgress` dark colours for lessons to come. | see PR list |
 
 ## Re-check on the live site after the next deploy
@@ -63,7 +64,8 @@ Same script, same accounts, both widths, both themes:
 2. 820 px, `parent1@lms.com`: Overview, Sessions, **More**, child switcher, bell and account, none overlapping; **More**
    lists Year Levels & Progress, Payments, Permissions and Support Tickets.
 3. 390 px, Permissions: each switch sits under its description; the description runs the card's width.
-4. 390 px, `student.young@lms.com`: the bottom rail fits (Help fully on screen) on Home, Learn, Stars, Map, Help.
+4. 390 px, `student.young@lms.com` (real phone or `isMobile` emulation): the bottom bar fits and stays at the bottom of the
+   visible screen (Help fully on screen) on Home, Learn, Stars, Map, Help; the avatar's menu opens upwards, on screen.
 5. 820 px, `student.young@lms.com` Home: plan cards stacked one per row.
 6. 390 px, `student.middle@lms.com` Home and `student.teen@lms.com` Home: 390 px wide; the Subjects table scrolls inside
    its card.
