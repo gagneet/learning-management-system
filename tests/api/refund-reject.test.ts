@@ -47,8 +47,8 @@ describe("POST /api/finance/refunds/[id]/reject", () => {
     expect(m(prisma.refund.updateMany)).not.toHaveBeenCalled();
   });
 
-  it("refuses anyone who may not approve refunds (centre admin, supervisor)", async () => {
-    for (const role of ["CENTER_ADMIN", "CENTER_SUPERVISOR", "TEACHER"]) {
+  it("refuses anyone who may not approve refunds (supervisor, tutor)", async () => {
+    for (const role of ["CENTER_SUPERVISOR", "TEACHER"]) {
       as(role);
       expect((await call({ reason: "no" })).status, role).toBe(403);
     }
@@ -62,7 +62,7 @@ describe("POST /api/finance/refunds/[id]/reject", () => {
     expect((await call({ reason: "no" })).status).toBe(403);
     as("FINANCE_ADMIN");
     m(prisma.refund.updateMany).mockResolvedValue({ count: 0 });
-    expect((await call({ reason: "no" })).status).toBe(400);
+    expect((await call({ reason: "no" })).status).toBe(409);
     expect(m(auditReject)).not.toHaveBeenCalled();
     m(prisma.refund.findUnique).mockResolvedValue(null);
     expect((await call({ reason: "no" })).status).toBe(404);

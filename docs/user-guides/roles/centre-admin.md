@@ -12,13 +12,14 @@ What you can do:
 - Create and edit classes and their schedules.
 - Change every part of **Centre Settings**, including whether supervisors can see money and whether session reports are reviewed.
 - Create fee plans and invoices, record payments and ask for refunds.
+- Approve or reject refunds that someone else asked for.
 - Publish a course or move it back to draft.
 - Read the admin sign-in log.
 
 What you can't do:
 
 - Make anyone a centre admin, or change another centre admin's account. Only a super admin can.
-- Approve refunds. A finance admin does that.
+- Approve or reject a refund you asked for yourself. A finance admin or another centre admin has to.
 - Change the platform curriculum or the **Skill Map**. Only a super admin can. You can change your own centre's lessons and tests.
 - Change your own role or deactivate your own account.
 
@@ -114,7 +115,15 @@ From the **Classes** list, use **Edit** to change a class and **Schedule** to se
 3. A new invoice starts as a draft. Choose **Send** in the list, or **Send invoice** on the invoice page.
 4. To record a payment, open the invoice. Under **Record a payment**, fill in the amount, **Method**, **Date** and **Reference**, then choose **Record payment**.
 
-To ask for a refund, open the invoice, choose **Request refund** next to the payment, fill in the amount and **Reason**, and choose **Submit**. A finance admin approves it.
+To ask for a refund, open the invoice, choose **Request refund** next to the payment, fill in the amount and **Reason**, and choose **Submit**. Someone else with refund approval (a finance admin or another centre admin) decides it.
+
+### Approve or reject a refund
+
+1. Open **Transactions**. The page is called **Payments & Refunds** and opens on **Refunds**. Its description says how many refunds are waiting.
+2. Find the refund. You can filter by **Status** and by date with **From** and **To**.
+3. Choose **Approve** on its row and confirm. Or choose **Reject**, type the **Reason for rejecting**, and choose **Reject refund**.
+
+You can't approve or reject your own refund request. The buttons are greyed out for those. If someone else decided the refund a moment before you, you see **Refund is not in PENDING status** and nothing changes. Every decision is recorded in the **Audit Log**.
 
 Fee plans are under **Fee plans** on the same page. Use **Create plan**, **Edit**, and **Archive** or **Reactivate**.
 

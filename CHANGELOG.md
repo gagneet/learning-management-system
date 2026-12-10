@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Centre admins approve and reject refunds** (OPS-13): `CENTER_ADMIN` has `FINANCE_REFUND_APPROVE`, so **Transactions**
+  shows them **Approve** and **Reject**. The routes still refuse your own request, another centre's refund and one
+  already decided; a refund decided by someone else a moment earlier now answers 409 (was 400).
+
 ## [2.5.0] - 2026-12-10
 
 Year 3 lesson plans complete Years 1–6; notifications and alerts made consistent: one server path for notifications, the bell redesigned, and one notice style for inline messages. No migration; no re-seed needed.

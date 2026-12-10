@@ -539,6 +539,16 @@ PATCH a single end is checked against the stored other end. Error words now say 
 
 ---
 
+## OPS-13 changes (centre admins decide refunds)
+
+#### POST /api/finance/refunds/[id]/approve · POST /api/finance/refunds/[id]/reject
+`FINANCE_REFUND_APPROVE` now includes centre admins (finance admin, centre admin, super admin). Rules unchanged: 403 for
+the caller's own request or another centre's refund (a super admin any centre). A refund that is no longer PENDING (for
+example decided by someone else a moment earlier) now answers **409** `{ "error": "Refund is not in PENDING status" }`
+(was 400). Audited as before.
+
+---
+
 ## OPS-8 changes (refunds can be rejected)
 
 #### POST /api/finance/refunds/[id]/reject
