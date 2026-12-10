@@ -533,6 +533,22 @@ Two new `type` values from the daily job `job:remindUnresolvedSessions`: `SESSIO
 - `POST /api/tickets`: `type` and `priority` are validated (400). Parents may raise `GENERAL` (shown as "Question") or `COMPLAINT` only (403 otherwise). New optional `sessionId` + `studentId` (parents only; 400 from staff): the server writes the subject ("Question about Jane's session on Wed 9 Dec · 4:00 PM") and an opening line naming child, session and tutor, assigns the ticket to the session's tutor and notifies them (`TICKET_ASKED`). 404 when the child isn't theirs, isn't booked, or the session is in another centre. Description 10–1500 characters.
 - `POST /api/tickets/[id]/comments`: a reply that isn't internal and isn't by the ticket's creator notifies the creator (`TICKET_REPLY`, linking to their own tickets page).
 
+## OPS-10 changes (moderation and the tutor's second opinion)
+
+A draft `WorkMark` sent to moderation (`moderation: true`) no longer holds the item: any other person who may mark it gets
+no 409 from `POST /api/v1/marking-queue/claim` or `POST /api/v1/marking-queue/marks`. Opening it (`claim`) answers
+`{ claimed: false }` and leaves the first marker's draft as it is; saving or releasing records the saver as the marker. A
+released mark is never re-marked (409, unchanged).
+
+#### POST /api/v1/marking-queue/flag
+New. TEACHER only (403 otherwise). Body `{ kind: "LESSON" | "HOMEWORK", itemId }` (400 for another kind or a `centreId` in the
+body). 404 when the item isn't in this tutor's queue; 409 when it is already marked, the centre has no assessor, or another
+tutor holds it. Saves (or turns the tutor's open draft into) a DRAFT `WorkMark` with `moderation: true` and the tutor as
+marker, which moves the item to the assessor. Audited (`UPDATE WorkMark`, `afterState.moderation: true`). Response
+`{ flagged: true }`.
+
+---
+
 ## v2 Changes (2.0.0-beta.9: WF-11, marking ownership)
 
 Ownership rule (`lib/marking/ownership.ts`): a centre with no `ASSESSOR` user → every item is the tutor's; otherwise paper, promotion tests and any item whose draft is flagged for moderation → the assessor; other level lessons and homework → the tutor. The owner role marks; a centre admin, supervisor or super admin may mark either. A draft `WorkMark` by someone else holds the item while that person may still mark it.
