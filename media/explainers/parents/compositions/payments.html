@@ -1,0 +1,97 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson.woff2") format("woff2");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson-bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+    }
+    #payments-cam {
+      position: absolute;
+      left: 240px;
+      top: 60px;
+      width: 1440px;
+      height: 900px;
+    }
+    #payments-screen {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #e8e4dc;
+      box-shadow: 0 18px 44px rgba(28, 36, 48, 0.12);
+      background: #fbfaf7;
+    }
+    #payments-page {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+    }
+    #payments-page > img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+    }
+    .ring {
+      position: absolute;
+      border: 5px solid #5b4fc4;
+      border-radius: 18px;
+      opacity: 0;
+    }
+    #payments-ring-totals {
+      left: 124px;
+      top: 259px;
+      width: 795px;
+      height: 143px;
+    }
+    #payments-ring-filters {
+      left: 124px;
+      top: 407px;
+      width: 204px;
+      height: 58px;
+    }
+
+  </style>
+  <div id="root" data-composition-id="payments" data-width="1920" data-height="1080">
+    <!-- Stop parent-9-payments: Outstanding, Next payment due and the All, To pay and Paid filters. -->
+    <div id="payments-cam">
+      <div id="payments-screen">
+        <div id="payments-page" data-hold>
+          <img id="payments-shot" src="assets/screens/payments.jpg" alt="Payments: Outstanding, Next payment due, All / To pay / Paid, invoices" />
+          <div id="payments-ring-totals" class="ring"></div>
+          <div id="payments-ring-filters" class="ring"></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#payments-cam", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0);
+    tl.fromTo("#payments-ring-totals", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 1.0);
+    tl.to("#payments-ring-totals", { opacity: 0, duration: 0.3 }, 4.8);
+    tl.fromTo("#payments-ring-filters", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 5.2);
+    tl.to("#payments-ring-filters", { opacity: 0, duration: 0.3 }, 9.2);
+    tl.to("#payments-cam", { opacity: 0, x: -70, duration: 0.4, ease: "power2.in" }, 9.6);
+    window.__timelines["payments"] = tl;
+  </script>
+</template>

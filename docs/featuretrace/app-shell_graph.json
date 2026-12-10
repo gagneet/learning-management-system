@@ -14,7 +14,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 576
+      "line_no": 599
     },
     {
       "file": "components/navigation/AppShell.tsx",
@@ -43,7 +43,7 @@
       "file": "components/shell/AccountMenu.tsx",
       "tag": "app-shell",
       "layer": "frontend",
-      "description": "Account button + 260 px popover: profile, settings, theme, reading & accessibility, sign out.",
+      "description": "Account button + 260 px popover: profile, settings, theme, reading & accessibility, help, sign out.",
       "data_flow": "shell user → AccountMenu → ThemeToggle (ThemeContext) · signOut (next-auth)",
       "related": [
         "components/shell/SideNav.tsx",
@@ -213,7 +213,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 259
+      "line_no": 261
     },
     {
       "file": "lib/student-band.ts",

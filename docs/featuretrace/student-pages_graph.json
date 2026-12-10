@@ -1,7 +1,7 @@
 {
   "tag": "student-pages",
   "generated_by": "repolens featuretrace map",
-  "node_count": 22,
+  "node_count": 23,
   "nodes": [
     {
       "file": "app/dashboard/student/assessment/page.tsx",
@@ -291,6 +291,21 @@
       "tests": [
         "tests/api/student-pages.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/level-test-wording.test.ts",
+      "tag": "student-pages",
+      "layer": "test",
+      "description": "OPS-9: students read the TERMS name (Level Test), never \"promotion test\".",
+      "data_flow": "student-facing source files → text check; promotionText → wording (global)",
+      "related": [
+        "lib/curriculum/terms.ts, lib/student-pages.ts, lib/student-home.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -710,6 +725,24 @@
     {
       "from": "lib/student-pages.ts",
       "to": "lib/student-band.ts (age tier)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/level-test-wording.test.ts",
+      "to": "text check; promotionText",
+      "type": "data_flow",
+      "label": "student-facing source files → text check; promotionText"
+    },
+    {
+      "from": "tests/api/level-test-wording.test.ts",
+      "to": "wording (global)",
+      "type": "data_flow",
+      "label": "text check; promotionText → wording (global)"
+    },
+    {
+      "from": "tests/api/level-test-wording.test.ts",
+      "to": "lib/curriculum/terms.ts, lib/student-pages.ts, lib/student-home.ts",
       "type": "related",
       "label": ""
     },

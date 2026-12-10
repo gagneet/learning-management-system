@@ -1,6 +1,6 @@
 // @featuretrace:skill-map — Official Australian Curriculum v9.0 content descriptions, by code.
 // Layer: domain
-// Data flow: ac9-content.json → describeCode / isKnownCode → skill map data, tutor Skill Map page (global)
+// Data flow: ac9-content.json → describeCode / isKnownCode / codeSpan → skill map data, tutor Skill Map page (global)
 // Related: lib/curriculum/ac9-content.json
 //          lib/curriculum/skill-map.ts
 // Tests: tests/api/skill-map.test.ts
@@ -20,7 +20,7 @@ export const AC9_ATTRIBUTION =
 
 const DESCRIPTIONS: Readonly<Record<string, string>> = content.descriptions;
 
-/** True for a Version 9.0 Mathematics or English F–10 content description code. */
+/** True for a Version 9.0 content description code the Skill Map uses (Mathematics and English F–10; the Science and Technologies codes band steps cite). */
 export function isKnownCode(code: string): boolean {
   return Object.hasOwn(DESCRIPTIONS, code);
 }
@@ -35,4 +35,15 @@ export function codeYear(code: string): number | null {
   const m = /^AC9[EM](F|\d{1,2})[A-Z]{1,2}\d{2}$/.exec(code);
   if (!m) return null;
   return m[1] === "F" ? 0 : Number(m[1]);
+}
+
+/**
+ * The school years a code covers: one year for English, Mathematics and Science (AC9S4U01 = Year 4); two for
+ * Technologies, which ACARA writes for bands (AC9TDE4P01 = Years 3–4; F is Foundation alone). Null for other shapes.
+ */
+export function codeSpan(code: string): { from: number; to: number } | null {
+  const m = /^AC9(E|M|S|TDE|TDI)(F|\d{1,2})[A-Z]{1,2}\d{2}$/.exec(code);
+  if (!m) return null;
+  const year = m[2] === "F" ? 0 : Number(m[2]);
+  return { from: m[1].startsWith("TD") && year > 0 ? year - 1 : year, to: year };
 }

@@ -30,6 +30,7 @@ flowchart LR
 
     subgraph n_domain["🏛 Domain"]
         n_lib_curriculum_ac9_ts{{"ac9.ts<br/><small>Official Australian Curriculum v9.0 content descri…</small>"}}
+        n_lib_curriculum_bands_ts{{"bands.ts<br/><small>CUR-12: Science, Reading, Writing and STEM steps, …</small>"}}
         n_lib_curriculum_english_ts{{"english.ts<br/><small>English F–10 Skill Map: strands, topics and steps …</small>"}}
         n_lib_curriculum_index_ts{{"index.ts<br/><small>The whole Skill Map in one place: every subject's …</small>"}}
         n_lib_curriculum_listen_in_ts{{"listen-in.ts<br/><small>Listen-in Checks: short lists a student reads or a…</small>"}}
@@ -46,9 +47,15 @@ flowchart LR
 
     subgraph n_seed["🌱 Seed"]
         n_prisma_seed_curriculum_ts[("seed-curriculum.ts<br/><small>Seeds the Skill Map, its level lessons and exercis…</small>")]
+        n_prisma_seed_level_exercises_ts[("seed-level-exercises.ts<br/><small>CUR-12: bandStepRows / seedBandSteps give each ban…</small>")]
         n_prisma_seed_skill_tutors_ts[("seed-skill-tutors.ts<br/><small>Demo intake for the Skill Map: a Mathematics tutor…</small>")]
     end
     style n_seed fill:#fef9c3,color:#854d0e
+
+    subgraph n_test["🧪 Test"]
+        n_tests_api_skill_map_bands_test_ts["skill-map-bands.test.ts<br/><small>CUR-12: Science, Reading, Writing and STEM band le…</small>"]
+    end
+    style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
     n_flow_n_app_admin_skill_map_StepEditor_tsx_0["form"]
@@ -110,10 +117,15 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_students__studentId__che_05abca1d["forms POST /api/v1/skill-checks (centre-scoped)"]
     n_flow_n_app_dashboard_tutor_students__studentId__che_d0599022 --> n_flow_n_app_dashboard_tutor_students__studentId__che_05abca1d
     n_flow_n_lib_curriculum_ac9_ts_0["ac9-content.json"]
-    n_flow_n_lib_curriculum_ac9_ts_1["describeCode / isKnownCode"]
+    n_flow_n_lib_curriculum_ac9_ts_1["describeCode / isKnownCode / codeSpan"]
     n_flow_n_lib_curriculum_ac9_ts_0 --> n_flow_n_lib_curriculum_ac9_ts_1
     n_flow_n_lib_curriculum_ac9_ts_2["skill map data, tutor Skill Map page (global)"]
     n_flow_n_lib_curriculum_ac9_ts_1 --> n_flow_n_lib_curriculum_ac9_ts_2
+    n_flow_n_lib_curriculum_bands_ts_0["BAND_MAP (topic + codes per band lesson)"]
+    n_flow_n_lib_curriculum_bands_ts_1["BAND_STEPS / bandStepFor"]
+    n_flow_n_lib_curriculum_bands_ts_0 --> n_flow_n_lib_curriculum_bands_ts_1
+    n_flow_n_lib_curriculum_bands_ts_2["seed (SkillStep, AgeAssessmentLesson.skillStepId), platformPlanErrors (global)"]
+    n_flow_n_lib_curriculum_bands_ts_1 --> n_flow_n_lib_curriculum_bands_ts_2
     n_flow_n_lib_curriculum_check_results_ts_0["POST /api/v1/skill-checks"]
     n_flow_n_lib_curriculum_check_results_ts_1["gradeCheck (papers / listen-in)"]
     n_flow_n_lib_curriculum_check_results_ts_0 --> n_flow_n_lib_curriculum_check_results_ts_1
@@ -157,18 +169,30 @@ flowchart LR
     n_flow_n_lib_curriculum_terms_ts_0["TERMS / code builders"]
     n_flow_n_lib_curriculum_terms_ts_1["skill map data, seed, tutor Skill Map page (global)"]
     n_flow_n_lib_curriculum_terms_ts_0 --> n_flow_n_lib_curriculum_terms_ts_1
-    n_flow_n_prisma_seed_curriculum_ts_0["lib/curriculum (steps, papers)"]
-    n_flow_n_prisma_seed_curriculum_ts_1["SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"]
+    n_flow_n_prisma_seed_curriculum_ts_0["lib/curriculum (steps, papers, plans)"]
+    n_flow_n_prisma_seed_curriculum_ts_1["seedTree (English, Maths; band steps via seed-level-exercises)"]
     n_flow_n_prisma_seed_curriculum_ts_0 --> n_flow_n_prisma_seed_curriculum_ts_1
-    n_flow_n_prisma_seed_curriculum_ts_2["prisma/seed.ts"]
+    n_flow_n_prisma_seed_curriculum_ts_2["SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"]
     n_flow_n_prisma_seed_curriculum_ts_1 --> n_flow_n_prisma_seed_curriculum_ts_2
-    n_flow_n_prisma_seed_curriculum_ts_3["AgeAssessmentLesson (centreId NULL) + Exercise (global)"]
+    n_flow_n_prisma_seed_curriculum_ts_3["prisma/seed.ts"]
     n_flow_n_prisma_seed_curriculum_ts_2 --> n_flow_n_prisma_seed_curriculum_ts_3
+    n_flow_n_prisma_seed_curriculum_ts_4["AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)"]
+    n_flow_n_prisma_seed_curriculum_ts_3 --> n_flow_n_prisma_seed_curriculum_ts_4
+    n_flow_n_prisma_seed_level_exercises_ts_0["prisma/seed.ts"]
+    n_flow_n_prisma_seed_level_exercises_ts_1["AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise"]
+    n_flow_n_prisma_seed_level_exercises_ts_0 --> n_flow_n_prisma_seed_level_exercises_ts_1
+    n_flow_n_prisma_seed_level_exercises_ts_2["planner lesson library; BAND_STEPS + lessons here"]
+    n_flow_n_prisma_seed_level_exercises_ts_1 --> n_flow_n_prisma_seed_level_exercises_ts_2
+    n_flow_n_prisma_seed_level_exercises_ts_3["SkillNode, SkillStep (global)"]
+    n_flow_n_prisma_seed_level_exercises_ts_2 --> n_flow_n_prisma_seed_level_exercises_ts_3
     n_flow_n_prisma_seed_skill_tutors_ts_0["prisma/seed.ts"]
     n_flow_n_prisma_seed_skill_tutors_ts_1["seedSkillTutors"]
     n_flow_n_prisma_seed_skill_tutors_ts_0 --> n_flow_n_prisma_seed_skill_tutors_ts_1
     n_flow_n_prisma_seed_skill_tutors_ts_2["User (2 tutors, 11 students) + SkillCheckResult + StudentAgeAssessment (via placeFromCheck) + Session/StudentSessionEnrollment (centre-scoped)"]
     n_flow_n_prisma_seed_skill_tutors_ts_1 --> n_flow_n_prisma_seed_skill_tutors_ts_2
+    n_flow_n_tests_api_skill_map_bands_test_ts_0["tests"]
+    n_flow_n_tests_api_skill_map_bands_test_ts_1["BAND_STEPS / bandStepFor / bandCodeProblem / codeSpan / bandStepRows / platformPlanErrors (global)"]
+    n_flow_n_tests_api_skill_map_bands_test_ts_0 --> n_flow_n_tests_api_skill_map_bands_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_admin_skill_map_StepEditor_tsx -.- n_app_api_v1_skill_steps__code__route_ts
@@ -188,6 +212,9 @@ flowchart LR
     n_app_dashboard_tutor_students__studentId__checks_page_tsx -.- n_lib_curriculum_papers_ts
     n_app_dashboard_tutor_students__studentId__checks_page_tsx -.- n_lib_curriculum_listen_in_ts
     n_lib_curriculum_ac9_ts -.- n_lib_curriculum_skill_map_ts
+    n_lib_curriculum_bands_ts -.- n_prisma_seed_level_exercises_ts
+    n_lib_curriculum_bands_ts -.- n_prisma_seed_curriculum_ts
+    n_lib_curriculum_bands_ts -.- n_lib_curriculum_ac9_ts
     n_lib_curriculum_check_results_ts -.- n_lib_curriculum_papers_ts
     n_lib_curriculum_check_results_ts -.- n_lib_curriculum_listen_in_ts
     n_lib_curriculum_english_ts -.- n_lib_curriculum_skill_map_ts
@@ -204,8 +231,11 @@ flowchart LR
     n_lib_curriculum_skill_map_ts -.- n_prisma_seed_curriculum_ts
     n_lib_curriculum_step_store_ts -.- n_app_dashboard_tutor_skill_map_page_tsx
     n_lib_curriculum_terms_ts -.- n_lib_curriculum_skill_map_ts
+    n_prisma_seed_curriculum_ts -.- n_prisma_seed_level_exercises_ts
     n_prisma_seed_curriculum_ts -.- n_lib_curriculum_index_ts
     n_prisma_seed_skill_tutors_ts -.- n_lib_curriculum_check_results_ts
+    n_tests_api_skill_map_bands_test_ts -.- n_lib_curriculum_bands_ts
+    n_tests_api_skill_map_bands_test_ts -.- n_prisma_seed_level_exercises_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
@@ -215,9 +245,11 @@ flowchart LR
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_curriculum_check_results_ts,n_lib_curriculum_step_store_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_curriculum_ac9_ts,n_lib_curriculum_english_ts,n_lib_curriculum_index_ts,n_lib_curriculum_listen_in_ts,n_lib_curriculum_maths_ts,n_lib_curriculum_papers_ts,n_lib_curriculum_skill_map_ts domainClass
+    class n_lib_curriculum_ac9_ts,n_lib_curriculum_bands_ts,n_lib_curriculum_english_ts,n_lib_curriculum_index_ts,n_lib_curriculum_listen_in_ts,n_lib_curriculum_maths_ts,n_lib_curriculum_papers_ts,n_lib_curriculum_skill_map_ts domainClass
+    classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
+    class n_tests_api_skill_map_bands_test_ts testClass
     classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
-    class n_prisma_seed_curriculum_ts,n_prisma_seed_skill_tutors_ts seedClass
+    class n_prisma_seed_curriculum_ts,n_prisma_seed_level_exercises_ts,n_prisma_seed_skill_tutors_ts seedClass
     classDef configClass fill:#99f6e4,stroke:#9ca3af,color:#134e4a
     class n_lib_curriculum_terms_ts configClass
 ```

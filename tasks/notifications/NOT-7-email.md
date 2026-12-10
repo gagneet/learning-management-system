@@ -13,6 +13,7 @@ An email is a copy of a notification, with the same words and link, in one plain
 - No email without an address; no email for staff-only types unless asked.
 
 ## Tests
-- Negative: no host → no send, row still written; a user without an email → no send.
+- Negative: no host → no send, row still written; a user without an email → no send; a name or title with `\r\n` or
+  over 200 characters is cleaned (line breaks removed, trimmed) before it goes into the subject or body.
 - Positive: subject and body for `SESSION_REPORT_READY` match the in-app title, message and link.
 - Edge: a link with a query string is kept whole.

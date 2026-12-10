@@ -27,7 +27,7 @@ export function FeatureTemplate({ feature }: { feature: Feature }) {
             </h1>
             <p className="max-w-[56ch] text-lg leading-relaxed text-ink-2 dark:text-gray-300">{feature.intro}</p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/contact" className={pillPrimary}>
+              <Link href="/contact#book" className={pillPrimary}>
                 Book a demo
               </Link>
               <Link href="/login" className={pillSecondary}>

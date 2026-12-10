@@ -1380,9 +1380,12 @@ model Refund {
   requestedById String
   requestedBy   User   @relation("RequestedRefunds", fields: [requestedById], references: [id])
 
+  /// Whoever decided it (approved or rejected; OPS-8)
   approvedById String?
   approvedBy   User?     @relation("ApprovedRefunds", fields: [approvedById], references: [id])
   approvedAt   DateTime?
+  /// Why it was turned down (OPS-8); null unless REJECTED
+  rejectionReason String? @db.Text
 
   approvalRequestId String?          @unique
   approvalRequest   ApprovalRequest? @relation(fields: [approvalRequestId], references: [id])
@@ -2696,4 +2699,35 @@ model SkillCheckResult {
 
   @@index([centreId, studentId])
   @@index([studentId, kind, createdAt])
+}
+
+// @featuretrace:marketing-site — A Book a demo / enquiry from the public site (WEB-1). Global: it reaches the platform owner, not a centre.
+enum EnquiryKind {
+  PARENT
+  CENTRE
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model Enquiry {
+  id        String        @id @default(cuid())
+  kind      EnquiryKind
+  name      String
+  email     String
+  phone     String?
+  yearLevel Int? // child's school year, 0 = Foundation, 1–10 (parents only)
+  location  String? // suburb, or the centre's name and suburb
+  message   String?       @db.Text
+  consentAt DateTime // when the visitor ticked the privacy consent
+  status    EnquiryStatus @default(NEW)
+  ipAddress String? // proxy-set client IP (lib/request-ip.ts), for the per-IP limit
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([ipAddress, createdAt])
 }

@@ -76,7 +76,7 @@ export default function AboutPage() {
           <p>
             See <Link href="/features" className={proseLink}>what the platform does</Link>, read{" "}
             <Link href="/privacy" className={proseLink}>how we handle data</Link>, or{" "}
-            <Link href="/contact" className={proseLink}>contact us</Link> to book a demo.
+            <Link href="/contact#book" className={proseLink}>book a demo</Link>.
           </p>
         </DocSection>
       </DocPage>

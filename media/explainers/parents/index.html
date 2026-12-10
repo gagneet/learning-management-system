@@ -1,0 +1,72 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[{"id":"ground","type":"color","label":"Ground","default":"#FBFAF7"}]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Your child's tutoring, at a glance: Kestrel's tour</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #fbfaf7;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #bg {
+        position: absolute;
+        inset: 0;
+        background: var(--ground);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Pip's first lesson (GD-5, storyline A, parents' cut): Kestrel walks a parent through the parent tour:
+         choosing a password, the Overview, Absent or late?, a session's page, Year levels, Payments. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="89" data-width="1920" data-height="1080">
+      <div id="bg"></div>
+
+      <div id="invite" data-composition-id="invite" data-composition-src="compositions/invite.html" data-start="0" data-duration="13.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="overview" data-composition-id="overview" data-composition-src="compositions/overview.html" data-start="13.5" data-duration="20" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="absent" data-composition-id="absent" data-composition-src="compositions/absent.html" data-start="33.5" data-duration="14" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="report" data-composition-id="report" data-composition-src="compositions/report.html" data-start="47.5" data-duration="13" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="levels" data-composition-id="levels" data-composition-src="compositions/levels.html" data-start="60.5" data-duration="11" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="payments" data-composition-id="payments" data-composition-src="compositions/payments.html" data-start="71.5" data-duration="10" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+      <div id="endcard" data-composition-id="endcard" data-composition-src="compositions/endcard.html" data-start="81.5" data-duration="7.5" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+
+      <div id="kestrel" data-composition-id="kestrel" data-composition-src="compositions/kestrel.html" data-start="0" data-duration="89" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 5"></div>
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="89" data-track-index="3" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index: 9"></div>
+
+      <audio id="music" class="clip" src="assets/audio/music.mp3" data-start="0" data-duration="89" data-track-index="10" data-volume="0.3" data-fade-in="0.4" data-fade-out="3"></audio>
+
+      <!-- Sound on visible actions; each clip starts so its peak lands just after the picture. -->
+      <audio id="sfx-page-1" class="clip" src="assets/audio/page.mp3" data-start="9.047" data-duration="0.48" data-track-index="11" data-volume="1.2"></audio>
+      <audio id="sfx-page-2" class="clip" src="assets/audio/page.mp3" data-start="13.167" data-duration="0.48" data-track-index="11" data-volume="1.0"></audio>
+      <audio id="sfx-whoosh-1" class="clip" src="assets/audio/whoosh.mp3" data-start="33.187" data-duration="0.95" data-track-index="12" data-volume="0.3"></audio>
+      <audio id="sfx-page-3" class="clip" src="assets/audio/page.mp3" data-start="47.167" data-duration="0.48" data-track-index="11" data-volume="1.1"></audio>
+      <audio id="sfx-whoosh-2" class="clip" src="assets/audio/whoosh.mp3" data-start="60.187" data-duration="0.95" data-track-index="12" data-volume="0.28"></audio>
+      <audio id="sfx-page-4" class="clip" src="assets/audio/page.mp3" data-start="71.167" data-duration="0.48" data-track-index="11" data-volume="1.0"></audio>
+      <audio id="sfx-page-5" class="clip" src="assets/audio/page.mp3" data-start="81.267" data-duration="0.48" data-track-index="11" data-volume="0.9"></audio>
+      <audio id="sfx-click-1" class="clip" src="assets/audio/click.mp3" data-start="8.628" data-duration="0.06" data-track-index="13" data-volume="1.0"></audio>
+      <audio id="sfx-click-2" class="clip" src="assets/audio/click.mp3" data-start="12.328" data-duration="0.06" data-track-index="13" data-volume="1.0"></audio>
+      <audio id="sfx-click-3" class="clip" src="assets/audio/click.mp3" data-start="37.148" data-duration="0.06" data-track-index="13" data-volume="1.0"></audio>
+      <audio id="sfx-bell" class="clip" src="assets/audio/bell.mp3" data-start="48.179" data-duration="0.68" data-track-index="14" data-volume="3.6"></audio>
+      <audio id="sfx-flutter" class="clip" src="assets/audio/flutter.mp3" data-start="83.815" data-duration="2.1" data-track-index="15" data-volume="2.6"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

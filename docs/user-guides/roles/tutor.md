@@ -8,8 +8,8 @@ your students' work and tell families how it went. Most of the work happens in t
 
 Your sidebar starts with **Home**, then your most-used pages: **Today's Sessions**, **My Students**, **Marking Queue**
 and **Help Requests**. The rest follow: **Plan Session**, **Lesson Builder**, **All Sessions**, **Session History**,
-**Content Library**, **Create Assessment**, **Catch-up Packages**, **Support Tickets**, **Assessment Grid** and
-**Class Assessment**.
+**Content Library**, **Create Assessment**, **Catch-up Packages**, **Support Tickets**, **Assessment Grid**, **Skill Map**
+and **Class Assessment**.
 
 ## Your Home
 
@@ -60,9 +60,11 @@ still owe from earlier days are listed at the top under **Wrap-ups outstanding f
    students. You can't go above your centre's maximum.
 5. Tick the students. Each shows their subjects and levels. If a student has more than one subject, pick the one this
    session is for.
-6. Check the plan items. Each student gets their own plan from their current level: computer practice, time with
+6. In the **Library**, a lesson with a lesson plan has a **Plan** button: it opens the plan beside
+   the planner.
+7. Check the plan items. Each student gets their own plan from their current level: computer practice, time with
    you, and written work. Your one-to-one times are staggered so you see one student at a time.
-7. Press **Create session and plans**.
+8. Press **Create session and plans**.
 
 If a student is already booked at that time, you are told. To book them anyway, tick **Book them anyway** and create
 the session again.
@@ -89,13 +91,21 @@ each worksheet.
 5. Click a tile to focus on that student. Opening it counts as a visit. In focus you can:
    - mark the register with **Here today?** (**In room**, **Online** or **Not here**)
    - answer their help request
-   - see **Today's plan** and change it under **Edit plan**
+   - see **Today's plan** and change it under **Edit plan**. A level lesson with a lesson plan has a **Plan** button
+     that opens the plan beside the console.
    - give a star under **Recognise effort** (**Kept trying**, **Great strategy**, **Checked own work** or **Helped the
      group**). The student sees it straight away.
    - write a private **Note** for their record and press **Add note**
    - add a **Photo of [name]'s paper work**, and mark paper work
-   - read their **Work record** for this session
+   - read their **Work record** for this session. When a student opens a lesson's online lesson from their plan, it
+     shows **Opened the lesson**, and **Finished Try one** once they have done its practice question.
 6. If a student marked absent turns up and starts working, a banner offers **Mark [name] late**.
+
+Students can open a level lesson's online lesson with **Learn the lesson**: **Learn**, **See it** (worked examples),
+**Try one** (one question from the plan's guided practice), then the **Quick Check**. It shows them the plan's
+objective, explanation, new words and worked examples. It never shows the note for a stuck student or the practice
+answers. They can skip straight to the Quick Check if you have already taught it. Opening it and Try one are noted in the
+work record, not marked.
 
 A plan item marked **Says finished** means the student pressed finished but there is no photo of the work yet.
 
@@ -171,6 +181,10 @@ the top. Opening an item claims it, so nobody else marks it at the same time.
 5. Press **Mark complete** (lessons), **Save grade** (homework) or **Save mark** (paper). For a lesson that needs more
    work, press **Needs revision**.
 
+Not sure about a lesson or homework? If your centre has an assessor, tick **Send to an assessor for a second opinion**
+and press **Send to assessor** instead. The assessor marks it, and it leaves your queue. Paper work already goes to the
+assessor.
+
 Below the queue are students who need attention (started one of your courses but under half way) and students who
 haven't started.
 
@@ -197,11 +211,28 @@ Past results are listed under **Results**.
 
 ### Use the Skill Map
 
-The **Skill Map** (open **Resources**, then **Skill Map**, at /dashboard/tutor/skill-map) shows every step in English
-and Mathematics from Foundation to Year 10. Pick a subject and year. For each step you can open its **Quick Check** with
-answers, hints and worked solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). Each year
+The **Skill Map** (**Skill Map** in your sidebar, at /dashboard/tutor/skill-map) shows every step in English
+and Mathematics from Foundation to Year 10. Pick a subject and year. For each step you can open its **Lesson plan** (when it has one:
+objective, timings, warm-up, teaching with worked examples, practice, fast finisher and what to do if a student is
+stuck; **Lesson plan to print** shows it on its own page), open its **Quick Check** with answers, hints and worked
+solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). Each year
 also has papers to print: **Starting Point Check, Form A**, **Form B** and the **Level Test**, as a
 **Tutor copy (with answers)** or **Student copy (no answers)**.
+
+#### Print a lesson pack
+
+A step with a lesson plan also has **Lesson pack to print** (open the step's **Lesson plan** to find it). The pack is a
+worksheet in three tiers: **Getting there** (the plan's practice to do together), **On track** (the plan's practice to do
+on their own) and **Stretch** (the fast finisher and more of the step's questions), 10 to 15 questions in all.
+
+1. Press **Student copy**, then **Print the student copy**, and print one for each student. It has room for a name and the date, and space to write.
+   Foundation to Year 2 sheets use large type.
+2. Press **Answer copy**, then **Print the answer copy**, and print one for yourself. It starts with your lesson plan on its own page, then the same
+   worksheet with every answer.
+3. For Mathematics, press **New numbers** for a sheet with different numbers. Print the student and answer copies
+   without pressing it in between, so the answers match.
+
+Only staff can open a pack. Each sheet carries the step code and the same QR code as the Practice Sheet.
 
 ### Promote a student
 

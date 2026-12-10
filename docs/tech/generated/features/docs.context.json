@@ -5,12 +5,20 @@
   "note": "A feature group is a route area named by its first path segment, not a business feature.",
   "pages": [
     {
+      "route": "/docs/{role}",
+      "file": "app/docs/[role]/page.tsx"
+    },
+    {
       "route": "/docs",
       "file": "app/docs/page.tsx"
     }
   ],
   "endpoints": [],
   "files": [
+    {
+      "path": "app/docs/[role]/page.tsx",
+      "layer": "frontend"
+    },
     {
       "path": "app/docs/page.tsx",
       "layer": "frontend"

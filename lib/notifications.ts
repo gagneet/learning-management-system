@@ -55,6 +55,11 @@ export interface NotificationTemplate {
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 }
 
+/** An in-app path: starts with one "/" (never "//" or a scheme). */
+function inApp(path: unknown): path is string {
+  return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//');
+}
+
 export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
   HELP_REQUEST: {
     type: 'HELP_REQUEST',
@@ -95,7 +100,8 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     type: 'TICKET_REPLY',
     title: 'Reply to your question',
     getMessage: (data) => `${data.replierName} replied to "${data.subject}".`,
-    getLink: (data) => `${data.basePath}/${data.ticketId}`,
+    // basePath is the asker's own tickets page; anything not in-app falls back to the staff list.
+    getLink: (data) => `${inApp(data.basePath) ? data.basePath : '/dashboard/supervisor/tickets'}/${data.ticketId}`,
     priority: 'MEDIUM',
   },
   // Phase 4 — Assessment Engine

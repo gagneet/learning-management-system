@@ -1,6 +1,15 @@
 # LP-3 The online lesson for the student
 
-**Status (2026-12-10):** Todo. Needs LP-1.
+**Status (2026-12-10):** Done (2.4.0, PR #169). Needs LP-1.
+
+Built as: page `/dashboard/student/lessons/[lessonId]` (`?item=` = the plan item it was opened from), reached from
+**Learn the lesson** on the level lesson page and on the session's **Now** box; `GET/POST /api/v1/student-lessons/[lessonId]`;
+screens and the Try one check in `lib/curriculum/student-lesson.ts`, access in `student-lesson-db.ts`. "Noted on the plan
+item" = work-record events `LESSON_OPENED` / `LESSON_TRY_DONE` (activityId = plan item), shown in the tutor console's work
+record; no schema change. Try one is the plan's first guided item: plan answers are written for tutors, so only a short
+answer (a number, a word, a short sentence) is checked by the computer; any other answer is shown to compare against.
+Access: a lesson at the student's current level in their centre, or one on their own plan item (a tutor may plan a lesson
+from another level).
 
 ## Goal
 Before a Quick Check, a student can open the lesson: **Learn** (the explanation and new words), **See it** (worked examples,

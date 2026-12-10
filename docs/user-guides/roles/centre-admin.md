@@ -27,13 +27,13 @@ What you can't do:
 When you sign in you land on **Centre overview** for your centre. Pick **Week**, **Term** or **Year**.
 
 - **Key figures**: **Active students**, **Attendance**, **Avg group size**, **Lessons marked**, revenue for the period (for example **Revenue, this term**) and **Outstanding** fees.
-- A banner appears when refund requests are waiting for approval.
+- A banner appears when refund requests are waiting for a decision. Its **Review** link opens **Transactions**, showing the pending refunds.
 - **Student progress vs. level** and **Revenue & outstanding fees** charts.
 - **Tutor utilisation** and **Marking backlog** (target 48 hours).
 - **At-risk students** and **Students without a level placement**.
 - **Export report** downloads the overview as a spreadsheet file (CSV).
 
-The sidebar lists **Home**, then **Today in the centre**, **Classes**, **Class Assessment** and **Approvals**, then **Session reports**, **Manage Users**, **Assessment Analytics**, **Assessment KPIs**, **Assessment Risk**, **Assessment Levels**, **Help Requests**, **Support Tickets**, **Audit Log**, **Admin Login Logs**, **Transactions**, **Centre Settings** and **Fees & Invoices**.
+The sidebar lists **Home**, then **Today in the centre**, **Classes**, **Class Assessment** and **Approvals**, then **Session reports**, **Manage Users**, **Assessment Analytics**, **Assessment KPIs**, **Assessment Risk**, **Assessment Levels**, **Help Requests**, **Support Tickets**, **Audit Log**, **Admin Login Logs**, **Transactions**, **All Courses**, **Centre Settings** and **Fees & Invoices**.
 
 ## How do I…
 
@@ -120,7 +120,7 @@ Fee plans are under **Fee plans** on the same page. Use **Create plan**, **Edit*
 
 ### Publish a course or move it to draft
 
-The **All Courses** page is open to you but isn't in your sidebar. Go to `/admin/courses`.
+Open **All Courses** in your sidebar (`/admin/courses`).
 
 1. Find the course. Filter by status if it helps.
 2. Choose **Publish** or **Move to draft** on its row.

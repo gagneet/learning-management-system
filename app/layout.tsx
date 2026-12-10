@@ -1,3 +1,4 @@
+// @featuretrace:marketing-site — Root metadata: base URL, description, Open Graph and Twitter cards (WEB-7).
 // @featuretrace:theme-mode — Boot script paints the saved theme on <html> before hydration (no flash).
 // Layer: frontend
 // Data flow: localStorage.themeMode → <html class=theme-*|dark>
@@ -7,10 +8,18 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { lexend, inter, atkinson, jetbrains } from "./fonts";
 import { Providers } from "@/components/Providers";
+import { siteUrl } from "@/lib/marketing/site";
 
+const DESCRIPTION =
+  "Small-group English and Maths tutoring, Foundation to Year 10. Each child works on their own lesson, the tutor sees when they are stuck, and parents get session reports.";
+
+// WEB-7: base URL for absolute links, and the card shown when a page is shared (app/opengraph-image.tsx).
 export const metadata: Metadata = {
-  title: "AetherLearn - Learning Management System",
-  description: "A comprehensive LMS for managing courses, users, and learning content with gamification, academic intelligence, and multi-centre management",
+  metadataBase: new URL(siteUrl()),
+  title: "AetherLearn | Small-group tutoring for children and centres",
+  description: DESCRIPTION,
+  openGraph: { siteName: "AetherLearn", locale: "en_AU", type: "website", description: DESCRIPTION },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: '/aetherlearn-favicon.ico',
     apple: '/aetherlearn-favicon.png',

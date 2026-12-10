@@ -1,0 +1,182 @@
+{
+  "tag": "refund-reject",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 5,
+  "nodes": [
+    {
+      "file": "app/api/finance/_lib/shared.ts",
+      "tag": "refund-reject",
+      "layer": "service",
+      "description": "rejectRefund: PENDING → REJECTED with the reason, then auditReject.",
+      "data_flow": "reject route → rejectRefund (refund row by id, caller already checked the centre) → auditReject (centre-scoped)",
+      "related": [
+        "app/api/finance/refunds/[id]/reject/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/refund-reject.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/finance/refunds/[id]/reject/route.ts",
+      "tag": "refund-reject",
+      "layer": "router",
+      "description": "OPS-8: turn down a pending refund (reason required), by whoever may approve it; audited.",
+      "data_flow": "Transactions → POST /api/finance/refunds/[id]/reject { reason } → FINANCE_REFUND_APPROVE + validateCentreAccess",
+      "related": [
+        "app/api/finance/_lib/shared.ts (rejectRefund), app/dashboard/supervisor/transactions/page.tsx,",
+        "components/finance/FinanceForms.tsx (RejectRefundButton)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/refund-reject.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/supervisor/transactions/page.tsx",
+      "tag": "refund-reject",
+      "layer": "frontend",
+      "description": "Pending refunds get Approve and Reject; a rejected row shows its reason.",
+      "data_flow": "refundsWhere (centre) → rows → ActionButton / RejectRefundButton (centre-scoped)",
+      "related": [
+        "lib/list-specs.ts, components/list/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/finance/FinanceForms.tsx",
+      "tag": "refund-reject",
+      "layer": "frontend",
+      "description": "RejectRefundButton: reason field → POST /api/finance/refunds/[id]/reject → refresh.",
+      "data_flow": "Transactions row → RejectRefundButton → reject route (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/refund-reject.test.ts",
+      "tag": "refund-reject",
+      "layer": "test",
+      "description": "OPS-8: whoever may approve a refund may reject it, with a reason, audited.",
+      "data_flow": "tests → POST /api/finance/refunds/[id]/reject → rejectRefund (centre-scoped)",
+      "related": [
+        "app/api/finance/refunds/[id]/reject/route.ts, app/api/finance/_lib/shared.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/finance/_lib/shared.ts",
+      "to": "rejectRefund (refund row by id, caller already checked the centre)",
+      "type": "data_flow",
+      "label": "reject route → rejectRefund (refund row by id, caller already checked the centre)"
+    },
+    {
+      "from": "app/api/finance/_lib/shared.ts",
+      "to": "auditReject (centre-scoped)",
+      "type": "data_flow",
+      "label": "rejectRefund (refund row by id, caller already checked the centre) → auditReject (centre-scoped)"
+    },
+    {
+      "from": "app/api/finance/_lib/shared.ts",
+      "to": "app/api/finance/refunds/[id]/reject/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/finance/refunds/[id]/reject/route.ts",
+      "to": "POST /api/finance/refunds/[id]/reject { reason }",
+      "type": "data_flow",
+      "label": "Transactions → POST /api/finance/refunds/[id]/reject { reason }"
+    },
+    {
+      "from": "app/api/finance/refunds/[id]/reject/route.ts",
+      "to": "FINANCE_REFUND_APPROVE + validateCentreAccess",
+      "type": "data_flow",
+      "label": "POST /api/finance/refunds/[id]/reject { reason } → FINANCE_REFUND_APPROVE + validateCentreAccess"
+    },
+    {
+      "from": "app/api/finance/refunds/[id]/reject/route.ts",
+      "to": "app/api/finance/_lib/shared.ts (rejectRefund), app/dashboard/supervisor/transactions/page.tsx,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/finance/refunds/[id]/reject/route.ts",
+      "to": "components/finance/FinanceForms.tsx (RejectRefundButton)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/transactions/page.tsx",
+      "to": "rows",
+      "type": "data_flow",
+      "label": "refundsWhere (centre) → rows"
+    },
+    {
+      "from": "app/dashboard/supervisor/transactions/page.tsx",
+      "to": "ActionButton / RejectRefundButton (centre-scoped)",
+      "type": "data_flow",
+      "label": "rows → ActionButton / RejectRefundButton (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/supervisor/transactions/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/finance/FinanceForms.tsx",
+      "to": "RejectRefundButton",
+      "type": "data_flow",
+      "label": "Transactions row → RejectRefundButton"
+    },
+    {
+      "from": "components/finance/FinanceForms.tsx",
+      "to": "reject route (centre-scoped)",
+      "type": "data_flow",
+      "label": "RejectRefundButton → reject route (centre-scoped)"
+    },
+    {
+      "from": "tests/api/refund-reject.test.ts",
+      "to": "POST /api/finance/refunds/[id]/reject",
+      "type": "data_flow",
+      "label": "tests → POST /api/finance/refunds/[id]/reject"
+    },
+    {
+      "from": "tests/api/refund-reject.test.ts",
+      "to": "rejectRefund (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/finance/refunds/[id]/reject → rejectRefund (centre-scoped)"
+    },
+    {
+      "from": "tests/api/refund-reject.test.ts",
+      "to": "app/api/finance/refunds/[id]/reject/route.ts, app/api/finance/_lib/shared.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

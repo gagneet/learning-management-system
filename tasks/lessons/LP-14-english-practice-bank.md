@@ -1,0 +1,30 @@
+# LP-14 English practice bank: questions apart from the Quick Check
+
+**Status (2026-12-10):** Todo. Needs LP-4 (done in 2.4.0). Found while building LP-4.
+
+## Problem
+Each English step in `lib/curriculum/english.ts` has one fixed bank of four questions, and that bank is also the step's
+Quick Check. Mathematics makes new numbers for each variant, so its practice never repeats the check. English cannot, so:
+- the **Stretch** tier of the lesson pack (LP-4) prints the Quick Check questions the student is about to sit;
+- the Practice Sheet does the same;
+- a student who practises has already seen the Quick Check.
+
+## Goal
+Every English step gets a **practice bank** kept apart from its Quick Check, so practice and paper never give the check away.
+
+## Scope
+- A `practice` list on each English step (at least 6 questions, the same kinds and answer-key fields as the Quick Check:
+  `hint` and `explanation` stay answer-key only, stripped by `publicQuestions()`).
+- Lesson pack Stretch tier and the Practice Sheet take English questions from `practice`, never from the Quick Check bank.
+  Mathematics is unchanged.
+- Written as content, F–10, one PR per band if it is large (F–2, 3–6, 7–10), following `content-brief` rules: Australian
+  spelling, v9.0 codes, no repeated question on one sheet.
+
+## Acceptance
+- No English pack or Practice Sheet contains a question that is in the step's Quick Check.
+- Every English step has at least 6 practice questions that parse and grade with `checkOneAnswer`.
+
+## Tests
+- Negative: a practice question identical to a Quick Check question fails a content test; a step with fewer than 6 fails.
+- Positive: the Stretch tier for an English step draws only from `practice`; Maths Stretch unchanged.
+- Edge: a step whose practice bank is shorter than the tier asks for gives a shorter sheet, never a repeat.

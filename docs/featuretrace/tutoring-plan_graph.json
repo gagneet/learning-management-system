@@ -183,9 +183,11 @@
       "tag": "tutoring-plan",
       "layer": "seed",
       "description": "Seeded level curriculum content: exercises for English/Maths; Science, Reading, Writing and STEM lessons and exercises.",
-      "data_flow": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)",
+      "data_flow": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise → planner lesson library; BAND_STEPS + lessons here → SkillNode, SkillStep (global)",
       "related": [
         "prisma/seed.ts",
+        "lib/curriculum/bands.ts",
+        "prisma/seed-curriculum.ts",
         "app/dashboard/tutor/planner/page.tsx"
       ],
       "toggle": null,
@@ -553,19 +555,37 @@
     },
     {
       "from": "prisma/seed-level-exercises.ts",
-      "to": "AgeAssessmentLesson (centreId NULL) + Exercise",
+      "to": "AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise",
       "type": "data_flow",
-      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise"
+      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise"
     },
     {
       "from": "prisma/seed-level-exercises.ts",
-      "to": "planner lesson library (global)",
+      "to": "planner lesson library; BAND_STEPS + lessons here",
       "type": "data_flow",
-      "label": "AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)"
+      "label": "AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise → planner lesson library; BAND_STEPS + lessons here"
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "SkillNode, SkillStep (global)",
+      "type": "data_flow",
+      "label": "planner lesson library; BAND_STEPS + lessons here → SkillNode, SkillStep (global)"
     },
     {
       "from": "prisma/seed-level-exercises.ts",
       "to": "prisma/seed.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "lib/curriculum/bands.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "prisma/seed-curriculum.ts",
       "type": "related",
       "label": ""
     },

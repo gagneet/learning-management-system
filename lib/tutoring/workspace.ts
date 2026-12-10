@@ -1,4 +1,5 @@
 // @featuretrace:tutoring-workspace — Loads one student's own session: their plan, the item to work on now, open help request.
+// @featuretrace:lesson-plans — LP-3: each item says whether its level lesson has a plan (lessonId), for "Learn the lesson".
 // Layer: service
 // Data flow: /dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)
 // Related: app/dashboard/student/session/[sessionId]/page.tsx
@@ -8,6 +9,7 @@
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
 import { DEFAULT_TIMEZONE, isValidTimeZone } from "@/lib/academic/timezone";
 import type { PlanItemKind, PlanItemStatus, Prisma, PrismaClient, SessionMode, SessionStatus } from "@prisma/client";
+import { lessonPlanOf } from "@/lib/curriculum/lesson-plan";
 
 
 /** The item in progress, else the first still to do (by order); null when nothing is left. */
@@ -27,6 +29,8 @@ export interface WorkspaceItem {
   /** Only set when the exercise is still active. */
   exerciseId: string | null;
   exerciseTitle: string | null;
+  /** LP-3: the item's level lesson when it has a lesson plan, for "Learn the lesson". */
+  lessonId?: string | null;
 }
 
 export interface StudentWorkspaceView {
@@ -80,7 +84,8 @@ const SELECT = {
       status: true,
       exerciseId: true,
       exercise: { select: { title: true, isActive: true } },
-      ageLesson: { select: { title: true } },
+      ageLessonId: true,
+      ageLesson: { select: { title: true, centreId: true, estimatedMinutes: true, contentData: true, skillStep: { select: { code: true, isActive: true } } } },
     },
     orderBy: { order: "asc" },
   },
@@ -126,6 +131,7 @@ export async function loadStudentWorkspace(
       status: i.status,
       exerciseId: i.exercise?.isActive ? i.exerciseId : null,
       exerciseTitle: i.exercise?.isActive ? i.exercise.title : null,
+      lessonId: i.ageLessonId && i.ageLesson && lessonPlanOf(i.ageLesson) ? i.ageLessonId : null,
     }));
   const s = row.session;
   const register = s.attendanceRecords?.[0];

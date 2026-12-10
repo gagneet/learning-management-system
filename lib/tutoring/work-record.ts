@@ -1,4 +1,5 @@
 // @featuretrace:tutoring-work-record — The one writer of the student work record (append-only ActivityLog).
+// @featuretrace:lesson-plans — LP-3: LESSON_OPENED and LESSON_TRY_DONE note the student's online lesson on the plan item.
 // Layer: service
 // Data flow: exercise/help/note/paper/plan routes → recordWork → ActivityLog (centre-scoped)
 // Related: app/api/v1/exercises/[id]/start/route.ts
@@ -21,6 +22,9 @@ export const WORK_EVENTS = [
   "PLAN_ACTIVITY_STARTED",
   "PLAN_ACTIVITY_COMPLETED",
   "TUTOR_VISIT",
+  // LP-3: the student opened a level lesson from a plan item, and finished its Try one question.
+  "LESSON_OPENED",
+  "LESSON_TRY_DONE",
 ] as const;
 export type WorkEvent = (typeof WORK_EVENTS)[number];
 

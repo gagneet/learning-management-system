@@ -143,7 +143,7 @@ export async function loadQueue(centreId: string, viewerRole: string): Promise<Q
       ...i,
       draft: d ? { scores: rubric.map((r) => r.score), feedback: d.feedback ?? "", moderation: d.moderation } : null,
       owner: markOwner({ kind: i.kind, flagged: d?.moderation ?? false }, hasAssessor),
-      claim: d ? { markerId: d.markerId, markerName: d.marker.name, markerRole: d.marker.role } : null,
+      claim: d ? { markerId: d.markerId, markerName: d.marker.name, markerRole: d.marker.role, moderation: d.moderation } : null,
     };
   }).filter((i) => visibleTo(viewerRole, i.owner));
 }

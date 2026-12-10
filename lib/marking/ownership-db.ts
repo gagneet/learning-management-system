@@ -35,7 +35,7 @@ export async function markState(kind: MarkKind, itemId: string | null, centreId:
   const draft = m?.status === "DRAFT" ? m : null;
   return {
     owner: markOwner({ kind, flagged: draft?.moderation ?? false }, hasAssessor),
-    claim: draft && { markerId: draft.markerId, markerName: draft.marker.name, markerRole: draft.marker.role },
+    claim: draft && { markerId: draft.markerId, markerName: draft.marker.name, markerRole: draft.marker.role, moderation: draft.moderation },
     released: m?.status === "RELEASED",
   };
 }
@@ -73,6 +73,9 @@ export async function claimItem(input: {
   const block = blockFor(user, s);
   if (block) return { ok: false, ...block };
   if (!claimsOnOpen(user.role, s.owner) || s.claim?.markerId === user.id) return { ok: true, claimed: false };
+  // OPS-10: a draft sent to moderation stays the first marker's until the second marker saves (saveMark records them).
+  // ponytail: no lock between two second markers (last save wins, release is compare-and-set); add a moderatorId if they clash.
+  if (s.claim?.moderation) return { ok: true, claimed: false };
   if (s.claim) {
     // Compare-and-set on the old marker, so two new owners opening at once can't both take it.
     const { count } = await prisma.workMark.updateMany({ where: { kind, itemId, status: "DRAFT", markerId: s.claim.markerId }, data: { markerId: user.id } });
@@ -81,6 +84,40 @@ export async function claimItem(input: {
   try {
     await prisma.workMark.create({
       data: { centreId, kind, itemId, studentId: input.studentId, submittedAt: input.submittedAt, markerId: user.id, rubric: [], status: "DRAFT" },
+      select: { id: true },
+    });
+    return { ok: true, claimed: true };
+  } catch (e) {
+    if (isUnique(e)) return { ok: false, status: 409, error: TAKEN };
+    throw e;
+  }
+}
+
+/**
+ * OPS-10: the tutor sends their own item to the assessor for a second opinion: a DRAFT WorkMark flagged for moderation,
+ * which moves it to the assessor (markOwner) and out of the tutor's queue. The caller checks the item is theirs and that
+ * the centre has an assessor, and audits.
+ */
+export async function flagForModeration(input: {
+  user: { id: string; role: string };
+  centreId: string;
+  kind: MarkKind;
+  itemId: string;
+  studentId: string;
+  submittedAt: Date | null;
+}): Promise<ClaimResult> {
+  const { user, centreId, kind, itemId } = input;
+  const s = await markState(kind, itemId, centreId);
+  if (s.released) return { ok: false, status: 409, error: "This work has already been marked." };
+  const block = blockFor(user, s);
+  if (block) return { ok: false, ...block };
+  if (s.claim) {
+    const { count } = await prisma.workMark.updateMany({ where: { kind, itemId, status: "DRAFT" }, data: { moderation: true, markerId: user.id } });
+    return count === 1 ? { ok: true, claimed: true } : { ok: false, status: 409, error: TAKEN };
+  }
+  try {
+    await prisma.workMark.create({
+      data: { centreId, kind, itemId, studentId: input.studentId, submittedAt: input.submittedAt, markerId: user.id, rubric: [], status: "DRAFT", moderation: true },
       select: { id: true },
     });
     return { ok: true, claimed: true };

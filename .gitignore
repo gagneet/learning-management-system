@@ -69,3 +69,6 @@ ecosystem.config.js.backup
 
 # TC-8 paper-work uploads (private; served via /api/academic/paper-work/[id]/file)
 /uploads/
+
+# Explainer MP4s and posters are placed on the server, not committed (WEB-6, GD-5)
+/public/videos/

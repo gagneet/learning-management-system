@@ -17,6 +17,7 @@ export function PlayerHeader({
   segments,
   current = 0,
   readText,
+  readLabel,
 }: {
   exitHref: string;
   exitLabel?: string;
@@ -26,6 +27,8 @@ export function PlayerHeader({
   current?: number;
   /** What Read aloud says; omit to hide it. */
   readText?: string;
+  /** Read aloud's label, e.g. "Read to me" for ages 5–8. */
+  readLabel?: string;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-3 sm:gap-4">
@@ -41,7 +44,7 @@ export function PlayerHeader({
         {segments && segments.length > 0 && <ProgressSegments states={segments} current={current} />}
       </div>
       <div className="ml-auto flex items-center gap-3 md:ml-0">
-        {readText && <ReadAloudButton text={readText} />}
+        {readText && <ReadAloudButton text={readText} label={readLabel} />}
         <Link
           href="/dashboard/student/help"
           className="flex h-11 items-center gap-2 rounded-full border-2 border-[#E5484D] bg-white px-[18px] text-[15px] font-semibold text-[#C2362B] hover:bg-[#FDECEA] dark:bg-gray-800 dark:text-red-300"
