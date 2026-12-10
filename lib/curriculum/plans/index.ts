@@ -10,5 +10,12 @@
 import type { LessonPlan } from "../lesson-plan";
 import { ENGLISH_1_PLANS } from "./english-1";
 import { MATHS_1_PLANS } from "./maths-1";
+import { ENGLISH_3_PLANS } from "./english-3";
+import { MATHS_3_PLANS } from "./maths-3";
 
-export const PLATFORM_PLANS: Readonly<Record<string, LessonPlan>> = { ...ENGLISH_1_PLANS, ...MATHS_1_PLANS };
+export const PLATFORM_PLANS: Readonly<Record<string, LessonPlan>> = {
+  ...ENGLISH_1_PLANS,
+  ...MATHS_1_PLANS,
+  ...ENGLISH_3_PLANS,
+  ...MATHS_3_PLANS,
+};

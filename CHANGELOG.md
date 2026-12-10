@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Year 3 lesson plans** (LP-8): a full 45-minute plan for each of the 14 Year 3 steps (6 English, 8 Mathematics) in
+  `lib/curriculum/plans/english-3.ts` and `maths-3.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
+  concrete → pictorial → abstract; English is I do, we do, you do; four English plans read the Year 3 passage (wombats).
+  Every number sentence is re-checked by `tests/api/lesson-plan-content.test.ts`. Not yet reviewed by a teacher.
+
 ## [2.3.0] - 2026-12-10
 
 Lesson plans for tutors (with all of Year 1 written), the role guides and a first-visit tour inside the app, and fixes for the
