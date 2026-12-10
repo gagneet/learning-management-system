@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- **Parent guide** (OPS-18): `docs/user-guides/roles/parent.md` explains **Year level pending** (a level not yet matched
+  to a school Year; nothing to do) and what happens when the centre can't add a child to a full session
+  ("Session is full: capacity N, …", shown to staff, not to parents).
+
 ### Changed
 - **Approvals: who decides** (OPS-17, ux): on **Approval Requests**, a pending request the viewer can't decide carries a
   grey **Waiting for a centre admin** label (**a super admin** for a move to centre admin, **a finance admin or centre
