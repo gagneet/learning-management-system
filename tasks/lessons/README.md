@@ -37,7 +37,7 @@ Practice Sheet.
 | LP-8 | Content: Year 3 | Content | LP-1 | Todo |
 | [LP-9](LP-9-content-year-4.md) | Content: Year 4, English 6 + Mathematics 8 lessons | Content | LP-1 | In review: PR #164 |
 | LP-10 | Content: Year 5 | Content | LP-1 | Todo |
-| LP-11 | Content: Year 6 | Content | LP-1 | Todo |
+| [LP-11](LP-11-content-year-6.md) | Content: Year 6 | Content | LP-1 | In review: PR #165 |
 | [LP-12](LP-12-stem-science.md) | Content: STEM and Science, Foundation–Year 2 and Years 3–5 bands (+ Year 6 from the 6–8 band) | Content | LP-1, CUR-12 | Todo |
 | LP-13 | Content: Reading and Writing, the same bands as LP-12 | Content | LP-1, CUR-12 | Todo |
 

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Year 6 lesson plans** (LP-11): a full lesson plan for every Year 6 step, 6 English and 8 Mathematics, shown on the
+  Skill Map step page, the planner and the live console. Three English plans read the Year 6 passage (Market Street).
+  Written for AetherLearn and waiting on a teacher's review. No re-seed needed: platform plans are read from code.
+
 - **Year 4 lesson plans** (LP-9): a full lesson plan for each of the 14 Year 4 Skill Map steps (6 English, 8
   Mathematics), shown on the step page, the planner and the live console. Not yet reviewed by a teacher. No re-seed
   needed: platform plans are read from code.
