@@ -1,0 +1,20 @@
+# OPS-14 Keep demo data apart from the real organisation
+
+**Status (2026-12-10):** Part 1 todo; part 2 needs the owner (demo address, second database). Decided in
+`tasks/DECISIONS-2026-12-10.md` (13). Labels security, database; milestone 5.
+
+## Found
+- `prisma/seed.ts` deletes every row of about 50 tables before writing the demo.
+- Production lists the demo logins, including the super admin (`DEMO_LOGINS: 'true'` in `ecosystem.config.cjs`).
+
+## Part 1: the seed cannot erase a real organisation (build now)
+- A demo centre is marked (for example `Center.settings.demo: true`, written by the seed; no migration).
+- The seed stops before deleting anything when any centre without the mark exists, and prints why; an explicit
+  `SEED_ALLOW_REAL_DATA=1` overrides (for a throwaway copy only). `seed:check` reports unmarked centres.
+- Tests: refuses with one unmarked centre; runs on an empty database and on a demo-only one; the override works.
+
+## Part 2: two deployments (needs the owner)
+- Demo: its own database (`lms_demo`), its own PM2 app and port, its own address, `DEMO_LOGINS` on, re-seeded per release.
+- Real: `lms_production` cleared of demo data once, `DEMO_LOGINS` off, never re-seeded, first organisation and centres
+  created by the super admin, the super admin password set by the owner.
+- Deploy script: migrate both databases, seed only the demo one.

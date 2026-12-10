@@ -1,6 +1,6 @@
 # OPS-11 Forgot password (design only; needs the owner's sign-off)
 
-**Status (2026-12-10):** Todo, design proposed. Labels security, enhancement; milestone 5. Not built: it needs a security
+**Status (2026-12-10):** Todo, design approved (see `tasks/DECISIONS-2026-12-10.md`); ships switched off until email works. Labels security, enhancement; milestone 5. Not built: it needs a security
 review and working email (OPS-4).
 
 ## Seen (2026-12-10)
