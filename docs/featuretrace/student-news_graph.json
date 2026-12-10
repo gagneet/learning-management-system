@@ -1,0 +1,152 @@
+{
+  "tag": "student-news",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 3,
+  "nodes": [
+    {
+      "file": "components/student-home/NewsCard.tsx",
+      "tag": "student-news",
+      "layer": "frontend",
+      "description": "NOT-6: the News card. Ages 5–8: a picture per notice, large type, \"Well done!\" on good news. Ages 9–13: a plain list.",
+      "data_flow": "takeStudentNews (own unread rows, already marked read) → NewsCard → each notice links to its in-app `link` (global)",
+      "related": [
+        "lib/student-news.ts",
+        "components/notification-icons.ts (iconFor, the bell's icons)",
+        "components/student-home/YoungHome.tsx",
+        "components/student-home/MiddleHome.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-news.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/student-news.ts",
+      "tag": "student-news",
+      "layer": "service",
+      "description": "NOT-6: the News card on the student Home (ages 5–13): the student's own unread notices, marked read when shown.",
+      "data_flow": "app/dashboard/student/page.tsx (session user id) → takeStudentNews → prisma.notification (own rows only; global) → NewsCard",
+      "related": [
+        "components/student-home/NewsCard.tsx",
+        "lib/notifications-db.ts (writes the rows)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-news.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-news.test.ts",
+      "tag": "student-news",
+      "layer": "test",
+      "description": "NOT-6: the News card on the student Home (ages 5–13) shows the student's own unread notices and marks them read.",
+      "data_flow": "tests → lib/student-news.ts (takeStudentNews, mocked prisma) · components/student-home/NewsCard.tsx (global)",
+      "related": [
+        "lib/student-news.ts",
+        "components/student-home/NewsCard.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "components/student-home/NewsCard.tsx",
+      "to": "NewsCard",
+      "type": "data_flow",
+      "label": "takeStudentNews (own unread rows, already marked read) → NewsCard"
+    },
+    {
+      "from": "components/student-home/NewsCard.tsx",
+      "to": "each notice links to its in-app `link` (global)",
+      "type": "data_flow",
+      "label": "NewsCard → each notice links to its in-app `link` (global)"
+    },
+    {
+      "from": "components/student-home/NewsCard.tsx",
+      "to": "lib/student-news.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/NewsCard.tsx",
+      "to": "components/notification-icons.ts (iconFor, the bell's icons)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/NewsCard.tsx",
+      "to": "components/student-home/YoungHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/student-home/NewsCard.tsx",
+      "to": "components/student-home/MiddleHome.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-news.ts",
+      "to": "takeStudentNews",
+      "type": "data_flow",
+      "label": "app/dashboard/student/page.tsx (session user id) → takeStudentNews"
+    },
+    {
+      "from": "lib/student-news.ts",
+      "to": "prisma.notification (own rows only; global)",
+      "type": "data_flow",
+      "label": "takeStudentNews → prisma.notification (own rows only; global)"
+    },
+    {
+      "from": "lib/student-news.ts",
+      "to": "NewsCard",
+      "type": "data_flow",
+      "label": "prisma.notification (own rows only; global) → NewsCard"
+    },
+    {
+      "from": "lib/student-news.ts",
+      "to": "components/student-home/NewsCard.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/student-news.ts",
+      "to": "lib/notifications-db.ts (writes the rows)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-news.test.ts",
+      "to": "lib/student-news.ts (takeStudentNews, mocked prisma) · components/student-home/NewsCard.tsx (global)",
+      "type": "data_flow",
+      "label": "tests → lib/student-news.ts (takeStudentNews, mocked prisma) · components/student-home/NewsCard.tsx (global)"
+    },
+    {
+      "from": "tests/api/student-news.test.ts",
+      "to": "lib/student-news.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-news.test.ts",
+      "to": "components/student-home/NewsCard.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}
