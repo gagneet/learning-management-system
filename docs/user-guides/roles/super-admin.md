@@ -129,6 +129,9 @@ Open **Admin Login Logs**. Search by email, name or IP, and filter by result. Ea
 - Dates and times are shown in the centre's time zone.
 - Supervisors don't see money unless a centre admin turns on **Supervisors can see the centre's money** in that centre's settings.
 - Staff never set or see passwords. People choose their own from an invitation link, which works once for 7 days.
+- **Forgot password?** on the sign-in page appears only when `EMAIL_SERVER_HOST` and `NEXTAUTH_URL` are set. Without them
+  the page says "Ask your centre for a new sign-in link" and `/forgot-password` is not found. The link it emails works once,
+  for 30 minutes. Limits: 3 requests an hour per address, 10 per IP address. Every request gets the same answer.
 - Deactivating is never deleting. History stays.
 
 ## Getting help

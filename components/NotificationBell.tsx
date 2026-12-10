@@ -3,39 +3,17 @@
 // Layer: frontend
 // Data flow: NotificationProvider (GET /api/notifications every 30 s) → bell → POST /api/notifications/[id]/read, /read-all, DELETE (own rows; global)
 // Related: components/NotificationProvider.tsx
+//          components/notification-icons.ts (iconFor, shared with the student News card)
 //          lib/notifications.ts (templates, severityWord, newArrivalsText)
 // Tests: tests/api/notification-bell.test.ts
 import { createElement, useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Award, Bell, CalendarCheck, CalendarClock, CalendarX, ClipboardCheck, Clock, FileText, Inbox, LifeBuoy,
-  MessageCircleQuestion, MessageSquareReply, TrendingUp, type LucideIcon,
-} from 'lucide-react';
+import { Bell, Inbox } from 'lucide-react';
 import { useNotifications } from './NotificationProvider';
-import { newArrivalsText, severityWord, type Notification, type NotificationType } from '@/lib/notifications';
+import { iconFor } from './notification-icons';
+import { newArrivalsText, severityWord, type Notification } from '@/lib/notifications';
 
-/** One icon per type: a new type without an icon fails the type check. */
-const ICONS: Record<NotificationType, LucideIcon> = {
-  HELP_REQUEST: LifeBuoy,
-  ACHIEVEMENT_EARNED: Award,
-  CHILD_BADGE_EARNED: Award,
-  ABSENCE_WITHDRAWN: CalendarCheck,
-  TICKET_ASKED: MessageCircleQuestion,
-  TICKET_REPLY: MessageSquareReply,
-  ASSESSMENT_READY_FOR_PROMOTION: TrendingUp,
-  ASSESSMENT_LESSON_SUBMITTED: ClipboardCheck,
-  ASSESSMENT_PROMOTED: TrendingUp,
-  ABSENCE_REPORTED: CalendarX,
-  ATTENDANCE_NOTICE: CalendarClock,
-  SESSION_REPORT_READY: FileText,
-  SESSION_UNRESOLVED: Clock,
-  SESSIONS_UNRESOLVED_CENTRE: Clock,
-};
-
-/** Older rows may carry a type that is no longer sent: they get the bell. */
-export function iconFor(type: string): LucideIcon {
-  return ICONS[type as NotificationType] ?? Bell;
-}
+export { iconFor };
 
 /** Left rule colour by priority (non-text mark, from NEED_STATES via Tailwind `need-*`). */
 const RULE: Record<Notification['priority'], string> = {

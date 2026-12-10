@@ -11,6 +11,8 @@ import { LevelProgress } from "@/components/ui/LevelProgress";
 import type { PlanItemKind } from "@prisma/client";
 import type { HomeworkTone } from "@/lib/student-home";
 import type { StudentHomeView } from "@/lib/student-home-data";
+import type { NewsItem } from "@/lib/student-news";
+import NewsCard from "./NewsCard";
 import { TERMS } from "@/lib/curriculum/terms";
 
 const CARD = "flex flex-col rounded-card-student border border-[#E2E8E6] bg-white dark:border-gray-700 dark:bg-gray-800";
@@ -44,7 +46,7 @@ function Section({ title, icon, aside, children, className = "" }: { title: stri
   );
 }
 
-export default function MiddleHome({ view }: { view: StudentHomeView }) {
+export default function MiddleHome({ view, news = [] }: { view: StudentHomeView; news?: NewsItem[] }) {
   const { firstName, today, homework, levels, tutorNote, weeklyRun, groupGoal } = view;
   const [main, ...others] = levels;
   const hw = homework.slice(0, 3);
@@ -159,6 +161,7 @@ export default function MiddleHome({ view }: { view: StudentHomeView }) {
         </div>
 
         <div className="flex flex-col gap-6">
+          <NewsCard items={news} tier="tier2" />
           {main && (
             <section className="flex flex-col gap-4 rounded-card-student bg-role-student px-[26px] py-6 text-white dark:bg-teal-900">
               <div className="flex items-center gap-2.5">

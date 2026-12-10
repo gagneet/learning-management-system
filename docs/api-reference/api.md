@@ -362,6 +362,18 @@ deactivated accounts all get the same 410 `{ "error" }`. The link is marked used
 (`updateMany` where `usedAt` is null), so a second accept gets 410. 200 `{ "ok": true }`; the page then opens
 `/login?password=set`. Audited as an update of the user (no password). Page: `/invite/{token}`.
 
+#### POST /api/auth/forgot-password (no sign-in; OPS-11)
+404 `{ "error": "Not found" }` unless `EMAIL_SERVER_HOST` and `NEXTAUTH_URL` are set. Body `{ "email" }`. Always 200
+`{ "message": "If that address has an account, we've emailed a link to set a new password. It works once, for 30 minutes." }`:
+the same for a known, unknown, deactivated or rate-limited address and for a malformed body. All work runs after the
+response (`after()`), so timing doesn't depend on the address either: each request is stored in `PasswordResetRequest`
+(user id or null, client IP from `clientIp`; no address), then, for an active account under both limits (3 an hour per
+account, 10 an hour per IP, counted from those rows across processes; no lockout), older unused invitations for the person
+expire, a new `Invitation` (sha256 only, `createdById` = the person, 30 minutes) is created, the link
+`{NEXTAUTH_URL}/invite/{token}` is emailed and the request is audited (`Invitation` create, no token). Unknown addresses
+leave no audit row. Page: `/forgot-password`. Accepting the link is `POST /api/invitations/accept`, which also sets
+`User.passwordChangedAt`: sessions signed in before it end at their next refresh (within 5 minutes).
+
 #### POST /api/v1/people/import
 Centre admin, supervisor (and super admin, in their session's centre). Body `{ "csv", "mode": "dry-run" | "apply" }`. Columns:
 `parent_name, parent_email, parent_phone (optional), student_name, student_email, date_of_birth (YYYY-MM-DD), school_year

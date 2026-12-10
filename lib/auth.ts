@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
-import { signInBlocked } from "@/lib/people";
+import { passwordChangedSince, signInBlocked } from "@/lib/people";
 import bcrypt from "bcryptjs";
 import type { Role } from "@prisma/client";
 import {
@@ -90,6 +90,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.centerName = user.centerName;
         token.themePreference = user.themePreference;
         token.refreshedAt = Date.now();
+        token.signedInAt = Date.now();
         return token;
       }
 
@@ -105,10 +106,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (token.sub && Date.now() - refreshedAt > ROLE_REFRESH_INTERVAL_MS) {
         const current = await prisma.user.findUnique({
           where: { id: token.sub },
-          select: { role: true, centerId: true, deactivatedAt: true, center: { select: { name: true } } },
+          select: { role: true, centerId: true, deactivatedAt: true, passwordChangedAt: true, center: { select: { name: true } } },
         });
         if (!current || signInBlocked(current)) {
           return null; // user deleted or deactivated (R2-5a): invalidate the session within 5 minutes
+        }
+        if (passwordChangedSince(current, token.signedInAt)) {
+          return null; // OPS-11: password set from a link after this sign-in: end the session
         }
         token.role = current.role;
         token.centerId = current.centerId;
