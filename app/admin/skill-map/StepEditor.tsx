@@ -7,6 +7,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { inputClass, labelClass, primaryButton } from "@/components/templates";
+import { FormMessage } from "@/components/ui/Banner";
 
 export function StepEditor({ code, title, goal, codes, isActive }: { code: string; title: string; goal: string; codes: string[]; isActive: boolean }) {
   const router = useRouter();
@@ -59,7 +60,7 @@ export function StepEditor({ code, title, goal, codes, isActive }: { code: strin
         Offered to tutors and planned in lessons
       </label>
       <p className="flex items-center gap-3 sm:justify-end">
-        {message && <span role={message.ok ? "status" : "alert"} className={`text-sm ${message.ok ? "text-ink-2 dark:text-gray-300" : "text-red-700 dark:text-red-300"}`}>{message.text}</span>}
+        <FormMessage as="span" tone={message?.ok ? "done" : "error"}>{message?.text}</FormMessage>
         <button type="submit" disabled={busy} className={primaryButton}>{busy ? "Saving…" : "Save step"}</button>
       </p>
     </form>

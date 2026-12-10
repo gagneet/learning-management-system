@@ -19,6 +19,7 @@ import { formatInZone } from "@/lib/academic/timezone";
 import type { PlanItemKind, PlanItemStatus } from "@prisma/client";
 import type { StudentWorkspaceView, WorkspaceItem } from "@/lib/tutoring/workspace";
 import { HELP_ALREADY_OPEN, helpOpenText } from "@/lib/help-requests";
+import { Banner } from "@/components/ui/Banner";
 
 const KIND: Record<PlanItemKind, { label: string; Icon: LucideIcon }> = {
   COMPUTER: { label: "On the computer", Icon: Laptop },
@@ -112,11 +113,7 @@ export default function StudentWorkspace({ ws, young = false }: { ws: StudentWor
         </p>
       )}
 
-      {error && (
-        <p role="alert" className="rounded-xl border border-[#F2C4BF] bg-[#FDECEA] px-4 py-3 text-[#8A2F28] dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
-          {error}
-        </p>
-      )}
+      {error && <Banner tone="danger">{error}</Banner>}
 
       <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-6">

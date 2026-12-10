@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
+import { FormMessage } from "@/components/ui/Banner";
 
 const UNDO_MS = 6000;
 
@@ -96,7 +97,7 @@ export default function GoalActions({
           <label htmlFor={`goal-${id}-date`} className={labelClass}>By when (optional)</label>
           <input id={`goal-${id}-date`} type="date" min={todayKey} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
         </div>
-        {error && <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">{error}</p>}
+        <FormMessage>{error}</FormMessage>
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy || !draft.trim()} className={primaryButton}>{busy ? "Saving…" : "Save"}</button>
           <button type="button" onClick={() => setEditing(false)} className={secondaryButton}>Cancel</button>
@@ -124,7 +125,7 @@ export default function GoalActions({
           <button type="button" onClick={remove} aria-label={`Remove '${text}'`} className={secondaryButton}>Remove</button>
         )}
       </div>
-      {error && <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">{error}</p>}
+      <FormMessage>{error}</FormMessage>
     </div>
   );
 }

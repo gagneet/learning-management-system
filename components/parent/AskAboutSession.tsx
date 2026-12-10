@@ -10,6 +10,7 @@ import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PARENT_TICKET_TYPES, ticketTypeWord } from "@/components/tickets/ticketUi";
 import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates/FormPage";
+import { FormMessage } from "@/components/ui/Banner";
 
 export default function AskAboutSession({ sessionId, studentId, childName }: { sessionId: string; studentId: string; childName: string }) {
   const router = useRouter();
@@ -64,11 +65,7 @@ export default function AskAboutSession({ sessionId, studentId, childName }: { s
         <label htmlFor={`${id}-description`} className={labelClass}>Your question for the tutor</label>
         <textarea id={`${id}-description`} name="description" required minLength={10} maxLength={1500} rows={4} className={inputClass} />
       </div>
-      {error && (
-        <p role="alert" className="text-sm text-[#B42318] dark:text-red-300">
-          {error}
-        </p>
-      )}
+      <FormMessage>{error}</FormMessage>
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={busy} className={primaryButton}>
           {busy ? "Sending…" : "Send to the tutor"}

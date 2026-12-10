@@ -68,6 +68,17 @@ export const NEED_STATES: Record<NeedStateId, NeedStateTokens> = {
   done: { label: "Done", solid: "#8A9099", tint: "#F5F4F1", border: "#E3E1DC" },
 };
 
+/**
+ * NOT-3: notice colours for Banner, FormMessage and the notification bell (tasks/notifications/README.md, severity → token).
+ * Tints are the need-state tints; ink reads at ≥ 4.5:1 on the tint and on white.
+ */
+export const NOTICE_TONES = {
+  danger: { tint: NEED_STATES.help.tint, line: "#F4C7C2", ink: "#9B2A20" },
+  warning: { tint: NEED_STATES.stuck.tint, line: "#EBD9A4", ink: "#6B4E05" },
+  info: { tint: NEED_STATES.waiting.tint, line: "#C9D8F0", ink: "#1E4A94" },
+  success: { tint: NEED_STATES.on_track.tint, line: "#CFE6D8", ink: "#1F5C39" },
+} as const;
+
 /** Chart series. */
 export const SERIES = {
   behind2: "#C2362B",

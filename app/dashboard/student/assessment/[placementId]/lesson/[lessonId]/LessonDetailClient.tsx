@@ -14,6 +14,7 @@ import { PlayerHeader } from "@/components/exercises/player/PlayerHeader";
 import { GoalsCard, PanelCard, type Goal } from "@/components/exercises/player/parts";
 import { ToolsCard } from "@/components/exercises/player/ToolsCard";
 import { BreakPrompt } from "@/components/exercises/player/BreakPrompt";
+import { Banner } from "@/components/ui/Banner";
 
 interface Props {
   placementId: string;
@@ -97,20 +98,19 @@ export function LessonDetailClient({
   const shortDate = (iso: string | null) => formatInZone(iso, timeZone, "date");
   const [currentStatus, setCurrentStatus] = useState(completion?.status ?? "NOT_STARTED");
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  // NOT-3: the result stays on screen until the next action (no toast on a timer).
+  const [notice, setNotice] = useState<{ message: string; type: "success" | "error" } | null>(null);
   const [showSubmitForm, setShowSubmitForm] = useState(false);
   const [timeSpent, setTimeSpent] = useState<string>(String(lesson.estimatedMinutes));
 
   const lessonBasePath = `/dashboard/student/assessment/${placementId}/lesson`;
   const lessonHref = `${lessonBasePath}/${lesson.id}`;
 
-  const showToast = (message: string, type: "success" | "error") => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3500);
-  };
+  const showNotice = (message: string, type: "success" | "error") => setNotice({ message, type });
 
   const updateStatus = async (newStatus: string, timeSpentMinutes?: number) => {
     setLoading(true);
+    setNotice(null);
     try {
       const res = await fetch(`/api/v1/student-placements/${placementId}/lesson-completions`, {
         method: "POST",
@@ -121,7 +121,7 @@ export function LessonDetailClient({
         const data = await res.json();
         setCurrentStatus(data.data.status);
         setShowSubmitForm(false);
-        showToast(
+        showNotice(
           newStatus === "IN_PROGRESS"
             ? "Lesson started."
             : newStatus === "SUBMITTED"
@@ -131,10 +131,10 @@ export function LessonDetailClient({
         );
       } else {
         const err = await res.json().catch(() => ({}));
-        showToast(err.error ?? "Couldn't update the lesson. Please try again.", "error");
+        showNotice(err.error ?? "Couldn't update the lesson. Please try again.", "error");
       }
     } catch {
-      showToast("Network error. Please try again.", "error");
+      showNotice("Couldn't reach the server. Check your connection and try again.", "error");
     } finally {
       setLoading(false);
     }
@@ -214,16 +214,7 @@ export function LessonDetailClient({
 
   return (
     <main className="mx-auto flex w-full max-w-[1360px] flex-col gap-7 px-4 pb-12 pt-8 sm:px-10">
-      {toast && (
-        <div
-          role={toast.type === "error" ? "alert" : "status"}
-          className={`fixed right-4 top-20 z-50 flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-popover ${
-            toast.type === "success" ? "bg-[#1F5C39]" : "bg-[#8A2F28]"
-          }`}
-        >
-          {toast.message}
-        </div>
-      )}
+      {notice && <Banner tone={notice.type === "success" ? "success" : "danger"}>{notice.message}</Banner>}
 
       <PlayerHeader
         exitHref="/dashboard/student/assessment"

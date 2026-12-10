@@ -19,6 +19,7 @@ import { ageLabel, isPastSla } from "@/lib/marking/queue";
 import { rubricFor } from "@/lib/marking/rubrics";
 import { beingMarkedBy, OWNER_LABEL } from "@/lib/marking/ownership";
 import { autoScoreOf, KIND_LABEL, rowKey, rubricToScore, suggestedScore, type TutorMarkKind, type TutorMarkRow } from "@/lib/marking/tutor-queue";
+import { FormMessage } from "@/components/ui/Banner";
 
 const KIND_ICON: Record<TutorMarkKind, LucideIcon> = { lesson: BookOpen, paper: FileText, homework: ClipboardList };
 const PROMPTS = [
@@ -389,11 +390,7 @@ function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void 
         </span>
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-need-help dark:text-red-300">
-          {error}
-        </p>
-      )}
+      <FormMessage>{error}</FormMessage>
 
       <div className={`mt-auto grid gap-2 ${row.kind === "lesson" ? "grid-cols-[1fr_1.4fr]" : "grid-cols-1"}`}>
         {row.kind === "lesson" && (

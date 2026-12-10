@@ -21,6 +21,7 @@ import { masteryPoints } from "@/lib/config/gamification";
 import { LevelProgress } from "@/components/ui/LevelProgress";
 import { LevelGapBar } from "@/components/tutoring/LevelGapBar";
 import { DataTable, TD, TH, inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
+import { FormMessage } from "@/components/ui/Banner";
 
 
 // Type definitions based on Prisma schema
@@ -412,11 +413,7 @@ export function StudentProfileClient({
         <Segmented label="Sections" value={activeTab} onChange={setActiveTab} options={TABS.map((t) => ({ value: t, label: TAB_LABEL[t] }))} />
       </div>
 
-      {formError && (
-        <p role="alert" className="text-sm text-need-help dark:text-red-300">
-          {formError}
-        </p>
-      )}
+      <FormMessage>{formError}</FormMessage>
 
       {activeTab === "overview" && (
         <div className="flex flex-col gap-6">

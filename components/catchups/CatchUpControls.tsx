@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CatchUpStatus } from "@prisma/client";
 import { allowedCatchUpMoves, catchUpResources, type CatchUpResource } from "./transitions";
+import { Banner } from "@/components/ui/Banner";
 
 const LABEL: Record<CatchUpStatus, string> = {
   PENDING: "Mark pending",
@@ -55,11 +56,7 @@ export default function CatchUpControls({ id, status, isStaff, notes, resources 
 
   return (
     <section className="bg-white dark:bg-gray-800 rounded-xl shadow p-6 space-y-6">
-      {error && (
-        <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 px-4 py-2">
-          {error}
-        </p>
-      )}
+      {error && <Banner tone="danger">{error}</Banner>}
       {moves.length > 0 && (
         <div className="flex flex-wrap gap-3">
           {moves.map((m) => (

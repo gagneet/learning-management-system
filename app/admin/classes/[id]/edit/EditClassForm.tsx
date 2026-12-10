@@ -8,6 +8,7 @@ import type { ClassCohort } from "@prisma/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SCHOOL_YEARS } from "@/lib/admin/class-years";
+import { FormMessage } from "@/components/ui/Banner";
 
 interface Teacher {
   id: string;
@@ -68,7 +69,7 @@ export function EditClassForm({ classData, teachers }: EditClassFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {error && <div role="alert" className="text-red-600 text-sm dark:text-red-300">{error}</div>}
+      <FormMessage>{error}</FormMessage>
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Name</label>
         <input

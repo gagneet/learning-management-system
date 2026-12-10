@@ -32,7 +32,7 @@ import PaperMarkForm, { type PaperView } from "@/components/tutoring/PaperMarkFo
 import PaperUpload from "@/components/tutoring/PaperUpload";
 import HelpRequestActions from "@/components/help/HelpRequestActions";
 import { helpActions } from "@/lib/help-requests";
-import { Banner } from "@/components/ui/Banner";
+import { Banner, FormMessage } from "@/components/ui/Banner";
 import { Segmented } from "@/components/ui/Segmented";
 import { NEED_STATES } from "@/lib/design/tokens";
 import { STAR_REASONS } from "@/lib/rewards/stars";
@@ -345,11 +345,7 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
         </Banner>
       )}
 
-      {error && (
-        <p role="alert" className="px-4 pt-4 text-sm text-[#9B2A20] dark:text-red-300 sm:px-7">
-          {error}
-        </p>
-      )}
+      <FormMessage className="px-4 pt-4 sm:px-7">{error}</FormMessage>
 
       <div className="grid gap-5 px-4 pt-5 sm:px-7 lg:grid-cols-[minmax(0,1fr)_300px]">
         <NeedsYouNow tiles={needsYouNow(tiles)} videoHref={session.videoHref} onOpen={openFocus} />
@@ -502,9 +498,9 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
                 ))}
               </div>
               {starGiven?.enrollmentId === focused.enrollmentId && (
-                <p role="status" className="text-xs text-need-ok dark:text-green-300">
+                <FormMessage tone="done" size="xs">
                   Star given: {starGiven.label}. {focused.studentName.split(" ")[0]} will see it straight away.
-                </p>
+                </FormMessage>
               )}
             </div>
 

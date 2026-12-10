@@ -26,6 +26,7 @@ import { PlayerHeader } from "./player/PlayerHeader";
 import { FeedbackPanel, FractionVisual, GoalsCard, HandedInTries, ITEM_STATE_CLASS, OptionButton, type Goal, type ItemState } from "./player/parts";
 import { ToolsCard } from "./player/ToolsCard";
 import { BreakPrompt } from "./player/BreakPrompt";
+import { Banner } from "@/components/ui/Banner";
 
 type Answer = { selectedOption?: number; answer?: string };
 /** `attempt.itemSupport` (R2-8): tries per question, shown after hand-in. */
@@ -143,11 +144,7 @@ export default function ExercisePlayer({ exercise, path, homeworkAssignmentId, s
       </div>
     </div>
   );
-  const errorBox = error && (
-    <p role="alert" className="rounded-xl border border-[#F2C4BF] bg-[#FDECEA] px-4 py-3 text-[#8A2F28] dark:border-red-800 dark:bg-red-900/30 dark:text-red-200">
-      {error}
-    </p>
-  );
+  const errorBox = error && <Banner tone="danger">{error}</Banner>;
 
   async function start() {
     setBusy(true);

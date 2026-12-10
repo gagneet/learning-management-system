@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { FormSection, inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
+import { FormMessage } from "@/components/ui/Banner";
 
 export default function NewGoalForm({ studentId, todayKey }: { studentId: string; todayKey: string }) {
   const router = useRouter();
@@ -55,11 +56,7 @@ export default function NewGoalForm({ studentId, todayKey }: { studentId: string
   return (
     <form onSubmit={submit} className="max-w-[640px]">
       <FormSection title="New goal" description="Make it something you can tick off.">
-        {error && (
-          <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">
-            {error}
-          </p>
-        )}
+        <FormMessage>{error}</FormMessage>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="goal-text" className={labelClass}>Your goal</label>
           <textarea id="goal-text" required rows={3} maxLength={500} value={goalText} onChange={(e) => setGoalText(e.target.value)} className={`${inputClass} font-read`} />

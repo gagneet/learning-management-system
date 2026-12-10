@@ -17,7 +17,7 @@ import { useRouter } from "next/navigation";
 import { BookOpen, Laptop, PencilLine, Search, User, type LucideIcon } from "lucide-react";
 import type { PlanItemKind } from "@prisma/client";
 import GroupSizeWarning from "@/components/tutoring/GroupSizeWarning";
-import { Banner } from "@/components/ui/Banner";
+import { Banner, FormMessage } from "@/components/ui/Banner";
 import { SubjectChip } from "@/components/ui/Chip";
 import { SeatBar } from "@/components/ui/SeatBar";
 import { inputClass, labelClass, primaryButton } from "@/components/templates/FormPage";
@@ -207,9 +207,7 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
               <input id="ps-find" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a student" className={`${inputClass} pl-9`} />
             </div>
             {overCapacity && (
-              <p role="alert" className="mt-2 text-[13px] font-medium text-[#9B2A20] dark:text-red-300">
-                More students than the group size. Raise the group size or remove a student.
-              </p>
+              <FormMessage className="mt-2 font-medium">More students than the group size. Raise the group size or remove a student.</FormMessage>
             )}
           </div>
           <ul className="min-h-0 flex-1 overflow-y-auto">

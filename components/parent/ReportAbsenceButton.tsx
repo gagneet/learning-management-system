@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { CalendarX, Check } from "lucide-react";
 import { ABSENCE_REASON_MAX, LATE_MINUTES_MAX, LATE_MINUTES_MIN, type AbsenceKind } from "@/lib/absences";
 import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates/FormPage";
+import { FormMessage } from "@/components/ui/Banner";
 
 const TRIGGER = {
   /** White button on the indigo Next session card (design: 40 px, #4E43B8 text). */
@@ -211,11 +212,7 @@ export default function ReportAbsenceButton({ sessionId, studentId, childName, s
                 className={inputClass}
               />
             </div>
-            {error && (
-              <p role="alert" className="text-sm text-[#B42318] dark:text-red-300">
-                {error}
-              </p>
-            )}
+            <FormMessage>{error}</FormMessage>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className={secondaryButton} onClick={close} disabled={busy}>
                 Cancel

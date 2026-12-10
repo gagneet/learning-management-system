@@ -9,6 +9,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { formatInZone } from "@/lib/academic/timezone";
+import { FormMessage } from "@/components/ui/Banner";
 
 export interface PaperView {
   id: string;
@@ -89,7 +90,7 @@ export default function PaperMarkForm({ paper, timeZone }: { paper: PaperView; t
         <button type="submit" disabled={busy} className="rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50">
           {paper.score === null ? "Save mark" : "Update mark"}
         </button>
-        {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+        <FormMessage>{error}</FormMessage>
         </>
         )}
       </form>

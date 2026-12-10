@@ -7,6 +7,7 @@
 //          components/tutoring/TutorConsole.tsx
 import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { FormMessage } from "@/components/ui/Banner";
 
 interface Props {
   /** Known student (console focus, student workspace). Omit to ask for the tag printed on the sheet. */
@@ -85,7 +86,7 @@ export default function PaperUpload({ enrollmentId, planItemId, label = "Add a p
       <p role="status" className="text-sm text-gray-700 dark:text-gray-200">
         {state === "sent" ? (forStudent ? "Sent! Your tutor can see it now." : "Uploaded.") : ""}
       </p>
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+      <FormMessage>{error}</FormMessage>
     </form>
   );
 }

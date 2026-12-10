@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Check, Play } from "lucide-react";
 import type { CatchUpStatus } from "@prisma/client";
 import { allowedCatchUpMoves } from "@/components/catchups/transitions";
+import { FormMessage } from "@/components/ui/Banner";
 
 export default function StudentCatchUpActions({ id, status }: { id: string; status: CatchUpStatus }) {
   const router = useRouter();
@@ -53,11 +54,7 @@ export default function StudentCatchUpActions({ id, status }: { id: string; stat
           Start working
         </button>
       )}
-      {error && (
-        <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">
-          {error}
-        </p>
-      )}
+      <FormMessage>{error}</FormMessage>
     </div>
   );
 }

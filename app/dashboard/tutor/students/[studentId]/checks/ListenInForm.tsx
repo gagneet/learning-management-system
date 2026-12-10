@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { primaryButton, secondaryButton } from "@/components/templates";
 import { Card } from "@/components/ui/Card";
+import { FormMessage } from "@/components/ui/Banner";
 
 export function ListenInForm({ studentId, back, code, prompts }: { studentId: string; back: string; code: string; prompts: string[] }) {
   const [marks, setMarks] = useState<boolean[]>(() => prompts.map(() => false));
@@ -65,7 +66,7 @@ export function ListenInForm({ studentId, back, code, prompts }: { studentId: st
           </li>
         ))}
       </ul>
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+      <FormMessage>{error}</FormMessage>
       <p className="text-sm text-ink-2 dark:text-gray-300">{right} of {prompts.length} right. Tap an item when the student gets it right first time; leave the rest.</p>
       <p className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => void save()} className={primaryButton}>{busy ? "Saving…" : "Save result"}</button>

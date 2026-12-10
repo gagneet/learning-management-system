@@ -9,6 +9,7 @@ import { useId, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates/FormPage";
 import { SCHOOL_YEAR_MAX, schoolYearWord } from "@/lib/people";
+import { FormMessage } from "@/components/ui/Banner";
 
 type Kind = "PARENT" | "STUDENT" | "STAFF";
 export interface PersonValues {
@@ -94,9 +95,6 @@ function useSubmit(run: (form: HTMLFormElement) => Promise<{ id?: string; error?
   return { busy, error, onSubmit };
 }
 
-const Problem = ({ text }: { text: string | null }) =>
-  text ? <p role="alert" className="text-sm text-[#B42318] dark:text-red-300">{text}</p> : null;
-
 /** Add family: the parent first; their children are added on the family's page. */
 export function NewFamilyForm({ todayKey }: { todayKey: string }) {
   const router = useRouter();
@@ -104,7 +102,7 @@ export function NewFamilyForm({ todayKey }: { todayKey: string }) {
   return (
     <form onSubmit={s.onSubmit} className="flex flex-col gap-4">
       <Fields kind="PARENT" todayKey={todayKey} />
-      <Problem text={s.error} />
+      <FormMessage>{s.error}</FormMessage>
       <div><button type="submit" disabled={s.busy} className={primaryButton}>{s.busy ? "Saving…" : "Add family"}</button></div>
     </form>
   );
@@ -130,8 +128,8 @@ export function AddStudentForm({ parentId, todayKey }: { parentId: string; today
   return (
     <form key={key} onSubmit={s.onSubmit} className="flex flex-col gap-4">
       <Fields kind="STUDENT" todayKey={todayKey} />
-      <Problem text={s.error} />
-      {added && <p role="status" className="text-sm text-need-ok dark:text-green-300">{added} added.</p>}
+      <FormMessage>{s.error}</FormMessage>
+      <FormMessage tone="done">{added && `${added} added.`}</FormMessage>
       <div><button type="submit" disabled={s.busy} className={primaryButton}>{s.busy ? "Saving…" : "Add student"}</button></div>
     </form>
   );
@@ -154,8 +152,8 @@ export function EditPersonForm({ personId, kind, values, todayKey }: { personId:
   return (
     <form onSubmit={s.onSubmit} className="flex flex-col gap-4">
       <Fields kind={kind} values={values} todayKey={todayKey} />
-      <Problem text={s.error} />
-      {saved && <p role="status" className="text-sm text-need-ok dark:text-green-300">Saved.</p>}
+      <FormMessage>{s.error}</FormMessage>
+      <FormMessage tone="done">{saved && "Saved."}</FormMessage>
       <div><button type="submit" disabled={s.busy} className={primaryButton}>{s.busy ? "Saving…" : "Save changes"}</button></div>
     </form>
   );
@@ -180,7 +178,7 @@ export function ActiveToggle({ personId, name, active }: { personId: string; nam
     return (
       <div className="flex flex-col gap-2">
         <button type="button" onClick={() => set(true)} disabled={busy} className={secondaryButton}>{busy ? "Saving…" : `Reactivate ${name}`}</button>
-        <Problem text={error} />
+        <FormMessage>{error}</FormMessage>
       </div>
     );
   }
@@ -195,7 +193,7 @@ export function ActiveToggle({ personId, name, active }: { personId: string; nam
       ) : (
         <button type="button" onClick={() => setConfirming(true)} className={secondaryButton}>Deactivate {name}</button>
       )}
-      <Problem text={error} />
+      <FormMessage>{error}</FormMessage>
     </div>
   );
 }
@@ -224,7 +222,7 @@ export function NewStaffForm({ todayKey, roles }: { todayKey: string; roles: Rol
           ))}
         </select>
       </div>
-      <Problem text={s.error} />
+      <FormMessage>{s.error}</FormMessage>
       <div><button type="submit" disabled={s.busy} className={primaryButton}>{s.busy ? "Saving…" : "Add staff member"}</button></div>
     </form>
   );
@@ -260,8 +258,8 @@ export function RoleForm({ personId, current, roles }: { personId: string; curre
           ))}
         </select>
       </div>
-      <Problem text={error} />
-      {note && <p role="status" className="text-sm text-need-ok dark:text-green-300">{note}</p>}
+      <FormMessage>{error}</FormMessage>
+      <FormMessage tone="done">{note}</FormMessage>
       <div><button type="submit" disabled={busy} className={secondaryButton}>{busy ? "Saving…" : "Change role"}</button></div>
     </form>
   );
@@ -315,7 +313,7 @@ export function HandoverForm({ personId, sessions, marking, tutors, markers }: {
     <form onSubmit={onSubmit} className="flex flex-col gap-3">
       {sessions > 0 && pick("sessionsTo", `${sessions} upcoming session${sessions === 1 ? "" : "s"} go to`, tutors)}
       {marking > 0 && pick("markingTo", `${marking} marking item${marking === 1 ? "" : "s"} go to`, markers)}
-      <Problem text={error} />
+      <FormMessage>{error}</FormMessage>
       {result && <p role="status" className="text-sm text-ink dark:text-white">{result}</p>}
       <div><button type="submit" disabled={busy} className={secondaryButton}>{busy ? "Moving…" : "Hand over"}</button></div>
     </form>
@@ -338,8 +336,8 @@ async function sendInvite(personId: string, name: string): Promise<InviteResult>
 /** What happened to one invitation: emailed, or the link to copy (shown once) when email isn't set up. */
 function InviteOutcome({ r }: { r: InviteResult }) {
   const [copied, setCopied] = useState(false);
-  if (r.error) return <Problem text={`${r.name}: ${r.error}`} />;
-  if (r.emailed) return <p role="status" className="text-sm text-need-ok dark:text-green-300">Invitation emailed to {r.name}. The link works once, for 7 days.</p>;
+  if (r.error) return <FormMessage>{`${r.name}: ${r.error}`}</FormMessage>;
+  if (r.emailed) return <FormMessage tone="done">Invitation emailed to {r.name}. The link works once, for 7 days.</FormMessage>;
   return (
     <div role="status" className="flex flex-col gap-1.5 text-sm">
       <p className="text-ink dark:text-white">Email isn&apos;t set up for this centre: copy the link and send it to {r.name}. It works once, for 7 days, and isn&apos;t shown again.</p>
@@ -431,7 +429,7 @@ export function ImportForm() {
         <label htmlFor={`${id}-csv`} className={labelClass}>Or paste it here</label>
         <textarea id={`${id}-csv`} rows={8} value={csv} onChange={(e) => { setCsv(e.target.value); setApplied(false); }} spellCheck={false} className={`${inputClass} h-auto font-mono text-xs`} />
       </div>
-      <Problem text={error} />
+      <FormMessage>{error}</FormMessage>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy || !csv.trim()} onClick={() => run("dry-run")} className={secondaryButton}>{busy ? "Checking…" : "Check (dry run)"}</button>
         <button type="button" disabled={busy || !canApply} onClick={() => run("apply")} className={primaryButton}>Apply</button>
