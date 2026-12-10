@@ -99,7 +99,7 @@ export default function TermsOfServicePage() {
             items={[
               "Protect the integrity and security of user data",
               "Ensure accountability for all actions performed on the Platform",
-              "Comply with educational regulations (FERPA, GDPR, etc.)",
+              "Answer privacy and access requests",
               "Investigate and resolve disputes or issues",
               "Prevent unauthorized access and data breaches",
               "Maintain a complete history of data changes",
@@ -190,7 +190,7 @@ export default function TermsOfServicePage() {
             items={[
               "All actions are logged for security and compliance",
               "Multi-tenant architecture ensures data isolation between centres",
-              "Audit logs are retained for 7 years minimum",
+              "Audit logs are kept; there is no screen in AetherLearn that deletes them",
               "You can request your audit history at any time",
             ]}
           />

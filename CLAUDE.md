@@ -511,6 +511,7 @@ If deployment fails or issues occur:
 - JSX: `react-jsx` (new JSX transform)
 - Target: ES2017
 - TypeScript pinned to 6.0.x: typescript-eslint requires `<6.1`
+- nodemailer 10.x (ships its own types; no `@types/nodemailer`). `overrides` in `package.json` points next-auth's and @auth/core's optional peer `nodemailer ^7 || ^8` (their email provider) at our version: the app signs in with credentials only, and without the override `npm ls` reports nodemailer as invalid. Drop it once next-auth accepts 10.x
 
 ### ESLint Configuration
 - **Version**: ESLint v9 with flat config (`eslint.config.mjs`)

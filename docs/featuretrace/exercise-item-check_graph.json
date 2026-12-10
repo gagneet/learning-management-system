@@ -28,7 +28,7 @@
       "tag": "exercise-item-check",
       "layer": "frontend",
       "description": "Level lesson in the lesson-player frame (design: Student Lesson Player).",
-      "data_flow": "page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id]",
+      "data_flow": "page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id] (centre-scoped)",
       "related": [
         "components/exercises/player/PlayerHeader.tsx",
         "components/exercises/player/parts.tsx"
@@ -46,9 +46,10 @@
       "tag": "exercise-item-check",
       "layer": "frontend",
       "description": "Level lesson in the lesson-player frame: the lesson, its practice exercises, its status flow.",
-      "data_flow": "placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient",
+      "data_flow": "placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient (centre-scoped)",
       "related": [
         "components/exercises/player/PlayerHeader.tsx",
+        "app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: \"Learn the lesson\")",
         "app/api/v1/student-placements/[id]/lesson-completions/route.ts"
       ],
       "toggle": null,
@@ -295,9 +296,9 @@
     },
     {
       "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
-      "to": "/dashboard/student/exercises/[id]",
+      "to": "/dashboard/student/exercises/[id] (centre-scoped)",
       "type": "data_flow",
-      "label": "POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id]"
+      "label": "POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id] (centre-scoped)"
     },
     {
       "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
@@ -325,13 +326,19 @@
     },
     {
       "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
-      "to": "LessonDetailClient",
+      "to": "LessonDetailClient (centre-scoped)",
       "type": "data_flow",
-      "label": "its active exercises + own handed-in attempts → LessonDetailClient"
+      "label": "its active exercises + own handed-in attempts → LessonDetailClient (centre-scoped)"
     },
     {
       "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
       "to": "components/exercises/player/PlayerHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: \"Learn the lesson\")",
       "type": "related",
       "label": ""
     },

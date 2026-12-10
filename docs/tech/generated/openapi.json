@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.2.0",
+    "version": "2.4.0",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -1691,7 +1691,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:264",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:284",
           "components/tutoring/PaperMarkForm.tsx:40"
         ],
         "x-repolens-stores": [
@@ -1760,9 +1760,9 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:186",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:192",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:197"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:188",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:199"
         ],
         "x-repolens-stores": [
           {
@@ -2117,7 +2117,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/PlanSessionForm.tsx:125"
+          "components/tutoring/PlanSessionForm.tsx:129"
         ],
         "x-repolens-stores": [
           {
@@ -3957,6 +3957,56 @@
         ]
       }
     },
+    "/api/finance/refunds/{id}/reject": {
+      "post": {
+        "operationId": "post_api_finance_refunds_id_reject",
+        "summary": "Handled by POST (app/api/finance/refunds/[id]/reject/route.ts)",
+        "tags": [
+          "finance"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/finance/refunds/[id]/reject/route.ts",
+          "line": 18
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Refund",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "finance",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/gamification/award-badge": {
       "post": {
         "operationId": "post_api_gamification_award_badge",
@@ -5410,6 +5460,45 @@
         ],
         "x-repolens-callers": [
           "contexts/ThemeContext.tsx:129"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "users",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/users/tour": {
+      "post": {
+        "operationId": "post_api_users_tour",
+        "summary": "Handled by POST (app/api/users/tour/route.ts)",
+        "tags": [
+          "users"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/users/tour/route.ts",
+          "line": 14
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/guides/GuidedTour.tsx:115"
         ],
         "x-repolens-stores": [
           {
@@ -7043,6 +7132,53 @@
         ]
       }
     },
+    "/api/v1/lesson-plans/{lessonId}": {
+      "get": {
+        "operationId": "get_api_v1_lesson_plans_lessonId",
+        "summary": "Handled by GET (app/api/v1/lesson-plans/[lessonId]/route.ts)",
+        "tags": [
+          "lesson-plans"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+          "line": 17
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/curriculum/LessonPlanButton.tsx:38"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lesson-plans",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      }
+    },
     "/api/v1/lessons/{lessonId}": {
       "get": {
         "operationId": "get_api_v1_lessons_lessonId",
@@ -7225,7 +7361,7 @@
         ],
         "x-repolens-callers": [
           "app/dashboard/assessor/AssessorQueue.tsx:164",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:215"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:217"
         ],
         "x-repolens-stores": [
           {
@@ -7234,6 +7370,65 @@
           },
           {
             "name": "AgePromotionAttempt",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "HomeworkAssignment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PaperWork",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "WorkMark",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "marking-queue",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/marking-queue/flag": {
+      "post": {
+        "operationId": "post_api_v1_marking_queue_flag",
+        "summary": "Handled by POST (app/api/v1/marking-queue/flag/route.ts)",
+        "tags": [
+          "marking-queue"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/marking-queue/flag/route.ts",
+          "line": 19
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeLessonCompletion",
             "kind": "postgres_table"
           },
           {
@@ -8345,6 +8540,130 @@
         ]
       }
     },
+    "/api/v1/student-lessons/{lessonId}": {
+      "get": {
+        "operationId": "get_api_v1_student_lessons_lessonId",
+        "summary": "Handled by GET (app/api/v1/student-lessons/[lessonId]/route.ts)",
+        "tags": [
+          "student-lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/student-lessons/[lessonId]/route.ts",
+          "line": 33
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_student_lessons_lessonId",
+        "summary": "Handled by POST (app/api/v1/student-lessons/[lessonId]/route.ts)",
+        "tags": [
+          "student-lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/student-lessons/[lessonId]/route.ts",
+          "line": 47
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "lib/video-service.ts:139",
+          "lib/video-service.ts:229"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/v1/student-placements": {
       "get": {
         "operationId": "get_api_v1_student_placements",
@@ -8669,8 +8988,8 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:115",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:252"
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272"
         ],
         "x-repolens-stores": [
           {
@@ -9568,6 +9887,9 @@
       "name": "lesson-marking-queue"
     },
     {
+      "name": "lesson-plans"
+    },
+    {
       "name": "lessons"
     },
     {
@@ -9596,6 +9918,9 @@
     },
     {
       "name": "student-goals"
+    },
+    {
+      "name": "student-lessons"
     },
     {
       "name": "student-placements"
@@ -9653,7 +9978,7 @@
       "method": "PATCH",
       "path": "/api/v1/homework/{param1}",
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:258"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:278"
       ],
       "issues": [
         "No matching backend handler was found for PATCH /api/v1/homework/{dynamic}."

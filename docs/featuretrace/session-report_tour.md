@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Center`, `SessionOutcome`, `SessionReport`, `StudentSessionEnrollment` |
-| Test files | `tests/api/session-report.test.ts`, `tests/api/session-wrap-up.test.ts` |
-| Files in chain | 12 |
+| Test files | `tests/api/session-report.test.ts`, `tests/api/session-report.test.ts, tests/api/email.test.ts`, `tests/api/session-wrap-up.test.ts` |
+| Files in chain | 13 |
 
 ---
 
@@ -175,7 +175,18 @@
 
 ### 🧪 Test Layer
 
-**Step 12** — `tests/api/session-report.test.ts`
+**Step 12** — `tests/api/email.test.ts`
+
+> sendEmail builds the SMTP transport from the environment and refuses header injection.
+
+**Data flow:** tests → lib/email.ts sendEmail → mocked nodemailer.createTransport (global)
+
+**Related files:**
+- `lib/email.ts`
+
+---
+
+**Step 13** — `tests/api/session-report.test.ts`
 
 > WF-3f: session reports: built from the wrap-up, held for review, released to the family.
 

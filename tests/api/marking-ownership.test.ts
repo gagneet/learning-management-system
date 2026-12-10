@@ -14,9 +14,10 @@ import { auth as authFn } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { saveMark as saveMarkFn, findSource as findSourceFn } from "@/lib/marking/load";
 import { tutorMarkSource as tutorMarkSourceFn } from "@/lib/marking/tutor-load";
-import { claimItem, markBlock } from "@/lib/marking/ownership-db";
+import { claimItem, flagForModeration, markBlock } from "@/lib/marking/ownership-db";
 import { POST as claimPOST } from "@/app/api/v1/marking-queue/claim/route";
 import { POST as marksPOST } from "@/app/api/v1/marking-queue/marks/route";
+import { POST as flagPOST } from "@/app/api/v1/marking-queue/flag/route";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn() }));
@@ -81,6 +82,12 @@ describe("claims", () => {
   });
   it("edge: item reassigned after a draft exists — a draft by a role that lost the item no longer holds it", () => {
     expect(claimHolder(tutorDraft, "ASSESSOR", "a1")).toBeNull();
+  });
+  it("OPS-10: a draft sent to moderation holds nothing, so a second assessor can moderate it", () => {
+    const flagged: Claim = { markerId: "a1", markerName: "Asha", markerRole: "ASSESSOR", moderation: true };
+    expect(claimHolder(flagged, "ASSESSOR", "a2")).toBeNull();
+    // negative: an unflagged draft by another assessor still holds it
+    expect(claimHolder({ ...flagged, moderation: false }, "ASSESSOR", "a2")).toEqual({ ...flagged, moderation: false });
   });
 });
 
@@ -163,6 +170,18 @@ describe("markBlock and claimItem (DB side)", () => {
     db.workMark.create.mockRejectedValue(Object.assign(new Error("unique"), { code: "P2002" }));
     const r = await claimItem({ user: { id: "t2", role: "TEACHER" }, centreId: "c1", kind: "LESSON", itemId: "l1", studentId: "s1", submittedAt: null });
     expect(r).toMatchObject({ ok: false, status: 409 });
+  });
+  it("OPS-10: a second assessor opening a flagged draft by another assessor may mark it, and opening leaves the first marker's draft as it is", async () => {
+    db.user.count.mockResolvedValue(1);
+    db.workMark.findUnique.mockResolvedValue(draftBy("a1", "ASSESSOR", true));
+    expect(await markBlock({ id: "a2", role: "ASSESSOR" }, "PAPER", "p1", "c1")).toBeNull();
+    expect(await claimItem({ user: { id: "a2", role: "ASSESSOR" }, centreId: "c1", kind: "PAPER", itemId: "p1", studentId: "s1", submittedAt: null })).toEqual({ ok: true, claimed: false });
+    expect(db.workMark.updateMany).not.toHaveBeenCalled();
+  });
+  it("OPS-10 edge: a released mark sent to moderation stays released (nobody re-marks it)", async () => {
+    db.user.count.mockResolvedValue(1);
+    db.workMark.findUnique.mockResolvedValue({ ...draftBy("a1", "ASSESSOR", true), status: "RELEASED" });
+    expect(await claimItem({ user: { id: "a2", role: "ASSESSOR" }, centreId: "c1", kind: "PAPER", itemId: "p1", studentId: "s1", submittedAt: null })).toMatchObject({ ok: false, status: 409 });
   });
   it("edge: a leader opening does not claim", async () => {
     db.user.count.mockResolvedValue(1);
@@ -250,5 +269,50 @@ describe("markBlock with no record yet (review on #110)", () => {
     expect(await markBlock({ id: "a1", role: "ASSESSOR" }, "LESSON", null, "c1")).toEqual({ status: 403, error: "The tutor checks this work." });
     expect(await markBlock({ id: "t1", role: "TEACHER" }, "LESSON", null, "c1")).toBeNull();
     expect(db.workMark.findUnique).not.toHaveBeenCalled();
+  });
+});
+
+describe("OPS-10: a tutor sends their own item to the assessor (flagForModeration + POST /api/v1/marking-queue/flag)", () => {
+  const tutor = { user: { id: "t1", name: "John Teacher", role: "TEACHER", centerId: "c1" } };
+  const post = (body: unknown) => flagPOST(new NextRequest("http://x/api/v1/marking-queue/flag", { method: "POST", body: JSON.stringify(body) }));
+  const src = { studentId: "s1", submittedAt: null, subject: null, strand: null, auto: null, done: false };
+  it("positive: the tutor's own open draft becomes a flagged draft; with no draft one is created", async () => {
+    db.user.count.mockResolvedValue(1);
+    db.workMark.findUnique.mockResolvedValue({ centreId: "c1", status: "DRAFT", moderation: false, markerId: "t1", marker: { name: "John Teacher", role: "TEACHER" } });
+    db.workMark.updateMany.mockResolvedValue({ count: 1 });
+    expect(await flagForModeration({ user: { id: "t1", role: "TEACHER" }, centreId: "c1", kind: "LESSON", itemId: "l1", studentId: "s1", submittedAt: null })).toEqual({ ok: true, claimed: true });
+    expect(db.workMark.updateMany).toHaveBeenCalledWith({ where: { kind: "LESSON", itemId: "l1", status: "DRAFT" }, data: { moderation: true, markerId: "t1" } });
+    db.workMark.findUnique.mockResolvedValue(null);
+    db.workMark.create.mockResolvedValue({ id: "m1" });
+    await flagForModeration({ user: { id: "t1", role: "TEACHER" }, centreId: "c1", kind: "HOMEWORK", itemId: "h1", studentId: "s1", submittedAt: null });
+    expect(db.workMark.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ kind: "HOMEWORK", itemId: "h1", markerId: "t1", status: "DRAFT", moderation: true }) }));
+  });
+  it("negative: held by another tutor, or already released", async () => {
+    db.user.count.mockResolvedValue(1);
+    db.workMark.findUnique.mockResolvedValue({ centreId: "c1", status: "DRAFT", moderation: false, markerId: "t2", marker: { name: "Tom", role: "TEACHER" } });
+    expect(await flagForModeration({ user: { id: "t1", role: "TEACHER" }, centreId: "c1", kind: "LESSON", itemId: "l1", studentId: "s1", submittedAt: null })).toMatchObject({ ok: false, status: 409 });
+    db.workMark.findUnique.mockResolvedValue({ centreId: "c1", status: "RELEASED", moderation: false, markerId: "t1", marker: { name: "John Teacher", role: "TEACHER" } });
+    expect(await flagForModeration({ user: { id: "t1", role: "TEACHER" }, centreId: "c1", kind: "LESSON", itemId: "l1", studentId: "s1", submittedAt: null })).toMatchObject({ ok: false, status: 409 });
+  });
+  it("route: tutors only, their own lesson or homework, only when the centre has an assessor; audited", async () => {
+    auth.mockResolvedValue(null);
+    expect((await post({ kind: "LESSON", itemId: "l1" })).status).toBe(401);
+    auth.mockResolvedValue({ user: { ...tutor.user, role: "ASSESSOR" } });
+    expect((await post({ kind: "LESSON", itemId: "l1" })).status).toBe(403);
+    auth.mockResolvedValue(tutor);
+    expect((await post({ kind: "PAPER", itemId: "p1" })).status).toBe(400);
+    expect((await post({ kind: "LESSON", itemId: "l1", centreId: "c1" })).status).toBe(400);
+    (tutorMarkSourceFn as unknown as Mock).mockResolvedValue(null);
+    expect((await post({ kind: "LESSON", itemId: "l1" })).status).toBe(404);
+    (tutorMarkSourceFn as unknown as Mock).mockResolvedValue(src);
+    db.user.count.mockResolvedValue(0);
+    expect((await post({ kind: "LESSON", itemId: "l1" })).status).toBe(409);
+    db.user.count.mockResolvedValue(1);
+    db.workMark.findUnique.mockResolvedValue(null);
+    db.workMark.create.mockResolvedValue({ id: "m1" });
+    const res = await post({ kind: "LESSON", itemId: "l1" });
+    expect(res.status).toBe(200);
+    const { createAuditLog } = await import("@/lib/audit");
+    expect(createAuditLog).toHaveBeenCalledWith(expect.objectContaining({ resourceType: "WorkMark", centreId: "c1", afterState: expect.objectContaining({ moderation: true }) }));
   });
 });

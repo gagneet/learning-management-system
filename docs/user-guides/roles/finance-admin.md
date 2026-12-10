@@ -9,13 +9,13 @@ What you can do:
 - Create and edit fee plans.
 - Create invoices and send them.
 - Record payments against an invoice.
-- Ask for a refund, and approve refunds other people asked for.
+- Ask for a refund, and approve or reject refunds other people asked for.
 - Read the approvals list and the audit log.
 - Raise support tickets, for example about a billing question.
 
 What you can't do:
 
-- Approve a refund you asked for yourself. Someone else with refund approval has to.
+- Approve or reject a refund you asked for yourself. Someone else with refund approval has to.
 - Manage users, families or staff.
 - Open the academic pages: today's sessions, session reports, help requests, assessment pages or centre settings.
 - Decide role change requests. A centre admin does that.
@@ -26,7 +26,7 @@ What you can't do:
 When you sign in you land on **Centre overview** for your centre. Pick **Week**, **Term** or **Year**. Money comes first for you.
 
 - **Key figures**: revenue for the period (for example **Revenue, this term**) and **Outstanding** fees first, with how many invoices are overdue. Then **Active students**, **Attendance**, **Avg group size** and **Lessons marked**.
-- A banner appears when refund requests are waiting for approval.
+- A banner appears when refund requests are waiting for a decision. Its **Review** link opens **Transactions**, showing the pending refunds.
 - The **Revenue & outstanding fees** chart: money collected, and unpaid balances by the month they fall due.
 - **Tutor utilisation** and **Marking backlog**.
 - **Export report** downloads the overview as a spreadsheet file (CSV).
@@ -76,13 +76,13 @@ You only see **Record a payment** while the invoice is unpaid and has a balance.
 3. Fill in the amount (it can't be more than is left to refund on that payment) and the **Reason**.
 4. Choose **Submit**. The refund waits for approval.
 
-### Approve a refund
+### Approve or reject a refund
 
 1. Open **Transactions**. The page is called **Payments & Refunds** and opens on **Refunds**. Its description says how many refunds are waiting.
 2. Find the refund. You can filter by **Status** and by date with **From** and **To**.
-3. Choose **Approve** on its row and confirm.
+3. Choose **Approve** on its row and confirm. Or choose **Reject**, type the **Reason for rejecting**, and choose **Reject refund**.
 
-You can't approve your own refund request. The button is greyed out for those. When a refund is approved, the invoice's balance goes back up by the refund amount.
+You can't approve or reject your own refund request. The buttons are greyed out for those. When a refund is approved, the invoice's balance goes back up by the refund amount. A rejected refund moves no money; its row shows **Rejected**, who decided and the reason.
 
 ### See the payments ledger
 
@@ -97,11 +97,11 @@ You can't approve your own refund request. The button is greyed out for those. W
 
 ## Things to know
 
-- Everything is audited. Creating an invoice, recording a payment, and asking for or approving a refund are all recorded. **Audit Log** lists every privileged change in your centre, newest first.
+- Everything is audited. Creating an invoice, recording a payment, and asking for, approving or rejecting a refund are all recorded. **Audit Log** lists every privileged change in your centre, newest first.
 - Amounts are in Australian dollars. Dates are shown in your centre's time zone, and an invoice counts as overdue by your centre's day.
 - Supervisors don't see money unless the centre admin turns on **Supervisors can see the centre's money**. Even then, they can only read invoices and payments. They can't create invoices, take payments or approve refunds.
 - Centre admins can create invoices, record payments and ask for refunds, but they can't approve refunds.
-- **Approvals** lists requests waiting for a decision, such as role changes. Those are decided by a centre admin. Refunds are approved on **Transactions**.
+- **Approvals** lists requests waiting for a decision, such as role changes. Those are decided by a centre admin. Refunds are approved or rejected on **Transactions**.
 
 ## Getting help
 

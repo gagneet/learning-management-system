@@ -22,66 +22,71 @@ mindmap
       m12["/admin/classes"]
       m13["/admin/assessments/#123;levelId#125;"]
       m14["/admin/skill-map"]
-      m15["/admin/users/families/new"]
-      m16["/admin/analytics"]
-      m17["/admin/users/#123;id#125;"]
-    m18["Code: service"]
-      m19["lib/academic/promotion-readiness-db.ts"]
-      m20["lib/academic/route-helpers.ts"]
-      m21["lib/curriculum/step-store.ts"]
-      m22["lib/staff-db.ts"]
-      m23["lib/tutoring/close-settings.ts"]
-      m24["lib/tutoring/mastery-rules-db.ts"]
-    m25["Code: model"]
-      m26["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m27["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m28["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m29["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m30["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m31["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
-      m32["prisma/migrations/20261202120000_assessor_role/migration.sql"]
-      m33["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
-      m34["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m35["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m36["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
-      m37["prisma/migrations/20261209150000_skill_map/migration.sql"]
-      m38["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m39["prisma/migrations/20261211100000_invitations/migration.sql"]
-      m40["prisma/schema.prisma"]
-    m41["Code: frontend"]
-      m42["app/admin/analytics/page.tsx"]
-      m43["app/admin/assessments/#91;levelId#93;/page.tsx"]
-      m44["app/admin/assessments/page.tsx"]
-      m45["app/admin/classes/#91;id#93;/edit/page.tsx"]
-      m46["app/admin/classes/#91;id#93;/schedule/page.tsx"]
-      m47["app/admin/classes/create/page.tsx"]
-      m48["app/admin/classes/page.tsx"]
-      m49["app/admin/courses/page.tsx"]
-      m50["app/admin/login-logs/page.tsx"]
-      m51["app/admin/settings/page.tsx"]
-      m52["app/admin/skill-map/page.tsx"]
-      m53["app/admin/users/#91;id#93;/page.tsx"]
-      m54["app/admin/users/families/new/page.tsx"]
-      m55["app/admin/users/import/page.tsx"]
-      m56["app/admin/users/page.tsx"]
-      m57["app/admin/users/staff/new/page.tsx"]
-    m58["Stores"]
-      m59["AssessmentAge (PostgreSQL table)"]
-      m60["ClassCohort (PostgreSQL table)"]
-      m61["User (PostgreSQL table)"]
-      m62["Center (PostgreSQL table)"]
-      m63["Course (PostgreSQL table)"]
-      m64["AdminLoginLog (PostgreSQL table)"]
-      m65["Session (PostgreSQL table)"]
-      m66["PlatformSetting (PostgreSQL table)"]
-      m67["AgeAssessmentLesson (PostgreSQL table)"]
-      m68["SkillStep (PostgreSQL table)"]
-      m69["StudentSessionEnrollment (PostgreSQL table)"]
-      m70["AttendanceRecord (PostgreSQL table)"]
-      m71["AgeLessonCompletion (PostgreSQL table)"]
-      m72["ApprovalRequest (PostgreSQL table)"]
-      m73["Invitation (PostgreSQL table)"]
-      m74["WorkMark (PostgreSQL table)"]
+      m15["/admin/enquiries"]
+      m16["/admin/users/families/new"]
+      m17["/admin/analytics"]
+      m18["/admin/users/#123;id#125;"]
+    m19["Code: service"]
+      m20["lib/academic/promotion-readiness-db.ts"]
+      m21["lib/academic/route-helpers.ts"]
+      m22["lib/curriculum/step-store.ts"]
+      m23["lib/marketing/enquiry.ts"]
+      m24["lib/staff-db.ts"]
+      m25["lib/tutoring/close-settings.ts"]
+      m26["lib/tutoring/mastery-rules-db.ts"]
+    m27["Code: model"]
+      m28["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m29["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m30["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m31["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m32["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m33["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m34["prisma/migrations/20261202120000_assessor_role/migration.sql"]
+      m35["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m36["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m37["prisma/migrations/20261209130000_attendance_location/migration.sql"]
+      m38["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
+      m39["prisma/migrations/20261209150000_skill_map/migration.sql"]
+      m40["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m41["prisma/migrations/20261211100000_invitations/migration.sql"]
+      m42["prisma/migrations/20261213100000_enquiries/migration.sql"]
+      m43["prisma/schema.prisma"]
+    m44["Code: frontend"]
+      m45["app/admin/analytics/page.tsx"]
+      m46["app/admin/assessments/#91;levelId#93;/page.tsx"]
+      m47["app/admin/assessments/page.tsx"]
+      m48["app/admin/classes/#91;id#93;/edit/page.tsx"]
+      m49["app/admin/classes/#91;id#93;/schedule/page.tsx"]
+      m50["app/admin/classes/create/page.tsx"]
+      m51["app/admin/classes/page.tsx"]
+      m52["app/admin/courses/page.tsx"]
+      m53["app/admin/enquiries/page.tsx"]
+      m54["app/admin/login-logs/page.tsx"]
+      m55["app/admin/settings/page.tsx"]
+      m56["app/admin/skill-map/page.tsx"]
+      m57["app/admin/users/#91;id#93;/page.tsx"]
+      m58["app/admin/users/families/new/page.tsx"]
+      m59["app/admin/users/import/page.tsx"]
+      m60["app/admin/users/page.tsx"]
+      m61["app/admin/users/staff/new/page.tsx"]
+    m62["Stores"]
+      m63["AssessmentAge (PostgreSQL table)"]
+      m64["ClassCohort (PostgreSQL table)"]
+      m65["User (PostgreSQL table)"]
+      m66["Center (PostgreSQL table)"]
+      m67["Course (PostgreSQL table)"]
+      m68["AdminLoginLog (PostgreSQL table)"]
+      m69["Session (PostgreSQL table)"]
+      m70["PlatformSetting (PostgreSQL table)"]
+      m71["AgeAssessmentLesson (PostgreSQL table)"]
+      m72["SkillStep (PostgreSQL table)"]
+      m73["Enquiry (PostgreSQL table)"]
+      m74["StudentSessionEnrollment (PostgreSQL table)"]
+      m75["AttendanceRecord (PostgreSQL table)"]
+      m76["AgeLessonCompletion (PostgreSQL table)"]
+      m77["ApprovalRequest (PostgreSQL table)"]
+      m78["Invitation (PostgreSQL table)"]
+      m79["WorkMark (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -105,6 +110,7 @@ None found.
 | `/admin/classes` | app/admin/classes/page.tsx |
 | `/admin/assessments/{levelId}` | app/admin/assessments/[levelId]/page.tsx |
 | `/admin/skill-map` | app/admin/skill-map/page.tsx |
+| `/admin/enquiries` | app/admin/enquiries/page.tsx |
 | `/admin/users/families/new` | app/admin/users/families/new/page.tsx |
 | `/admin/analytics` | app/admin/analytics/page.tsx |
 | `/admin/users/{id}` | app/admin/users/[id]/page.tsx |
@@ -121,6 +127,7 @@ None found.
 | app/admin/classes/create/page.tsx | frontend |
 | app/admin/classes/page.tsx | frontend |
 | app/admin/courses/page.tsx | frontend |
+| app/admin/enquiries/page.tsx | frontend |
 | app/admin/login-logs/page.tsx | frontend |
 | app/admin/settings/page.tsx | frontend |
 | app/admin/skill-map/page.tsx | frontend |
@@ -132,6 +139,7 @@ None found.
 | lib/academic/promotion-readiness-db.ts | service |
 | lib/academic/route-helpers.ts | service |
 | lib/curriculum/step-store.ts | service |
+| lib/marketing/enquiry.ts | service |
 | lib/staff-db.ts | service |
 | lib/tutoring/close-settings.ts | service |
 | lib/tutoring/mastery-rules-db.ts | service |
@@ -149,29 +157,30 @@ None found.
 | prisma/migrations/20261209150000_skill_map/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261211100000_invitations/migration.sql | model |
+| prisma/migrations/20261213100000_enquiries/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Calls to other groups
 
 - `PATCH /api/v1/assessment-levels/{dynamic}`
-- `PATCH /api/academic/classes/{dynamic}`
 - `POST /api/academic/classes/{dynamic}/members`
 - `DELETE /api/academic/classes/{dynamic}/members`
+- `PATCH /api/academic/classes/{dynamic}`
 - `PATCH /api/v1/courses/{dynamic}`
-- `POST /api/v1/people/import`
 - `POST /api/v1/people/{dynamic}/invite`
+- `POST /api/v1/people/import`
 - `POST /api/academic/classes/{dynamic}/schedule`
 - `POST /api/academic/classes`
-- `PUT /api/academic/centre-settings/gamification`
-- `PUT /api/academic/centre-settings/privacy`
+- `PUT /api/academic/centre-settings/terms`
 - `PUT /api/academic/centre-settings/payment`
+- `PUT /api/academic/centre-settings/session-reports`
+- `PUT /api/academic/centre-settings/privacy`
 - `PUT /api/academic/centre-settings`
+- `PUT /api/academic/centre-settings/gamification`
+- `PUT /api/academic/centre-settings/supervisor-money`
 - `PUT /api/academic/centre-settings/session-close`
 - `PUT /api/academic/platform-settings/session-close`
 - `PUT /api/academic/sessions/{dynamic}`
-- `PUT /api/academic/centre-settings/terms`
-- `PUT /api/academic/centre-settings/session-reports`
-- `PUT /api/academic/centre-settings/supervisor-money`
 - `POST /api/v1/promotion-tests`
 - `PATCH /api/v1/skill-steps/{dynamic}`
 - `POST /api/v1/people/{dynamic}/handover`
@@ -190,24 +199,24 @@ Start with `repolens analyze --query admin`. If you add runtime telemetry, carry
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `PATCH /api/v1/assessment-levels/{id}` | outbound request | no static caller found → PATCH /api/v1/assessment-levels/{id} → app/api/v1/assessment-levels/[id]/route.ts:102 → AssessmentAge → AuditEvent | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/academic/classes/{id}` | outbound request | no static caller found → PATCH /api/academic/classes/{id} → app/api/academic/classes/[id]/route.ts:13 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes/{id}/members` | outbound request | no static caller found → POST /api/academic/classes/{id}/members → app/api/academic/classes/[id]/members/route.ts:12 → AuditEvent → ClassCohort → ClassMembership → User | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/academic/classes/{id}/members` | outbound request | no static caller found → DELETE /api/academic/classes/{id}/members → app/api/academic/classes/[id]/members/route.ts:84 → AuditEvent → ClassCohort → ClassMembership | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/academic/classes/{id}` | outbound request | no static caller found → PATCH /api/academic/classes/{id} → app/api/academic/classes/[id]/route.ts:13 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/courses/{id}` | outbound request | no static caller found → PATCH /api/v1/courses/{id} → app/api/v1/courses/[id]/route.ts:18 → AuditEvent → Course → Lesson | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/people/import` | outbound request | no static caller found → POST /api/v1/people/import → app/api/v1/people/import/route.ts:19 → AuditEvent → Center → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/people/{id}/invite` | outbound request | no static caller found → POST /api/v1/people/{id}/invite → app/api/v1/people/[id]/invite/route.ts:15 → AuditEvent → Center → Invitation → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/people/import` | outbound request | no static caller found → POST /api/v1/people/import → app/api/v1/people/import/route.ts:19 → AuditEvent → Center → User | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes/{id}/schedule` | outbound request | no static caller found → POST /api/academic/classes/{id}/schedule → app/api/academic/classes/[id]/schedule/route.ts:74 → AuditEvent → Center → ClassCohort → ClassMembership → ClassScheduleRule → Session | the client and handler locations, then each store boundary | exact |
 | `POST /api/academic/classes` | outbound request | no static caller found → POST /api/academic/classes → app/api/academic/classes/route.ts:69 → AuditEvent → Center → ClassCohort → User | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/gamification` | outbound request | no static caller found → PUT /api/academic/centre-settings/gamification → app/api/academic/centre-settings/gamification/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/privacy` | outbound request | no static caller found → PUT /api/academic/centre-settings/privacy → app/api/academic/centre-settings/privacy/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/terms` | outbound request | no static caller found → PUT /api/academic/centre-settings/terms → app/api/academic/centre-settings/terms/route.ts:33 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/payment` | outbound request | no static caller found → PUT /api/academic/centre-settings/payment → app/api/academic/centre-settings/payment/route.ts:29 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/session-reports` | outbound request | no static caller found → PUT /api/academic/centre-settings/session-reports → app/api/academic/centre-settings/session-reports/route.ts:22 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/privacy` | outbound request | no static caller found → PUT /api/academic/centre-settings/privacy → app/api/academic/centre-settings/privacy/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings` | outbound request | no static caller found → PUT /api/academic/centre-settings → app/api/academic/centre-settings/route.ts:38 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/gamification` | outbound request | no static caller found → PUT /api/academic/centre-settings/gamification → app/api/academic/centre-settings/gamification/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
+| `PUT /api/academic/centre-settings/supervisor-money` | outbound request | no static caller found → PUT /api/academic/centre-settings/supervisor-money → app/api/academic/centre-settings/supervisor-money/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/centre-settings/session-close` | outbound request | no static caller found → PUT /api/academic/centre-settings/session-close → app/api/academic/centre-settings/session-close/route.ts:39 → AuditEvent → Center → PlatformSetting | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/platform-settings/session-close` | outbound request | no static caller found → PUT /api/academic/platform-settings/session-close → app/api/academic/platform-settings/session-close/route.ts:22 → AuditEvent → PlatformSetting | the client and handler locations, then each store boundary | exact |
 | `PUT /api/academic/sessions/{sessionId}` | outbound request | no static caller found → PUT /api/academic/sessions/{sessionId} → app/api/academic/sessions/[sessionId]/route.ts:151 → AttendanceRecord → AuditEvent → CatchUpPackage → Center → HelpRequest → Session → StudentSessionEnrollment | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/terms` | outbound request | no static caller found → PUT /api/academic/centre-settings/terms → app/api/academic/centre-settings/terms/route.ts:33 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/session-reports` | outbound request | no static caller found → PUT /api/academic/centre-settings/session-reports → app/api/academic/centre-settings/session-reports/route.ts:22 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
-| `PUT /api/academic/centre-settings/supervisor-money` | outbound request | no static caller found → PUT /api/academic/centre-settings/supervisor-money → app/api/academic/centre-settings/supervisor-money/route.ts:31 → AuditEvent → Center | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/promotion-tests` | outbound request | no static caller found → POST /api/v1/promotion-tests → app/api/v1/promotion-tests/route.ts:134 → AgePromotionTest → AssessmentAge → AuditEvent | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/v1/skill-steps/{code}` | outbound request | no static caller found → PATCH /api/v1/skill-steps/{code} → app/api/v1/skill-steps/[code]/route.ts:22 → AgeAssessmentLesson → AuditEvent → SkillStep | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/people/{id}/handover` | outbound request | no static caller found → POST /api/v1/people/{id}/handover → app/api/v1/people/[id]/handover/route.ts:22 → AuditEvent → Center → Session → User → WorkMark | the client and handler locations, then each store boundary | exact |

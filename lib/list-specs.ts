@@ -190,6 +190,19 @@ export function loginLogsWhere(viewer: Viewer, p: ListParams<"created", "result"
   };
 }
 
+// @featuretrace:marketing-site — WEB-3: the super admin's enquiries list (global: enquiries have no centre).
+export const ENQUIRIES_SPEC: ListSpec<"created", "status"> = {
+  sorts: ["created"], defaultSort: "created", defaultDir: "desc",
+  filters: { status: { allowed: ["NEW", "CONTACTED", "CLOSED"] } },
+};
+
+export function enquiriesWhere(p: ListParams<"created", "status">): Prisma.EnquiryWhereInput {
+  return {
+    ...(p.filters.status && { status: p.filters.status as Prisma.EnquiryWhereInput["status"] }),
+    ...(p.q && { OR: [{ name: like(p.q) }, { email: like(p.q) }, { location: like(p.q) }] }),
+  };
+}
+
 export const CONTENT_SPEC: ListSpec<"title", "view" | "course" | "type"> = {
   sorts: ["title"], defaultSort: "title", defaultDir: "asc",
   filters: { view: { allowed: ["courses", "exercises"] }, course: { allowed: ID }, type: { allowed: Object.values(ExerciseType) } },

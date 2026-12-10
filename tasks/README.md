@@ -8,11 +8,12 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 
 | Folder | Feature | Status | Research |
 |---|---|---|---|
-| [lessons](lessons/README.md) | LP-1 to LP-13: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | Todo (planned 2026-12-10); 3 decisions waiting | `docs/curriculum/README.md` |
-| [guides](guides/README.md) | GD-1 to GD-5: role guides, help in the app, guided tour for parents and students, screenshots, explainer videos | GD-1 done (2.2.1); rest todo | |
-| [notifications](notifications/README.md) | NOT-1 to NOT-8: one pattern for notifications, alerts, inline messages, confirmations, error pages and email | Todo (planned 2026-12-10); NOT-6 needs a decision | |
-| [ops](ops/README.md) | OPS-1 to OPS-6: nodemailer alerts, cron jobs, E2E on a throwaway database, email, review 3 | OPS-6 done (2.2.1); rest todo | |
-| [curriculum](curriculum/README.md) | CUR-1 to CUR-15: Skill Map and tutor instruments | Done except CUR-12 (Science, Reading, Writing, STEM in the Skill Map) and CUR-13b (centre-authored steps); CUR-14 moved to lessons | `docs/curriculum/README.md` |
+| [website](website/README.md) | WEB-1 to WEB-8: public site for parents and children, Book a demo form stored as enquiries, try a question, explainer videos, SEO | WEB-1 to WEB-8 done (2.4.0); owner decisions in the README | |
+| [lessons](lessons/README.md) | LP-1 to LP-13: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | LP-1 to LP-4, LP-6, LP-7, LP-9 to LP-11 done (2.3.0, 2.4.0); LP-8 (Year 3) in review; LP-5, LP-12, LP-13 todo; decisions waiting | `docs/curriculum/README.md` |
+| [guides](guides/README.md) | GD-1 to GD-5: role guides, help in the app, guided tour for parents and students, screenshots, explainer videos | GD-1, GD-2, GD-3, GD-5 done (2.2.1 to 2.4.0); GD-4 (screenshots) todo, needs OPS-3 | |
+| [notifications](notifications/README.md) | NOT-1 to NOT-8: one pattern for notifications, alerts, inline messages, confirmations, error pages and email | NOT-1 to NOT-3 in review; NOT-6 needs a decision | |
+| [ops](ops/README.md) | OPS-1 to OPS-12: nodemailer, cron, E2E, email, review 3, guide-gap fixes, forgot password, super-admin scope | OPS-1, OPS-6 to OPS-10 done; OPS-2, OPS-4 wait on the owner; OPS-3, OPS-5, OPS-11, OPS-12 todo | |
+| [curriculum](curriculum/README.md) | CUR-1 to CUR-15: Skill Map and tutor instruments | Done except CUR-13b (centre-authored steps); CUR-12 done (2.4.0); CUR-14 moved to lessons | `docs/curriculum/README.md` |
 | [gamification](gamification/README.md) | GAM-3 to GAM-6 | GAM-3, GAM-4, GAM-5 partly done; GAM-6 todo | `docs/research/gamification-young-learners.md` |
 | [scheduling](scheduling/) | SCH-1 to SCH-6: staff availability (online/physical), templates, session generation | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |
 | [staff-pay](staff-pay/) | PAY-1 to PAY-7: staff positions, rate cards, pay lines, approval/export, cost metrics dashboard | Todo (not started) | `docs/research/staff-scheduling-and-pay.md` |

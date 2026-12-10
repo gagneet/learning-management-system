@@ -13,6 +13,7 @@ import { LineChart } from "@/components/charts/LineChart";
 import type { VsTone } from "@/lib/student-home";
 import type { StudentHomeView } from "@/lib/student-home-data";
 import { DUE_TONE, HEADER_LINK } from "./MiddleHome";
+import { TERMS } from "@/lib/curriculum/terms";
 
 const CARD = "rounded-[14px] border border-[#E3E3DF] bg-white dark:border-gray-700 dark:bg-gray-800";
 const EYEBROW = "text-xs uppercase tracking-[0.06em] text-ink-2 dark:text-gray-300";
@@ -122,7 +123,7 @@ export default function TeenHome({ view }: { view: StudentHomeView }) {
                           <div className="flex flex-col gap-1">
                             <LevelProgress done={l.done} total={l.total} label={`${l.subjectName}: lessons mastered`} />
                             <span className="text-xs text-ink-2 dark:text-gray-300">
-                              {l.promotionNext ? "Promotion test next" : `${l.done} of ${l.total} lessons`}
+                              {l.promotionNext ? `${TERMS.levelTest} next` : `${l.done} of ${l.total} lessons`}
                             </span>
                           </div>
                         </td>

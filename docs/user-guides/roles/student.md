@@ -24,7 +24,7 @@ Your centre sets up your account. You sign in with your email address, not a use
 
 To see the password you typed, press the eye button next to it. If you forget your password, ask your centre.
 
-To sign out, open your account menu (your initials or picture) and press **Sign out**.
+To sign out, open your account menu (your initials or picture) and press **Sign out**. **Help** in the same menu opens this guide, and **Take the tour** there shows the first-visit tour again.
 
 ### On a centre computer
 
@@ -67,7 +67,7 @@ The page shows today's date, your name and your centre.
 
 - **Next session**: your next lesson, where it is (**At the centre**, **Online**, or **At the centre or online**), when, and your tutor. The button says **Join now** when it is running.
 - **Due this week**: how many homework items are due.
-- **Upcoming assessment**: your next promotion test, if you are ready for one.
+- **Upcoming assessment**: your next **Level Test**, if you are ready for one.
 - **Subjects**: a table with each subject, your progress through the level, your **Level**, and how it compares with your school year (**vs year**). **Levels** opens the detail.
 - A chart of your assessed level this year, with the level expected for your age.
 - **Homework**: what is still to hand in. **All** opens the Homework page.
@@ -102,9 +102,27 @@ A lesson that is running has a **Live now** tag.
 3. For computer work, press **Start practice** (or **Keep going** if you have started).
 4. For written work, write your answers on paper. Press **Start** when you begin and **I've finished** when you are done. While the lesson is live you can also send a **Photo of my written work**, or give your paper to your tutor.
 5. For a step with your tutor, get your things ready. Your tutor will come and work with you.
-6. **Today's plan** on the right shows all the steps. When every step is done, the page says "All done. Great work!"
+6. When the step's lesson has a lesson to read, the **Now** box also has **Learn the lesson**. See "Learn a lesson before the Quick Check" below.
+7. **Today's plan** on the right shows all the steps. When every step is done, the page says "All done. Great work!"
 
 The page keeps itself up to date, so it changes when your tutor starts the lesson, changes the plan or finishes it.
+
+### Learn a lesson before the Quick Check
+
+Some lessons have a short online lesson that teaches the step before you do its **Quick Check**. Open it with **Learn the lesson**: on the **Now** box in your session, or on the lesson's page in **My Assessment**.
+
+The lesson has four parts, one screen at a time. The bar at the top shows how far you are.
+
+1. **Learn**: what you will be able to do, the explanation and the new words.
+2. **See it**: worked examples. Read the steps, then press **Show the answer**.
+3. **Try one**: one question to try. Type your answer in **Your answer** and press **Check my answer**. If it is not right, you see an example again and can have another go. After the second try you see the answer. Some answers can't be checked by the computer, so the page shows the answer for you to compare.
+4. **Quick Check**: press **Start the Quick Check**.
+
+Press **Next** and **Back** to move between screens. If your tutor has already taught it, press **Skip to the Quick Check**. **Back** at the top takes you back to your session or lesson page.
+
+Ages 5 to 8 get one idea on each screen, big writing and a **Read to me** button that reads the screen out loud. Older students have a **Read aloud** button. Ages 14 and over get fewer screens: all the worked examples are on one.
+
+If your tutor has finished the session for you, or the session isn't running, you can still read the lesson, but the **Quick Check** is closed. A note at the top says why.
 
 ### Practise and answer questions
 
@@ -164,9 +182,9 @@ The **Repair your week** box shows that finishing a catch-up makes that week cou
 3. Press **Next: lesson** to open your next lesson.
 4. Older students can press **All lessons on this level** to see every lesson. Each one is **Mastered**, **Needs another go**, **Waiting for marking**, **Next** or **Not yet**.
 
-When you have mastered every lesson on your level, you are ready for the promotion test. The page says to ask your tutor for the date.
+When you have mastered every lesson on your level, you are ready for the **Level Test**. The page says to ask your tutor for the date.
 
-On a lesson page you can see **What you will learn** and the **Practice** for the lesson. Press **Start lesson** to begin. When the work is finished, hand it in for your tutor to mark with **Confirm and hand in**.
+On a lesson page you can see **What you will learn**, **Learn the lesson** (when the lesson has one) and the **Practice** for the lesson. Press **Start lesson** to begin. When the work is finished, hand it in for your tutor to mark with **Confirm and hand in**.
 
 ### Set and tick off goals
 
@@ -182,7 +200,7 @@ Younger students see the goals they chose with their tutor. Ask your tutor if yo
 This page only shows if your centre uses rewards.
 
 1. Open **My Achievements** (ages 5 to 8: press **Stars**). The page is called **My awards**.
-2. **Mastery points** shows your points and how you earn them: mastering a lesson or homework, reaching a goal, passing a promotion test, and getting a star from your tutor. You earn points by mastering lessons and reaching goals, not by doing more questions.
+2. **Mastery points** shows your points and how you earn them: mastering a lesson or homework, reaching a goal, passing a Level Test, and getting a star from your tutor. You earn points by mastering lessons and reaching goals, not by doing more questions.
 3. **Badges** shows the badges you have earned and the ones still to come. Badges are given automatically and never taken away.
 4. **Stars from tutors** shows the stars your tutor gave you and why.
 5. If your centre has a **Prize shelf**, press **Choose** next to a prize you have enough points for. **My prizes** shows what you chose and whether the front desk has it ready.

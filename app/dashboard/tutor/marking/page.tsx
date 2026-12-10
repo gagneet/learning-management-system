@@ -89,6 +89,7 @@ export default async function TutorMarkingPage({ searchParams }: { searchParams:
       filters={filters}
       current={type ?? "all"}
       rows={rows}
+      canSendToAssessor={m.canSendToAssessor}
       emptyText={q ? "Nothing to mark for that search." : "Nothing waiting. Submitted lessons, homework and paper work from your sessions appear here (paper goes to the assessor if your centre has one)."}
       timeZone={m.timeZone}
       footer={<StudentsToCheck attention={m.attention} attentionTotal={m.attentionTotal} notStarted={m.notStarted} notStartedTotal={m.notStartedTotal} timeZone={m.timeZone} />}

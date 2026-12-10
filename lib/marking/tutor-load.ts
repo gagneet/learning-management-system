@@ -108,6 +108,8 @@ export interface TutorMarking {
   notStartedTotal: number;
   /** The centre's zone, for showing the rows' dates and times. */
   timeZone: string;
+  /** OPS-10: the centre has an assessor, so the tutor may send a lesson or homework for a second opinion. */
+  canSendToAssessor: boolean;
 }
 
 type Named = { name: { contains: string; mode: "insensitive" } } | undefined;
@@ -214,7 +216,8 @@ export async function loadTutorMarking(tutorId: string, centreId: string, q: str
 
   const attentionWhere: Prisma.EnrollmentWhereInput = { course: { teacherId: tutorId }, progress: { lt: 50, gt: 0 }, ...(named && { user: named }) };
   const notStartedWhere: Prisma.EnrollmentWhereInput = { course: { teacherId: tutorId }, progress: 0, ...(named && { user: named }) };
-  const { lessonsWhere, paperWhere, homeworkWhere } = markingWhere(tutorId, centreId, named, await assessorOwned(centreId));
+  const away = await assessorOwned(centreId);
+  const { lessonsWhere, paperWhere, homeworkWhere } = markingWhere(tutorId, centreId, named, away);
   const enrolmentSelect = { id: true, userId: true, progress: true, enrolledAt: true, user: { select: { name: true, email: true } }, course: { select: { title: true } } } as const;
 
   const [
@@ -312,6 +315,7 @@ export async function loadTutorMarking(tutorId: string, centreId: string, q: str
     notStarted: notStarted.map(studentToCheck),
     notStartedTotal,
     timeZone,
+    canSendToAssessor: away.paper,
   };
 }
 
@@ -322,13 +326,13 @@ async function heldBy(tutorId: string, centreId: string, rows: Pick<TutorMarkRow
   if (rows.length === 0) return new Map();
   const drafts = await prisma.workMark.findMany({
     where: { centreId, status: "DRAFT", itemId: { in: rows.map((r) => r.id) }, markerId: { not: tutorId } },
-    select: { kind: true, itemId: true, markerId: true, marker: { select: { name: true, role: true } } },
+    select: { kind: true, itemId: true, markerId: true, moderation: true, marker: { select: { name: true, role: true } } },
   });
   const kindOf = new Map(rows.map((r) => [r.id, MARK_KIND[r.kind]]));
   const out = new Map<string, string>();
   for (const d of drafts) {
     if (kindOf.get(d.itemId) !== d.kind) continue;
-    const h = claimHolder({ markerId: d.markerId, markerName: d.marker.name, markerRole: d.marker.role }, "TUTOR", tutorId);
+    const h = claimHolder({ markerId: d.markerId, markerName: d.marker.name, markerRole: d.marker.role, moderation: d.moderation }, "TUTOR", tutorId);
     if (h) out.set(d.itemId, h.markerName);
   }
   return out;

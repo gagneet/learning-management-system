@@ -8,45 +8,123 @@ flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
         n_app_about_page_tsx["page.tsx<br/><small>/about (template H): what AetherLearn is, what it …</small>"]
-        n_app_contact_page_tsx["page.tsx<br/><small>/contact (template H): book a demo, get support, p…</small>"]
+        n_app_admin_enquiries_page_tsx["page.tsx<br/><small>WEB-3: /admin/enquiries, every Book a demo request…</small>"]
+        n_app_contact_EnquiryForm_tsx["EnquiryForm.tsx<br/><small>Book a demo form (WEB-2): works without JavaScript…</small>"]
+        n_app_contact_page_tsx["page.tsx<br/><small>/contact (template H): the Book a demo form (WEB-2…</small>"]
         n_app_docs_page_tsx["page.tsx<br/><small>/docs (template H): a guide to each role's pages, …</small>"]
         n_app_features__slug__page_tsx["page.tsx<br/><small>/features/{slug}: the seven feature pages, one sha…</small>"]
         n_app_features_page_tsx["page.tsx<br/><small>/features: index of the seven feature pages.</small>"]
         n_app_gdpr_page_tsx["page.tsx<br/><small>/gdpr 'Privacy & data' (template H, long form with…</small>"]
+        n_app_layout_tsx["layout.tsx<br/><small>Root metadata: base URL, description, Open Graph a…</small>"]
         n_app_login_LoginForm_tsx["LoginForm.tsx<br/><small>/login form (template F, split screen): brand pane…</small>"]
         n_app_login_sign_in_ts["sign-in.ts<br/><small>/login submit: next-auth signIn (redirect: false),…</small>"]
+        n_app_opengraph_image_tsx["opengraph-image.tsx<br/><small>WEB-7: the card shown when a public page is shared…</small>"]
         n_app_page_tsx["page.tsx<br/><small>Home (/): the public marketing page in the redesig…</small>"]
         n_app_privacy_page_tsx["page.tsx<br/><small>/privacy (template H, long form with a contents si…</small>"]
         n_app_support_page_tsx["page.tsx<br/><small>/support (template H): where to get help, and answ…</small>"]
         n_app_terms_page_tsx["page.tsx<br/><small>/terms (template H, long form with a contents side…</small>"]
         n_components_marketing_DemoBand_tsx["DemoBand.tsx<br/><small>Closing call to action on marketing pages: book a …</small>"]
+        n_components_marketing_ExplainerVideos_tsx["ExplainerVideos.tsx<br/><small>WEB-6: the two GD-5 explainer videos on the home p…</small>"]
         n_components_marketing_FeatureIcon_tsx["FeatureIcon.tsx<br/><small>Lucide icon for each feature page (decorative).</small>"]
         n_components_marketing_FeatureIndex_tsx["FeatureIndex.tsx<br/><small>/features: every feature page as a card, then a de…</small>"]
         n_components_marketing_FeatureTemplate_tsx["FeatureTemplate.tsx<br/><small>The one feature template (page plan H): intro, scr…</small>"]
-        n_components_marketing_HomeContent_tsx["HomeContent.tsx<br/><small>Home page body: hero, three role stories, how hybr…</small>"]
+        n_components_marketing_HomeContent_tsx["HomeContent.tsx<br/><small>Home page body (WEB-4): hero for parents and child…</small>"]
+        n_components_marketing_HowItWorks_tsx["HowItWorks.tsx<br/><small>'How a session works' stepper on the home page (WE…</small>"]
         n_components_marketing_LoginAside_tsx["LoginAside.tsx<br/><small>Login split screen, left half: brand panel with th…</small>"]
         n_components_marketing_MarketingShell_tsx["MarketingShell.tsx<br/><small>Public page frame: the public header and footer ar…</small>"]
+        n_components_marketing_Pip_tsx["Pip.tsx<br/><small>Pip, the paper-kite mascot from the children's exp…</small>"]
         n_components_marketing_Prose_tsx["Prose.tsx<br/><small>Building blocks for long-form public pages inside …</small>"]
         n_components_marketing_ScreenshotSlot_tsx["ScreenshotSlot.tsx<br/><small>Striped screenshot slot for feature pages, until r…</small>"]
+        n_components_marketing_TryAQuestion_tsx["TryAQuestion.tsx<br/><small>WEB-5: Try a question on the home page: pick a sub…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
+    subgraph n_router["🔌 Router"]
+        n_app_admin_enquiries_actions_ts["actions.ts<br/><small>WEB-3: the status change on /admin/enquiries (supe…</small>"]
+        n_app_contact_actions_ts["actions.ts<br/><small>Book a demo form's server action: the client IP fr…</small>"]
+        n_app_robots_ts["robots.ts<br/><small>WEB-7: /robots.txt — the public site is open to se…</small>"]
+        n_app_sitemap_ts["sitemap.ts<br/><small>WEB-7: /sitemap.xml — every public page, feature p…</small>"]
+        n_components_marketing_try_question_action_ts["try-question-action.ts<br/><small>WEB-5: checks a Try a question answer on the serve…</small>"]
+    end
+    style n_router fill:#bfdbfe,color:#1e3a5f
+
+    subgraph n_service["⚙️ Service"]
+        n_lib_marketing_enquiry_ts("enquiry.ts<br/><small>Book a demo / enquiry (WEB-1): server-side validat…</small>")
+    end
+    style n_service fill:#fed7aa,color:#7c2d12
+
     subgraph n_domain["🏛 Domain"]
         n_lib_marketing_features_ts{{"features.ts<br/><small>The seven feature pages' content: one record each,…</small>"}}
+        n_lib_marketing_sample_questions_ts{{"sample-questions.ts<br/><small>WEB-5: Try a question — one Quick Check item from …</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
 
+    subgraph n_config["🔧 Config"]
+        n_lib_marketing_site_ts{"site.ts<br/><small>WEB-7: the public site's own URL for absolute link…</small>"}
+    end
+    style n_config fill:#99f6e4,color:#134e4a
+
     subgraph n_test["🧪 Test"]
+        n_tests_api_admin_enquiries_test_ts["admin-enquiries.test.ts<br/><small>WEB-3: the super admin's enquiries list (filters, …</small>"]
+        n_tests_api_enquiry_form_test_ts["enquiry-form.test.ts<br/><small>WEB-2: the Book a demo form on /contact and the he…</small>"]
+        n_tests_api_enquiry_test_ts["enquiry.test.ts<br/><small>WEB-1: Book a demo / enquiry validation, honeypot,…</small>"]
+        n_tests_api_explainer_videos_test_ts["explainer-videos.test.ts<br/><small>WEB-6: explainer video slots on the home page, sho…</small>"]
+        n_tests_api_legal_claims_test_ts["legal-claims.test.ts<br/><small>WEB-8: the legal pages make no claims the product …</small>"]
         n_tests_api_marketing_pages_test_ts["marketing-pages.test.ts<br/><small>Public site: feature data, the feature template, t…</small>"]
         n_tests_api_marketing_routes_test_ts["marketing-routes.test.ts<br/><small>Every public page renders one main and one h1 in t…</small>"]
+        n_tests_api_sample_questions_test_ts["sample-questions.test.ts<br/><small>WEB-5: Try a question on the home page — one real …</small>"]
+        n_tests_api_seo_test_ts["seo.test.ts<br/><small>WEB-7: robots.txt, sitemap.xml and the root metada…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
+    subgraph n_unknown["📦 Unknown"]
+        n_lib_list_specs_ts["list-specs.ts<br/><small>WEB-3: the super admin's enquiries list (global: e…</small>"]
+    end
+    style n_unknown fill:#f3f4f6,color:#1f2937
+
     %% ── Data flow edges ──────────────────────────────
+    n_flow_n_app_admin_enquiries_actions_ts_0["status form"]
+    n_flow_n_app_admin_enquiries_actions_ts_1["updateEnquiryStatus"]
+    n_flow_n_app_admin_enquiries_actions_ts_0 --> n_flow_n_app_admin_enquiries_actions_ts_1
+    n_flow_n_app_admin_enquiries_actions_ts_1 --> n_lib_marketing_enquiry_ts
+    n_flow_n_app_admin_enquiries_actions_ts_3["Enquiry + AuditEvent (global)"]
+    n_lib_marketing_enquiry_ts --> n_flow_n_app_admin_enquiries_actions_ts_3
+    n_flow_n_app_admin_enquiries_page_tsx_0["searchParams"]
+    n_flow_n_app_admin_enquiries_page_tsx_1["parseListParams(ENQUIRIES_SPEC)"]
+    n_flow_n_app_admin_enquiries_page_tsx_0 --> n_flow_n_app_admin_enquiries_page_tsx_1
+    n_flow_n_app_admin_enquiries_page_tsx_2["enquiriesWhere"]
+    n_flow_n_app_admin_enquiries_page_tsx_1 --> n_flow_n_app_admin_enquiries_page_tsx_2
+    n_flow_n_app_admin_enquiries_page_tsx_3["Enquiry rows; status form"]
+    n_flow_n_app_admin_enquiries_page_tsx_2 --> n_flow_n_app_admin_enquiries_page_tsx_3
+    n_flow_n_app_admin_enquiries_page_tsx_4["updateEnquiryStatus (global)"]
+    n_flow_n_app_admin_enquiries_page_tsx_3 --> n_flow_n_app_admin_enquiries_page_tsx_4
+    n_flow_n_app_contact_EnquiryForm_tsx_0["form"]
+    n_flow_n_app_contact_EnquiryForm_tsx_1["sendEnquiry (server action)"]
+    n_flow_n_app_contact_EnquiryForm_tsx_0 --> n_flow_n_app_contact_EnquiryForm_tsx_1
+    n_flow_n_app_contact_EnquiryForm_tsx_2["submitEnquiry"]
+    n_flow_n_app_contact_EnquiryForm_tsx_1 --> n_flow_n_app_contact_EnquiryForm_tsx_2
+    n_flow_n_app_contact_EnquiryForm_tsx_3["Enquiry (global)"]
+    n_flow_n_app_contact_EnquiryForm_tsx_2 --> n_flow_n_app_contact_EnquiryForm_tsx_3
+    n_flow_n_app_contact_actions_ts_0["/contact EnquiryForm"]
+    n_flow_n_app_contact_actions_ts_1["sendEnquiry"]
+    n_flow_n_app_contact_actions_ts_0 --> n_flow_n_app_contact_actions_ts_1
+    n_flow_n_app_contact_actions_ts_1 --> n_lib_marketing_enquiry_ts
+    n_flow_n_app_contact_actions_ts_3["Enquiry (global)"]
+    n_lib_marketing_enquiry_ts --> n_flow_n_app_contact_actions_ts_3
+    n_flow_n_app_contact_page_tsx_0["EnquiryForm"]
+    n_flow_n_app_contact_page_tsx_0 --> n_app_admin_enquiries_actions_ts
+    n_flow_n_app_contact_page_tsx_2["Enquiry (global)"]
+    n_app_admin_enquiries_actions_ts --> n_flow_n_app_contact_page_tsx_2
+    n_flow_n_app_docs_page_tsx_0["GUIDES (lib/guides.ts)"]
+    n_flow_n_app_docs_page_tsx_1["links (global)"]
+    n_flow_n_app_docs_page_tsx_0 --> n_flow_n_app_docs_page_tsx_1
     n_flow_n_app_features__slug__page_tsx_0["params.slug"]
     n_flow_n_app_features__slug__page_tsx_0 --> n_lib_marketing_features_ts
     n_flow_n_app_features__slug__page_tsx_2["FeatureTemplate; unknown slugs 404 (static params only)"]
     n_lib_marketing_features_ts --> n_flow_n_app_features__slug__page_tsx_2
+    n_flow_n_app_layout_tsx_0["localStorage.themeMode"]
+    n_flow_n_app_layout_tsx_1["<html class=theme-*|dark>"]
+    n_flow_n_app_layout_tsx_0 --> n_flow_n_app_layout_tsx_1
     n_flow_n_app_login_LoginForm_tsx_0["form"]
     n_flow_n_app_login_LoginForm_tsx_1["signInAndOpenDashboard (next-auth signIn('credentials', redirect: false); CSRF token handled by next-auth/react)"]
     n_flow_n_app_login_LoginForm_tsx_0 --> n_flow_n_app_login_LoginForm_tsx_1
@@ -59,28 +137,94 @@ flowchart LR
     n_flow_n_app_login_sign_in_ts_1 --> n_flow_n_app_login_sign_in_ts_2
     n_flow_n_app_login_sign_in_ts_3["307 to the role home (global)"]
     n_flow_n_app_login_sign_in_ts_2 --> n_flow_n_app_login_sign_in_ts_3
+    n_flow_n_app_opengraph_image_tsx_0["static"]
+    n_flow_n_app_opengraph_image_tsx_1["ImageResponse (built once)"]
+    n_flow_n_app_opengraph_image_tsx_0 --> n_flow_n_app_opengraph_image_tsx_1
+    n_flow_n_app_opengraph_image_tsx_2["og:image / twitter:image on every page without its own (global)"]
+    n_flow_n_app_opengraph_image_tsx_1 --> n_flow_n_app_opengraph_image_tsx_2
+    n_flow_n_app_robots_ts_0["siteUrl"]
+    n_flow_n_app_robots_ts_1["MetadataRoute.Robots (global)"]
+    n_flow_n_app_robots_ts_0 --> n_flow_n_app_robots_ts_1
+    n_flow_n_app_sitemap_ts_0["FEATURE_SLUGS + GUIDES + fixed public routes"]
+    n_flow_n_app_sitemap_ts_1["MetadataRoute.Sitemap (global)"]
+    n_flow_n_app_sitemap_ts_0 --> n_flow_n_app_sitemap_ts_1
+    n_flow_n_components_marketing_ExplainerVideos_tsx_0["EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read at build: the home page is static)"]
+    n_flow_n_components_marketing_ExplainerVideos_tsx_1["explainerVideos"]
+    n_flow_n_components_marketing_ExplainerVideos_tsx_0 --> n_flow_n_components_marketing_ExplainerVideos_tsx_1
+    n_flow_n_components_marketing_ExplainerVideos_tsx_2["<video> (global)"]
+    n_flow_n_components_marketing_ExplainerVideos_tsx_1 --> n_flow_n_components_marketing_ExplainerVideos_tsx_2
     n_lib_marketing_features_ts --> n_app_about_page_tsx
     n_lib_marketing_features_ts --> n_app_about_page_tsx
     n_lib_marketing_features_ts --> n_app_about_page_tsx
+    n_flow_n_components_marketing_HowItWorks_tsx_0["SESSION_STEPS (static, product facts from docs/user-guides/roles/{student,parent}.md)"]
+    n_flow_n_components_marketing_HowItWorks_tsx_1["buttons + one panel (global)"]
+    n_flow_n_components_marketing_HowItWorks_tsx_0 --> n_flow_n_components_marketing_HowItWorks_tsx_1
     n_flow_n_components_marketing_MarketingShell_tsx_0["app/{page,features,about,contact,support,docs,privacy,terms,gdpr}"]
     n_flow_n_components_marketing_MarketingShell_tsx_1["MarketingShell"]
     n_flow_n_components_marketing_MarketingShell_tsx_0 --> n_flow_n_components_marketing_MarketingShell_tsx_1
     n_flow_n_components_marketing_MarketingShell_tsx_2["Header + page + Footer"]
     n_flow_n_components_marketing_MarketingShell_tsx_1 --> n_flow_n_components_marketing_MarketingShell_tsx_2
+    n_flow_n_components_marketing_TryAQuestion_tsx_0["SAMPLE_QUESTIONS (props, no answer key)"]
+    n_flow_n_components_marketing_TryAQuestion_tsx_1["answer"]
+    n_flow_n_components_marketing_TryAQuestion_tsx_0 --> n_flow_n_components_marketing_TryAQuestion_tsx_1
+    n_flow_n_components_marketing_TryAQuestion_tsx_2["checkTryQuestion (server action)"]
+    n_flow_n_components_marketing_TryAQuestion_tsx_1 --> n_flow_n_components_marketing_TryAQuestion_tsx_2
+    n_flow_n_components_marketing_TryAQuestion_tsx_3["right/hint shown in an aria-live region (global)"]
+    n_flow_n_components_marketing_TryAQuestion_tsx_2 --> n_flow_n_components_marketing_TryAQuestion_tsx_3
+    n_flow_n_components_marketing_try_question_action_ts_0["TryAQuestion"]
+    n_flow_n_components_marketing_try_question_action_ts_1["checkTryQuestion"]
+    n_flow_n_components_marketing_try_question_action_ts_0 --> n_flow_n_components_marketing_try_question_action_ts_1
+    n_flow_n_components_marketing_try_question_action_ts_1 --> n_lib_marketing_sample_questions_ts
+    n_flow_n_lib_marketing_enquiry_ts_0["/contact form"]
+    n_flow_n_lib_marketing_enquiry_ts_0 --> n_app_admin_enquiries_actions_ts
+    n_flow_n_lib_marketing_enquiry_ts_2["submitEnquiry(form, clientIp)"]
+    n_app_admin_enquiries_actions_ts --> n_flow_n_lib_marketing_enquiry_ts_2
+    n_flow_n_lib_marketing_enquiry_ts_3["Enquiry (+ sendEmail to ENQUIRY_NOTIFY_TO) (global)"]
+    n_flow_n_lib_marketing_enquiry_ts_2 --> n_flow_n_lib_marketing_enquiry_ts_3
     n_flow_n_lib_marketing_features_ts_0["FEATURES"]
     n_flow_n_lib_marketing_features_ts_0 --> n_app_about_page_tsx
     n_app_about_page_tsx --> n_app_about_page_tsx
+    n_flow_n_lib_marketing_sample_questions_ts_0["ALL_STEPS"]
+    n_flow_n_lib_marketing_sample_questions_ts_1["stepExercise"]
+    n_flow_n_lib_marketing_sample_questions_ts_0 --> n_flow_n_lib_marketing_sample_questions_ts_1
+    n_flow_n_lib_marketing_sample_questions_ts_2["publicQuestions"]
+    n_flow_n_lib_marketing_sample_questions_ts_1 --> n_flow_n_lib_marketing_sample_questions_ts_2
+    n_flow_n_lib_marketing_sample_questions_ts_3["SAMPLE_QUESTIONS (home page); answer"]
+    n_flow_n_lib_marketing_sample_questions_ts_2 --> n_flow_n_lib_marketing_sample_questions_ts_3
+    n_flow_n_lib_marketing_sample_questions_ts_4["checkSample"]
+    n_flow_n_lib_marketing_sample_questions_ts_3 --> n_flow_n_lib_marketing_sample_questions_ts_4
+    n_flow_n_lib_marketing_sample_questions_ts_5["checkOneAnswer (global)"]
+    n_flow_n_lib_marketing_sample_questions_ts_4 --> n_flow_n_lib_marketing_sample_questions_ts_5
+    n_flow_n_lib_marketing_site_ts_0["NEXTAUTH_URL (must match the public URL, CLAUDE.md)"]
+    n_flow_n_lib_marketing_site_ts_1["siteUrl"]
+    n_flow_n_lib_marketing_site_ts_0 --> n_flow_n_lib_marketing_site_ts_1
+    n_flow_n_lib_marketing_site_ts_2["app/{layout,robots,sitemap}.ts (global)"]
+    n_flow_n_lib_marketing_site_ts_1 --> n_flow_n_lib_marketing_site_ts_2
 
     %% ── Related (weak) edges ─────────────────────────
+    n_app_admin_enquiries_actions_ts -.- n_app_admin_enquiries_page_tsx
     n_app_features__slug__page_tsx -.- n_components_marketing_FeatureTemplate_tsx
     n_components_marketing_FeatureIcon_tsx -.- n_lib_marketing_features_ts
     n_components_marketing_FeatureIndex_tsx -.- n_components_marketing_FeatureTemplate_tsx
+    n_components_marketing_HowItWorks_tsx -.- n_components_marketing_HomeContent_tsx
+    n_components_marketing_try_question_action_ts -.- n_components_marketing_TryAQuestion_tsx
+    n_tests_api_admin_enquiries_test_ts -.- n_lib_marketing_enquiry_ts
+    n_tests_api_enquiry_test_ts -.- n_lib_marketing_enquiry_ts
+    n_tests_api_explainer_videos_test_ts -.- n_components_marketing_ExplainerVideos_tsx
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_about_page_tsx,n_app_contact_page_tsx,n_app_docs_page_tsx,n_app_features__slug__page_tsx,n_app_features_page_tsx,n_app_gdpr_page_tsx,n_app_login_LoginForm_tsx,n_app_login_sign_in_ts,n_app_page_tsx,n_app_privacy_page_tsx,n_app_support_page_tsx,n_app_terms_page_tsx,n_components_marketing_DemoBand_tsx,n_components_marketing_FeatureIcon_tsx,n_components_marketing_FeatureIndex_tsx,n_components_marketing_FeatureTemplate_tsx,n_components_marketing_HomeContent_tsx,n_components_marketing_LoginAside_tsx,n_components_marketing_MarketingShell_tsx,n_components_marketing_Prose_tsx,n_components_marketing_ScreenshotSlot_tsx frontendClass
+    class n_app_about_page_tsx,n_app_admin_enquiries_page_tsx,n_app_contact_EnquiryForm_tsx,n_app_contact_page_tsx,n_app_docs_page_tsx,n_app_features__slug__page_tsx,n_app_features_page_tsx,n_app_gdpr_page_tsx,n_app_layout_tsx,n_app_login_LoginForm_tsx,n_app_login_sign_in_ts,n_app_opengraph_image_tsx,n_app_page_tsx,n_app_privacy_page_tsx,n_app_support_page_tsx,n_app_terms_page_tsx,n_components_marketing_DemoBand_tsx,n_components_marketing_ExplainerVideos_tsx,n_components_marketing_FeatureIcon_tsx,n_components_marketing_FeatureIndex_tsx,n_components_marketing_FeatureTemplate_tsx,n_components_marketing_HomeContent_tsx,n_components_marketing_HowItWorks_tsx,n_components_marketing_LoginAside_tsx,n_components_marketing_MarketingShell_tsx,n_components_marketing_Pip_tsx,n_components_marketing_Prose_tsx,n_components_marketing_ScreenshotSlot_tsx,n_components_marketing_TryAQuestion_tsx frontendClass
+    classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
+    class n_app_admin_enquiries_actions_ts,n_app_contact_actions_ts,n_app_robots_ts,n_app_sitemap_ts,n_components_marketing_try_question_action_ts routerClass
+    classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
+    class n_lib_marketing_enquiry_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_marketing_features_ts domainClass
+    class n_lib_marketing_features_ts,n_lib_marketing_sample_questions_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_marketing_pages_test_ts,n_tests_api_marketing_routes_test_ts testClass
+    class n_tests_api_admin_enquiries_test_ts,n_tests_api_enquiry_form_test_ts,n_tests_api_enquiry_test_ts,n_tests_api_explainer_videos_test_ts,n_tests_api_legal_claims_test_ts,n_tests_api_marketing_pages_test_ts,n_tests_api_marketing_routes_test_ts,n_tests_api_sample_questions_test_ts,n_tests_api_seo_test_ts testClass
+    classDef configClass fill:#99f6e4,stroke:#9ca3af,color:#134e4a
+    class n_lib_marketing_site_ts configClass
+    classDef unknownClass fill:#f3f4f6,stroke:#9ca3af,color:#1f2937
+    class n_lib_list_specs_ts unknownClass
 ```

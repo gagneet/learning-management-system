@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/student-pages-views.test.ts`, `tests/api/student-pages.test.ts` |
-| Files in chain | 22 |
+| Files in chain | 23 |
 
 ---
 
@@ -228,7 +228,18 @@
 
 ### 🧪 Test Layer
 
-**Step 19** — `tests/api/student-goals-actions.test.ts`
+**Step 19** — `tests/api/level-test-wording.test.ts`
+
+> OPS-9: students read the TERMS name (Level Test), never "promotion test".
+
+**Data flow:** student-facing source files → text check; promotionText → wording (global)
+
+**Related files:**
+- `lib/curriculum/terms.ts, lib/student-pages.ts, lib/student-home.ts`
+
+---
+
+**Step 20** — `tests/api/student-goals-actions.test.ts`
 
 > R2-7: a student finishes, undoes, edits and removes their own goals; dates from today on.
 
@@ -236,7 +247,7 @@
 
 ---
 
-**Step 20** — `tests/api/student-goals-tier.test.ts`
+**Step 21** — `tests/api/student-goals-tier.test.ts`
 
 > Goals by age: students 14+ set their own goals; younger students' goals are set by staff.
 
@@ -245,7 +256,7 @@
 
 ---
 
-**Step 21** — `tests/api/student-pages-views.test.ts`
+**Step 22** — `tests/api/student-pages-views.test.ts`
 
 > Student list/detail pages render from their views: one h1, the tier's layout, honest links, no emoji.
 
@@ -254,7 +265,7 @@
 
 ---
 
-**Step 22** — `tests/api/student-pages.test.ts`
+**Step 23** — `tests/api/student-pages.test.ts`
 
 > Pure shaping for the student list/detail pages: sessions by day, join window, homework tabs,
 

@@ -59,14 +59,14 @@ flowchart LR
     n_flow_n_app_dashboard_student_assessment__placementI_b7cbf9c0 --> n_flow_n_app_dashboard_student_assessment__placementI_3b375014
     n_flow_n_app_dashboard_student_assessment__placementI_b90b0a0f["POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice"]
     n_flow_n_app_dashboard_student_assessment__placementI_3b375014 --> n_flow_n_app_dashboard_student_assessment__placementI_b90b0a0f
-    n_flow_n_app_dashboard_student_assessment__placementI_86554a59["/dashboard/student/exercises/[id]"]
+    n_flow_n_app_dashboard_student_assessment__placementI_86554a59["/dashboard/student/exercises/[id] (centre-scoped)"]
     n_flow_n_app_dashboard_student_assessment__placementI_b90b0a0f --> n_flow_n_app_dashboard_student_assessment__placementI_86554a59
     n_flow_n_app_dashboard_student_assessment__placementI_33aee7bb["placement (own)"]
     n_flow_n_app_dashboard_student_assessment__placementI_a3490e2c["lesson (effective for centre)"]
     n_flow_n_app_dashboard_student_assessment__placementI_33aee7bb --> n_flow_n_app_dashboard_student_assessment__placementI_a3490e2c
     n_flow_n_app_dashboard_student_assessment__placementI_e13967f5["its active exercises + own handed-in attempts"]
     n_flow_n_app_dashboard_student_assessment__placementI_a3490e2c --> n_flow_n_app_dashboard_student_assessment__placementI_e13967f5
-    n_flow_n_app_dashboard_student_assessment__placementI_902ad3ca["LessonDetailClient"]
+    n_flow_n_app_dashboard_student_assessment__placementI_902ad3ca["LessonDetailClient (centre-scoped)"]
     n_flow_n_app_dashboard_student_assessment__placementI_e13967f5 --> n_flow_n_app_dashboard_student_assessment__placementI_902ad3ca
     n_flow_n_app_dashboard_student_exercises__id__page_tsx_0["student"]
     n_flow_n_app_dashboard_student_exercises__id__page_tsx_1["/dashboard/student/exercises/[id]"]

@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/marking-ownership.test.ts` |
-| Files in chain | 6 |
+| Files in chain | 7 |
 
 ---
 
@@ -42,7 +42,19 @@
 
 ---
 
-**Step 3** — `app/api/v1/student-placements/[id]/lesson-completions/route.ts`
+**Step 3** — `app/api/v1/marking-queue/flag/route.ts`
+
+> OPS-10 POST: a tutor sends their own lesson or homework to the assessor for a second opinion.
+
+**Data flow:** TutorMarkingQueue ("Send to an assessor" ticked) → POST /api/v1/marking-queue/flag → tutorMarkSource (tutor's own,
+
+**Related files:**
+- `lib/marking/ownership-db.ts`
+- `app/api/v1/marking-queue/claim/route.ts`
+
+---
+
+**Step 4** — `app/api/v1/student-placements/[id]/lesson-completions/route.ts`
 
 > Marking a submitted lesson (MARKED / NEEDS_REVISION): refused when the assessor owns it or someone else's draft holds it.
 
@@ -55,7 +67,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 4** — `lib/marking/ownership-db.ts`
+**Step 5** — `lib/marking/ownership-db.ts`
 
 > DB side of ownership: does the centre have an assessor, the item's draft, guard a mark, claim on open.
 
@@ -70,7 +82,7 @@
 
 ---
 
-**Step 5** — `lib/marking/ownership.ts`
+**Step 6** — `lib/marking/ownership.ts`
 
 > Who marks each queued item (WF-11 simple rule), who may mark it, and when a draft holds it.
 
@@ -85,7 +97,7 @@
 
 ### 🧪 Test Layer
 
-**Step 6** — `tests/api/marking-ownership.test.ts`
+**Step 7** — `tests/api/marking-ownership.test.ts`
 
 > One owner per item to mark (WF-11): routing rule, claims, the rubric by strand, auto-marked items.
 

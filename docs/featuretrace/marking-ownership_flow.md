@@ -9,6 +9,7 @@ flowchart LR
     subgraph n_router["🔌 Router"]
         n_app_api_academic_homework__id__route_ts["route.ts<br/><small>Homework grading by staff: refused when the assess…</small>"]
         n_app_api_v1_marking_queue_claim_route_ts["route.ts<br/><small>POST: opening an item to mark claims it (an empty …</small>"]
+        n_app_api_v1_marking_queue_flag_route_ts["route.ts<br/><small>OPS-10 POST: a tutor sends their own lesson or hom…</small>"]
         n_app_api_v1_student_placements__id__lesson_completions_route_ts["route.ts<br/><small>Marking a submitted lesson (MARKED / NEEDS_REVISIO…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
@@ -43,6 +44,11 @@ flowchart LR
     n_flow_n_app_api_v1_marking_queue_claim_route_ts_2 --> n_flow_n_app_api_v1_marking_queue_claim_route_ts_3
     n_flow_n_app_api_v1_marking_queue_claim_route_ts_4["audit (centre from session only)"]
     n_flow_n_app_api_v1_marking_queue_claim_route_ts_3 --> n_flow_n_app_api_v1_marking_queue_claim_route_ts_4
+    n_flow_n_app_api_v1_marking_queue_flag_route_ts_0["TutorMarkingQueue ('Send to an assessor' ticked)"]
+    n_flow_n_app_api_v1_marking_queue_flag_route_ts_1["POST /api/v1/marking-queue/flag"]
+    n_flow_n_app_api_v1_marking_queue_flag_route_ts_0 --> n_flow_n_app_api_v1_marking_queue_flag_route_ts_1
+    n_flow_n_app_api_v1_marking_queue_flag_route_ts_2["tutorMarkSource (tutor's own,"]
+    n_flow_n_app_api_v1_marking_queue_flag_route_ts_1 --> n_flow_n_app_api_v1_marking_queue_flag_route_ts_2
     n_flow_n_app_api_v1_student_placements__id__lesson_co_6f1ac168["TutorMarkingQueue"]
     n_flow_n_app_api_v1_student_placements__id__lesson_co_7e0d7787["POST lesson-completions"]
     n_flow_n_app_api_v1_student_placements__id__lesson_co_6f1ac168 --> n_flow_n_app_api_v1_student_placements__id__lesson_co_7e0d7787
@@ -65,6 +71,8 @@ flowchart LR
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_academic_homework__id__route_ts -.- n_lib_marking_ownership_db_ts
     n_app_api_v1_marking_queue_claim_route_ts -.- n_lib_marking_ownership_db_ts
+    n_app_api_v1_marking_queue_flag_route_ts -.- n_lib_marking_ownership_db_ts
+    n_app_api_v1_marking_queue_flag_route_ts -.- n_app_api_v1_marking_queue_claim_route_ts
     n_app_api_v1_student_placements__id__lesson_completions_route_ts -.- n_lib_marking_ownership_db_ts
     n_lib_marking_ownership_db_ts -.- n_lib_marking_ownership_ts
     n_tests_api_marking_ownership_test_ts -.- n_lib_marking_ownership_ts
@@ -73,7 +81,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_academic_homework__id__route_ts,n_app_api_v1_marking_queue_claim_route_ts,n_app_api_v1_student_placements__id__lesson_completions_route_ts routerClass
+    class n_app_api_academic_homework__id__route_ts,n_app_api_v1_marking_queue_claim_route_ts,n_app_api_v1_marking_queue_flag_route_ts,n_app_api_v1_student_placements__id__lesson_completions_route_ts routerClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_marking_ownership_db_ts,n_lib_marking_ownership_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
