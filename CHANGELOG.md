@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Lesson-plan number-sentence check** (OPS-16, test): `tests/api/lesson-plan-content.test.ts` skipped any number
+  sentence followed by a full stop ("so 7 + 5 = 12."), about 75 sentences across the plans. It now reads them; a full
+  stop followed by a digit is still a decimal. All 75 were already true, so no plan changed.
+
 ### Security
 - **Seed guard: only the demo mark counts** (OPS-15): `npm run db:seed` and `npm run seed:check` treat a centre as demo
   only when `Center.settings.demo` is `true`. The fallback for the seed's own slugs (`main-campus`, `online-campus`)
