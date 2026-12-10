@@ -1,6 +1,6 @@
 # OPS-16 Number-sentence check: a trailing full stop
 
-**Status (2026-12-10):** In review. Labels test, tutoring-core; milestone 6.
+**Status (2026-12-10):** In review: PR #194. Labels test, tutoring-core; milestone 6.
 
 ## Found
 `tests/api/lesson-plan-content.test.ts` checks that every number sentence in a platform lesson plan is true. Its

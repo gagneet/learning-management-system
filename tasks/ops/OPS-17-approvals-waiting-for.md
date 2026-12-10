@@ -1,6 +1,6 @@
 # OPS-17 Approvals nobody on the page can decide
 
-**Status (2026-12-10):** In review. Labels ux, bug; milestone 5.
+**Status (2026-12-10):** In review: PR #195. Labels ux, bug; milestone 5.
 
 ## Found
 `/dashboard/supervisor/governance/approvals` lists every pending request in the centre. Supervisors and finance
