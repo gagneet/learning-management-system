@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { SaveBar, inputClass, labelClass, primaryButton } from "@/components/templates";
 import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
 import type { CLOSE_LIMITS, CloseKey, CloseSettings } from "@/lib/tutoring/close-settings";
+import { centreQuery } from "@/lib/tenancy";
 
 const LABEL: Record<CloseKey, string> = { reopenMinutes: "Reopen window (minutes)", wrapUpDays: "Wrap-up open for (days)" };
 const KEYS: CloseKey[] = ["reopenMinutes", "wrapUpDays"];
@@ -15,7 +16,7 @@ const KEYS: CloseKey[] = ["reopenMinutes", "wrapUpDays"];
 /** `limits`: CLOSE_LIMITS, passed in because lib/tutoring/close-settings also reads the database. */
 type Props = { limits: typeof CLOSE_LIMITS } & (
   | { scope: "organisation"; initial: CloseSettings }
-  | { scope: "centre"; initial: Partial<CloseSettings>; organisation: CloseSettings }
+  | { scope: "centre"; initial: Partial<CloseSettings>; organisation: CloseSettings; centreId?: string }
 );
 
 export default function SessionCloseSettingsForm(props: Props) {
@@ -32,7 +33,7 @@ export default function SessionCloseSettingsForm(props: Props) {
     e.preventDefault();
     setStatus({ kind: "saving" });
     const body = Object.fromEntries(KEYS.map((k) => [k, values[k] === "" ? null : Number(values[k])]));
-    const res = await fetch(`/api/academic/${centre ? "centre-settings" : "platform-settings"}/session-close`, {
+    const res = await fetch(`/api/academic/${centre ? "centre-settings" : "platform-settings"}/session-close${props.scope === "centre" ? centreQuery(props.centreId) : ""}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

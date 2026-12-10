@@ -1,11 +1,12 @@
 // @featuretrace:todays-sessions — /dashboard/supervisor/today: Today in the centre. Every tutor's sessions today with room, seats, status and what's
 //                                  outstanding (plans, registers, paper); KPI strip for the day. Home stays the centre's period analytics.
 // Layer: frontend
-// Data flow: auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count;
+// Data flow: auth() (CENTER_ADMIN / CENTER_SUPERVISOR; SUPER_ADMIN picks a centre) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count;
 //            loadEarlierUnresolved → "Not started on earlier days" with ResolveSession (WF-5); refreshed every 60 s (centre-scoped)
 // Related: lib/tutoring/run-sheet.ts
 //          lib/tutoring/run-sheet-load.ts
 //          app/dashboard/tutor/my-day/page.tsx (the tutor's own run-sheet)
+// @featuretrace:super-admin-scope — OPS-12: a super admin opens Today in the centre for one centre at a time (picker, home centre first).
 // @featuretrace:session-wrap-up — Today in the centre: "Wrap-ups outstanding" KPI, a link to each session's wrap-up, earlier days' list.
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -26,21 +27,29 @@ import { Card } from "@/components/ui/Card";
 import { SeatBar } from "@/components/ui/SeatBar";
 import { ModeChip, StatusChip } from "@/components/tutoring/SessionListParts";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { centreOptions, pickedCentre } from "@/lib/centre-scope";
+import CentrePicker from "@/components/CentrePicker";
 
-const ROLES = ["CENTER_ADMIN", "CENTER_SUPERVISOR"];
+const ROLES = ["CENTER_ADMIN", "CENTER_SUPERVISOR", "SUPER_ADMIN"];
 
-export default async function TodayInCentrePage() {
+export default async function TodayInCentrePage({ searchParams }: { searchParams: Promise<{ centreId?: string | string[] }> }) {
   const session = await auth();
   if (!session) redirect("/login");
   const { user } = session;
-  if (!ROLES.includes(user.role) || !user.centerId) redirect("/dashboard");
+  // A super admin may have no home centre (the picker falls back to the first centre); everyone else needs theirs.
+  if (!ROLES.includes(user.role) || (!user.centerId && user.role !== "SUPER_ADMIN")) redirect("/dashboard");
+  // OPS-12: a super admin picks one centre (a run-sheet for every centre is too long to read); everyone else gets their own.
+  const centres = await centreOptions(session);
+  const asked = (await searchParams).centreId;
+  const centreId = pickedCentre(session, typeof asked === "string" ? asked : undefined, centres);
+  if (!centreId) redirect("/dashboard");
 
   const now = new Date();
   const [{ sessions, timeZone }, openHelp, earlier, unresolvedEarlier] = await Promise.all([
-    loadTodaysSessions(null, user.centerId, now),
-    prisma.helpRequest.count({ where: { centreId: user.centerId, status: { in: [...OPEN_HELP_STATUSES] } } }),
-    loadEarlierWrapUps(null, user.centerId, now),
-    loadEarlierUnresolved(user.centerId, now),
+    loadTodaysSessions(null, centreId, now),
+    prisma.helpRequest.count({ where: { centreId, status: { in: [...OPEN_HELP_STATUSES] } } }),
+    loadEarlierWrapUps(null, centreId, now),
+    loadEarlierUnresolved(centreId, now),
   ]);
   const day = centreDay(sessions, now);
   const { sessions: n, students } = sheetSummary(sessions);
@@ -65,6 +74,7 @@ export default async function TodayInCentrePage() {
         title="Today in the centre"
         description={n === 0 ? "No sessions today." : `${n} session${n === 1 ? "" : "s"} · ${students} student place${students === 1 ? "" : "s"}`}
       />
+      <CentrePicker centres={centres} value={centreId} homeId={user.centerId} />
       <KpiStrip kpis={kpis} />
       {sessions.length === 0 ? (
         <Card><p className="text-sm text-ink-3 dark:text-gray-400">Nothing is timetabled today.</p></Card>

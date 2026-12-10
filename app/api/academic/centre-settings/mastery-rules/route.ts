@@ -15,6 +15,7 @@ import { preventCentreIdInjection } from "@/lib/tenancy";
 import { tenancyErrorResponse } from "@/lib/academic/route-helpers";
 import { centreBand, centreRules, parseOverrideInput } from "@/lib/tutoring/mastery-rules";
 import { centreMasteryRules } from "@/lib/tutoring/mastery-rules-db";
+import { writeCentreId } from "@/lib/centre-scope";
 
 const asObject = (v: Prisma.JsonValue | null): Prisma.JsonObject =>
   v !== null && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -31,7 +32,9 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
   const session = await auth();
   if (!session?.user.centerId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!hasPermission(session, Permissions.SESSION_CLOSE_SETTINGS_MANAGE)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const centreId = session.user.centerId;
+  // OPS-12: a super admin writes to the centre picked on Centre Settings (?centreId=, never the body); everyone else to their own.
+  const centreId = await writeCentreId(session, request);
+  if (!centreId) return NextResponse.json({ error: "Centre not found" }, { status: 404 });
   try {
     const body: unknown = await request.json().catch(() => null);
     preventCentreIdInjection(body);

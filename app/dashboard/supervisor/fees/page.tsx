@@ -2,6 +2,8 @@
 // search, sortable Due/Balance and pages (UX-7b), then fee plans and the new-invoice form for those allowed.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(INVOICES_SPEC) → invoicesWhere (centre) → table; unpaid invoices → agingBuckets → BarChart
+// @featuretrace:super-admin-scope — OPS-12: a super admin sees every centre (Centre column, Centre filter ?centreId=); new
+// invoices and fee plans still go to their home centre, so those forms show only while the home centre is in view.
 // Related: lib/list-specs.ts, lib/finance/display.ts, components/list/*, components/charts/BarChart.tsx
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
@@ -21,6 +23,7 @@ import SortHeader from "@/components/list/SortHeader";
 import { BarChart } from "@/components/charts/BarChart";
 import { DataTable, ListPage, TD, TH } from "@/components/templates";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { centreOptions, centreScope } from "@/lib/centre-scope";
 import { card, money, num, shortDate, statusClass, statusLabel } from "@/components/finance/format";
 import { ActionButton, EditFeePlan, FeePlanForm, InvoiceForm } from "@/components/finance/FinanceForms";
 
@@ -44,12 +47,19 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
   if (!(await canViewCentreMoney(session))) redirect("/dashboard");
 
   const { user } = session;
-  const centreId = user.centerId;
-  const tz = await centreTimezone(centreId);
-  const canManagePlans = hasPermission(session, Permissions.FINANCE_FEE_PLAN_CREATE);
-  const canInvoice = hasPermission(session, Permissions.FINANCE_INVOICE_CREATE);
-
   const p = parseListParams(await searchParams, INVOICES_SPEC);
+  // OPS-12: undefined = every centre (a super admin with no centre filter); everyone else is held to their own centre.
+  const centres = await centreOptions(session);
+  const centreId = centreScope(session, p.filters.centreId, centres);
+  const centreName = new Map(centres.map((c) => [c.id, c.name]));
+  const showCentre = centres.length > 0 && !centreId;
+  const tz = await centreTimezone(centreId ?? user.centerId);
+  const tzOf = (id: string) => centres.find((c) => c.id === id)?.timezone ?? tz;
+  // Creating goes to the session's centre (POST routes), so the forms show only while that centre is in view.
+  const createHere = !centreId || centreId === user.centerId;
+  const canManagePlans = hasPermission(session, Permissions.FINANCE_FEE_PLAN_CREATE);
+  const canInvoice = hasPermission(session, Permissions.FINANCE_INVOICE_CREATE) && createHere;
+
   const { current, filtered, stateKey } = listState(p, INVOICES_SPEC);
   const statusFilter = p.filters.status as InvoiceStatus | undefined;
   // R2-3: one centre day for the filter, the chart and every chip
@@ -71,7 +81,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     }),
     canInvoice
       ? prisma.user.findMany({
-          where: { centerId: centreId, role: "STUDENT", deactivatedAt: null },
+          where: { centerId: user.centerId, role: "STUDENT", deactivatedAt: null },
           select: { id: true, name: true },
           orderBy: { name: "asc" },
         })
@@ -89,6 +99,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
 
   const planRows = feePlans.map((fp) => ({
     id: fp.id,
+    centreId: fp.centreId,
     name: fp.name,
     description: fp.description,
     amount: fp.amount.toNumber(),
@@ -102,13 +113,17 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
     <ListPage
       eyebrow="Finance"
       title="Fees & Invoices"
-      description="Fee plans, invoicing and balances for your centre."
+      description={
+        centres.length === 0
+          ? "Fee plans, invoicing and balances for your centre."
+          : `Fee plans, invoicing and balances for ${centreId ? centreName.get(centreId) : "every centre"}.`
+      }
       actions={<Link href="/dashboard/supervisor/transactions" className={textLink}>Payments &amp; refunds</Link>}
       toolbar={
         <BarChart
           title="How late are unpaid balances?"
           note={`${money(owed)} owed · ${money(late)} past due`}
-          action={<Link href={listHref(BASE, {}, { status: "OVERDUE" })} className={textLink}>Overdue invoices</Link>}
+          action={<Link href={listHref(BASE, { centreId: current.centreId }, { status: "OVERDUE" })} className={textLink}>Overdue invoices</Link>}
           data={aging.map((b) => ({ label: `${b.label} (${b.count})`, value: b.amount, color: b.color }))}
           valueLabel="Unpaid balance"
           format={(v) => money(v)}
@@ -141,7 +156,11 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           filtered={filtered}
           total={total}
           noun={["invoice", "invoices"]}
-          selects={[]}
+          selects={
+            centres.length > 0
+              ? [{ name: "centreId", label: "Centre", value: centreId, any: "All centres", options: centres.map((c) => [c.id, c.name] as const) }]
+              : []
+          }
         >
           {statusFilter && <input type="hidden" name="status" value={statusFilter} />}
           {current.sort && <input type="hidden" name="sort" value={current.sort} />}
@@ -155,6 +174,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
               <tr>
                 <th scope="col" className={TH}>Invoice</th>
                 <th scope="col" className={TH}>Student</th>
+                {showCentre && <th scope="col" className={TH}>Centre</th>}
                 <SortHeader label="Due" sortKey="due" sort={p.sort} dir={p.dir} base={BASE} current={current} className={TH} />
                 <th scope="col" className={`${TH} ${num}`}>Total</th>
                 <SortHeader label="Balance" sortKey="balance" sort={p.sort} dir={p.dir} base={BASE} current={current} defaultDir="desc" className={`${TH} ${num}`} />
@@ -171,7 +191,8 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                     </Link>
                   </td>
                   <td className={TD}>{inv.studentAccount.student.name}</td>
-                  <td className={`${TD} font-mono text-xs`}>{shortDate(inv.dueDate, tz)}</td>
+                  {showCentre && <td className={TD}>{centreName.get(inv.centreId) ?? "—"}</td>}
+                  <td className={`${TD} font-mono text-xs`}>{shortDate(inv.dueDate, tzOf(inv.centreId))}</td>
                   <td className={`${TD} ${num}`}>{money(inv.total.toNumber())}</td>
                   <td className={`${TD} ${num} font-semibold`}>{money(inv.balance.toNumber())}</td>
                   <td className={TD}><span className={statusClass(inv.display.key)}>{inv.display.label}</span></td>
@@ -193,7 +214,8 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
       {canInvoice && (
         <section className={`${card} p-5`} aria-labelledby="new-invoice-heading">
           <h2 id="new-invoice-heading" className={`${H2} mb-4`}>New invoice</h2>
-          <InvoiceForm students={students} feePlans={planRows} />
+          {centres.length > 0 && <p className="mb-3 text-[13px] text-ink-2 dark:text-gray-300">New invoices go to {centreName.get(user.centerId) ?? "your home centre"}, your home centre.</p>}
+          <InvoiceForm students={students} feePlans={planRows.filter((fp) => fp.centreId === user.centerId)} />
         </section>
       )}
 
@@ -210,6 +232,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                 <div className="min-w-[12rem] flex-1">
                   <div className="text-sm font-semibold text-ink dark:text-white">{fp.name}</div>
                   <div className="text-[13px] text-ink-2 dark:text-gray-300">
+                    {showCentre && `${centreName.get(fp.centreId) ?? ""} · `}
                     {money(fp.amount, fp.currency)} · {statusLabel(fp.frequency)} · {fp.invoiceCount} invoice{fp.invoiceCount === 1 ? "" : "s"}
                     {fp.description ? ` · ${fp.description}` : ""}
                   </div>
@@ -232,7 +255,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
             ))}
           </ul>
         )}
-        {canManagePlans && (
+        {canManagePlans && createHere && (
           <div className="border-t border-line-soft px-5 py-4 dark:border-gray-700">
             <h3 className="mb-3 text-sm font-semibold text-ink dark:text-white">New fee plan</h3>
             <FeePlanForm />

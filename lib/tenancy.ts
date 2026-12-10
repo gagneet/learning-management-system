@@ -10,7 +10,6 @@ interface Session {
     id: string;
     role: string;
     centerId: string;  // Match NextAuth session spelling
-    [key: string]: any;
   };
 }
 
@@ -115,7 +114,7 @@ export function canAccessCentre(
  *   where: buildCentreWhereClause(session, { status: "OPEN" })
  * });
  */
-export function buildCentreWhereClause<T extends Record<string, any>>(
+export function buildCentreWhereClause<T extends Record<string, unknown>>(
   session: Session | null,
   additionalWhere?: T,
   requestedCentreId?: string
@@ -155,7 +154,7 @@ export function getCentreIdFromSession(session: Session | null): string {
  * const body = await request.json();
  * preventCentreIdInjection(body);
  */
-export function preventCentreIdInjection(body: any): void {
+export function preventCentreIdInjection(body: unknown): void {
   if (
     body &&
     typeof body === "object" &&
@@ -166,3 +165,7 @@ export function preventCentreIdInjection(body: any): void {
     );
   }
 }
+
+/** OPS-12: `?centreId=` for a settings form's request when the page shows a centre the super admin picked (client-safe). */
+export const centreQuery = (centreId: string | undefined): string =>
+  centreId ? `?centreId=${encodeURIComponent(centreId)}` : "";

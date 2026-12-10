@@ -14,6 +14,7 @@ import { auditUpdate } from "@/lib/audit";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { preventCentreIdInjection } from "@/lib/tenancy";
 import { tenancyErrorResponse } from "@/lib/academic/route-helpers";
+import { writeCentreId } from "@/lib/centre-scope";
 import {
   EFFECTIVE_GROUP_SIZE,
   GROUP_SIZE_CEILING,
@@ -41,7 +42,9 @@ export async function PUT(request: NextRequest): Promise<NextResponse> {
   if (!hasPermission(session, Permissions.CENTRE_SETTINGS_MANAGE)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
-  const centreId = session.user.centerId;
+  // OPS-12: a super admin writes to the centre picked on Centre Settings (?centreId=, never the body); everyone else to their own.
+  const centreId = await writeCentreId(session, request);
+  if (!centreId) return NextResponse.json({ error: "Centre not found" }, { status: 404 });
   try {
     const body: unknown = await request.json();
     preventCentreIdInjection(body);

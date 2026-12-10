@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Super admin sees every centre** (OPS-12): **Fees & Invoices**, **Transactions**, **Support Tickets** and **Audit
+  Log** list every centre for a super admin, with a **Centre** column and a **Centre** filter (`?centreId=`, read through
+  `getCentreIdForQuery`/`centreScope` in `lib/centre-scope.ts`; other roles stay on their own centre whatever the URL says).
+  **Centre Settings** and **Today in the centre** get a centre picker (home centre first); settings saved there go to the
+  picked centre and are audited against it (`writeCentreId` in every `PUT /api/academic/centre-settings/*`). People in
+  other centres stay read-only. A super admin's sidebar gains **Today in the centre**.
 - **Centre admins approve and reject refunds** (OPS-13): `CENTER_ADMIN` has `FINANCE_REFUND_APPROVE`, so **Transactions**
   shows them **Approve** and **Reject**. The routes still refuse your own request, another centre's refund and one
   already decided; a refund decided by someone else a moment earlier now answers 409 (was 400).

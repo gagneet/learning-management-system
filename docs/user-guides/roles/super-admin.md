@@ -11,7 +11,9 @@ What you can do:
 - Decide approval requests from any centre, including making someone a centre admin.
 - Edit the platform curriculum: the **Skill Map** steps, and the platform lessons and promotion tests under **Assessment Levels**.
 - Set the organisation defaults for ending sessions and the pass mark.
-- Change your home centre's settings, fees and people.
+- Change any centre's settings: pick the centre at the top of **Settings**.
+- See every centre's fees, payments, refunds, support tickets and audit log.
+- Change your home centre's fees and people.
 - Approve or reject refunds. Centre admins and finance admins can too; nobody decides a refund they asked for.
 
 What you can't do:
@@ -19,12 +21,13 @@ What you can't do:
 - Decide a request you raised yourself. Another approver has to.
 - Edit people in a centre other than your home centre. Their pages are read-only for you. Your home centre is the centre your account belongs to.
 - Change your own role or deactivate your own account.
-- Open **Today in the centre**. It is for centre admins and supervisors.
+- Create invoices or fee plans in another centre. New invoices and fee plans go to your home centre.
 
 Some pages show all centres and some show only your home centre:
 
 - All centres: your Home, **All Users**, **Classes**, **Approvals**, **Admin Login Logs**, **System Analytics** (you can pick one centre), **Assessment Analytics**, **Assessment KPIs**, **Class Assessment** and **Assessment Risk**.
-- Your home centre only: **Fees & Invoices**, **Transactions**, **Support Tickets**, **Audit Log** and the centre sections of **Settings**.
+- All centres, with a **Centre** column and a **Centre** filter: **Fees & Invoices**, **Transactions** (**Payments & Refunds**), **Support Tickets** and **Audit Log**. Pick a centre in the filter to see only that one; **All centres** shows them all.
+- One centre at a time, picked at the top of the page (your home centre first): the centre sections of **Settings**, and **Today in the centre**.
 
 ## Your Home
 
@@ -36,7 +39,7 @@ When you sign in you land on **Platform overview**. The heading shows the app's 
 - **Recent admin sign-ins**: who signed in, their role and centre, when, and whether it worked. Choose **All sign-ins** for the full log.
 - **Quick Actions**: shortcuts to your pages.
 
-The sidebar lists **Home**, then **All Users**, **System Analytics**, **Classes** and **Approvals**, then **Admin Login Logs**, **Enquiries**, **All Courses**, **Settings**, **Assessment Levels**, **Skill Map**, **Audit Log**, **Fees & Invoices**, **Support Tickets**, **Assessment Analytics**, **Assessment KPIs**, **Class Assessment** and **Assessment Risk**.
+The sidebar lists **Home**, then **All Users**, **System Analytics**, **Classes** and **Approvals**, then **Today in the centre**, **Admin Login Logs**, **Enquiries**, **All Courses**, **Settings**, **Assessment Levels**, **Skill Map**, **Audit Log**, **Fees & Invoices**, **Support Tickets**, **Assessment Analytics**, **Assessment KPIs**, **Class Assessment** and **Assessment Risk**.
 
 ## How do I…
 
@@ -99,7 +102,27 @@ Platform lessons and tests apply to every centre. A centre can add its own lesso
 3. Set **Reopen window (minutes)** and **Wrap-up open for (days)**. Choose **Save organisation values**. A centre admin or supervisor can shorten these for their centre, but not lengthen them.
 4. Under **Advance or repeat: pass mark and time allowed**, set **Pass mark (%)** and **Time allowed (× planned)** and choose **Save**. The minimum is the standard every centre starts with. A centre may go up to 20% below it, and no centre or tutor above the maximum.
 
-The rest of **Settings** is for your home centre, the same as a centre admin sees.
+The rest of **Settings** is for one centre, the same as a centre admin sees. It opens on your home centre.
+
+### Change another centre's settings
+
+1. Open **Settings**.
+2. At the top, under **Centre**, pick the centre and choose **Show**. Your home centre is marked **(home centre)**.
+3. Change a section and save it. The change goes to the centre you picked, and the **Audit Log** records it against that centre.
+
+### See today's sessions in a centre
+
+1. Open **Today in the centre**. It opens on your home centre.
+2. Under **Centre**, pick another centre and choose **Show**.
+
+You see the same run-sheet a centre admin sees: every session today, its tutor, room, students and what is outstanding. You can resolve a session nobody started.
+
+### Check money, tickets and the audit log across centres
+
+1. Open **Fees & Invoices**, **Transactions**, **Support Tickets** or **Audit Log**.
+2. Each row shows its **Centre**. To see one centre, pick it under **Centre** and apply the filter.
+
+Dates and times on each row are shown in that row's centre's time zone. On **Transactions** you can approve or reject a refund in any centre, except one you asked for. The **New invoice** and **New fee plan** forms show only while your home centre is in view (**All centres** or your home centre picked).
 
 ### Check platform use
 
@@ -125,7 +148,7 @@ Open **Admin Login Logs**. Search by email, name or IP, and filter by result. Ea
 
 ## Things to know
 
-- Everything is audited, including your own changes. **Audit Log** shows your home centre's changes.
+- Everything is audited, including your own changes. **Audit Log** shows every centre's changes.
 - Dates and times are shown in the centre's time zone.
 - Supervisors don't see money unless a centre admin turns on **Supervisors can see the centre's money** in that centre's settings.
 - Staff never set or see passwords. People choose their own from an invitation link, which works once for 7 days.
