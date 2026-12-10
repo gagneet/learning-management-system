@@ -17,7 +17,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | about | 0 | none found | [open](features/about.md#debugging-plan) | `repolens analyze --query about` |
 | absences | 2 | none found | [open](features/absences.md#debugging-plan) | `repolens analyze --query absences` |
 | academic | 61 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/academic.md#debugging-plan) | `repolens analyze --query academic` |
-| admin | 25 | none found | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
+| admin | 27 | none found | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
 | assessment-export | 1 | none found | [open](features/assessment-export.md#debugging-plan) | `repolens analyze --query assessment-export` |
 | assessment-grid | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/assessment-grid.md#debugging-plan) | `repolens analyze --query assessment-grid` |
 | assessment-kpis | 1 | none found | [open](features/assessment-kpis.md#debugging-plan) | `repolens analyze --query assessment-kpis` |
@@ -49,7 +49,7 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | lesson-builder | 1 | none found | [open](features/lesson-builder.md#debugging-plan) | `repolens analyze --query lesson-builder` |
 | lesson-marking-queue | 1 | none found | [open](features/lesson-marking-queue.md#debugging-plan) | `repolens analyze --query lesson-marking-queue` |
 | lesson-plans | 1 | none found | [open](features/lesson-plans.md#debugging-plan) | `repolens analyze --query lesson-plans` |
-| lessons | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/lessons.md#debugging-plan) | `repolens analyze --query lessons` |
+| lessons | 6 | API_HANDLER_WITHOUT_STATIC_CALLER, DYNAMIC_HTTP_REQUEST | [open](features/lessons.md#debugging-plan) | `repolens analyze --query lessons` |
 | login | 0 | none found | [open](features/login.md#debugging-plan) | `repolens analyze --query login` |
 | marking-queue | 4 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/marking-queue.md#debugging-plan) | `repolens analyze --query marking-queue` |
 | notifications | 5 | none found | [open](features/notifications.md#debugging-plan) | `repolens analyze --query notifications` |

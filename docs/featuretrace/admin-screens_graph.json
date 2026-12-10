@@ -22,7 +22,7 @@
       "file": "app/admin/classes/[id]/edit/StudentManagement.tsx",
       "tag": "admin-screens",
       "layer": "frontend",
-      "description": "R2-12: the students in a class: add from the centre's students, remove with a confirm.",
+      "description": "R2-12: the students in a class: add from the centre's students, remove with an in-place ConfirmButton.",
       "data_flow": "page (members + centre students) → POST/DELETE /api/academic/classes/[id]/members → refresh (centre-scoped)",
       "related": [
         "app/admin/classes/[id]/edit/page.tsx"

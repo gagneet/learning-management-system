@@ -31,7 +31,7 @@
 
 **Step 2** — `app/admin/classes/[id]/edit/StudentManagement.tsx`
 
-> R2-12: the students in a class: add from the centre's students, remove with a confirm.
+> R2-12: the students in a class: add from the centre's students, remove with an in-place ConfirmButton.
 
 **Data flow:** page (members + centre students) → POST/DELETE /api/academic/classes/[id]/members → refresh (centre-scoped)
 

@@ -36,6 +36,7 @@ flowchart LR
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_domain["🏛 Domain"]
+        n_lib_approvals_ts{{"approvals.ts<br/><small>OPS-17: who decides an approval request, so Approv…</small>"}}
         n_lib_invitations_ts{{"invitations.ts<br/><small>R2-5c: invitation rules (pure): a 256-bit token wh…</small>"}}
         n_lib_people_import_ts{{"people-import.ts<br/><small>R2-5c: the family import (pure): the CSV template,…</small>"}}
         n_lib_people_ts{{"people.ts<br/><small>R2-5a: the rules for adding and editing a family m…</small>"}}
@@ -44,6 +45,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_approval_waiting_for_test_ts["approval-waiting-for.test.ts<br/><small>OPS-17: Approvals shows requests the viewer can't …</small>"]
         n_tests_api_invitations_test_ts["invitations.test.ts<br/><small>R2-5c: invitation links set a first password (and …</small>"]
         n_tests_api_people_import_test_ts["people-import.test.ts<br/><small>R2-5c: families imported from a CSV (one row per s…</small>"]
         n_tests_api_people_test_ts["people.test.ts<br/><small>R2-5a: families and students added, edited and dea…</small>"]
@@ -181,6 +183,11 @@ flowchart LR
     n_flow_n_app_invite__token__page_tsx_3 --> n_flow_n_app_invite__token__page_tsx_4
     n_flow_n_app_invite__token__page_tsx_5["/login?password=set (centre-scoped)"]
     n_flow_n_app_invite__token__page_tsx_4 --> n_flow_n_app_invite__token__page_tsx_5
+    n_flow_n_lib_approvals_ts_0["viewer + approval (type, requester, metadata)"]
+    n_flow_n_lib_approvals_ts_1["approvalWaitingFor"]
+    n_flow_n_lib_approvals_ts_0 --> n_flow_n_lib_approvals_ts_1
+    n_flow_n_lib_approvals_ts_2["approvals page label (centre-scoped)"]
+    n_flow_n_lib_approvals_ts_1 --> n_flow_n_lib_approvals_ts_2
     n_flow_n_lib_invitations_ts_0["invite route"]
     n_flow_n_lib_invitations_ts_1["newInviteToken"]
     n_flow_n_lib_invitations_ts_0 --> n_flow_n_lib_invitations_ts_1
@@ -219,6 +226,11 @@ flowchart LR
     n_flow_n_lib_staff_ts_0 --> n_flow_n_lib_staff_ts_1
     n_flow_n_lib_staff_ts_2["staff routes and approvals (centre-scoped)"]
     n_flow_n_lib_staff_ts_1 --> n_flow_n_lib_staff_ts_2
+    n_flow_n_tests_api_approval_waiting_for_test_ts_0["fixtures"]
+    n_flow_n_tests_api_approval_waiting_for_test_ts_1["approvalWaitingFor (pure)"]
+    n_flow_n_tests_api_approval_waiting_for_test_ts_0 --> n_flow_n_tests_api_approval_waiting_for_test_ts_1
+    n_flow_n_tests_api_approval_waiting_for_test_ts_2["null (may decide) or who decides (centre-scoped)"]
+    n_flow_n_tests_api_approval_waiting_for_test_ts_1 --> n_flow_n_tests_api_approval_waiting_for_test_ts_2
     n_flow_n_tests_api_invitations_test_ts_0["tests"]
     n_flow_n_tests_api_invitations_test_ts_1["newInviteToken · hashToken · passwordProblem (pure) · POST /api/v1/people/[id]/invite · POST /api/invitations/accept"]
     n_flow_n_tests_api_invitations_test_ts_0 --> n_flow_n_tests_api_invitations_test_ts_1
@@ -233,6 +245,7 @@ flowchart LR
     n_flow_n_tests_api_staff_test_ts_0 --> n_flow_n_tests_api_staff_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
+    n_lib_approvals_ts -.- n_lib_staff_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
@@ -242,7 +255,7 @@ flowchart LR
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_people_db_ts,n_lib_staff_db_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_invitations_ts,n_lib_people_import_ts,n_lib_people_ts,n_lib_staff_ts domainClass
+    class n_lib_approvals_ts,n_lib_invitations_ts,n_lib_people_import_ts,n_lib_people_ts,n_lib_staff_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_invitations_test_ts,n_tests_api_people_import_test_ts,n_tests_api_people_test_ts,n_tests_api_staff_test_ts testClass
+    class n_tests_api_approval_waiting_for_test_ts,n_tests_api_invitations_test_ts,n_tests_api_people_import_test_ts,n_tests_api_people_test_ts,n_tests_api_staff_test_ts testClass
 ```

@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "components/curriculum/LessonPlanButton.tsx:38"
+        "components/curriculum/LessonPlanButton.tsx:39"
       ],
       "stores": [
         "AgeAssessmentLesson"
@@ -82,13 +82,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/curriculum/LessonPlanButton.tsx:38",
+          "components/curriculum/LessonPlanButton.tsx:39",
           "GET /api/v1/lesson-plans/{lessonId}",
           "app/api/v1/lesson-plans/[lessonId]/route.ts:17",
           "AgeAssessmentLesson"
         ],
         "caller_locations": [
-          "components/curriculum/LessonPlanButton.tsx:38"
+          "components/curriculum/LessonPlanButton.tsx:39"
         ],
         "handler_locations": [
           "app/api/v1/lesson-plans/[lessonId]/route.ts:17"

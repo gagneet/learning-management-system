@@ -1,7 +1,7 @@
 {
   "tag": "demo-seed",
   "generated_by": "repolens featuretrace map",
-  "node_count": 11,
+  "node_count": 12,
   "nodes": [
     {
       "file": "prisma/seed-assessor-work.ts",
@@ -28,7 +28,7 @@
       "description": "Demo data that makes every designed screen reachable: one student per age band,",
       "data_flow": "prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,",
       "related": [
-        "lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*"
+        "lib/tutoring/session-report*.ts, lib/tutoring/wrap-up-load.ts, lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*"
       ],
       "toggle": null,
       "collections": [],
@@ -163,6 +163,21 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/seed-released-report.test.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "OPS-19: the seed leaves one released session report for parent1's child.",
+      "data_flow": "fake db + mocked loadWrapUp → seedReleasedReport → saveReports (released) (centre-scoped)",
+      "related": [
+        "prisma/seed-demo-extras.ts, lib/tutoring/session-report.ts, lib/tutoring/session-report-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/demo-seed.spec.ts",
       "tag": "demo-seed",
       "layer": "test",
@@ -211,7 +226,7 @@
     },
     {
       "from": "prisma/seed-demo-extras.ts",
-      "to": "lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*",
+      "to": "lib/tutoring/session-report*.ts, lib/tutoring/wrap-up-load.ts, lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*",
       "type": "related",
       "label": ""
     },
@@ -338,6 +353,24 @@
     {
       "from": "tests/api/seed-guard.test.ts",
       "to": "prisma/seed-guard.ts, prisma/seed.ts, scripts/seed-check.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/seed-released-report.test.ts",
+      "to": "seedReleasedReport",
+      "type": "data_flow",
+      "label": "fake db + mocked loadWrapUp → seedReleasedReport"
+    },
+    {
+      "from": "tests/api/seed-released-report.test.ts",
+      "to": "saveReports (released) (centre-scoped)",
+      "type": "data_flow",
+      "label": "seedReleasedReport → saveReports (released) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/seed-released-report.test.ts",
+      "to": "prisma/seed-demo-extras.ts, lib/tutoring/session-report.ts, lib/tutoring/session-report-db.ts",
       "type": "related",
       "label": ""
     },

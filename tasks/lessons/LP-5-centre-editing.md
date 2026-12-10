@@ -1,7 +1,6 @@
 # LP-5 Copy, edit and write lessons for a centre
 
-**Status (2026-12-10):** In review as a chain of three PRs: LP-5a copy/edit/revert (PR #201), LP-5b write a new
-lesson (PR #204), LP-5c tutor suggestions (PR #205). Decision 1 settled: leaders edit, tutors suggest (`../DECISIONS-2026-12-10.md` item 4).
+**Status (2026-12-10):** Done (2.7.0): LP-5a copy, edit and revert (PR #201), LP-5b write a new lesson (PR #204), LP-5c tutor suggestions (PR #205). Decision 1 settled: leaders edit, tutors suggest (`../DECISIONS-2026-12-10.md` item 4). Follow-up: LP-15.
 
 ## Built (LP-5a)
 - `lib/curriculum/centre-lessons.ts` (rules: `copyContentData` with a `copiedFrom` marker and plan fingerprint,

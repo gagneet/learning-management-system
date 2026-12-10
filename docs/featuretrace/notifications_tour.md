@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/consistency.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
-| Files in chain | 10 |
+| Test files | `tests/api/confirm-button.test.ts`, `tests/api/consistency.test.ts`, `tests/api/error-pages.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
+| Files in chain | 17 |
 
 ---
 
@@ -18,7 +18,42 @@
 
 ### 🖥 Frontend Layer
 
-**Step 1** — `components/NotificationBell.tsx`
+**Step 1** — `app/dashboard/error.tsx`
+
+> NOT-5: a crash inside the dashboard shows the same safe page, inside the sidebar and header.
+
+**Data flow:** render error under app/dashboard → this boundary (the dashboard layout stays) → app/error.tsx's page (global)
+
+**Related files:**
+- `app/error.tsx`
+
+---
+
+**Step 2** — `app/error.tsx`
+
+> NOT-5: a crash shows plain words, Try again and Home; never the error text.
+
+**Data flow:** render error → this boundary → reset() or /dashboard (which sends each role to its Home); digest to the console only (global)
+
+**Related files:**
+- `app/not-found.tsx`
+- `components/ui/Banner.tsx`
+
+---
+
+**Step 3** — `app/not-found.tsx`
+
+> NOT-5: a bad address shows plain words and a way back (the reader's Home, Help, or Sign in).
+
+**Data flow:** unknown route / notFound() → session role → roleHome() link (global)
+
+**Related files:**
+- `app/error.tsx`
+- `lib/navigation.ts (roleHome)`
+
+---
+
+**Step 4** — `components/NotificationBell.tsx`
 
 > NOT-2: the bell. Token colours, an icon per type, severity in words, focus handling, new arrivals announced.
 
@@ -31,7 +66,7 @@
 
 ---
 
-**Step 2** — `components/notification-icons.ts`
+**Step 5** — `components/notification-icons.ts`
 
 > NOT-2: one icon per notification type, shared by the bell and the student News card (server-safe).
 
@@ -43,7 +78,7 @@
 
 ---
 
-**Step 3** — `components/ui/Banner.tsx`
+**Step 6** — `components/ui/Banner.tsx`
 
 > Banner (page or record state) and FormMessage (the result of the action just taken), both from NOTICE_TONES.
 
@@ -56,9 +91,21 @@
 
 ---
 
+**Step 7** — `components/ui/ConfirmButton.tsx`
+
+> ConfirmButton: a one-way action asks "Are you sure?" in place (NOT-4), never window.confirm.
+
+**Data flow:** first press → question + "Yes, …" / "Keep" (warning tone from NOTICE_TONES) → onConfirm (global)
+
+**Related files:**
+- `components/ui/Banner.tsx`
+- `tasks/notifications/README.md (which one for which situation)`
+
+---
+
 ### 🔌 Router Layer
 
-**Step 4** — `app/api/notifications/route.ts`
+**Step 8** — `app/api/notifications/route.ts`
 
 > The bell's API: read and clear your own notifications. NOT-1: no POST (rows come only from lib/notifications-db.ts).
 
@@ -71,7 +118,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 5** — `lib/notification-poll.ts`
+**Step 9** — `lib/notification-poll.ts`
 
 > R2-14: the bell's poll stops on 401 (signed out or session expired) instead of failing every 30 s.
 
@@ -82,7 +129,7 @@
 
 ---
 
-**Step 6** — `lib/notifications-db.ts`
+**Step 10** — `lib/notifications-db.ts`
 
 > NOT-1: the one server path that writes notification rows (template title, message, link, priority).
 
@@ -95,7 +142,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 7** — `lib/notifications.ts`
+**Step 11** — `lib/notifications.ts`
 
 > Notification templates (client-safe): title, message, in-app link and priority per type.
 
@@ -109,7 +156,42 @@
 
 ### 🧪 Test Layer
 
-**Step 8** — `tests/api/notice-tones.test.ts`
+**Step 12** — `tests/api/confirm-button.test.ts`
+
+> NOT-4: one-way actions ask in place (ConfirmButton), never with window.confirm.
+
+**Data flow:** tests → components/ui/ConfirmButton.tsx (confirmStep, initial render) · static scan of app/, components/ (global)
+
+**Related files:**
+- `components/ui/ConfirmButton.tsx`
+
+---
+
+**Step 13** — `tests/api/empty-states.test.ts`
+
+> NOT-8: empty areas say "No X yet." in text-ink-2, with no blame and no jargon.
+
+**Data flow:** tests → static scan of app/, components/ (global)
+
+**Related files:**
+- `components/list/EmptyState.tsx`
+- `tasks/notifications/NOT-8-empty-states.md`
+
+---
+
+**Step 14** — `tests/api/error-pages.test.ts`
+
+> NOT-5: a crash or a bad address shows a page in the house style with a way back.
+
+**Data flow:** tests → app/error.tsx, app/not-found.tsx (auth mocked) (global)
+
+**Related files:**
+- `app/error.tsx`
+- `app/not-found.tsx`
+
+---
+
+**Step 15** — `tests/api/notice-tones.test.ts`
 
 > NOT-3: one set of notice colours (NOTICE_TONES) behind Banner and FormMessage; no hand-written alert lines.
 
@@ -121,7 +203,7 @@
 
 ---
 
-**Step 9** — `tests/api/notification-bell.test.ts`
+**Step 16** — `tests/api/notification-bell.test.ts`
 
 > NOT-2: the bell's words, icons, severity and new-arrival announcement.
 
@@ -133,7 +215,7 @@
 
 ---
 
-**Step 10** — `tests/api/notifications-helper.test.ts`
+**Step 17** — `tests/api/notifications-helper.test.ts`
 
 > NOT-1: every notification row is written by notify()/notifyAll(), each type links in-app.
 

@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/supervisor-money.test.ts` |
-| Files in chain | 16 |
+| Files in chain | 17 |
 
 ---
 
@@ -189,7 +189,18 @@
 
 ---
 
-**Step 16** — `tests/helpers/shell.ts`
+**Step 16** — `tests/api/student-tabs-mobile.test.ts`
+
+> Review 3 (M-8): the ages 9–13 top bar on a phone: tabs under Menu, Help always shown.
+
+**Data flow:** tests → StudentTabs (renderToStaticMarkup) (global)
+
+**Related files:**
+- `components/shell/StudentTabs.tsx`
+
+---
+
+**Step 17** — `tests/helpers/shell.ts`
 
 > E2E helper: the theme switch and sign-out live in the account menu (sidebar, top bar or rail).
 

@@ -1,6 +1,6 @@
 # LP-14 English practice bank: questions apart from the Quick Check
 
-**Status (2026-12-10):** In review: Foundation–Year 2 and the platform change (PR #192), then Years 3–6 and Years 7–10 (chained). Needs LP-4 (done in 2.4.0). Found while building LP-4.
+**Status (2026-12-10):** Done (2.7.0): platform change and Foundation–Year 2 (PR #192), Years 3–6 (PR #202), Years 7–10 (PR #203). Follow-up: LP-16.
 
 ## As built
 - `StepDef.practice` (`lib/curriculum/skill-map.ts`); the banks live in `lib/curriculum/english-practice.ts` keyed by step

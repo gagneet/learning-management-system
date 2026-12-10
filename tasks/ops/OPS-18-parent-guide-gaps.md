@@ -1,6 +1,6 @@
 # OPS-18 Parent guide: "Year level pending" and full sessions
 
-**Status (2026-12-10):** In review: PR #196. Docs only. Label documentation; milestone 7.
+**Status (2026-12-10):** Done (2.7.0, PR #196). Docs only. Label documentation; milestone 7.
 
 ## Found in the code
 - **Year level pending**: `YEAR_LEVEL_PENDING` in `lib/tutoring/levels.ts`. `levelLabel(age, "FAMILY")` shows it when the

@@ -1,6 +1,6 @@
 # NOT-8 Empty-state wording
 
-**Status (2026-12-10):** In review: PR #200.
+**Status (2026-12-10):** Done (2.7.0, PR #200).
 
 What the code said: no "Oops" or "Sorry, no" was left, and most of the ~85 lines already used `text-ink-2` and
 "No X yet.". Seven were faint grey (`text-gray-400/500`) or lacked a full stop, and two told a tutor to "Use the

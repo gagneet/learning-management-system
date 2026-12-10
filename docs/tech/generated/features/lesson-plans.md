@@ -31,7 +31,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/lesson-plans/{lessonId}` | app/api/v1/lesson-plans/[lessonId]/route.ts:17 | components/curriculum/LessonPlanButton.tsx:38 | AgeAssessmentLesson | exact |
+| GET | `/api/v1/lesson-plans/{lessonId}` | app/api/v1/lesson-plans/[lessonId]/route.ts:17 | components/curriculum/LessonPlanButton.tsx:39 | AgeAssessmentLesson | exact |
 
 ## Pages
 
@@ -63,7 +63,7 @@ Start with `repolens analyze --query lesson-plans`. If you add runtime telemetry
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/lesson-plans/{lessonId}` | feature endpoint | components/curriculum/LessonPlanButton.tsx:38 → GET /api/v1/lesson-plans/{lessonId} → app/api/v1/lesson-plans/[lessonId]/route.ts:17 → AgeAssessmentLesson | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/lesson-plans/{lessonId}` | feature endpoint | components/curriculum/LessonPlanButton.tsx:39 → GET /api/v1/lesson-plans/{lessonId} → app/api/v1/lesson-plans/[lessonId]/route.ts:17 → AgeAssessmentLesson | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

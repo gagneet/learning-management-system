@@ -1,7 +1,7 @@
 {
   "tag": "app-shell",
   "generated_by": "repolens featuretrace map",
-  "node_count": 16,
+  "node_count": 17,
   "nodes": [
     {
       "file": "components/dashboard/config/dashboardActions.ts",
@@ -213,7 +213,7 @@
       "collections": [],
       "tables": [],
       "tests": [],
-      "line_no": 260
+      "line_no": 264
     },
     {
       "file": "lib/student-band.ts",
@@ -240,6 +240,21 @@
         "components/dashboard/config/dashboardActions.ts",
         "components/shell/Breadcrumbs.tsx",
         "components/Footer.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-tabs-mobile.test.ts",
+      "tag": "app-shell",
+      "layer": "test",
+      "description": "Review 3 (M-8): the ages 9–13 top bar on a phone: tabs under Menu, Help always shown.",
+      "data_flow": "tests → StudentTabs (renderToStaticMarkup) (global)",
+      "related": [
+        "components/shell/StudentTabs.tsx"
       ],
       "toggle": null,
       "collections": [],
@@ -603,6 +618,18 @@
     {
       "from": "tests/api/app-shell.test.ts",
       "to": "components/Footer.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-tabs-mobile.test.ts",
+      "to": "StudentTabs (renderToStaticMarkup) (global)",
+      "type": "data_flow",
+      "label": "tests → StudentTabs (renderToStaticMarkup) (global)"
+    },
+    {
+      "from": "tests/api/student-tabs-mobile.test.ts",
+      "to": "components/shell/StudentTabs.tsx",
       "type": "related",
       "label": ""
     },

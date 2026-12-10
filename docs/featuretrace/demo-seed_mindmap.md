@@ -29,6 +29,8 @@ mindmap
         m21["A second live room: Teacher English (Daniel Wright) with thr…"]
       m22["seed-guard.test.ts"]
         m23["OPS-14: the seed refuses to wipe a database that holds a rea…"]
-      m24["demo-seed.spec.ts"]
-        m25["The demo data reaches the designed screens: a live room, one…"]
+      m24["seed-released-report.test.ts"]
+        m25["OPS-19: the seed leaves one released session report for pare…"]
+      m26["demo-seed.spec.ts"]
+        m27["The demo data reaches the designed screens: a live room, one…"]
 ```

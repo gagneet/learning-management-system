@@ -32,7 +32,7 @@ Practice Sheet.
 | [LP-2](LP-2-tutor-view.md) | The plan for the tutor: Skill Map step page, planner, live console | UI | LP-1 | Done (2.3.0, PR #154) |
 | [LP-3](LP-3-student-lesson.md) | The online lesson for the student: Learn → See it → Try one → Quick Check, by age band | UI | LP-1 | Done (PR #169) |
 | [LP-4](LP-4-paper-pack.md) | Paper lesson pack: worksheet in three tiers, answer key, tutor plan on one page | UI | LP-1 | Done (PR #172) |
-| [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | In review (3 PRs) |
+| [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | Done (2.7.0) |
 | [LP-6](LP-6-content-year-1.md) | Content: Year 1, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (2.3.0, PR #160) |
 | [LP-7](LP-7-content-year-2.md) | Content: Year 2, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #163) |
 | [LP-8](LP-8-content-year-3.md) | Content: Year 3, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #166) |
@@ -41,7 +41,9 @@ Practice Sheet.
 | [LP-11](LP-11-content-year-6.md) | Content: Year 6, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #165) |
 | [LP-12](LP-12-stem-science.md) | Content: STEM and Science, Foundation–Year 2 and Years 3–5 bands (+ Year 6 from the 6–8 band) | Content | LP-1, CUR-12 | Todo |
 | LP-13 | Content: Reading and Writing, the same bands as LP-12 | Content | LP-1, CUR-12 | Todo |
-| [LP-14](LP-14-english-practice-bank.md) | English practice bank apart from the Quick Check, for the lesson pack and Practice Sheet | Content + UI | LP-4 | In review (F–2) |
+| [LP-14](LP-14-english-practice-bank.md) | English practice bank apart from the Quick Check, for the lesson pack and Practice Sheet | Content + UI | LP-4 | Done (2.7.0) |
+| [LP-15](LP-15-suggestion-follow-ups.md) | Lesson suggestions: notify leaders and the tutor; a tutor lists their own | UI | LP-5 | Todo |
+| [LP-16](LP-16-english-check-papers.md) | English Starting Point and Level Test questions apart from the Quick Check | Content | LP-14 | Todo |
 
 LP-7 to LP-11 follow LP-6's file exactly, with the year changed; they get their own file when started.
 

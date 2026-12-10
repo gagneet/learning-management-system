@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/api/seed-assessor-work.test.ts`, `tests/api/seed-check.test.ts`, `tests/api/seed-guard.test.ts`, `tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts` |
-| Files in chain | 11 |
+| Files in chain | 12 |
 
 ---
 
@@ -37,7 +37,7 @@
 **Data flow:** prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,
 
 **Related files:**
-- `lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*`
+- `lib/tutoring/session-report*.ts, lib/tutoring/wrap-up-load.ts, lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*`
 
 ---
 
@@ -128,7 +128,18 @@
 
 ---
 
-**Step 11** — `tests/demo-seed.spec.ts`
+**Step 11** — `tests/api/seed-released-report.test.ts`
+
+> OPS-19: the seed leaves one released session report for parent1's child.
+
+**Data flow:** fake db + mocked loadWrapUp → seedReleasedReport → saveReports (released) (centre-scoped)
+
+**Related files:**
+- `prisma/seed-demo-extras.ts, lib/tutoring/session-report.ts, lib/tutoring/session-report-db.ts`
+
+---
+
+**Step 12** — `tests/demo-seed.spec.ts`
 
 > The demo data reaches the designed screens: a live room, one student per age band, tutor stars,
 
