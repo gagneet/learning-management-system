@@ -9,7 +9,7 @@ import { promotionText } from "@/lib/student-pages";
 
 const STUDENT_FILES = [
   "lib/student-pages.ts", "lib/student-home.ts", "lib/student-home-data.ts", "lib/student-awards.ts",
-  ...["components/student-home", "components/student-pages"].flatMap((d) => readdirSync(d).map((f) => join(d, f))),
+  ...["components/student-home", "components/student-pages"].flatMap((d) => readdirSync(d).filter((f) => /\.tsx?$/.test(f)).map((f) => join(d, f))),
 ];
 const code = (file: string) =>
   readFileSync(file, "utf8").split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n");
