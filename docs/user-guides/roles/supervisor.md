@@ -86,7 +86,7 @@ A student or parent whose email is already in your centre is updated or reused. 
 Staff never set or see passwords. People choose their own from an invitation link.
 
 1. Open **Manage Users** and open the person's name.
-2. Under **Sign-in**, choose **Send invitation**. If they already had one, the button says **Send a new link**. This is also how to reset a forgotten password. It stops any older link working.
+2. Under **Sign-in**, choose **Send invitation**. If they already had one, the button says **Send a new link**. This is also how to reset a forgotten password. It stops any older link working. On a site that sends email, people can also use **Forgot password?** on the sign-in page themselves: a 30-minute link, which also stops older links working.
 3. If email is set up, the link is emailed. If not, the page shows the link once: choose **Copy link** and send it to them yourself.
 
 The link works once, for 7 days.

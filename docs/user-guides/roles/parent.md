@@ -22,7 +22,13 @@ Things to know about the link:
 - It works once, and it expires after 7 days.
 - If you open an old or used link, the page says **This link can't be used**. Ask the centre to send a new one.
 - If the centre sends a new link, any older link stops working.
-- Forgot your password? There is no reset button on the sign-in page. Ask the centre to send you a new link, then choose a new password the same way.
+- Forgot your password? If your centre's site sends email, the sign-in page has a **Forgot password?** link under
+  **Password**. Choose it, type your email in **Email Address** and press **Email me a link**. The page always says "If that
+  address has an account, we've emailed a link to set a new password. It works once, for 30 minutes." The email's link opens
+  the same **New password** page. Setting a new password signs you out on your other devices within 5 minutes. You can ask
+  for a link 3 times an hour.
+- If the sign-in page says "Forgot your password? Ask your centre for a new sign-in link.", the site doesn't send email yet:
+  ask the centre to send you a new link, then choose a new password the same way.
 
 ## Your overview
 

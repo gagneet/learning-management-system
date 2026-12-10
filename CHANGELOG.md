@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Forgot password** (OPS-11, security): a **Forgot password?** link on `/login` and a `/forgot-password` page, shown only
+  when outgoing email is set up (`EMAIL_SERVER_HOST`, `NEXTAUTH_URL`); otherwise the page says "Ask your centre for a new
+  sign-in link" and the route answers 404, so it ships switched off. `POST /api/auth/forgot-password` gives the same
+  answer for every address and does its work after responding; it reuses the invitation link (hashed, single-use,
+  30 minutes, newest revokes older), rate-limits 3 an hour per account and 10 per IP from stored rows, and audits the
+  request and the password set. Setting a password from any link now ends the person's other sessions within 5 minutes.
+  **Migration** `20261214090000_forgot_password` (additive: `User.passwordChangedAt`, table `PasswordResetRequest`).
+
 - **News card for students aged 5 to 13** (NOT-6): their homes have no bell, so badge and level-up notices were never
   read. Home now shows up to three unread notices (newest first), marked read when shown; more wait for the next visit.
   Ages 5–8 get a picture per notice, large type and "Well done!" on good news; ages 9–13 a plain list. No card when

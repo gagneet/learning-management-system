@@ -81,3 +81,8 @@ export const schoolYearWord = (y: number): string => (y <= 0 ? "Foundation" : `Y
 export function signInBlocked(user: { deactivatedAt: Date | null }): boolean {
   return user.deactivatedAt !== null;
 }
+
+/** OPS-11: the password was set from a link after this session signed in (`signedInAt`, ms; missing on older tokens), so it ends. */
+export function passwordChangedSince(user: { passwordChangedAt: Date | null }, signedInAt: unknown): boolean {
+  return user.passwordChangedAt !== null && user.passwordChangedAt.getTime() > (typeof signedInAt === "number" ? signedInAt : 0);
+}

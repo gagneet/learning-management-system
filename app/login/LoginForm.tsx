@@ -4,6 +4,7 @@
 // Data flow: form → signInAndOpenDashboard (next-auth signIn("credentials", redirect: false); CSRF token handled by next-auth/react) → page load of /dashboard (global)
 // Related: app/login/sign-in.ts, components/marketing/LoginAside.tsx, components/CentreDeviceToggle.tsx, tests/helpers/login.ts
 // Tests: tests/api/login-sign-in.test.ts, tests/login.spec.ts (selectors: "Email Address", "Password" textboxes, "Sign In" button)
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { AlertCircle, ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
@@ -13,8 +14,8 @@ import { inputClass, labelClass, primaryButton } from "@/components/templates/Fo
 import type { DemoAccount } from "@/lib/demo-accounts";
 import { signInAndOpenDashboard } from "./sign-in";
 
-/** `passwordSet`: arrived from an invitation link (R2-5c) with a new password. */
-export default function LoginForm({ demo, passwordSet = false }: { demo: DemoAccount[]; passwordSet?: boolean }) {
+/** `passwordSet`: arrived from an invitation link (R2-5c) with a new password. `canReset`: email is set up, so "Forgot password?" works (OPS-11). */
+export default function LoginForm({ demo, passwordSet = false, canReset = false }: { demo: DemoAccount[]; passwordSet?: boolean; canReset?: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -100,6 +101,13 @@ export default function LoginForm({ demo, passwordSet = false }: { demo: DemoAcc
                   {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
                 </button>
               </div>
+              {canReset ? (
+                <Link href="/forgot-password" className="self-start text-sm text-ink-2 underline hover:text-ink dark:text-gray-300 dark:hover:text-white">
+                  Forgot password?
+                </Link>
+              ) : (
+                <p className="text-sm text-ink-2 dark:text-gray-300">Forgot your password? Ask your centre for a new sign-in link.</p>
+              )}
             </div>
 
             {error && (

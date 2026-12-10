@@ -22,7 +22,11 @@ Your centre sets up your account. You sign in with your email address, not a use
 2. Type your email in **Email Address** and your password in **Password**.
 3. Press **Sign In**.
 
-To see the password you typed, press the eye button next to it. If you forget your password, ask your centre.
+To see the password you typed, press the eye button next to it.
+
+Forgot your password? If you see **Forgot password?** under **Password**, press it, type your email and press **Email me a
+link**. Open the link in the email within 30 minutes and choose a new password. If the page says "Ask your centre for a new
+sign-in link", ask your centre.
 
 To sign out, open your account menu (your initials or picture) and press **Sign out**. **Help** in the same menu opens this guide, and **Take the tour** there shows the first-visit tour again.
 
