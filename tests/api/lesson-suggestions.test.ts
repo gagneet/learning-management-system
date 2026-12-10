@@ -127,6 +127,19 @@ describe("accepting and declining a lesson suggestion", () => {
     expect(saveCentreLesson).not.toHaveBeenCalled();
   });
 
+  it("edge: the lesson goes out of use between the check and the write → the request goes back to PENDING, 409, nothing audited as accepted", async () => {
+    as("CENTER_ADMIN", "boss", "cA");
+    m(prisma.approvalRequest.findUnique).mockResolvedValue(approval());
+    m(prisma.ageAssessmentLesson.findFirst).mockResolvedValueOnce(platform).mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+    const res = await approve(req({}), idCtx("ap1"));
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain("still waiting");
+    expect(m(prisma.approvalRequest.updateMany).mock.calls[1][0]).toMatchObject({ where: { id: "ap1", status: "APPROVED", approvedById: "boss" }, data: { status: "PENDING", approvedById: null } });
+    expect(saveCentreLesson).not.toHaveBeenCalled();
+    expect(auditApprove).not.toHaveBeenCalled();
+    expect(auditUpdate).not.toHaveBeenCalled();
+  });
+
   it("negative: a tutor cannot accept their own (or any) suggestion", async () => {
     as("TEACHER", "tutor1", "cA");
     m(prisma.approvalRequest.findUnique).mockResolvedValue(approval());

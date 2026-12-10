@@ -96,7 +96,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   // LP-5c: a lesson suggestion shows its lesson, the tutor's note and the suggested plan instead of raw metadata.
   const suggestedPlan = a?.type === "LESSON_SUGGESTION" ? parseLessonPlan((metadata as Record<string, unknown>).plan) : null;
   const suggestedLesson = suggestedPlan && a
-    ? await prisma.ageAssessmentLesson.findFirst({ where: { id: a.resourceId, OR: [{ centreId: null }, { centreId: a.centreId }] }, select: { id: true, assessmentAgeId: true } })
+    ? await prisma.ageAssessmentLesson.findFirst({ where: { id: a.resourceId, isActive: true, OR: [{ centreId: null }, { centreId: a.centreId }] }, select: { id: true, assessmentAgeId: true } })
     : null;
   const shownMetadata = suggestedPlan
     ? Object.entries(metadata).filter(([k]) => ["lessonTitle", "title", "note", "quickCheck"].includes(k))

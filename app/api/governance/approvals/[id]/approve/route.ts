@@ -124,9 +124,17 @@ export async function POST(
       if (applied?.copiedFrom) {
         await auditCreate(...who, "AgeAssessmentLesson", applied.lessonId, { action: "COPY_TO_CENTRE", copiedFrom: applied.copiedFrom, approvalId: approval.id }, approval.centreId, clientIp(request));
       }
-      if (applied?.save.status === 200) {
-        await auditUpdate(...who, "AgeAssessmentLesson", applied.lessonId, applied.save.before, { action: "ACCEPT_SUGGESTION", approvalId: approval.id, ...applied.save.after }, approval.centreId, clientIp(request));
+      if (applied?.save.status !== 200) {
+        // ponytail: compensating step, not one transaction (the copy and save keep their own); the request goes back to
+        // PENDING so the suggestion is never lost. Thread a tx through centre-lessons-db if this ever needs to be atomic.
+        await prisma.approvalRequest.updateMany({
+          where: { id, status: "APPROVED", approvedById: session.user.id },
+          data: { status: "PENDING", approvedById: null, approvedByName: null, approvedAt: null, comment: null },
+        });
+        const why = applied?.save.status === 400 ? applied.save.errors.join("; ") : "the lesson is no longer in use";
+        return NextResponse.json({ error: `The suggestion could not be applied (${why}). It is still waiting.` }, { status: 409 });
       }
+      await auditUpdate(...who, "AgeAssessmentLesson", applied.lessonId, applied.save.before, { action: "ACCEPT_SUGGESTION", approvalId: approval.id, ...applied.save.after }, approval.centreId, clientIp(request));
     }
 
     if (roleMove && flipped.roleApplied) {
