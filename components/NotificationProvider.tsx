@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation';
 interface NotificationContextType {
   notifications: Notification[];
   unreadCount: number;
+  /** True once the first poll has answered (NOT-2: the bell announces only arrivals after that). */
+  loaded: boolean;
   addNotification: (notification: Notification) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
@@ -32,6 +34,7 @@ interface NotificationProviderProps {
 
 export function NotificationProvider({ children, userId }: NotificationProviderProps) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const router = useRouter();
 
   // Poll every 30 s while signed in (no userId → no poll). R2-14: a 401 stops it and goes to /login.
@@ -40,7 +43,7 @@ export function NotificationProvider({ children, userId }: NotificationProviderP
     return pollNotifications<Notification>({
       get: () => fetch('/api/notifications'),
       every: 30000,
-      onData: setNotifications,
+      onData: (rows) => { setNotifications(rows); setLoaded(true); },
       onUnauthorised: () => router.replace('/login'),
     });
   }, [userId, router]);
@@ -95,6 +98,7 @@ export function NotificationProvider({ children, userId }: NotificationProviderP
       value={{
         notifications,
         unreadCount,
+        loaded,
         addNotification,
         markAsRead,
         markAllAsRead,

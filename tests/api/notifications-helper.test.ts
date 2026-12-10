@@ -101,7 +101,7 @@ describe("edge", () => {
     await notify("HELP_REQUEST", "t1", { studentName: "Sam", sessionTitle: "Maths", helpRequestId: "h1" }, { helpRequestId: "h1", sessionId: "s1" });
     const row = create.mock.calls[0][0].data;
     expect(row.data).toEqual({ helpRequestId: "h1", sessionId: "s1" });
-    expect(row.message).toBe("Sam needs help in Maths");
+    expect(row.message).toBe("Sam needs help in Maths.");
     expect(row.link).toBe("/dashboard/tutor/help/h1");
   });
 });

@@ -1,6 +1,6 @@
 # NOT-2 The bell
 
-**Status (2026-12-10):** Todo. Depends on NOT-1. No shell edits: `NotificationBell.tsx` and `lib/notifications.ts` only.
+**Status (2026-12-10):** In review: PR #156. Depends on NOT-1. No shell edits: `NotificationBell.tsx` and `lib/notifications.ts` only.
 
 ## Goal
 The bell looks like the rest of the redesign, says how urgent each notice is, and works by keyboard and screen reader.
@@ -9,9 +9,9 @@ The bell looks like the rest of the redesign, says how urgent each notice is, an
 - Titles reworded to the wording rules (sentence case, no emoji, no "!").
 - Icons: a lucide icon per type in a typed `Record<NotificationType, LucideIcon>` (a new type without an icon fails
   `tsc`); an unknown stored type falls back to `Bell`. Emoji removed.
-- Severity: `URGENT` and `HIGH` rows show a coloured left rule and a word ("Urgent", "Soon") from `NOTICE_TONES`
-  (NOT-3 adds the token; this slice reads `NEED_STATES` directly if NOT-3 has not landed). Unread uses a token tint,
-  not `bg-blue-50`. Badge uses `need-help`.
+- Severity: `URGENT` and `HIGH` rows show a coloured left rule (`need-help`, `need-stuck`: a non-text mark) and a word
+  ("Urgent", "Soon") in `ink-2`, since the amber and orange need colours are under 4.5:1 as text. Unread rows use
+  `bg-paper` and a role-coloured dot with "Unread" for screen readers. Badge uses `need-help`.
 - Time: relative label inside `<time dateTime=…>`.
 - Focus: opening moves focus to the panel heading; Escape closes and returns focus to the bell.
 - A polite live region says "N new notification(s)" when the unread count rises between polls (not on first load).
