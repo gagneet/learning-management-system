@@ -177,7 +177,7 @@ You can change these at any time.
 
 On a demo site you can sign in as a sample parent. All demo parents use the password `admin123`.
 
-- `parent1@lms.com`: two children, so you can try switching between them.
+- `parent1@lms.com`: two children, so you can try switching between them. Jane Student's most recent completed session (or Sophia Patel's) has a session report you can open from its session page.
 - `parent2@lms.com`: one child.
 - `parent.<surname>@lms.com`: the parent of each demo family, where `<surname>` is the family's surname in lower case.
 

@@ -22,3 +22,4 @@ Items carried from `tasks/archive/workflow/NEXT-SESSION.md` and from tasks/READM
 | [OPS-16](OPS-16-number-sentence-checker.md) | Lesson-plan check reads number sentences that end in a full stop | P2 | In review |
 | [OPS-17](OPS-17-approvals-waiting-for.md) | Approvals: requests the viewer can't decide are read-only, "Waiting for <role>" | P2 | In review |
 | [OPS-18](OPS-18-parent-guide-gaps.md) | Parent guide: "Year level pending" and full sessions | P3 | In review |
+| [OPS-19](OPS-19-seed-released-report.md) | Demo: one released session report for parent1@lms.com | P3 | In review (needs a re-seed) |

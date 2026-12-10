@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Demo: a released session report** (OPS-19): the seed wraps up one recent completed session of a `parent1@lms.com`
+  child and releases its report, built the way the wrap-up builds it (`loadWrapUp`, suggested outcomes,
+  `buildReportBody`, `saveReports`), so the parent's report screen has something to show. `seedReleasedReport` in
+  `prisma/seed-demo-extras.ts`. **Re-seed** to see it; no migration.
+
 ### Documentation
 - **Parent guide** (OPS-18): `docs/user-guides/roles/parent.md` explains **Year level pending** (a level not yet matched
   to a school Year; nothing to do) and what happens when the centre can't add a child to a full session

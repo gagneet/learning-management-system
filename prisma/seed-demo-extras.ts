@@ -4,12 +4,17 @@
 // Layer: seed
 // Data flow: prisma/seed.ts → seedAgeStudents / seedLiveSession (before plans are generated) → animateLiveSession,
 //            seedRecognition (after) → tutor console, student homes, awards, parent dashboard (centre-scoped)
-// Related: lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*
+// OPS-19: seedReleasedReport (after plans and stars) leaves one released session report for a demo parent.
+// Related: lib/tutoring/session-report*.ts, lib/tutoring/wrap-up-load.ts, lib/student-band.ts (studentTier), lib/tutoring/console.ts (studentState), lib/rewards/*
 // Tests: tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts
 //
 // Birth dates are computed from the day the seed runs, so the three age-band students stay in their band.
 import type { prisma as Client } from '../lib/prisma';
 import { weekStart } from '../lib/rewards/weekly-run';
+import { loadWrapUp } from '../lib/tutoring/wrap-up-load';
+import { buildReportBody } from '../lib/tutoring/session-report';
+import { saveReports } from '../lib/tutoring/session-report-db';
+import { starLabel } from '../lib/rewards/stars';
 
 type Db = typeof Client;
 const MIN = 60_000;
@@ -262,4 +267,61 @@ export async function enableSupervisorMoney(db: Db, centreId: string) {
   const s = centre?.settings;
   const current = s !== null && typeof s === 'object' && !Array.isArray(s) ? s : {};
   await db.center.update({ where: { id: centreId }, data: { settings: { ...current, supervisorCanSeeMoney: true } } });
+}
+
+/**
+ * OPS-19: one released session report for a child of `parentEmail`, so the parent's report screen has something to show.
+ * Built as the wrap-up route builds it: loadWrapUp → the suggested outcome per lesson → buildReportBody → saveReports,
+ * released at once (as for a centre that doesn't review reports). The most recent completed session where the child came
+ * and worked on a level lesson. ponytail: outcomes are written but not applied (no applyAdvances), so placements stay as
+ * the seed set them; no notification or email is sent.
+ */
+export async function seedReleasedReport(db: Db, ctx: { centreId: string; parentEmail: string; now: Date }): Promise<string | null> {
+  const candidates = await db.studentSessionEnrollment.findMany({
+    where: {
+      session: { centreId: ctx.centreId, status: 'COMPLETED', endTime: { lt: ctx.now } },
+      student: { parent: { email: ctx.parentEmail } },
+      planItems: { some: { ageLessonId: { not: null }, status: 'DONE' } },
+    },
+    orderBy: { session: { startTime: 'desc' } },
+    take: 10,
+    select: { id: true, studentId: true, sessionId: true, session: { select: { tutorId: true, endTime: true } } },
+  });
+  for (const c of candidates) {
+    const [st] = await loadWrapUp(c.sessionId, ctx.centreId, { studentIds: [c.studentId] });
+    if (!st || (st.attendance !== 'PRESENT' && st.attendance !== 'LATE') || st.lessons.length === 0) continue;
+    const at = c.session.endTime ?? ctx.now;
+    const outcomes = st.lessons.map((l) => ({
+      ageLessonId: l.ageLessonId,
+      outcome: l.suggested ?? ('NOT_ASSESSED' as const),
+      suggested: l.suggested,
+      reason: l.suggested === 'REPEAT' ? 'Below the pass mark; another go next time.' : null,
+    }));
+    const stars = await db.tutorStar.findMany({ where: { sessionId: c.sessionId, studentId: c.studentId }, select: { reason: true } });
+    const first = st.name.split(' ')[0];
+    const familyNote = `${first} worked steadily today and asked good questions. Ten minutes of practice at home this week will help it stick.`;
+    const [id] = await db.$transaction(async (tx) => {
+      await tx.sessionOutcome.deleteMany({ where: { enrollmentId: c.id } });
+      await tx.sessionOutcome.createMany({
+        data: outcomes.map((o) => ({ centreId: ctx.centreId, enrollmentId: c.id, ...o, decidedById: c.session.tutorId, decidedAt: at })),
+      });
+      await tx.studentSessionEnrollment.update({
+        where: { id: c.id },
+        data: { endedAt: st.endedAt ?? at, wrapUpAt: at, wrapUpById: c.session.tutorId, familyNote },
+      });
+      return saveReports(tx, {
+        centreId: ctx.centreId,
+        review: false,
+        now: at,
+        byId: c.session.tutorId,
+        reports: [{
+          enrollmentId: c.id,
+          familyNote,
+          body: buildReportBody({ attendance: st.attendance, lessons: st.lessons, outcomes, stars: stars.map((s) => starLabel(s.reason)) }),
+        }],
+      });
+    });
+    return id ?? null;
+  }
+  return null;
 }
