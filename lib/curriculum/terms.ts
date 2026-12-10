@@ -42,6 +42,11 @@ export const TERMS = {
   lessonPack: "Lesson pack",
   /** The worksheet's three tiers, easiest first. */
   packTier: { gettingThere: "Getting there", onTrack: "On track", stretch: "Stretch" },
+
+  /** The student's online lesson (LP-3), in order: the explanation, the worked examples, one guided question. */
+  learn: "Learn",
+  seeIt: "See it",
+  tryOne: "Try one",
 } as const;
 
 export type SkillSubject = "MATHEMATICS" | "ENGLISH";

@@ -1,7 +1,7 @@
 {
   "tag": "lesson-plans",
   "generated_by": "repolens featuretrace map",
-  "node_count": 28,
+  "node_count": 41,
   "nodes": [
     {
       "file": "app/api/v1/lesson-plans/[lessonId]/route.ts",
@@ -18,6 +18,101 @@
       "tables": [],
       "tests": [
         "tests/api/lesson-plan-view.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "tag": "lesson-plans",
+      "layer": "router",
+      "description": "The online lesson for the student: its plan (studentView only), the Try one check, and what is noted on the plan item.",
+      "data_flow": "auth() (student) → loadStudentLesson (own level or own plan item, own centre) → studentView / checkTry → recordWork(LESSON_OPENED | LESSON_TRY_DONE) (centre-scoped)",
+      "related": [
+        "lib/curriculum/student-lesson-db.ts",
+        "lib/curriculum/student-lesson.ts",
+        "lib/tutoring/work-record.ts",
+        "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-lesson-route.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-3: \"Learn the lesson\" card when the lesson has a plan.",
+      "data_flow": "page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id] (centre-scoped)",
+      "related": [
+        "components/exercises/player/PlayerHeader.tsx",
+        "components/exercises/player/parts.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 3
+    },
+    {
+      "file": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-3: a lesson with a plan offers \"Learn the lesson\" (the student's online lesson).",
+      "data_flow": "placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient (centre-scoped)",
+      "related": [
+        "components/exercises/player/PlayerHeader.tsx",
+        "app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: \"Learn the lesson\")",
+        "app/api/v1/student-placements/[id]/lesson-completions/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-player.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "The student's online lesson, one screen at a time: Learn → See it → Try one → Quick Check (by age tier).",
+      "data_flow": "page (studentView only) → lessonScreens → GET ?revealed=1 (worked answers), POST TRY / OPENED → /api/v1/student-lessons/[lessonId] (centre-scoped)",
+      "related": [
+        "lib/curriculum/student-lesson.ts",
+        "app/api/v1/student-lessons/[lessonId]/route.ts",
+        "components/exercises/player/PlayerHeader.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-lesson-page.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "The student's online lesson (LP-3), from a plan item (?item=) or the level's lesson page; no plan → straight to the Quick Check.",
+      "data_flow": "auth() (student) → loadStudentLesson (own level or own plan item, own centre) → studentView(plan) only → StudentLessonClient (centre-scoped)",
+      "related": [
+        "lib/curriculum/student-lesson-db.ts",
+        "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+        "components/tutoring/StudentWorkspace.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-lesson-page.test.ts"
       ],
       "line_no": 1
     },
@@ -158,10 +253,29 @@
       "line_no": 4
     },
     {
+      "file": "components/tutoring/StudentWorkspace.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-3: the current item's level lesson with a plan offers \"Learn the lesson\" (?item= notes it on the plan item).",
+      "data_flow": "page props → PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests → router.refresh (centre-scoped)",
+      "related": [
+        "lib/tutoring/workspace.ts",
+        "app/dashboard/student/session/[sessionId]/page.tsx",
+        "app/api/academic/plan-items/[id]/route.ts",
+        "components/tutoring/DeviceCheck.tsx",
+        "app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: \"Learn the lesson\")"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
       "file": "components/tutoring/TutorConsole.tsx",
       "tag": "lesson-plans",
       "layer": "frontend",
-      "description": "Focus panel: \"Plan\" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton).",
+      "description": "Focus panel: \"Plan\" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton); the work record names \"Opened the lesson\" and \"Finished Try one\" (LP-3).",
       "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,",
       "related": [
         "lib/tutoring/console.ts",
@@ -432,6 +546,87 @@
       "line_no": 1
     },
     {
+      "file": "lib/curriculum/student-lesson-db.ts",
+      "tag": "lesson-plans",
+      "layer": "service",
+      "description": "Which level lesson a student may open (own level in their centre, or on their own plan item) and its plan.",
+      "data_flow": "AgeAssessmentLesson (own centre or platform) + StudentAgeAssessment (own level) | SessionPlanItem (own) → effectivePlanLessons → page / route (centre-scoped)",
+      "related": [
+        "lib/curriculum/lesson-plan-db.ts",
+        "lib/curriculum/student-lesson.ts",
+        "app/api/v1/student-lessons/[lessonId]/route.ts",
+        "app/dashboard/student/lessons/[lessonId]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-lesson-route.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/student-lesson.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "The online lesson for the student (LP-3): Learn → See it → Try one → Quick Check, shaped by age tier.",
+      "data_flow": "studentView(plan) → lessonScreens / screenText (client screens, Read to me); plan's Try one item → checkTry on the server (global)",
+      "related": [
+        "lib/curriculum/lesson-plan.ts",
+        "lib/curriculum/student-lesson-db.ts",
+        "app/api/v1/student-lessons/[lessonId]/route.ts",
+        "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/student-lesson.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tutoring/work-record.ts",
+      "tag": "lesson-plans",
+      "layer": "service",
+      "description": "LP-3: LESSON_OPENED and LESSON_TRY_DONE note the student's online lesson on the plan item.",
+      "data_flow": "exercise/help/note/paper/plan routes → recordWork → ActivityLog (centre-scoped)",
+      "related": [
+        "app/api/v1/exercises/[id]/start/route.ts",
+        "app/api/v1/exercises/[id]/submit/route.ts",
+        "app/api/academic/help-requests/route.ts",
+        "app/api/v1/tutor-notes/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [
+        "ActivityLog"
+      ],
+      "tests": [
+        "tests/api/tutoring-work-record.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/tutoring/workspace.ts",
+      "tag": "lesson-plans",
+      "layer": "service",
+      "description": "LP-3: each item says whether its level lesson has a plan (lessonId), for \"Learn the lesson\".",
+      "data_flow": "/dashboard/student/session/[sessionId] → loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)",
+      "related": [
+        "app/dashboard/student/session/[sessionId]/page.tsx",
+        "components/tutoring/StudentWorkspace.tsx",
+        "lib/tutoring/plan.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/tutoring-workspace.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
       "file": "prisma/seed-curriculum.ts",
       "tag": "lesson-plans",
       "layer": "seed",
@@ -507,6 +702,53 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/student-lesson-page.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-3: the student lesson page's payload (studentView only), its way in and its edges.",
+      "data_flow": "tests → app/dashboard/student/lessons/[lessonId]/page.tsx · StudentLessonClient (centre-scoped)",
+      "related": [
+        "app/dashboard/student/lessons/[lessonId]/page.tsx",
+        "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-lesson-route.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-3: who reaches a student lesson, what its payload holds, and what is recorded on the plan item.",
+      "data_flow": "tests → GET/POST /api/v1/student-lessons/[lessonId] · loadStudentLesson (centre-scoped)",
+      "related": [
+        "app/api/v1/student-lessons/[lessonId]/route.ts",
+        "lib/curriculum/student-lesson-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/student-lesson.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-3: the online lesson for the student (screens by age band, Try one check).",
+      "data_flow": "tests → lessonScreens / screenText / tryItem / checkTry (global)",
+      "related": [
+        "lib/curriculum/student-lesson.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
@@ -537,6 +779,186 @@
     {
       "from": "app/api/v1/lesson-plans/[lessonId]/route.ts",
       "to": "components/curriculum/LessonPlanButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "to": "loadStudentLesson (own level or own plan item, own centre)",
+      "type": "data_flow",
+      "label": "auth() (student) → loadStudentLesson (own level or own plan item, own centre)"
+    },
+    {
+      "from": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "to": "studentView / checkTry",
+      "type": "data_flow",
+      "label": "loadStudentLesson (own level or own plan item, own centre) → studentView / checkTry"
+    },
+    {
+      "from": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "to": "recordWork(LESSON_OPENED | LESSON_TRY_DONE) (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentView / checkTry → recordWork(LESSON_OPENED | LESSON_TRY_DONE) (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "to": "lib/curriculum/student-lesson-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "to": "lib/curriculum/student-lesson.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "to": "lib/tutoring/work-record.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "to": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "LessonDetailClient",
+      "type": "data_flow",
+      "label": "page → LessonDetailClient"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice",
+      "type": "data_flow",
+      "label": "LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "/dashboard/student/exercises/[id] (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id] (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "components/exercises/player/PlayerHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx",
+      "to": "components/exercises/player/parts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "lesson (effective for centre)",
+      "type": "data_flow",
+      "label": "placement (own) → lesson (effective for centre)"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "its active exercises + own handed-in attempts",
+      "type": "data_flow",
+      "label": "lesson (effective for centre) → its active exercises + own handed-in attempts"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "LessonDetailClient (centre-scoped)",
+      "type": "data_flow",
+      "label": "its active exercises + own handed-in attempts → LessonDetailClient (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "components/exercises/player/PlayerHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: \"Learn the lesson\")",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx",
+      "to": "app/api/v1/student-placements/[id]/lesson-completions/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "to": "lessonScreens",
+      "type": "data_flow",
+      "label": "page (studentView only) → lessonScreens"
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "to": "GET ?revealed=1 (worked answers), POST TRY / OPENED",
+      "type": "data_flow",
+      "label": "lessonScreens → GET ?revealed=1 (worked answers), POST TRY / OPENED"
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "to": "/api/v1/student-lessons/[lessonId] (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET ?revealed=1 (worked answers), POST TRY / OPENED → /api/v1/student-lessons/[lessonId] (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "to": "lib/curriculum/student-lesson.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "to": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "to": "components/exercises/player/PlayerHeader.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "to": "loadStudentLesson (own level or own plan item, own centre)",
+      "type": "data_flow",
+      "label": "auth() (student) → loadStudentLesson (own level or own plan item, own centre)"
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "to": "studentView(plan) only",
+      "type": "data_flow",
+      "label": "loadStudentLesson (own level or own plan item, own centre) → studentView(plan) only"
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "to": "StudentLessonClient (centre-scoped)",
+      "type": "data_flow",
+      "label": "studentView(plan) only → StudentLessonClient (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "to": "lib/curriculum/student-lesson-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "to": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "to": "components/tutoring/StudentWorkspace.tsx",
       "type": "related",
       "label": ""
     },
@@ -771,6 +1193,48 @@
     {
       "from": "components/tutoring/PlanSessionForm.tsx",
       "to": "lib/tutoring/booking-conflicts.ts (overlaps — same rule as the server)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests",
+      "type": "data_flow",
+      "label": "page props → PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests"
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "router.refresh (centre-scoped)",
+      "type": "data_flow",
+      "label": "PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests → router.refresh (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "lib/tutoring/workspace.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "app/api/academic/plan-items/[id]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "components/tutoring/DeviceCheck.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: \"Learn the lesson\")",
       "type": "related",
       "label": ""
     },
@@ -1171,6 +1635,144 @@
       "label": ""
     },
     {
+      "from": "lib/curriculum/student-lesson-db.ts",
+      "to": "effectivePlanLessons",
+      "type": "data_flow",
+      "label": "AgeAssessmentLesson (own centre or platform) + StudentAgeAssessment (own level) | SessionPlanItem (own) → effectivePlanLessons"
+    },
+    {
+      "from": "lib/curriculum/student-lesson-db.ts",
+      "to": "page / route (centre-scoped)",
+      "type": "data_flow",
+      "label": "effectivePlanLessons → page / route (centre-scoped)"
+    },
+    {
+      "from": "lib/curriculum/student-lesson-db.ts",
+      "to": "lib/curriculum/lesson-plan-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/student-lesson-db.ts",
+      "to": "lib/curriculum/student-lesson.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/student-lesson-db.ts",
+      "to": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/student-lesson-db.ts",
+      "to": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/student-lesson.ts",
+      "to": "lessonScreens / screenText (client screens, Read to me); plan's Try one item",
+      "type": "data_flow",
+      "label": "studentView(plan) → lessonScreens / screenText (client screens, Read to me); plan's Try one item"
+    },
+    {
+      "from": "lib/curriculum/student-lesson.ts",
+      "to": "checkTry on the server (global)",
+      "type": "data_flow",
+      "label": "lessonScreens / screenText (client screens, Read to me); plan's Try one item → checkTry on the server (global)"
+    },
+    {
+      "from": "lib/curriculum/student-lesson.ts",
+      "to": "lib/curriculum/lesson-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/student-lesson.ts",
+      "to": "lib/curriculum/student-lesson-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/student-lesson.ts",
+      "to": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/student-lesson.ts",
+      "to": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "recordWork",
+      "type": "data_flow",
+      "label": "exercise/help/note/paper/plan routes → recordWork"
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "ActivityLog (centre-scoped)",
+      "type": "data_flow",
+      "label": "recordWork → ActivityLog (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "app/api/v1/exercises/[id]/start/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "app/api/v1/exercises/[id]/submit/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "app/api/academic/help-requests/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/work-record.ts",
+      "to": "app/api/v1/tutor-notes/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "loadStudentWorkspace",
+      "type": "data_flow",
+      "label": "/dashboard/student/session/[sessionId] → loadStudentWorkspace"
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)",
+      "type": "data_flow",
+      "label": "loadStudentWorkspace → StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)"
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "app/dashboard/student/session/[sessionId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tutoring/workspace.ts",
+      "to": "lib/tutoring/plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "prisma/seed-curriculum.ts",
       "to": "seedTree (English, Maths; band steps via seed-level-exercises)",
       "type": "data_flow",
@@ -1265,11 +1867,61 @@
       "to": "app/dashboard/tutor/skill-map/page.tsx",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "tests/api/student-lesson-page.test.ts",
+      "to": "app/dashboard/student/lessons/[lessonId]/page.tsx · StudentLessonClient (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → app/dashboard/student/lessons/[lessonId]/page.tsx · StudentLessonClient (centre-scoped)"
+    },
+    {
+      "from": "tests/api/student-lesson-page.test.ts",
+      "to": "app/dashboard/student/lessons/[lessonId]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-lesson-page.test.ts",
+      "to": "app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-lesson-route.test.ts",
+      "to": "GET/POST /api/v1/student-lessons/[lessonId] · loadStudentLesson (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → GET/POST /api/v1/student-lessons/[lessonId] · loadStudentLesson (centre-scoped)"
+    },
+    {
+      "from": "tests/api/student-lesson-route.test.ts",
+      "to": "app/api/v1/student-lessons/[lessonId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-lesson-route.test.ts",
+      "to": "lib/curriculum/student-lesson-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/student-lesson.test.ts",
+      "to": "lessonScreens / screenText / tryItem / checkTry (global)",
+      "type": "data_flow",
+      "label": "tests → lessonScreens / screenText / tryItem / checkTry (global)"
+    },
+    {
+      "from": "tests/api/student-lesson.test.ts",
+      "to": "lib/curriculum/student-lesson.ts",
+      "type": "related",
+      "label": ""
     }
   ],
   "data_stores": {
     "collections": [],
-    "tables": []
+    "tables": [
+      "ActivityLog"
+    ]
   },
   "feature_toggles": []
 }

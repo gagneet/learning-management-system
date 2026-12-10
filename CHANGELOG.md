@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **Answer copy** (staff only, like the whole Skill Map): the tutor's lesson plan on its own page, then the worksheet with
   the key. Mathematics has **New numbers**. Foundation–Year 2 sheets print large with room to write; the step code and the
   Practice Sheet's QR (`AL:SHEET:<code>`) stay on the sheet. No schema change.
+
+- **Online lesson for students** (LP-3): a level lesson with a lesson plan has **Learn the lesson**, on the lesson page in
+  **My Assessment** and on the **Now** box of a session. It runs **Learn** → **See it** (worked examples, **Show the
+  answer**) → **Try one** (one guided question: a hint after one wrong try, the answer after two) → **Quick Check**, with
+  **Skip to the Quick Check**. Ages 5–8 get one idea per screen and **Read to me**; 14+ get fewer screens. Students get
+  only `studentView` of the plan (no support note, no practice answers). Opening it and finishing Try one from a plan item
+  show in the tutor's work record (**Opened the lesson**, **Finished Try one**). New page
+  `/dashboard/student/lessons/[lessonId]` and route `GET/POST /api/v1/student-lessons/[lessonId]`. No schema change.
 - **Explainer videos** (GD-5): "Learning with AetherLearn" (children, 67 s: Pip leads Mia through a lesson, a hint, help and a
   badge) and "Your child's tutoring, at a glance" (parents, 89 s: Kestrel walks through the parent tour), built with HyperFrames from
   read-only captures of the demo site. Sources in `media/explainers/`; MP4s on the GitHub release. Music CC BY 3.0 (credits in
