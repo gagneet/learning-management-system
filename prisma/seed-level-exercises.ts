@@ -1,14 +1,19 @@
 // @featuretrace:tutoring-plan — Seeded level curriculum content: exercises for English/Maths; Science, Reading, Writing and STEM lessons and exercises.
+// @featuretrace:skill-map — CUR-12: bandStepRows / seedBandSteps give each band lesson its Skill Map step (titles from here, codes from lib/curriculum/bands.ts).
 // Layer: seed
-// Data flow: prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)
+// Data flow: prisma/seed.ts → AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise → planner lesson library; BAND_STEPS + lessons here → SkillNode, SkillStep (global)
 // Related: prisma/seed.ts
+//          lib/curriculum/bands.ts
+//          prisma/seed-curriculum.ts
 //          app/dashboard/tutor/planner/page.tsx
 // Tests: tests/api/seed-level-exercises.test.ts
 // Exercises for the seeded level curriculum: English and Mathematics from the Skill Map (prisma/seed-curriculum.ts);
 // Science, Reading and Writing (6 lessons per band) and STEM (5 projects per band) from this module.
 // Deterministic so reseeding gives the same items.
 import type { ExerciseType } from "@prisma/client";
-import { skillExercise } from "./seed-curriculum";
+import { BAND_MAP, BAND_STEPS, BAND_SUBJECTS, bandStepCode } from "../lib/curriculum/bands";
+import { ageForYear } from "../lib/curriculum/terms";
+import { seedTree, skillExercise, type Db, type TreeStep } from "./seed-curriculum";
 
 export interface LevelExercise {
   sequenceOrder: number;
@@ -1113,4 +1118,23 @@ export function levelExercises(subject: "ENGLISH" | "MATHEMATICS" | ContentSubje
     return e ? [e] : [];
   }
   return [check(subject, ageYear, lessonIndex)];
+}
+
+/** CUR-12: the SkillStep rows for every band step; title and goal come from the band's seeded lesson at that position. */
+export function bandStepRows(): TreeStep[] {
+  return BAND_STEPS.map((s) => {
+    const l = contentLessons(s.subject, ageForYear(s.year))[s.lesson - 1];
+    return { code: bandStepCode(s), subject: s.subject, topic: s.topic, year: s.year, sequenceOrder: s.lesson, title: l.title, goal: l.objectives.join("; "), codes: s.codes };
+  });
+}
+
+/** CUR-12: writes the Science, Reading, Writing and STEM strands, topics and steps. Returns step code → id. Safe to run again. */
+export async function seedBandSteps(db: Db): Promise<Record<string, string>> {
+  const rows = bandStepRows();
+  const ids: Record<string, string> = {};
+  for (const subject of BAND_SUBJECTS) {
+    const { strands, topics } = BAND_MAP[subject];
+    Object.assign(ids, await seedTree(db, subject, strands, topics, rows.filter((r) => r.subject === subject)));
+  }
+  return ids;
 }
