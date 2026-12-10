@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Parent screens on a phone and a tablet** (review 3, M-1, M-2, M-6): the parent header no longer runs off a 390 px
+  screen or hides tabs behind the child switcher at 820 px. On a phone every tab sits under **Menu**; on a tablet
+  Overview and Sessions show and the rest sit under **More**. **Permissions** puts each switch under its description on
+  a phone instead of squeezing the words into a narrow column.
+
 ### Added
 - **Error and not-found pages** (NOT-5): `app/error.tsx` says "Something went wrong on this page." with **Try again** and
   **Home**, and never shows the error text (the server logs it; the browser console gets only the digest).

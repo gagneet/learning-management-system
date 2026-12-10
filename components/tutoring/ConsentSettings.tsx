@@ -75,7 +75,8 @@ export default function ConsentSettings({ students, timeZone }: { students: Chil
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--role-pill,#F3F1EC)] text-[var(--role-ink,#1C2430)] dark:bg-gray-700 dark:text-white" aria-hidden="true">
                   <Icon className="h-5 w-5" />
                 </span>
-                <div className="min-w-0 flex-1">
+                {/* Review 3: a 15rem basis wraps the switch under the words on a phone instead of squeezing them. */}
+                <div className="min-w-0 flex-1 basis-60">
                   <h2 id={`perm-${c.id}-${kind}`} className="text-base font-semibold text-ink dark:text-white">{CONSENT_TEXT[kind].title}</h2>
                   <p className="mt-1 max-w-prose font-read text-sm text-ink-2 dark:text-gray-300">{CONSENT_TEXT[kind].body}</p>
                 </div>
