@@ -319,7 +319,8 @@ export async function loadSupervisorOverview(session: Session, period: Period): 
     period,
     financeFirst: isFinance,
     kpis,
-    pendingRefunds,
+    // OPS-8: the banner links to Transactions, so only someone who can open it sees the count.
+    pendingRefunds: canSeeMoney ? pendingRefunds : 0,
     progress,
     revenue,
     tutors: tutorRows,

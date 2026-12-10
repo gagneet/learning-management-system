@@ -136,12 +136,12 @@ describe("levels", () => {
   });
   it("R2-1: students see Year levels, lessons out of the level's own count and the promotion test as the next step", () => {
     const [m] = subjectLevels([placement()], dob, NOW);
-    expect(m).toMatchObject({ subjectName: "Maths", yearLabel: "Year 5", done: 4, total: 6, promotionNext: false, nextText: "2 lessons, then the promotion test" });
+    expect(m).toMatchObject({ subjectName: "Maths", yearLabel: "Year 5", done: 4, total: 6, promotionNext: false, nextText: "2 lessons, then the Level Test" });
   });
   it("every lesson of the level mastered, or a pending promotion, puts the test next; completions never exceed the level", () => {
-    expect(subjectLevels([placement({ lessonsCompleted: 6 })], dob, NOW)[0]).toMatchObject({ done: 6, total: 6, promotionNext: true, nextText: "Promotion test next" });
+    expect(subjectLevels([placement({ lessonsCompleted: 6 })], dob, NOW)[0]).toMatchObject({ done: 6, total: 6, promotionNext: true, nextText: "Level Test next" });
     const [m] = subjectLevels([placement({ status: "PROMOTION_PENDING", lessonsCompleted: 40 })], dob, NOW);
-    expect(m).toMatchObject({ done: 6, promotionNext: true, nextText: "Promotion test next" });
+    expect(m).toMatchObject({ done: 6, promotionNext: true, nextText: "Level Test next" });
   });
   it("R2-1 negative: a level with no lessons never reads '0 of 0, ready'", () => {
     expect(subjectLevels([placement({ lessonsCompleted: 0, lessonsRequired: 0 })], dob, NOW)[0]).toMatchObject({ promotionNext: false, nextText: "No lessons at this level yet" });

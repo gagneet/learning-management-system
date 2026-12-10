@@ -1,3 +1,6 @@
+// @featuretrace:refund-reject — Pending refunds get Approve and Reject; a rejected row shows its reason.
+// Layer: frontend
+// Data flow: refundsWhere (centre) → rows → ActionButton / RejectRefundButton (centre-scoped)
 // @featuretrace:list-toolkit — Payments & refunds (template B ledger): Refunds / Payments views, each searchable, filterable, dated,
 // sorted and paged (UX-7b), with a Decimal sum of every matching row in the footer.
 // Layer: frontend
@@ -19,7 +22,7 @@ import EmptyState from "@/components/list/EmptyState";
 import SortHeader from "@/components/list/SortHeader";
 import { money, num, shortDate, statusClass, statusLabel } from "@/components/finance/format";
 import { DataTable, ListPage, TD, TH } from "@/components/templates";
-import { ActionButton } from "@/components/finance/FinanceForms";
+import { ActionButton, RejectRefundButton } from "@/components/finance/FinanceForms";
 
 const BASE = "/dashboard/supervisor/transactions";
 const words = (v: string) => v.replace(/_/g, " ").toLowerCase();
@@ -191,9 +194,11 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                       <td className={TD}>
                         <span className={statusClass(r.status)}>{statusLabel(r.status)}</span>
                         {r.approvedBy && <span className="mt-1 block text-xs text-ink-2 dark:text-gray-300">by {r.approvedBy.name}</span>}
+                        {r.rejectionReason && <span className="mt-1 block text-xs text-ink-2 dark:text-gray-300">Reason: {r.rejectionReason}</span>}
                       </td>
                       <td className={TD}>
                         {canApprove && r.status === "PENDING" && (
+                          <div className="flex flex-wrap items-start gap-2">
                           <ActionButton
                             url={`/api/finance/refunds/${r.id}/approve`}
                             disabled={ownRequest}
@@ -202,6 +207,13 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                           >
                             Approve
                           </ActionButton>
+                          <RejectRefundButton
+                            refundId={r.id}
+                            refundNumber={r.refundNumber}
+                            disabled={ownRequest}
+                            title={ownRequest ? "You can't reject your own refund request" : undefined}
+                          />
+                          </div>
                         )}
                       </td>
                     </tr>

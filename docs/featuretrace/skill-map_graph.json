@@ -340,7 +340,7 @@
       "tag": "skill-map",
       "layer": "seed",
       "description": "Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.",
-      "data_flow": "lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)",
+      "data_flow": "lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)",
       "related": [
         "prisma/seed.ts",
         "prisma/seed-level-exercises.ts",
@@ -914,7 +914,7 @@
       "from": "prisma/seed-curriculum.ts",
       "to": "SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise",
       "type": "data_flow",
-      "label": "lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"
+      "label": "lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"
     },
     {
       "from": "prisma/seed-curriculum.ts",
@@ -924,9 +924,9 @@
     },
     {
       "from": "prisma/seed-curriculum.ts",
-      "to": "AgeAssessmentLesson (centreId NULL) + Exercise (global)",
+      "to": "AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)",
       "type": "data_flow",
-      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)"
+      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)"
     },
     {
       "from": "prisma/seed-curriculum.ts",

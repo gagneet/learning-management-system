@@ -1,7 +1,7 @@
 {
   "tag": "session-report",
   "generated_by": "repolens featuretrace map",
-  "node_count": 12,
+  "node_count": 13,
   "nodes": [
     {
       "file": "app/api/academic/centre-settings/session-reports/route.ts",
@@ -167,7 +167,7 @@
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/session-report.test.ts"
+        "tests/api/session-report.test.ts, tests/api/email.test.ts"
       ],
       "line_no": 1
     },
@@ -210,6 +210,21 @@
       "tests": [
         "tests/api/session-report.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/email.test.ts",
+      "tag": "session-report",
+      "layer": "test",
+      "description": "sendEmail builds the SMTP transport from the environment and refuses header injection.",
+      "data_flow": "tests → lib/email.ts sendEmail → mocked nodemailer.createTransport (global)",
+      "related": [
+        "lib/email.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -546,6 +561,24 @@
     {
       "from": "lib/tutoring/session-report.ts",
       "to": "components/tutoring/SessionReportView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/email.test.ts",
+      "to": "lib/email.ts sendEmail",
+      "type": "data_flow",
+      "label": "tests → lib/email.ts sendEmail"
+    },
+    {
+      "from": "tests/api/email.test.ts",
+      "to": "mocked nodemailer.createTransport (global)",
+      "type": "data_flow",
+      "label": "lib/email.ts sendEmail → mocked nodemailer.createTransport (global)"
+    },
+    {
+      "from": "tests/api/email.test.ts",
+      "to": "lib/email.ts",
       "type": "related",
       "label": ""
     },

@@ -415,12 +415,12 @@ export function SupervisorAnalyticsView({ v }: { v: SupervisorView }) {
         <Banner
           tone="warning"
           action={
-            <Link href="/dashboard/supervisor/governance/approvals" className="inline-flex min-h-11 items-center">
+            <Link href="/dashboard/supervisor/transactions?status=PENDING" className="inline-flex min-h-11 items-center">
               Review
             </Link>
           }
         >
-          {v.pendingRefunds} refund request{v.pendingRefunds === 1 ? "" : "s"} waiting for approval.
+          {v.pendingRefunds} refund request{v.pendingRefunds === 1 ? "" : "s"} waiting for a decision.
         </Banner>
       )}
 

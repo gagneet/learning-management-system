@@ -256,7 +256,7 @@
 
 > Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.
 
-**Data flow:** lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)
+**Data flow:** lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)
 
 **Related files:**
 - `prisma/seed.ts`

@@ -36,11 +36,16 @@ export const TERMS = {
   listenIn: "Listen-in Check",
   /** The worked answer a tutor can open for any question. */
   workedSolution: "Worked solution",
+  /** What the tutor teaches a step's lesson from: objective, worked examples, practice, timings. */
+  lessonPlan: "Lesson plan",
 } as const;
 
 export type SkillSubject = "MATHEMATICS" | "ENGLISH";
+/** Subjects taught in bands of years (CUR-12): their steps are aligned to a band, not a single year. */
+export type BandSubject = "SCIENCE" | "READING" | "WRITING" | "STEM";
+export type MapSubject = SkillSubject | BandSubject;
 
-const SUBJECT_PREFIX: Record<SkillSubject, string> = { MATHEMATICS: "MA", ENGLISH: "EN" };
+const SUBJECT_PREFIX: Record<MapSubject, string> = { MATHEMATICS: "MA", ENGLISH: "EN", SCIENCE: "SC", READING: "RD", WRITING: "WR", STEM: "ST" };
 
 /** School years covered: 0 = Foundation, 1–10 = Years 1–10. */
 export const YEAR_LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
@@ -64,17 +69,17 @@ export function ageForYear(year: number): number {
 }
 
 /** Strand code, for example "MA-NUM". */
-export function strandCode(subject: SkillSubject, strand: string): string {
+export function strandCode(subject: MapSubject, strand: string): string {
   return `${SUBJECT_PREFIX[subject]}-${strand}`;
 }
 
 /** Topic code, for example "MA-FRAC". */
-export function topicCode(subject: SkillSubject, topic: string): string {
+export function topicCode(subject: MapSubject, topic: string): string {
   return `${SUBJECT_PREFIX[subject]}-${topic}`;
 }
 
-/** Step code, for example "MA-FRAC-4A": subject, topic, aligned year, then A, B… within that year. */
-export function stepCode(subject: SkillSubject, topic: string, year: number, letter: string): string {
+/** Step code, for example "MA-FRAC-4A": subject, topic, aligned year, then A, B… within that year. A band step (Science, Reading, Writing, STEM) carries its band's first year: "SC-BIO-3A". */
+export function stepCode(subject: MapSubject, topic: string, year: number, letter: string): string {
   return `${SUBJECT_PREFIX[subject]}-${topic}-${yearTag(year)}${letter}`;
 }
 

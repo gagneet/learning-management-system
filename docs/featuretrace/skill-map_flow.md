@@ -157,12 +157,12 @@ flowchart LR
     n_flow_n_lib_curriculum_terms_ts_0["TERMS / code builders"]
     n_flow_n_lib_curriculum_terms_ts_1["skill map data, seed, tutor Skill Map page (global)"]
     n_flow_n_lib_curriculum_terms_ts_0 --> n_flow_n_lib_curriculum_terms_ts_1
-    n_flow_n_prisma_seed_curriculum_ts_0["lib/curriculum (steps, papers)"]
+    n_flow_n_prisma_seed_curriculum_ts_0["lib/curriculum (steps, papers, plans)"]
     n_flow_n_prisma_seed_curriculum_ts_1["SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"]
     n_flow_n_prisma_seed_curriculum_ts_0 --> n_flow_n_prisma_seed_curriculum_ts_1
     n_flow_n_prisma_seed_curriculum_ts_2["prisma/seed.ts"]
     n_flow_n_prisma_seed_curriculum_ts_1 --> n_flow_n_prisma_seed_curriculum_ts_2
-    n_flow_n_prisma_seed_curriculum_ts_3["AgeAssessmentLesson (centreId NULL) + Exercise (global)"]
+    n_flow_n_prisma_seed_curriculum_ts_3["AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)"]
     n_flow_n_prisma_seed_curriculum_ts_2 --> n_flow_n_prisma_seed_curriculum_ts_3
     n_flow_n_prisma_seed_skill_tutors_ts_0["prisma/seed.ts"]
     n_flow_n_prisma_seed_skill_tutors_ts_1["seedSkillTutors"]

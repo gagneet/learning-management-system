@@ -21,6 +21,8 @@ export interface Claim {
   markerId: string;
   markerName: string;
   markerRole: string;
+  /** OPS-10: the draft was sent to moderation (a second marker is wanted). */
+  moderation?: boolean;
 }
 
 const LEADERS: readonly string[] = ["SUPER_ADMIN", "CENTER_ADMIN", "CENTER_SUPERVISOR"];
@@ -49,10 +51,11 @@ export const claimsOnOpen = (role: string, owner: MarkOwner): boolean => (owner 
 
 /**
  * The claim that keeps `viewerId` out, or null. A draft by someone whose role can no longer mark the item (it was
- * reassigned, e.g. the centre gained an assessor) holds nothing: the new owner takes it over on opening.
+ * reassigned, e.g. the centre gained an assessor) holds nothing: the new owner takes it over on opening. OPS-10: nor
+ * does a draft sent to moderation, which asks for a second marker.
  */
 export function claimHolder(claim: Claim | null, owner: MarkOwner, viewerId: string): Claim | null {
-  if (!claim || claim.markerId === viewerId) return null;
+  if (!claim || claim.markerId === viewerId || claim.moderation) return null;
   return roleMayMark(claim.markerRole, owner) ? claim : null;
 }
 
