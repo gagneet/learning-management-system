@@ -10,6 +10,7 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 |---|---|---|---|
 | [lessons](lessons/README.md) | LP-1 to LP-13: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | Todo (planned 2026-12-10); 3 decisions waiting | `docs/curriculum/README.md` |
 | [guides](guides/README.md) | GD-1 to GD-5: role guides, help in the app, guided tour for parents and students, screenshots, explainer videos | GD-1 done (2.2.1); rest todo | |
+| [notifications](notifications/README.md) | NOT-1 to NOT-8: one pattern for notifications, alerts, inline messages, confirmations, error pages and email | Todo (planned 2026-12-10); NOT-6 needs a decision | |
 | [ops](ops/README.md) | OPS-1 to OPS-6: nodemailer alerts, cron jobs, E2E on a throwaway database, email, review 3 | OPS-6 done (2.2.1); rest todo | |
 | [curriculum](curriculum/README.md) | CUR-1 to CUR-15: Skill Map and tutor instruments | Done except CUR-12 (Science, Reading, Writing, STEM in the Skill Map) and CUR-13b (centre-authored steps); CUR-14 moved to lessons | `docs/curriculum/README.md` |
 | [gamification](gamification/README.md) | GAM-3 to GAM-6 | GAM-3, GAM-4, GAM-5 partly done; GAM-6 todo | `docs/research/gamification-young-learners.md` |
