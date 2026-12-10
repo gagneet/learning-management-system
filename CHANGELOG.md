@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Refunds can be rejected** (OPS-8): whoever may approve a refund can now **Reject** it on **Transactions**, with a reason
+  (shown on the row, kept in the audit log). New `POST /api/finance/refunds/[id]/reject`; new nullable column
+  `Refund.rejectionReason` (migration `20261212090000_refund_rejection_reason`).
+- **Refund banner** (OPS-8): the Home banner for pending refunds opens **Transactions** filtered to pending refunds, not
+  **Approvals** (refunds never create an approval request). It shows only to people who can open Transactions.
+
 - **Level Test on student screens** (OPS-9): the student Home, My Assessment and the rewards page say **Level Test**
   (`TERMS.levelTest`), not "promotion test".
 

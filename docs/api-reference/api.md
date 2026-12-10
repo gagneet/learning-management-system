@@ -504,6 +504,18 @@ PATCH a single end is checked against the stored other end. Error words now say 
 
 ---
 
+## OPS-8 changes (refunds can be rejected)
+
+#### POST /api/finance/refunds/[id]/reject
+New. Body `{ reason }` (required, trimmed, at most 500 characters). Needs `FINANCE_REFUND_APPROVE` (finance admin, super admin),
+like approving. 400 no reason, too long, `centreId` in the body (403) or the refund is no longer PENDING; 403 the caller asked for
+the refund, or it is in another centre; 404 unknown refund. Sets `status` REJECTED, `approvedById` / `approvedAt` (the person who
+decided, as the approvals reject route already did) and the new `Refund.rejectionReason` (migration
+`20261212090000_refund_rejection_reason`). No money moves. Audited as `REJECT Refund` with the reason. Response
+`{ refund: { id, status, rejectionReason } }`.
+
+---
+
 ## Review 2 changes (R2-3, overdue invoices)
 
 #### GET /api/finance/invoices
