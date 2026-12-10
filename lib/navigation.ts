@@ -165,6 +165,7 @@ const ROUTES: Record<string, Route> = {
   "/admin/users/staff/new": { label: "Add Staff", parent: "/admin/users" },
   "/admin/users/[id]": { label: "Person", parent: "/admin/users" },
   "/admin/login-logs": { label: "Admin Login Logs" },
+  "/admin/enquiries": { label: "Enquiries" },
   "/admin/analytics": { label: "System Analytics" },
   "/admin/courses": { label: "All Courses" },
   "/admin/settings": { label: "Centre Settings" },

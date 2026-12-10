@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Book a demo form (WEB-2) on `/contact` replaces the email link: parent or centre, name, email, phone (optional),
   child's school year, suburb or centre, message and consent. Works without JavaScript. `/privacy` has a new
   "Enquiries and demo requests" section. Every **Book a demo** link goes to the form, and phones get it in the site menu.
+- Enquiries list (WEB-3) for the super admin at `/admin/enquiries` (new **Enquiries** card): search, filter by status,
+  and mark each request New, Contacted or Closed; every change is audited.
 - Year 5 lesson plans (LP-10): all 14 Year 5 Skill Map steps (8 Mathematics, 6 English) now have a tutor lesson plan,
   45 minutes each, shown on the step page, in the planner and in the live console. Four English plans read the Year 5
   passage. Not yet reviewed by a teacher.
