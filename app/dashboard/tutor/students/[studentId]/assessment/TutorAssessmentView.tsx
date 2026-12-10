@@ -220,8 +220,12 @@ export function TutorAssessmentView({ student, placements, timeZone }: { student
       )}
 
       {unplaced.length > 0 && (
-        <Banner tone="info" title={`Not yet placed in ${unplaced.length} subject${unplaced.length > 1 ? "s" : ""}:`}>
-          {unplaced.map(words).join(", ")}. Use the Student Placements API to assign assessment age levels.
+        <Banner
+          tone="info"
+          title={`Not yet placed in ${unplaced.length} subject${unplaced.length > 1 ? "s" : ""}:`}
+          action={<Link href={`/dashboard/tutor/students/${student.id}/checks`}>Give a {TERMS.startingPoint}</Link>}
+        >
+          {unplaced.map(words).join(", ")}.
         </Banner>
       )}
     </>

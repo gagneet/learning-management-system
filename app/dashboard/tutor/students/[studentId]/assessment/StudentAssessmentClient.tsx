@@ -439,7 +439,7 @@ export function StudentAssessmentClient({ student, placements, assessmentAges, c
           </h4>
           <p className="text-sm text-blue-600 dark:text-blue-400">
             {unplacedSubjects.map((s) => s.charAt(0) + s.slice(1).toLowerCase()).join(", ")} —
-            use the Student Placements API to assign assessment age levels.
+            give a {TERMS.startingPoint} to place them.
           </p>
         </div>
       )}

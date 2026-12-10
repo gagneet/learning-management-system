@@ -25,7 +25,7 @@ describe("negative", () => {
   });
 
   it("no empty state tells a tutor to use an API", () => {
-    expect(all.filter(({ src }) => /Use the [a-z ]*API\b/.test(src)).map(({ f }) => f)).toEqual([]);
+    expect(all.filter(({ src }) => /Use the [a-z ]*API\b/i.test(src)).map(({ f }) => f)).toEqual([]);
   });
 });
 
