@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Lesson plan format** (LP-1): one `LessonPlan` shape (`lib/curriculum/lesson-plan.ts`): objective, success criteria,
+  new words, warm-up, teach with worked examples, guided and independent practice, fast-finisher, support note,
+  resources and timings. Checked by `parseLessonPlan` (lengths, 1–5 success criteria, at least one worked example,
+  minutes within the lesson's time). Platform plans live in code (`lib/curriculum/plans/`, keyed by step code); the seed
+  writes them to `AgeAssessmentLesson.contentData.lessonPlan`, and a centre copy of a lesson carries its own. No schema
+  change.
+
 - **Help in the app** (GD-2): **Help** in the account menu opens the guide for your role at `/docs/<role>` (student, parent,
   tutor, assessor, supervisor, centre admin, finance admin, super admin, and the two tours). The pages are rendered from
   the Markdown in `docs/user-guides/roles/` (a small built-in parser: no new dependency, raw HTML is shown as text), need no

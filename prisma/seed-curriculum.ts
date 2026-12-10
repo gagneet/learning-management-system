@@ -1,6 +1,7 @@
 // @featuretrace:skill-map — Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.
+// @featuretrace:lesson-plans — skillLessons puts a step's platform lesson plan in its lesson's contentData.
 // Layer: seed
-// Data flow: lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)
+// Data flow: lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)
 // Related: prisma/seed.ts
 //          prisma/seed-level-exercises.ts
 //          lib/curriculum/index.ts
@@ -10,13 +11,12 @@ import type { ExerciseType, Prisma, PrismaClient } from "@prisma/client";
 import { ALL_STEPS, SKILL_MAP, SKILL_SUBJECTS } from "../lib/curriculum";
 import { CURRICULUM_VERSION, describeCode } from "../lib/curriculum/ac9";
 import { levelTest, startingPointCheck } from "../lib/curriculum/papers";
+import { lessonMinutes, withPlan, type LessonPlan } from "../lib/curriculum/lesson-plan";
+import { PLATFORM_PLANS } from "../lib/curriculum/plans";
 import { codeOf, stepExercise, stepsFor, type StepDef } from "../lib/curriculum/skill-map";
 import { ageForYear, strandCode, topicCode, yearForAge, YEAR_LEVELS, yearLabel, type SkillSubject } from "../lib/curriculum/terms";
 
 type Db = PrismaClient | Prisma.TransactionClient;
-
-/** Minutes a step's lesson is planned for: shorter for the youngest. */
-const lessonMinutes = (year: number): number => (year <= 2 ? 30 : 45);
 
 export interface SkillLesson {
   stepCode: string;
@@ -28,13 +28,15 @@ export interface SkillLesson {
   strandArea: string;
   difficultyScore: number;
   estimatedMinutes: number;
+  /** { lessonPlan } when the step has a platform plan (LP-1). */
+  contentData?: Prisma.InputJsonObject;
 }
 
 /**
  * The platform lessons for a subject at an assessment age: one per step, in teaching order. Ages outside
  * Foundation–Year 10 have none. The description quotes ACARA's wording for the first code (CC BY 4.0, see AC9_ATTRIBUTION).
  */
-export function skillLessons(subject: SkillSubject, ageYear: number): SkillLesson[] {
+export function skillLessons(subject: SkillSubject, ageYear: number, plans: Readonly<Record<string, LessonPlan>> = PLATFORM_PLANS): SkillLesson[] {
   const year = yearForAge(ageYear);
   const steps = stepsFor(ALL_STEPS, subject, year);
   return steps.map((s, i) => {
@@ -50,6 +52,7 @@ export function skillLessons(subject: SkillSubject, ageYear: number): SkillLesso
       strandArea: strand?.title ?? "",
       difficultyScore: Math.min(100, Math.round(((i + 1) / steps.length) * 60 + ageYear * 3)),
       estimatedMinutes: lessonMinutes(year),
+      ...(plans[codeOf(s)] ? { contentData: withPlan(null, plans[codeOf(s)]) } : {}),
     };
   });
 }

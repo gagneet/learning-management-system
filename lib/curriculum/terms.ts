@@ -36,6 +36,8 @@ export const TERMS = {
   listenIn: "Listen-in Check",
   /** The worked answer a tutor can open for any question. */
   workedSolution: "Worked solution",
+  /** What the tutor teaches a step's lesson from: objective, worked examples, practice, timings. */
+  lessonPlan: "Lesson plan",
 } as const;
 
 export type SkillSubject = "MATHEMATICS" | "ENGLISH";
