@@ -523,6 +523,66 @@ then replaces it) and either at the student's current level in that subject or o
 
 ---
 
+## Centre copies of level lessons (LP-5)
+
+Leaders (`CENTER_SUPERVISOR`, `CENTER_ADMIN`; a `SUPER_ADMIN` for their home centre) change lessons for their own centre.
+The centre always comes from the session; a `centreId` in the body is ignored. Tutors cannot edit (they suggest a change).
+Every call is audited (`AgeAssessmentLesson`, with `clientIp`).
+
+#### POST /api/v1/lessons/:lessonId/centre-copy
+**Copy to my centre.** `lessonId` = an active platform lesson. Copies its title, fields, plan (`contentData.lessonPlan`, as
+`lessonPlanOf` reads it) and its Quick Check exercises into a centre lesson with the same level, subject and number, which
+then replaces the platform lesson for that centre only. `contentData.copiedFrom` keeps the platform lesson id and a
+fingerprint of its plan, so the editor can say when the platform plan changed later. Upcoming work (TODO plan items in
+the centre's SCHEDULED sessions) moves to the copy. A copy switched off earlier is brought back with fresh content.
+
+**Response (201):** `{ "lessonId" }`. **Errors:** 401, 403 (not a leader, or no centre), 404 (not an active platform
+lesson), 409 `{ "error", "lessonId" }` (the centre already has a copy)
+
+#### DELETE /api/v1/lessons/:lessonId/centre-copy
+**Use the platform version.** `lessonId` = the centre's own lesson. Switches it and its exercises off (never deleted: marked
+work keeps its record) and moves upcoming TODO plan items back to the platform lesson.
+
+**Response (200):** `{ "platformId": string | null }`. **Errors:** 401, 403, 404 (not an active lesson of the caller's centre)
+
+#### PUT /api/v1/lessons/:lessonId/plan
+**Save** the centre's own lesson. Body: `{ "title", "plan": LessonPlan, "quickCheck"?: string[] }`. The plan is checked
+with `parseLessonPlan` within the lesson's minutes; `quickCheck` is the new wording of each Quick Check question, in
+order (answers, options and hints are kept). Other `contentData` keys are kept.
+
+**Response (200):** `{ "lessonId", "title" }`. **Errors:** 401, 403, 404 (platform lesson or another centre's: copy it
+first), 400 `{ "error", "errors": string[] }`: every field problem, by path (`"teach.workedExamples[0].problem is required"`)
+
+#### POST /api/v1/assessment-levels/:id/lessons (LP-5b: write a new lesson)
+Creates or updates a level lesson; the owner is the caller's centre (a `SUPER_ADMIN` writes platform lessons, or a
+centre's with `?centreId=`). Body: `{ "subject", "lessonNumber" (1–25), "title", "estimatedMinutes"?, "plan"?: LessonPlan,
+"contentData"?, "exerciseIds"?, … }`. A plan (`plan`, or `contentData.lessonPlan`) is checked with `parseLessonPlan`
+within `estimatedMinutes` (else the stored lesson's, else 45) and stored in `contentData.lessonPlan`, other keys kept. A
+new number adds a lesson to the level for that centre only, so its promotion count grows by one (`withLessonsRequired`).
+Writing over a row the centre switched off brings it back. Audited (create or update).
+
+**Authorization:** `ASSESSMENT_LEVEL_MANAGE` (`CENTER_SUPERVISOR`, `CENTER_ADMIN`, `SUPER_ADMIN`).
+
+**Response (201):** `{ "success": true, "data": AgeAssessmentLesson }`. **Errors:** 401, 403, 404 (no such level), 400
+(`errors: string[]` for plan or title problems; also a bad subject, number or `estimatedMinutes`), 409.
+
+A lesson the centre wrote is taken out of use with `DELETE /api/v1/lessons/:lessonId/centre-copy` (**Remove this
+lesson**): the level then has one lesson fewer.
+
+#### POST /api/v1/lessons/:lessonId/suggestions (LP-5c)
+A tutor's **suggested change** to a lesson (leaders edit directly). `lessonId` = an active platform lesson or one of the
+caller's centre. Body: `{ "title", "plan": LessonPlan, "quickCheck"?: string[], "note"?: string (≤ 500) }`, checked as
+for `PUT …/plan`. Creates an `ApprovalRequest` of type `LESSON_SUGGESTION` (`resourceType` `AgeAssessmentLesson`,
+`metadata` `{ lessonTitle, title, plan, quickCheck?, note? }`, centre from the session, expires in 30 days). Audited.
+
+**Authorization:** `TEACHER`, `ASSESSOR` (others 403). **Response (201):** `{ "approvalId" }`. **Errors:** 401, 403,
+404 (not visible to the centre), 400 `{ "error", "errors": string[] }`
+
+Deciding it uses the approvals routes. `POST /api/governance/approvals/:id/approve` on a `LESSON_SUGGESTION` first checks
+the suggestion still fits the lesson the centre uses (400 with the reason, nothing written, still pending), then writes
+it to the centre's copy, copying the platform lesson first when the centre has none; the copy and the save are audited
+as the approver. `POST /api/governance/approvals/:id/reject` (with `comments`) declines it; the lesson is not touched.
+
 ## Notifications (NOT-1)
 
 #### POST /api/notifications · PATCH /api/notifications: removed

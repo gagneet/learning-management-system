@@ -26,3 +26,13 @@ it("counts each level's lessons once, a centre lesson replacing the platform one
   expect(m.lessonsRequired).toBe(3);
   expect(e.lessonsRequired).toBe(0);
 });
+
+it("LP-5: a lesson a centre writes adds one to that centre's lesson count; another centre is not affected", async () => {
+  const l = (n: number, centreId: string | null = null) => ({ assessmentAgeId: "age9", subject: "MATHEMATICS", lessonNumber: n, centreId });
+  (prisma.ageAssessmentLesson.findMany as Mock).mockImplementation(({ where }: { where: { AND: [{ OR: { centreId: string | null }[] }] } }) =>
+    Promise.resolve(where.AND[0].OR.some((o) => o.centreId === "c1") ? [l(1), l(2), l(3), l(4, "c1")] : [l(1), l(2), l(3)]),
+  );
+  const [mine, other] = await withLessonsRequired([maths, { ...maths, centreId: "c2" }]);
+  expect(mine.lessonsRequired).toBe(4);
+  expect(other.lessonsRequired).toBe(3);
+});

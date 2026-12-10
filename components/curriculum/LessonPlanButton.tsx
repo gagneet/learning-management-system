@@ -15,6 +15,7 @@ import type { LessonPlan } from "@/lib/curriculum/lesson-plan";
 import { TERMS } from "@/lib/curriculum/terms";
 
 interface Loaded {
+  lessonId: string;
   title: string;
   stepCode: string | null;
   plan: LessonPlan;
@@ -67,7 +68,13 @@ export default function LessonPlanButton({ lessonId, lessonTitle }: { lessonId: 
             </button>
           </div>
           {loaded ? (
-            <LessonPlanView plan={loaded.plan} passage={loaded.passage} />
+            <>
+              <LessonPlanView plan={loaded.plan} passage={loaded.passage} />
+              {/* LP-5c: tutors suggest a change; a leader opening it is taken to the editor instead. */}
+              <a href={`/dashboard/tutor/lessons/${loaded.lessonId}/suggest`} className="text-sm font-semibold underline underline-offset-4">
+                Suggest a change
+              </a>
+            </>
           ) : (
             <p role="status" className="text-sm text-ink-2 dark:text-gray-300">{error ?? "Loading the plan…"}</p>
           )}

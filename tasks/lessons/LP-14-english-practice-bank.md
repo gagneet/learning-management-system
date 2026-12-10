@@ -9,7 +9,7 @@
   stems repeat ("Which word is spelt correctly?") with different options; the pack's no-repeat rule uses the same key,
   so two such questions can share a sheet. A practice question may reuse a Quick Check stem with different options.
 - `practiceSheetItems()` (`lib/curriculum/paper-pack.ts`) replaces the page's `sheetItems`. An English step with no bank
-  yet prints a shorter sheet (never the Quick Check). The test's `WRITTEN_TO_YEAR` rises with each band's PR.
+  yet prints a shorter sheet (never the Quick Check). While the bands were landing, the test's `WRITTEN_TO_YEAR` limited the content check; it now covers every English step.
 - Not in scope, still open: English Starting Point Check forms A/B and the Level Test draw from the same four Quick Check
   questions (variants only reorder them).
 
