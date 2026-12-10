@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- **Seed guard: only the demo mark counts** (OPS-15): `npm run db:seed` and `npm run seed:check` treat a centre as demo
+  only when `Center.settings.demo` is `true`. The fallback for the seed's own slugs (`main-campus`, `online-campus`)
+  is gone, so a real centre with one of those slugs is protected. Production's centres carry the mark since the 2.6.0
+  re-seed. An empty database still seeds. No migration, no re-seed.
+
 - `npm audit` clean: the Prisma CLI's config package pulled `effect` 3.20.0 (ReDoS, GHSA-7589-6fvf-x4pw, high); an
   override pins it to 3.22.6 until Prisma ships the fix. Build-time only: the running app never loads `effect`.
 
