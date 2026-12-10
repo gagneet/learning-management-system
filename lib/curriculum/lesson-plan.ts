@@ -161,6 +161,11 @@ export function studentView(plan: LessonPlan, revealed = false): StudentLessonPl
   };
 }
 
+/** The reading passage the plan names, or null. */
+export function passageOf(plan: LessonPlan): string | null {
+  return plan.passageStep ? (ALL_STEPS.find((s) => codeOf(s) === plan.passageStep)?.passage ?? null) : null;
+}
+
 /** contentData with the plan set; any other keys (videos, worksheets) are kept. */
 export function withPlan(contentData: Prisma.JsonValue | null | undefined, plan: LessonPlan): Prisma.InputJsonObject {
   return { ...(isObject(contentData) ? (contentData as Prisma.InputJsonObject) : {}), lessonPlan: plan as unknown as Prisma.InputJsonObject };

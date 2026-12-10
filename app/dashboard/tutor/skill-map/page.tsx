@@ -5,12 +5,19 @@
 //          lib/curriculum/papers.ts
 //          lib/curriculum/ac9.ts
 // Tests: tests/api/skill-map.test.ts
+// @featuretrace:lesson-plans — LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own.
+// Data flow (lesson plans): auth() centre → platform lessons of the steps → effectivePlanLessons (centre-scoped) → LessonPlanView
 import Link from "next/link";
 import QRCode from "qrcode";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { ListPage } from "@/components/templates";
 import { Card } from "@/components/ui/Card";
+import LessonPlanView from "@/components/curriculum/LessonPlanView";
+import { prisma } from "@/lib/prisma";
+import { passageOf, type LessonPlan } from "@/lib/curriculum/lesson-plan";
+import { effectivePlanLessons, PLAN_LESSON_SELECT } from "@/lib/curriculum/lesson-plan-db";
+import { PLATFORM_PLANS } from "@/lib/curriculum/plans";
 import { isSkillSubject, SKILL_MAP, SKILL_SUBJECTS } from "@/lib/curriculum";
 import { effectiveSteps } from "@/lib/curriculum/step-store";
 import { AC9_ATTRIBUTION, describeCode } from "@/lib/curriculum/ac9";
@@ -77,7 +84,35 @@ async function SheetView({ step, withKey, back }: { step: StepDef; withKey: bool
   );
 }
 
-function StepCard({ step, subject, all, here }: { step: StepDef; subject: SkillSubject; all: readonly StepDef[]; here: string }) {
+/** The lesson plan each step's lesson has for this centre: the centre's copy wins; a step with no lesson row reads the platform plan. */
+async function plansFor(steps: StepDef[], centreId: string | null): Promise<Map<string, LessonPlan | null>> {
+  const codes = steps.map(codeOf);
+  const platform = codes.length
+    ? await prisma.ageAssessmentLesson.findMany({ where: { centreId: null, isActive: true, skillStep: { code: { in: codes } } }, select: PLAN_LESSON_SELECT })
+    : [];
+  const effective = await effectivePlanLessons(platform, centreId);
+  return new Map(codes.map((c) => {
+    const e = effective.find((x) => x.stepCode === c);
+    return [c, e ? e.plan : (PLATFORM_PLANS[c] ?? null)];
+  }));
+}
+
+function PlanPrintView({ step, plan, back }: { step: StepDef; plan: LessonPlan; back: string }) {
+  return (
+    <div className="space-y-4">
+      <p className="flex flex-wrap gap-2 print:hidden">
+        <Link className={chip(false)} href={`${back}#${codeOf(step)}`}>Back to steps</Link>
+      </p>
+      <Card className="p-5">
+        <p className="font-mono text-xs text-ink-3 dark:text-gray-400">{codeOf(step)} · {TERMS.lessonPlan}</p>
+        <h2 className="mb-3 mt-1 text-lg font-semibold text-ink dark:text-white">{step.title}</h2>
+        <LessonPlanView plan={plan} passage={passageOf(plan)} />
+      </Card>
+    </div>
+  );
+}
+
+function StepCard({ step, subject, all, here, plan }: { step: StepDef; subject: SkillSubject; all: readonly StepDef[]; here: string; plan: LessonPlan | null }) {
   const topic = SKILL_MAP[subject].topics.find((t) => t.code === step.topic);
   const rungs = ladder(all, subject, step.topic);
   const exercise = stepExercise(step);
@@ -110,6 +145,16 @@ function StepCard({ step, subject, all, here }: { step: StepDef; subject: SkillS
       <p className="mt-3 print:hidden">
         <Link className="text-sm font-medium text-ink underline dark:text-white" href={`${here}&sheet=${codeOf(step)}`}>{TERMS.practiceSheet} to print</Link>
       </p>
+
+      {plan && (
+        <details className="mt-1">
+          <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-medium text-ink dark:text-white">{TERMS.lessonPlan}: {plan.objective}</summary>
+          <p className="mb-3 print:hidden">
+            <Link className="text-sm font-medium text-ink underline dark:text-white" href={`${here}&plan=${codeOf(step)}`}>{TERMS.lessonPlan} to print</Link>
+          </p>
+          <LessonPlanView plan={plan} passage={passageOf(plan)} />
+        </details>
+      )}
 
       <details className="mt-1">
         <summary className="min-h-[44px] cursor-pointer py-2 text-sm font-medium text-ink dark:text-white">{TERMS.quickCheck}: questions, answers and worked solutions</summary>
@@ -172,7 +217,7 @@ function PaperView({ paper, withKey, back }: { paper: Paper<PaperQuestion | Chec
   );
 }
 
-export default async function SkillMapPage({ searchParams }: { searchParams: Promise<{ subject?: string; year?: string; paper?: string; key?: string; sheet?: string }> }) {
+export default async function SkillMapPage({ searchParams }: { searchParams: Promise<{ subject?: string; year?: string; paper?: string; key?: string; sheet?: string; plan?: string }> }) {
   const session = await auth();
   if (!session) redirect("/login");
   if (!STAFF.includes(session.user.role)) redirect("/dashboard");
@@ -187,6 +232,9 @@ export default async function SkillMapPage({ searchParams }: { searchParams: Pro
   const steps = stepsFor(all, subject, year);
   const here = `${BASE}?subject=${subject}&year=${year}`;
   const sheet = sp.sheet ? all.find((s) => codeOf(s) === sp.sheet) : undefined;
+  const planStep = sp.plan ? all.find((s) => codeOf(s) === sp.plan) : undefined;
+  const plans = await plansFor(planStep ? [planStep] : steps, session.user.centerId ?? null);
+  const printPlan = planStep ? plans.get(codeOf(planStep)) : null;
 
   return (
     <ListPage
@@ -207,7 +255,9 @@ export default async function SkillMapPage({ searchParams }: { searchParams: Pro
         </p>
       </nav>
 
-      {sheet ? (
+      {planStep && printPlan ? (
+        <PlanPrintView step={planStep} plan={printPlan} back={`${BASE}?subject=${planStep.subject}&year=${planStep.year}`} />
+      ) : sheet ? (
         <SheetView step={sheet} withKey={sp.key === "1"} back={`${BASE}?subject=${sheet.subject}&year=${sheet.year}`} />
       ) : kind ? (
         <PaperView paper={paperFor(subject, year, kind)} withKey={sp.key !== "0"} back={here} />
@@ -227,7 +277,7 @@ export default async function SkillMapPage({ searchParams }: { searchParams: Pro
           </Card>
           <ul className="space-y-4">
             {steps.map((s) => (
-              <li key={codeOf(s)} id={codeOf(s)}><StepCard step={s} subject={subject} all={all} here={here} /></li>
+              <li key={codeOf(s)} id={codeOf(s)}><StepCard step={s} subject={subject} all={all} here={here} plan={plans.get(codeOf(s)) ?? null} /></li>
             ))}
           </ul>
         </>

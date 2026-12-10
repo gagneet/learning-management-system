@@ -9,11 +9,13 @@
 //          app/api/academic/sessions/manage/route.ts
 //          lib/tutoring/booking-conflicts.ts
 // Tests: tests/api/booking-conflicts.test.ts
+// @featuretrace:lesson-plans — LP-2: a library lesson with a plan (the resolved lesson's, centre copy first) offers "Plan".
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
+import { lessonPlanOf } from "@/lib/curriculum/lesson-plan";
 import { readTutoringSettings } from "@/lib/tutoring/capacity";
 import { levelLabel } from "@/lib/tutoring/levels";
 import { sessionEnd } from "@/lib/tutoring/my-day";
@@ -92,6 +94,8 @@ export default async function SessionPlannerPage() {
             centreId: true,
             title: true,
             estimatedMinutes: true,
+            contentData: true,
+            skillStep: { select: { code: true, isActive: true } },
             exercises: { where: { isActive: true }, orderBy: { sequenceOrder: "asc" }, select: { id: true, title: true, exerciseType: true } },
           },
         }),
@@ -116,6 +120,7 @@ export default async function SessionPlannerPage() {
               title: l.title,
               lessonNumber: l.lessonNumber,
               estimatedMinutes: l.estimatedMinutes,
+              hasPlan: lessonPlanOf(l) !== null,
               exercises: l.exercises.map((x) => ({ id: x.id, title: x.title, type: x.exerciseType })),
             },
           };
