@@ -10,8 +10,7 @@ test.describe("Home Page", () => {
   });
 
   test("should display the main heading", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Small-group tutoring, in the room and online at once");
-    await expect(page.getByText("Intelligent multi-centre learning platform")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tutoring your child looks forward to");
   });
 
   test("should have a Sign In button in the navigation", async ({ page }) => {
@@ -20,20 +19,24 @@ test.describe("Home Page", () => {
     await expect(signInLink).toHaveAttribute("href", "/login");
   });
 
-  test("should have a Get Started call to action linking to login", async ({ page }) => {
-    await expect(page.getByRole("link", { name: "Get Started Free" })).toHaveAttribute("href", "/login");
-    await expect(page.getByRole("link", { name: "Explore Features" })).toHaveAttribute("href", "/features");
+  test("the main call to action books a demo", async ({ page }) => {
+    await expect(page.getByRole("main").getByRole("link", { name: "Book a demo" }).first()).toHaveAttribute("href", "/contact#book");
+    await expect(page.getByRole("link", { name: "How a session works" })).toHaveAttribute("href", "#how");
   });
 
-  test("should display the three role stories, hybrid sessions and proof", async ({ page }) => {
-    for (const name of ["For tutors and centres", "For families", "For students", "How hybrid sessions work", "Built to be trusted"]) {
-      await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  test("should speak to parents, children and centres", async ({ page }) => {
+    for (const name of [/^For parents/, /^For kids/, "How a session works", "For tutoring centres", "Questions parents ask"]) {
+      await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
     }
-    await expect(page.getByRole("heading", { name: "Ideal group: 6 or fewer per tutor" })).toBeVisible();
+  });
+
+  test("the session stepper switches steps", async ({ page }) => {
+    await page.getByRole("button", { name: /Get help/ }).click();
+    await expect(page.getByRole("button", { name: /Get help/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(/Tap I need help and your tutor comes to you/)).toBeVisible();
   });
 
   test("should link every feature page", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: "Explore the platform" })).toBeVisible();
     for (const name of ["Multi-Centre Support", "Role-Based Access", "Academic Intelligence", "Course Management", "Gamification", "Live Sessions", "Financial Tracking"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
@@ -45,9 +48,10 @@ test.describe("Home Page", () => {
     await expect(footer.getByRole("link", { name: "Privacy policy" })).toHaveAttribute("href", "/privacy");
   });
 
-  test("Get Started should navigate to the login page", async ({ page }) => {
-    await page.getByRole("link", { name: "Get Started Free" }).click();
-    await expect(page).toHaveURL("/login");
+  test("Book a demo opens the form", async ({ page }) => {
+    await page.getByRole("main").getByRole("link", { name: "Book a demo" }).first().click();
+    await expect(page).toHaveURL("/contact#book");
+    await expect(page.getByRole("heading", { name: "Book a demo", level: 2 })).toBeVisible();
   });
 
   test("a feature card should open its feature page", async ({ page }) => {
