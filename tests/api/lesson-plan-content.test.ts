@@ -269,3 +269,53 @@ describe("Year 6 (LP-11)", () => {
     expect(year6.filter(({ plan }) => plan.passageStep === "EN-COMP-6A").length).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe("Year 2 (LP-7)", () => {
+  const YEAR2 = [...stepsFor(ALL_STEPS, "ENGLISH", 2), ...stepsFor(ALL_STEPS, "MATHEMATICS", 2)].map(codeOf);
+  const year2 = PLANS.filter(({ step }) => step.year === 2);
+
+  it("has a plan for each of the 14 steps, and only those", () => {
+    expect(YEAR2).toHaveLength(14);
+    expect(year2.map((p) => p.code).sort()).toEqual([...YEAR2].sort());
+  });
+
+  it("follows the slice: 2–3 criteria, a 5-minute warm-up, 2–3 worked examples, 3–4 guided and 6–8 independent items, a fast finisher and a support note", () => {
+    for (const { code, plan } of year2) {
+      expect(plan.successCriteria.length, code).toBeGreaterThanOrEqual(2);
+      expect(plan.successCriteria.length, code).toBeLessThanOrEqual(3);
+      expect(plan.minutes.warmUp, code).toBe(5);
+      expect(plan.teach.workedExamples.length, code).toBeGreaterThanOrEqual(2);
+      expect(plan.teach.workedExamples.length, code).toBeLessThanOrEqual(3);
+      expect(plan.guided.items?.length ?? 0, code).toBeGreaterThanOrEqual(3);
+      expect(plan.guided.items?.length ?? 0, code).toBeLessThanOrEqual(4);
+      expect(plan.independent.items?.length ?? 0, code).toBeGreaterThanOrEqual(6);
+      expect(plan.independent.items?.length ?? 0, code).toBeLessThanOrEqual(8);
+      expect(plan.fastFinisher, code).toBeDefined();
+      expect(plan.support, code).toBeTruthy();
+      expect(plan.vocabulary.length, code).toBeGreaterThan(0);
+      expect(plan.resources.length, code).toBeGreaterThan(0);
+    }
+  });
+
+  it("Mathematics worked examples go concrete, then pictorial, then abstract", () => {
+    for (const { code, plan, step } of year2) {
+      if (step.subject !== "MATHEMATICS") continue;
+      const [first, second] = plan.teach.workedExamples.map((w) => norm(w.problem));
+      expect(first, code).toMatch(/counter|stick|cube|coin|chart|plate|calendar|ten frame/);
+      expect(second, code).toMatch(/draw|number line|colour|chart|strip|tally/);
+    }
+  });
+
+  it("English teaches I do, then we do, then you do", () => {
+    for (const { code, plan, step } of year2) {
+      if (step.subject !== "ENGLISH") continue;
+      expect(plan.teach.workedExamples.every((w) => /^I do\b/.test(w.problem)), code).toBe(true);
+      expect(plan.guided.title, code).toMatch(/^We do/);
+      expect(plan.independent.title, code).toMatch(/^You do/);
+    }
+  });
+
+  it("reads the Year 2 passage in at least two English plans", () => {
+    expect(year2.filter(({ plan }) => plan.passageStep === "EN-COMP-2A").length).toBeGreaterThanOrEqual(2);
+  });
+});
