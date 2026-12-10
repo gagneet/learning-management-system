@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Student screens on a phone, and progress bars in dark theme** (review 3, M-4, M-5, M-8, M-9): Home for ages 9–13
+  and 14+ fits a 390 px phone (the page grid grew to the Continue button or the Subjects table: 675 and 583 px). The
+  ages 9–13 top bar puts every tab under **Menu** on a phone and keeps the help button there (**Help**); it was hidden
+  below 640 px. In dark theme, lessons still to come in a level bar or on the 5–8 stepping stones are darker than the
+  lessons done (they were a fixed light grey or white).
+
 - **Ages 5–8 on a phone and a tablet** (review 3, M-3, M-7, M-10): the bottom bar fits a 390 px phone (it was 436 px
   wide, so the phone zoomed out and the bar, with **Help**, sat below the screen); the account menu opens upwards from
   it instead of off the right edge; on a tablet the Home plan cards stack until 1024 px instead of three 180 px columns.

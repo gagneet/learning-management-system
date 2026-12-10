@@ -53,7 +53,7 @@ export default function MiddleHome({ view, news = [] }: { view: StudentHomeView;
 
   return (
     <main id="main-content" className="px-4 pb-12 pt-8 sm:px-10">
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <h1 className="text-[30px] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[34px] dark:text-white">Hey {firstName}, ready for today?</h1>
@@ -111,7 +111,7 @@ export default function MiddleHome({ view, news = [] }: { view: StudentHomeView;
                     className="flex h-[60px] items-center justify-center gap-2.5 rounded-2xl bg-role-student px-4 text-lg font-semibold text-white transition-colors duration-150 hover:bg-[#0B6A73]"
                   >
                     <Play className="h-5 w-5" aria-hidden="true" />
-                    <span className="truncate">Continue: {today.continueTitle}</span>
+                    <span className="min-w-0 truncate">Continue: {today.continueTitle}</span>
                   </Link>
                 )}
               </>

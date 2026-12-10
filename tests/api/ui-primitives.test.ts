@@ -69,6 +69,22 @@ describe("LevelProgress", () => {
     expect(html.match(/data-seg/g)).toHaveLength(8);
     expect(html).toContain('data-seg="current"');
   });
+  it("review 3 (M-9): in dark theme lessons to come are darker than lessons done (bar and stones)", () => {
+    const bar = renderToStaticMarkup(h(LevelProgress, { done: 3, total: 8, label: "Level 7" }));
+    const todo = [...bar.matchAll(/<span data-seg="todo"[^>]*>/g)].map((m) => m[0]);
+    expect(todo).toHaveLength(5);
+    for (const t of todo) {
+      expect(t).not.toContain("background");
+      expect(t).toMatch(/dark:bg-gray-600/);
+    }
+    const path = renderToStaticMarkup(h(LevelProgress, { done: 2, total: 8, label: "Reading path", variant: "path" }));
+    for (const t of path.match(/<li data-seg="(todo|current)"[^>]*>/g) ?? []) expect(t).toMatch(/dark:bg-gray-800/);
+  });
+  it("edge: on a coloured card the light segments are unchanged", () => {
+    const bar = renderToStaticMarkup(h(LevelProgress, { done: 1, total: 2, label: "L", onDark: true }));
+    expect(bar).toContain("background:rgba(255,255,255,.3)");
+    expect(bar).toContain("background:#FFFFFF");
+  });
 });
 
 describe("SeatBar", () => {
