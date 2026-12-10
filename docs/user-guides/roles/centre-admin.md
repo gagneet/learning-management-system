@@ -120,6 +120,15 @@ version changed.** means the platform lesson was updated after you copied it; yo
 platform version** goes back to the platform lesson (marked work keeps its record). Every copy, save and change back is
 in the **Audit Log**.
 
+### Write a new lesson for your centre
+
+1. Open **Assessment Levels**, open a level, and on the **Lessons** tab pick the subject.
+2. Choose **Write a new lesson**. Fill in the **Lesson title** and the lesson plan, then choose **Add lesson**.
+3. The lesson takes the next free number and opens in the editor. It is for your centre only.
+
+Your students at that level now need to master one more lesson before the promotion test. To take the lesson out again,
+open it and choose **Remove this lesson**. A new lesson has no Quick Check of its own.
+
 ### Create an invoice and record a payment
 
 1. Open **Fees & Invoices**.

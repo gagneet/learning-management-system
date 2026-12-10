@@ -76,6 +76,10 @@ export default async function CentreLessonPage({ params, searchParams }: {
           <CentreLessonActions kind="revert" lessonId={row.id} levelHref={levelHref} label="Use the platform version"
             confirmText="Use the platform version again? Your centre's changes to this lesson stop being used. Work already marked keeps its record." />
         )}
+        {centreId && !isPlatform && !platform && (
+          <CentreLessonActions kind="revert" lessonId={row.id} levelHref={levelHref} label="Remove this lesson"
+            confirmText="Remove this lesson from the level? The level has one lesson fewer for promotion. Work already marked keeps its record." />
+        )}
       </header>
       {isPlatform && copy && <Banner tone="info">This is the platform version. Your centre uses its own copy.</Banner>}
       {isPlatform && !copy && centreId && (

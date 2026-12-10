@@ -42,3 +42,10 @@ stands) that a leader accepts or declines.
 - Positive: copy → edit → shown to that centre's tutor and student; suggestion → accept → applied; audit rows written.
 - Edge: platform plan changes after a centre copied it (the copy is kept, the editor shows "platform version changed");
   a new centre-written lesson changes the level's lesson count for promotion readiness.
+
+## Built (LP-5b)
+- **Write a new lesson** on the level's **Lessons** tab (leaders; not the super admin, whose lessons are platform ones):
+  page `/admin/assessments/[levelId]/lessons/new?subject=…`, the next free number (`nextLessonNumber`), the plan editor
+  posting to the existing `POST /api/v1/assessment-levels/[id]/lessons`, which now validates a plan with
+  `parseLessonPlan` and reactivates a switched-off row. **Remove this lesson** reuses `DELETE …/centre-copy`.
+- A centre-written lesson has no Quick Check (the slice did not ask for one); linking exercises stays on the level page.

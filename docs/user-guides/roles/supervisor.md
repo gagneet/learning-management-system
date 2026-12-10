@@ -147,6 +147,15 @@ If the platform lesson changes after you copied it, the editor shows **Platform 
 is; choose **See the platform version** to compare. To go back to the platform lesson, choose **Use the platform
 version** and confirm. Your changes stop being used; work already marked keeps its record.
 
+### Write a new lesson for your centre
+
+1. Open **Assessment Levels**, open a level, and on the **Lessons** tab pick the subject.
+2. Choose **Write a new lesson**. Fill in the **Lesson title** and the lesson plan, then choose **Add lesson**.
+3. The lesson takes the next free number and opens in the editor. It is for your centre only.
+
+Your students at that level now need to master one more lesson before the promotion test. To take the lesson out again,
+open it and choose **Remove this lesson**. A new lesson has no Quick Check of its own.
+
 ## Things to know
 
 - Everything you change is recorded. **Audit Log** lists every privileged change in your centre, newest first. You can filter it.

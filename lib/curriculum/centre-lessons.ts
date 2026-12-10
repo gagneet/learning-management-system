@@ -106,3 +106,10 @@ export function questionWording(questions: Prisma.JsonValue | undefined): string
   const out = questions.map((q) => (isObject(q) && typeof q.question === "string" ? q.question : null));
   return out.every((q): q is string => q !== null) ? out : null;
 }
+
+/** The number a new lesson takes: the first of 1–25 the level does not use for that subject; null when all are used. */
+export function nextLessonNumber(used: Iterable<number>): number | null {
+  const taken = new Set(used);
+  for (let n = 1; n <= 25; n++) if (!taken.has(n)) return n;
+  return null;
+}

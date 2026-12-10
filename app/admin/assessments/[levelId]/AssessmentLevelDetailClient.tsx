@@ -416,10 +416,13 @@ function LessonInlineEditPanel({
 
 function LessonsTab({
   levelId,
+  canWrite,
   lessonsBySubject: initialLessonsBySubject,
   testSubjects,
 }: {
   levelId: string;
+  /** LP-5b: a centre leader may write a new lesson for their centre. */
+  canWrite: boolean;
   lessonsBySubject: Record<string, Lesson[]>;
   /** Subjects with a promotion test at this level (R2-1 curriculum check). */
   testSubjects: string[];
@@ -496,6 +499,11 @@ function LessonsTab({
             {lessons.length} lesson{lessons.length !== 1 ? "s" : ""}
           </span>
         </div>
+        {canWrite && (
+          <Link href={`/admin/assessments/${levelId}/lessons/new?subject=${selectedSubject}`} className="mt-2 inline-block text-sm font-semibold text-indigo-700 underline underline-offset-4 dark:text-indigo-300">
+            Write a new lesson
+          </Link>
+        )}
         <p className={`text-xs mt-1.5 ${selectedGap ? "text-amber-700 dark:text-amber-300" : "text-gray-500 dark:text-gray-400"}`}>
           {selectedGap ??
             `A student who masters all ${lessons.length} lesson${lessons.length !== 1 ? "s" : ""} is ready for the promotion test.`}
@@ -1221,7 +1229,7 @@ function StudentsTab({ placements }: { placements: Placement[] }) {
 type Tab = "lessons" | "promotionTests" | "students";
 
 /** `timeZone`: the viewer's centre zone (centreTimezone()). */
-export function AssessmentLevelDetailClient({ level, timeZone }: { level: LevelData; timeZone: string }) {
+export function AssessmentLevelDetailClient({ level, timeZone, canWriteLessons = false }: { level: LevelData; timeZone: string; canWriteLessons?: boolean }) {
   const [activeTab, setActiveTab] = useState<Tab>("lessons");
 
   const tabs: { key: Tab; label: string; count: number }[] = [
@@ -1344,7 +1352,7 @@ export function AssessmentLevelDetailClient({ level, timeZone }: { level: LevelD
       {/* Tab content */}
       <div>
         {activeTab === "lessons" && (
-          <LessonsTab levelId={level.id} lessonsBySubject={level.lessonsBySubject} testSubjects={level.promotionTests.map((t) => t.subject)} />
+          <LessonsTab levelId={level.id} canWrite={canWriteLessons} lessonsBySubject={level.lessonsBySubject} testSubjects={level.promotionTests.map((t) => t.subject)} />
         )}
         {activeTab === "promotionTests" && (
           <PromotionTestsTab levelId={level.id} promotionTests={level.promotionTests} timeZone={timeZone} />
