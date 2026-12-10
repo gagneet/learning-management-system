@@ -463,6 +463,19 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 ---
 
+## Notifications (NOT-1)
+
+#### POST /api/notifications · PATCH /api/notifications: removed
+Neither had a caller in the app; POST let a signed-in user write any title, message and link to another user. Rows are now written
+only on the server by `notify()` / `notifyAll()` (`lib/notifications-db.ts`), from templates in `lib/notifications.ts`. Mark one read
+with `POST /api/notifications/[id]/read`, all with `POST /api/notifications/read-all`; `GET` and `DELETE` are unchanged.
+
+#### Notification `type`
+Every type has an in-app `link`. Removed (never sent): `HOMEWORK_SUBMITTED`, `HOMEWORK_GRADED`, `SESSION_STARTING`,
+`SESSION_CANCELLED`, `PARENT_MESSAGE`, `TUTOR_NOTE`, `GOAL_ACHIEVED`, `AWARD_REDEEMED`, `AWARD_FULFILLED`.
+
+---
+
 ## Review 2 changes (R2-12, admin screens)
 
 #### PATCH /api/v1/courses/:id (new)

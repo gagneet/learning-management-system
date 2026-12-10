@@ -16,7 +16,7 @@ import type { Role } from "@prisma/client";
 import { isUniqueViolation } from "@/lib/academic/route-helpers";
 import { HelpRequestPriority, HelpRequestStatus, type Prisma } from "@prisma/client";
 import { privacyFor } from "@/lib/centre-privacy";
-import { createNotification } from "@/lib/notifications";
+import { notify } from "@/lib/notifications-db";
 import { ENDED_FOR_STUDENT } from "@/lib/tutoring/session-end";
 import { HELP_ALREADY_OPEN } from "@/lib/help-requests";
 
@@ -312,21 +312,11 @@ export async function POST(request: NextRequest) {
       { enrollmentId: sessionEnrollmentId, priority }, enrollment.centreId, clientIp(request));
 
     // Tell the session tutor. The request already exists, so a failed notification must not fail it.
-    const n = createNotification("HELP_REQUEST", enrollment.session.tutorId, {
+    await notify("HELP_REQUEST", enrollment.session.tutorId, {
       studentName: helpRequest.student.name,
       sessionTitle: enrollment.session.title,
       helpRequestId: helpRequest.id,
-    });
-    try {
-      await prisma.notification.create({
-        data: {
-          type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority,
-          data: { helpRequestId: helpRequest.id, sessionId: enrollment.session.id },
-        },
-      });
-    } catch (e) {
-      console.error("Help request notification failed:", e);
-    }
+    }, { helpRequestId: helpRequest.id, sessionId: enrollment.session.id });
 
     return NextResponse.json(
       {

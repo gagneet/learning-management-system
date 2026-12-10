@@ -1,37 +1,21 @@
-// @featuretrace:todays-sessions — Notification templates; WF-5 adds SESSION_UNRESOLVED (tutor) and SESSIONS_UNRESOLVED_CENTRE (leaders after 24 h).
+// @featuretrace:notifications — Notification templates (client-safe): title, message, in-app link and priority per type.
 // Layer: domain
-// Data flow: callers (routes, scheduled jobs) → createNotification(type, userId, data) → prisma.notification rows (global templates)
-// Related: scripts/remindUnresolvedSessions.ts
-// Tests: tests/api/unresolved-sessions-job.test.ts
-/**
- * Notification System
- *
- * Handles real-time notifications for:
- * - Help requests (students → tutors)
- * - Homework submissions (students → tutors)
- * - Achievements earned (system → students)
- * - Session updates (system → all)
- * - Parent messages (tutors → parents)
- */
+// Data flow: lib/notifications-db.ts notify / notifyAll → createNotification(type, userId, data) → prisma.notification rows (global templates)
+// Related: lib/notifications-db.ts (the only writer)
+//          scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)
+// Tests: tests/api/notifications-helper.test.ts
+//        tests/api/unresolved-sessions-job.test.ts
+/** Types with a sender. Add a type together with its first sender (NOT-1); write rows only through lib/notifications-db.ts. */
 
 export type NotificationType =
   | 'HELP_REQUEST'
-  | 'HOMEWORK_SUBMITTED'
-  | 'HOMEWORK_GRADED'
   | 'ACHIEVEMENT_EARNED'
   // R2-6: a child earned a badge (parent told)
   | 'CHILD_BADGE_EARNED'
-  | 'SESSION_STARTING'
-  | 'SESSION_CANCELLED'
-  | 'PARENT_MESSAGE'
   // WF-14: a parent takes back an absence (tutor told); asks about a session (tutor told); a reply on a ticket (asker told)
   | 'ABSENCE_WITHDRAWN'
   | 'TICKET_ASKED'
   | 'TICKET_REPLY'
-  | 'TUTOR_NOTE'
-  | 'GOAL_ACHIEVED'
-  | 'AWARD_REDEEMED'
-  | 'AWARD_FULFILLED'
   // Phase 4 — Assessment Engine
   | 'ASSESSMENT_READY_FOR_PROMOTION'
   | 'ASSESSMENT_LESSON_SUBMITTED'
@@ -66,7 +50,8 @@ export interface NotificationTemplate {
   type: NotificationType;
   title: string;
   getMessage: (data: NotificationData) => string;
-  getLink?: (data: NotificationData) => string;
+  /** In-app path for the reader's role: every notification leads to the thing it is about. */
+  getLink: (data: NotificationData) => string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 }
 
@@ -77,20 +62,6 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getMessage: (data) => `${data.studentName} needs help${data.sessionTitle ? ` in ${data.sessionTitle}` : ""}`,
     getLink: (data) => `/dashboard/tutor/help/${data.helpRequestId}`,
     priority: 'URGENT',
-  },
-  HOMEWORK_SUBMITTED: {
-    type: 'HOMEWORK_SUBMITTED',
-    title: '📝 Homework Submitted',
-    getMessage: (data) => `${data.studentName} submitted homework for ${data.courseTitle}`,
-    getLink: (data) => `/dashboard/tutor/marking`,
-    priority: 'MEDIUM',
-  },
-  HOMEWORK_GRADED: {
-    type: 'HOMEWORK_GRADED',
-    title: '✅ Homework Graded',
-    getMessage: (data) => `Your homework for ${data.courseTitle} has been graded: ${data.score}/${data.maxScore}`,
-    getLink: (data) => `/dashboard/student/homework`,
-    priority: 'MEDIUM',
   },
   ACHIEVEMENT_EARNED: {
     type: 'ACHIEVEMENT_EARNED',
@@ -105,26 +76,6 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getMessage: (data) => `${data.studentName} earned the "${data.badgeName}" badge.`,
     getLink: () => `/dashboard/parent`,
     priority: 'LOW',
-  },
-  SESSION_STARTING: {
-    type: 'SESSION_STARTING',
-    title: '🔔 Session Starting',
-    getMessage: (data) => `Your session "${data.sessionTitle}" starts in ${data.minutesUntil} minutes`,
-    getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}`,
-    priority: 'HIGH',
-  },
-  SESSION_CANCELLED: {
-    type: 'SESSION_CANCELLED',
-    title: '❌ Session Cancelled',
-    getMessage: (data) => `Session "${data.sessionTitle}" on ${data.sessionDate} has been cancelled`,
-    priority: 'HIGH',
-  },
-  PARENT_MESSAGE: {
-    type: 'PARENT_MESSAGE',
-    title: '💬 Message from Tutor',
-    getMessage: (data) => `${data.tutorName} sent you a message about ${data.studentName}`,
-    getLink: () => `/dashboard/parent`,
-    priority: 'MEDIUM',
   },
   ABSENCE_WITHDRAWN: {
     type: 'ABSENCE_WITHDRAWN',
@@ -146,33 +97,6 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     getMessage: (data) => `${data.replierName} replied to "${data.subject}".`,
     getLink: (data) => `${data.basePath}/${data.ticketId}`,
     priority: 'MEDIUM',
-  },
-  TUTOR_NOTE: {
-    type: 'TUTOR_NOTE',
-    title: '📋 New Note',
-    getMessage: (data) => `${data.tutorName} added a note for ${data.studentName}`,
-    getLink: (data) => `/dashboard/tutor/students/${data.studentId}`,
-    priority: 'LOW',
-  },
-  GOAL_ACHIEVED: {
-    type: 'GOAL_ACHIEVED',
-    title: '🎯 Goal Achieved!',
-    getMessage: (data) => `Congratulations! You achieved your goal: ${data.goalText}`,
-    getLink: () => `/dashboard/student/goals`,
-    priority: 'MEDIUM',
-  },
-  AWARD_REDEEMED: {
-    type: 'AWARD_REDEEMED',
-    title: '🎁 Award Requested',
-    getMessage: (data) => `${data.studentName} redeemed "${data.awardName}" for ${data.xpCost} XP`,
-    priority: 'LOW',
-  },
-  AWARD_FULFILLED: {
-    type: 'AWARD_FULFILLED',
-    title: '✨ Award Fulfilled',
-    getMessage: (data) => `Your reward "${data.awardName}" has been fulfilled!`,
-    getLink: () => `/dashboard/student/awards`,
-    priority: 'LOW',
   },
   // Phase 4 — Assessment Engine
   ASSESSMENT_READY_FOR_PROMOTION: {
@@ -244,11 +168,14 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
 /**
  * Create a notification from a template
  */
+/** A notification row before it is written (no id or createdAt yet). */
+export type NotificationRow = Omit<Notification, 'id' | 'createdAt'>;
+
 export function createNotification(
   type: NotificationType,
   userId: string,
   data: NotificationData
-): Omit<Notification, 'id' | 'createdAt'> {
+): NotificationRow {
   const template = NOTIFICATION_TEMPLATES[type];
 
   return {
@@ -256,7 +183,7 @@ export function createNotification(
     userId,
     title: template.title,
     message: template.getMessage(data),
-    link: template.getLink?.(data),
+    link: template.getLink(data),
     read: false,
     priority: template.priority,
     data,
@@ -269,20 +196,11 @@ export function createNotification(
 export function getNotificationIcon(type: NotificationType): string {
   const icons: Record<NotificationType, string> = {
     HELP_REQUEST: '🆘',
-    HOMEWORK_SUBMITTED: '📝',
-    HOMEWORK_GRADED: '✅',
     ACHIEVEMENT_EARNED: '🏆',
     CHILD_BADGE_EARNED: '🏅',
-    SESSION_STARTING: '🔔',
-    SESSION_CANCELLED: '❌',
-    PARENT_MESSAGE: '💬',
     ABSENCE_WITHDRAWN: '📅',
     TICKET_ASKED: '💬',
     TICKET_REPLY: '💬',
-    TUTOR_NOTE: '📋',
-    GOAL_ACHIEVED: '🎯',
-    AWARD_REDEEMED: '🎁',
-    AWARD_FULFILLED: '✨',
     ASSESSMENT_READY_FOR_PROMOTION: '🎯',
     ASSESSMENT_LESSON_SUBMITTED: '📖',
     ASSESSMENT_PROMOTED: '🏆',

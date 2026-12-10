@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
-import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
+import { notify } from "@/lib/notifications-db";
 import { isEffectiveForCentre } from "@/lib/academic/curriculum";
 import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
@@ -373,26 +373,13 @@ export async function POST(
         prisma.user.findUnique({ where: { id: placement.studentId }, select: { name: true } }),
       ]);
       if (placingTeacher?.placedById) {
-        const tmpl = NOTIFICATION_TEMPLATES['ASSESSMENT_LESSON_SUBMITTED'];
-        const notifData = {
+        await notify('ASSESSMENT_LESSON_SUBMITTED', placingTeacher.placedById, {
           studentName:  studentUser?.name ?? "Student",
           studentId:    placement.studentId,
           subject:      placement.subject,
           lessonTitle:  completion.lesson.title,
           lessonNumber: completion.lesson.lessonNumber,
-        };
-        await prisma.notification.create({
-          data: {
-            type:     'ASSESSMENT_LESSON_SUBMITTED',
-            userId:   placingTeacher.placedById,
-            title:    tmpl.title,
-            message:  tmpl.getMessage(notifData),
-            link:     tmpl.getLink?.(notifData) ?? null,
-            priority: tmpl.priority,
-            read:     false,
-            data:     notifData,
-          },
-        }).catch(() => {/* non-critical */});
+        });
       }
     }
 

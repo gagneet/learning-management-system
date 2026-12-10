@@ -19,7 +19,7 @@ import { validateCentreAccess, preventCentreIdInjection } from "@/lib/tenancy";
 import { auditCreate } from "@/lib/audit";
 import { Role } from "@prisma/client";
 import { errorToResponse } from "@/app/api/finance/_lib/shared";
-import { createNotification } from "@/lib/notifications";
+import { notify } from "@/lib/notifications-db";
 
 /** Where the person who raised a ticket reads it (WF-14: the reply notice links there). */
 const TICKET_BASE: Partial<Record<Role, string>> = { PARENT: "/dashboard/parent/tickets", TEACHER: "/dashboard/tutor/tickets" };
@@ -172,19 +172,12 @@ export async function POST(
 
     // WF-14: whoever raised the ticket hears about a reply (not their own comment, never an internal note).
     if (ticket.createdById !== session.user.id && !comment.isInternal) {
-      const n = createNotification("TICKET_REPLY", ticket.createdById, {
+      await notify("TICKET_REPLY", ticket.createdById, {
         replierName: session.user.name ?? "The centre",
         subject: ticket.subject,
         ticketId: id,
         basePath: TICKET_BASE[ticket.createdBy.role] ?? "/dashboard/supervisor/tickets",
-      });
-      try {
-        await prisma.notification.create({
-          data: { type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { ticketId: id } },
-        });
-      } catch (e) {
-        console.error("Ticket reply notification failed:", e);
-      }
+      }, { ticketId: id });
     }
 
     return NextResponse.json({ comment }, { status: 201 });

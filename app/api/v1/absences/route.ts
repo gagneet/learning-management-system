@@ -22,7 +22,7 @@ import { createAuditLog } from "@/lib/audit";
 import { ensureCatchUpForAbsence, withdrawCatchUpForAttendance } from "@/lib/catchups";
 import { withdrawCheck } from "@/lib/parent-session";
 import { centreTimezone } from "@/lib/academic/route-helpers";
-import { createNotification } from "@/lib/notifications";
+import { notify } from "@/lib/notifications-db";
 import { whenLabel } from "@/lib/parent-overview";
 import { absenceNote, canJoinOnline, validateAbsence, type AbsenceKind } from "@/lib/absences";
 import { formatInZone } from "@/lib/academic/timezone";
@@ -128,23 +128,13 @@ export async function POST(request: NextRequest) {
   const catchUp = await ensureCatchUpForAbsence(record.id);
 
   // Tell the session's tutor. The absence is already recorded, so a failed notification must not fail it.
-  const n = createNotification("ABSENCE_REPORTED", s.tutorId, {
+  await notify("ABSENCE_REPORTED", s.tutorId, {
     studentName: student.name,
     sessionTitle: s.title,
     sessionDate: whenLabel(s.startTime, await centreTimezone(s.centreId)),
     sessionId: s.id,
     reason,
-  });
-  try {
-    await prisma.notification.create({
-      data: {
-        type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority,
-        data: { sessionId: s.id, studentId, attendanceId: record.id },
-      },
-    });
-  } catch (e) {
-    console.error("Absence notification failed:", e);
-  }
+  }, { sessionId: s.id, studentId, attendanceId: record.id });
 
   await createAuditLog({
     userId: user.id,
@@ -226,19 +216,12 @@ export async function DELETE(request: NextRequest) {
   const recordRemoved = (await prisma.catchUpPackage.count({ where: { attendanceId: rec.id } })) === 0;
   if (recordRemoved) await prisma.attendanceRecord.delete({ where: { id: rec.id } });
 
-  const n = createNotification("ABSENCE_WITHDRAWN", s.tutorId, {
+  await notify("ABSENCE_WITHDRAWN", s.tutorId, {
     studentName: student.name,
     sessionTitle: s.title,
     sessionDate: whenLabel(s.startTime, await centreTimezone(s.centreId)),
     sessionId: s.id,
-  });
-  try {
-    await prisma.notification.create({
-      data: { type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { sessionId: s.id, studentId } },
-    });
-  } catch (e) {
-    console.error("Absence withdrawal notification failed:", e);
-  }
+  }, { sessionId: s.id, studentId });
 
   await createAuditLog({
     userId: user.id,
@@ -258,12 +241,5 @@ export async function DELETE(request: NextRequest) {
 
 /** Tell the session's tutor about a late / joining-online notice. The notice is already saved, so a failed notification must not fail it. */
 async function notifyTutor(s: { id: string; tutorId: string }, studentId: string, data: Record<string, string | null>): Promise<void> {
-  const n = createNotification("ATTENDANCE_NOTICE", s.tutorId, data);
-  try {
-    await prisma.notification.create({
-      data: { type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { sessionId: s.id, studentId } },
-    });
-  } catch (e) {
-    console.error("Attendance notice notification failed:", e);
-  }
+  await notify("ATTENDANCE_NOTICE", s.tutorId, data, { sessionId: s.id, studentId });
 }

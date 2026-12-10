@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Plan for one notifications and alerts pattern: audit and slices NOT-1 to NOT-8 in `tasks/notifications/`.
 
+### Changed
+- NOT-1: every notification is written by `notify()` / `notifyAll()` (`lib/notifications-db.ts`); a failed notification never fails
+  the action behind it. Every notification type links to the thing it is about.
+
+### Removed
+- NOT-1: `POST` and `PATCH /api/notifications` (no caller; POST let a user send any message and link to another user) and nine
+  notification types nothing sent.
+
 ## [2.2.1] - 2026-12-10
 
 Documentation and planning release; no code paths change. Includes the seed fix merged after 2.2.0.

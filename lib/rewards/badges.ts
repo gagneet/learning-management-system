@@ -21,6 +21,7 @@ import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
 import { DEFAULT_RULES } from "@/lib/tutoring/mastery-rules";
 import { badgeEarned, readBadgeCriteria, type BadgeFacts } from "@/lib/config/gamification";
 import { createNotification } from "@/lib/notifications";
+import { notifyAll } from "@/lib/notifications-db";
 
 /** What the student has done, counted from their own records. */
 async function badgeFacts(studentId: string, centreId: string): Promise<BadgeFacts> {
@@ -85,7 +86,5 @@ async function notifyEarned(studentId: string, names: string[]) {
     createNotification("ACHIEVEMENT_EARNED", studentId, { badgeName }),
     ...(student?.parentId ? [createNotification("CHILD_BADGE_EARNED", student.parentId, { badgeName, studentName: student.name ?? "Your child", studentId })] : []),
   ]);
-  await prisma.notification.createMany({
-    data: rows.map((n) => ({ type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { ...n.data } })),
-  });
+  await notifyAll(rows);
 }

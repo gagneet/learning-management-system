@@ -25,7 +25,7 @@ import { createWithUniqueNumber, errorToResponse } from "@/app/api/finance/_lib/
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { whenLabel } from "@/lib/parent-overview";
 import { sessionTicketText } from "@/lib/parent-session";
-import { createNotification } from "@/lib/notifications";
+import { notify } from "@/lib/notifications-db";
 import { PARENT_TICKET_TYPES } from "@/components/tickets/ticketUi";
 
 /** Longest question a parent sends with "Ask about this session" (the server adds a line naming the session). */
@@ -278,20 +278,13 @@ export async function POST(request: NextRequest) {
 
     // The tutor hears about a parent's question straight away; the ticket is there either way.
     if (asked) {
-      const n = createNotification("TICKET_ASKED", asked.tutorId, {
+      await notify("TICKET_ASKED", asked.tutorId, {
         parentName: session.user.name ?? "A parent",
         studentName: asked.studentName,
         sessionTitle: asked.sessionTitle,
         sessionDate: asked.sessionDate,
         ticketId: ticket.id,
-      });
-      try {
-        await prisma.notification.create({
-          data: { type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data: { ticketId: ticket.id } },
-        });
-      } catch (e) {
-        console.error("Ticket notification failed:", e);
-      }
+      }, { ticketId: ticket.id });
     }
 
     return NextResponse.json({ ticket }, { status: 201 });

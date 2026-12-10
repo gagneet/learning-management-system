@@ -13,9 +13,9 @@
  * Schedule: daily 08:00 — `npm run job:remindUnresolvedSessions`
  */
 import "dotenv/config";
-import type { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
-import { createNotification } from "../lib/notifications";
+import { createNotification, type NotificationData, type NotificationRow } from "../lib/notifications";
+import { notifyAll } from "../lib/notifications-db";
 import { formatInZone } from "../lib/academic/timezone";
 import { neverStarted } from "../lib/tutoring/run-sheet";
 import { sessionEnd } from "../lib/tutoring/my-day";
@@ -41,9 +41,8 @@ export async function remindUnresolvedSessions(now = new Date()): Promise<{ sess
 
   const centres = await prisma.center.findMany({ where: { id: { in: [...new Set(due.map((s) => s.centreId))] } }, select: { id: true, timezone: true } });
   const zone = new Map(centres.map((c) => [c.id, c.timezone]));
-  const out: Prisma.NotificationCreateManyInput[] = [];
-  const push = (n: ReturnType<typeof createNotification>, data: Prisma.InputJsonValue) =>
-    out.push({ type: n.type, userId: n.userId, title: n.title, message: n.message, link: n.link, priority: n.priority, data });
+  const out: NotificationRow[] = [];
+  const push = (n: NotificationRow, data: NotificationData) => out.push({ ...n, data });
 
   for (const s of due) {
     const sessionDate = formatInZone(s.startTime, zone.get(s.centreId) ?? "", "dayDateTime");
@@ -74,7 +73,7 @@ export async function remindUnresolvedSessions(now = new Date()): Promise<{ sess
   const seen = new Set(already.map(key));
   const fresh = out.filter((n) => !seen.has(key(n)));
   const leaders = fresh.filter((n) => n.type === "SESSIONS_UNRESOLVED_CENTRE").length;
-  if (fresh.length > 0) await prisma.notification.createMany({ data: fresh });
+  await notifyAll(fresh);
   const tutors = new Set(due.map((s) => s.tutorId)).size;
   console.log(`Unresolved sessions: ${due.length}; tutors reminded: ${tutors}; centre leaders told: ${leaders}`);
   return { sessions: due.length, tutors, leaders };
