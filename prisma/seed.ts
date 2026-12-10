@@ -12,7 +12,7 @@ import { BAND_LESSON_MINUTES, bandStepCode, bandStepFor } from '../lib/curriculu
 import { yearForAge } from '../lib/curriculum/terms';
 import { levelTestRows, seedSkillMap, seedStartingPointChecks, skillLessons } from './seed-curriculum';
 import { seedSkillTutors } from './seed-skill-tutors';
-import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place, ENGLISH_LIVE } from './seed-demo-extras';
+import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place, ENGLISH_LIVE, seedReleasedReport } from './seed-demo-extras';
 import { CONSENT_POLICY_VERSION } from '../lib/tutoring/consent';
 import { TUTORING_BADGES, calculateLevel } from '../lib/config/gamification';
 import { seedPointsAndBadges } from './seed-rewards';
@@ -3799,6 +3799,9 @@ async function main() {
   console.log(`✅ Live session "${englishLive.title}" for teacher.english@lms.com with ${ENGLISH_LIVE.studentEmails.length} students`);
   const stars = await seedRecognition(prisma, demoCtx, [student1, student2, student3, student4, ...ageStudents].map((u) => u.id));
   console.log(`✅ Live session "${liveSession.title}" for teacher@lms.com with ${liveCount} students; ${stars} tutor stars; class goal`);
+  // OPS-19: one released session report, so parent1@lms.com's report screen has something to show.
+  const reportId = await seedReleasedReport(prisma, { centreId: center1.id, parentEmail: 'parent1@lms.com', now: demoCtx.now });
+  console.log(reportId ? `✅ A released session report for parent1@lms.com (/dashboard/parent/reports/${reportId})` : '⚠️  No session qualified for a released report');
   await enableSupervisorMoney(prisma, center1.id);
   console.log('  Main Campus: supervisors can see money (Centre Settings → Staff access)');
   // R2-6 / R2-13 #8: last, so every seeded lesson, goal, star and redemption is in the points and badges.
