@@ -59,11 +59,37 @@
       ],
       "callers": [
         "app/dashboard/assessor/AssessorQueue.tsx:164",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:215"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:217"
       ],
       "stores": [
         "AgeLessonCompletion",
         "AgePromotionAttempt",
+        "AuditEvent",
+        "HomeworkAssignment",
+        "PaperWork",
+        "User",
+        "WorkMark"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/marking-queue/flag",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/v1/marking-queue/flag/route.ts",
+          "line": 19
+        }
+      ],
+      "callers": [
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249"
+      ],
+      "stores": [
+        "AgeLessonCompletion",
         "AuditEvent",
         "HomeworkAssignment",
         "PaperWork",
@@ -104,6 +130,10 @@
   "files": [
     {
       "path": "app/api/v1/marking-queue/claim/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/api/v1/marking-queue/flag/route.ts",
       "layer": "router"
     },
     {
@@ -430,7 +460,7 @@
         "served": true,
         "static_chain": [
           "app/dashboard/assessor/AssessorQueue.tsx:164",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:215",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:217",
           "POST /api/v1/marking-queue/claim",
           "app/api/v1/marking-queue/claim/route.ts:20",
           "AgeLessonCompletion",
@@ -443,7 +473,7 @@
         ],
         "caller_locations": [
           "app/dashboard/assessor/AssessorQueue.tsx:164",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:215"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:217"
         ],
         "handler_locations": [
           "app/api/v1/marking-queue/claim/route.ts:20"
@@ -451,6 +481,40 @@
         "stores": [
           "AgeLessonCompletion",
           "AgePromotionAttempt",
+          "AuditEvent",
+          "HomeworkAssignment",
+          "PaperWork",
+          "User",
+          "WorkMark"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/v1/marking-queue/flag",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249",
+          "POST /api/v1/marking-queue/flag",
+          "app/api/v1/marking-queue/flag/route.ts:19",
+          "AgeLessonCompletion",
+          "AuditEvent",
+          "HomeworkAssignment",
+          "PaperWork",
+          "User",
+          "WorkMark"
+        ],
+        "caller_locations": [
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249"
+        ],
+        "handler_locations": [
+          "app/api/v1/marking-queue/flag/route.ts:19"
+        ],
+        "stores": [
+          "AgeLessonCompletion",
           "AuditEvent",
           "HomeworkAssignment",
           "PaperWork",

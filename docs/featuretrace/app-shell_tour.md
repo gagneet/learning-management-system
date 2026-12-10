@@ -45,7 +45,7 @@
 
 **Step 3** — `components/shell/AccountMenu.tsx`
 
-> Account button + 260 px popover: profile, settings, theme, reading & accessibility, sign out.
+> Account button + 260 px popover: profile, settings, theme, reading & accessibility, help, sign out.
 
 **Data flow:** shell user → AccountMenu → ThemeToggle (ThemeContext) · signOut (next-auth)
 

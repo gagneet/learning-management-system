@@ -9,9 +9,11 @@ A feature group is a route area named by its first path segment, not a business 
 mindmap
   root(("docs"))
     m1["Pages"]
-      m2["/docs"]
-    m3["Code: frontend"]
-      m4["app/docs/page.tsx"]
+      m2["/docs/#123;role#125;"]
+      m3["/docs"]
+    m4["Code: frontend"]
+      m5["app/docs/#91;role#93;/page.tsx"]
+      m6["app/docs/page.tsx"]
 ```
 
 ## Endpoints
@@ -22,12 +24,14 @@ None found.
 
 | Route | File |
 |---|---|
+| `/docs/{role}` | app/docs/[role]/page.tsx |
 | `/docs` | app/docs/page.tsx |
 
 ## Files by layer
 
 | File | Layer |
 |---|---|
+| app/docs/[role]/page.tsx | frontend |
 | app/docs/page.tsx | frontend |
 
 ## Gaps

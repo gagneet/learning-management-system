@@ -43,6 +43,9 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
+    n_flow_n_app_docs_page_tsx_0["GUIDES (lib/guides.ts)"]
+    n_flow_n_app_docs_page_tsx_1["links (global)"]
+    n_flow_n_app_docs_page_tsx_0 --> n_flow_n_app_docs_page_tsx_1
     n_flow_n_app_features__slug__page_tsx_0["params.slug"]
     n_flow_n_app_features__slug__page_tsx_0 --> n_lib_marketing_features_ts
     n_flow_n_app_features__slug__page_tsx_2["FeatureTemplate; unknown slugs 404 (static params only)"]

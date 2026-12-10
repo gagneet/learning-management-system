@@ -11,21 +11,24 @@ mindmap
     m1["API"]
       m2["GET /api/users/me"]
       m3["PATCH /api/users/me"]
-      m4["PATCH /api/users/theme"]
-    m5["Code: router"]
-      m6["app/api/users/me/route.ts"]
-      m7["app/api/users/theme/route.ts"]
-    m8["Code: model"]
-      m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m10["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m11["prisma/schema.prisma"]
-    m12["Code: frontend"]
-      m13["app/dashboard/profile/ProfileForm.tsx"]
-      m14["contexts/ThemeContext.tsx"]
-    m15["Stores"]
-      m16["User (PostgreSQL table)"]
-    m17["Gaps"]
-      m18["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
+      m4["POST /api/users/tour"]
+      m5["PATCH /api/users/theme"]
+    m6["Code: router"]
+      m7["app/api/users/me/route.ts"]
+      m8["app/api/users/theme/route.ts"]
+      m9["app/api/users/tour/route.ts"]
+    m10["Code: model"]
+      m11["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m12["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m13["prisma/schema.prisma"]
+    m14["Code: frontend"]
+      m15["app/dashboard/profile/ProfileForm.tsx"]
+      m16["components/guides/GuidedTour.tsx"]
+      m17["contexts/ThemeContext.tsx"]
+    m18["Stores"]
+      m19["User (PostgreSQL table)"]
+    m20["Gaps"]
+      m21["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
 ```
 
 ## Endpoints
@@ -34,6 +37,7 @@ mindmap
 |---|---|---|---|---|---|
 | GET | `/api/users/me` | app/api/users/me/route.ts:8 | none found | User | exact |
 | PATCH | `/api/users/me` | app/api/users/me/route.ts:43 | app/dashboard/profile/ProfileForm.tsx:57 | User | exact |
+| POST | `/api/users/tour` | app/api/users/tour/route.ts:14 | components/guides/GuidedTour.tsx:115 | User | exact |
 | PATCH | `/api/users/theme` | app/api/users/theme/route.ts:18 | contexts/ThemeContext.tsx:129 | User | exact |
 
 ## Pages
@@ -46,7 +50,9 @@ None found.
 |---|---|
 | app/api/users/me/route.ts | router |
 | app/api/users/theme/route.ts | router |
+| app/api/users/tour/route.ts | router |
 | app/dashboard/profile/ProfileForm.tsx | frontend |
+| components/guides/GuidedTour.tsx | frontend |
 | contexts/ThemeContext.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
@@ -68,6 +74,7 @@ Start with `repolens analyze --query users`. If you add runtime telemetry, carry
 |---|---|---|---|---|
 | `GET /api/users/me` | feature endpoint | no static caller found → GET /api/users/me → app/api/users/me/route.ts:8 → User | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/users/me` | feature endpoint | app/dashboard/profile/ProfileForm.tsx:57 → PATCH /api/users/me → app/api/users/me/route.ts:43 → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/users/tour` | feature endpoint | components/guides/GuidedTour.tsx:115 → POST /api/users/tour → app/api/users/tour/route.ts:14 → User | the client and handler locations, then each store boundary | exact |
 | `PATCH /api/users/theme` | feature endpoint | contexts/ThemeContext.tsx:129 → PATCH /api/users/theme → app/api/users/theme/route.ts:18 → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

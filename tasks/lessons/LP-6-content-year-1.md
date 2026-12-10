@@ -1,6 +1,6 @@
 # LP-6 Content: Year 1 lesson plans (English and Mathematics)
 
-**Status (2026-12-10):** In review: PR #160 (on LP-2, PR #154). LP-7 to LP-11 (Years 2–6) copy this file with the year changed.
+**Status (2026-12-10):** Done (2.3.0, PR #160) (on LP-2, PR #154). LP-7 to LP-11 (Years 2–6) copy this file with the year changed.
 
 ## Goal
 A full `LessonPlan` for each Year 1 step: 6 English and 8 Mathematics lessons, written for AetherLearn, aligned to v9.0.

@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- **Moderation** (OPS-10): a draft sent to moderation no longer shows "Being marked by" to a second assessor; any assessor
-  can moderate it. A released mark stays as it is.
+## [2.3.0] - 2026-12-10
+
+Lesson plans for tutors (with all of Year 1 written), the role guides and a first-visit tour inside the app, and fixes for the
+gaps found while writing the guides. Migration: `20261212090000_refund_rejection_reason` (one nullable column). No re-seed
+needed: platform lesson plans are read from code.
 
 ### Added
 - **Second opinion from the tutor's queue** (OPS-10): in a centre with an assessor, a tutor can tick **Send to an assessor
@@ -26,8 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Menu links** (OPS-7): tutors get **Skill Map** in the sidebar, centre admins get **All Courses** (`/admin/courses`,
   where they publish courses).
-
-### Added
 - **Lesson plan format** (LP-1): one `LessonPlan` shape (`lib/curriculum/lesson-plan.ts`): objective, success criteria,
   new words, warm-up, teach with worked examples, guided and independent practice, fast-finisher, support note,
   resources and timings. Checked by `parseLessonPlan` (lengths, 1–5 success criteria, at least one worked example,
@@ -54,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   while the student is in a live session. Skip or Finish records it (`POST /api/users/tour` →
   `User.accessibilitySettings.tourSeenAt`, no migration; also remembered in the browser). Replay: **Take the tour** on
   the parent and student guides (Help in the account menu).
+
+### Fixed
+- **Moderation** (OPS-10): a draft sent to moderation no longer shows "Being marked by" to a second assessor; any assessor
+  can moderate it. A released mark stays as it is.
 
 ## [2.2.2] - 2026-12-10
 
@@ -1083,7 +1087,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.2...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/gagneet/learning-management-system/compare/v2.2.2...v2.3.0
 [2.2.2]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/gagneet/learning-management-system/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/gagneet/learning-management-system/compare/v2.1.1...v2.2.0

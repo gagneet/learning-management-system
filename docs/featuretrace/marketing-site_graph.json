@@ -38,7 +38,7 @@
       "tag": "marketing-site",
       "layer": "frontend",
       "description": "/docs (template H): a guide to each role's pages, plus the API basics.",
-      "data_flow": "",
+      "data_flow": "GUIDES (lib/guides.ts) → links (global)",
       "related": [
         "lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)"
       ],
@@ -400,6 +400,12 @@
       "to": "components/Header.tsx (\"Book a demo\" links here), app/support/page.tsx",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "app/docs/page.tsx",
+      "to": "links (global)",
+      "type": "data_flow",
+      "label": "GUIDES (lib/guides.ts) → links (global)"
     },
     {
       "from": "app/docs/page.tsx",
