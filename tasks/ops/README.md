@@ -18,3 +18,4 @@ Items carried from `tasks/archive/workflow/NEXT-SESSION.md` and from tasks/READM
 | [OPS-12](OPS-12-super-admin-scope.md) | Super admin: which pages should show every centre | P2 | Done (2.6.0) |
 | [OPS-13](OPS-13-centre-admin-refunds.md) | Centre admins approve and reject refunds (not their own) | P1 | Done (2.6.0) |
 | [OPS-14](OPS-14-demo-and-real-data.md) | Demo data apart from the real organisation: seed guard, then two deployments | P0 | Part 1 done (2.6.0); part 2 needs the owner |
+| [OPS-15](OPS-15-seed-guard-flag-only.md) | Seed guard: only `settings.demo: true` counts as demo (slug fallback dropped) | P1 | In review |
