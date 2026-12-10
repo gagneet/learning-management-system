@@ -2,7 +2,7 @@
 // the password is set and the link is used in one atomic step.
 // Layer: router
 // Data flow: POST { token, password } → hashToken → Invitation → passwordProblem → $transaction(updateMany usedAt null → user.password) → auditUpdate (centre-scoped)
-// Related: lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts
+// Related: lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts, lib/password-reset.ts (OPS-11 reset links)
 // Tests: tests/api/invitations.test.ts
 import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   // The lookup compares hashes: the token itself is never stored.
   const inv = await prisma.invitation.findUnique({
     where: { tokenHash: hashToken(token) },
-    select: { id: true, userId: true, centreId: true, expiresAt: true, usedAt: true, user: { select: { name: true, email: true, role: true, deactivatedAt: true } } },
+    select: { id: true, userId: true, centreId: true, createdById: true, expiresAt: true, usedAt: true, user: { select: { name: true, email: true, role: true, deactivatedAt: true } } },
   });
   const now = new Date();
   if (!inv || inv.usedAt || inv.expiresAt <= now || signInBlocked(inv.user)) return gone();
@@ -37,11 +37,12 @@ export async function POST(request: Request) {
     // Single-use: only the request that flips usedAt from null sets the password.
     const { count } = await tx.invitation.updateMany({ where: { id: inv.id, usedAt: null, expiresAt: { gt: now } }, data: { usedAt: now } });
     if (!count) return false;
-    await tx.user.update({ where: { id: inv.userId }, data: { password: hash } });
+    // OPS-11: stamping the change ends the person's other sessions at their next refresh (lib/auth.ts).
+    await tx.user.update({ where: { id: inv.userId }, data: { password: hash, passwordChangedAt: now } });
     return true;
   });
   if (!used) return gone();
 
-  await auditUpdate(inv.userId, inv.user.name, inv.user.role as Role, "User", inv.userId, { invitation: inv.id }, { passwordSetBy: "invitation", invitation: inv.id }, inv.centreId, clientIp(request));
+  await auditUpdate(inv.userId, inv.user.name, inv.user.role as Role, "User", inv.userId, { invitation: inv.id }, { passwordSetBy: inv.createdById === inv.userId ? "forgot-password" : "invitation", invitation: inv.id }, inv.centreId, clientIp(request));
   return NextResponse.json({ ok: true });
 }

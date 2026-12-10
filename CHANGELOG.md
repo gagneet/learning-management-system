@@ -18,6 +18,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shows them **Approve** and **Reject**. The routes still refuse your own request, another centre's refund and one
   already decided; a refund decided by someone else a moment earlier now answers 409 (was 400).
 
+### Added
+- **Forgot password** (OPS-11, security): a **Forgot password?** link on `/login` and a `/forgot-password` page, shown only
+  when outgoing email is set up (`EMAIL_SERVER_HOST`, `NEXTAUTH_URL`); otherwise the page says "Ask your centre for a new
+  sign-in link" and the route answers 404, so it ships switched off. `POST /api/auth/forgot-password` gives the same
+  answer for every address and does its work after responding; it reuses the invitation link (hashed, single-use,
+  30 minutes, newest revokes older), rate-limits 3 an hour per account and 10 per IP from stored rows, and audits the
+  request and the password set. Setting a password from any link now ends the person's other sessions within 5 minutes.
+  **Migration** `20261214090000_forgot_password` (additive: `User.passwordChangedAt`, table `PasswordResetRequest`).
+
+- **News card for students aged 5 to 13** (NOT-6): their homes have no bell, so badge and level-up notices were never
+  read. Home now shows up to three unread notices (newest first), marked read when shown; more wait for the next visit.
+  Ages 5–8 get a picture per notice, large type and "Well done!" on good news; ages 9–13 a plain list. No card when
+  there is nothing new; students 14+ keep the bell. `lib/student-news.ts`, `components/student-home/NewsCard.tsx`; the
+  bell's icon per type moved to `components/notification-icons.ts` so both share it.
+
 ## [2.5.0] - 2026-12-10
 
 Year 3 lesson plans complete Years 1–6; notifications and alerts made consistent: one server path for notifications, the bell redesigned, and one notice style for inline messages. No migration; no re-seed needed.
