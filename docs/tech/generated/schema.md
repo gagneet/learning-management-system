@@ -673,6 +673,7 @@ erDiagram
     text centreId
     timestamp_3 createdAt
     timestamp_3 updatedAt
+    text rejectionReason
   }
   e50["SLAConfig"] {
     text id PK
@@ -1358,7 +1359,7 @@ erDiagram
 | `Payment` | PostgreSQL table | 11 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `PlatformSetting` | PostgreSQL table | 3 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | yes |
 | `Progress` | PostgreSQL table | 7 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
-| `Refund` | PostgreSQL table | 16 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
+| `Refund` | PostgreSQL table | 17 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261212090000_refund_rejection_reason/migration.sql | yes |
 | `SLAConfig` | PostgreSQL table | 8 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | yes |
 | `Session` | PostgreSQL table | 23 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql, prisma/migrations/20261201030000_tutoring_group_size/migration.sql, prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | yes |
 | `SessionOutcome` | PostgreSQL table | 9 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | yes |

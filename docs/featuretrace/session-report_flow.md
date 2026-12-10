@@ -34,6 +34,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_email_test_ts["email.test.ts<br/><small>sendEmail builds the SMTP transport from the envir…</small>"]
         n_tests_api_session_report_test_ts["session-report.test.ts<br/><small>WF-3f: session reports: built from the wrap-up, he…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -103,6 +104,10 @@ flowchart LR
     n_flow_n_lib_tutoring_session_report_ts_0["wrap-up (register, lessons, outcomes, stars, family note)"]
     n_flow_n_lib_tutoring_session_report_ts_1["ReportBody (client-safe; no database)"]
     n_flow_n_lib_tutoring_session_report_ts_0 --> n_flow_n_lib_tutoring_session_report_ts_1
+    n_flow_n_tests_api_email_test_ts_0["tests"]
+    n_flow_n_tests_api_email_test_ts_0 --> n_lib_email_ts
+    n_flow_n_tests_api_email_test_ts_2["mocked nodemailer.createTransport (global)"]
+    n_lib_email_ts --> n_flow_n_tests_api_email_test_ts_2
     n_flow_n_tests_api_session_report_test_ts_0["tests"]
     n_flow_n_tests_api_session_report_test_ts_0 --> n_lib_tutoring_session_report_db_ts
 
@@ -121,6 +126,7 @@ flowchart LR
     n_lib_email_ts -.- n_lib_tutoring_session_report_db_ts
     n_lib_tutoring_session_report_db_ts -.- n_lib_tutoring_session_report_ts
     n_lib_tutoring_session_report_ts -.- n_app_api_academic_sessions__sessionId__wrap_up_route_ts
+    n_tests_api_email_test_ts -.- n_lib_email_ts
     n_tests_api_session_report_test_ts -.- n_lib_tutoring_session_report_ts
     n_tests_api_session_report_test_ts -.- n_lib_tutoring_session_report_db_ts
     n_tests_api_session_report_test_ts -.- n_app_api_academic_session_reports__id__route_ts
@@ -135,5 +141,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_tutoring_session_report_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_session_report_test_ts testClass
+    class n_tests_api_email_test_ts,n_tests_api_session_report_test_ts testClass
 ```

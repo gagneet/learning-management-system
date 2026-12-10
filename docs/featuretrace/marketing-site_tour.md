@@ -40,6 +40,8 @@
 
 > /docs (template H): a guide to each role's pages, plus the API basics.
 
+**Data flow:** GUIDES (lib/guides.ts) → links (global)
+
 **Related files:**
 - `lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)`
 

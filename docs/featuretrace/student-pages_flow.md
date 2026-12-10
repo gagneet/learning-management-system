@@ -37,6 +37,7 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_level_test_wording_test_ts["level-test-wording.test.ts<br/><small>OPS-9: students read the TERMS name (Level Test), …</small>"]
         n_tests_api_student_goals_actions_test_ts["student-goals-actions.test.ts<br/><small>R2-7: a student finishes, undoes, edits and remove…</small>"]
         n_tests_api_student_goals_tier_test_ts["student-goals-tier.test.ts<br/><small>Goals by age: students 14+ set their own goals; yo…</small>"]
         n_tests_api_student_pages_views_test_ts["student-pages-views.test.ts<br/><small>Student list/detail pages render from their views:…</small>"]
@@ -128,6 +129,11 @@ flowchart LR
     n_app_dashboard_student_assessment_page_tsx --> n_flow_n_lib_student_pages_ts_1
     n_flow_n_lib_student_pages_ts_2["the page's view"]
     n_flow_n_lib_student_pages_ts_1 --> n_flow_n_lib_student_pages_ts_2
+    n_flow_n_tests_api_level_test_wording_test_ts_0["student-facing source files"]
+    n_flow_n_tests_api_level_test_wording_test_ts_1["text check; promotionText"]
+    n_flow_n_tests_api_level_test_wording_test_ts_0 --> n_flow_n_tests_api_level_test_wording_test_ts_1
+    n_flow_n_tests_api_level_test_wording_test_ts_2["wording (global)"]
+    n_flow_n_tests_api_level_test_wording_test_ts_1 --> n_flow_n_tests_api_level_test_wording_test_ts_2
     n_flow_n_tests_api_student_goals_actions_test_ts_0["tests"]
     n_flow_n_tests_api_student_goals_actions_test_ts_1["goalFields (pure) · POST / PATCH / DELETE /api/v1/student-goals (centre-scoped)"]
     n_flow_n_tests_api_student_goals_actions_test_ts_0 --> n_flow_n_tests_api_student_goals_actions_test_ts_1
@@ -150,5 +156,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_student_pages_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_student_goals_actions_test_ts,n_tests_api_student_goals_tier_test_ts,n_tests_api_student_pages_views_test_ts,n_tests_api_student_pages_test_ts testClass
+    class n_tests_api_level_test_wording_test_ts,n_tests_api_student_goals_actions_test_ts,n_tests_api_student_goals_tier_test_ts,n_tests_api_student_pages_views_test_ts,n_tests_api_student_pages_test_ts testClass
 ```

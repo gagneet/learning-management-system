@@ -1,6 +1,6 @@
 # LP-2 The lesson plan for the tutor
 
-**Status (2026-12-10):** In review: PR #154 (on LP-1, PR #149).
+**Status (2026-12-10):** Done (2.3.0, PR #154) (on LP-1, PR #149).
 
 ## Goal
 A tutor can read and teach from a lesson's plan where they already work: the Skill Map step page, the planner when a

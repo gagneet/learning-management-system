@@ -10,9 +10,9 @@ Items carried from `tasks/archive/workflow/NEXT-SESSION.md` and from tasks/READM
 | OPS-4 | Email: set `EMAIL_SERVER_HOST` (+ `_PORT`, `_USER`, `_PASSWORD`, `EMAIL_FROM`) in `.env.production` and in `ecosystem.config.cjs`, so session reports and invitations are emailed; send one test report | P2 | Waiting on the owner's mail account |
 | [OPS-5](OPS-5-review-3.md) | Review 3: what reviews 1 and 2 did not cover | P2 | Todo |
 | OPS-6 | Repolens and featuretrace regenerated after the curriculum work (CUR-1 to CUR-15) | P3 | Done (2.2.1) |
-| [OPS-7](OPS-7-nav-gaps.md) | Menu links: Skill Map for tutors, All Courses for centre admins (supervisor money items were already there) | P2 | In review: PR #150 |
-| [OPS-8](OPS-8-refund-reject.md) | Refunds can be rejected; the Home refund banner opens Transactions | P2 | In review: PR #155 |
-| [OPS-9](OPS-9-level-test-wording.md) | Student screens say Level Test (`TERMS`), not "promotion test" | P3 | In review: PR #157 |
-| [OPS-10](OPS-10-moderation-claim.md) | A draft sent to moderation no longer locks out the second marker; tutors can send work to an assessor | P2 | In review: PR #161 |
+| [OPS-7](OPS-7-nav-gaps.md) | Menu links: Skill Map for tutors, All Courses for centre admins (supervisor money items were already there) | P2 | Done (2.3.0, PR #150) |
+| [OPS-8](OPS-8-refund-reject.md) | Refunds can be rejected; the Home refund banner opens Transactions | P2 | Done (2.3.0, PR #155) |
+| [OPS-9](OPS-9-level-test-wording.md) | Student screens say Level Test (`TERMS`), not "promotion test" | P3 | Done (2.3.0, PR #157) |
+| [OPS-10](OPS-10-moderation-claim.md) | A draft sent to moderation no longer locks out the second marker; tutors can send work to an assessor | P2 | Done (2.3.0, PR #161) |
 | [OPS-11](OPS-11-forgot-password.md) | Forgot password: emailed one-time link (design only) | P2 | Todo (needs sign-off and OPS-4) |
 | [OPS-12](OPS-12-super-admin-scope.md) | Super admin: which pages should show every centre | P3 | Waiting on the owner |

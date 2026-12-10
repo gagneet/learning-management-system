@@ -1,7 +1,7 @@
 {
   "tag": "marking-ownership",
   "generated_by": "repolens featuretrace map",
-  "node_count": 6,
+  "node_count": 7,
   "nodes": [
     {
       "file": "app/api/academic/homework/[id]/route.ts",
@@ -28,6 +28,24 @@
         "lib/marking/ownership-db.ts",
         "lib/marking/tutor-load.ts",
         "lib/marking/load.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marking-ownership.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/api/v1/marking-queue/flag/route.ts",
+      "tag": "marking-ownership",
+      "layer": "router",
+      "description": "OPS-10 POST: a tutor sends their own lesson or homework to the assessor for a second opinion.",
+      "data_flow": "TutorMarkingQueue (\"Send to an assessor\" ticked) → POST /api/v1/marking-queue/flag → tutorMarkSource (tutor's own,",
+      "related": [
+        "lib/marking/ownership-db.ts",
+        "app/api/v1/marking-queue/claim/route.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -182,6 +200,30 @@
     {
       "from": "app/api/v1/marking-queue/claim/route.ts",
       "to": "lib/marking/load.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/marking-queue/flag/route.ts",
+      "to": "POST /api/v1/marking-queue/flag",
+      "type": "data_flow",
+      "label": "TutorMarkingQueue (\"Send to an assessor\" ticked) → POST /api/v1/marking-queue/flag"
+    },
+    {
+      "from": "app/api/v1/marking-queue/flag/route.ts",
+      "to": "tutorMarkSource (tutor's own,",
+      "type": "data_flow",
+      "label": "POST /api/v1/marking-queue/flag → tutorMarkSource (tutor's own,"
+    },
+    {
+      "from": "app/api/v1/marking-queue/flag/route.ts",
+      "to": "lib/marking/ownership-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/marking-queue/flag/route.ts",
+      "to": "app/api/v1/marking-queue/claim/route.ts",
       "type": "related",
       "label": ""
     },

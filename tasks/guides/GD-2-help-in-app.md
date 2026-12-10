@@ -1,6 +1,6 @@
 # GD-2 The guides inside the app
 
-**Status (2026-12-10):** In review: PR #153.
+**Status (2026-12-10):** Done (2.3.0, PR #153).
 
 ## Goal
 A signed-in person opens **Help** and reads the guide for their role, without leaving the app. One source: the Markdown in

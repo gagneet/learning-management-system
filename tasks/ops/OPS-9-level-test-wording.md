@@ -1,6 +1,6 @@
 # OPS-9 Student screens say Level Test, not "promotion test"
 
-**Status (2026-12-10):** In review: PR #157. Labels ux, bug; milestone 6 (Tutoring Core).
+**Status (2026-12-10):** Done (2.3.0, PR #157). Labels ux, bug; milestone 6 (Tutoring Core).
 
 ## Seen in the code (2026-12-10)
 Confirmed, and wider than `lib/student-pages.ts`: the student Home (`lib/student-home.ts` next step, `lib/student-home-data.ts`
