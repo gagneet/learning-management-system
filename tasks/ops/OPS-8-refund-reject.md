@@ -1,6 +1,6 @@
 # OPS-8 Refunds: reject one, and send the Home banner to Transactions
 
-**Status (2026-12-10):** In review. Labels finance, bug; milestone 5 (Operations: Finance, Tickets & Governance).
+**Status (2026-12-10):** In review: PR #155. Labels finance, bug; milestone 5 (Operations: Finance, Tickets & Governance).
 
 ## Seen in the code (2026-12-10)
 - Confirmed: `POST /api/finance/refunds/[id]/approve` is the only decision route. `RefundStatus` already has REJECTED, but
