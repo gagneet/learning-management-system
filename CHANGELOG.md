@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+- Year 5 lesson plans (LP-10): all 14 Year 5 Skill Map steps (8 Mathematics, 6 English) now have a tutor lesson plan,
+  45 minutes each, shown on the step page, in the planner and in the live console. Four English plans read the Year 5
+  passage. Not yet reviewed by a teacher.
+
 - **Year 2 lesson plans** (LP-7): a full plan for each of the 14 Year 2 steps (6 English, 8 Mathematics) in
   `lib/curriculum/plans/english-2.ts` and `maths-2.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
   concrete → pictorial → abstract; English is I do, we do, you do; three English plans read the Year 2 passage. Checked by
