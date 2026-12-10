@@ -1,6 +1,6 @@
 # OPS-15 Seed guard: only the demo mark counts
 
-**Status (2026-12-10):** In review. Follow-up to [OPS-14](OPS-14-demo-and-real-data.md). Labels security, database; milestone 5.
+**Status (2026-12-10):** In review: PR #193. Follow-up to [OPS-14](OPS-14-demo-and-real-data.md). Labels security, database; milestone 5.
 
 ## Why
 OPS-14 part 1 let a centre with no `demo` key count as demo when its slug was one the seed upserts (`main-campus`,
