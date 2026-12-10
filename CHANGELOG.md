@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Year 5 lesson plans (LP-10): all 14 Year 5 Skill Map steps (8 Mathematics, 6 English) now have a tutor lesson plan,
+  45 minutes each, shown on the step page, in the planner and in the live console. Four English plans read the Year 5
+  passage. Not yet reviewed by a teacher.
+
 ## [2.3.0] - 2026-12-10
 
 Lesson plans for tutors (with all of Year 1 written), the role guides and a first-visit tour inside the app, and fixes for the
