@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Help in the app** (GD-2): **Help** in the account menu opens the guide for your role at `/docs/<role>` (student, parent,
+  tutor, assessor, supervisor, centre admin, finance admin, super admin, and the two tours). The pages are rendered from
+  the Markdown in `docs/user-guides/roles/` (a small built-in parser: no new dependency, raw HTML is shown as text), need no
+  sign-in, and wide tables scroll inside their own box. `/docs` links each role section to its full guide.
+
 ## [2.2.2] - 2026-12-10
 
 Security release: no open Dependabot alerts remain.

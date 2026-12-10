@@ -24,7 +24,7 @@ Your centre sets up your account. You sign in with your email address, not a use
 
 To see the password you typed, press the eye button next to it. If you forget your password, ask your centre.
 
-To sign out, open your account menu (your initials or picture) and press **Sign out**.
+To sign out, open your account menu (your initials or picture) and press **Sign out**. **Help** in the same menu opens this guide.
 
 ### On a centre computer
 

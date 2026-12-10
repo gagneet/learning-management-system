@@ -1,11 +1,14 @@
 // @featuretrace:marketing-site — /docs (template H): a guide to each role's pages, plus the API basics.
+// @featuretrace:user-guides — GD-2: each role section links to its full guide at /docs/<role>.
 // Layer: frontend
+// Data flow: GUIDES (lib/guides.ts) → links (global)
 // Related: lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/templates";
 import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { Bullets, Callout, DocSection, SubHeading, Terms, proseLink } from "@/components/marketing/Prose";
+import { GUIDES } from "@/lib/guides";
 
 export const metadata: Metadata = {
   title: "Documentation | AetherLearn",
@@ -34,6 +37,12 @@ export default function DocsPage() {
             your role; the menu on the left (or along the top for parents and younger students) lists everything else you can open. The back button at the
             top of each page takes you one level up.
           </p>
+          <p>Full guides, step by step:</p>
+          <Bullets
+            items={GUIDES.map((g) => (
+              <Link key={g.slug} href={`/docs/${g.slug}`} className={proseLink}>{g.title}</Link>
+            ))}
+          />
           <Callout title="Shared devices at the centre">
             Staff can mark a centre tablet or computer as a shared device (in Settings, or from the sign-in page). Students who leave a shared device idle are
             signed out after 4 minutes, or 12 minutes during a live session.
@@ -53,6 +62,7 @@ export default function DocsPage() {
               { term: "My Students", detail: "Everyone in your courses or booked into your sessions (the same students as on your Home), with each one's levels, assessments and history; promote a student after a promotion test." },
             ]}
           />
+          <p><Link href="/docs/tutor" className={proseLink}>Read the full tutor guide</Link></p>
         </DocSection>
 
         <DocSection id="students" title="For students">
@@ -65,6 +75,7 @@ export default function DocsPage() {
               { term: "My Achievements", detail: "Your levels, mastery points, badges, stars from your tutor and the prize shelf (if your centre uses rewards)." },
             ]}
           />
+          <p><Link href="/docs/student" className={proseLink}>Read the full student guide</Link></p>
         </DocSection>
 
         <DocSection id="parents" title="For parents">
@@ -77,6 +88,7 @@ export default function DocsPage() {
               { term: "Support Tickets", detail: "Ask your centre a question and follow the reply." },
             ]}
           />
+          <p><Link href="/docs/parent" className={proseLink}>Read the full parent guide</Link></p>
         </DocSection>
 
         <DocSection id="staff" title="For centre staff">
