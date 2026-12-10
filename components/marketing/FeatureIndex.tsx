@@ -23,7 +23,7 @@ export function FeatureIndex() {
             Hybrid sessions, levels by ability, rewards for mastery, fees and the controls around them. Each page says what the feature does today.
           </p>
           <div>
-            <Link href="/contact" className={pillPrimary}>
+            <Link href="/contact#book" className={pillPrimary}>
               Book a demo
             </Link>
           </div>
