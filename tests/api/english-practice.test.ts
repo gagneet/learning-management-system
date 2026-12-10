@@ -13,7 +13,7 @@ import type { LessonPlan } from "@/lib/curriculum/lesson-plan";
 import { checkOneAnswer } from "@/lib/exercises";
 
 /** The highest school year whose English steps have their practice bank written (F = 0). Raised by each band's PR. */
-const WRITTEN_TO_YEAR = 2;
+const WRITTEN_TO_YEAR = 6;
 
 const quickCheck = (s: StepDef): Set<string> => new Set(s.items(0).map((i) => questionKey(i.question, i.options)));
 const written = ENGLISH_STEPS.filter((s) => s.year <= WRITTEN_TO_YEAR);
