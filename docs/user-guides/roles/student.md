@@ -47,6 +47,7 @@ The page says **Hi** and your first name, then "Here is your plan for today."
 - **My reading path** (or the path for your subject) shows stones. Every stone is a lesson you finished.
 - **My stars** shows how many stars you have. Press it to see all your awards. If your tutor left a kind note, it shows here too.
 - If you asked for help, a red card says **Help is coming** and "Your tutor knows. They are coming."
+- **News** shows new messages for you, such as a new badge or moving up a level, each with a picture. Good news says **Well done!** Press a message to see more. Each message shows once: next time it is gone. The card is not there when there is no news.
 
 If there is no lesson today, the page says "No lesson today. Have a great day!"
 
@@ -57,6 +58,7 @@ The buttons on the side are **Home**, **Learn** (your homework), **Stars** (your
 The page says **Hey** and your first name, "ready for today?". Under it is today's lesson, your tutor, the time and the place.
 
 - **Today's plan** lists the steps for today's lesson and how many are done. The big button says **Continue:** and the name of your next step.
+- **News** lists up to three new messages for you, such as a badge you earned or a new level. Press one to open it. Each message shows once. The card is not there when there is no news.
 - **Homework** shows up to three pieces. **See all** opens the Homework page.
 - A coloured card shows your subject and level, how many of its lessons you have mastered and what comes next. **See my levels** opens your full progress.
 - **From your tutor** shows your tutor's latest note.
