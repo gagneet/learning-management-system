@@ -94,7 +94,7 @@ or icon with a text alternative, never colour alone.
 >>>>>>> notifications/not-4-confirm
 | [NOT-6](NOT-6-student-notices.md) | Students aged 5–13 see what is sent to them: News card | Done (2.6.0) |
 | [NOT-7](NOT-7-email.md) | Email goes through `notify()`; one plain-text layout | Todo (after OPS-1) |
-| [NOT-8](NOT-8-empty-states.md) | Empty-state wording sweep | In review (PR #TBD) |
+| [NOT-8](NOT-8-empty-states.md) | Empty-state wording sweep | In review (PR #200) |
 
 Every slice: tests first (negative → positive → edge), strict TS, function lens before editing shared helpers,
 `@featuretrace:notifications` on each file in the chain.
