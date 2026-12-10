@@ -28,6 +28,15 @@ describe("copyContentData / copiedFromOf", () => {
   });
 });
 
+describe("planHash", () => {
+  it("is the same whatever the key order (code object or a jsonb round-trip)", () => {
+    const reordered = JSON.parse(JSON.stringify({ minutes: PLAN.minutes, version: 1, ...PLAN }));
+    const shuffled = Object.fromEntries(Object.entries(reordered).reverse());
+    expect(planHash(shuffled)).toBe(planHash(PLAN));
+    expect(planHash({ ...PLAN, objective: "x" })).not.toBe(planHash(PLAN));
+  });
+});
+
 describe("platformChanged", () => {
   const copy = copyContentData(null, PLAN, "p1", NOW);
   it("false while the platform plan is the one copied", () => expect(platformChanged(copy, { ...PLAN })).toBe(false));

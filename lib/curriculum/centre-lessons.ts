@@ -22,9 +22,15 @@ export interface CopiedFrom {
   copiedAt: string;
 }
 
+/** JSON with object keys sorted, so the same plan gives the same text whether it came from code or from jsonb. */
+const canonical = (v: unknown): string =>
+  Array.isArray(v) ? `[${v.map(canonical).join(",")}]`
+  : isObject(v) ? `{${Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`
+  : JSON.stringify(v);
+
 /** A short fingerprint of a plan, to tell later whether the platform plan changed. */
 export function planHash(plan: LessonPlan | null): string | null {
-  return plan ? createHash("sha256").update(JSON.stringify(plan)).digest("hex").slice(0, 16) : null;
+  return plan ? createHash("sha256").update(canonical(plan)).digest("hex").slice(0, 16) : null;
 }
 
 /** The copy's contentData: the platform's other keys, the platform plan (or none) and the copied-from marker. */

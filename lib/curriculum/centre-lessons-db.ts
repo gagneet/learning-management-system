@@ -83,6 +83,8 @@ export async function copyLessonToCentre(platformId: string, centreId: string, n
     const row = existing
       ? await tx.ageAssessmentLesson.update({ where: { id: existing.id }, data: fields, select: { id: true } })
       : await tx.ageAssessmentLesson.create({ data: { ...fields, ...key, centreId }, select: { id: true } });
+    // A copy brought back starts from the platform's Quick Check again: its earlier exercises stay switched off.
+    if (existing) await tx.exercise.updateMany({ where: { ageLessonId: row.id }, data: { isActive: false } });
     const exercises: { id: string }[] = [];
     for (const { id: _id, ...e } of platform.exercises) {
       exercises.push(
