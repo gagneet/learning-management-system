@@ -13,8 +13,9 @@ Featuretrace tag: `lesson-plans` (new). Names: add any new name to `lib/curricul
 - Years 1–6 already have 84 Skill Map steps: 6 English and 8 Mathematics per year (`lib/curriculum/english.ts`, `maths.ts`).
   Each is a level lesson (`AgeAssessmentLesson.skillStepId`) with a four-question Quick Check, a hint and a worked solution
   per question, and a printable Practice Sheet (CUR-11).
-- Science, Reading and Writing have 6 lessons per band and STEM 5 projects per band (`prisma/seed-level-exercises.ts`), not
-  in the Skill Map and with no curriculum codes (CUR-12).
+- Science, Reading and Writing have 6 lessons per band and STEM 5 projects per band (`prisma/seed-level-exercises.ts`). CUR-12
+  makes each a Skill Map step with v9.0 codes (`lib/curriculum/bands.ts`, codes such as `SC-BIO-FA`); their plans are keyed
+  by those step codes and fit 45 minutes.
 - `AgeAssessmentLesson.contentData` (Json, nullable) is unused by the screens. `POST /api/v1/assessment-levels/[id]/lessons`
   already writes centre-authored lessons, which supersede the platform lesson with the same key for that centre
   (`lib/academic/curriculum.ts`).
@@ -33,11 +34,17 @@ Practice Sheet.
 | [LP-4](LP-4-paper-pack.md) | Paper lesson pack: worksheet in three tiers, answer key, tutor plan on one page | UI | LP-1 | Todo |
 | [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | Todo |
 | [LP-6](LP-6-content-year-1.md) | Content: Year 1, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (2.3.0, PR #160) |
-| LP-7 | Content: Year 2 (same as LP-6) | Content | LP-1 | Todo |
+| [LP-7](LP-7-content-year-2.md) | Content: Year 2, English 6 + Mathematics 8 lessons | Content | LP-1 | In review: PR #163 |
 | LP-8 | Content: Year 3 | Content | LP-1 | Todo |
+<<<<<<< HEAD
 | LP-9 | Content: Year 4 | Content | LP-1 | Todo |
-| LP-10 | Content: Year 5 | Content | LP-1 | Todo |
+| [LP-10](LP-10-content-year-5.md) | Content: Year 5 | Content | LP-1 | In review: PR #168 |
 | LP-11 | Content: Year 6 | Content | LP-1 | Todo |
+=======
+| [LP-9](LP-9-content-year-4.md) | Content: Year 4, English 6 + Mathematics 8 lessons | Content | LP-1 | In review: PR #164 |
+| LP-10 | Content: Year 5 | Content | LP-1 | Todo |
+| [LP-11](LP-11-content-year-6.md) | Content: Year 6 | Content | LP-1 | In review: PR #165 |
+>>>>>>> origin/master
 | [LP-12](LP-12-stem-science.md) | Content: STEM and Science, Foundation–Year 2 and Years 3–5 bands (+ Year 6 from the 6–8 band) | Content | LP-1, CUR-12 | Todo |
 | LP-13 | Content: Reading and Writing, the same bands as LP-12 | Content | LP-1, CUR-12 | Todo |
 

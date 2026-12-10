@@ -39,8 +39,16 @@ flowchart LR
     subgraph n_domain["🏛 Domain"]
         n_lib_curriculum_lesson_plan_ts{{"lesson-plan.ts<br/><small>One LessonPlan shape for every level lesson: valid…</small>"}}
         n_lib_curriculum_plans_english_1_ts{{"english-1.ts<br/><small>Year 1 English lesson plans (LP-6), one per Skill …</small>"}}
+        n_lib_curriculum_plans_english_2_ts{{"english-2.ts<br/><small>Year 2 English lesson plans (LP-7), one per Skill …</small>"}}
+        n_lib_curriculum_plans_english_4_ts{{"english-4.ts<br/><small>Year 4 English lesson plans (LP-9), one per Skill …</small>"}}
+        n_lib_curriculum_plans_english_5_ts{{"english-5.ts<br/><small>Year 5 English lesson plans (LP-10), one per Skill…</small>"}}
+        n_lib_curriculum_plans_english_6_ts{{"english-6.ts<br/><small>Year 6 English lesson plans (LP-11), one per Skill…</small>"}}
         n_lib_curriculum_plans_index_ts{{"index.ts<br/><small>Every platform lesson plan, keyed by Skill Map ste…</small>"}}
         n_lib_curriculum_plans_maths_1_ts{{"maths-1.ts<br/><small>Year 1 Mathematics lesson plans (LP-6), one per Sk…</small>"}}
+        n_lib_curriculum_plans_maths_2_ts{{"maths-2.ts<br/><small>Year 2 Mathematics lesson plans (LP-7), one per Sk…</small>"}}
+        n_lib_curriculum_plans_maths_4_ts{{"maths-4.ts<br/><small>Year 4 Mathematics lesson plans (LP-9), one per Sk…</small>"}}
+        n_lib_curriculum_plans_maths_5_ts{{"maths-5.ts<br/><small>Year 5 Mathematics lesson plans (LP-10), one per S…</small>"}}
+        n_lib_curriculum_plans_maths_6_ts{{"maths-6.ts<br/><small>Year 6 Mathematics lesson plans (LP-11), one per S…</small>"}}
         n_lib_curriculum_student_lesson_ts{{"student-lesson.ts<br/><small>The online lesson for the student (LP-3): Learn → …</small>"}}
     end
     style n_domain fill:#e9d5ff,color:#4c1d95
@@ -159,6 +167,26 @@ flowchart LR
     n_flow_n_lib_curriculum_plans_english_1_ts_0 --> n_flow_n_lib_curriculum_plans_english_1_ts_1
     n_flow_n_lib_curriculum_plans_english_1_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
     n_flow_n_lib_curriculum_plans_english_1_ts_1 --> n_flow_n_lib_curriculum_plans_english_1_ts_2
+    n_flow_n_lib_curriculum_plans_english_2_ts_0["ENGLISH_2_PLANS"]
+    n_flow_n_lib_curriculum_plans_english_2_ts_1["PLATFORM_PLANS"]
+    n_flow_n_lib_curriculum_plans_english_2_ts_0 --> n_flow_n_lib_curriculum_plans_english_2_ts_1
+    n_flow_n_lib_curriculum_plans_english_2_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
+    n_flow_n_lib_curriculum_plans_english_2_ts_1 --> n_flow_n_lib_curriculum_plans_english_2_ts_2
+    n_flow_n_lib_curriculum_plans_english_4_ts_0["ENGLISH_4_PLANS"]
+    n_flow_n_lib_curriculum_plans_english_4_ts_1["PLATFORM_PLANS"]
+    n_flow_n_lib_curriculum_plans_english_4_ts_0 --> n_flow_n_lib_curriculum_plans_english_4_ts_1
+    n_flow_n_lib_curriculum_plans_english_4_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
+    n_flow_n_lib_curriculum_plans_english_4_ts_1 --> n_flow_n_lib_curriculum_plans_english_4_ts_2
+    n_flow_n_lib_curriculum_plans_english_5_ts_0["ENGLISH_5_PLANS"]
+    n_flow_n_lib_curriculum_plans_english_5_ts_1["PLATFORM_PLANS"]
+    n_flow_n_lib_curriculum_plans_english_5_ts_0 --> n_flow_n_lib_curriculum_plans_english_5_ts_1
+    n_flow_n_lib_curriculum_plans_english_5_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
+    n_flow_n_lib_curriculum_plans_english_5_ts_1 --> n_flow_n_lib_curriculum_plans_english_5_ts_2
+    n_flow_n_lib_curriculum_plans_english_6_ts_0["ENGLISH_6_PLANS"]
+    n_flow_n_lib_curriculum_plans_english_6_ts_1["PLATFORM_PLANS"]
+    n_flow_n_lib_curriculum_plans_english_6_ts_0 --> n_flow_n_lib_curriculum_plans_english_6_ts_1
+    n_flow_n_lib_curriculum_plans_english_6_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
+    n_flow_n_lib_curriculum_plans_english_6_ts_1 --> n_flow_n_lib_curriculum_plans_english_6_ts_2
     n_flow_n_lib_curriculum_plans_index_ts_0["plans/<subject>-<year>.ts"]
     n_flow_n_lib_curriculum_plans_index_ts_1["PLATFORM_PLANS"]
     n_flow_n_lib_curriculum_plans_index_ts_0 --> n_flow_n_lib_curriculum_plans_index_ts_1
@@ -169,6 +197,26 @@ flowchart LR
     n_flow_n_lib_curriculum_plans_maths_1_ts_0 --> n_flow_n_lib_curriculum_plans_maths_1_ts_1
     n_flow_n_lib_curriculum_plans_maths_1_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
     n_flow_n_lib_curriculum_plans_maths_1_ts_1 --> n_flow_n_lib_curriculum_plans_maths_1_ts_2
+    n_flow_n_lib_curriculum_plans_maths_2_ts_0["MATHS_2_PLANS"]
+    n_flow_n_lib_curriculum_plans_maths_2_ts_1["PLATFORM_PLANS"]
+    n_flow_n_lib_curriculum_plans_maths_2_ts_0 --> n_flow_n_lib_curriculum_plans_maths_2_ts_1
+    n_flow_n_lib_curriculum_plans_maths_2_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
+    n_flow_n_lib_curriculum_plans_maths_2_ts_1 --> n_flow_n_lib_curriculum_plans_maths_2_ts_2
+    n_flow_n_lib_curriculum_plans_maths_4_ts_0["MATHS_4_PLANS"]
+    n_flow_n_lib_curriculum_plans_maths_4_ts_1["PLATFORM_PLANS"]
+    n_flow_n_lib_curriculum_plans_maths_4_ts_0 --> n_flow_n_lib_curriculum_plans_maths_4_ts_1
+    n_flow_n_lib_curriculum_plans_maths_4_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
+    n_flow_n_lib_curriculum_plans_maths_4_ts_1 --> n_flow_n_lib_curriculum_plans_maths_4_ts_2
+    n_flow_n_lib_curriculum_plans_maths_5_ts_0["MATHS_5_PLANS"]
+    n_flow_n_lib_curriculum_plans_maths_5_ts_1["PLATFORM_PLANS"]
+    n_flow_n_lib_curriculum_plans_maths_5_ts_0 --> n_flow_n_lib_curriculum_plans_maths_5_ts_1
+    n_flow_n_lib_curriculum_plans_maths_5_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
+    n_flow_n_lib_curriculum_plans_maths_5_ts_1 --> n_flow_n_lib_curriculum_plans_maths_5_ts_2
+    n_flow_n_lib_curriculum_plans_maths_6_ts_0["MATHS_6_PLANS"]
+    n_flow_n_lib_curriculum_plans_maths_6_ts_1["PLATFORM_PLANS"]
+    n_flow_n_lib_curriculum_plans_maths_6_ts_0 --> n_flow_n_lib_curriculum_plans_maths_6_ts_1
+    n_flow_n_lib_curriculum_plans_maths_6_ts_2["lessonPlanOf (platform lessons), seed contentData (global)"]
+    n_flow_n_lib_curriculum_plans_maths_6_ts_1 --> n_flow_n_lib_curriculum_plans_maths_6_ts_2
     n_flow_n_lib_curriculum_student_lesson_db_ts_0["AgeAssessmentLesson (own centre or platform) + StudentAgeAssessment (own level) | SessionPlanItem (own)"]
     n_flow_n_lib_curriculum_student_lesson_db_ts_1["effectivePlanLessons"]
     n_flow_n_lib_curriculum_student_lesson_db_ts_0 --> n_flow_n_lib_curriculum_student_lesson_db_ts_1
@@ -191,12 +239,14 @@ flowchart LR
     n_flow_n_lib_tutoring_workspace_ts_2["StudentSessionEnrollment + SessionPlanItem + own AttendanceRecord (centre-scoped)"]
     n_flow_n_lib_tutoring_workspace_ts_1 --> n_flow_n_lib_tutoring_workspace_ts_2
     n_flow_n_prisma_seed_curriculum_ts_0["lib/curriculum (steps, papers, plans)"]
-    n_flow_n_prisma_seed_curriculum_ts_1["SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"]
+    n_flow_n_prisma_seed_curriculum_ts_1["seedTree (English, Maths; band steps via seed-level-exercises)"]
     n_flow_n_prisma_seed_curriculum_ts_0 --> n_flow_n_prisma_seed_curriculum_ts_1
-    n_flow_n_prisma_seed_curriculum_ts_2["prisma/seed.ts"]
+    n_flow_n_prisma_seed_curriculum_ts_2["SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"]
     n_flow_n_prisma_seed_curriculum_ts_1 --> n_flow_n_prisma_seed_curriculum_ts_2
-    n_flow_n_prisma_seed_curriculum_ts_3["AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)"]
+    n_flow_n_prisma_seed_curriculum_ts_3["prisma/seed.ts"]
     n_flow_n_prisma_seed_curriculum_ts_2 --> n_flow_n_prisma_seed_curriculum_ts_3
+    n_flow_n_prisma_seed_curriculum_ts_4["AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)"]
+    n_flow_n_prisma_seed_curriculum_ts_3 --> n_flow_n_prisma_seed_curriculum_ts_4
     n_flow_n_tests_api_lesson_plan_content_test_ts_0["tests"]
     n_flow_n_tests_api_lesson_plan_content_test_ts_1["PLATFORM_PLANS (lib/curriculum/plans) · studentView · step Quick Checks (global)"]
     n_flow_n_tests_api_lesson_plan_content_test_ts_0 --> n_flow_n_tests_api_lesson_plan_content_test_ts_1
@@ -240,8 +290,16 @@ flowchart LR
     n_lib_curriculum_lesson_plan_ts -.- n_lib_curriculum_plans_index_ts
     n_lib_curriculum_lesson_plan_ts -.- n_prisma_seed_curriculum_ts
     n_lib_curriculum_plans_english_1_ts -.- n_lib_curriculum_plans_index_ts
+    n_lib_curriculum_plans_english_2_ts -.- n_lib_curriculum_plans_index_ts
+    n_lib_curriculum_plans_english_4_ts -.- n_lib_curriculum_plans_index_ts
+    n_lib_curriculum_plans_english_5_ts -.- n_lib_curriculum_plans_index_ts
+    n_lib_curriculum_plans_english_6_ts -.- n_lib_curriculum_plans_index_ts
     n_lib_curriculum_plans_index_ts -.- n_prisma_seed_curriculum_ts
     n_lib_curriculum_plans_maths_1_ts -.- n_lib_curriculum_plans_index_ts
+    n_lib_curriculum_plans_maths_2_ts -.- n_lib_curriculum_plans_index_ts
+    n_lib_curriculum_plans_maths_4_ts -.- n_lib_curriculum_plans_index_ts
+    n_lib_curriculum_plans_maths_5_ts -.- n_lib_curriculum_plans_index_ts
+    n_lib_curriculum_plans_maths_6_ts -.- n_lib_curriculum_plans_index_ts
     n_lib_curriculum_student_lesson_db_ts -.- n_lib_curriculum_lesson_plan_db_ts
     n_lib_curriculum_student_lesson_db_ts -.- n_lib_curriculum_student_lesson_ts
     n_lib_curriculum_student_lesson_ts -.- n_lib_curriculum_lesson_plan_ts
@@ -259,7 +317,7 @@ flowchart LR
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_curriculum_lesson_plan_db_ts,n_lib_curriculum_student_lesson_db_ts,n_lib_tutoring_work_record_ts,n_lib_tutoring_workspace_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_curriculum_lesson_plan_ts,n_lib_curriculum_plans_english_1_ts,n_lib_curriculum_plans_index_ts,n_lib_curriculum_plans_maths_1_ts,n_lib_curriculum_student_lesson_ts domainClass
+    class n_lib_curriculum_lesson_plan_ts,n_lib_curriculum_plans_english_1_ts,n_lib_curriculum_plans_english_2_ts,n_lib_curriculum_plans_english_4_ts,n_lib_curriculum_plans_english_5_ts,n_lib_curriculum_plans_english_6_ts,n_lib_curriculum_plans_index_ts,n_lib_curriculum_plans_maths_1_ts,n_lib_curriculum_plans_maths_2_ts,n_lib_curriculum_plans_maths_4_ts,n_lib_curriculum_plans_maths_5_ts,n_lib_curriculum_plans_maths_6_ts,n_lib_curriculum_student_lesson_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
     class n_tests_api_lesson_plan_content_test_ts,n_tests_api_lesson_plan_view_test_ts,n_tests_api_lesson_plan_test_ts,n_tests_api_student_lesson_page_test_ts,n_tests_api_student_lesson_route_test_ts,n_tests_api_student_lesson_test_ts testClass
     classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e

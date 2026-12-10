@@ -33,7 +33,9 @@ export default async function StudentLessonPage({
   const { item, placementId, lesson } = found;
   const backHref = item
     ? `/dashboard/student/session/${item.sessionId}`
-    : `/dashboard/student/assessment/${placementId}/lesson/${lesson.id}`;
+    : placementId
+      ? `/dashboard/student/assessment/${placementId}/lesson/${lesson.id}`
+      : "/dashboard/student/assessment";
   // From a plan item the Quick Check is filed under the session; from the level page it leads back to the lesson page.
   const quickCheckHref = found.quickCheckId
     ? `/dashboard/student/exercises/${found.quickCheckId}?${item ? `enrollment=${item.enrollmentId}` : `back=${encodeURIComponent(backHref)}`}`

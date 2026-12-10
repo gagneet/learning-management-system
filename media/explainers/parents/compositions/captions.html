@@ -1,0 +1,69 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+    }
+    /* One group at a time, full-width and centred; the box sits inside the title-safe area. */
+    .cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 112px;
+      text-align: center;
+    }
+    .cap span.box {
+      display: inline-block;
+      max-width: 1500px;
+      padding: 14px 34px 16px;
+      background: #fff;
+      border: 3px solid #e8e4dc;
+      border-radius: 22px;
+      color: #1c2430;
+      font-size: 46px;
+      font-weight: 600;
+      line-height: 1.2;
+      box-shadow: 0 6px 18px rgba(28, 36, 48, 0.1);
+    }
+    .cap b {
+      color: #3a3190;
+      font-weight: 700;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap-1" class="clip cap" data-start="0.3" data-duration="4.6"><span class="box">Your centre emails you a link: <b>Set your password for AetherLearn</b>.</span></div>
+    <div id="cap-2" class="clip cap" data-start="5.2" data-duration="4.0"><span class="box">Choose a password, type it again, press <b>Set password</b>.</span></div>
+    <div id="cap-3" class="clip cap" data-start="9.5" data-duration="3.9"><span class="box">Then sign in with your email and new password.</span></div>
+    <div id="cap-4" class="clip cap" data-start="13.9" data-duration="3.6"><span class="box">The <b>Overview</b>: your children, at a glance.</span></div>
+    <div id="cap-5" class="clip cap" data-start="17.8" data-duration="4.5"><span class="box"><b>How Jane is going</b>: her Year level, beside the age-expected one.</span></div>
+    <div id="cap-6" class="clip cap" data-start="22.6" data-duration="4.5"><span class="box">A chart shows her level against age-expected, term by term.</span></div>
+    <div id="cap-7" class="clip cap" data-start="27.5" data-duration="5.8"><span class="box">Two children? Switch with the name at the top right.</span></div>
+    <div id="cap-8" class="clip cap" data-start="33.9" data-duration="4.0"><span class="box">Can't make a session? Press <b>Absent or late?</b></span></div>
+    <div id="cap-9" class="clip cap" data-start="38.3" data-duration="4.4"><span class="box">Choose <b>Absent</b> or <b>Will be late</b>.</span></div>
+    <div id="cap-10" class="clip cap" data-start="43.0" data-duration="4.3"><span class="box">The tutor is told at once, and a catch-up is ready afterwards.</span></div>
+    <div id="cap-11" class="clip cap" data-start="47.9" data-duration="4.4"><span class="box">After each session, its page shows what Jane worked on.</span></div>
+    <div id="cap-12" class="clip cap" data-start="52.6" data-duration="3.7"><span class="box">Plus <b>Notes from the tutor</b>.</span></div>
+    <div id="cap-13" class="clip cap" data-start="56.6" data-duration="3.7"><span class="box">A question? Press <b>Ask about this session</b>.</span></div>
+    <div id="cap-14" class="clip cap" data-start="60.9" data-duration="4.8"><span class="box"><b>Year Levels &amp; Progress</b>: each subject, lesson by lesson.</span></div>
+    <div id="cap-15" class="clip cap" data-start="66.0" data-duration="5.1"><span class="box">Every move up, with its date and test score.</span></div>
+    <div id="cap-16" class="clip cap" data-start="71.9" data-duration="4.4"><span class="box"><b>Payments</b>: what's outstanding, and when it's due.</span></div>
+    <div id="cap-17" class="clip cap" data-start="76.6" data-duration="4.5"><span class="box">Filter by <b>All</b>, <b>To pay</b> or <b>Paid</b>.</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Each group is a clip (the runtime hides it outside its window); only its box fades.
+    document.querySelectorAll("#root .cap").forEach((g) => {
+      const s = parseFloat(g.dataset.start), e = s + parseFloat(g.dataset.duration);
+      const box = g.querySelector(".box");
+      tl.fromTo(box, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, s);
+      tl.to(box, { opacity: 0, duration: 0.12, ease: "power2.in" }, e - 0.12);
+    });
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

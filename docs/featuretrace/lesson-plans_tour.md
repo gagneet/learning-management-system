@@ -11,7 +11,7 @@
 |--------|--------|
 | Tables | `ActivityLog` |
 | Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/lesson-plan-content.test.ts`, `tests/api/lesson-plan-view.test.ts`, `tests/api/lesson-plan.test.ts`, `tests/api/lesson-player.test.ts`, `tests/api/seed-curriculum.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/student-lesson-page.test.ts`, `tests/api/student-lesson-route.test.ts`, `tests/api/student-lesson.test.ts`, `tests/api/tutoring-work-record.test.ts`, `tests/api/tutoring-workspace.test.ts` |
-| Files in chain | 30 |
+| Files in chain | 38 |
 
 ---
 
@@ -296,7 +296,55 @@
 
 ---
 
-**Step 21** — `lib/curriculum/plans/index.ts`
+**Step 21** — `lib/curriculum/plans/english-2.ts`
+
+> Year 2 English lesson plans (LP-7), one per Skill Map step, written for AetherLearn.
+
+**Data flow:** ENGLISH_2_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)
+
+**Related files:**
+- `lib/curriculum/plans/index.ts`
+- `lib/curriculum/english.ts`
+
+---
+
+**Step 22** — `lib/curriculum/plans/english-4.ts`
+
+> Year 4 English lesson plans (LP-9), one per Skill Map step, written for AetherLearn.
+
+**Data flow:** ENGLISH_4_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)
+
+**Related files:**
+- `lib/curriculum/plans/index.ts`
+- `lib/curriculum/english.ts`
+
+---
+
+**Step 23** — `lib/curriculum/plans/english-5.ts`
+
+> Year 5 English lesson plans (LP-10), one per Skill Map step, written for AetherLearn.
+
+**Data flow:** ENGLISH_5_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)
+
+**Related files:**
+- `lib/curriculum/plans/index.ts`
+- `lib/curriculum/english.ts`
+
+---
+
+**Step 24** — `lib/curriculum/plans/english-6.ts`
+
+> Year 6 English lesson plans (LP-11), one per Skill Map step, written for AetherLearn.
+
+**Data flow:** ENGLISH_6_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)
+
+**Related files:**
+- `lib/curriculum/plans/index.ts`
+- `lib/curriculum/english.ts`
+
+---
+
+**Step 25** — `lib/curriculum/plans/index.ts`
 
 > Every platform lesson plan, keyed by Skill Map step code.
 
@@ -308,7 +356,7 @@
 
 ---
 
-**Step 22** — `lib/curriculum/plans/maths-1.ts`
+**Step 26** — `lib/curriculum/plans/maths-1.ts`
 
 > Year 1 Mathematics lesson plans (LP-6), one per Skill Map step, written for AetherLearn.
 
@@ -320,7 +368,55 @@
 
 ---
 
-**Step 23** — `lib/curriculum/student-lesson.ts`
+**Step 27** — `lib/curriculum/plans/maths-2.ts`
+
+> Year 2 Mathematics lesson plans (LP-7), one per Skill Map step, written for AetherLearn.
+
+**Data flow:** MATHS_2_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)
+
+**Related files:**
+- `lib/curriculum/plans/index.ts`
+- `lib/curriculum/maths.ts`
+
+---
+
+**Step 28** — `lib/curriculum/plans/maths-4.ts`
+
+> Year 4 Mathematics lesson plans (LP-9), one per Skill Map step, written for AetherLearn.
+
+**Data flow:** MATHS_4_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)
+
+**Related files:**
+- `lib/curriculum/plans/index.ts`
+- `lib/curriculum/maths.ts`
+
+---
+
+**Step 29** — `lib/curriculum/plans/maths-5.ts`
+
+> Year 5 Mathematics lesson plans (LP-10), one per Skill Map step, written for AetherLearn.
+
+**Data flow:** MATHS_5_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)
+
+**Related files:**
+- `lib/curriculum/plans/index.ts`
+- `lib/curriculum/maths.ts`
+
+---
+
+**Step 30** — `lib/curriculum/plans/maths-6.ts`
+
+> Year 6 Mathematics lesson plans (LP-11), one per Skill Map step, written for AetherLearn.
+
+**Data flow:** MATHS_6_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)
+
+**Related files:**
+- `lib/curriculum/plans/index.ts`
+- `lib/curriculum/maths.ts`
+
+---
+
+**Step 31** — `lib/curriculum/student-lesson.ts`
 
 > The online lesson for the student (LP-3): Learn → See it → Try one → Quick Check, shaped by age tier.
 
@@ -336,14 +432,15 @@
 
 ### 🌱 Seed Layer
 
-**Step 24** — `prisma/seed-curriculum.ts`
+**Step 32** — `prisma/seed-curriculum.ts`
 
 > skillLessons puts a step's platform lesson plan in its lesson's contentData.
 
-**Data flow:** lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)
+**Data flow:** lib/curriculum (steps, papers, plans) → seedTree (English, Maths; band steps via seed-level-exercises) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)
 
 **Related files:**
 - `prisma/seed.ts`
+- `lib/curriculum/bands.ts`
 - `prisma/seed-level-exercises.ts`
 - `lib/curriculum/index.ts`
 - `lib/curriculum/papers.ts`
@@ -352,7 +449,7 @@
 
 ### 🧪 Test Layer
 
-**Step 25** — `tests/api/lesson-plan-content.test.ts`
+**Step 33** — `tests/api/lesson-plan-content.test.ts`
 
 > LP-6: checks on platform lesson plan content. The general rules run on every plan in
 
@@ -360,7 +457,7 @@
 
 ---
 
-**Step 26** — `tests/api/lesson-plan-view.test.ts`
+**Step 34** — `tests/api/lesson-plan-view.test.ts`
 
 > LP-2: the lesson plan for the tutor (route, centre copy, view).
 
@@ -368,7 +465,7 @@
 
 ---
 
-**Step 27** — `tests/api/lesson-plan.test.ts`
+**Step 35** — `tests/api/lesson-plan.test.ts`
 
 > LP-1: one LessonPlan shape, validated, stored in AgeAssessmentLesson.contentData; platform plans in code.
 
@@ -376,7 +473,7 @@
 
 ---
 
-**Step 28** — `tests/api/student-lesson-page.test.ts`
+**Step 36** — `tests/api/student-lesson-page.test.ts`
 
 > LP-3: the student lesson page's payload (studentView only), its way in and its edges.
 
@@ -388,7 +485,7 @@
 
 ---
 
-**Step 29** — `tests/api/student-lesson-route.test.ts`
+**Step 37** — `tests/api/student-lesson-route.test.ts`
 
 > LP-3: who reaches a student lesson, what its payload holds, and what is recorded on the plan item.
 
@@ -400,7 +497,7 @@
 
 ---
 
-**Step 30** — `tests/api/student-lesson.test.ts`
+**Step 38** — `tests/api/student-lesson.test.ts`
 
 > LP-3: the online lesson for the student (screens by age band, Try one check).
 

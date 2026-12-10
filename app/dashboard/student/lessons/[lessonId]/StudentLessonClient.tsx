@@ -76,7 +76,7 @@ export default function StudentLessonClient({ lessonId, title, subject, plan, ti
     setBusy(false);
     if (!res?.ok) return setError(((await res?.json().catch(() => null)) as { error?: string } | null)?.error ?? "Couldn't check that. Please try again.");
     const r = (await res.json()) as TryResult;
-    if (r.correct === false) setWrong((n) => n + 1);
+    if (r.correct === false && r.shown === null) setWrong((n) => n + 1);
     setResult(r);
   }
 

@@ -1,0 +1,136 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson.woff2") format("woff2");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson-bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+    }
+    #absent-cam {
+      position: absolute;
+      left: 240px;
+      top: 60px;
+      width: 1440px;
+      height: 900px;
+    }
+    #absent-screen {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #e8e4dc;
+      box-shadow: 0 18px 44px rgba(28, 36, 48, 0.12);
+      background: #fbfaf7;
+    }
+    #absent-page {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+    }
+    #absent-page > img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+    }
+    .ring {
+      position: absolute;
+      border: 5px solid #5b4fc4;
+      border-radius: 18px;
+      opacity: 0;
+    }
+    #absent-ring-btn {
+      left: 1151px;
+      top: 585px;
+      width: 143px;
+      height: 51px;
+    }
+    #absent-ring-opt-a {
+      left: 538px;
+      top: 404px;
+      width: 112px;
+      height: 46px;
+    }
+    #absent-ring-opt-b {
+      left: 538px;
+      top: 459px;
+      width: 140px;
+      height: 46px;
+    }
+    #absent-ring-note {
+      left: 540px;
+      top: 296px;
+      width: 440px;
+      height: 78px;
+    }
+    #absent-dialog {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+      opacity: 0;
+    }
+    #absent-press {
+      position: absolute;
+      left: 1159px;
+      top: 593px;
+      width: 127px;
+      height: 35px;
+      border-radius: 8px;
+      background: #3a3190;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="absent" data-width="1920" data-height="1080">
+    <!-- Stop parent-5-next-session: Absent or late? opens Can't make it as planned? (opened on the demo site, nothing pressed in it). -->
+    <div id="absent-cam">
+      <div id="absent-screen">
+        <div id="absent-page" data-hold>
+          <img id="absent-shot" src="assets/screens/sessions.jpg" alt="Sessions: upcoming sessions, each with Absent or late?" />
+          <div id="absent-ring-btn" class="ring"></div>
+          <div id="absent-press"></div>
+          <img id="absent-dialog" src="assets/screens/absent.jpg" alt="Can't make it as planned? Absent or Will be late" />
+          <div id="absent-ring-opt-a" class="ring"></div>
+          <div id="absent-ring-opt-b" class="ring"></div>
+          <div id="absent-ring-note" class="ring"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#absent-cam", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0);
+    tl.fromTo("#absent-ring-btn", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 2.6);
+    tl.to("#absent-ring-btn", { opacity: 0, duration: 0.3 }, 3.9);
+    tl.fromTo("#absent-ring-opt-a", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 5.4);
+    tl.to("#absent-ring-opt-a", { opacity: 0, duration: 0.3 }, 7.2);
+    tl.fromTo("#absent-ring-opt-b", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 7.4);
+    tl.to("#absent-ring-opt-b", { opacity: 0, duration: 0.3 }, 9.2);
+    tl.fromTo("#absent-ring-note", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 9.6);
+    tl.to("#absent-ring-note", { opacity: 0, duration: 0.3 }, 13.0);
+    tl.fromTo("#absent-press", { opacity: 0 }, { opacity: 0.25, duration: 0.05 }, 3.6);
+    tl.to("#absent-press", { opacity: 0, duration: 0.2 }, 3.75);
+    tl.fromTo("#absent-dialog", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out" }, 3.8);
+    tl.to("#absent-cam", { opacity: 0, x: -70, duration: 0.4, ease: "power2.in" }, 13.6);
+    window.__timelines["absent"] = tl;
+  </script>
+</template>

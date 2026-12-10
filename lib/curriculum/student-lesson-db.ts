@@ -53,6 +53,7 @@ export async function loadStudentLesson(
   if (!found && !placement) return null;
 
   const [effective] = row.centreId === null ? await effectivePlanLessons([row], centreId) : [{ lesson: row, plan: lessonPlanOf(row) }];
+  if (!effective) return null; // effectivePlanLessons answers one per input; guard anyway
   const quickCheck = await prisma.exercise.findFirst({
     where: { ageLessonId: { in: [...new Set([effective.lesson.id, row.id])] }, isActive: true },
     orderBy: [{ sequenceOrder: "asc" }, { createdAt: "asc" }],
