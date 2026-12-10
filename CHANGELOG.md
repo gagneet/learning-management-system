@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   For parents and For kids with real demo-centre screenshots, a "How a session works" stepper (each step for the child and
   the parent), a For tutoring centres block with the feature cards, and parents' questions as native `<details>`. The main
   button is **Book a demo**; "Get Started Free" (which led to sign-in) is gone. Pip's flutter stops under reduced motion.
+- Try a question on the home page (WEB-5): pick Maths or English and a school year (Foundation to Year 10) and answer one
+  real Quick Check question. The answer is checked on the server; a right answer shows the worked explanation, a wrong one
+  the hint. No answer key reaches the page. The hero's second button is now **Try a question**.
 
 ### Added
 - **Lesson pack to print** (LP-4): on the Skill Map, a step with a lesson plan prints a pack. **Student copy**: a

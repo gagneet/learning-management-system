@@ -1,7 +1,7 @@
 // @featuretrace:marketing-site — Home page body (WEB-4): hero for parents and children with Pip, For parents, For children, how a session works, for centres, FAQ, demo band.
 // Layer: frontend
 // Data flow: static copy (facts from docs/user-guides/roles/{parent,student}.md) + lib/marketing/features.ts → this view ← app/page.tsx (global)
-// Related: components/marketing/{Pip,HowItWorks,DemoBand,MarketingShell}.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE)
+// Related: components/marketing/{Pip,HowItWorks,TryAQuestion,DemoBand,MarketingShell}.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE)
 // Tests: tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts, tests/home.spec.ts
 // Copy rule: only what the product does today. No customers, testimonials, statistics or prices. Screenshots are real captures of the seeded demo.
 import Image from "next/image";
@@ -17,6 +17,8 @@ import { FeatureIcon } from "./FeatureIcon";
 import { DemoBand } from "./DemoBand";
 import { Pip } from "./Pip";
 import { HowItWorks } from "./HowItWorks";
+import { TryAQuestion } from "./TryAQuestion";
+import { SAMPLE_QUESTIONS } from "@/lib/marketing/sample-questions";
 
 const DEMO = "/contact#book";
 
@@ -127,8 +129,8 @@ export function HomeContent() {
               <Link href={DEMO} className={pillPrimary}>
                 Book a demo
               </Link>
-              <Link href="#how" className={pillSecondary}>
-                How a session works
+              <Link href="#try" className={pillSecondary}>
+                Try a question
               </Link>
             </div>
             <p className="text-[15px] text-ink-2 dark:text-gray-300">
@@ -182,6 +184,15 @@ export function HomeContent() {
 
       <Section id="how" title="How a session works" lead="Choose a step to see it from your child's side and from yours.">
         <HowItWorks />
+      </Section>
+
+      <Section
+        id="try"
+        title="Try a question"
+        lead="A real Quick Check question from each school year. Pick your child's year, or have a go yourself."
+        className="bg-[#E1F2F1] dark:bg-gray-800/60"
+      >
+        <TryAQuestion questions={SAMPLE_QUESTIONS} />
       </Section>
 
       <Section

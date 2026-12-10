@@ -21,7 +21,7 @@ test.describe("Home Page", () => {
 
   test("the main call to action books a demo", async ({ page }) => {
     await expect(page.getByRole("main").getByRole("link", { name: "Book a demo" }).first()).toHaveAttribute("href", "/contact#book");
-    await expect(page.getByRole("link", { name: "How a session works" })).toHaveAttribute("href", "#how");
+    await expect(page.getByRole("link", { name: "Try a question" })).toHaveAttribute("href", "#try");
   });
 
   test("should speak to parents, children and centres", async ({ page }) => {
@@ -34,6 +34,15 @@ test.describe("Home Page", () => {
     await page.getByRole("button", { name: /Get help/ }).click();
     await expect(page.getByRole("button", { name: /Get help/ })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText(/Tap I need help and your tutor comes to you/)).toBeVisible();
+  });
+
+  test("Try a question checks an answer on the server", async ({ page }) => {
+    const box = page.locator("section", { has: page.getByRole("heading", { name: "Try a question" }) });
+    const radios = box.getByRole("radio");
+    if (await radios.count()) await radios.first().check();
+    else await box.getByLabel("Your answer").fill("1");
+    await box.getByRole("button", { name: "Check my answer" }).click();
+    await expect(box.getByText(/That's right!|Not quite/)).toBeVisible();
   });
 
   test("should link every feature page", async ({ page }) => {
