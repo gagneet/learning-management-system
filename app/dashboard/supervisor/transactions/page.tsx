@@ -218,6 +218,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                             disabled={ownRequest}
                             title={ownRequest ? "You can't approve your own refund request" : undefined}
                             confirmText={`Approve refund ${r.refundNumber} for ${money(r.amount.toNumber())}?`}
+                            confirmLabel="Yes, approve"
                           >
                             Approve
                           </ActionButton>

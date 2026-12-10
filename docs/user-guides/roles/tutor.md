@@ -220,6 +220,18 @@ practice questions, never the Quick Check's, so a student who practises has not 
 also has papers to print: **Starting Point Check, Form A**, **Form B** and the **Level Test**, as a
 **Tutor copy (with answers)** or **Student copy (no answers)**.
 
+If your centre's supervisor or centre admin changed a lesson for your centre, you see your centre's version everywhere:
+its **Lesson plan**, its **Lesson pack**, its **Quick Check** and the student's online lesson. You can't change a lesson
+yourself, but you can suggest a change:
+
+1. Open the lesson's **Plan** (in the planner's **Library** or on the live session console) and choose **Suggest a change**.
+2. Change what you would teach differently: the plan, the **Quick Check wording** or the **Resources**. Say why in
+   **Why this change? (optional)**.
+3. Choose **Send suggestion**. If something is missing or too long, each problem shows under its field.
+
+Your supervisor or centre admin accepts or declines it under **Approvals**. Nothing changes for your students until it
+is accepted.
+
 #### Print a lesson pack
 
 A step with a lesson plan also has **Lesson pack to print** (open the step's **Lesson plan** to find it). The pack is a

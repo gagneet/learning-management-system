@@ -14,12 +14,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   below 640 px. In dark theme, lessons still to come in a level bar or on the 5–8 stepping stones are darker than the
   lessons done (they were a fixed light grey or white).
 
+- **Ages 5–8 on a phone and a tablet** (review 3, M-3, M-7, M-10): the bottom bar fits a 390 px phone (it was 436 px
+  wide, so the phone zoomed out and the bar, with **Help**, sat below the screen); the account menu opens upwards from
+  it instead of off the right edge; on a tablet the Home plan cards stack until 1024 px instead of three 180 px columns.
+
+- **Parent screens on a phone and a tablet** (review 3, M-1, M-2, M-6): the parent header no longer runs off a 390 px
+  screen or hides tabs behind the child switcher at 820 px. On a phone every tab sits under **Menu**; on a tablet
+  Overview and Sessions show and the rest sit under **More**. **Permissions** puts each switch under its description on
+  a phone instead of squeezing the words into a narrow column.
+
 ### Added
+- **Error and not-found pages** (NOT-5): `app/error.tsx` says "Something went wrong on this page." with **Try again** and
+  **Home**, and never shows the error text (the server logs it; the browser console gets only the digest).
+  `app/not-found.tsx` says "We couldn't find that page." with **Home** (the reader's own home), **Help**, and **Sign in**
+  for a visitor who is signed out. Both replace the unstyled framework pages.
+
 - **English practice bank** (LP-14, parts 1–2: Foundation to Year 6): each English step has its own practice questions
+
+- **Centre copies of lessons** (LP-5, part 1): a supervisor or centre admin opens a lesson from **Assessment Levels** and
+  chooses **Copy to my centre**, then changes the lesson plan, the Quick Check wording and the resources in the editor
+  (checked on the server; every problem shown at its field). The copy is used for that centre everywhere (tutor plan,
+  student lesson, lesson pack, readiness) and no other centre is affected. **Use the platform version** switches the
+  copy off again; marked work keeps its record. When the platform plan changes after a copy, the editor says
+  "Platform version changed." Every copy, save and revert is audited. Routes `POST`/`DELETE
+  /api/v1/lessons/[lessonId]/centre-copy`, `PUT /api/v1/lessons/[lessonId]/plan`; page
+  `/admin/assessments/[levelId]/lessons/[lessonId]`. No migration.
+- **Write a new lesson** (LP-5, part 2): on a level's **Lessons** tab a supervisor or centre admin chooses **Write a new
+  lesson**, fills in the plan and chooses **Add lesson**. It takes the level's next free number, for their centre only,
+  so their students need one more lesson before the promotion test. **Remove this lesson** takes it out again.
+  `POST /api/v1/assessment-levels/[id]/lessons` now checks a plan with `parseLessonPlan` (every problem returned) and
+  brings back a row the centre switched off.
+- **Tutors suggest lesson changes** (LP-5, part 3): **Suggest a change** in a lesson's **Plan** panel opens the plan
+  editor with a **Why this change?** box; **Send suggestion** files a "Lesson suggestion" in **Approvals**, which shows the
+  suggested plan. Accepting writes it to the centre's copy (made from the platform lesson if needed); a suggestion that no
+  longer fits the lesson is refused with the reason. Declining leaves the lesson as it is. All audited. Route
+  `POST /api/v1/lessons/[lessonId]/suggestions`. **Migration** `20261215090000_lesson_suggestion` (additive: enum value
+  `ApprovalType.LESSON_SUGGESTION`).
+
+### Fixed
+- `GET /api/v1/assessment-levels/[id]/lessons` lists active lessons only, so a centre copy that was switched off no longer
+  hides the platform lesson.
+- A student's lesson opens the Quick Check of the lesson their centre uses (its own copy's), not the platform one.
+
+- **English practice bank** (LP-14: Foundation to Year 10): each English step has its own practice questions
   (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
   English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
-  Years 7 to 10 follow in the next PR; until it lands those steps print a shorter English sheet instead of the
-  Quick Check. Code-only content: no migration, no re-seed.
+  66 steps, 6 or 7 questions each. Code-only content: no migration, no re-seed.
 
 - **Demo: a released session report** (OPS-19): the seed wraps up one recent completed session of a `parent1@lms.com`
   child and releases its report, built the way the wrap-up builds it (`loadWrapUp`, suggested outcomes,
@@ -32,6 +72,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ("Session is full: capacity N, …", shown to staff, not to parents).
 
 ### Changed
+- **Confirm in place** (NOT-4, accessibility): the three browser "Are you sure?" dialogs (remove a student from a class,
+  cancel a help request, archive a fee plan or approve a refund) now ask on the page with `components/ui/ConfirmButton.tsx`:
+  the question names the thing, focus moves to **Keep**, Escape cancels, and focus returns to the button.
+- **Empty-state wording** (NOT-8): the empty lines that were faint grey are now `text-ink-2` and read "No X yet."
+  (class roster, catch-up resources, level lessons, promotion tests, linked exercises, lessons tracked). A student with
+  no placement now says "Give a Starting Point Check to place them." with a link to the student's checks, instead of
+  "Use the placement API". The assessment levels list says "No levels yet." or, when filtered, "No levels match.".
+  The roster adds "Add one from the list above.". There was no "Oops" or "Sorry, no" left to remove.
 - **Approvals: who decides** (OPS-17, ux): on **Approval Requests**, a pending request the viewer can't decide carries a
   grey **Waiting for a centre admin** label (**a super admin** for a move to centre admin, **a finance admin or centre
   admin** for a refund) in the list and on the request, and the **Decision** panel says so with no buttons. Supervisors

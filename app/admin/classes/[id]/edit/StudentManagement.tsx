@@ -1,11 +1,12 @@
 "use client";
-// @featuretrace:admin-screens — R2-12: the students in a class: add from the centre's students, remove with a confirm.
+// @featuretrace:admin-screens — R2-12: the students in a class: add from the centre's students, remove with an in-place ConfirmButton.
 // Layer: frontend
 // Data flow: page (members + centre students) → POST/DELETE /api/academic/classes/[id]/members → refresh (centre-scoped)
 // Related: app/admin/classes/[id]/edit/page.tsx
 import type { Prisma } from "@prisma/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 
 interface Student {
   id: string;
@@ -53,7 +54,6 @@ export function StudentManagement({ classId, currentMembers, allStudents }: Stud
   };
 
   const handleRemoveStudent = async (studentId: string) => {
-    if (!confirm("Are you sure you want to remove this student?")) return;
     setIsLoading(true);
 
     try {
@@ -108,20 +108,22 @@ export function StudentManagement({ classId, currentMembers, allStudents }: Stud
                   {member.student.name}
                 </td>
                 <td className="px-4 py-2 text-right">
-                  <button
-                    onClick={() => handleRemoveStudent(member.studentId)}
+                  <ConfirmButton
+                    question={`Remove ${member.student.name} from this class?`}
+                    confirmLabel="Yes, remove"
+                    onConfirm={() => void handleRemoveStudent(member.studentId)}
                     disabled={isLoading}
                     className="text-red-600 hover:text-red-900 text-sm"
                   >
                     Remove
-                  </button>
+                  </ConfirmButton>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
         {currentMembers.length === 0 && (
-          <div className="p-4 text-center text-gray-500 text-sm">No students in this class yet</div>
+          <p className="p-4 text-center text-sm text-ink-2 dark:text-gray-300">No students in this class yet. Add one from the list above.</p>
         )}
       </div>
     </div>

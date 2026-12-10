@@ -168,7 +168,7 @@ The button then says your tutor knows, so you don't need to press it again. Your
 
 If you are not in a live lesson, the page says you can ask for help during a live session, or ask your tutor directly.
 
-To see a request, press it in the list under the button. The page shows **What you asked**, **Your tutor replied** and a **Timeline**. If you don't need help any more, press **Cancel request**.
+To see a request, press it in the list under the button. The page shows **What you asked**, **Your tutor replied** and a **Timeline**. If you don't need help any more, press **Cancel request**. The page asks if you are sure: press **Yes, cancel it**, or **Keep it** to keep asking.
 
 ### Do a catch-up after a missed lesson
 

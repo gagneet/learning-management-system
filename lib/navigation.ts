@@ -158,6 +158,8 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/supervisor/assessment-kpis": { label: "Assessment KPIs" },
   "/dashboard/supervisor/assessment-risk": { label: "Students at Risk" },
 
+  "/dashboard/tutor/lessons/[lessonId]/suggest": { label: "Suggest a change" },
+
   // Admin
   "/admin/users": { label: "Users" },
   "/admin/users/families/new": { label: "Add Family", parent: "/admin/users" },
@@ -175,6 +177,8 @@ const ROUTES: Record<string, Route> = {
   "/admin/classes/[id]/schedule": { label: "Schedule", parent: "/admin/classes" },
   "/admin/assessments": { label: "Assessment Levels" },
   "/admin/assessments/[levelId]": { label: "Level" },
+  "/admin/assessments/[levelId]/lessons/new": { label: "New lesson", parent: "/admin/assessments/[levelId]" },
+  "/admin/assessments/[levelId]/lessons/[lessonId]": { label: "Lesson", parent: "/admin/assessments/[levelId]" },
 };
 
 const PATTERNS = Object.keys(ROUTES).map((p) => ({ pattern: p, parts: p.split("/") }));

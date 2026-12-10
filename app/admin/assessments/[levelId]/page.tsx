@@ -6,6 +6,7 @@ import { AssessmentLevelDetailClient } from "./AssessmentLevelDetailClient";
 import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/academic/curriculum";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { editorCentre } from "@/lib/curriculum/centre-lessons-db";
 
 export default async function AssessmentLevelDetailPage({
   params,
@@ -153,6 +154,7 @@ export default async function AssessmentLevelDetailPage({
           curriculumCode: l.curriculumCode,
           strandArea: l.strandArea,
           exerciseIds: l.exercises.map((e) => e.id),
+          centreOwned: l.centreId !== null,
           isActive: l.isActive,
           createdAt: l.createdAt.toISOString(),
         })),
@@ -193,7 +195,7 @@ export default async function AssessmentLevelDetailPage({
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <PageCrumb label={level.australianYear ? `${level.displayLabel} (${level.australianYear})` : level.displayLabel} />
       <main className="container mx-auto px-4 py-8">
-        <AssessmentLevelDetailClient level={levelData} timeZone={await centreTimezone(user.centerId)} />
+        <AssessmentLevelDetailClient level={levelData} canWriteLessons={user.role !== "SUPER_ADMIN" && editorCentre(session) !== null} timeZone={await centreTimezone(user.centerId)} />
       </main>
     </div>
   );
