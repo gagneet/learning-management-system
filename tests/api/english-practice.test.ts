@@ -12,11 +12,10 @@ import { packWorksheet, practiceSheetItems } from "@/lib/curriculum/paper-pack";
 import type { LessonPlan } from "@/lib/curriculum/lesson-plan";
 import { checkOneAnswer } from "@/lib/exercises";
 
-/** The highest school year whose English steps have their practice bank written (F = 0). Raised by each band's PR. */
-const WRITTEN_TO_YEAR = 6;
 
 const quickCheck = (s: StepDef): Set<string> => new Set(s.items(0).map((i) => questionKey(i.question, i.options)));
-const written = ENGLISH_STEPS.filter((s) => s.year <= WRITTEN_TO_YEAR);
+/** Every English step, Foundation to Year 10, has its bank. */
+const written = ENGLISH_STEPS;
 const anyPlan = Object.values(PLATFORM_PLANS)[0];
 /** A plan with no practice items of its own, so the whole sheet is the step's questions. */
 const bare: LessonPlan = { ...anyPlan, guided: { ...anyPlan.guided, items: undefined }, independent: { ...anyPlan.independent, items: undefined }, fastFinisher: undefined };

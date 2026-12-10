@@ -1,0 +1,3 @@
+-- AlterEnum
+ALTER TYPE "ApprovalType" ADD VALUE 'LESSON_SUGGESTION';
+
