@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is gone, so a real centre with one of those slugs is protected. Production's centres carry the mark since the 2.6.0
   re-seed. An empty database still seeds. No migration, no re-seed.
 
+- `npm audit` clean: the Prisma CLI's config package pulled `effect` 3.20.0 (ReDoS, GHSA-7589-6fvf-x4pw, high); an
+  override pins it to 3.22.6 until Prisma ships the fix. Build-time only: the running app never loads `effect`.
+
 ## [2.6.0] - 2026-12-10
 
 Decisions of 2026-12-10 built: centre admins decide refunds; the super admin sees every centre (lists) or picks one (settings, Today); forgot password (off until email is set up); a News card for students aged 5–13; the seed refuses to erase a real organisation; Australian privacy rights on /privacy, /gdpr removed. Migration: `20261214090000_forgot_password` (additive). Re-seed: yes (marks the demo centres).
