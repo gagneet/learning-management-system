@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.3.0",
+    "version": "2.4.0",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -8540,6 +8540,130 @@
         ]
       }
     },
+    "/api/v1/student-lessons/{lessonId}": {
+      "get": {
+        "operationId": "get_api_v1_student_lessons_lessonId",
+        "summary": "Handled by GET (app/api/v1/student-lessons/[lessonId]/route.ts)",
+        "tags": [
+          "student-lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "GET",
+          "file": "app/api/v1/student-lessons/[lessonId]/route.ts",
+          "line": 33
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_student_lessons_lessonId",
+        "summary": "Handled by POST (app/api/v1/student-lessons/[lessonId]/route.ts)",
+        "tags": [
+          "student-lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/student-lessons/[lessonId]/route.ts",
+          "line": 47
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "lib/video-service.ts:139",
+          "lib/video-service.ts:229"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "ActivityLog",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentAgeAssessment",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "StudentSessionEnrollment",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "student-lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
     "/api/v1/student-placements": {
       "get": {
         "operationId": "get_api_v1_student_placements",
@@ -8864,7 +8988,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:115",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
           "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272"
         ],
         "x-repolens-stores": [
@@ -9794,6 +9918,9 @@
     },
     {
       "name": "student-goals"
+    },
+    {
+      "name": "student-lessons"
     },
     {
       "name": "student-placements"

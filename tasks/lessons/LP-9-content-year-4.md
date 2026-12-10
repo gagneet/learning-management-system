@@ -1,6 +1,6 @@
 # LP-9 Content: Year 4 lesson plans (English and Mathematics)
 
-**Status (2026-12-10):** In review: PR #164 (copies LP-6 with the year changed).
+**Status (2026-12-10):** Done (2.4.0, PR #164) (copies LP-6 with the year changed).
 
 ## Goal
 A full `LessonPlan` for each Year 4 step: 6 English and 8 Mathematics lessons, written for AetherLearn, aligned to v9.0.

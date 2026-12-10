@@ -1,6 +1,6 @@
 # WEB-3 Enquiries list for the super admin
 
-**Status:** In review: PR #174 (base: #173's branch).
+**Status:** Done (2.4.0, PR #174) (base: #173's branch).
 
 ## Goal
 The super admin sees every enquiry and marks it contacted or closed; each change is audited.

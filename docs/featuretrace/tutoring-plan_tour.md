@@ -156,10 +156,12 @@
 
 > Seeded level curriculum content: exercises for English/Maths; Science, Reading, Writing and STEM lessons and exercises.
 
-**Data flow:** prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise → planner lesson library (global)
+**Data flow:** prisma/seed.ts → AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise → planner lesson library; BAND_STEPS + lessons here → SkillNode, SkillStep (global)
 
 **Related files:**
 - `prisma/seed.ts`
+- `lib/curriculum/bands.ts`
+- `prisma/seed-curriculum.ts`
 - `app/dashboard/tutor/planner/page.tsx`
 
 ---
