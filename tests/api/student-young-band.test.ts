@@ -213,7 +213,7 @@ describe("ages 5–8 on a phone and a tablet (review 3, mobile M-3, M-10)", () =
   it("negative: below 768 px no rail tile has a fixed 64 px width, so five tiles, the avatar and Help fit 390 px", async () => {
     const { default: YoungRail } = await import("@/components/shell/YoungRail");
     const html = renderToStaticMarkup(h(YoungRail, { user }));
-    const nav = html.match(/<nav aria-label="Main"[^>]*>.*<\/nav>/)?.[0] ?? "";
+    const nav = html.match(/<nav aria-label="Main"[^>]*>.*<\/nav>/s)?.[0] ?? "";
     const tiles = [...nav.matchAll(/<a [^>]*class="([^"]*)"/g)].map((m) => m[1]);
     expect(tiles).toHaveLength(5);
     for (const cls of tiles) {
