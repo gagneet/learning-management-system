@@ -1,0 +1,781 @@
+{
+  "tag": "lesson-plans",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 17,
+  "nodes": [
+    {
+      "file": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+      "tag": "lesson-plans",
+      "layer": "router",
+      "description": "The lesson plan for staff: the lesson the caller's centre uses (its own copy wins) and its plan.",
+      "data_flow": "auth() (staff) → AgeAssessmentLesson by id (own centre or platform) → effectivePlanLessons → { lessonId, title, stepCode, plan, passage } (centre-scoped)",
+      "related": [
+        "lib/curriculum/lesson-plan-db.ts",
+        "components/curriculum/LessonPlanButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan-view.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/planner/page.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-2: a library lesson with a plan (the resolved lesson's, centre copy first) offers \"Plan\".",
+      "data_flow": "auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions",
+      "related": [
+        "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
+        "components/tutoring/PlanSessionForm.tsx",
+        "lib/tutoring/session-views.ts",
+        "app/api/academic/sessions/manage/route.ts",
+        "lib/tutoring/booking-conflicts.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts"
+      ],
+      "line_no": 3
+    },
+    {
+      "file": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-2: the focused student's level lessons that have a plan get a \"Plan\" button (side panel).",
+      "data_flow": "auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins + register",
+      "related": [
+        "lib/tutoring/console.ts",
+        "components/tutoring/TutorConsole.tsx",
+        "components/tutoring/ConsoleParts.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "app/dashboard/tutor/skill-map/page.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own.",
+      "data_flow": "auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet",
+      "related": [
+        "lib/curriculum/index.ts",
+        "lib/curriculum/papers.ts",
+        "lib/curriculum/ac9.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/curriculum/LessonPlanButton.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "\"Lesson plan\" button: fetches the plan the tutor's centre uses and opens it in a side panel.",
+      "data_flow": "planner Library / console \"Today's plan\" → GET /api/v1/lesson-plans/[lessonId] → LessonPlanView (centre-scoped)",
+      "related": [
+        "app/api/v1/lesson-plans/[lessonId]/route.ts",
+        "components/curriculum/LessonPlanView.tsx",
+        "components/tutoring/PlanSessionForm.tsx",
+        "components/tutoring/TutorConsole.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan-view.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/curriculum/LessonPlanView.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "One view of a lesson plan for staff (Skill Map step, planner and console side panel); prints cleanly.",
+      "data_flow": "LessonPlan (resolved for the centre by the caller) → sections in teaching order, worked answers shown (staff only, centre-scoped)",
+      "related": [
+        "lib/curriculum/lesson-plan.ts",
+        "components/curriculum/LessonPlanButton.tsx",
+        "app/dashboard/tutor/skill-map/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan-view.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/tutoring/PlanSessionForm.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "Library: a lesson with a plan offers \"Plan\" (LessonPlanButton side panel).",
+      "data_flow": "this form → POST /api/academic/sessions/manage (startLocal in centre time) → session plan page (centre-scoped)",
+      "related": [
+        "app/api/academic/sessions/manage/route.ts",
+        "app/dashboard/tutor/planner/page.tsx",
+        "components/tutoring/GroupSizeWarning.tsx",
+        "lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)",
+        "lib/tutoring/booking-conflicts.ts (overlaps — same rule as the server)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/booking-conflicts.test.ts"
+      ],
+      "line_no": 4
+    },
+    {
+      "file": "components/tutoring/TutorConsole.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "Focus panel: \"Plan\" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton).",
+      "data_flow": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,",
+      "related": [
+        "lib/tutoring/console.ts",
+        "components/tutoring/ConsoleParts.tsx",
+        "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+        "components/tutoring/PlanEditor.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "lib/curriculum/lesson-plan-db.ts",
+      "tag": "lesson-plans",
+      "layer": "service",
+      "description": "Loads the lesson a centre uses in place of platform lessons (its own copy wins) with its plan.",
+      "data_flow": "AgeAssessmentLesson (visibleCurriculum(centre) → resolveLessons) → lessonPlanOf → GET /api/v1/lesson-plans/[lessonId], tutor Skill Map (centre-scoped)",
+      "related": [
+        "lib/curriculum/lesson-plan.ts",
+        "lib/academic/curriculum.ts",
+        "app/api/v1/lesson-plans/[lessonId]/route.ts",
+        "app/dashboard/tutor/skill-map/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan-view.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/lesson-plan.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "One LessonPlan shape for every level lesson: validated, stored in AgeAssessmentLesson.contentData.lessonPlan; platform plans live in code.",
+      "data_flow": "lib/curriculum/plans (platform, global) or contentData.lessonPlan (centre copy, centre-scoped) → parseLessonPlan / lessonPlanOf → seed, tutor plan view, student lesson (studentView)",
+      "related": [
+        "lib/curriculum/plans/index.ts",
+        "prisma/seed-curriculum.ts",
+        "lib/academic/curriculum.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/plans/english-1.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "Year 1 English lesson plans (LP-6), one per Skill Map step, written for AetherLearn.",
+      "data_flow": "ENGLISH_1_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)",
+      "related": [
+        "lib/curriculum/plans/index.ts",
+        "lib/curriculum/english.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan-content.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/plans/index.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "Every platform lesson plan, keyed by Skill Map step code.",
+      "data_flow": "plans/<subject>-<year>.ts → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)",
+      "related": [
+        "lib/curriculum/lesson-plan.ts",
+        "prisma/seed-curriculum.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/plans/maths-1.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "Year 1 Mathematics lesson plans (LP-6), one per Skill Map step, written for AetherLearn.",
+      "data_flow": "MATHS_1_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)",
+      "related": [
+        "lib/curriculum/plans/index.ts",
+        "lib/curriculum/maths.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan-content.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "prisma/seed-curriculum.ts",
+      "tag": "lesson-plans",
+      "layer": "seed",
+      "description": "skillLessons puts a step's platform lesson plan in its lesson's contentData.",
+      "data_flow": "lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)",
+      "related": [
+        "prisma/seed.ts",
+        "prisma/seed-level-exercises.ts",
+        "lib/curriculum/index.ts",
+        "lib/curriculum/papers.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seed-curriculum.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "tests/api/lesson-plan-content.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-6: checks on platform lesson plan content. The general rules run on every plan in",
+      "data_flow": "tests → PLATFORM_PLANS (lib/curriculum/plans) · studentView · step Quick Checks (global)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/lesson-plan-view.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-2: the lesson plan for the tutor (route, centre copy, view).",
+      "data_flow": "tests → GET /api/v1/lesson-plans/[lessonId] · effectivePlanLessons · LessonPlanView (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/lesson-plan.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-1: one LessonPlan shape, validated, stored in AgeAssessmentLesson.contentData; platform plans in code.",
+      "data_flow": "tests → parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+      "to": "AgeAssessmentLesson by id (own centre or platform)",
+      "type": "data_flow",
+      "label": "auth() (staff) → AgeAssessmentLesson by id (own centre or platform)"
+    },
+    {
+      "from": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+      "to": "effectivePlanLessons",
+      "type": "data_flow",
+      "label": "AgeAssessmentLesson by id (own centre or platform) → effectivePlanLessons"
+    },
+    {
+      "from": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+      "to": "{ lessonId, title, stepCode, plan, passage } (centre-scoped)",
+      "type": "data_flow",
+      "label": "effectivePlanLessons → { lessonId, title, stepCode, plan, passage } (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+      "to": "lib/curriculum/lesson-plan-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+      "to": "components/curriculum/LessonPlanButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions",
+      "type": "data_flow",
+      "label": "auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions"
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "app/dashboard/tutor/planner/SessionPlannerClient.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "components/tutoring/PlanSessionForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "lib/tutoring/session-views.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/planner/page.tsx",
+      "to": "lib/tutoring/booking-conflicts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "canRunConsole",
+      "type": "data_flow",
+      "label": "auth() → canRunConsole"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "Session + enrolments + plans + help + ActivityLog + open video joins + register",
+      "type": "data_flow",
+      "label": "canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins + register"
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "to": "components/tutoring/ConsoleParts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data)",
+      "type": "data_flow",
+      "label": "auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data)"
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "step cards, one paper or one Practice Sheet",
+      "type": "data_flow",
+      "label": "effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet"
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "lib/curriculum/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/skill-map/page.tsx",
+      "to": "lib/curriculum/ac9.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPlanButton.tsx",
+      "to": "GET /api/v1/lesson-plans/[lessonId]",
+      "type": "data_flow",
+      "label": "planner Library / console \"Today's plan\" → GET /api/v1/lesson-plans/[lessonId]"
+    },
+    {
+      "from": "components/curriculum/LessonPlanButton.tsx",
+      "to": "LessonPlanView (centre-scoped)",
+      "type": "data_flow",
+      "label": "GET /api/v1/lesson-plans/[lessonId] → LessonPlanView (centre-scoped)"
+    },
+    {
+      "from": "components/curriculum/LessonPlanButton.tsx",
+      "to": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPlanButton.tsx",
+      "to": "components/curriculum/LessonPlanView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPlanButton.tsx",
+      "to": "components/tutoring/PlanSessionForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPlanButton.tsx",
+      "to": "components/tutoring/TutorConsole.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPlanView.tsx",
+      "to": "sections in teaching order, worked answers shown (staff only, centre-scoped)",
+      "type": "data_flow",
+      "label": "LessonPlan (resolved for the centre by the caller) → sections in teaching order, worked answers shown (staff only, centre-scoped)"
+    },
+    {
+      "from": "components/curriculum/LessonPlanView.tsx",
+      "to": "lib/curriculum/lesson-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPlanView.tsx",
+      "to": "components/curriculum/LessonPlanButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPlanView.tsx",
+      "to": "app/dashboard/tutor/skill-map/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "POST /api/academic/sessions/manage (startLocal in centre time)",
+      "type": "data_flow",
+      "label": "this form → POST /api/academic/sessions/manage (startLocal in centre time)"
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "session plan page (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/academic/sessions/manage (startLocal in centre time) → session plan page (centre-scoped)"
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "app/api/academic/sessions/manage/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "app/dashboard/tutor/planner/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "components/tutoring/GroupSizeWarning.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "lib/tutoring/session-views.ts (previewPlans / planLanes — same rules as the server)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/PlanSessionForm.tsx",
+      "to": "lib/tutoring/booking-conflicts.ts (overlaps — same rule as the server)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,",
+      "type": "data_flow",
+      "label": "console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,"
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "lib/tutoring/console.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "components/tutoring/ConsoleParts.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "app/dashboard/tutor/sessions/[id]/live/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/TutorConsole.tsx",
+      "to": "components/tutoring/PlanEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-plan-db.ts",
+      "to": "resolveLessons)",
+      "type": "data_flow",
+      "label": "AgeAssessmentLesson (visibleCurriculum(centre) → resolveLessons)"
+    },
+    {
+      "from": "lib/curriculum/lesson-plan-db.ts",
+      "to": "lessonPlanOf",
+      "type": "data_flow",
+      "label": "resolveLessons) → lessonPlanOf"
+    },
+    {
+      "from": "lib/curriculum/lesson-plan-db.ts",
+      "to": "GET /api/v1/lesson-plans/[lessonId], tutor Skill Map (centre-scoped)",
+      "type": "data_flow",
+      "label": "lessonPlanOf → GET /api/v1/lesson-plans/[lessonId], tutor Skill Map (centre-scoped)"
+    },
+    {
+      "from": "lib/curriculum/lesson-plan-db.ts",
+      "to": "lib/curriculum/lesson-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-plan-db.ts",
+      "to": "lib/academic/curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-plan-db.ts",
+      "to": "app/api/v1/lesson-plans/[lessonId]/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-plan-db.ts",
+      "to": "app/dashboard/tutor/skill-map/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-plan.ts",
+      "to": "parseLessonPlan / lessonPlanOf",
+      "type": "data_flow",
+      "label": "lib/curriculum/plans (platform, global) or contentData.lessonPlan (centre copy, centre-scoped) → parseLessonPlan / lessonPlanOf"
+    },
+    {
+      "from": "lib/curriculum/lesson-plan.ts",
+      "to": "seed, tutor plan view, student lesson (studentView)",
+      "type": "data_flow",
+      "label": "parseLessonPlan / lessonPlanOf → seed, tutor plan view, student lesson (studentView)"
+    },
+    {
+      "from": "lib/curriculum/lesson-plan.ts",
+      "to": "lib/curriculum/plans/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-plan.ts",
+      "to": "prisma/seed-curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-plan.ts",
+      "to": "lib/academic/curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/english-1.ts",
+      "to": "PLATFORM_PLANS",
+      "type": "data_flow",
+      "label": "ENGLISH_1_PLANS → PLATFORM_PLANS"
+    },
+    {
+      "from": "lib/curriculum/plans/english-1.ts",
+      "to": "lessonPlanOf (platform lessons), seed contentData (global)",
+      "type": "data_flow",
+      "label": "PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)"
+    },
+    {
+      "from": "lib/curriculum/plans/english-1.ts",
+      "to": "lib/curriculum/plans/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/english-1.ts",
+      "to": "lib/curriculum/english.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/index.ts",
+      "to": "PLATFORM_PLANS",
+      "type": "data_flow",
+      "label": "plans/<subject>-<year>.ts → PLATFORM_PLANS"
+    },
+    {
+      "from": "lib/curriculum/plans/index.ts",
+      "to": "lessonPlanOf (platform lessons), seed contentData (global)",
+      "type": "data_flow",
+      "label": "PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)"
+    },
+    {
+      "from": "lib/curriculum/plans/index.ts",
+      "to": "lib/curriculum/lesson-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/index.ts",
+      "to": "prisma/seed-curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/maths-1.ts",
+      "to": "PLATFORM_PLANS",
+      "type": "data_flow",
+      "label": "MATHS_1_PLANS → PLATFORM_PLANS"
+    },
+    {
+      "from": "lib/curriculum/plans/maths-1.ts",
+      "to": "lessonPlanOf (platform lessons), seed contentData (global)",
+      "type": "data_flow",
+      "label": "PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)"
+    },
+    {
+      "from": "lib/curriculum/plans/maths-1.ts",
+      "to": "lib/curriculum/plans/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/maths-1.ts",
+      "to": "lib/curriculum/maths.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise",
+      "type": "data_flow",
+      "label": "lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "prisma/seed.ts",
+      "type": "data_flow",
+      "label": "SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts"
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)",
+      "type": "data_flow",
+      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)"
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "prisma/seed.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "prisma/seed-level-exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "lib/curriculum/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/lesson-plan-content.test.ts",
+      "to": "PLATFORM_PLANS (lib/curriculum/plans) · studentView · step Quick Checks (global)",
+      "type": "data_flow",
+      "label": "tests → PLATFORM_PLANS (lib/curriculum/plans) · studentView · step Quick Checks (global)"
+    },
+    {
+      "from": "tests/api/lesson-plan-view.test.ts",
+      "to": "GET /api/v1/lesson-plans/[lessonId] · effectivePlanLessons · LessonPlanView (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → GET /api/v1/lesson-plans/[lessonId] · effectivePlanLessons · LessonPlanView (centre-scoped)"
+    },
+    {
+      "from": "tests/api/lesson-plan.test.ts",
+      "to": "parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)",
+      "type": "data_flow",
+      "label": "tests → parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)"
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

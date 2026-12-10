@@ -36,6 +36,7 @@ import {
   Gauge,
   Scale,
   Timer,
+  Map as MapIcon,
 } from "lucide-react";
 import { Role } from "@prisma/client";
 import { ActionCard } from "../ActionCardsSection";
@@ -213,6 +214,13 @@ export function getActionCardsForRole(
           href: "/dashboard/tutor/assessment",
         },
         {
+          // OPS-7: was reachable only from Resources, which is not in the menu either
+          title: "Skill Map",
+          description: "Every step by subject and year, Quick Checks, Practice Sheets and printed tests",
+          icon: createElement(MapIcon, { className: "w-6 h-6" }),
+          href: "/dashboard/tutor/skill-map",
+        },
+        {
           title: "Class Assessment",
           description: "Compare assessment levels across a class",
           icon: createElement(Users, { className: "w-6 h-6" }),
@@ -313,6 +321,13 @@ export function getActionCardsForRole(
               badge: context.pendingTransactionsCount
                 ? `${context.pendingTransactionsCount} pending refunds`
                 : undefined,
+            },
+            {
+              // OPS-7: the page lets a centre admin publish a course or move it back to draft
+              title: "All Courses",
+              description: "Publish courses or move them back to draft",
+              icon: createElement(BookOpen, { className: "w-6 h-6" }),
+              href: "/admin/courses",
             },
             {
               title: "Classes",
