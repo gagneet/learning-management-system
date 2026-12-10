@@ -8,8 +8,8 @@ your students' work and tell families how it went. Most of the work happens in t
 
 Your sidebar starts with **Home**, then your most-used pages: **Today's Sessions**, **My Students**, **Marking Queue**
 and **Help Requests**. The rest follow: **Plan Session**, **Lesson Builder**, **All Sessions**, **Session History**,
-**Content Library**, **Create Assessment**, **Catch-up Packages**, **Support Tickets**, **Assessment Grid** and
-**Class Assessment**.
+**Content Library**, **Create Assessment**, **Catch-up Packages**, **Support Tickets**, **Assessment Grid**, **Skill Map**
+and **Class Assessment**.
 
 ## Your Home
 
@@ -200,7 +200,7 @@ Past results are listed under **Results**.
 
 ### Use the Skill Map
 
-The **Skill Map** (open **Resources**, then **Skill Map**, at /dashboard/tutor/skill-map) shows every step in English
+The **Skill Map** (**Skill Map** in your sidebar, at /dashboard/tutor/skill-map) shows every step in English
 and Mathematics from Foundation to Year 10. Pick a subject and year. For each step you can open its **Lesson plan** (when it has one:
 objective, timings, warm-up, teaching with worked examples, practice, fast finisher and what to do if a student is
 stuck; **Lesson plan to print** shows it on its own page), open its **Quick Check** with answers, hints and worked

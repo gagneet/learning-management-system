@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Menu links** (OPS-7): tutors get **Skill Map** in the sidebar, centre admins get **All Courses** (`/admin/courses`,
+  where they publish courses).
+
 ### Added
 - **Lesson plan format** (LP-1): one `LessonPlan` shape (`lib/curriculum/lesson-plan.ts`): objective, success criteria,
   new words, warm-up, teach with worked examples, guided and independent practice, fast-finisher, support note,
