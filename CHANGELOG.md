@@ -14,6 +14,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **Answer copy** (staff only, like the whole Skill Map): the tutor's lesson plan on its own page, then the worksheet with
   the key. Mathematics has **New numbers**. Foundation–Year 2 sheets print large with room to write; the step code and the
   Practice Sheet's QR (`AL:SHEET:<code>`) stay on the sheet. No schema change.
+- **Explainer videos** (GD-5): "Learning with AetherLearn" (children, 67 s: Pip leads Mia through a lesson, a hint, help and a
+  badge) and "Your child's tutoring, at a glance" (parents, 89 s: Kestrel walks through the parent tour), built with HyperFrames from
+  read-only captures of the demo site. Sources in `media/explainers/`; MP4s on the GitHub release. Music CC BY 3.0 (credits in
+  each project's `assets/audio/CREDITS.md`).
+
+### Added
+- **Science, Reading, Writing and STEM in the Skill Map** (CUR-12): every band lesson (6 Science, Reading and Writing, 5 STEM
+  projects in each of Foundation–Year 2, Years 3–5, Years 6–8, Years 9–10) is now a Skill Map step with Australian
+  Curriculum v9.0 codes, such as `SC-BIO-FA` or `ST-ENG-9A`. Reading and Writing cite English codes; Science cites the
+  Science codes; STEM cites the Science, Mathematics and Technologies codes each project uses. The seed links each band
+  lesson to its step and stores its first code, so lesson plans can be written for these lessons by step code (LP-12,
+  LP-13). Lessons keep their numbers, titles and exercises. Needs a re-seed to take effect; no migration.
+
+
+- Year 5 lesson plans (LP-10): all 14 Year 5 Skill Map steps (8 Mathematics, 6 English) now have a tutor lesson plan,
+  45 minutes each, shown on the step page, in the planner and in the live console. Four English plans read the Year 5
+  passage. Not yet reviewed by a teacher.
+
+- **Year 2 lesson plans** (LP-7): a full plan for each of the 14 Year 2 steps (6 English, 8 Mathematics) in
+  `lib/curriculum/plans/english-2.ts` and `maths-2.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
+  concrete → pictorial → abstract; English is I do, we do, you do; three English plans read the Year 2 passage. Checked by
+  `tests/api/lesson-plan-content.test.ts` ("Year 2 (LP-7)"). Not yet reviewed by a teacher. No re-seed needed.
+
+- **Year 6 lesson plans** (LP-11): a full lesson plan for every Year 6 step, 6 English and 8 Mathematics, shown on the
+  Skill Map step page, the planner and the live console. Three English plans read the Year 6 passage (Market Street).
+  Written for AetherLearn and waiting on a teacher's review. No re-seed needed: platform plans are read from code.
+
+- **Year 4 lesson plans** (LP-9): a full lesson plan for each of the 14 Year 4 Skill Map steps (6 English, 8
+  Mathematics), shown on the step page, the planner and the live console. Not yet reviewed by a teacher. No re-seed
+  needed: platform plans are read from code.
 
 ## [2.3.0] - 2026-12-10
 

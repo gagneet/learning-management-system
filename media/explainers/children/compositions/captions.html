@@ -1,0 +1,67 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+    }
+    /* One group at a time, full-width and centred; the box sits inside the title-safe area. */
+    .cap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 112px;
+      text-align: center;
+    }
+    .cap span.box {
+      display: inline-block;
+      max-width: 1500px;
+      padding: 14px 34px 16px;
+      background: #fff;
+      border: 3px solid #f3e4c6;
+      border-radius: 22px;
+      color: #1c2430;
+      font-size: 46px;
+      font-weight: 600;
+      line-height: 1.2;
+      box-shadow: 0 6px 18px rgba(28, 36, 48, 0.1);
+    }
+    .cap b {
+      color: #0e6e78;
+      font-weight: 700;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap-1" class="clip cap" data-start="0.2" data-duration="3.2"><span class="box">Hi Mia! Your lesson starts with <b>Start</b>.</span></div>
+    <div id="cap-2" class="clip cap" data-start="3.9" data-duration="2.9"><span class="box">A Quick Check: one question at a time.</span></div>
+    <div id="cap-3" class="clip cap" data-start="6.9" data-duration="2.4"><span class="box">Mia tries 6 and presses <b>Check</b>.</span></div>
+    <div id="cap-4" class="clip cap" data-start="9.4" data-duration="3.4"><span class="box">Not quite. The hint: halve it, then halve again.</span></div>
+    <div id="cap-5" class="clip cap" data-start="12.9" data-duration="2.6"><span class="box">Half of 12 is 6. Half of 6 is 3.</span></div>
+    <div id="cap-6" class="clip cap" data-start="15.6" data-duration="3.6"><span class="box">Yes, that's it! Wrong tries help you learn.</span></div>
+    <div id="cap-7" class="clip cap" data-start="19.6" data-duration="3.0"><span class="box">Stuck on the next one?</span></div>
+    <div id="cap-8" class="clip cap" data-start="22.8" data-duration="4.6"><span class="box">Tap the red <b>Help</b> button.</span></div>
+    <div id="cap-9" class="clip cap" data-start="28.0" data-duration="3.2"><span class="box">Tap a picture, then <b>I need help</b>.</span></div>
+    <div id="cap-10" class="clip cap" data-start="31.4" data-duration="3.0"><span class="box">Your tutor knows. They are coming.</span></div>
+    <div id="cap-11" class="clip cap" data-start="34.6" data-duration="4.6"><span class="box">Your tutor can send you a reply, too.</span></div>
+    <div id="cap-12" class="clip cap" data-start="39.6" data-duration="3.8"><span class="box">Next stop: your <b>Stars</b> page.</span></div>
+    <div id="cap-13" class="clip cap" data-start="44.0" data-duration="4.6"><span class="box">Master a lesson, and a badge lands here.</span></div>
+    <div id="cap-14" class="clip cap" data-start="49.2" data-duration="4.8"><span class="box"><b>Never Give Up</b>: for a lesson that needed another go.</span></div>
+    <div id="cap-15" class="clip cap" data-start="54.4" data-duration="4.0"><span class="box">Every try counts. Keep going!</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Each group is a clip (the runtime hides it outside its window); only its box fades.
+    document.querySelectorAll("#root .cap").forEach((g) => {
+      const s = parseFloat(g.dataset.start), e = s + parseFloat(g.dataset.duration);
+      const box = g.querySelector(".box");
+      tl.fromTo(box, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.18, ease: "power2.out" }, s);
+      tl.to(box, { opacity: 0, duration: 0.12, ease: "power2.in" }, e - 0.12);
+    });
+    window.__timelines["captions"] = tl;
+  </script>
+</template>
