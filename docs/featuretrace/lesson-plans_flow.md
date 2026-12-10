@@ -7,6 +7,7 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
+        n_app_admin_assessments__levelId__lessons__lessonId__page_tsx["page.tsx<br/><small>LP-5: one level lesson for a centre leader: the pl…</small>"]
         n_app_dashboard_student_assessment__placementId__lesson__lessonId__LessonDetailClient_tsx["LessonDetailClient.tsx<br/><small>LP-3: 'Learn the lesson' card when the lesson has …</small>"]
         n_app_dashboard_student_assessment__placementId__lesson__lessonId__page_tsx["page.tsx<br/><small>LP-3: a lesson with a plan offers 'Learn the lesso…</small>"]
         n_app_dashboard_student_lessons__lessonId__StudentLessonClient_tsx["StudentLessonClient.tsx<br/><small>The student's online lesson, one screen at a time:…</small>"]
@@ -14,8 +15,10 @@ flowchart LR
         n_app_dashboard_tutor_planner_page_tsx["page.tsx<br/><small>LP-2: a library lesson with a plan (the resolved l…</small>"]
         n_app_dashboard_tutor_sessions__id__live_page_tsx["page.tsx<br/><small>LP-2: the focused student's level lessons that hav…</small>"]
         n_app_dashboard_tutor_skill_map_page_tsx["page.tsx<br/><small>LP-2: each step shows the lesson plan the tutor's …</small>"]
+        n_components_curriculum_CentreLessonActions_tsx["CentreLessonActions.tsx<br/><small>LP-5: the Copy to my centre and Use the platform v…</small>"]
         n_components_curriculum_LessonPackView_tsx["LessonPackView.tsx<br/><small>The paper lesson pack (LP-4): student copy = works…</small>"]
         n_components_curriculum_LessonPlanButton_tsx["LessonPlanButton.tsx<br/><small>'Lesson plan' button: fetches the plan the tutor's…</small>"]
+        n_components_curriculum_LessonPlanEditor_tsx["LessonPlanEditor.tsx<br/><small>LP-5: the form over a LessonPlan (lists as add/rem…</small>"]
         n_components_curriculum_LessonPlanView_tsx["LessonPlanView.tsx<br/><small>One view of a lesson plan for staff (Skill Map ste…</small>"]
         n_components_tutoring_PlanSessionForm_tsx["PlanSessionForm.tsx<br/><small>Library: a lesson with a plan offers 'Plan' (Lesso…</small>"]
         n_components_tutoring_StudentWorkspace_tsx["StudentWorkspace.tsx<br/><small>LP-3: the current item's level lesson with a plan …</small>"]
@@ -25,11 +28,14 @@ flowchart LR
 
     subgraph n_router["🔌 Router"]
         n_app_api_v1_lesson_plans__lessonId__route_ts["route.ts<br/><small>The lesson plan for staff: the lesson the caller's…</small>"]
+        n_app_api_v1_lessons__lessonId__centre_copy_route_ts["route.ts<br/><small>LP-5: Copy to my centre (POST, a platform lesson) …</small>"]
+        n_app_api_v1_lessons__lessonId__plan_route_ts["route.ts<br/><small>LP-5: save the centre's own lesson (title, plan, Q…</small>"]
         n_app_api_v1_student_lessons__lessonId__route_ts["route.ts<br/><small>The online lesson for the student: its plan (stude…</small>"]
     end
     style n_router fill:#bfdbfe,color:#1e3a5f
 
     subgraph n_service["⚙️ Service"]
+        n_lib_curriculum_centre_lessons_db_ts("centre-lessons-db.ts<br/><small>LP-5: copy a platform lesson to a centre (with its…</small>")
         n_lib_curriculum_lesson_plan_db_ts("lesson-plan-db.ts<br/><small>Loads the lesson a centre uses in place of platfor…</small>")
         n_lib_curriculum_student_lesson_db_ts("student-lesson-db.ts<br/><small>Which level lesson a student may open (own level i…</small>")
         n_lib_tutoring_work_record_ts("work-record.ts<br/><small>LP-3: LESSON_OPENED and LESSON_TRY_DONE note the s…</small>")
@@ -38,6 +44,7 @@ flowchart LR
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_domain["🏛 Domain"]
+        n_lib_curriculum_centre_lessons_ts{{"centre-lessons.ts<br/><small>LP-5 rules for a centre's own lesson: where a copy…</small>"}}
         n_lib_curriculum_english_practice_ts{{"english-practice.ts<br/><small>LP-14: each English step's practice bank, kept apa…</small>"}}
         n_lib_curriculum_lesson_plan_ts{{"lesson-plan.ts<br/><small>One LessonPlan shape for every level lesson: valid…</small>"}}
         n_lib_curriculum_paper_pack_ts{{"paper-pack.ts<br/><small>The paper lesson pack's worksheet (LP-4): three ti…</small>"}}
@@ -64,8 +71,12 @@ flowchart LR
     style n_seed fill:#fef9c3,color:#854d0e
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_centre_lesson_page_test_ts["centre-lesson-page.test.ts<br/><small>LP-5: the leader's lesson page (platform plan + Co…</small>"]
+        n_tests_api_centre_lessons_routes_test_ts["centre-lessons-routes.test.ts<br/><small>LP-5: Copy to my centre, Edit plan, Use the platfo…</small>"]
+        n_tests_api_centre_lessons_test_ts["centre-lessons.test.ts<br/><small>LP-5: the rules for a centre's copy of a lesson (c…</small>"]
         n_tests_api_english_practice_test_ts["english-practice.test.ts<br/><small>LP-14: every English step has a practice bank apar…</small>"]
         n_tests_api_lesson_plan_content_test_ts["lesson-plan-content.test.ts<br/><small>LP-6: checks on platform lesson plan content. The …</small>"]
+        n_tests_api_lesson_plan_editor_test_ts["lesson-plan-editor.test.ts<br/><small>LP-5: the lesson plan editor shows every LessonPla…</small>"]
         n_tests_api_lesson_plan_view_test_ts["lesson-plan-view.test.ts<br/><small>LP-2: the lesson plan for the tutor (route, centre…</small>"]
         n_tests_api_lesson_plan_test_ts["lesson-plan.test.ts<br/><small>LP-1: one LessonPlan shape, validated, stored in A…</small>"]
         n_tests_api_paper_pack_test_ts["paper-pack.test.ts<br/><small>LP-4: the paper lesson pack (worksheet in three ti…</small>"]
@@ -81,6 +92,13 @@ flowchart LR
     style n_data fill:#dbeafe,color:#1e3a5f
 
     %% ── Data flow edges ──────────────────────────────
+    n_flow_n_app_admin_assessments__levelId__lessons__les_4a3a8f43["auth() (leader)"]
+    n_flow_n_app_admin_assessments__levelId__lessons__les_d39a918c["AgeAssessmentLesson (platform or own centre)"]
+    n_flow_n_app_admin_assessments__levelId__lessons__les_4a3a8f43 --> n_flow_n_app_admin_assessments__levelId__lessons__les_d39a918c
+    n_flow_n_app_admin_assessments__levelId__lessons__les_dc94f5d6["lessonPlanOf / platformChanged"]
+    n_flow_n_app_admin_assessments__levelId__lessons__les_d39a918c --> n_flow_n_app_admin_assessments__levelId__lessons__les_dc94f5d6
+    n_flow_n_app_admin_assessments__levelId__lessons__les_e9ebfbf0["LessonPlanView | LessonPlanEditor + CentreLessonActions (centre-scoped)"]
+    n_flow_n_app_admin_assessments__levelId__lessons__les_dc94f5d6 --> n_flow_n_app_admin_assessments__levelId__lessons__les_e9ebfbf0
     n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_0["auth() (staff)"]
     n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_1["AgeAssessmentLesson by id (own centre or platform)"]
     n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_0 --> n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_1
@@ -88,6 +106,22 @@ flowchart LR
     n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_1 --> n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_2
     n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_3["{ lessonId, title, stepCode, plan, passage } (centre-scoped)"]
     n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_2 --> n_flow_n_app_api_v1_lesson_plans__lessonId__route_ts_3
+    n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_0["auth() (leader)"]
+    n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_1["editorCentre (session centre only)"]
+    n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_0 --> n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_1
+    n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_2["copyLessonToCentre / removeCentreLesson"]
+    n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_1 --> n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_2
+    n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_3["audit (centre-scoped)"]
+    n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_2 --> n_flow_n_app_api_v1_lessons__lessonId__centre_copy_route_ts_3
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_0["auth() (leader)"]
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_1["editorCentre (session centre only)"]
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_0 --> n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_1
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_2["parseCentreLessonInput (parseLessonPlan)"]
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_1 --> n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_2
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_3["saveCentreLesson"]
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_2 --> n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_3
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_4["audit (centre-scoped)"]
+    n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_3 --> n_flow_n_app_api_v1_lessons__lessonId__plan_route_ts_4
     n_flow_n_app_api_v1_student_lessons__lessonId__route_ts_0["auth() (student)"]
     n_flow_n_app_api_v1_student_lessons__lessonId__route_ts_1["loadStudentLesson (own level or own plan item, own centre)"]
     n_flow_n_app_api_v1_student_lessons__lessonId__route_ts_0 --> n_flow_n_app_api_v1_student_lessons__lessonId__route_ts_1
@@ -136,6 +170,11 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_skill_map_page_tsx_0 --> n_flow_n_app_dashboard_tutor_skill_map_page_tsx_1
     n_flow_n_app_dashboard_tutor_skill_map_page_tsx_2["step cards, one paper or one Practice Sheet"]
     n_flow_n_app_dashboard_tutor_skill_map_page_tsx_1 --> n_flow_n_app_dashboard_tutor_skill_map_page_tsx_2
+    n_flow_n_components_curriculum_CentreLessonActions_tsx_0["button"]
+    n_flow_n_components_curriculum_CentreLessonActions_tsx_1["POST/DELETE /api/v1/lessons/[lessonId]/centre-copy"]
+    n_flow_n_components_curriculum_CentreLessonActions_tsx_0 --> n_flow_n_components_curriculum_CentreLessonActions_tsx_1
+    n_flow_n_components_curriculum_CentreLessonActions_tsx_2["the copy's (or platform lesson's) page (centre-scoped)"]
+    n_flow_n_components_curriculum_CentreLessonActions_tsx_1 --> n_flow_n_components_curriculum_CentreLessonActions_tsx_2
     n_flow_n_components_curriculum_LessonPackView_tsx_0["Skill Map page (staff only, ?pack=)"]
     n_flow_n_components_curriculum_LessonPackView_tsx_1["plan resolved for the centre + step"]
     n_flow_n_components_curriculum_LessonPackView_tsx_0 --> n_flow_n_components_curriculum_LessonPackView_tsx_1
@@ -148,6 +187,11 @@ flowchart LR
     n_flow_n_components_curriculum_LessonPlanButton_tsx_0 --> n_flow_n_components_curriculum_LessonPlanButton_tsx_1
     n_flow_n_components_curriculum_LessonPlanButton_tsx_2["LessonPlanView (centre-scoped)"]
     n_flow_n_components_curriculum_LessonPlanButton_tsx_1 --> n_flow_n_components_curriculum_LessonPlanButton_tsx_2
+    n_flow_n_components_curriculum_LessonPlanEditor_tsx_0["LessonPlan + title + Quick Check wording"]
+    n_flow_n_components_curriculum_LessonPlanEditor_tsx_1["PUT/POST `action`"]
+    n_flow_n_components_curriculum_LessonPlanEditor_tsx_0 --> n_flow_n_components_curriculum_LessonPlanEditor_tsx_1
+    n_flow_n_components_curriculum_LessonPlanEditor_tsx_2["{ errors } shown at each field (centre-scoped)"]
+    n_flow_n_components_curriculum_LessonPlanEditor_tsx_1 --> n_flow_n_components_curriculum_LessonPlanEditor_tsx_2
     n_flow_n_components_curriculum_LessonPlanView_tsx_0["LessonPlan (resolved for the centre by the caller)"]
     n_flow_n_components_curriculum_LessonPlanView_tsx_1["sections in teaching order, worked answers shown (staff only, centre-scoped)"]
     n_flow_n_components_curriculum_LessonPlanView_tsx_0 --> n_flow_n_components_curriculum_LessonPlanView_tsx_1
@@ -164,6 +208,12 @@ flowchart LR
     n_flow_n_components_tutoring_TutorConsole_tsx_0["console page props"]
     n_flow_n_components_tutoring_TutorConsole_tsx_1["POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,"]
     n_flow_n_components_tutoring_TutorConsole_tsx_0 --> n_flow_n_components_tutoring_TutorConsole_tsx_1
+    n_flow_n_lib_curriculum_centre_lessons_db_ts_0["AgeAssessmentLesson (platform, centreId NULL)"]
+    n_flow_n_lib_curriculum_centre_lessons_db_ts_1["centre copy (centreId from the session) + Exercise copies; upcoming TODO plan items re-pointed (centre-scoped)"]
+    n_flow_n_lib_curriculum_centre_lessons_db_ts_0 --> n_flow_n_lib_curriculum_centre_lessons_db_ts_1
+    n_flow_n_lib_curriculum_centre_lessons_ts_0["AgeAssessmentLesson.contentData (copiedFrom, lessonPlan) + editor body"]
+    n_flow_n_lib_curriculum_centre_lessons_ts_1["parseCentreLessonInput / rewordQuestions / platformChanged (centre-scoped)"]
+    n_flow_n_lib_curriculum_centre_lessons_ts_0 --> n_flow_n_lib_curriculum_centre_lessons_ts_1
     n_flow_n_lib_curriculum_english_practice_ts_0["ENGLISH_PRACTICE"]
     n_flow_n_lib_curriculum_english_practice_ts_1["english.ts (StepDef.practice)"]
     n_flow_n_lib_curriculum_english_practice_ts_0 --> n_flow_n_lib_curriculum_english_practice_ts_1
@@ -283,12 +333,21 @@ flowchart LR
     n_flow_n_prisma_seed_curriculum_ts_2 --> n_flow_n_prisma_seed_curriculum_ts_3
     n_flow_n_prisma_seed_curriculum_ts_4["AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)"]
     n_flow_n_prisma_seed_curriculum_ts_3 --> n_flow_n_prisma_seed_curriculum_ts_4
+    n_flow_n_tests_api_centre_lesson_page_test_ts_0["tests"]
+    n_flow_n_tests_api_centre_lesson_page_test_ts_0 --> n_app_admin_assessments__levelId__lessons__lessonId__page_tsx
+    n_flow_n_tests_api_centre_lessons_routes_test_ts_0["tests"]
+    n_flow_n_tests_api_centre_lessons_routes_test_ts_1["POST/DELETE /api/v1/lessons/[lessonId]/centre-copy · PUT /api/v1/lessons/[lessonId]/plan · centre-lessons-db (centre-scoped)"]
+    n_flow_n_tests_api_centre_lessons_routes_test_ts_0 --> n_flow_n_tests_api_centre_lessons_routes_test_ts_1
+    n_flow_n_tests_api_centre_lessons_test_ts_0["tests"]
+    n_flow_n_tests_api_centre_lessons_test_ts_0 --> n_lib_curriculum_centre_lessons_ts
     n_flow_n_tests_api_english_practice_test_ts_0["tests"]
     n_flow_n_tests_api_english_practice_test_ts_1["ENGLISH_STEPS.practice · practiceProblems · packWorksheet · practiceSheetItems (global)"]
     n_flow_n_tests_api_english_practice_test_ts_0 --> n_flow_n_tests_api_english_practice_test_ts_1
     n_flow_n_tests_api_lesson_plan_content_test_ts_0["tests"]
     n_flow_n_tests_api_lesson_plan_content_test_ts_1["PLATFORM_PLANS (lib/curriculum/plans) · studentView · step Quick Checks (global)"]
     n_flow_n_tests_api_lesson_plan_content_test_ts_0 --> n_flow_n_tests_api_lesson_plan_content_test_ts_1
+    n_flow_n_tests_api_lesson_plan_editor_test_ts_0["tests"]
+    n_flow_n_tests_api_lesson_plan_editor_test_ts_0 --> n_components_curriculum_LessonPlanEditor_tsx
     n_flow_n_tests_api_lesson_plan_view_test_ts_0["tests"]
     n_flow_n_tests_api_lesson_plan_view_test_ts_1["GET /api/v1/lesson-plans/[lessonId] · effectivePlanLessons · LessonPlanView (centre-scoped)"]
     n_flow_n_tests_api_lesson_plan_view_test_ts_0 --> n_flow_n_tests_api_lesson_plan_view_test_ts_1
@@ -299,7 +358,7 @@ flowchart LR
     n_flow_n_tests_api_paper_pack_test_ts_1["packWorksheet · LessonPackView · Skill Map page (pack=) (global)"]
     n_flow_n_tests_api_paper_pack_test_ts_0 --> n_flow_n_tests_api_paper_pack_test_ts_1
     n_flow_n_tests_api_student_lesson_page_test_ts_0["tests"]
-    n_flow_n_tests_api_student_lesson_page_test_ts_0 --> n_app_dashboard_student_assessment__placementId__lesson__lessonId__page_tsx
+    n_flow_n_tests_api_student_lesson_page_test_ts_0 --> n_app_admin_assessments__levelId__lessons__lessonId__page_tsx
     n_flow_n_tests_api_student_lesson_route_test_ts_0["tests"]
     n_flow_n_tests_api_student_lesson_route_test_ts_1["GET/POST /api/v1/student-lessons/[lessonId] · loadStudentLesson (centre-scoped)"]
     n_flow_n_tests_api_student_lesson_route_test_ts_0 --> n_flow_n_tests_api_student_lesson_route_test_ts_1
@@ -308,8 +367,17 @@ flowchart LR
     n_flow_n_tests_api_student_lesson_test_ts_0 --> n_flow_n_tests_api_student_lesson_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
+    n_app_admin_assessments__levelId__lessons__lessonId__page_tsx -.- n_components_curriculum_LessonPlanEditor_tsx
+    n_app_admin_assessments__levelId__lessons__lessonId__page_tsx -.- n_components_curriculum_CentreLessonActions_tsx
+    n_app_admin_assessments__levelId__lessons__lessonId__page_tsx -.- n_lib_curriculum_centre_lessons_ts
+    n_app_admin_assessments__levelId__lessons__lessonId__page_tsx -.- n_lib_curriculum_centre_lessons_db_ts
     n_app_api_v1_lesson_plans__lessonId__route_ts -.- n_lib_curriculum_lesson_plan_db_ts
     n_app_api_v1_lesson_plans__lessonId__route_ts -.- n_components_curriculum_LessonPlanButton_tsx
+    n_app_api_v1_lessons__lessonId__centre_copy_route_ts -.- n_lib_curriculum_centre_lessons_db_ts
+    n_app_api_v1_lessons__lessonId__centre_copy_route_ts -.- n_app_admin_assessments__levelId__lessons__lessonId__page_tsx
+    n_app_api_v1_lessons__lessonId__plan_route_ts -.- n_lib_curriculum_centre_lessons_ts
+    n_app_api_v1_lessons__lessonId__plan_route_ts -.- n_lib_curriculum_centre_lessons_db_ts
+    n_app_api_v1_lessons__lessonId__plan_route_ts -.- n_components_curriculum_LessonPlanEditor_tsx
     n_app_api_v1_student_lessons__lessonId__route_ts -.- n_lib_curriculum_student_lesson_db_ts
     n_app_api_v1_student_lessons__lessonId__route_ts -.- n_lib_curriculum_student_lesson_ts
     n_app_api_v1_student_lessons__lessonId__route_ts -.- n_lib_tutoring_work_record_ts
@@ -321,15 +389,19 @@ flowchart LR
     n_app_dashboard_student_lessons__lessonId__page_tsx -.- n_components_tutoring_StudentWorkspace_tsx
     n_app_dashboard_tutor_planner_page_tsx -.- n_components_tutoring_PlanSessionForm_tsx
     n_app_dashboard_tutor_sessions__id__live_page_tsx -.- n_components_tutoring_TutorConsole_tsx
+    n_components_curriculum_CentreLessonActions_tsx -.- n_app_api_v1_lessons__lessonId__centre_copy_route_ts
     n_components_curriculum_LessonPackView_tsx -.- n_lib_curriculum_paper_pack_ts
     n_components_curriculum_LessonPackView_tsx -.- n_components_curriculum_LessonPlanView_tsx
     n_components_curriculum_LessonPackView_tsx -.- n_app_dashboard_tutor_skill_map_page_tsx
     n_components_curriculum_LessonPlanButton_tsx -.- n_components_curriculum_LessonPlanView_tsx
     n_components_curriculum_LessonPlanButton_tsx -.- n_components_tutoring_PlanSessionForm_tsx
     n_components_curriculum_LessonPlanButton_tsx -.- n_components_tutoring_TutorConsole_tsx
+    n_components_curriculum_LessonPlanEditor_tsx -.- n_lib_curriculum_centre_lessons_ts
     n_components_curriculum_LessonPlanView_tsx -.- n_lib_curriculum_lesson_plan_ts
     n_components_curriculum_LessonPlanView_tsx -.- n_app_dashboard_tutor_skill_map_page_tsx
     n_components_tutoring_StudentWorkspace_tsx -.- n_lib_tutoring_workspace_ts
+    n_lib_curriculum_centre_lessons_db_ts -.- n_lib_curriculum_centre_lessons_ts
+    n_lib_curriculum_centre_lessons_ts -.- n_lib_curriculum_lesson_plan_ts
     n_lib_curriculum_english_practice_ts -.- n_lib_curriculum_paper_pack_ts
     n_lib_curriculum_lesson_plan_db_ts -.- n_lib_curriculum_lesson_plan_ts
     n_lib_curriculum_lesson_plan_db_ts -.- n_app_dashboard_tutor_skill_map_page_tsx
@@ -352,6 +424,7 @@ flowchart LR
     n_lib_curriculum_student_lesson_db_ts -.- n_lib_curriculum_lesson_plan_db_ts
     n_lib_curriculum_student_lesson_db_ts -.- n_lib_curriculum_student_lesson_ts
     n_lib_curriculum_student_lesson_ts -.- n_lib_curriculum_lesson_plan_ts
+    n_tests_api_centre_lessons_routes_test_ts -.- n_lib_curriculum_centre_lessons_db_ts
     n_tests_api_english_practice_test_ts -.- n_lib_curriculum_english_practice_ts
     n_tests_api_english_practice_test_ts -.- n_lib_curriculum_paper_pack_ts
     n_tests_api_paper_pack_test_ts -.- n_lib_curriculum_paper_pack_ts
@@ -365,15 +438,15 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_student_assessment__placementId__lesson__lessonId__LessonDetailClient_tsx,n_app_dashboard_student_assessment__placementId__lesson__lessonId__page_tsx,n_app_dashboard_student_lessons__lessonId__StudentLessonClient_tsx,n_app_dashboard_student_lessons__lessonId__page_tsx,n_app_dashboard_tutor_planner_page_tsx,n_app_dashboard_tutor_sessions__id__live_page_tsx,n_app_dashboard_tutor_skill_map_page_tsx,n_components_curriculum_LessonPackView_tsx,n_components_curriculum_LessonPlanButton_tsx,n_components_curriculum_LessonPlanView_tsx,n_components_tutoring_PlanSessionForm_tsx,n_components_tutoring_StudentWorkspace_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
+    class n_app_admin_assessments__levelId__lessons__lessonId__page_tsx,n_app_dashboard_student_assessment__placementId__lesson__lessonId__LessonDetailClient_tsx,n_app_dashboard_student_assessment__placementId__lesson__lessonId__page_tsx,n_app_dashboard_student_lessons__lessonId__StudentLessonClient_tsx,n_app_dashboard_student_lessons__lessonId__page_tsx,n_app_dashboard_tutor_planner_page_tsx,n_app_dashboard_tutor_sessions__id__live_page_tsx,n_app_dashboard_tutor_skill_map_page_tsx,n_components_curriculum_CentreLessonActions_tsx,n_components_curriculum_LessonPackView_tsx,n_components_curriculum_LessonPlanButton_tsx,n_components_curriculum_LessonPlanEditor_tsx,n_components_curriculum_LessonPlanView_tsx,n_components_tutoring_PlanSessionForm_tsx,n_components_tutoring_StudentWorkspace_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_v1_lesson_plans__lessonId__route_ts,n_app_api_v1_student_lessons__lessonId__route_ts routerClass
+    class n_app_api_v1_lesson_plans__lessonId__route_ts,n_app_api_v1_lessons__lessonId__centre_copy_route_ts,n_app_api_v1_lessons__lessonId__plan_route_ts,n_app_api_v1_student_lessons__lessonId__route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
-    class n_lib_curriculum_lesson_plan_db_ts,n_lib_curriculum_student_lesson_db_ts,n_lib_tutoring_work_record_ts,n_lib_tutoring_workspace_ts serviceClass
+    class n_lib_curriculum_centre_lessons_db_ts,n_lib_curriculum_lesson_plan_db_ts,n_lib_curriculum_student_lesson_db_ts,n_lib_tutoring_work_record_ts,n_lib_tutoring_workspace_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_curriculum_english_practice_ts,n_lib_curriculum_lesson_plan_ts,n_lib_curriculum_paper_pack_ts,n_lib_curriculum_plans_english_1_ts,n_lib_curriculum_plans_english_2_ts,n_lib_curriculum_plans_english_3_ts,n_lib_curriculum_plans_english_4_ts,n_lib_curriculum_plans_english_5_ts,n_lib_curriculum_plans_english_6_ts,n_lib_curriculum_plans_index_ts,n_lib_curriculum_plans_maths_1_ts,n_lib_curriculum_plans_maths_2_ts,n_lib_curriculum_plans_maths_3_ts,n_lib_curriculum_plans_maths_4_ts,n_lib_curriculum_plans_maths_5_ts,n_lib_curriculum_plans_maths_6_ts,n_lib_curriculum_student_lesson_ts domainClass
+    class n_lib_curriculum_centre_lessons_ts,n_lib_curriculum_english_practice_ts,n_lib_curriculum_lesson_plan_ts,n_lib_curriculum_paper_pack_ts,n_lib_curriculum_plans_english_1_ts,n_lib_curriculum_plans_english_2_ts,n_lib_curriculum_plans_english_3_ts,n_lib_curriculum_plans_english_4_ts,n_lib_curriculum_plans_english_5_ts,n_lib_curriculum_plans_english_6_ts,n_lib_curriculum_plans_index_ts,n_lib_curriculum_plans_maths_1_ts,n_lib_curriculum_plans_maths_2_ts,n_lib_curriculum_plans_maths_3_ts,n_lib_curriculum_plans_maths_4_ts,n_lib_curriculum_plans_maths_5_ts,n_lib_curriculum_plans_maths_6_ts,n_lib_curriculum_student_lesson_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_english_practice_test_ts,n_tests_api_lesson_plan_content_test_ts,n_tests_api_lesson_plan_view_test_ts,n_tests_api_lesson_plan_test_ts,n_tests_api_paper_pack_test_ts,n_tests_api_student_lesson_page_test_ts,n_tests_api_student_lesson_route_test_ts,n_tests_api_student_lesson_test_ts testClass
+    class n_tests_api_centre_lesson_page_test_ts,n_tests_api_centre_lessons_routes_test_ts,n_tests_api_centre_lessons_test_ts,n_tests_api_english_practice_test_ts,n_tests_api_lesson_plan_content_test_ts,n_tests_api_lesson_plan_editor_test_ts,n_tests_api_lesson_plan_view_test_ts,n_tests_api_lesson_plan_test_ts,n_tests_api_paper_pack_test_ts,n_tests_api_student_lesson_page_test_ts,n_tests_api_student_lesson_route_test_ts,n_tests_api_student_lesson_test_ts testClass
     classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
     class n_prisma_seed_curriculum_ts seedClass
 ```

@@ -108,6 +108,18 @@ From the **Classes** list, use **Edit** to change a class and **Schedule** to se
 2. Under **Waiting for review**, read the report and edit **Note for [name]'s family** if needed.
 3. Choose **Save note**, or **Send to family**.
 
+### Change a lesson for your centre
+
+1. Open **Assessment Levels**, open a level and choose a lesson's title on the **Lessons** tab.
+2. On a platform lesson, choose **Copy to my centre**. The copy opens in the editor.
+3. Change the lesson plan, the **Quick Check wording** (answers stay the same) and the **Resources**, then choose **Save
+   lesson**. Every problem is listed at the top and shown under its field.
+
+Your centre's tutors and students then use your copy everywhere; other centres keep the platform version. **Platform
+version changed.** means the platform lesson was updated after you copied it; your copy stays as it is. **Use the
+platform version** goes back to the platform lesson (marked work keeps its record). Every copy, save and change back is
+in the **Audit Log**.
+
 ### Create an invoice and record a payment
 
 1. Open **Fees & Invoices**.

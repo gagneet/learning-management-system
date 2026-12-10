@@ -153,6 +153,7 @@ export default async function AssessmentLevelDetailPage({
           curriculumCode: l.curriculumCode,
           strandArea: l.strandArea,
           exerciseIds: l.exercises.map((e) => e.id),
+          centreOwned: l.centreId !== null,
           isActive: l.isActive,
           createdAt: l.createdAt.toISOString(),
         })),

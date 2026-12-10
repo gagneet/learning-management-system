@@ -1,6 +1,22 @@
 # LP-5 Copy, edit and write lessons for a centre
 
-**Status (2026-12-10):** Todo. Needs LP-1. Decision 1 in the README (who may edit) to be taken first.
+**Status (2026-12-10):** In review as a chain of three PRs: LP-5a copy/edit/revert (PR #201), LP-5b write a new
+lesson (PR #204), LP-5c tutor suggestions (PR #205). Decision 1 settled: leaders edit, tutors suggest (`../DECISIONS-2026-12-10.md` item 4).
+
+## Built (LP-5a)
+- `lib/curriculum/centre-lessons.ts` (rules: `copyContentData` with a `copiedFrom` marker and plan fingerprint,
+  `platformChanged`, `rewordQuestions`, `parseCentreLessonInput`, `blankPlan`, `questionWording`) and
+  `centre-lessons-db.ts` (`copyLessonToCentre`, `saveCentreLesson`, `removeCentreLesson`, `editorCentre`).
+- Routes `POST`/`DELETE /api/v1/lessons/[lessonId]/centre-copy`, `PUT /api/v1/lessons/[lessonId]/plan`; page
+  `/admin/assessments/[levelId]/lessons/[lessonId]` (reached from the level's **Lessons** tab); `LessonPlanEditor`.
+- Found while building: the slice assumed a copy only needed the plan. The Quick Check belongs to the lesson row
+  (`Exercise.ageLessonId`), so a copy copies its exercises too, else the copy has no Quick Check and completions against
+  the platform lesson are refused once the copy supersedes it (`isEffectiveForCentre`). Upcoming TODO plan items move to
+  the copy (and back on revert). Revert switches the copy off (`isActive`), never deletes it. The copy does not take the
+  platform lesson's `skillStepId` (step pages find the platform lesson and resolve the copy through
+  `effectivePlanLessons`).
+- Fixed on the way: `GET /api/v1/assessment-levels/[id]/lessons` did not filter `isActive`, so a switched-off copy would
+  have hidden the platform lesson; the student lesson preferred the platform Quick Check over the copy's.
 
 ## Goal
 A supervisor or centre admin can copy a platform lesson to their centre and change its plan, Quick Check wording and

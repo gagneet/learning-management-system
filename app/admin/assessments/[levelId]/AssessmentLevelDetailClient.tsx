@@ -22,6 +22,8 @@ type Lesson = {
   curriculumCode: string | null;
   strandArea: string | null;
   exerciseIds: string[];
+  /** LP-5: the centre's own lesson (a copy or one it wrote) rather than the platform's. */
+  centreOwned: boolean;
   isActive: boolean;
   createdAt: string;
 };
@@ -413,9 +415,11 @@ function LessonInlineEditPanel({
 // ---------------------------------------------------------------------------
 
 function LessonsTab({
+  levelId,
   lessonsBySubject: initialLessonsBySubject,
   testSubjects,
 }: {
+  levelId: string;
   lessonsBySubject: Record<string, Lesson[]>;
   /** Subjects with a promotion test at this level (R2-1 curriculum check). */
   testSubjects: string[];
@@ -561,7 +565,14 @@ function LessonsTab({
                         </td>
                         <td className="px-4 py-3">
                           <div className="text-sm font-medium text-gray-900 dark:text-white">
-                            {lesson.title}
+                            <Link href={`/admin/assessments/${levelId}/lessons/${lesson.id}`} className="underline-offset-4 hover:underline">
+                              {lesson.title}
+                            </Link>
+                            {lesson.centreOwned && (
+                              <span className="ml-2 rounded-full bg-paper px-2 py-0.5 text-xs font-medium text-ink-2 dark:bg-gray-700 dark:text-gray-300">
+                                Your centre
+                              </span>
+                            )}
                           </div>
                           {lesson.description && (
                             <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-1">
@@ -1333,7 +1344,7 @@ export function AssessmentLevelDetailClient({ level, timeZone }: { level: LevelD
       {/* Tab content */}
       <div>
         {activeTab === "lessons" && (
-          <LessonsTab lessonsBySubject={level.lessonsBySubject} testSubjects={level.promotionTests.map((t) => t.subject)} />
+          <LessonsTab levelId={level.id} lessonsBySubject={level.lessonsBySubject} testSubjects={level.promotionTests.map((t) => t.subject)} />
         )}
         {activeTab === "promotionTests" && (
           <PromotionTestsTab levelId={level.id} promotionTests={level.promotionTests} timeZone={timeZone} />
