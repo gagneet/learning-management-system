@@ -9,6 +9,13 @@
 // and spread it in here. tests/api/lesson-plan.test.ts checks every plan names a real step and parses.
 import type { LessonPlan } from "../lesson-plan";
 import { ENGLISH_1_PLANS } from "./english-1";
+import { ENGLISH_2_PLANS } from "./english-2";
 import { MATHS_1_PLANS } from "./maths-1";
+import { MATHS_2_PLANS } from "./maths-2";
 
-export const PLATFORM_PLANS: Readonly<Record<string, LessonPlan>> = { ...ENGLISH_1_PLANS, ...MATHS_1_PLANS };
+export const PLATFORM_PLANS: Readonly<Record<string, LessonPlan>> = {
+  ...ENGLISH_1_PLANS,
+  ...MATHS_1_PLANS,
+  ...ENGLISH_2_PLANS,
+  ...MATHS_2_PLANS,
+};
