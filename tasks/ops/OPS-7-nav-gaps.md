@@ -1,6 +1,6 @@
 # OPS-7 Navigation gaps found while writing the role guides
 
-**Status (2026-12-10):** In review. Labels ux, bug; milestone 7 (Navigation & UX).
+**Status (2026-12-10):** In review: PR #150. Labels ux, bug; milestone 7 (Navigation & UX).
 
 ## Seen in the code (2026-12-10)
 - Tutors: `/dashboard/tutor/skill-map` exists, but the only link to it is on Resources, which has no menu entry. Confirmed.
