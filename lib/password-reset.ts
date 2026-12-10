@@ -26,7 +26,7 @@ export const forgotPasswordEnabled = (): boolean => Boolean(process.env.EMAIL_SE
 /** The address as typed (trimmed), or null when it can't be one: no lookup is done for it. */
 export function resetAddress(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const email = value.trim();
+  const email = value.trim().toLowerCase(); // stored addresses are lower-case
   return email.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(email) ? email : null;
 }
 
