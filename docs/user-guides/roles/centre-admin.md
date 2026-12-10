@@ -27,7 +27,7 @@ What you can't do:
 When you sign in you land on **Centre overview** for your centre. Pick **Week**, **Term** or **Year**.
 
 - **Key figures**: **Active students**, **Attendance**, **Avg group size**, **Lessons marked**, revenue for the period (for example **Revenue, this term**) and **Outstanding** fees.
-- A banner appears when refund requests are waiting for approval.
+- A banner appears when refund requests are waiting for a decision. Its **Review** link opens **Transactions**, showing the pending refunds.
 - **Student progress vs. level** and **Revenue & outstanding fees** charts.
 - **Tutor utilisation** and **Marking backlog** (target 48 hours).
 - **At-risk students** and **Students without a level placement**.
