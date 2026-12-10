@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **nodemailer 10** (OPS-1): `nodemailer` 7.0.13 → 10.6.6, clearing every open Dependabot alert (4 high, 15 medium, 1 low;
+  highest fix 10.1.4, address parser). `@types/nodemailer` removed: nodemailer 10 ships its own types. An `overrides` entry
+  lets next-auth's optional nodemailer peer (`^7 || ^8`, its unused email provider) take 10.x.
+- `sendEmail()` refuses a recipient or subject with a line break (header injection) and sends nothing.
+
 ## [2.2.1] - 2026-12-10
 
 Documentation and planning release; no code paths change. Includes the seed fix merged after 2.2.0.
