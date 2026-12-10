@@ -9,7 +9,8 @@
 // Every question and reading passage here was written for AetherLearn. Each step names the Australian Curriculum
 // v9.0 content descriptions it works towards. Extended writing and speaking are tutor-marked and live in the
 // Writing and Reading subjects; these steps cover what can be checked on screen.
-import { choice, type Item, type StepDef, type StrandDef, type TopicDef } from "./skill-map";
+import { ENGLISH_PRACTICE } from "./english-practice";
+import { choice, codeOf, questionKey, type Item, type StepDef, type StrandDef, type TopicDef } from "./skill-map";
 
 export const ENGLISH_STRANDS: StrandDef[] = [
   { code: "LANG", title: "Language" },
@@ -29,7 +30,7 @@ export const ENGLISH_TOPICS: TopicDef[] = [
 ];
 
 /** [question, correct answer, wrong answers, why the answer is right] */
-type Q = [string, string, string[], string];
+export type Q = [string, string, string[], string];
 
 /** Which question leads for a variant: 0 and 1 start at the first, 2 at the third, others at the second. */
 const START = [0, 0, 2, 1];
@@ -467,8 +468,35 @@ const STEPS: StepDef[] = [
   ]),
 ];
 
+/** Each step's practice bank as Items, with the step's own hint; the right option moves about. */
+function withPractice(s: StepDef): StepDef {
+  const bank = ENGLISH_PRACTICE[codeOf(s)];
+  if (!bank) return s;
+  const hint = s.items(0)[0].hint;
+  return { ...s, practice: bank.map(([question, correct, wrong, why], i) => choice(i * 2 + 1, question, correct, wrong, hint, why)) };
+}
+
 /** Two steps of one topic in the same year are lettered A, B… in teaching order. */
 export const ENGLISH_STEPS: StepDef[] = STEPS.map((s, i) => {
   const earlier = STEPS.slice(0, i).filter((o) => o.topic === s.topic && o.year === s.year).length;
-  return earlier === 0 ? s : { ...s, letter: String.fromCharCode(65 + earlier) };
+  return withPractice(earlier === 0 ? s : { ...s, letter: String.fromCharCode(65 + earlier) });
 });
+
+/** A practice bank holds at least this many questions. */
+export const PRACTICE_MIN = 6;
+
+/** What is wrong with a step's practice bank (LP-14); empty when it is sound. */
+export function practiceProblems(s: StepDef): string[] {
+  const bank = s.practice ?? [];
+  const problems: string[] = [];
+  if (bank.length < PRACTICE_MIN) problems.push(`${codeOf(s)}: needs at least ${PRACTICE_MIN} practice questions, has ${bank.length}`);
+  const check = new Set(Array.from({ length: 4 }, (_, v) => s.items(v)).flat().map((i) => questionKey(i.question, i.options)));
+  const seen = new Set<string>();
+  for (const { question, options } of bank) {
+    const k = questionKey(question, options);
+    if (check.has(k)) problems.push(`${codeOf(s)}: "${question}" is a Quick Check question`);
+    if (seen.has(k)) problems.push(`${codeOf(s)}: "${question}" is in the bank twice`);
+    seen.add(k);
+  }
+  return problems;
+}

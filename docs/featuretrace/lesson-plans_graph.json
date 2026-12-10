@@ -1,7 +1,7 @@
 {
   "tag": "lesson-plans",
   "generated_by": "repolens featuretrace map",
-  "node_count": 43,
+  "node_count": 45,
   "nodes": [
     {
       "file": "app/api/v1/lesson-plans/[lessonId]/route.ts",
@@ -290,6 +290,24 @@
       "line_no": 3
     },
     {
+      "file": "lib/curriculum/english-practice.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "LP-14: each English step's practice bank, kept apart from its Quick Check (pack Stretch tier, Practice Sheet).",
+      "data_flow": "ENGLISH_PRACTICE → english.ts (StepDef.practice) → packWorksheet / practiceSheetItems (global)",
+      "related": [
+        "lib/curriculum/english.ts",
+        "lib/curriculum/paper-pack.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/english-practice.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/curriculum/lesson-plan-db.ts",
       "tag": "lesson-plans",
       "layer": "service",
@@ -333,7 +351,7 @@
       "tag": "lesson-plans",
       "layer": "domain",
       "description": "The paper lesson pack's worksheet (LP-4): three tiers from the plan's practice and the step's questions.",
-      "data_flow": "LessonPlan (resolved for the centre) + StepDef.items(variant) → packWorksheet → LessonPackView (global)",
+      "data_flow": "LessonPlan (resolved for the centre) + StepDef.items(variant) (Maths) or StepDef.practice (English) → packWorksheet → LessonPackView; practiceSheetItems → Practice Sheet (global)",
       "related": [
         "lib/curriculum/lesson-plan.ts",
         "lib/curriculum/skill-map.ts",
@@ -682,6 +700,23 @@
         "tests/api/seed-curriculum.test.ts"
       ],
       "line_no": 2
+    },
+    {
+      "file": "tests/api/english-practice.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-14: every English step has a practice bank apart from its Quick Check; packs and Practice Sheets use it.",
+      "data_flow": "tests → ENGLISH_STEPS.practice · practiceProblems · packWorksheet · practiceSheetItems (global)",
+      "related": [
+        "lib/curriculum/english.ts",
+        "lib/curriculum/english-practice.ts",
+        "lib/curriculum/paper-pack.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     },
     {
       "file": "tests/api/lesson-plan-content.test.ts",
@@ -1305,6 +1340,30 @@
       "label": ""
     },
     {
+      "from": "lib/curriculum/english-practice.ts",
+      "to": "english.ts (StepDef.practice)",
+      "type": "data_flow",
+      "label": "ENGLISH_PRACTICE → english.ts (StepDef.practice)"
+    },
+    {
+      "from": "lib/curriculum/english-practice.ts",
+      "to": "packWorksheet / practiceSheetItems (global)",
+      "type": "data_flow",
+      "label": "english.ts (StepDef.practice) → packWorksheet / practiceSheetItems (global)"
+    },
+    {
+      "from": "lib/curriculum/english-practice.ts",
+      "to": "lib/curriculum/english.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/english-practice.ts",
+      "to": "lib/curriculum/paper-pack.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/curriculum/lesson-plan-db.ts",
       "to": "resolveLessons)",
       "type": "data_flow",
@@ -1380,13 +1439,19 @@
       "from": "lib/curriculum/paper-pack.ts",
       "to": "packWorksheet",
       "type": "data_flow",
-      "label": "LessonPlan (resolved for the centre) + StepDef.items(variant) → packWorksheet"
+      "label": "LessonPlan (resolved for the centre) + StepDef.items(variant) (Maths) or StepDef.practice (English) → packWorksheet"
     },
     {
       "from": "lib/curriculum/paper-pack.ts",
-      "to": "LessonPackView (global)",
+      "to": "LessonPackView; practiceSheetItems",
       "type": "data_flow",
-      "label": "packWorksheet → LessonPackView (global)"
+      "label": "packWorksheet → LessonPackView; practiceSheetItems"
+    },
+    {
+      "from": "lib/curriculum/paper-pack.ts",
+      "to": "Practice Sheet (global)",
+      "type": "data_flow",
+      "label": "LessonPackView; practiceSheetItems → Practice Sheet (global)"
     },
     {
       "from": "lib/curriculum/paper-pack.ts",
@@ -1907,6 +1972,30 @@
     {
       "from": "prisma/seed-curriculum.ts",
       "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/english-practice.test.ts",
+      "to": "ENGLISH_STEPS.practice · practiceProblems · packWorksheet · practiceSheetItems (global)",
+      "type": "data_flow",
+      "label": "tests → ENGLISH_STEPS.practice · practiceProblems · packWorksheet · practiceSheetItems (global)"
+    },
+    {
+      "from": "tests/api/english-practice.test.ts",
+      "to": "lib/curriculum/english.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/english-practice.test.ts",
+      "to": "lib/curriculum/english-practice.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/english-practice.test.ts",
+      "to": "lib/curriculum/paper-pack.ts",
       "type": "related",
       "label": ""
     },

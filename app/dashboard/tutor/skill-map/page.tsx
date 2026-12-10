@@ -24,6 +24,7 @@ import { effectiveSteps } from "@/lib/curriculum/step-store";
 import { AC9_ATTRIBUTION, describeCode } from "@/lib/curriculum/ac9";
 import { levelTest, startingPointCheck, START_BELOW, TRY_ABOVE, type CheckQuestion, type Paper, type PaperQuestion } from "@/lib/curriculum/papers";
 import { codeOf, ladder, stepExercise, stepsFor, type StepDef } from "@/lib/curriculum/skill-map";
+import { practiceSheetItems } from "@/lib/curriculum/paper-pack";
 import { TERMS, YEAR_LEVELS, yearLabel, yearTag, type SkillSubject } from "@/lib/curriculum/terms";
 
 const STAFF = ["TEACHER", "ASSESSOR", "CENTER_SUPERVISOR", "CENTER_ADMIN", "SUPER_ADMIN"];
@@ -39,14 +40,9 @@ function paperFor(subject: SkillSubject, year: number, kind: PaperKind): Paper<P
   return kind === "LT" ? levelTest(subject, year) : startingPointCheck(subject, year, kind);
 }
 
-/** A Practice Sheet: three sets of a Maths step's questions (different numbers each), or an English step's four. */
-function sheetItems(step: StepDef) {
-  return step.subject === "MATHEMATICS" ? [4, 5, 6].flatMap((v) => step.items(v)) : step.items(0);
-}
-
 async function SheetView({ step, withKey, back }: { step: StepDef; withKey: boolean; back: string }) {
   const code = codeOf(step);
-  const items = sheetItems(step);
+  const items = practiceSheetItems(step);
   // The tag ties a scanned sheet to its step; the same form as the session paper labels (a short code, no student data).
   const qr = await QRCode.toString(`AL:SHEET:${code}`, { type: "svg", margin: 1, width: 88 });
   const here = `${back}&sheet=${code}`;

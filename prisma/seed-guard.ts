@@ -4,15 +4,9 @@
 // Related: prisma/seed.ts, scripts/seed-check.ts
 // Tests: tests/api/seed-guard.test.ts
 //
-// Pure: no database here. A demo centre carries `Center.settings.demo: true`, written by the seed.
+// Pure: no database here. A demo centre carries `Center.settings.demo: true`, written by the seed; nothing else counts
+// (OPS-15: the slug fallback for centres made before the mark was dropped once production carried the mark).
 import type { Prisma } from '@prisma/client';
-
-/**
- * The slugs `prisma/seed.ts` upserts. Centres the seed made before the mark existed (production up to 2.5.0) have no
- * `demo` key; one of these slugs with no `demo` key still counts as demo, so the next per-release re-seed runs and
- * writes the mark. A centre with `demo: false` is real whatever its slug.
- */
-export const DEMO_CENTRE_SLUGS: readonly string[] = ['main-campus', 'online-campus'];
 
 export interface CentreForGuard {
   name?: string;
@@ -25,9 +19,7 @@ function asObject(settings: Prisma.JsonValue | null): Prisma.JsonObject {
 }
 
 export function isDemoCentre(c: CentreForGuard): boolean {
-  const s = asObject(c.settings);
-  if ('demo' in s) return s.demo === true;
-  return DEMO_CENTRE_SLUGS.includes(c.slug);
+  return asObject(c.settings).demo === true;
 }
 
 export function unmarkedCentres<T extends CentreForGuard>(centres: T[]): T[] {

@@ -101,7 +101,7 @@ You can't approve or reject your own refund request. The buttons are greyed out 
 - Amounts are in Australian dollars. Dates are shown in your centre's time zone, and an invoice counts as overdue by your centre's day.
 - Supervisors don't see money unless the centre admin turns on **Supervisors can see the centre's money**. Even then, they can only read invoices and payments. They can't create invoices, take payments or approve refunds.
 - Centre admins can also approve and reject refunds, the same way you do. Nobody can decide a refund they asked for, so in a centre with one finance admin and one centre admin, each decides the other's requests.
-- **Approvals** lists requests waiting for a decision, such as role changes. Those are decided by a centre admin. Refunds are approved or rejected on **Transactions**.
+- **Approvals** lists requests waiting for a decision, such as role changes. You can read them all. A role change is decided by a centre admin, so it carries a grey **Waiting for a centre admin** label (**Waiting for a super admin** for a move to centre admin) and the **Decision** panel has no buttons. Refunds are approved or rejected on **Transactions**.
 
 ## Getting help
 

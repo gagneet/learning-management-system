@@ -18,3 +18,8 @@ Items carried from `tasks/archive/workflow/NEXT-SESSION.md` and from tasks/READM
 | [OPS-12](OPS-12-super-admin-scope.md) | Super admin: which pages should show every centre | P2 | Done (2.6.0) |
 | [OPS-13](OPS-13-centre-admin-refunds.md) | Centre admins approve and reject refunds (not their own) | P1 | Done (2.6.0) |
 | [OPS-14](OPS-14-demo-and-real-data.md) | Demo data apart from the real organisation: seed guard, then two deployments | P0 | Part 1 done (2.6.0); part 2 needs the owner |
+| [OPS-15](OPS-15-seed-guard-flag-only.md) | Seed guard: only `settings.demo: true` counts as demo (slug fallback dropped) | P1 | In review |
+| [OPS-16](OPS-16-number-sentence-checker.md) | Lesson-plan check reads number sentences that end in a full stop | P2 | In review |
+| [OPS-17](OPS-17-approvals-waiting-for.md) | Approvals: requests the viewer can't decide are read-only, "Waiting for <role>" | P2 | In review |
+| [OPS-18](OPS-18-parent-guide-gaps.md) | Parent guide: "Year level pending" and full sessions | P3 | In review |
+| [OPS-19](OPS-19-seed-released-report.md) | Demo: one released session report for parent1@lms.com | P3 | In review (needs a re-seed) |
