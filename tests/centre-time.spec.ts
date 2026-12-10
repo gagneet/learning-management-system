@@ -6,7 +6,7 @@
 //          app/dashboard/tutor/attendance/[sessionId]/page.tsx
 //          components/tutoring/StudentWorkspace.tsx
 //          app/dashboard/student/sessions/page.tsx
-//          tasks/workflow/WF-1-centre-time-everywhere.md
+//          tasks/archive/workflow/WF-1-centre-time-everywhere.md
 // Run with the server on UTC: TZ=UTC npx playwright test tests/centre-time.spec.ts (the browser zone is set below).
 import { test, expect } from "@playwright/test";
 import { prisma } from "@/lib/prisma";

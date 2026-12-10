@@ -121,7 +121,7 @@
         "components/exercises/AttemptReview.tsx",
         "components/tutoring/PaperMarkForm.tsx",
         "components/tutoring/ConsentSettings.tsx",
-        "tasks/workflow/WF-1-centre-time-everywhere.md"
+        "tasks/archive/workflow/WF-1-centre-time-everywhere.md"
       ],
       "toggle": null,
       "collections": [],
@@ -150,7 +150,7 @@
       "data_flow": "tests → lib/academic/timezone.ts (formatInZone) (global)",
       "related": [
         "lib/academic/timezone.ts",
-        "tasks/workflow/WF-1-centre-time-everywhere.md"
+        "tasks/archive/workflow/WF-1-centre-time-everywhere.md"
       ],
       "toggle": null,
       "collections": [],
@@ -169,7 +169,7 @@
         "app/dashboard/tutor/attendance/[sessionId]/page.tsx",
         "components/tutoring/StudentWorkspace.tsx",
         "app/dashboard/student/sessions/page.tsx",
-        "tasks/workflow/WF-1-centre-time-everywhere.md"
+        "tasks/archive/workflow/WF-1-centre-time-everywhere.md"
       ],
       "toggle": null,
       "collections": [],
@@ -235,7 +235,7 @@
     },
     {
       "from": "tests/api/centre-time-render.test.ts",
-      "to": "tasks/workflow/WF-1-centre-time-everywhere.md",
+      "to": "tasks/archive/workflow/WF-1-centre-time-everywhere.md",
       "type": "related",
       "label": ""
     },
@@ -259,7 +259,7 @@
     },
     {
       "from": "tests/api/format-in-zone.test.ts",
-      "to": "tasks/workflow/WF-1-centre-time-everywhere.md",
+      "to": "tasks/archive/workflow/WF-1-centre-time-everywhere.md",
       "type": "related",
       "label": ""
     },
@@ -295,7 +295,7 @@
     },
     {
       "from": "tests/centre-time.spec.ts",
-      "to": "tasks/workflow/WF-1-centre-time-everywhere.md",
+      "to": "tasks/archive/workflow/WF-1-centre-time-everywhere.md",
       "type": "related",
       "label": ""
     }

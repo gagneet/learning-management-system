@@ -5,7 +5,7 @@
 //          components/exercises/AttemptReview.tsx
 //          components/tutoring/PaperMarkForm.tsx
 //          components/tutoring/ConsentSettings.tsx
-//          tasks/workflow/WF-1-centre-time-everywhere.md
+//          tasks/archive/workflow/WF-1-centre-time-everywhere.md
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import CatchUpDetail from "@/components/catchups/CatchUpDetail";

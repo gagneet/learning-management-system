@@ -1,0 +1,65 @@
+# Lessons: real lesson plans, online lessons and paper packs, Years 1–6 (planned 2026-12-10)
+
+Goal: every Year 1–6 lesson in English and Mathematics (and the STEM and Science lessons for the same years) has something
+to teach from, not only something to check. A tutor gets a lesson plan; a student gets an online lesson before the Quick
+Check; both can print a paper pack. Platform content is written once; a centre's supervisor or centre admin copies a lesson
+and changes it for their centre, and can write new ones.
+
+Replaces CUR-14 in [tasks/curriculum/](../curriculum/README.md). Design of the Skill Map: `docs/curriculum/README.md`.
+Featuretrace tag: `lesson-plans` (new). Names: add any new name to `lib/curriculum/terms.ts` (`TERMS`), never hard-code.
+
+## What exists (checked 2026-12-10)
+
+- Years 1–6 already have 84 Skill Map steps: 6 English and 8 Mathematics per year (`lib/curriculum/english.ts`, `maths.ts`).
+  Each is a level lesson (`AgeAssessmentLesson.skillStepId`) with a four-question Quick Check, a hint and a worked solution
+  per question, and a printable Practice Sheet (CUR-11).
+- Science, Reading and Writing have 6 lessons per band and STEM 5 projects per band (`prisma/seed-level-exercises.ts`), not
+  in the Skill Map and with no curriculum codes (CUR-12).
+- `AgeAssessmentLesson.contentData` (Json, nullable) is unused by the screens. `POST /api/v1/assessment-levels/[id]/lessons`
+  already writes centre-authored lessons, which supersede the platform lesson with the same key for that centre
+  (`lib/academic/curriculum.ts`).
+- `components/exercises/player/ReadAloudButton.tsx` reads text aloud with the browser's speech synthesis.
+
+Missing: the teaching. There is no plan, no explanation or worked example for the student, and no paper pack beyond the
+Practice Sheet.
+
+## Slices
+
+| Slice | What | Kind | Depends on | Status |
+|---|---|---|---|---|
+| [LP-1](LP-1-plan-format.md) | One `LessonPlan` shape, validated, stored in `contentData`; platform plans in code next to the steps | Model | — | Todo |
+| [LP-2](LP-2-tutor-view.md) | The plan for the tutor: Skill Map step page, planner, live console | UI | LP-1 | Todo |
+| [LP-3](LP-3-student-lesson.md) | The online lesson for the student: Learn → See it → Try one → Quick Check, by age band | UI | LP-1 | Todo |
+| [LP-4](LP-4-paper-pack.md) | Paper lesson pack: worksheet in three tiers, answer key, tutor plan on one page | UI | LP-1 | Todo |
+| [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | Todo |
+| [LP-6](LP-6-content-year-1.md) | Content: Year 1, English 6 + Mathematics 8 lessons | Content | LP-1 | Todo |
+| LP-7 | Content: Year 2 (same as LP-6) | Content | LP-1 | Todo |
+| LP-8 | Content: Year 3 | Content | LP-1 | Todo |
+| LP-9 | Content: Year 4 | Content | LP-1 | Todo |
+| LP-10 | Content: Year 5 | Content | LP-1 | Todo |
+| LP-11 | Content: Year 6 | Content | LP-1 | Todo |
+| [LP-12](LP-12-stem-science.md) | Content: STEM and Science, Foundation–Year 2 and Years 3–5 bands (+ Year 6 from the 6–8 band) | Content | LP-1, CUR-12 | Todo |
+| LP-13 | Content: Reading and Writing, the same bands as LP-12 | Content | LP-1, CUR-12 | Todo |
+
+LP-7 to LP-11 follow LP-6's file exactly, with the year changed; they get their own file when started.
+
+Order: LP-1 → LP-2 → LP-6 (one year end to end, so a teacher can review the format on real content) → LP-3 → LP-4 →
+LP-5 → LP-7 … LP-11 → CUR-12 → LP-12, LP-13. Platform work is about 5 PRs; content about 8.
+
+## Decisions waiting on the owner
+
+1. **Who may edit.** Proposal: supervisors and centre admins edit their centre's copy; tutors send a suggestion that a
+   supervisor accepts (same pattern as approvals). Alternative: tutors edit directly.
+2. **Teacher review.** All platform content is written by the developer and needs a qualified teacher's review (CUR-2 and
+   CUR-3 are still waiting). Proposal: each content PR ships with a review checklist; content is live once merged, and a
+   lesson the teacher changes is fixed in a follow-up PR.
+3. **Paper first or screen first** for Years 1–2. Proposal: both from the same plan; the paper pack is the default for
+   Foundation–Year 2 in tutor-led groups.
+
+## Rules for content
+
+- Original writing only. Align to the Australian Curriculum v9.0 by code (`lib/curriculum/ac9.ts`) and show
+  `AC9_ATTRIBUTION` wherever a description is shown. Do not copy any publisher's or centre's material.
+- Australian English and Australian contexts (dollars and cents, metric units, local animals and places, no US spelling).
+- Answer-key fields (`hint`, `explanation`, worked answers, the answer key of a paper pack) never reach a student before
+  they are earned: strip them with `publicQuestions()` or an equivalent for the plan.

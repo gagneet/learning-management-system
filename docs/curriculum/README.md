@@ -42,6 +42,12 @@ From these the seed makes, for each of the 11 levels: one lesson per step with a
 and STEM 5 projects per band, in four bands (Foundation–Year 2, Years 3–5, Years 6–8, Years 9–10), from
 `prisma/seed-level-exercises.ts`. Those four subjects are not yet in the Skill Map and carry no curriculum codes.
 
+## Lesson plans (planned)
+
+A step today has a Quick Check and a Practice Sheet, but nothing to teach from. Lesson plans for the tutor, an online lesson
+for the student and a paper lesson pack, for Years 1–6 first, are planned in [tasks/lessons/](../../tasks/lessons/README.md)
+(LP-1 to LP-13). Plans will live in `AgeAssessmentLesson.contentData`, so a centre's copy of a lesson carries its own plan.
+
 ## Where things are
 
 | File | Holds |

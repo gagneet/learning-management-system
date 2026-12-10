@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: tests → lib/academic/timezone.ts (formatInZone) (global)
 // Related: lib/academic/timezone.ts
-//          tasks/workflow/WF-1-centre-time-everywhere.md
+//          tasks/archive/workflow/WF-1-centre-time-everywhere.md
 import { DEFAULT_TIMEZONE, formatInZone, zonedParts } from "@/lib/academic/timezone";
 import { dayRange } from "@/lib/list-specs";
 

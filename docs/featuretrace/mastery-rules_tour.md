@@ -129,7 +129,7 @@
 - `app/api/academic/students/[studentId]/mastery-rules/route.ts`
 - `components/tutoring/MasteryRulesForm.tsx`
 - `lib/tutoring/wrap-up.ts`
-- `tasks/workflow/WF-3g-mastery-rules.md`
+- `tasks/archive/workflow/WF-3g-mastery-rules.md`
 
 **Tables:** `PlatformSetting`, `Center`, `AcademicProfile`
 

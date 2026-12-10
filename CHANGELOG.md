@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-10
+
+Documentation and planning release; no code paths change. Includes the seed fix merged after 2.2.0.
+
+### Added
+- **User guides for every role** (GD-1): `docs/user-guides/roles/`: student (the three age bands), parent, tutor, assessor,
+  supervisor, centre admin, finance admin and super admin, each with "How do I…" steps using the labels the screens show.
+- **Guided tours for parents and students**: `parent-tour.md` and `student-tour.md`, stop by stop with stable ids, ready to
+  become the in-app tour (GD-3) and the explainer videos (GD-5).
+- **Product mind maps**: `docs/architecture/product-mindmap.md` (what AetherLearn does by role, and what is planned next).
+- **New task folders**: `tasks/lessons/` (LP-1 to LP-13: lesson plans, online lessons and paper packs for Years 1–6, centre
+  editing), `tasks/guides/` (GD-1 to GD-5: help in the app, guided tour, screenshots, explainer videos) and `tasks/ops/`
+  (OPS-1 to OPS-6: the nodemailer upgrade that clears all open Dependabot alerts, cron jobs, E2E on a throwaway database,
+  email, review 3).
+
+### Changed
+- `tasks/workflow/` (WF-1 to WF-14) and `tasks/review2/` (R2-1 to R2-14), both done, moved to `tasks/archive/`; references
+  in code comments and docs follow. CUR-14 moved to `tasks/lessons/`; the duplicate CUR-13 row is now CUR-13b
+  (centre-authored steps).
+- CloudFlare setup guides moved from `docs/user-guides/` to `docs/deployment-operations/`; the old `TUTOR_WORKFLOW.md` and
+  `tutoring-core-guide.md` are replaced by the role guides (their planner steps were out of date).
+- Featuretrace maps, function lens, owners and generated tech docs regenerated.
+
 ### Fixed
 - Seed: re-seeding an existing database now gives Mia Chen, Leo Okafor and Ava Robinson their own parents (R2-13 item 3). The
   student upsert kept the old Parent 2 link on update, so only a fresh database got it right. `prisma/seed-demo-extras.ts`.
@@ -1002,7 +1025,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...HEAD
+[2.2.1]: https://github.com/gagneet/learning-management-system/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/gagneet/learning-management-system/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/gagneet/learning-management-system/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/gagneet/learning-management-system/compare/v2.0.0...v2.1.0
