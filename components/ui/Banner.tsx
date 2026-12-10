@@ -63,7 +63,7 @@ export function FormMessage({
   className?: string;
   children?: ReactNode;
 }) {
-  if (children === null || children === undefined || children === "" || children === false) return null;
+  if (children === null || children === undefined || children === "" || children === false || children === 0) return null;
   const colour = tone === "error" ? "text-notice-danger-ink dark:text-red-300" : "text-notice-success-ink dark:text-green-300";
   return (
     <Tag role={tone === "error" ? "alert" : "status"} className={`${SIZE[size]} ${colour} ${className}`.trim()}>

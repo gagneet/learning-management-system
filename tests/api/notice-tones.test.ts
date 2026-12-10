@@ -28,14 +28,14 @@ function contrast(a: string, b: string): number {
 }
 
 /** Files allowed to set role="alert" themselves: the shared components, the sign-in form's boxed error with its own icon,
- * and the video call's full-screen connection overlay. */
-const ALLOWED = ["components/ui/Banner.tsx", "app/login/LoginForm.tsx", "components/video/MultiStudentVideoGrid.tsx"];
+ * the video call's full-screen connection overlay, and the public Book a demo form's focusable error summary. */
+const ALLOWED = ["components/ui/Banner.tsx", "app/login/LoginForm.tsx", "components/video/MultiStudentVideoGrid.tsx", "app/contact/EnquiryForm.tsx"];
 
 describe("negative", () => {
   it("no hand-written role=\"alert\" lines outside the shared components", () => {
     const offenders = ["app", "components"].flatMap(files)
       .filter((f) => !ALLOWED.some((a) => f.endsWith(a)))
-      .filter((f) => /role="alert"|role=\{[^}]*"alert"/.test(readFileSync(f, "utf8")));
+      .filter((f) => /role=["']alert["']|role=\{[^}]*["']alert["']/.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
   });
 
@@ -61,6 +61,8 @@ describe("positive", () => {
   it("Banner tones use the notice tokens", () => {
     expect(renderToStaticMarkup(h(Banner, { tone: "danger" }, "x"))).toContain("bg-notice-danger-tint");
     expect(renderToStaticMarkup(h(Banner, { tone: "success" }, "x"))).toContain("text-notice-success-ink");
+    expect(renderToStaticMarkup(h(Banner, { tone: "warning" }, "x"))).toContain("bg-notice-warning-tint");
+    expect(renderToStaticMarkup(h(Banner, { tone: "info" }, "x"))).toContain("bg-notice-info-tint");
   });
 
   it("tints come from the need states", () => {
@@ -75,6 +77,7 @@ describe("edge", () => {
   it("an empty message renders nothing", () => {
     expect(renderToStaticMarkup(h(FormMessage, null, ""))).toBe("");
     expect(renderToStaticMarkup(h(FormMessage, null, null))).toBe("");
+    expect(renderToStaticMarkup(h(FormMessage, null, 0))).toBe("");
   });
 
   it("every tone's ink reads at 4.5:1 on its tint and on white", () => {

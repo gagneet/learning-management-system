@@ -15,6 +15,7 @@ import { lessonScreens, screenText, type LessonScreen, type TryResult } from "@/
 import type { StudentLessonPlan } from "@/lib/curriculum/lesson-plan";
 import type { StudentTier } from "@/lib/student-band";
 import { TERMS } from "@/lib/curriculum/terms";
+import { FormMessage } from "@/components/ui/Banner";
 
 export interface StudentLessonProps {
   lessonId: string;
@@ -200,7 +201,7 @@ export default function StudentLessonClient({ lessonId, title, subject, plan, ti
           </div>
         )}
 
-        {error && <p role="alert" className="text-[#8A2F28] dark:text-red-300">{error}</p>}
+        <FormMessage size="inherit">{error}</FormMessage>
       </section>
 
       <nav aria-label="Lesson screens" className="flex flex-wrap items-center gap-3">

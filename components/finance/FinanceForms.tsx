@@ -121,7 +121,7 @@ export function RejectRefundButton({ refundId, refundNumber, disabled, title }: 
           Cancel
         </button>
       </span>
-      <ErrorText error={error} />
+      <FormMessage>{error}</FormMessage>
     </form>
   );
 }
