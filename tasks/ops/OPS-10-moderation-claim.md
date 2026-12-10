@@ -1,6 +1,6 @@
 # OPS-10 Moderation: the second marker isn't locked out; tutors can ask for a second opinion
 
-**Status (2026-12-10):** In review. Labels tutoring-core, bug; milestone 6 (Tutoring Core).
+**Status (2026-12-10):** In review: PR #161. Labels tutoring-core, bug; milestone 6 (Tutoring Core).
 
 ## Seen in the code (2026-12-10)
 - Confirmed: one `WorkMark` per item. Assessor A saves a draft with **Send to moderation** ticked; `claimHolder` treats A's
