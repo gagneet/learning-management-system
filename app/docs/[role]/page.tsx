@@ -1,6 +1,7 @@
 // @featuretrace:user-guides — GD-2: /docs/<role> renders that role's guide from docs/user-guides/roles/<role>.md. Public: no private data.
 // Layer: router
 // Data flow: slug (whitelist; unknown → 404) → read Markdown at build → parseMarkdown → DocPage + GuideMarkdown (global)
+// GD-3: the parent and student guides offer "Take the tour" (replay).
 // Related: lib/guides.ts
 //          components/guides/GuideMarkdown.tsx
 //          app/docs/page.tsx
@@ -34,8 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `${title} | AetherLearn` };
 }
 
+/** GD-3: the tour can be replayed from its role's guide (it never runs during a live session). */
+const TOUR: Partial<Record<GuideSlug, string>> = { parent: "/dashboard/parent?tour=1", student: "/dashboard/student?tour=1" };
+
 export default async function GuidePage({ params }: Props) {
-  const { title, blocks } = await load((await params).role);
+  const { slug, title, blocks } = await load((await params).role);
   const contents = blocks.flatMap((b) => (b.kind === "h" && b.level === 2 ? [{ id: b.id, label: b.text.replace(/\*\*|`/g, "") }] : []));
   return (
     <MarketingShell>
@@ -43,6 +47,7 @@ export default async function GuidePage({ params }: Props) {
         eyebrow="User guide"
         title={title}
         meta={<Link href="/docs" className={proseLink}>All guides</Link>}
+        actions={TOUR[slug] && <Link href={TOUR[slug]} className={proseLink}>Take the tour</Link>}
         contents={contents}
       >
         <GuideMarkdown blocks={blocks} />
