@@ -487,6 +487,28 @@ another centre is 404 (a super admin may read any).
 in `lib/curriculum/lesson-plan.ts`; `passage` is the reading passage the plan names). **Errors:** 401, 403, 404 (no such
 lesson, another centre's lesson, or a lesson with no plan)
 
+#### GET /api/v1/student-lessons/:lessonId (LP-3)
+The online lesson for the signed-in student: the plan as `studentView(plan, revealed)` (never the support note or practice
+answers; worked-example answers only with `revealed=1`). Query: `item` (optional) = the student's own plan item the lesson
+was opened from.
+
+**Authorization:** `STUDENT` only. The lesson must be in the student's centre (or a platform lesson; the centre's own copy
+then replaces it) and either at the student's current level in that subject or on their own plan item (`item`).
+
+**Response (200):** `{ "lessonId", "title", "plan": StudentLessonPlan }`. **Errors:** 401, 403, 404 (not theirs, or no plan)
+
+#### POST /api/v1/student-lessons/:lessonId (LP-3)
+- `{ "event": "OPENED", "planItemId" }`: notes in the work record that the student opened the lesson from that plan item
+  (`LESSON_OPENED`, once per item). 409 when the session isn't running or the tutor ended it for the student.
+- `{ "event": "TRY", "answer", "wrongSoFar", "planItemId"? }`: checks the **Try one** question (the first guided practice
+  item). Response `{ "correct": true | false | null, "hint": boolean, "shown": string | null, "recorded": boolean }`: a
+  wrong first try gets `hint`; the answer is `shown` once right, after the second wrong try, or when the computer can't
+  judge it (`correct: null`). When finished and opened from a running plan item, `LESSON_TRY_DONE` is noted once
+  (`recorded`); nothing is marked.
+
+**Authorization:** as GET. **Errors:** 400 (unknown event, blank answer), 401, 403 (not a student, `centreId` in body),
+404, 409
+
 ---
 
 ## Review 2 changes (R2-12, admin screens)

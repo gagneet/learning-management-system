@@ -38,6 +38,10 @@ export const TERMS = {
   workedSolution: "Worked solution",
   /** What the tutor teaches a step's lesson from: objective, worked examples, practice, timings. */
   lessonPlan: "Lesson plan",
+  /** The student's online lesson (LP-3), in order: the explanation, the worked examples, one guided question. */
+  learn: "Learn",
+  seeIt: "See it",
+  tryOne: "Try one",
 } as const;
 
 export type SkillSubject = "MATHEMATICS" | "ENGLISH";
