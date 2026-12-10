@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `ActivityLog` |
-| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/lesson-plan-content.test.ts`, `tests/api/lesson-plan-view.test.ts`, `tests/api/lesson-plan.test.ts`, `tests/api/lesson-player.test.ts`, `tests/api/seed-curriculum.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/student-lesson-page.test.ts`, `tests/api/student-lesson-route.test.ts`, `tests/api/student-lesson.test.ts`, `tests/api/tutoring-work-record.test.ts`, `tests/api/tutoring-workspace.test.ts` |
-| Files in chain | 38 |
+| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/lesson-plan-content.test.ts`, `tests/api/lesson-plan-view.test.ts`, `tests/api/lesson-plan.test.ts`, `tests/api/lesson-player.test.ts`, `tests/api/paper-pack.test.ts`, `tests/api/seed-curriculum.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/student-lesson-page.test.ts`, `tests/api/student-lesson-route.test.ts`, `tests/api/student-lesson.test.ts`, `tests/api/tutoring-work-record.test.ts`, `tests/api/tutoring-workspace.test.ts` |
+| Files in chain | 41 |
 
 ---
 
@@ -100,7 +100,7 @@
 
 **Step 7** — `app/dashboard/tutor/skill-map/page.tsx`
 
-> LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own.
+> LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own; LP-4: and its Lesson pack (staff only).
 
 **Data flow:** auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet
 
@@ -111,7 +111,20 @@
 
 ---
 
-**Step 8** — `components/curriculum/LessonPlanButton.tsx`
+**Step 8** — `components/curriculum/LessonPackView.tsx`
+
+> The paper lesson pack (LP-4): student copy = worksheet in three tiers; answer copy (staff only) = tutor plan + worksheet with the key.
+
+**Data flow:** Skill Map page (staff only, ?pack=) → plan resolved for the centre + step → packWorksheet → print (A4, same CSS as the Practice Sheet) (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/paper-pack.ts`
+- `components/curriculum/LessonPlanView.tsx`
+- `app/dashboard/tutor/skill-map/page.tsx`
+
+---
+
+**Step 9** — `components/curriculum/LessonPlanButton.tsx`
 
 > "Lesson plan" button: fetches the plan the tutor's centre uses and opens it in a side panel.
 
@@ -125,7 +138,7 @@
 
 ---
 
-**Step 9** — `components/curriculum/LessonPlanView.tsx`
+**Step 10** — `components/curriculum/LessonPlanView.tsx`
 
 > One view of a lesson plan for staff (Skill Map step, planner and console side panel); prints cleanly.
 
@@ -138,7 +151,7 @@
 
 ---
 
-**Step 10** — `components/tutoring/PlanSessionForm.tsx`
+**Step 11** — `components/tutoring/PlanSessionForm.tsx`
 
 > Library: a lesson with a plan offers "Plan" (LessonPlanButton side panel).
 
@@ -153,7 +166,7 @@
 
 ---
 
-**Step 11** — `components/tutoring/StudentWorkspace.tsx`
+**Step 12** — `components/tutoring/StudentWorkspace.tsx`
 
 > LP-3: the current item's level lesson with a plan offers "Learn the lesson" (?item= notes it on the plan item).
 
@@ -168,7 +181,7 @@
 
 ---
 
-**Step 12** — `components/tutoring/TutorConsole.tsx`
+**Step 13** — `components/tutoring/TutorConsole.tsx`
 
 > Focus panel: "Plan" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton); the work record names "Opened the lesson" and "Finished Try one" (LP-3).
 
@@ -184,7 +197,7 @@
 
 ### 🔌 Router Layer
 
-**Step 13** — `app/api/v1/lesson-plans/[lessonId]/route.ts`
+**Step 14** — `app/api/v1/lesson-plans/[lessonId]/route.ts`
 
 > The lesson plan for staff: the lesson the caller's centre uses (its own copy wins) and its plan.
 
@@ -196,7 +209,7 @@
 
 ---
 
-**Step 14** — `app/api/v1/student-lessons/[lessonId]/route.ts`
+**Step 15** — `app/api/v1/student-lessons/[lessonId]/route.ts`
 
 > The online lesson for the student: its plan (studentView only), the Try one check, and what is noted on the plan item.
 
@@ -212,7 +225,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 15** — `lib/curriculum/lesson-plan-db.ts`
+**Step 16** — `lib/curriculum/lesson-plan-db.ts`
 
 > Loads the lesson a centre uses in place of platform lessons (its own copy wins) with its plan.
 
@@ -226,7 +239,7 @@
 
 ---
 
-**Step 16** — `lib/curriculum/student-lesson-db.ts`
+**Step 17** — `lib/curriculum/student-lesson-db.ts`
 
 > Which level lesson a student may open (own level in their centre, or on their own plan item) and its plan.
 
@@ -240,7 +253,7 @@
 
 ---
 
-**Step 17** — `lib/tutoring/work-record.ts`
+**Step 18** — `lib/tutoring/work-record.ts`
 
 > LP-3: LESSON_OPENED and LESSON_TRY_DONE note the student's online lesson on the plan item.
 
@@ -256,7 +269,7 @@
 
 ---
 
-**Step 18** — `lib/tutoring/workspace.ts`
+**Step 19** — `lib/tutoring/workspace.ts`
 
 > LP-3: each item says whether its level lesson has a plan (lessonId), for "Learn the lesson".
 
@@ -271,7 +284,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 19** — `lib/curriculum/lesson-plan.ts`
+**Step 20** — `lib/curriculum/lesson-plan.ts`
 
 > One LessonPlan shape for every level lesson: validated, stored in AgeAssessmentLesson.contentData.lessonPlan; platform plans live in code.
 
@@ -284,7 +297,20 @@
 
 ---
 
-**Step 20** — `lib/curriculum/plans/english-1.ts`
+**Step 21** — `lib/curriculum/paper-pack.ts`
+
+> The paper lesson pack's worksheet (LP-4): three tiers from the plan's practice and the step's questions.
+
+**Data flow:** LessonPlan (resolved for the centre) + StepDef.items(variant) → packWorksheet → LessonPackView (global)
+
+**Related files:**
+- `lib/curriculum/lesson-plan.ts`
+- `lib/curriculum/skill-map.ts`
+- `components/curriculum/LessonPackView.tsx`
+
+---
+
+**Step 22** — `lib/curriculum/plans/english-1.ts`
 
 > Year 1 English lesson plans (LP-6), one per Skill Map step, written for AetherLearn.
 
@@ -296,7 +322,7 @@
 
 ---
 
-**Step 21** — `lib/curriculum/plans/english-2.ts`
+**Step 23** — `lib/curriculum/plans/english-2.ts`
 
 > Year 2 English lesson plans (LP-7), one per Skill Map step, written for AetherLearn.
 
@@ -308,7 +334,7 @@
 
 ---
 
-**Step 22** — `lib/curriculum/plans/english-4.ts`
+**Step 24** — `lib/curriculum/plans/english-4.ts`
 
 > Year 4 English lesson plans (LP-9), one per Skill Map step, written for AetherLearn.
 
@@ -320,7 +346,7 @@
 
 ---
 
-**Step 23** — `lib/curriculum/plans/english-5.ts`
+**Step 25** — `lib/curriculum/plans/english-5.ts`
 
 > Year 5 English lesson plans (LP-10), one per Skill Map step, written for AetherLearn.
 
@@ -332,7 +358,7 @@
 
 ---
 
-**Step 24** — `lib/curriculum/plans/english-6.ts`
+**Step 26** — `lib/curriculum/plans/english-6.ts`
 
 > Year 6 English lesson plans (LP-11), one per Skill Map step, written for AetherLearn.
 
@@ -344,7 +370,7 @@
 
 ---
 
-**Step 25** — `lib/curriculum/plans/index.ts`
+**Step 27** — `lib/curriculum/plans/index.ts`
 
 > Every platform lesson plan, keyed by Skill Map step code.
 
@@ -356,7 +382,7 @@
 
 ---
 
-**Step 26** — `lib/curriculum/plans/maths-1.ts`
+**Step 28** — `lib/curriculum/plans/maths-1.ts`
 
 > Year 1 Mathematics lesson plans (LP-6), one per Skill Map step, written for AetherLearn.
 
@@ -368,7 +394,7 @@
 
 ---
 
-**Step 27** — `lib/curriculum/plans/maths-2.ts`
+**Step 29** — `lib/curriculum/plans/maths-2.ts`
 
 > Year 2 Mathematics lesson plans (LP-7), one per Skill Map step, written for AetherLearn.
 
@@ -380,7 +406,7 @@
 
 ---
 
-**Step 28** — `lib/curriculum/plans/maths-4.ts`
+**Step 30** — `lib/curriculum/plans/maths-4.ts`
 
 > Year 4 Mathematics lesson plans (LP-9), one per Skill Map step, written for AetherLearn.
 
@@ -392,7 +418,7 @@
 
 ---
 
-**Step 29** — `lib/curriculum/plans/maths-5.ts`
+**Step 31** — `lib/curriculum/plans/maths-5.ts`
 
 > Year 5 Mathematics lesson plans (LP-10), one per Skill Map step, written for AetherLearn.
 
@@ -404,7 +430,7 @@
 
 ---
 
-**Step 30** — `lib/curriculum/plans/maths-6.ts`
+**Step 32** — `lib/curriculum/plans/maths-6.ts`
 
 > Year 6 Mathematics lesson plans (LP-11), one per Skill Map step, written for AetherLearn.
 
@@ -416,7 +442,7 @@
 
 ---
 
-**Step 31** — `lib/curriculum/student-lesson.ts`
+**Step 33** — `lib/curriculum/student-lesson.ts`
 
 > The online lesson for the student (LP-3): Learn → See it → Try one → Quick Check, shaped by age tier.
 
@@ -432,7 +458,7 @@
 
 ### 🌱 Seed Layer
 
-**Step 32** — `prisma/seed-curriculum.ts`
+**Step 34** — `prisma/seed-curriculum.ts`
 
 > skillLessons puts a step's platform lesson plan in its lesson's contentData.
 
@@ -449,7 +475,7 @@
 
 ### 🧪 Test Layer
 
-**Step 33** — `tests/api/lesson-plan-content.test.ts`
+**Step 35** — `tests/api/lesson-plan-content.test.ts`
 
 > LP-6: checks on platform lesson plan content. The general rules run on every plan in
 
@@ -457,7 +483,7 @@
 
 ---
 
-**Step 34** — `tests/api/lesson-plan-view.test.ts`
+**Step 36** — `tests/api/lesson-plan-view.test.ts`
 
 > LP-2: the lesson plan for the tutor (route, centre copy, view).
 
@@ -465,7 +491,7 @@
 
 ---
 
-**Step 35** — `tests/api/lesson-plan.test.ts`
+**Step 37** — `tests/api/lesson-plan.test.ts`
 
 > LP-1: one LessonPlan shape, validated, stored in AgeAssessmentLesson.contentData; platform plans in code.
 
@@ -473,7 +499,20 @@
 
 ---
 
-**Step 36** — `tests/api/student-lesson-page.test.ts`
+**Step 38** — `tests/api/paper-pack.test.ts`
+
+> LP-4: the paper lesson pack (worksheet in three tiers, answer key, tutor plan) and who may print the answers.
+
+**Data flow:** tests → packWorksheet · LessonPackView · Skill Map page (pack=) (global)
+
+**Related files:**
+- `lib/curriculum/paper-pack.ts`
+- `components/curriculum/LessonPackView.tsx`
+- `app/dashboard/tutor/skill-map/page.tsx`
+
+---
+
+**Step 39** — `tests/api/student-lesson-page.test.ts`
 
 > LP-3: the student lesson page's payload (studentView only), its way in and its edges.
 
@@ -485,7 +524,7 @@
 
 ---
 
-**Step 37** — `tests/api/student-lesson-route.test.ts`
+**Step 40** — `tests/api/student-lesson-route.test.ts`
 
 > LP-3: who reaches a student lesson, what its payload holds, and what is recorded on the plan item.
 
@@ -497,7 +536,7 @@
 
 ---
 
-**Step 38** — `tests/api/student-lesson.test.ts`
+**Step 41** — `tests/api/student-lesson.test.ts`
 
 > LP-3: the online lesson for the student (screens by age band, Try one check).
 

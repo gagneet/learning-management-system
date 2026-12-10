@@ -219,6 +219,21 @@ solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**
 also has papers to print: **Starting Point Check, Form A**, **Form B** and the **Level Test**, as a
 **Tutor copy (with answers)** or **Student copy (no answers)**.
 
+#### Print a lesson pack
+
+A step with a lesson plan also has **Lesson pack to print** (open the step's **Lesson plan** to find it). The pack is a
+worksheet in three tiers: **Getting there** (the plan's practice to do together), **On track** (the plan's practice to do
+on their own) and **Stretch** (the fast finisher and more of the step's questions), 10 to 15 questions in all.
+
+1. Press **Student copy**, then **Print the student copy**, and print one for each student. It has room for a name and the date, and space to write.
+   Foundation to Year 2 sheets use large type.
+2. Press **Answer copy**, then **Print the answer copy**, and print one for yourself. It starts with your lesson plan on its own page, then the same
+   worksheet with every answer.
+3. For Mathematics, press **New numbers** for a sheet with different numbers. Print the student and answer copies
+   without pressing it in between, so the answers match.
+
+Only staff can open a pack. Each sheet carries the step code and the same QR code as the Practice Sheet.
+
 ### Promote a student
 
 On the student's page, a level shows **Ready to promote** once every lesson in it is mastered at the student's pass

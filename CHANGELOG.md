@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Lesson pack to print** (LP-4): on the Skill Map, a step with a lesson plan prints a pack. **Student copy**: a
+  worksheet in three tiers (**Getting there**, **On track**, **Stretch**; 10–15 questions from the plan's guided,
+  independent and fast-finisher practice plus the step's own questions, never the same question twice on a sheet).
+  **Answer copy** (staff only, like the whole Skill Map): the tutor's lesson plan on its own page, then the worksheet with
+  the key. Mathematics has **New numbers**. Foundation–Year 2 sheets print large with room to write; the step code and the
+  Practice Sheet's QR (`AL:SHEET:<code>`) stay on the sheet. No schema change.
+
 - **Online lesson for students** (LP-3): a level lesson with a lesson plan has **Learn the lesson**, on the lesson page in
   **My Assessment** and on the **Now** box of a session. It runs **Learn** → **See it** (worked examples, **Show the
   answer**) → **Try one** (one guided question: a hint after one wrong try, the answer after two) → **Quick Check**, with
