@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- **The seed cannot erase a real organisation** (OPS-14 part 1): `npm run db:seed` checks the centres before its first
+  delete and stops with exit 1 when any is not a demo centre. The seed marks its centres `Center.settings.demo: true`;
+  its own two centres (`main-campus`, `online-campus`) made before the mark still count as demo, so the next re-seed
+  runs and marks them. `SEED_ALLOW_REAL_DATA=1` overrides (throwaway copy only). `npm run seed:check` lists unmarked
+  centres. No migration (settings is JSON).
+
 ### Changed
 - **Super admin sees every centre** (OPS-12): **Fees & Invoices**, **Transactions**, **Support Tickets** and **Audit
   Log** list every centre for a super admin, with a **Centre** column and a **Centre** filter (`?centreId=`, read through

@@ -2,11 +2,12 @@
 // Layer: script
 // Data flow: DATABASE_URL (refused for lms_production unless SEED_CHECK_ALLOW_PROD=1) → findMany only → pure checks → report,
 //            exit 1 on any problem (global: every centre)
-// Related: prisma/seed.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts
+// Related: prisma/seed.ts, prisma/seed-guard.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts
 // Tests: tests/api/seed-check.test.ts
 //
 // Pure checks are exported for the tests; the database is only opened when the file is run directly.
 import { zonedParts } from "../lib/academic/timezone";
+import { unmarkedCentres } from "../prisma/seed-guard";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -114,7 +115,8 @@ async function main(): Promise<number> {
   }
   const { prisma } = await import("../lib/prisma");
   try {
-    const centres = new Map((await prisma.center.findMany({ select: { id: true, timezone: true } })).map((c) => [c.id, c.timezone]));
+    const centreRows = await prisma.center.findMany({ select: { id: true, name: true, slug: true, timezone: true, settings: true } });
+    const centres = new Map(centreRows.map((c) => [c.id, c.timezone]));
     const [students, placements, cohorts, sessions, invoices, lessons, tests, plans] = await Promise.all([
       prisma.user.findMany({ where: { role: "STUDENT" }, select: { id: true, name: true, centerId: true, parent: { select: { role: true, centerId: true } } } }),
       prisma.studentAgeAssessment.findMany({ select: { studentId: true, currentAge: { select: { australianYear: true } } } }),
@@ -143,6 +145,8 @@ async function main(): Promise<number> {
     for (const s of sessions) for (const e of s.studentEnrollments) byTitle.set(s.title, (byTitle.get(s.title) ?? new Set()).add(e.studentId));
 
     const problems = [
+      // OPS-14: a centre without the demo mark stops `npm run db:seed`.
+      ...unmarkedCentres(centreRows).map((c) => ({ check: "unmarked centre", detail: `"${c.name}" (${c.slug}) is not a demo centre; the seed will refuse to run` })),
       ...parentProblems(students),
       ...classLevelProblems([
         ...cohorts.map((c) => ({ name: c.name, members: c.members.map((m) => member(m.studentId)) })),

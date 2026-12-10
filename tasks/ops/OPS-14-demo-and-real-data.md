@@ -1,6 +1,6 @@
 # OPS-14 Keep demo data apart from the real organisation
 
-**Status (2026-12-10):** Part 1 todo; part 2 needs the owner (demo address, second database). Decided in
+**Status (2026-12-10):** Part 1 in review: PR #184; part 2 needs the owner (demo address, second database). Decided in
 `tasks/DECISIONS-2026-12-10.md` (13). Labels security, database; milestone 5.
 
 ## Found
@@ -12,6 +12,10 @@
 - The seed stops before deleting anything when any centre without the mark exists, and prints why; an explicit
   `SEED_ALLOW_REAL_DATA=1` overrides (for a throwaway copy only). `seed:check` reports unmarked centres.
 - Tests: refuses with one unmarked centre; runs on an empty database and on a demo-only one; the override works.
+- Built: `prisma/seed-guard.ts` (`seedGuard`, `isDemoCentre`, `markDemo`), tests `tests/api/seed-guard.test.ts`.
+  Production's centres came from the old seed and carry no mark: a centre with no `demo` key whose slug is one the
+  seed upserts (`main-campus`, `online-campus`) counts as demo; `demo: false` is always real. The first re-seed after
+  this writes the mark. Ceiling: a real centre given one of those two slugs, with no `demo` key, would pass.
 
 ## Part 2: two deployments (needs the owner)
 - Demo: its own database (`lms_demo`), its own PM2 app and port, its own address, `DEMO_LOGINS` on, re-seeded per release.

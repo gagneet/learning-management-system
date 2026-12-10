@@ -20,6 +20,7 @@ import { gradeAnswers, type StudentAnswer } from '../lib/exercises';
 import { seedTimetable, seedParents, seedMonthlyFees, spreadJoinDates, termName, monthName } from './seed-demo-term';
 import { seedAssessorWork } from './seed-assessor-work';
 import { oneOffSessions, type OneOffSession } from './seed-one-off-sessions';
+import { markDemo, seedGuard } from './seed-guard';
 
 /** The demo centres run on Sydney time; the server (and so `new Date().setHours`) runs on UTC. */
 const DEMO_TZ = 'Australia/Sydney';
@@ -82,6 +83,14 @@ const NINETY_DAYS_MS = 90 * ONE_DAY_MS;
 
 async function main() {
   console.log('🌱 Starting database seed...');
+
+  // OPS-14: never wipe a real organisation. Checked before the first delete.
+  const refused = seedGuard(await prisma.center.findMany({ select: { name: true, slug: true, settings: true } }), process.env);
+  if (refused) {
+    console.error(`❌ Seed refused: ${refused}`);
+    process.exitCode = 1;
+    return;
+  }
 
   // Clean up existing data in correct order (respecting foreign keys)
   console.log('🧹 Cleaning up existing data...');
@@ -163,6 +172,9 @@ async function main() {
       },
     },
   });
+
+  // OPS-14: mark both as demo centres (kept on re-seed; the app's settings routes merge, so they keep it too).
+  for (const c of [center1, center2]) await prisma.center.update({ where: { id: c.id }, data: { settings: markDemo(c.settings) } });
 
   console.log('✅ Centers created');
 
