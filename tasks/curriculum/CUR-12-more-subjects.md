@@ -1,6 +1,6 @@
 # CUR-12 Science, Reading, Writing and STEM in the Skill Map
 
-**Status (2026-12-10):** In review: PR pending.
+**Status (2026-12-10):** In review: PR #167.
 
 ## Goal
 The Science, Reading and Writing lessons (6 per band) and STEM projects (5 per band) in `prisma/seed-level-exercises.ts`
