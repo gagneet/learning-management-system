@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Home page rewritten for parents and children (WEB-4): Pip the paper kite (from the explainer videos) in the hero,
+  For parents and For kids with real demo-centre screenshots, a "How a session works" stepper (each step for the child and
+  the parent), a For tutoring centres block with the feature cards, and parents' questions as native `<details>`. The main
+  button is **Book a demo**; "Get Started Free" (which led to sign-in) is gone. Pip's flutter stops under reduced motion.
+
 ### Added
 - **Lesson pack to print** (LP-4): on the Skill Map, a step with a lesson plan prints a pack. **Student copy**: a
   worksheet in three tiers (**Getting there**, **On track**, **Stretch**; 10–15 questions from the plan's guided,

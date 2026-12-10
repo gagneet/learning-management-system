@@ -7,8 +7,9 @@ import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { HomeContent } from "@/components/marketing/HomeContent";
 
 export const metadata: Metadata = {
-  title: "AetherLearn | Small-group tutoring, in the room and online",
-  description: "AetherLearn runs a tutoring centre's hybrid sessions, students, families and fees in one place.",
+  title: "AetherLearn | Small-group tutoring your child looks forward to",
+  description:
+    "Small-group English and Maths tutoring, Foundation to Year 10: each child on their own lesson, help when they are stuck, and session reports for parents. Book a demo.",
 };
 
 export default function Home() {
