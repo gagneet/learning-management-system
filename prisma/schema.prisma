@@ -2700,3 +2700,34 @@ model SkillCheckResult {
   @@index([centreId, studentId])
   @@index([studentId, kind, createdAt])
 }
+
+// @featuretrace:marketing-site — A Book a demo / enquiry from the public site (WEB-1). Global: it reaches the platform owner, not a centre.
+enum EnquiryKind {
+  PARENT
+  CENTRE
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model Enquiry {
+  id        String        @id @default(cuid())
+  kind      EnquiryKind
+  name      String
+  email     String
+  phone     String?
+  yearLevel Int? // child's school year, 0 = Foundation, 1–10 (parents only)
+  location  String? // suburb, or the centre's name and suburb
+  message   String?       @db.Text
+  consentAt DateTime // when the visitor ticked the privacy consent
+  status    EnquiryStatus @default(NEW)
+  ipAddress String? // proxy-set client IP (lib/request-ip.ts), for the per-IP limit
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([ipAddress, createdAt])
+}
