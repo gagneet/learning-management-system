@@ -53,7 +53,7 @@ export function EnquiryForm() {
   const count = Object.keys(errors).length;
 
   return (
-    <form action={action} noValidate className={`${box} flex flex-col gap-5`}>
+    <form action={action} noValidate className={`${box} relative flex flex-col gap-5 overflow-hidden`}>
       <div ref={summary} tabIndex={-1} role="alert" className="empty:hidden">
         {count > 0 && <p className={errorText}>Check {count === 1 ? "the field" : `the ${count} fields`} marked below.</p>}
         {(state.status === "limited" || state.status === "failed") && <p className={errorText}>{SUMMARY[state.status]}</p>}
