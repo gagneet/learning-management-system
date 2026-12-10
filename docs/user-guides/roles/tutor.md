@@ -215,7 +215,8 @@ The **Skill Map** (**Skill Map** in your sidebar, at /dashboard/tutor/skill-map)
 and Mathematics from Foundation to Year 10. Pick a subject and year. For each step you can open its **Lesson plan** (when it has one:
 objective, timings, warm-up, teaching with worked examples, practice, fast finisher and what to do if a student is
 stuck; **Lesson plan to print** shows it on its own page), open its **Quick Check** with answers, hints and worked
-solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). Each year
+solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). An English Practice Sheet has its own
+practice questions, never the Quick Check's, so a student who practises has not seen the check. Each year
 also has papers to print: **Starting Point Check, Form A**, **Form B** and the **Level Test**, as a
 **Tutor copy (with answers)** or **Student copy (no answers)**.
 
@@ -223,7 +224,8 @@ also has papers to print: **Starting Point Check, Form A**, **Form B** and the *
 
 A step with a lesson plan also has **Lesson pack to print** (open the step's **Lesson plan** to find it). The pack is a
 worksheet in three tiers: **Getting there** (the plan's practice to do together), **On track** (the plan's practice to do
-on their own) and **Stretch** (the fast finisher and more of the step's questions), 10 to 15 questions in all.
+on their own) and **Stretch** (the fast finisher and more of the step's questions), 10 to 15 questions in all. English Stretch questions
+come from the step's practice questions, never its Quick Check.
 
 1. Press **Student copy**, then **Print the student copy**, and print one for each student. It has room for a name and the date, and space to write.
    Foundation to Year 2 sheets use large type.

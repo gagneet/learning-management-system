@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **English practice bank** (LP-14, part 1: Foundation to Year 2): each English step has its own practice questions
+  (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
+  English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
+  Years 3 to 10 follow in the next two PRs; until they land those steps print a shorter English sheet instead of the
+  Quick Check. Code-only content: no migration, no re-seed.
+
 ## [2.6.0] - 2026-12-10
 
 Decisions of 2026-12-10 built: centre admins decide refunds; the super admin sees every centre (lists) or picks one (settings, Today); forgot password (off until email is set up); a News card for students aged 5–13; the seed refuses to erase a real organisation; Australian privacy rights on /privacy, /gdpr removed. Migration: `20261214090000_forgot_password` (additive). Re-seed: yes (marks the demo centres).
