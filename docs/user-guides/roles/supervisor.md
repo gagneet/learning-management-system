@@ -129,12 +129,48 @@ They can't sign in and they leave the pickers. Nothing is deleted and their hist
 
 Platform lessons and tests apply to every centre and only a super admin can change them. You can change your own centre's lessons and tests. A centre's own lesson replaces the platform one for that centre.
 
+### Change a lesson for your centre
+
+1. Open **Assessment Levels**, open a level and choose a lesson's title on the **Lessons** tab.
+2. A platform lesson shows its lesson plan. Choose **Copy to my centre**. The copy opens in the editor.
+3. Change what you need: the **Lesson title**, the objective, **Success criteria**, **Vocabulary**, **Minutes**, each part
+   of the lesson, **Support**, **Resources** and the **Quick Check wording** (the answers stay as they are). Use **Add**
+   and **Remove** for the rows of a list. Choose **Save lesson**.
+4. If something is missing or too long, a red box lists every problem and each one shows under its field. Fix them and
+   save again.
+
+Your copy is what your centre's tutors and students now see: the tutor's **Lesson plan**, the student's online lesson,
+the **Lesson pack** and the count of lessons for promotion. Other centres keep the platform version. On the level's
+**Lessons** tab your lessons are marked **Your centre**.
+
+If the platform lesson changes after you copied it, the editor shows **Platform version changed.** Your copy stays as it
+is; choose **See the platform version** to compare. To go back to the platform lesson, choose **Use the platform
+version** and confirm. Your changes stop being used; work already marked keeps its record.
+
+### Write a new lesson for your centre
+
+1. Open **Assessment Levels**, open a level, and on the **Lessons** tab pick the subject.
+2. Choose **Write a new lesson**. Fill in the **Lesson title** and the lesson plan, then choose **Add lesson**.
+3. The lesson takes the next free number and opens in the editor. It is for your centre only.
+
+Your students at that level now need to master one more lesson before the promotion test. To take the lesson out again,
+open it and choose **Remove this lesson**. A new lesson has no Quick Check of its own.
+
+### Accept or decline a tutor's lesson suggestion
+
+1. Open **Approvals**. A tutor's suggestion is listed as **Lesson suggestion**.
+2. Select it. You see the lesson, the tutor's note and the **Suggested lesson plan**. **Open the lesson as your centre uses
+   it** shows the current version to compare.
+3. To accept, choose **Approve**. The change is written to your centre's copy of the lesson (the copy is made if your
+   centre has none). If the lesson changed since and the suggestion no longer fits, you are told why and nothing changes.
+4. To decline, choose **Reject** and give a reason. The lesson stays as it is.
+
 ## Things to know
 
 - Everything you change is recorded. **Audit Log** lists every privileged change in your centre, newest first. You can filter it.
 - Dates and times are shown in your centre's time zone, whatever device you use.
 - You don't see the centre's money unless your centre admin turns on **Supervisors can see the centre's money** (Centre Settings, **Staff access**). When it is on, your Home shows revenue and **Outstanding** and the **Revenue & outstanding fees** chart. Those figures link to the invoice and payment pages, which you can read but not change.
-- **Approvals** shows requests waiting for a decision. Role changes are decided by a centre admin, so you can read them but not decide them.
+- **Approvals** shows requests waiting for a decision. You can read every request, but some aren't yours to decide. Those carry a grey **Waiting for a centre admin** label in the list (**Waiting for a super admin** for a move to centre admin, **Waiting for a finance admin or centre admin** for a refund), and the **Decision** panel has no buttons. Role changes are decided by a centre admin; refunds by a finance admin or centre admin.
 - Deactivating is never deleting. A deactivated person's history stays.
 
 ## Getting help

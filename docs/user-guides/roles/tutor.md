@@ -215,15 +215,29 @@ The **Skill Map** (**Skill Map** in your sidebar, at /dashboard/tutor/skill-map)
 and Mathematics from Foundation to Year 10. Pick a subject and year. For each step you can open its **Lesson plan** (when it has one:
 objective, timings, warm-up, teaching with worked examples, practice, fast finisher and what to do if a student is
 stuck; **Lesson plan to print** shows it on its own page), open its **Quick Check** with answers, hints and worked
-solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). Each year
+solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). An English Practice Sheet has its own
+practice questions, never the Quick Check's, so a student who practises has not seen the check. Each year
 also has papers to print: **Starting Point Check, Form A**, **Form B** and the **Level Test**, as a
 **Tutor copy (with answers)** or **Student copy (no answers)**.
+
+If your centre's supervisor or centre admin changed a lesson for your centre, you see your centre's version everywhere:
+its **Lesson plan**, its **Lesson pack**, its **Quick Check** and the student's online lesson. You can't change a lesson
+yourself, but you can suggest a change:
+
+1. Open the lesson's **Plan** (in the planner's **Library** or on the live session console) and choose **Suggest a change**.
+2. Change what you would teach differently: the plan, the **Quick Check wording** or the **Resources**. Say why in
+   **Why this change? (optional)**.
+3. Choose **Send suggestion**. If something is missing or too long, each problem shows under its field.
+
+Your supervisor or centre admin accepts or declines it under **Approvals**. Nothing changes for your students until it
+is accepted.
 
 #### Print a lesson pack
 
 A step with a lesson plan also has **Lesson pack to print** (open the step's **Lesson plan** to find it). The pack is a
 worksheet in three tiers: **Getting there** (the plan's practice to do together), **On track** (the plan's practice to do
-on their own) and **Stretch** (the fast finisher and more of the step's questions), 10 to 15 questions in all.
+on their own) and **Stretch** (the fast finisher and more of the step's questions), 10 to 15 questions in all. English Stretch questions
+come from the step's practice questions, never its Quick Check.
 
 1. Press **Student copy**, then **Print the student copy**, and print one for each student. It has room for a name and the date, and space to write.
    Foundation to Year 2 sheets use large type.

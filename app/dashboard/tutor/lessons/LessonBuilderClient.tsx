@@ -316,7 +316,7 @@ export default function LessonBuilderClient({
 
       {courses.length === 0 ? (
         <div className={`${CARD} px-6 py-10 text-center`}>
-          <h2 className="text-lg font-semibold text-ink dark:text-white">No courses available</h2>
+          <h2 className="text-lg font-semibold text-ink dark:text-white">No courses yet.</h2>
           <p className="mt-1 text-sm text-ink-2 dark:text-gray-300">Create a course first, then return here to add modules, lessons and lesson plans.</p>
         </div>
       ) : (

@@ -54,11 +54,10 @@ export async function loadStudentLesson(
 
   const [effective] = row.centreId === null ? await effectivePlanLessons([row], centreId) : [{ lesson: row, plan: lessonPlanOf(row) }];
   if (!effective) return null; // effectivePlanLessons answers one per input; guard anyway
-  const quickCheck = await prisma.exercise.findFirst({
-    where: { ageLessonId: { in: [...new Set([effective.lesson.id, row.id])] }, isActive: true },
-    orderBy: [{ sequenceOrder: "asc" }, { createdAt: "asc" }],
-    select: { id: true },
-  });
+  // The Quick Check of the lesson the centre uses (a copy has its own, LP-5); the asked-for lesson's only when that has none.
+  const checkOf = (ageLessonId: string) =>
+    prisma.exercise.findFirst({ where: { ageLessonId, isActive: true }, orderBy: [{ sequenceOrder: "asc" }, { createdAt: "asc" }], select: { id: true } });
+  const quickCheck = (await checkOf(effective.lesson.id)) ?? (effective.lesson.id !== row.id ? await checkOf(row.id) : null);
   return {
     lesson: effective.lesson,
     plan: effective.plan,

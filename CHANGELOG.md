@@ -13,6 +13,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Overview and Sessions show and the rest sit under **More**. **Permissions** puts each switch under its description on
   a phone instead of squeezing the words into a narrow column.
 
+### Added
+- **Error and not-found pages** (NOT-5): `app/error.tsx` says "Something went wrong on this page." with **Try again** and
+  **Home**, and never shows the error text (the server logs it; the browser console gets only the digest).
+  `app/not-found.tsx` says "We couldn't find that page." with **Home** (the reader's own home), **Help**, and **Sign in**
+  for a visitor who is signed out. Both replace the unstyled framework pages.
+
+- **English practice bank** (LP-14, parts 1–2: Foundation to Year 6): each English step has its own practice questions
+
+- **Centre copies of lessons** (LP-5, part 1): a supervisor or centre admin opens a lesson from **Assessment Levels** and
+  chooses **Copy to my centre**, then changes the lesson plan, the Quick Check wording and the resources in the editor
+  (checked on the server; every problem shown at its field). The copy is used for that centre everywhere (tutor plan,
+  student lesson, lesson pack, readiness) and no other centre is affected. **Use the platform version** switches the
+  copy off again; marked work keeps its record. When the platform plan changes after a copy, the editor says
+  "Platform version changed." Every copy, save and revert is audited. Routes `POST`/`DELETE
+  /api/v1/lessons/[lessonId]/centre-copy`, `PUT /api/v1/lessons/[lessonId]/plan`; page
+  `/admin/assessments/[levelId]/lessons/[lessonId]`. No migration.
+- **Write a new lesson** (LP-5, part 2): on a level's **Lessons** tab a supervisor or centre admin chooses **Write a new
+  lesson**, fills in the plan and chooses **Add lesson**. It takes the level's next free number, for their centre only,
+  so their students need one more lesson before the promotion test. **Remove this lesson** takes it out again.
+  `POST /api/v1/assessment-levels/[id]/lessons` now checks a plan with `parseLessonPlan` (every problem returned) and
+  brings back a row the centre switched off.
+- **Tutors suggest lesson changes** (LP-5, part 3): **Suggest a change** in a lesson's **Plan** panel opens the plan
+  editor with a **Why this change?** box; **Send suggestion** files a "Lesson suggestion" in **Approvals**, which shows the
+  suggested plan. Accepting writes it to the centre's copy (made from the platform lesson if needed); a suggestion that no
+  longer fits the lesson is refused with the reason. Declining leaves the lesson as it is. All audited. Route
+  `POST /api/v1/lessons/[lessonId]/suggestions`. **Migration** `20261215090000_lesson_suggestion` (additive: enum value
+  `ApprovalType.LESSON_SUGGESTION`).
+
+### Fixed
+- `GET /api/v1/assessment-levels/[id]/lessons` lists active lessons only, so a centre copy that was switched off no longer
+  hides the platform lesson.
+- A student's lesson opens the Quick Check of the lesson their centre uses (its own copy's), not the platform one.
+
+- **English practice bank** (LP-14: Foundation to Year 10): each English step has its own practice questions
+  (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
+  English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
+  66 steps, 6 or 7 questions each. Code-only content: no migration, no re-seed.
+
+- **Demo: a released session report** (OPS-19): the seed wraps up one recent completed session of a `parent1@lms.com`
+  child and releases its report, built the way the wrap-up builds it (`loadWrapUp`, suggested outcomes,
+  `buildReportBody`, `saveReports`), so the parent's report screen has something to show. `seedReleasedReport` in
+  `prisma/seed-demo-extras.ts`. **Re-seed** to see it; no migration.
+
+### Documentation
+- **Parent guide** (OPS-18): `docs/user-guides/roles/parent.md` explains **Year level pending** (a level not yet matched
+  to a school Year; nothing to do) and what happens when the centre can't add a child to a full session
+  ("Session is full: capacity N, …", shown to staff, not to parents).
+
+### Changed
+- **Confirm in place** (NOT-4, accessibility): the three browser "Are you sure?" dialogs (remove a student from a class,
+  cancel a help request, archive a fee plan or approve a refund) now ask on the page with `components/ui/ConfirmButton.tsx`:
+  the question names the thing, focus moves to **Keep**, Escape cancels, and focus returns to the button.
+- **Empty-state wording** (NOT-8): the empty lines that were faint grey are now `text-ink-2` and read "No X yet."
+  (class roster, catch-up resources, level lessons, promotion tests, linked exercises, lessons tracked). A student with
+  no placement now says "Give a Starting Point Check to place them." with a link to the student's checks, instead of
+  "Use the placement API". The assessment levels list says "No levels yet." or, when filtered, "No levels match.".
+  The roster adds "Add one from the list above.". There was no "Oops" or "Sorry, no" left to remove.
+- **Approvals: who decides** (OPS-17, ux): on **Approval Requests**, a pending request the viewer can't decide carries a
+  grey **Waiting for a centre admin** label (**a super admin** for a move to centre admin, **a finance admin or centre
+  admin** for a refund) in the list and on the request, and the **Decision** panel says so with no buttons. Supervisors
+  and finance admins used to see these with only "You can't decide this kind of request." The routes still refuse.
+  `approvalWaitingFor` in `lib/approvals.ts`.
+
+### Fixed
+- **Lesson-plan number-sentence check** (OPS-16, test): `tests/api/lesson-plan-content.test.ts` skipped any number
+  sentence followed by a full stop ("so 7 + 5 = 12."), about 75 sentences across the plans. It now reads them; a full
+  stop followed by a digit is still a decimal. All 75 were already true, so no plan changed.
+
+### Security
+- **Seed guard: only the demo mark counts** (OPS-15): `npm run db:seed` and `npm run seed:check` treat a centre as demo
+  only when `Center.settings.demo` is `true`. The fallback for the seed's own slugs (`main-campus`, `online-campus`)
+  is gone, so a real centre with one of those slugs is protected. Production's centres carry the mark since the 2.6.0
+  re-seed. An empty database still seeds. No migration, no re-seed.
+
+- `npm audit` clean: the Prisma CLI's config package pulled `effect` 3.20.0 (ReDoS, GHSA-7589-6fvf-x4pw, high); an
+  override pins it to 3.22.6 until Prisma ships the fix. Build-time only: the running app never loads `effect`.
+
 ## [2.6.0] - 2026-12-10
 
 Decisions of 2026-12-10 built: centre admins decide refunds; the super admin sees every centre (lists) or picks one (settings, Today); forgot password (off until email is set up); a News card for students aged 5–13; the seed refuses to erase a real organisation; Australian privacy rights on /privacy, /gdpr removed. Migration: `20261214090000_forgot_password` (additive). Re-seed: yes (marks the demo centres).

@@ -157,6 +157,8 @@ You can change these at any time.
 
 - Times are the centre's time. All days and times are shown in the centre's time zone, not your device's. This matters if you are travelling or the centre is in another state.
 - You see Year levels. Parents see school Year levels (for example "Year 4"). Tutors and centre staff also see a more detailed assessment level, which is not shown to families.
+- "Year level pending". A subject card, **Year Levels & Progress** or a level change can show **Year level pending** instead of a Year. Your child is placed and working at a level, but that level is not matched to a school Year yet. Lessons, scores and level tests still show as usual. You don't need to do anything. If it stays that way, ask the centre in **Support Tickets**.
+- Full sessions. You don't book sessions in the app; the centre does. Each session has a set number of places. If you ask the centre to add your child to a session that has no places left, staff see "Session is full: capacity 6, 0 place(s) left" (with that session's numbers) and can't add your child. Ask the centre for another time.
 - When reports appear. The tutor writes the report after the session. Your centre may check reports before they are sent, so a report can take a little while. You are notified when it is ready.
 - Which notes you see. Tutors can keep private working notes. You only see the notes a tutor chooses to share with families.
 - What the tutor sees when you report. The tutor gets a notification. An absence appears on their register as "Reported by parent", with your reason if you gave one. A late or online notice is also passed on.
@@ -175,7 +177,7 @@ You can change these at any time.
 
 On a demo site you can sign in as a sample parent. All demo parents use the password `admin123`.
 
-- `parent1@lms.com`: two children, so you can try switching between them.
+- `parent1@lms.com`: two children, so you can try switching between them. Jane Student's most recent completed session (or Sophia Patel's) has a session report you can open from its session page.
 - `parent2@lms.com`: one child.
 - `parent.<surname>@lms.com`: the parent of each demo family, where `<surname>` is the family's surname in lower case.
 

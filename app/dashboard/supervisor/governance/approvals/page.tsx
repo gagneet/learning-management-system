@@ -1,9 +1,10 @@
 // @featuretrace:list-toolkit — Approvals (template D queue): status tabs, type filter, search and pages in the URL (UX-7b), the
-// selected request (?id=) in the middle and approve / decline on the right.
+// selected request (?id=) in the middle and approve / decline on the right. OPS-17: a request the viewer can't decide is
+// read-only, marked "Waiting for <role>" (lib/approvals.ts); the routes refuse it anyway.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(APPROVALS_SPEC) → approvalsWhere (centre) → queue rows → selected request → ApprovalActions
-// Related: lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx
-import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
+// Related: lib/approvals.ts, lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx
+import { approvalWaitingFor } from "@/lib/approvals";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -22,6 +23,8 @@ import { QueueLayout, queueRowClass } from "@/components/templates";
 import { Segmented } from "@/components/ui/Segmented";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
+import { parseLessonPlan, passageOf } from "@/lib/curriculum/lesson-plan";
+import LessonPlanView from "@/components/curriculum/LessonPlanView";
 
 const TABS = ["PENDING", "APPROVED", "REJECTED", "EXPIRED"] as const satisfies readonly ApprovalStatus[];
 const STATUS_BADGE: Record<ApprovalStatus, string> = {
@@ -75,21 +78,26 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   const now = new Date();
   const canApprove = hasPermission(session, Permissions.APPROVAL_APPROVE);
-  const canReject = hasPermission(session, Permissions.APPROVAL_REJECT);
+  // LP-5c: whoever may accept a lesson suggestion may also decline it (the reject route asks for APPROVAL_APPROVE).
+  const canReject = hasPermission(session, Permissions.APPROVAL_REJECT) || (a?.type === "LESSON_SUGGESTION" && canApprove);
   const canApproveRefunds = hasPermission(session, Permissions.FINANCE_REFUND_APPROVE);
   const clearHref = listHref(BASE, {}, status === "PENDING" ? {} : { status });
   const expiringSoon = approvals.filter((x) => x.status === "PENDING" && x.expiresAt >= now && x.expiresAt.getTime() - now.getTime() < DAY).length;
 
   const expired = a ? a.status === "PENDING" && a.expiresAt < now : false;
   const own = a ? a.requestedById === user.id : false;
-  const roleMove = a?.type === "ROLE_CHANGE" ? roleChangeOf(a.metadata) : null;
-  const allowed = a
-    ? a.type === "ROLE_CHANGE"
-      ? !!roleMove && roleChangeBlock(user, { requestedById: a.requestedById, to: roleMove.to }) === null
-      : a.type !== "REFUND" || canApproveRefunds
-    : false;
-  const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && allowed && (canApprove || canReject));
+  const viewer = { id: user.id, role: user.role, canApproveRefunds };
+  const waitingFor = a ? approvalWaitingFor(viewer, a) : null;
+  const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && waitingFor === null && (canApprove || canReject));
   const metadata = a?.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata) ? a.metadata : {};
+  // LP-5c: a lesson suggestion shows its lesson, the tutor's note and the suggested plan instead of raw metadata.
+  const suggestedPlan = a?.type === "LESSON_SUGGESTION" ? parseLessonPlan((metadata as Record<string, unknown>).plan) : null;
+  const suggestedLesson = suggestedPlan && a
+    ? await prisma.ageAssessmentLesson.findFirst({ where: { id: a.resourceId, isActive: true, OR: [{ centreId: null }, { centreId: a.centreId }] }, select: { id: true, assessmentAgeId: true } })
+    : null;
+  const shownMetadata = suggestedPlan
+    ? Object.entries(metadata).filter(([k]) => ["lessonTitle", "title", "note", "quickCheck"].includes(k))
+    : Object.entries(metadata);
 
   return (
     <QueueLayout
@@ -147,6 +155,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             <ul>
               {approvals.map((x) => {
                 const past = x.status === "PENDING" && x.expiresAt < now;
+                const waiting = x.status === "PENDING" && !past ? approvalWaitingFor(viewer, x) : null;
                 return (
                   <li key={x.id}>
                     <Link href={listHref(BASE, current, { id: x.id, page: current.page })} scroll={false} aria-current={x.id === a?.id ? "true" : undefined} className={queueRowClass(x.id === a?.id)}>
@@ -158,6 +167,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                       <span className="flex flex-wrap gap-1.5">
                         <span className={`${badge} ${STATUS_BADGE[x.status]}`}>{label(x.status)}</span>
                         {past && <span className={`${badge} bg-[#4A5260] text-white`}>Past expiry</span>}
+                        {waiting && <span className={`${badge} bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200`}>Waiting for {waiting}</span>}
                       </span>
                     </Link>
                   </li>
@@ -177,6 +187,9 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
               <h2 className="text-xl font-semibold text-ink dark:text-white">{label(a.type)}</h2>
               <span className={`${badge} ${STATUS_BADGE[a.status]}`}>{label(a.status)}</span>
               {expired && <span className={`${badge} bg-[#4A5260] text-white`}>Past expiry</span>}
+              {a.status === "PENDING" && !expired && waitingFor && (
+                <span className={`${badge} bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200`}>Waiting for {waitingFor}</span>
+              )}
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 rounded-card border border-line bg-white p-5 text-[13px] dark:border-gray-700 dark:bg-gray-800">
               <dt className="text-ink-2 dark:text-gray-300">Requested by</dt>
@@ -197,13 +210,29 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                   </>
                 )}
               </dd>
-              {Object.entries(metadata).map(([k, v]) => (
+              {suggestedLesson && (
+                <>
+                  <dt className="text-ink-2 dark:text-gray-300">Lesson</dt>
+                  <dd>
+                    <Link href={`/admin/assessments/${suggestedLesson.assessmentAgeId}/lessons/${suggestedLesson.id}`} className="font-semibold text-[var(--role-ink,#0E6E78)] underline underline-offset-4 dark:text-blue-300">
+                      Open the lesson as your centre uses it
+                    </Link>
+                  </dd>
+                </>
+              )}
+              {shownMetadata.map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt className="text-ink-2 dark:text-gray-300">{k}</dt>
                   <dd className="break-all text-ink dark:text-gray-100">{typeof v === "object" ? JSON.stringify(v) : String(v)}</dd>
                 </div>
               ))}
             </dl>
+            {suggestedPlan?.ok && (
+              <section className="rounded-card border border-line bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h3 className="mb-2 text-sm font-semibold text-ink dark:text-white">Suggested lesson plan</h3>
+                <LessonPlanView plan={suggestedPlan.plan} passage={passageOf(suggestedPlan.plan)} />
+              </section>
+            )}
             {a.status !== "PENDING" && (
               <p className="text-sm text-ink-2 dark:text-gray-300">
                 {label(a.status)} by {a.approvedByName ?? "—"}
@@ -231,7 +260,9 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                     ? "This request is past its expiry and can no longer be decided."
                     : own
                       ? "You raised this request, so another approver must decide it."
-                      : "You can't decide this kind of request."}
+                      : waitingFor
+                        ? `Waiting for ${waitingFor}. You can read this request, but only ${waitingFor} can decide it.`
+                        : "You can't decide this kind of request."}
             </p>
           )}
         </>
