@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Year 3 lesson plans** (LP-8): a full 45-minute plan for each of the 14 Year 3 steps (6 English, 8 Mathematics) in
+  `lib/curriculum/plans/english-3.ts` and `maths-3.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
+  concrete → pictorial → abstract; English is I do, we do, you do; four English plans read the Year 3 passage (wombats).
+  Every number sentence is re-checked by `tests/api/lesson-plan-content.test.ts`. Not yet reviewed by a teacher.
+
 ## [2.4.0] - 2026-12-10
 
 Lesson plans for Years 2, 4, 5 and 6, the student's online lesson and the printable lesson pack; Science, Reading, Writing and STEM in the Skill Map; the explainer videos; a new public website with Book a demo, enquiries for the super admin, a try-a-question sample and SEO basics. Migration: `20261213100000_enquiries` (new table). Re-seed: yes (band lessons get their Skill Map steps).
