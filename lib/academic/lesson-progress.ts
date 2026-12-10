@@ -9,7 +9,7 @@
 // Tests: tests/api/lesson-progress.test.ts
 import type { Prisma, TuitionSubject } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
+import { notify } from "@/lib/notifications-db";
 import { levelProgress, masteredLessonNumbers } from "@/lib/academic/promotion-readiness";
 import { levelKey, levelLessonNumbers } from "@/lib/academic/promotion-readiness-db";
 import { masteryRulesFor } from "@/lib/tutoring/mastery-rules-db";
@@ -68,29 +68,12 @@ export async function refreshLessonProgress(placement: PlacementForProgress): Pr
       prisma.user.findUnique({ where: { id: placement.studentId }, select: { name: true } }),
     ]);
     if (updatedPlacement?.placedById) {
-      const tmpl = NOTIFICATION_TEMPLATES["ASSESSMENT_READY_FOR_PROMOTION"];
-      const notifData = {
+      await notify("ASSESSMENT_READY_FOR_PROMOTION", updatedPlacement.placedById, {
         studentName: studentUser?.name ?? "Student",
         studentId: placement.studentId,
         subject: placement.subject,
         levelLabel: updatedPlacement.currentAge?.australianYear ?? updatedPlacement.currentAge?.displayLabel ?? placement.subject,
-      };
-      await prisma.notification
-        .create({
-          data: {
-            type: "ASSESSMENT_READY_FOR_PROMOTION",
-            userId: updatedPlacement.placedById,
-            title: tmpl.title,
-            message: tmpl.getMessage(notifData),
-            link: tmpl.getLink?.(notifData) ?? null,
-            priority: tmpl.priority,
-            read: false,
-            data: notifData,
-          },
-        })
-        .catch(() => {
-          /* non-critical — swallow notification errors */
-        });
+      });
     }
   }
   return becameReady;

@@ -11,6 +11,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
+import { notify } from "@/lib/notifications-db";
 import { sendEmail } from "@/lib/email";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
@@ -99,15 +100,12 @@ export async function notifyReleased(reportIds: string[]): Promise<number> {
         sessionTitle: r.enrollment.session.title,
         sessionDate: formatInZone(r.enrollment.session.startTime, await (zones.get(r.centreId) as Promise<string>), "date"),
       };
-      const link = tmpl.getLink?.(data) ?? null;
-      await prisma.notification.create({
-        data: { type: tmpl.type, userId: parent.id, title: tmpl.title, message: tmpl.getMessage(data), link, priority: tmpl.priority, read: false, data },
-      });
+      await notify("SESSION_REPORT_READY", parent.id, data);
       if (parent.email) {
         await sendEmail({
           to: parent.email,
           subject: `${data.studentName}'s session report: ${data.sessionTitle}`,
-          text: `Hello${parent.name ? ` ${parent.name}` : ""},\n\n${tmpl.getMessage(data)}\n\nRead it here: ${base}${link ?? ""}\n`,
+          text: `Hello${parent.name ? ` ${parent.name}` : ""},\n\n${tmpl.getMessage(data)}\n\nRead it here: ${base}${tmpl.getLink(data)}\n`,
         });
       }
       told += 1;

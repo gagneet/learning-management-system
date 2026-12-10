@@ -14,6 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   concrete → pictorial → abstract; English is I do, we do, you do; four English plans read the Year 3 passage (wombats).
   Every number sentence is re-checked by `tests/api/lesson-plan-content.test.ts`. Not yet reviewed by a teacher.
 
+### Changed
+- NOT-1: every notification is written by `notify()` / `notifyAll()` (`lib/notifications-db.ts`); a failed notification never fails
+  the action behind it. Every notification type links to the thing it is about.
+
+### Removed
+- NOT-1: `POST` and `PATCH /api/notifications` (no caller; POST let a user send any message and link to another user) and nine
+  notification types nothing sent.
+
 ## [2.4.0] - 2026-12-10
 
 Lesson plans for Years 2, 4, 5 and 6, the student's online lesson and the printable lesson pack; Science, Reading, Writing and STEM in the Skill Map; the explainer videos; a new public website with Book a demo, enquiries for the super admin, a try-a-question sample and SEO basics. Migration: `20261213100000_enquiries` (new table). Re-seed: yes (band lessons get their Skill Map steps).

@@ -82,7 +82,7 @@ or icon with a text alternative, never colour alone.
 
 | Slice | What | Status |
 |---|---|---|
-| [NOT-1](NOT-1-one-creation-path.md) | One server path for creating notifications; every type has a link; unused types and the open `POST`/`PATCH /api/notifications` removed | Todo |
+| [NOT-1](NOT-1-one-creation-path.md) | One server path for creating notifications; every type has a link; unused types and the open `POST`/`PATCH /api/notifications` removed | In review: PR #151 |
 | [NOT-2](NOT-2-bell.md) | The bell: token colours, icons per type, severity shown, titles reworded, focus and live region, two-step Clear all | Todo |
 | [NOT-3](NOT-3-inline-messages.md) | `NOTICE_TONES` token; Banner from tokens; `FormMessage`; the 34 hand-written inline errors and the one toast moved onto them | Todo |
 | [NOT-4](NOT-4-confirm.md) | `ConfirmButton` replaces the three `window.confirm` calls | Todo |

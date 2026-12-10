@@ -9,7 +9,7 @@ import { promotionXp } from "@/lib/config/gamification";
 import { auth } from "@/lib/auth";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { isEffectiveForCentre } from "@/lib/academic/curriculum";
-import { NOTIFICATION_TEMPLATES } from "@/lib/notifications";
+import { notify } from "@/lib/notifications-db";
 import type { Role } from "@prisma/client";
 import { auditCreate } from "@/lib/audit";
 
@@ -560,23 +560,10 @@ export async function POST(
             initialAge: { select: { displayLabel: true } },
           },
         });
-        const tmpl = NOTIFICATION_TEMPLATES['ASSESSMENT_PROMOTED'];
-        const notifData = {
+        await notify('ASSESSMENT_PROMOTED', attempt.studentId, {
           subject:   promotionPlacement?.subject ?? "",
           fromLevel: attempt.outcome === "LEVEL_SKIPPED" ? "previous level" : (promotionPlacement?.initialAge?.displayLabel ?? "previous level"),
           toLevel:   promotionPlacement?.currentAge?.displayLabel ?? "new level",
-        };
-        await prisma.notification.create({
-          data: {
-            type:     'ASSESSMENT_PROMOTED',
-            userId:   attempt.studentId,
-            title:    tmpl.title,
-            message:  tmpl.getMessage(notifData),
-            link:     tmpl.getLink?.(notifData) ?? null,
-            priority: tmpl.priority,
-            read:     false,
-            data:     notifData,
-          },
         });
       } catch {
         /* non-critical — swallow notification errors */
