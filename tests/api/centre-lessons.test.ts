@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: tests → lib/curriculum/centre-lessons.ts (pure, centre-scoped)
 import { errorsAt } from "@/components/curriculum/LessonPlanEditor";
-import { blankPlan, copiedFromOf, copyContentData, parseCentreLessonInput, planHash, platformChanged, questionWording, rewordQuestions } from "@/lib/curriculum/centre-lessons";
+import { blankPlan, copiedFromOf, copyContentData, parseCentreLessonInput, planHash, nextLessonNumber, platformChanged, questionWording, rewordQuestions } from "@/lib/curriculum/centre-lessons";
 import { PLAN } from "./lesson-plan.fixture";
 
 const NOW = new Date("2026-12-10T00:00:00Z");
@@ -119,4 +119,13 @@ describe("questionWording", () => {
     expect(questionWording([{ prompt: "a" }])).toBeNull();
     expect(questionWording(undefined)).toBeNull();
   });
+});
+
+describe("nextLessonNumber", () => {
+  it("takes the first free number, filling a gap", () => {
+    expect(nextLessonNumber([1, 2, 3])).toBe(4);
+    expect(nextLessonNumber([1, 3])).toBe(2);
+    expect(nextLessonNumber([])).toBe(1);
+  });
+  it("null when the level already has 25 lessons", () => expect(nextLessonNumber(Array.from({ length: 25 }, (_, i) => i + 1))).toBeNull());
 });

@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Platform version changed." Every copy, save and revert is audited. Routes `POST`/`DELETE
   /api/v1/lessons/[lessonId]/centre-copy`, `PUT /api/v1/lessons/[lessonId]/plan`; page
   `/admin/assessments/[levelId]/lessons/[lessonId]`. No migration.
+- **Write a new lesson** (LP-5, part 2): on a level's **Lessons** tab a supervisor or centre admin chooses **Write a new
+  lesson**, fills in the plan and chooses **Add lesson**. It takes the level's next free number, for their centre only,
+  so their students need one more lesson before the promotion test. **Remove this lesson** takes it out again.
+  `POST /api/v1/assessment-levels/[id]/lessons` now checks a plan with `parseLessonPlan` (every problem returned) and
+  brings back a row the centre switched off.
 
 ### Fixed
 - `GET /api/v1/assessment-levels/[id]/lessons` lists active lessons only, so a centre copy that was switched off no longer

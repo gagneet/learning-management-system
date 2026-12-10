@@ -106,8 +106,10 @@ export interface LessonPlanEditorProps {
   plan: LessonPlan;
   /** The Quick Check's questions as they read now; null = no Quick Check to reword. */
   quickCheck: string[] | null;
-  /** Extra fields sent with the form (for example a note with a suggestion). */
-  extra?: Record<string, string>;
+  /** Extra fields sent with the form (for example the subject and number of a new lesson). */
+  extra?: Record<string, string | number>;
+  /** After a save that created a lesson, open `${openAfter}/${its id}`. */
+  openAfter?: string;
 }
 
 export default function LessonPlanEditor(props: LessonPlanEditorProps) {
@@ -131,7 +133,7 @@ export default function LessonPlanEditor(props: LessonPlanEditorProps) {
       body: JSON.stringify({ title, plan: sent, ...(quickCheck && { quickCheck }), ...props.extra }),
     }).catch(() => null);
     setSaving(false);
-    const body: { error?: string; errors?: string[] } = res ? await res.json().catch(() => ({})) : {};
+    const body: { error?: string; errors?: string[]; data?: { id?: string } } = res ? await res.json().catch(() => ({})) : {};
     if (!res || !res.ok) {
       setErrors(body.errors ?? []);
       setMessage({ tone: "error", text: body.error ?? "Couldn't save. Try again." });
@@ -139,7 +141,8 @@ export default function LessonPlanEditor(props: LessonPlanEditorProps) {
     }
     setErrors([]);
     setMessage({ tone: "done", text: props.doneMessage });
-    router.refresh();
+    if (props.openAfter && body.data?.id) router.push(`${props.openAfter}/${body.data.id}`);
+    else router.refresh();
   }
 
   return (

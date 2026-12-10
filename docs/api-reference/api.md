@@ -553,6 +553,22 @@ order (answers, options and hints are kept). Other `contentData` keys are kept.
 **Response (200):** `{ "lessonId", "title" }`. **Errors:** 401, 403, 404 (platform lesson or another centre's: copy it
 first), 400 `{ "error", "errors": string[] }`: every field problem, by path (`"teach.workedExamples[0].problem is required"`)
 
+#### POST /api/v1/assessment-levels/:id/lessons (LP-5b: write a new lesson)
+Creates or updates a level lesson; the owner is the caller's centre (a `SUPER_ADMIN` writes platform lessons, or a
+centre's with `?centreId=`). Body: `{ "subject", "lessonNumber" (1–25), "title", "estimatedMinutes"?, "plan"?: LessonPlan,
+"contentData"?, "exerciseIds"?, … }`. A plan (`plan`, or `contentData.lessonPlan`) is checked with `parseLessonPlan`
+within `estimatedMinutes` (else the stored lesson's, else 45) and stored in `contentData.lessonPlan`, other keys kept. A
+new number adds a lesson to the level for that centre only, so its promotion count grows by one (`withLessonsRequired`).
+Writing over a row the centre switched off brings it back. Audited (create or update).
+
+**Authorization:** `ASSESSMENT_LEVEL_MANAGE` (`CENTER_SUPERVISOR`, `CENTER_ADMIN`, `SUPER_ADMIN`).
+
+**Response (201):** `{ "success": true, "data": AgeAssessmentLesson }`. **Errors:** 401, 403, 404 (no such level), 400
+(`errors: string[]` for plan or title problems; also a bad subject, number or `estimatedMinutes`), 409.
+
+A lesson the centre wrote is taken out of use with `DELETE /api/v1/lessons/:lessonId/centre-copy` (**Remove this
+lesson**): the level then has one lesson fewer.
+
 ## Notifications (NOT-1)
 
 #### POST /api/notifications · PATCH /api/notifications: removed

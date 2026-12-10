@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { setLessonExercises } from "@/lib/exercises";
-import type { Role } from "@prisma/client";
+import type { Prisma, Role } from "@prisma/client";
+import { parseLessonPlan, withPlan } from "@/lib/curriculum/lesson-plan";
 import { auditCreate, auditUpdate } from "@/lib/audit";
 
 class ExerciseLinkError extends Error {}
@@ -15,6 +16,8 @@ import {
   resolveLessons,
   visibleCurriculum,
 } from "@/lib/academic/curriculum";
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 const VALID_SUBJECTS = [
   "ENGLISH",
@@ -130,12 +133,13 @@ export async function POST(
       strandArea,
       exerciseIds,
       contentData,
+      plan,
     } = body;
 
     // Validate required fields
     if (!subject || lessonNumber === undefined || lessonNumber === null || !title) {
       return NextResponse.json(
-        { success: false, error: "subject, lessonNumber, and title are required" },
+        { success: false, error: "subject, lessonNumber, and title are required", ...(!title && { errors: ["title is required"] }) },
         { status: 400 }
       );
     }
@@ -164,6 +168,27 @@ export async function POST(
         ? difficultyScore
         : Math.round((parsedLessonNumber / 25) * 70 + 30);
 
+    if (estimatedMinutes !== undefined && estimatedMinutes !== null && (!Number.isInteger(estimatedMinutes) || estimatedMinutes < 1 || estimatedMinutes > 240)) {
+      return NextResponse.json({ success: false, error: "estimatedMinutes must be a whole number from 1 to 240" }, { status: 400 });
+    }
+
+    // One lesson per (level, subject, number, owner); NULLS NOT DISTINCT index backs this up.
+    const existing = await prisma.ageAssessmentLesson.findFirst({
+      where: { assessmentAgeId: id, subject, lessonNumber: parsedLessonNumber, centreId: owner },
+      select: { id: true, estimatedMinutes: true, contentData: true },
+    });
+
+    // LP-5: a lesson plan (`plan`, or `contentData.lessonPlan`) is checked with parseLessonPlan; every problem goes back.
+    const planInput = plan !== undefined ? plan : isPlainObject(contentData) ? contentData.lessonPlan : undefined;
+    let content: Prisma.InputJsonValue | undefined = contentData ?? undefined;
+    if (planInput !== undefined) {
+      const checked = parseLessonPlan(planInput, estimatedMinutes ?? existing?.estimatedMinutes ?? 45);
+      if (!checked.ok) {
+        return NextResponse.json({ success: false, error: "Check the highlighted fields", errors: checked.errors }, { status: 400 });
+      }
+      content = withPlan(contentData ?? existing?.contentData, checked.plan);
+    }
+
     const fields = {
       title,
       description: description ?? null,
@@ -172,14 +197,8 @@ export async function POST(
       estimatedMinutes: estimatedMinutes ?? undefined,
       curriculumCode: curriculumCode ?? null,
       strandArea: strandArea ?? null,
-      contentData: contentData ?? undefined,
+      contentData: content,
     };
-
-    // One lesson per (level, subject, number, owner); NULLS NOT DISTINCT index backs this up.
-    const existing = await prisma.ageAssessmentLesson.findFirst({
-      where: { assessmentAgeId: id, subject, lessonNumber: parsedLessonNumber, centreId: owner },
-      select: { id: true },
-    });
 
     if (exerciseIds !== undefined && (!Array.isArray(exerciseIds) || exerciseIds.some((x: unknown) => typeof x !== "string"))) {
       return NextResponse.json({ success: false, error: "exerciseIds must be an array of strings" }, { status: 400 });
@@ -189,7 +208,7 @@ export async function POST(
     try {
       lesson = await prisma.$transaction(async (tx) => {
         const row = existing
-          ? await tx.ageAssessmentLesson.update({ where: { id: existing.id }, data: fields })
+          ? await tx.ageAssessmentLesson.update({ where: { id: existing.id }, data: { ...fields, isActive: true } }) // a switched-off row comes back
           : await tx.ageAssessmentLesson.create({
               data: {
                 ...fields,

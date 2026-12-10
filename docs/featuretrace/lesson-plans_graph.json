@@ -1,7 +1,7 @@
 {
   "tag": "lesson-plans",
   "generated_by": "repolens featuretrace map",
-  "node_count": 56,
+  "node_count": 58,
   "nodes": [
     {
       "file": "app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx",
@@ -20,6 +20,25 @@
       "tables": [],
       "tests": [
         "tests/api/centre-lesson-page.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/admin/assessments/[levelId]/lessons/new/page.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-5b: a leader writes a new lesson for a level and subject (the next free number) in the plan editor.",
+      "data_flow": "auth() (leader) → AgeAssessmentLesson numbers (visibleCurriculum + resolveLessons) → nextLessonNumber → LessonPlanEditor → POST /api/v1/assessment-levels/[id]/lessons (centre-scoped)",
+      "related": [
+        "components/curriculum/LessonPlanEditor.tsx",
+        "app/api/v1/assessment-levels/[id]/lessons/route.ts",
+        "lib/curriculum/centre-lessons.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/centre-new-lesson.test.ts"
       ],
       "line_no": 1
     },
@@ -874,6 +893,19 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/centre-new-lesson.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-5b: a leader writes a new lesson for a level (POST /api/v1/assessment-levels/[id]/lessons with a plan).",
+      "data_flow": "tests → POST /api/v1/assessment-levels/[id]/lessons (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/english-practice.test.ts",
       "tag": "lesson-plans",
       "layer": "test",
@@ -1047,6 +1079,48 @@
     {
       "from": "app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx",
       "to": "lib/curriculum/centre-lessons-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/assessments/[levelId]/lessons/new/page.tsx",
+      "to": "AgeAssessmentLesson numbers (visibleCurriculum + resolveLessons)",
+      "type": "data_flow",
+      "label": "auth() (leader) → AgeAssessmentLesson numbers (visibleCurriculum + resolveLessons)"
+    },
+    {
+      "from": "app/admin/assessments/[levelId]/lessons/new/page.tsx",
+      "to": "nextLessonNumber",
+      "type": "data_flow",
+      "label": "AgeAssessmentLesson numbers (visibleCurriculum + resolveLessons) → nextLessonNumber"
+    },
+    {
+      "from": "app/admin/assessments/[levelId]/lessons/new/page.tsx",
+      "to": "LessonPlanEditor",
+      "type": "data_flow",
+      "label": "nextLessonNumber → LessonPlanEditor"
+    },
+    {
+      "from": "app/admin/assessments/[levelId]/lessons/new/page.tsx",
+      "to": "POST /api/v1/assessment-levels/[id]/lessons (centre-scoped)",
+      "type": "data_flow",
+      "label": "LessonPlanEditor → POST /api/v1/assessment-levels/[id]/lessons (centre-scoped)"
+    },
+    {
+      "from": "app/admin/assessments/[levelId]/lessons/new/page.tsx",
+      "to": "components/curriculum/LessonPlanEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/assessments/[levelId]/lessons/new/page.tsx",
+      "to": "app/api/v1/assessment-levels/[id]/lessons/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/assessments/[levelId]/lessons/new/page.tsx",
+      "to": "lib/curriculum/centre-lessons.ts",
       "type": "related",
       "label": ""
     },
@@ -2405,6 +2479,12 @@
       "to": "lib/curriculum/centre-lessons.ts (pure, centre-scoped)",
       "type": "data_flow",
       "label": "tests → lib/curriculum/centre-lessons.ts (pure, centre-scoped)"
+    },
+    {
+      "from": "tests/api/centre-new-lesson.test.ts",
+      "to": "POST /api/v1/assessment-levels/[id]/lessons (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → POST /api/v1/assessment-levels/[id]/lessons (centre-scoped)"
     },
     {
       "from": "tests/api/english-practice.test.ts",

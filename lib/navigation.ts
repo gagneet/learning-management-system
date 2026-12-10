@@ -175,6 +175,7 @@ const ROUTES: Record<string, Route> = {
   "/admin/classes/[id]/schedule": { label: "Schedule", parent: "/admin/classes" },
   "/admin/assessments": { label: "Assessment Levels" },
   "/admin/assessments/[levelId]": { label: "Level" },
+  "/admin/assessments/[levelId]/lessons/new": { label: "New lesson", parent: "/admin/assessments/[levelId]" },
   "/admin/assessments/[levelId]/lessons/[lessonId]": { label: "Lesson", parent: "/admin/assessments/[levelId]" },
 };
 
