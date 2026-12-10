@@ -77,7 +77,7 @@ with a single gentle flutter that stops under reduced motion. No invented number
 ## Decisions for the owner
 - Where enquiry emails go: `ENQUIRY_NOTIFY_TO` (unset = no email; the list in the app is always there).
 - The video URLs: `EXPLAINER_CHILDREN_URL`, `EXPLAINER_PARENTS_URL` (plus optional `_POSTER`, `_CAPTIONS`), set before the build.
-- Decided 2026-12-10 (`tasks/DECISIONS-2026-12-10.md` 9–11), done in the `website/legal-au` PR (in review):
+- Decided 2026-12-10 (`tasks/DECISIONS-2026-12-10.md` 9–11), done in PR #185 (in review):
   `/gdpr` removed; `/privacy` "Your rights" (`#rights`) covers access (APP 12) and correction (APP 13) under the
   Privacy Act 1988 and how to ask; the footer's "Your privacy rights" links there. Audit logs: "kept for at least
   7 years" (financial records) on `/privacy` and `/terms`. `public/aether-learn.png` deleted.
