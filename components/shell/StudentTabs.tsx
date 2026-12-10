@@ -68,8 +68,9 @@ export default function StudentTabs({ user }: { user: ShellUser }) {
         <nav aria-label="Main" className="min-w-0 flex-1 overflow-x-auto">
           <ul className="flex items-center gap-1">
             {tabs.map(tab)}
-            {more.length > 0 && (
-              <li className="relative shrink-0">
+            {/* On a phone the menu carries the tabs too, so it renders whenever there is anything to list. */}
+            {tabs.length + more.length > 0 && (
+              <li className={`relative shrink-0 ${more.length > 0 ? "" : "sm:hidden"}`}>
                 <details className="group">
                   <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3.5 text-[15px] text-ink-2 hover:bg-subtle dark:text-gray-300 [&::-webkit-details-marker]:hidden">
                     <MoreHorizontal className="h-[18px] w-[18px]" aria-hidden="true" />

@@ -32,3 +32,19 @@ describe("ages 9–13 top bar on a phone (review 3, M-8)", () => {
     expect(html).toMatch(/<span class="hidden sm:inline">Ask for <\/span>Help/);
   });
 });
+
+describe("ages 9–13 top bar with no extra pages (review 3, M-8, review comment)", () => {
+  it("edge: with every item a tab, the menu still renders on a phone and hides from 640 px", async () => {
+    vi.resetModules();
+    vi.doMock("@/components/dashboard/config/dashboardActions", async (orig) => {
+      const real = await orig<typeof import("@/components/dashboard/config/dashboardActions")>();
+      return { ...real, getNavForRole: (role: Parameters<typeof real.getNavForRole>[0]) => real.getNavForRole(role).filter((n) => n.primary) };
+    });
+    const { default: Tabs } = await import("@/components/shell/StudentTabs");
+    const only = renderToStaticMarkup(h(Tabs, { user }));
+    expect(only).toMatch(/<li class="relative shrink-0 sm:hidden"><details/);
+    expect(only).toMatch(/<li class="sm:hidden"><a [^>]*href="\/dashboard\/student"/);
+    vi.doUnmock("@/components/dashboard/config/dashboardActions");
+  });
+});
+
