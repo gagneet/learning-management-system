@@ -8,6 +8,7 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 
 | Folder | Feature | Status | Research |
 |---|---|---|---|
+| [website](website/README.md) | WEB-1 to WEB-8: public site for parents and children, Book a demo form stored as enquiries, try a question, explainer videos, SEO | Todo (planned 2026-12-10) | |
 | [lessons](lessons/README.md) | LP-1 to LP-13: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | Todo (planned 2026-12-10); 3 decisions waiting | `docs/curriculum/README.md` |
 | [guides](guides/README.md) | GD-1 to GD-5: role guides, help in the app, guided tour for parents and students, screenshots, explainer videos | GD-1 done (2.2.1); rest todo | |
 | [ops](ops/README.md) | OPS-1 to OPS-6: nodemailer alerts, cron jobs, E2E on a throwaway database, email, review 3 | OPS-6 done (2.2.1); rest todo | |

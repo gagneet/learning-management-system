@@ -1,6 +1,6 @@
 "use client";
 // @featuretrace:tutoring-console — Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
-// @featuretrace:lesson-plans — Focus panel: "Plan" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton).
+// @featuretrace:lesson-plans — Focus panel: "Plan" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton); the work record names "Opened the lesson" and "Finished Try one" (LP-3).
 // @featuretrace:help-request — Focus panel: one-tap help steps + quick reply + link to the request's detail page.
 // Layer: frontend
 // Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,
@@ -89,6 +89,8 @@ const EVENT: Record<string, string> = {
   PLAN_ACTIVITY_STARTED: "Started a plan item",
   PLAN_ACTIVITY_COMPLETED: "Finished a plan item",
   TUTOR_VISIT: "Tutor visit",
+  LESSON_OPENED: "Opened the lesson",
+  LESSON_TRY_DONE: "Finished Try one",
 };
 const GROUP_ICON: Record<ConsoleLocation, LucideIcon> = { room: Armchair, online: Video, unknown: HelpCircle };
 const STATUS_CHIP: Record<SessionStatus, { label: string; cls: string }> = {

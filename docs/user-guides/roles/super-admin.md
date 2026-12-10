@@ -36,7 +36,7 @@ When you sign in you land on **Platform overview**. The heading shows the app's 
 - **Recent admin sign-ins**: who signed in, their role and centre, when, and whether it worked. Choose **All sign-ins** for the full log.
 - **Quick Actions**: shortcuts to your pages.
 
-The sidebar lists **Home**, then **All Users**, **System Analytics**, **Classes** and **Approvals**, then **Admin Login Logs**, **All Courses**, **Settings**, **Assessment Levels**, **Skill Map**, **Audit Log**, **Fees & Invoices**, **Support Tickets**, **Assessment Analytics**, **Assessment KPIs**, **Class Assessment** and **Assessment Risk**.
+The sidebar lists **Home**, then **All Users**, **System Analytics**, **Classes** and **Approvals**, then **Admin Login Logs**, **Enquiries**, **All Courses**, **Settings**, **Assessment Levels**, **Skill Map**, **Audit Log**, **Fees & Invoices**, **Support Tickets**, **Assessment Analytics**, **Assessment KPIs**, **Class Assessment** and **Assessment Risk**.
 
 ## How do I…
 
@@ -111,6 +111,13 @@ The rest of **Settings** is for your home centre, the same as a centre admin see
 
 1. On your Home, under **Needs a decision**, choose the line about published courses with no lessons.
 2. On **All Courses**, add lessons to the course, or choose **Move to draft** on its row.
+
+### Reply to demo requests
+
+Open **Enquiries**. Each **Book a demo** request from the public site is listed, newest first, with the person's email,
+phone, child's school year, suburb or centre and message. Reply by email, then set the row's status to **Contacted** (or
+**Closed**) and choose **Save**. Each change is recorded in the audit log. Filter by **Status** to see only the new ones.
+If `ENQUIRY_NOTIFY_TO` is set and email is configured, each new request is also emailed there.
 
 ### Check admin sign-ins
 
