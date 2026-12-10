@@ -104,7 +104,7 @@
 **Data flow:** POST { token, password } → hashToken → Invitation → passwordProblem → $transaction(updateMany usedAt null → user.password) → auditUpdate (centre-scoped)
 
 **Related files:**
-- `lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts`
+- `lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts, lib/password-reset.ts (OPS-11 reset links)`
 
 ---
 

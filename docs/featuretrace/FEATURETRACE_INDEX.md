@@ -27,11 +27,12 @@
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
 | `demo-logins` | 3 | domain, frontend, test | — | — |
-| `demo-seed` | 9 | script, seed, test | — | — |
+| `demo-seed` | 11 | script, seed, test | — | — |
 | `design-tokens` | 2 | config, test | — | — |
 | `exercise-item-check` | 14 | domain, frontend, router, service, test | — | — |
 | `exercise-ownership` | 6 | frontend, router, service, test | — | — |
 | `finance-display` | 3 | domain, frontend, test | — | — |
+| `forgot-password` | 5 | frontend, router, service, test | — | — |
 | `gamification` | 16 | config, frontend, router, service, test | — | — |
 | `governance` | 2 | frontend | — | — |
 | `help-inbox` | 6 | domain, frontend, test | — | — |
@@ -41,11 +42,11 @@
 | `lesson-builder` | 2 | frontend | — | — |
 | `lesson-plans` | 43 | domain, frontend, router, seed, service, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
-| `marketing-site` | 48 | config, domain, frontend, router, service, test, unknown | — | — |
+| `marketing-site` | 47 | config, domain, frontend, router, service, test, unknown | — | — |
 | `marking-ownership` | 7 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |
-| `notifications` | 9 | domain, frontend, router, service, test | — | — |
+| `notifications` | 10 | domain, frontend, router, service, test | — | — |
 | `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |
@@ -57,7 +58,7 @@
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
 | `people` | 25 | domain, frontend, router, service, test | — | — |
 | `promotion-readiness` | 4 | domain, script, service | — | — |
-| `refund-reject` | 5 | frontend, router, service, test | — | — |
+| `refund-reject` | 6 | frontend, router, service, test | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
 | `school-terms` | 5 | domain, frontend, router, test | — | — |
 | `session-close-settings` | 6 | domain, frontend, router, test | — | — |
@@ -70,7 +71,9 @@
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |
 | `student-home` | 9 | domain, frontend, service, test | — | — |
+| `student-news` | 3 | frontend, service, test | — | — |
 | `student-pages` | 23 | domain, frontend, service, test | — | — |
+| `super-admin-scope` | 10 | frontend, service, test, unknown | — | — |
 | `supervisor-analytics` | 6 | domain, frontend, service, test | — | — |
 | `supervisor-export` | 3 | router, service, test | — | — |
 | `supervisor-money` | 4 | frontend, router, service, test | — | — |

@@ -10,7 +10,7 @@
       "description": "/login: a server page so the demo credentials are rendered only when DEMO_LOGINS allows.",
       "data_flow": "request → demoAccounts(process.env) → LoginForm (client) (global)",
       "related": [
-        "lib/demo-accounts.ts, app/login/LoginForm.tsx"
+        "lib/demo-accounts.ts, app/login/LoginForm.tsx, lib/password-reset.ts (OPS-11: \"Forgot password?\" only when email is set up)"
       ],
       "toggle": null,
       "collections": [],
@@ -68,7 +68,7 @@
     },
     {
       "from": "app/login/page.tsx",
-      "to": "lib/demo-accounts.ts, app/login/LoginForm.tsx",
+      "to": "lib/demo-accounts.ts, app/login/LoginForm.tsx, lib/password-reset.ts (OPS-11: \"Forgot password?\" only when email is set up)",
       "type": "related",
       "label": ""
     },

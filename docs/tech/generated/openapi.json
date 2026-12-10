@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -113,7 +113,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/centre-settings/route.ts",
-          "line": 28
+          "line": 29
         },
         "x-repolens-resolution": [
           "exact"
@@ -147,13 +147,13 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/route.ts",
-          "line": 38
+          "line": 39
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/TutoringSettingsForm.tsx:36"
+          "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -190,7 +190,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/centre-settings/gamification/route.ts",
-          "line": 21
+          "line": 22
         },
         "x-repolens-resolution": [
           "exact"
@@ -224,13 +224,14 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/gamification/route.ts",
-          "line": 31
+          "line": 32
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/GamificationSettingsForm.tsx:24"
+          "components/GamificationSettingsForm.tsx:25",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -267,7 +268,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/centre-settings/mastery-rules/route.ts",
-          "line": 22
+          "line": 23
         },
         "x-repolens-resolution": [
           "exact"
@@ -305,12 +306,14 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/mastery-rules/route.ts",
-          "line": 30
+          "line": 31
         },
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [],
+        "x-repolens-callers": [
+          "components/tutoring/TutoringSettingsForm.tsx:39"
+        ],
         "x-repolens-stores": [
           {
             "name": "AuditEvent",
@@ -350,7 +353,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/centre-settings/payment/route.ts",
-          "line": 21
+          "line": 22
         },
         "x-repolens-resolution": [
           "exact"
@@ -384,13 +387,14 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/payment/route.ts",
-          "line": 29
+          "line": 30
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/PaymentInstructionsForm.tsx:29"
+          "components/PaymentInstructionsForm.tsx:30",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -427,7 +431,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/centre-settings/privacy/route.ts",
-          "line": 21
+          "line": 22
         },
         "x-repolens-resolution": [
           "exact"
@@ -461,13 +465,14 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/privacy/route.ts",
-          "line": 31
+          "line": 32
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/PrivacySettingsForm.tsx:21"
+          "components/PrivacySettingsForm.tsx:22",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -504,7 +509,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/centre-settings/session-close/route.ts",
-          "line": 31
+          "line": 32
         },
         "x-repolens-resolution": [
           "exact"
@@ -542,13 +547,14 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/session-close/route.ts",
-          "line": 39
+          "line": 40
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/SessionCloseSettingsForm.tsx:35"
+          "components/tutoring/SessionCloseSettingsForm.tsx:36",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -589,13 +595,14 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/session-reports/route.ts",
-          "line": 22
+          "line": 23
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/ReviewReportsForm.tsx:21"
+          "components/tutoring/ReviewReportsForm.tsx:22",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -632,7 +639,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/centre-settings/supervisor-money/route.ts",
-          "line": 21
+          "line": 22
         },
         "x-repolens-resolution": [
           "exact"
@@ -666,13 +673,14 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/supervisor-money/route.ts",
-          "line": 31
+          "line": 32
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/SupervisorMoneyForm.tsx:20"
+          "components/SupervisorMoneyForm.tsx:21",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -709,7 +717,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/academic/centre-settings/terms/route.ts",
-          "line": 21
+          "line": 22
         },
         "x-repolens-resolution": [
           "exact"
@@ -743,13 +751,14 @@
         "x-repolens-handler": {
           "symbol": "PUT",
           "file": "app/api/academic/centre-settings/terms/route.ts",
-          "line": 33
+          "line": 34
         },
         "x-repolens-resolution": [
           "exact"
         ],
         "x-repolens-callers": [
-          "components/SchoolTermsForm.tsx:34"
+          "components/SchoolTermsForm.tsx:35",
+          "components/tutoring/TutoringSettingsForm.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -1974,7 +1983,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/tutoring/SessionCloseSettingsForm.tsx:35"
+          "components/tutoring/SessionCloseSettingsForm.tsx:36"
         ],
         "x-repolens-stores": [
           {
@@ -2287,7 +2296,7 @@
         ],
         "x-repolens-callers": [
           "components/tutoring/ResolveSession.tsx:41",
-          "components/tutoring/SessionCloseSettingsForm.tsx:35"
+          "components/tutoring/SessionCloseSettingsForm.tsx:36"
         ],
         "x-repolens-stores": [
           {
@@ -3118,7 +3127,9 @@
         "x-repolens-resolution": [
           "exact"
         ],
-        "x-repolens-callers": [],
+        "x-repolens-callers": [
+          "components/tutoring/SessionCloseSettingsForm.tsx:36"
+        ],
         "x-repolens-stores": [
           {
             "name": "AcademicProfile",
@@ -3217,6 +3228,57 @@
         "x-repolens-gaps": [
           "authentication",
           "query parameters",
+          "response schema"
+        ]
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "operationId": "post_api_auth_forgot_password",
+        "summary": "Handled by POST (app/api/auth/forgot-password/route.ts)",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/auth/forgot-password/route.ts",
+          "line": 11
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "app/forgot-password/ForgotForm.tsx:20"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Invitation",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "PasswordResetRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "User",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "auth",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "request body",
           "response schema"
         ]
       }

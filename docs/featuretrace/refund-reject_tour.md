@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/refund-reject.test.ts` |
-| Files in chain | 5 |
+| Files in chain | 6 |
 
 ---
 
@@ -66,7 +66,18 @@
 
 ### 🧪 Test Layer
 
-**Step 5** — `tests/api/refund-reject.test.ts`
+**Step 5** — `tests/api/refund-centre-admin.test.ts`
+
+> OPS-13: a centre admin approves and rejects refunds in their centre (never their own
+
+**Data flow:** tests → POST /api/finance/refunds/[id]/{approve,reject} → approveRefund / rejectRefund (centre-scoped)
+
+**Related files:**
+- `lib/rbac.ts, app/api/finance/refunds/[id]/approve/route.ts, app/api/finance/refunds/[id]/reject/route.ts`
+
+---
+
+**Step 6** — `tests/api/refund-reject.test.ts`
 
 > OPS-8: whoever may approve a refund may reject it, with a reason, audited.
 

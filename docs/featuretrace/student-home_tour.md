@@ -26,6 +26,7 @@
 
 **Related files:**
 - `lib/student-home-data.ts`
+- `lib/student-news.ts (NOT-6 News card, ages 5–13)`
 - `lib/student-band.ts (studentTier)`
 - `components/student-home/YoungHome.tsx`
 - `components/student-home/MiddleHome.tsx`

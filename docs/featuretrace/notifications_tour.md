@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Test files | `tests/api/consistency.test.ts`, `tests/api/notice-tones.test.ts`, `tests/api/notification-bell.test.ts`, `tests/api/notifications-helper.test.ts`, `tests/api/ui-primitives.test.ts`, `tests/api/unresolved-sessions-job.test.ts` |
-| Files in chain | 9 |
+| Files in chain | 10 |
 
 ---
 
@@ -26,11 +26,24 @@
 
 **Related files:**
 - `components/NotificationProvider.tsx`
+- `components/notification-icons.ts (iconFor, shared with the student News card)`
 - `lib/notifications.ts (templates, severityWord, newArrivalsText)`
 
 ---
 
-**Step 2** — `components/ui/Banner.tsx`
+**Step 2** — `components/notification-icons.ts`
+
+> NOT-2: one icon per notification type, shared by the bell and the student News card (server-safe).
+
+**Data flow:** notification type → lucide icon (global)
+
+**Related files:**
+- `components/NotificationBell.tsx`
+- `components/student-home/NewsCard.tsx`
+
+---
+
+**Step 3** — `components/ui/Banner.tsx`
 
 > Banner (page or record state) and FormMessage (the result of the action just taken), both from NOTICE_TONES.
 
@@ -45,7 +58,7 @@
 
 ### 🔌 Router Layer
 
-**Step 3** — `app/api/notifications/route.ts`
+**Step 4** — `app/api/notifications/route.ts`
 
 > The bell's API: read and clear your own notifications. NOT-1: no POST (rows come only from lib/notifications-db.ts).
 
@@ -58,7 +71,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 4** — `lib/notification-poll.ts`
+**Step 5** — `lib/notification-poll.ts`
 
 > R2-14: the bell's poll stops on 401 (signed out or session expired) instead of failing every 30 s.
 
@@ -69,7 +82,7 @@
 
 ---
 
-**Step 5** — `lib/notifications-db.ts`
+**Step 6** — `lib/notifications-db.ts`
 
 > NOT-1: the one server path that writes notification rows (template title, message, link, priority).
 
@@ -82,7 +95,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 6** — `lib/notifications.ts`
+**Step 7** — `lib/notifications.ts`
 
 > Notification templates (client-safe): title, message, in-app link and priority per type.
 
@@ -96,7 +109,7 @@
 
 ### 🧪 Test Layer
 
-**Step 7** — `tests/api/notice-tones.test.ts`
+**Step 8** — `tests/api/notice-tones.test.ts`
 
 > NOT-3: one set of notice colours (NOTICE_TONES) behind Banner and FormMessage; no hand-written alert lines.
 
@@ -108,7 +121,7 @@
 
 ---
 
-**Step 8** — `tests/api/notification-bell.test.ts`
+**Step 9** — `tests/api/notification-bell.test.ts`
 
 > NOT-2: the bell's words, icons, severity and new-arrival announcement.
 
@@ -120,7 +133,7 @@
 
 ---
 
-**Step 9** — `tests/api/notifications-helper.test.ts`
+**Step 10** — `tests/api/notifications-helper.test.ts`
 
 > NOT-1: every notification row is written by notify()/notifyAll(), each type links in-app.
 

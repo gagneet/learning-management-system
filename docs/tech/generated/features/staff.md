@@ -19,13 +19,14 @@ mindmap
       m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m10["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
       m11["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m12["prisma/schema.prisma"]
-    m13["Stores"]
-      m14["Center (PostgreSQL table)"]
-      m15["AuditEvent (PostgreSQL table)"]
-      m16["User (PostgreSQL table)"]
-    m17["Gaps"]
-      m18["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/staff/route.ts"]
+      m12["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m13["prisma/schema.prisma"]
+    m14["Stores"]
+      m15["Center (PostgreSQL table)"]
+      m16["AuditEvent (PostgreSQL table)"]
+      m17["User (PostgreSQL table)"]
+    m18["Gaps"]
+      m19["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/staff/route.ts"]
 ```
 
 ## Endpoints
@@ -48,6 +49,7 @@ None found.
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

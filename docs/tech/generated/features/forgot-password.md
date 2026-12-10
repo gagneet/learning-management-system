@@ -1,5 +1,5 @@
 <!-- produced by repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter -->
-# Feature group: gdpr
+# Feature group: forgot-password
 
 A feature group is a route area named by its first path segment, not a business feature. Rename it and write its purpose; the facts below are what the source shows.
 
@@ -7,11 +7,11 @@ A feature group is a route area named by its first path segment, not a business 
 
 ```mermaid
 mindmap
-  root(("gdpr"))
+  root(("forgot-password"))
     m1["Pages"]
-      m2["/gdpr"]
+      m2["/forgot-password"]
     m3["Code: frontend"]
-      m4["app/gdpr/page.tsx"]
+      m4["app/forgot-password/page.tsx"]
 ```
 
 ## Endpoints
@@ -22,13 +22,17 @@ None found.
 
 | Route | File |
 |---|---|
-| `/gdpr` | app/gdpr/page.tsx |
+| `/forgot-password` | app/forgot-password/page.tsx |
 
 ## Files by layer
 
 | File | Layer |
 |---|---|
-| app/gdpr/page.tsx | frontend |
+| app/forgot-password/page.tsx | frontend |
+
+## Calls to other groups
+
+- `POST /api/auth/forgot-password`
 
 ## Gaps
 
@@ -38,9 +42,11 @@ No diagnostics in this group's files or endpoints.
 
 These are static trace candidates. Repository Lens adds no logger, span, dependency or build hook to the application.
 
-Start with `repolens analyze --query gdpr`. If you add runtime telemetry, carry one trace or request id across the client, handler and store boundaries; record route templates, status, duration and error class, and exclude bodies, authorization headers, cookies and secrets.
+Start with `repolens analyze --query forgot-password`. If you add runtime telemetry, carry one trace or request id across the client, handler and store boundaries; record route templates, status, duration and error class, and exclude bodies, authorization headers, cookies and secrets.
 
-No request path was found for this group.
+| Request | Direction | Static chain | First check | Resolution |
+|---|---|---|---|---|
+| `POST /api/auth/forgot-password` | outbound request | no static caller found → POST /api/auth/forgot-password → app/api/auth/forgot-password/route.ts:11 → AuditEvent → Invitation → PasswordResetRequest → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

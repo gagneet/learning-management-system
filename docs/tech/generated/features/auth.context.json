@@ -7,6 +7,30 @@
   "endpoints": [
     {
       "method": "POST",
+      "path": "/api/auth/forgot-password",
+      "handlers": [
+        {
+          "symbol": "POST",
+          "file": "app/api/auth/forgot-password/route.ts",
+          "line": 11
+        }
+      ],
+      "callers": [
+        "app/forgot-password/ForgotForm.tsx:20"
+      ],
+      "stores": [
+        "AuditEvent",
+        "Invitation",
+        "PasswordResetRequest",
+        "User"
+      ],
+      "resolution": [
+        "exact"
+      ],
+      "served": true
+    },
+    {
+      "method": "POST",
       "path": "/api/auth/{nextauth}",
       "handlers": [
         {
@@ -54,11 +78,64 @@
       "layer": "router"
     },
     {
+      "path": "app/api/auth/forgot-password/route.ts",
+      "layer": "router"
+    },
+    {
+      "path": "app/forgot-password/ForgotForm.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "lib/audit.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/password-reset.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/video-service.ts",
       "layer": "frontend"
+    },
+    {
+      "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261210100000_people_management/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261211100000_invitations/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261214090000_forgot_password/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/schema.prisma",
+      "layer": "model"
     }
   ],
-  "stores": [],
+  "stores": [
+    {
+      "name": "AuditEvent",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Invitation",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "PasswordResetRequest",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "User",
+      "kind": "postgres_table"
+    }
+  ],
   "calls_to_other_groups": [],
   "gaps": [
     {
@@ -72,6 +149,36 @@
     "mode": "static guidance; no code or production instrumentation is installed",
     "impact_query": "repolens analyze --query auth",
     "traces": [
+      {
+        "request": "POST /api/auth/forgot-password",
+        "direction": "feature endpoint",
+        "served": true,
+        "static_chain": [
+          "app/forgot-password/ForgotForm.tsx:20",
+          "POST /api/auth/forgot-password",
+          "app/api/auth/forgot-password/route.ts:11",
+          "AuditEvent",
+          "Invitation",
+          "PasswordResetRequest",
+          "User"
+        ],
+        "caller_locations": [
+          "app/forgot-password/ForgotForm.tsx:20"
+        ],
+        "handler_locations": [
+          "app/api/auth/forgot-password/route.ts:11"
+        ],
+        "stores": [
+          "AuditEvent",
+          "Invitation",
+          "PasswordResetRequest",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
       {
         "request": "POST /api/auth/{nextauth}",
         "direction": "feature endpoint",

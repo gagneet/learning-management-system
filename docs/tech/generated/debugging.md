@@ -17,13 +17,13 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | about | 0 | none found | [open](features/about.md#debugging-plan) | `repolens analyze --query about` |
 | absences | 2 | none found | [open](features/absences.md#debugging-plan) | `repolens analyze --query absences` |
 | academic | 61 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/academic.md#debugging-plan) | `repolens analyze --query academic` |
-| admin | 23 | none found | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
+| admin | 25 | none found | [open](features/admin.md#debugging-plan) | `repolens analyze --query admin` |
 | assessment-export | 1 | none found | [open](features/assessment-export.md#debugging-plan) | `repolens analyze --query assessment-export` |
 | assessment-grid | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/assessment-grid.md#debugging-plan) | `repolens analyze --query assessment-grid` |
 | assessment-kpis | 1 | none found | [open](features/assessment-kpis.md#debugging-plan) | `repolens analyze --query assessment-kpis` |
 | assessment-levels | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/assessment-levels.md#debugging-plan) | `repolens analyze --query assessment-levels` |
 | assessments | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/assessments.md#debugging-plan) | `repolens analyze --query assessments` |
-| auth | 2 | DYNAMIC_HTTP_REQUEST | [open](features/auth.md#debugging-plan) | `repolens analyze --query auth` |
+| auth | 3 | DYNAMIC_HTTP_REQUEST | [open](features/auth.md#debugging-plan) | `repolens analyze --query auth` |
 | award-redemptions | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/award-redemptions.md#debugging-plan) | `repolens analyze --query award-redemptions` |
 | awards | 6 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/awards.md#debugging-plan) | `repolens analyze --query awards` |
 | catchups | 1 | none found | [open](features/catchups.md#debugging-plan) | `repolens analyze --query catchups` |
@@ -36,8 +36,8 @@ Repository Lens has no production runtime path: it reads source and writes this 
 | families | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/families.md#debugging-plan) | `repolens analyze --query families` |
 | features | 0 | none found | [open](features/features.md#debugging-plan) | `repolens analyze --query features` |
 | finance | 13 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/finance.md#debugging-plan) | `repolens analyze --query finance` |
+| forgot-password | 1 | none found | [open](features/forgot-password.md#debugging-plan) | `repolens analyze --query forgot-password` |
 | gamification | 2 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/gamification.md#debugging-plan) | `repolens analyze --query gamification` |
-| gdpr | 0 | none found | [open](features/gdpr.md#debugging-plan) | `repolens analyze --query gdpr` |
 | governance | 3 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/governance.md#debugging-plan) | `repolens analyze --query governance` |
 | group-goals | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/group-goals.md#debugging-plan) | `repolens analyze --query group-goals` |
 | health | 1 | API_HANDLER_WITHOUT_STATIC_CALLER | [open](features/health.md#debugging-plan) | `repolens analyze --query health` |

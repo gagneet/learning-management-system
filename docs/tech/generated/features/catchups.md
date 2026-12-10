@@ -29,24 +29,25 @@ mindmap
       m19["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
       m20["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
       m21["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m22["prisma/schema.prisma"]
-    m23["Code: frontend"]
-      m24["app/dashboard/student/catchups/#91;id#93;/StudentCatchUpActions.tsx"]
-      m25["components/catchups/CatchUpControls.tsx"]
-    m26["Stores"]
-      m27["AgeLessonCompletion (PostgreSQL table)"]
-      m28["StudentAgeAssessment (PostgreSQL table)"]
-      m29["AgeAssessmentHistory (PostgreSQL table)"]
-      m30["CatchUpPackage (PostgreSQL table)"]
-      m31["SessionOutcome (PostgreSQL table)"]
-      m32["AttendanceRecord (PostgreSQL table)"]
-      m33["AcademicProfile (PostgreSQL table)"]
-      m34["Center (PostgreSQL table)"]
-      m35["AuditEvent (PostgreSQL table)"]
-      m36["User (PostgreSQL table)"]
-      m37["BadgeDefinition (PostgreSQL table)"]
-      m38["BadgeAward (PostgreSQL table)"]
-      m39["Notification (PostgreSQL table)"]
+      m22["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m23["prisma/schema.prisma"]
+    m24["Code: frontend"]
+      m25["app/dashboard/student/catchups/#91;id#93;/StudentCatchUpActions.tsx"]
+      m26["components/catchups/CatchUpControls.tsx"]
+    m27["Stores"]
+      m28["AgeLessonCompletion (PostgreSQL table)"]
+      m29["StudentAgeAssessment (PostgreSQL table)"]
+      m30["AgeAssessmentHistory (PostgreSQL table)"]
+      m31["CatchUpPackage (PostgreSQL table)"]
+      m32["SessionOutcome (PostgreSQL table)"]
+      m33["AttendanceRecord (PostgreSQL table)"]
+      m34["AcademicProfile (PostgreSQL table)"]
+      m35["Center (PostgreSQL table)"]
+      m36["AuditEvent (PostgreSQL table)"]
+      m37["User (PostgreSQL table)"]
+      m38["BadgeDefinition (PostgreSQL table)"]
+      m39["BadgeAward (PostgreSQL table)"]
+      m40["Notification (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -81,6 +82,7 @@ None found.
 | prisma/migrations/20261209140000_attendance_parent_notice/migration.sql | model |
 | prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

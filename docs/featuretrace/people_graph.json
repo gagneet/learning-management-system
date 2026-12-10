@@ -87,7 +87,7 @@
       "description": "R2-5c: accept an invitation (no sign-in): the token's hash finds it; unused, unexpired, account active;",
       "data_flow": "POST { token, password } → hashToken → Invitation → passwordProblem → $transaction(updateMany usedAt null → user.password) → auditUpdate (centre-scoped)",
       "related": [
-        "lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts"
+        "lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts, lib/password-reset.ts (OPS-11 reset links)"
       ],
       "toggle": null,
       "collections": [],
@@ -546,7 +546,7 @@
     },
     {
       "from": "app/api/invitations/accept/route.ts",
-      "to": "lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts",
+      "to": "lib/invitations.ts, app/invite/[token]/page.tsx, app/api/v1/people/[id]/invite/route.ts, lib/password-reset.ts (OPS-11 reset links)",
       "type": "related",
       "label": ""
     },

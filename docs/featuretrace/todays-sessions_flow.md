@@ -37,7 +37,7 @@ flowchart LR
     style n_test fill:#e5e7eb,color:#374151
 
     %% ── Data flow edges ──────────────────────────────
-    n_flow_n_app_dashboard_supervisor_today_page_tsx_0["auth() (CENTER_ADMIN / CENTER_SUPERVISOR)"]
+    n_flow_n_app_dashboard_supervisor_today_page_tsx_0["auth() (CENTER_ADMIN / CENTER_SUPERVISOR; SUPER_ADMIN picks a centre)"]
     n_flow_n_app_dashboard_supervisor_today_page_tsx_1["loadTodaysSessions(null, centre)"]
     n_flow_n_app_dashboard_supervisor_today_page_tsx_0 --> n_flow_n_app_dashboard_supervisor_today_page_tsx_1
     n_flow_n_app_dashboard_supervisor_today_page_tsx_2["centreDay / runSheetChecks"]

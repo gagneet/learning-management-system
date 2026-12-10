@@ -22,17 +22,18 @@ mindmap
       m12["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
       m13["prisma/migrations/20261209160000_skill_checks/migration.sql"]
       m14["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m15["prisma/schema.prisma"]
-    m16["Code: frontend"]
-      m17["app/dashboard/tutor/students/#91;studentId#93;/checks/ListenInForm.tsx"]
-      m18["app/dashboard/tutor/students/#91;studentId#93;/checks/StartingPointForm.tsx"]
-    m19["Stores"]
-      m20["StudentAgeAssessment (PostgreSQL table)"]
-      m21["AssessmentAge (PostgreSQL table)"]
-      m22["AgeAssessmentHistory (PostgreSQL table)"]
-      m23["User (PostgreSQL table)"]
-      m24["SkillCheckResult (PostgreSQL table)"]
-      m25["AuditEvent (PostgreSQL table)"]
+      m15["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m16["prisma/schema.prisma"]
+    m17["Code: frontend"]
+      m18["app/dashboard/tutor/students/#91;studentId#93;/checks/ListenInForm.tsx"]
+      m19["app/dashboard/tutor/students/#91;studentId#93;/checks/StartingPointForm.tsx"]
+    m20["Stores"]
+      m21["StudentAgeAssessment (PostgreSQL table)"]
+      m22["AssessmentAge (PostgreSQL table)"]
+      m23["AgeAssessmentHistory (PostgreSQL table)"]
+      m24["User (PostgreSQL table)"]
+      m25["SkillCheckResult (PostgreSQL table)"]
+      m26["AuditEvent (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -60,6 +61,7 @@ None found.
 | prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
 | prisma/migrations/20261209160000_skill_checks/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

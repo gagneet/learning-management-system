@@ -1,7 +1,7 @@
 {
   "tag": "notifications",
   "generated_by": "repolens featuretrace map",
-  "node_count": 9,
+  "node_count": 10,
   "nodes": [
     {
       "file": "app/api/notifications/route.ts",
@@ -28,6 +28,7 @@
       "data_flow": "NotificationProvider (GET /api/notifications every 30 s) → bell → POST /api/notifications/[id]/read, /read-all, DELETE (own rows; global)",
       "related": [
         "components/NotificationProvider.tsx",
+        "components/notification-icons.ts (iconFor, shared with the student News card)",
         "lib/notifications.ts (templates, severityWord, newArrivalsText)"
       ],
       "toggle": null,
@@ -37,6 +38,24 @@
         "tests/api/notification-bell.test.ts"
       ],
       "line_no": 2
+    },
+    {
+      "file": "components/notification-icons.ts",
+      "tag": "notifications",
+      "layer": "frontend",
+      "description": "NOT-2: one icon per notification type, shared by the bell and the student News card (server-safe).",
+      "data_flow": "notification type → lucide icon (global)",
+      "related": [
+        "components/NotificationBell.tsx",
+        "components/student-home/NewsCard.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/notification-bell.test.ts"
+      ],
+      "line_no": 1
     },
     {
       "file": "components/ui/Banner.tsx",
@@ -199,7 +218,31 @@
     },
     {
       "from": "components/NotificationBell.tsx",
+      "to": "components/notification-icons.ts (iconFor, shared with the student News card)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/NotificationBell.tsx",
       "to": "lib/notifications.ts (templates, severityWord, newArrivalsText)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/notification-icons.ts",
+      "to": "lucide icon (global)",
+      "type": "data_flow",
+      "label": "notification type → lucide icon (global)"
+    },
+    {
+      "from": "components/notification-icons.ts",
+      "to": "components/NotificationBell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/notification-icons.ts",
+      "to": "components/student-home/NewsCard.tsx",
       "type": "related",
       "label": ""
     },

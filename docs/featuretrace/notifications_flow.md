@@ -8,6 +8,7 @@ flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
         n_components_NotificationBell_tsx["NotificationBell.tsx<br/><small>NOT-2: the bell. Token colours, an icon per type, …</small>"]
+        n_components_notification_icons_ts["notification-icons.ts<br/><small>NOT-2: one icon per notification type, shared by t…</small>"]
         n_components_ui_Banner_tsx["Banner.tsx<br/><small>Banner (page or record state) and FormMessage (the…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
@@ -46,6 +47,9 @@ flowchart LR
     n_flow_n_components_NotificationBell_tsx_0 --> n_flow_n_components_NotificationBell_tsx_1
     n_flow_n_components_NotificationBell_tsx_2["POST /api/notifications/[id]/read, /read-all, DELETE (own rows; global)"]
     n_flow_n_components_NotificationBell_tsx_1 --> n_flow_n_components_NotificationBell_tsx_2
+    n_flow_n_components_notification_icons_ts_0["notification type"]
+    n_flow_n_components_notification_icons_ts_1["lucide icon (global)"]
+    n_flow_n_components_notification_icons_ts_0 --> n_flow_n_components_notification_icons_ts_1
     n_flow_n_components_ui_Banner_tsx_0["lib/design/tokens.ts NOTICE_TONES"]
     n_flow_n_components_ui_Banner_tsx_1["tailwind `notice-*`"]
     n_flow_n_components_ui_Banner_tsx_0 --> n_flow_n_components_ui_Banner_tsx_1
@@ -74,6 +78,7 @@ flowchart LR
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_notifications_route_ts -.- n_lib_notifications_db_ts
+    n_components_NotificationBell_tsx -.- n_components_notification_icons_ts
     n_components_NotificationBell_tsx -.- n_lib_notifications_ts
     n_lib_notifications_db_ts -.- n_lib_notifications_ts
     n_tests_api_notice_tones_test_ts -.- n_components_ui_Banner_tsx
@@ -84,7 +89,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_components_NotificationBell_tsx,n_components_ui_Banner_tsx frontendClass
+    class n_components_NotificationBell_tsx,n_components_notification_icons_ts,n_components_ui_Banner_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_notifications_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12

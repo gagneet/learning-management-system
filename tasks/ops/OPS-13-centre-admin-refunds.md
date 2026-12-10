@@ -1,6 +1,6 @@
 # OPS-13 Centre admins approve and reject refunds
 
-**Status (2026-12-10):** In review: PR #188. Decided in `tasks/DECISIONS-2026-12-10.md` (1). Labels finance, enhancement; milestone 5.
+**Status (2026-12-10):** Done (2.6.0, PR #188). Decided in `tasks/DECISIONS-2026-12-10.md` (1). Labels finance, enhancement; milestone 5.
 
 ## Scope
 - `lib/rbac.ts`: add `FINANCE_REFUND_APPROVE` to `CENTER_ADMIN`. The approve and reject routes keep their rules: same

@@ -41,30 +41,31 @@ mindmap
       m31["prisma/migrations/20261209120000_fee_plan_currency_aud/migration.sql"]
       m32["prisma/migrations/20261210100000_people_management/migration.sql"]
       m33["prisma/migrations/20261212090000_refund_rejection_reason/migration.sql"]
-      m34["prisma/schema.prisma"]
-    m35["Stores"]
-      m36["User (PostgreSQL table)"]
-      m37["FeePlan (PostgreSQL table)"]
-      m38["StudentAccount (PostgreSQL table)"]
-      m39["Invoice (PostgreSQL table)"]
-      m40["AuditEvent (PostgreSQL table)"]
-      m41["Payment (PostgreSQL table)"]
-      m42["Refund (PostgreSQL table)"]
-      m43["Center (PostgreSQL table)"]
-    m44["Gaps"]
-      m45["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/#91;id#93;/route.ts"]
+      m34["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m35["prisma/schema.prisma"]
+    m36["Stores"]
+      m37["User (PostgreSQL table)"]
+      m38["FeePlan (PostgreSQL table)"]
+      m39["StudentAccount (PostgreSQL table)"]
+      m40["Invoice (PostgreSQL table)"]
+      m41["AuditEvent (PostgreSQL table)"]
+      m42["Payment (PostgreSQL table)"]
+      m43["Refund (PostgreSQL table)"]
+      m44["Center (PostgreSQL table)"]
+    m45["Gaps"]
       m46["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/#91;id#93;/route.ts"]
       m47["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/#91;id#93;/route.ts"]
-      m48["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/route.ts"]
+      m48["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/#91;id#93;/route.ts"]
       m49["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/route.ts"]
-      m50["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/invoices/#91;id#93;/route.ts"]
-      m51["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/invoices/route.ts"]
+      m50["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/fee-plans/route.ts"]
+      m51["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/invoices/#91;id#93;/route.ts"]
       m52["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/invoices/route.ts"]
-      m53["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/payments/route.ts"]
-      m54["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/#91;id#93;/approve/route.ts"]
-      m55["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/#91;id#93;/reject/route.ts"]
-      m56["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/route.ts"]
+      m53["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/invoices/route.ts"]
+      m54["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/payments/route.ts"]
+      m55["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/#91;id#93;/approve/route.ts"]
+      m56["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/#91;id#93;/reject/route.ts"]
       m57["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/route.ts"]
+      m58["API_HANDLER_WITHOUT_STATIC_CALLER app/api/finance/refunds/route.ts"]
 ```
 
 ## Endpoints
@@ -109,6 +110,7 @@ None found.
 | prisma/migrations/20261209120000_fee_plan_currency_aud/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261212090000_refund_rejection_reason/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

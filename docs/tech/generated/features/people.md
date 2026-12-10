@@ -31,19 +31,20 @@ mindmap
       m21["prisma/migrations/20261202120000_assessor_role/migration.sql"]
       m22["prisma/migrations/20261210100000_people_management/migration.sql"]
       m23["prisma/migrations/20261211100000_invitations/migration.sql"]
-      m24["prisma/schema.prisma"]
-    m25["Code: frontend"]
-      m26["app/admin/users/PeopleForms.tsx"]
-    m27["Stores"]
-      m28["Center (PostgreSQL table)"]
-      m29["AuditEvent (PostgreSQL table)"]
-      m30["User (PostgreSQL table)"]
-      m31["Invitation (PostgreSQL table)"]
-      m32["Session (PostgreSQL table)"]
-      m33["WorkMark (PostgreSQL table)"]
-      m34["ApprovalRequest (PostgreSQL table)"]
-    m35["Gaps"]
-      m36["DYNAMIC_HTTP_REQUEST app/admin/users/PeopleForms.tsx:25"]
+      m24["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m25["prisma/schema.prisma"]
+    m26["Code: frontend"]
+      m27["app/admin/users/PeopleForms.tsx"]
+    m28["Stores"]
+      m29["Center (PostgreSQL table)"]
+      m30["AuditEvent (PostgreSQL table)"]
+      m31["User (PostgreSQL table)"]
+      m32["Invitation (PostgreSQL table)"]
+      m33["Session (PostgreSQL table)"]
+      m34["WorkMark (PostgreSQL table)"]
+      m35["ApprovalRequest (PostgreSQL table)"]
+    m36["Gaps"]
+      m37["DYNAMIC_HTTP_REQUEST app/admin/users/PeopleForms.tsx:25"]
 ```
 
 ## Endpoints
@@ -79,6 +80,7 @@ None found.
 | prisma/migrations/20261202120000_assessor_role/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261211100000_invitations/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

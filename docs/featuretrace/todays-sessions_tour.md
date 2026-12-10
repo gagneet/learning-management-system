@@ -22,7 +22,7 @@
 
 > /dashboard/supervisor/today: Today in the centre. Every tutor's sessions today with room, seats, status and what's
 
-**Data flow:** auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count;
+**Data flow:** auth() (CENTER_ADMIN / CENTER_SUPERVISOR; SUPER_ADMIN picks a centre) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count;
 
 **Related files:**
 - `lib/tutoring/run-sheet.ts`

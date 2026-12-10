@@ -1,0 +1,312 @@
+{
+  "tag": "super-admin-scope",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 10,
+  "nodes": [
+    {
+      "file": "app/admin/settings/page.tsx",
+      "tag": "super-admin-scope",
+      "layer": "frontend",
+      "description": "OPS-12: a super admin picks the centre (home centre first); every centre section reads and",
+      "data_flow": "this page → prisma.center.findUnique → TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)",
+      "related": [
+        "components/tutoring/TutoringSettingsForm.tsx",
+        "app/api/academic/centre-settings/route.ts",
+        "lib/tutoring/capacity.ts",
+        "components/templates/FormPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 7
+    },
+    {
+      "file": "app/dashboard/supervisor/fees/page.tsx",
+      "tag": "super-admin-scope",
+      "layer": "unknown",
+      "description": "OPS-12: a super admin sees every centre (Centre column, Centre filter ?centreId=); new",
+      "data_flow": "",
+      "related": [
+        "lib/list-specs.ts, lib/finance/display.ts, components/list/*, components/charts/BarChart.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 5
+    },
+    {
+      "file": "app/dashboard/supervisor/governance/audit/page.tsx",
+      "tag": "super-admin-scope",
+      "layer": "unknown",
+      "description": "OPS-12: a super admin reads every centre's audit events (Centre column, Centre filter",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 6
+    },
+    {
+      "file": "app/dashboard/supervisor/today/page.tsx",
+      "tag": "super-admin-scope",
+      "layer": "unknown",
+      "description": "OPS-12: a super admin opens Today in the centre for one centre at a time (picker, home centre first).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 9
+    },
+    {
+      "file": "app/dashboard/supervisor/transactions/page.tsx",
+      "tag": "super-admin-scope",
+      "layer": "unknown",
+      "description": "OPS-12: a super admin sees every centre's payments and refunds (Centre column, Centre filter",
+      "data_flow": "",
+      "related": [
+        "lib/list-specs.ts, components/list/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 8
+    },
+    {
+      "file": "components/CentrePicker.tsx",
+      "tag": "super-admin-scope",
+      "layer": "frontend",
+      "description": "OPS-12: the super admin's centre picker on Centre Settings and Today in the centre",
+      "data_flow": "centreOptions (global, super admin only) → <select name=\"centreId\"> → page reloads with ?centreId= → pickedCentre",
+      "related": [
+        "lib/centre-scope.ts, app/admin/settings/page.tsx, app/dashboard/supervisor/today/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/tickets/TicketListPage.tsx",
+      "tag": "super-admin-scope",
+      "layer": "unknown",
+      "description": "OPS-12: a super admin sees every centre's tickets (Centre column, Centre filter ?centreId=).",
+      "data_flow": "",
+      "related": [
+        "components/tickets/ticketUi.ts, lib/list-specs.ts (TICKETS_SPEC), components/list/*"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ticket-ui.test.ts, tests/ux-lists.spec.ts"
+      ],
+      "line_no": 4
+    },
+    {
+      "file": "lib/centre-scope.ts",
+      "tag": "super-admin-scope",
+      "layer": "service",
+      "description": "OPS-12: a super admin reads every centre on Fees, Transactions, Support Tickets and the",
+      "data_flow": "?centreId= (URL only, never a body) → getCentreIdForQuery / known centres → page queries and settings writes",
+      "related": [
+        "lib/tenancy.ts, app/dashboard/supervisor/{fees,transactions,today,governance/audit}/page.tsx,",
+        "components/tickets/TicketListPage.tsx, app/admin/settings/page.tsx, app/api/academic/centre-settings/**"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/centre-scope.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/centre-scope-writes.test.ts",
+      "tag": "super-admin-scope",
+      "layer": "test",
+      "description": "OPS-12: a settings write from a picked centre goes to that centre and is audited there.",
+      "data_flow": "tests → PUT /api/academic/centre-settings/supervisor-money?centreId= → writeCentreId → Center.settings (centre-scoped)",
+      "related": [
+        "lib/centre-scope.ts, app/api/academic/centre-settings/supervisor-money/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/centre-scope.test.ts",
+      "tag": "super-admin-scope",
+      "layer": "test",
+      "description": "OPS-12: which centre a page shows, and which centre a settings write goes to.",
+      "data_flow": "tests → centreScope / pickedCentre / centreOptions / writeCentreId (centre-scoped; SUPER_ADMIN global)",
+      "related": [
+        "lib/centre-scope.ts, lib/tenancy.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "prisma.center.findUnique",
+      "type": "data_flow",
+      "label": "this page → prisma.center.findUnique"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "TutoringSettingsForm",
+      "type": "data_flow",
+      "label": "prisma.center.findUnique → TutoringSettingsForm"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "PUT /api/academic/centre-settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "TutoringSettingsForm → PUT /api/academic/centre-settings (centre-scoped)"
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/tutoring/TutoringSettingsForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "app/api/academic/centre-settings/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "lib/tutoring/capacity.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/admin/settings/page.tsx",
+      "to": "components/templates/FormPage.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/fees/page.tsx",
+      "to": "lib/list-specs.ts, lib/finance/display.ts, components/list/*, components/charts/BarChart.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/supervisor/transactions/page.tsx",
+      "to": "lib/list-specs.ts, components/list/*",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/CentrePicker.tsx",
+      "to": "<select name=\"centreId\">",
+      "type": "data_flow",
+      "label": "centreOptions (global, super admin only) → <select name=\"centreId\">"
+    },
+    {
+      "from": "components/CentrePicker.tsx",
+      "to": "page reloads with ?centreId=",
+      "type": "data_flow",
+      "label": "<select name=\"centreId\"> → page reloads with ?centreId="
+    },
+    {
+      "from": "components/CentrePicker.tsx",
+      "to": "pickedCentre",
+      "type": "data_flow",
+      "label": "page reloads with ?centreId= → pickedCentre"
+    },
+    {
+      "from": "components/CentrePicker.tsx",
+      "to": "lib/centre-scope.ts, app/admin/settings/page.tsx, app/dashboard/supervisor/today/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tickets/TicketListPage.tsx",
+      "to": "components/tickets/ticketUi.ts, lib/list-specs.ts (TICKETS_SPEC), components/list/*",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/centre-scope.ts",
+      "to": "getCentreIdForQuery / known centres",
+      "type": "data_flow",
+      "label": "?centreId= (URL only, never a body) → getCentreIdForQuery / known centres"
+    },
+    {
+      "from": "lib/centre-scope.ts",
+      "to": "page queries and settings writes",
+      "type": "data_flow",
+      "label": "getCentreIdForQuery / known centres → page queries and settings writes"
+    },
+    {
+      "from": "lib/centre-scope.ts",
+      "to": "lib/tenancy.ts, app/dashboard/supervisor/{fees,transactions,today,governance/audit}/page.tsx,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/centre-scope.ts",
+      "to": "components/tickets/TicketListPage.tsx, app/admin/settings/page.tsx, app/api/academic/centre-settings/**",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/centre-scope-writes.test.ts",
+      "to": "PUT /api/academic/centre-settings/supervisor-money?centreId=",
+      "type": "data_flow",
+      "label": "tests → PUT /api/academic/centre-settings/supervisor-money?centreId="
+    },
+    {
+      "from": "tests/api/centre-scope-writes.test.ts",
+      "to": "writeCentreId",
+      "type": "data_flow",
+      "label": "PUT /api/academic/centre-settings/supervisor-money?centreId= → writeCentreId"
+    },
+    {
+      "from": "tests/api/centre-scope-writes.test.ts",
+      "to": "Center.settings (centre-scoped)",
+      "type": "data_flow",
+      "label": "writeCentreId → Center.settings (centre-scoped)"
+    },
+    {
+      "from": "tests/api/centre-scope-writes.test.ts",
+      "to": "lib/centre-scope.ts, app/api/academic/centre-settings/supervisor-money/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/centre-scope.test.ts",
+      "to": "centreScope / pickedCentre / centreOptions / writeCentreId (centre-scoped; SUPER_ADMIN global)",
+      "type": "data_flow",
+      "label": "tests → centreScope / pickedCentre / centreOptions / writeCentreId (centre-scoped; SUPER_ADMIN global)"
+    },
+    {
+      "from": "tests/api/centre-scope.test.ts",
+      "to": "lib/centre-scope.ts, lib/tenancy.ts",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}
