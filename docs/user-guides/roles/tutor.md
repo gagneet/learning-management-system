@@ -97,8 +97,15 @@ each worksheet.
      group**). The student sees it straight away.
    - write a private **Note** for their record and press **Add note**
    - add a **Photo of [name]'s paper work**, and mark paper work
-   - read their **Work record** for this session
+   - read their **Work record** for this session. When a student opens a lesson's online lesson from their plan, it
+     shows **Opened the lesson**, and **Finished Try one** once they have done its practice question.
 6. If a student marked absent turns up and starts working, a banner offers **Mark [name] late**.
+
+Students can open a level lesson's online lesson with **Learn the lesson**: **Learn**, **See it** (worked examples),
+**Try one** (one question from the plan's guided practice), then the **Quick Check**. It shows them the plan's
+objective, explanation, new words and worked examples. It never shows the note for a stuck student or the practice
+answers. They can skip straight to the Quick Check if you have already taught it. Opening it and Try one are noted in the
+work record, not marked.
 
 A plan item marked **Says finished** means the student pressed finished but there is no photo of the work yet.
 

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Online lesson for students** (LP-3): a level lesson with a lesson plan has **Learn the lesson**, on the lesson page in
+  **My Assessment** and on the **Now** box of a session. It runs **Learn** → **See it** (worked examples, **Show the
+  answer**) → **Try one** (one guided question: a hint after one wrong try, the answer after two) → **Quick Check**, with
+  **Skip to the Quick Check**. Ages 5–8 get one idea per screen and **Read to me**; 14+ get fewer screens. Students get
+  only `studentView` of the plan (no support note, no practice answers). Opening it and finishing Try one from a plan item
+  show in the tutor's work record (**Opened the lesson**, **Finished Try one**). New page
+  `/dashboard/student/lessons/[lessonId]` and route `GET/POST /api/v1/student-lessons/[lessonId]`. No schema change.
+
 ## [2.3.0] - 2026-12-10
 
 Lesson plans for tutors (with all of Year 1 written), the role guides and a first-visit tour inside the app, and fixes for the
