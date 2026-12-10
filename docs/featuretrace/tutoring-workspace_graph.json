@@ -30,7 +30,8 @@
         "lib/tutoring/workspace.ts",
         "app/dashboard/student/session/[sessionId]/page.tsx",
         "app/api/academic/plan-items/[id]/route.ts",
-        "components/tutoring/DeviceCheck.tsx"
+        "components/tutoring/DeviceCheck.tsx",
+        "app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: \"Learn the lesson\")"
       ],
       "toggle": null,
       "collections": [],
@@ -154,6 +155,12 @@
     {
       "from": "components/tutoring/StudentWorkspace.tsx",
       "to": "components/tutoring/DeviceCheck.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/tutoring/StudentWorkspace.tsx",
+      "to": "app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: \"Learn the lesson\")",
       "type": "related",
       "label": ""
     },

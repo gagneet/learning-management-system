@@ -8,6 +8,8 @@ import { FeatureTemplate } from "@/components/marketing/FeatureTemplate";
 import { FeatureIndex } from "@/components/marketing/FeatureIndex";
 import { HomeContent } from "@/components/marketing/HomeContent";
 import { DocSection, Bullets } from "@/components/marketing/Prose";
+import { SESSION_STEPS } from "@/components/marketing/HowItWorks";
+import { existsSync, readFileSync } from "node:fs";
 
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
 
@@ -70,28 +72,59 @@ describe("FeatureIndex", () => {
   });
 });
 
-describe("HomeContent", () => {
+describe("HomeContent (WEB-4)", () => {
   const html = renderToStaticMarkup(h(HomeContent));
   it("one main and one h1", () => {
     expect(count(html, /<main\b/g)).toBe(1);
     expect(count(html, /<h1\b/g)).toBe(1);
   });
-  it("keeps the Get Started Free and Explore Features calls to action, once each", () => {
-    expect(count(html, />Get Started Free</g)).toBe(1);
-    expect(count(html, />Explore Features</g)).toBe(1);
-    expect(html).toMatch(/href="\/login"[^>]*>Get Started Free/);
-    expect(html).toMatch(/href="\/features"[^>]*>Explore Features/);
+  it("leads to the demo form, not to sign-in", () => {
+    expect(html).not.toContain("Get Started Free");
+    expect(html).toMatch(/href="\/contact#book"[^>]*>Book a demo</);
+    expect(html).toMatch(/href="#try"[^>]*>Try a question</);
   });
-  it("has the role stories, hybrid sessions, proof and every feature page", () => {
-    for (const heading of ["For tutors and centres", "For families", "For students", "How hybrid sessions work", "Built to be trusted"]) {
+  it("speaks to parents, children and centres, and links every feature page", () => {
+    for (const heading of ["For parents:", "For kids:", "How a session works", "For tutoring centres", "Questions parents ask"]) {
       expect(html).toContain(heading);
     }
-    expect(html).toContain("6 or fewer");
     for (const slug of FEATURE_SLUGS) expect(html).toContain(`href="/features/${slug}"`);
   });
+  it("FAQ answers open with native details/summary", () => {
+    expect(count(html, /<details\b/g)).toBeGreaterThanOrEqual(5);
+    expect(count(html, /<summary\b/g)).toBe(count(html, /<details\b/g));
+  });
+  it("the stepper renders every step for child and parent on the server; only one is shown", () => {
+    for (const s of SESSION_STEPS) {
+      expect(html).toContain(s.child.replace(/'/g, "&#x27;"));
+      expect(html).toContain(s.parent.replace(/'/g, "&#x27;"));
+    }
+    expect(count(html, /aria-pressed="true" aria-controls="how-panel"/g)).toBe(1);
+  });
+  it("Pip is decorative and only flutters through the reduced-motion-guarded class", () => {
+    expect(html).toMatch(/<svg[^>]*class="pip-flutter[^"]*"[^>]*aria-hidden="true"/);
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.pip-flutter/);
+  });
+  it("Try a question renders a real question with no answer key in the page", () => {
+    expect(html).toContain('id="try"');
+    expect(html).toContain("Check my answer");
+    expect(html).not.toMatch(/"(hint|explanation|expectedAnswers)"/);
+  });
+  it("has no video section while the explainer URLs are unset", () => {
+    expect(html).not.toContain("Watch how it works");
+    expect(html).not.toContain("<video");
+  });
+  it("screenshots are real files with alt text", () => {
+    for (const src of ["/marketing/parent-session.jpg", "/marketing/student-help.jpg"]) {
+      expect(existsSync(`public${src}`)).toBe(true);
+    }
+    expect(html).not.toMatch(/<img(?![^>]*alt="[^"]+")[^>]*>/);
+  });
   it("makes no invented claims and has no emoji", () => {
-    const lower = html.toLowerCase();
-    for (const banned of ["thousands", "hundreds of", "testimonial", "worldwide", "per month", "leaderboard"]) expect(lower).not.toContain(banned);
+    const lower = html.replace(/<[^>]+>/g, " ").toLowerCase(); // visible text only (image URLs are percent-encoded)
+    for (const banned of ["thousands of", "hundreds of", "testimonial", "worldwide", "per month", "leaderboard", "award-winning", "trusted by", "%"]) {
+      expect(lower).not.toContain(banned);
+    }
     expect(html).not.toMatch(/\p{Emoji_Presentation}/u);
   });
 });

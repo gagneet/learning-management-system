@@ -4,15 +4,21 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.3.0`** (released 2026-12-10). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.4.0`** (released 2026-12-10). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
+| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0`, `v2.4.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
+
+### New in 2.4.0
+- **More lesson plans** (LP-7, LP-9, LP-10, LP-11): Years 2, 4, 5 and 6 join Year 1; Year 3 is next.
+- **The student's online lesson** (LP-3): Learn, See it, Try one, then the Quick Check, shaped for each age band; **Lesson pack to print** (LP-4) for tutors.
+- **Science, Reading, Writing and STEM in the Skill Map** (CUR-12), with Australian Curriculum v9.0 codes.
+- **A new public website** (WEB-1 to WEB-8): a home page for parents and children with Pip, the explainer videos, Try a question, How a session works, FAQ, and **Book a demo**; enquiries listed for the super admin.
 
 ### New in 2.3.0
 - **Lesson plans for tutors** (LP-1, LP-2, LP-6): a lesson plan per Skill Map step (objective, timings, warm-up, worked examples, practice, fast finisher, support), on the Skill Map, in the planner and in the live console; every Year 1 English and Mathematics step has one.

@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/seed-curriculum.test.ts`, `tests/api/seed-skill-tutors.test.ts`, `tests/api/skill-checks.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/skill-steps.test.ts` |
-| Files in chain | 20 |
+| Test files | `tests/api/seed-curriculum.test.ts`, `tests/api/seed-level-exercises.test.ts`, `tests/api/seed-skill-tutors.test.ts`, `tests/api/skill-checks.test.ts`, `tests/api/skill-map-bands.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/skill-steps.test.ts` |
+| Files in chain | 23 |
 
 ---
 
@@ -151,7 +151,7 @@
 
 > Official Australian Curriculum v9.0 content descriptions, by code.
 
-**Data flow:** ac9-content.json → describeCode / isKnownCode → skill map data, tutor Skill Map page (global)
+**Data flow:** ac9-content.json → describeCode / isKnownCode / codeSpan → skill map data, tutor Skill Map page (global)
 
 **Related files:**
 - `lib/curriculum/ac9-content.json`
@@ -159,7 +159,21 @@
 
 ---
 
-**Step 12** — `lib/curriculum/english.ts`
+**Step 12** — `lib/curriculum/bands.ts`
+
+> CUR-12: Science, Reading, Writing and STEM steps, one per band lesson, with their v9.0 codes.
+
+**Data flow:** BAND_MAP (topic + codes per band lesson) → BAND_STEPS / bandStepFor → seed (SkillStep, AgeAssessmentLesson.skillStepId), platformPlanErrors (global)
+
+**Related files:**
+- `prisma/seed-level-exercises.ts`
+- `prisma/seed-curriculum.ts`
+- `lib/curriculum/ac9.ts`
+- `lib/curriculum/lesson-plan.ts`
+
+---
+
+**Step 13** — `lib/curriculum/english.ts`
 
 > English F–10 Skill Map: strands, topics and steps with authored questions and explanations.
 
@@ -172,7 +186,7 @@
 
 ---
 
-**Step 13** — `lib/curriculum/index.ts`
+**Step 14** — `lib/curriculum/index.ts`
 
 > The whole Skill Map in one place: every subject's strands, topics and steps.
 
@@ -185,7 +199,7 @@
 
 ---
 
-**Step 14** — `lib/curriculum/listen-in.ts`
+**Step 15** — `lib/curriculum/listen-in.ts`
 
 > Listen-in Checks: short lists a student reads or answers aloud while the tutor taps right or wrong.
 
@@ -197,7 +211,7 @@
 
 ---
 
-**Step 15** — `lib/curriculum/maths.ts`
+**Step 16** — `lib/curriculum/maths.ts`
 
 > Mathematics F–10 Skill Map: strands, topics and steps with generated questions and worked solutions.
 
@@ -210,7 +224,7 @@
 
 ---
 
-**Step 16** — `lib/curriculum/papers.ts`
+**Step 17** — `lib/curriculum/papers.ts`
 
 > Papers built from the Skill Map: Starting Point Checks (two forms) and Level Tests, and how a check is scored.
 
@@ -222,7 +236,7 @@
 
 ---
 
-**Step 17** — `lib/curriculum/skill-map.ts`
+**Step 18** — `lib/curriculum/skill-map.ts`
 
 > Shapes and pure helpers for the Skill Map (strand → topic → step) and its questions.
 
@@ -238,7 +252,7 @@
 
 ### 🔧 Config Layer
 
-**Step 18** — `lib/curriculum/terms.ts`
+**Step 19** — `lib/curriculum/terms.ts`
 
 > AetherLearn's own names for curriculum things: one place to rename them.
 
@@ -252,21 +266,36 @@
 
 ### 🌱 Seed Layer
 
-**Step 19** — `prisma/seed-curriculum.ts`
+**Step 20** — `prisma/seed-curriculum.ts`
 
 > Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.
 
-**Data flow:** lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)
+**Data flow:** lib/curriculum (steps, papers, plans) → seedTree (English, Maths; band steps via seed-level-exercises) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)
 
 **Related files:**
 - `prisma/seed.ts`
+- `lib/curriculum/bands.ts`
 - `prisma/seed-level-exercises.ts`
 - `lib/curriculum/index.ts`
 - `lib/curriculum/papers.ts`
 
 ---
 
-**Step 20** — `prisma/seed-skill-tutors.ts`
+**Step 21** — `prisma/seed-level-exercises.ts`
+
+> CUR-12: bandStepRows / seedBandSteps give each band lesson its Skill Map step (titles from here, codes from lib/curriculum/bands.ts).
+
+**Data flow:** prisma/seed.ts → AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise → planner lesson library; BAND_STEPS + lessons here → SkillNode, SkillStep (global)
+
+**Related files:**
+- `prisma/seed.ts`
+- `lib/curriculum/bands.ts`
+- `prisma/seed-curriculum.ts`
+- `app/dashboard/tutor/planner/page.tsx`
+
+---
+
+**Step 22** — `prisma/seed-skill-tutors.ts`
 
 > Demo intake for the Skill Map: a Mathematics tutor and an English tutor, eleven students from Foundation to Year 10, their Starting Point and Listen-in results, placements and weekly groups.
 
@@ -276,5 +305,19 @@
 - `prisma/seed.ts`
 - `lib/curriculum/check-results.ts`
 - `lib/demo-accounts.ts`
+
+---
+
+### 🧪 Test Layer
+
+**Step 23** — `tests/api/skill-map-bands.test.ts`
+
+> CUR-12: Science, Reading, Writing and STEM band lessons as Skill Map steps with v9.0 codes.
+
+**Data flow:** tests → BAND_STEPS / bandStepFor / bandCodeProblem / codeSpan / bandStepRows / platformPlanErrors (global)
+
+**Related files:**
+- `lib/curriculum/bands.ts`
+- `prisma/seed-level-exercises.ts`
 
 ---

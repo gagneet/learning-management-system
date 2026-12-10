@@ -1,9 +1,10 @@
 # Skill Map and curriculum
 
-The Skill Map is the platform curriculum for English and Mathematics, Foundation to Year 10. It is global (not
-centre-scoped), original to AetherLearn, and aligned to the Australian Curriculum, Version 9.0.
+The Skill Map is the platform curriculum for English and Mathematics, Foundation to Year 10, and (since CUR-12) the
+band lessons of Science, Reading, Writing and STEM. It is global (not centre-scoped), original to AetherLearn, and aligned
+to the Australian Curriculum, Version 9.0.
 
-Featuretrace tag: `skill-map`. Tests: `tests/api/skill-map.test.ts`, `tests/api/seed-curriculum.test.ts`.
+Featuretrace tag: `skill-map`. Tests: `tests/api/skill-map.test.ts`, `tests/api/skill-map-bands.test.ts`, `tests/api/seed-curriculum.test.ts`.
 
 ## Names
 
@@ -25,7 +26,8 @@ All names live in `lib/curriculum/terms.ts` (`TERMS`); screens and seeds read th
 | Listen-in Check | A check the tutor scores while the student answers aloud | `LI-EN-F-LETTERS` |
 | Worked solution | The worked answer a tutor can open for any question | |
 
-Step code: subject (`MA`, `EN`), topic, aligned year (`F`, `1`–`10`), then `A`, `B`… within that year.
+Step code: subject (`MA`, `EN`, `SC`, `RD`, `WR`, `ST`), topic, aligned year (`F`, `1`–`10`), then `A`, `B`… within
+that year. A band step (Science, Reading, Writing, STEM) uses its band's first year: `SC-BIO-FA`, `RD-COMP-3A`.
 
 ## What exists
 
@@ -40,7 +42,29 @@ Step code: subject (`MA`, `EN`), topic, aligned year (`F`, `1`–`10`), then `A`
 From these the seed makes, for each of the 11 levels: one lesson per step with a Quick Check, a Level Test per subject
 (22), and a Starting Point Check in two forms per subject (44). Science, Reading and Writing have 6 lessons per band
 and STEM 5 projects per band, in four bands (Foundation–Year 2, Years 3–5, Years 6–8, Years 9–10), from
-`prisma/seed-level-exercises.ts`. Those four subjects are not yet in the Skill Map and carry no curriculum codes.
+`prisma/seed-level-exercises.ts`.
+
+## Band subjects: Science, Reading, Writing, STEM (CUR-12)
+
+These are taught in bands: the same lessons at every level of a band. Each band lesson is one Skill Map step.
+
+| | Science | Reading | Writing | STEM |
+|---|---|---|---|---|
+| Steps | 24 (6 per band) | 24 | 24 | 20 (5 per band) |
+| Topics | ACARA's sub-strands: Biological, Chemical, Earth and space, Physical sciences; Science inquiry | Word knowledge, Fluency, Comprehension, Analysing texts, Vocabulary, Literature | Sentences and grammar, Punctuation, Spelling, Text types, Imaginative writing, Editing | Design and engineering, Investigating with data, Digital solutions |
+| Codes | Science (`AC9S…`) | English (`AC9E…`) | English | Science, Mathematics and Technologies (`AC9TDE…`, `AC9TDI…`) |
+
+- Topic and codes per lesson: `lib/curriculum/bands.ts` (`BAND_MAP`, in lesson order). Titles, objectives and questions
+  stay in `prisma/seed-level-exercises.ts`; the seed joins them by position, so the two lists must stay in step (the test
+  checks the counts). The step's title is the lesson title; its goal is the lesson objectives.
+- `SkillStep.yearLevel` is the band's first year; every level of the band links its lesson of that number to the step
+  (`bandStepFor`), and the lesson's `curriculumCode` is the step's first code.
+- A band step cites codes from its band's years or the year either side (`bandCodeProblem`); for example day and night is
+  Year 6 in v9.0 but taught in Years 3–5. Technologies codes are written for two years: `AC9TDE4P01` is Years 3–4.
+- Lesson plans for band steps are keyed by step code like the others and must fit the band lesson's 45 minutes
+  (`BAND_LESSON_MINUTES`).
+- Not on the tutor Skill Map page, Practice Sheets, Starting Point Checks, Level Tests or admin step editing yet: those
+  stay English and Mathematics.
 
 ## Lesson plans
 
@@ -80,7 +104,8 @@ Example: `lib/curriculum/plans/maths-1.ts` and `english-1.ts` (Year 1, LP-6). Fo
 | File | Holds |
 |---|---|
 | `lib/curriculum/terms.ts` | Names and code builders |
-| `lib/curriculum/ac9-content.json`, `ac9.ts` | ACARA's 521 content descriptions for Mathematics and English F–10, by code; attribution text |
+| `lib/curriculum/ac9-content.json`, `ac9.ts` | ACARA's 521 content descriptions for Mathematics and English F–10 and the 65 Science and Technologies codes band steps cite, by code; attribution text |
+| `lib/curriculum/bands.ts` | Science, Reading, Writing and STEM band steps: topics and codes per lesson, `bandStepFor`, `bandCodeProblem` |
 | `lib/curriculum/skill-map.ts` | Types, seeded generator, `stepsFor`, `ladder`, `stepExercise` |
 | `lib/curriculum/maths.ts`, `english.ts` | Strands, topics and steps with their questions |
 | `lib/curriculum/papers.ts` | `startingPointCheck`, `levelTest`, `scoreStartingPoint` |
@@ -118,6 +143,7 @@ wrap-up shows the tutor how many answers were shown.
 
 - Every step cites at least one v9.0 code that exists in ACARA's list, for the step's own year and subject.
 - Every year has 5 to 10 lessons in every subject, STEM included.
+- Every Science, Reading, Writing and STEM band lesson has a step, and its codes are real v9.0 codes of the subject's learning areas within its band or the year either side.
 - A step's questions are all multiple choice or all numeric; each grades full marks with its own key and zero for wrong or blank answers.
 - `publicQuestions()` removes `hint` and `explanation` as well as the key, so students never receive them.
 - Level Test questions carry no hint or explanation (the student route removes `correctAnswer` only), and numeric ones have whole-number answers (the marker compares text).
@@ -132,7 +158,8 @@ wrap-up shows the tutor how many answers were shown.
 ## Sources and licence
 
 - Content descriptions: © ACARA, Australian Curriculum Version 9.0, used unmodified under CC BY 4.0. Taken from ACARA's
-  "Mathematics F–10 sequence of content" and "English F–6 / 7–10 sequence of content" documents on 2026-12-08. Show
+  "Mathematics F–10 sequence of content" and "English F–6 / 7–10 sequence of content" documents on 2026-12-08, and the
+  Science, Design and Technologies and Digital Technologies "curriculum content" documents (F–6 and 7–10) on 2026-12-10. Show
   `AC9_ATTRIBUTION` wherever a description is displayed. ACARA does not endorse this product.
 - ACARA's Mathematics sequence document prints one Year 5 code as `AC9M5N010`; it is stored here as `AC9M5N10`.
   `AC9M7N04` does not appear in that document and is not used.

@@ -63,6 +63,14 @@ export default function Header() {
                   </Link>
                 </li>
               ))}
+              {!user && (
+                <li>
+                  {/* WEB-2: the header pill is hidden on phones, so the demo link lives here too. */}
+                  <Link href="/contact#book" className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-subtle dark:text-white dark:hover:bg-gray-700">
+                    Book a demo
+                  </Link>
+                </li>
+              )}
             </ul>
           </details>
           {user ? (
@@ -78,7 +86,7 @@ export default function Header() {
                 Sign In
               </Link>
               <Link
-                href="/contact"
+                href="/contact#book"
                 className="hidden h-11 items-center rounded-full bg-ink px-5 text-[15px] font-medium text-white transition-colors duration-150 hover:bg-[#10161F] sm:inline-flex dark:bg-white dark:text-ink"
               >
                 Book a demo

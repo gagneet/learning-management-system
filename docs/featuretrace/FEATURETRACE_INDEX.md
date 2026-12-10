@@ -39,9 +39,9 @@
 | `help-request` | 15 | domain, frontend, router, test | — | — |
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
-| `lesson-plans` | 17 | domain, frontend, router, seed, service, test | — | — |
+| `lesson-plans` | 41 | domain, frontend, router, seed, service, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
-| `marketing-site` | 24 | domain, frontend, test | — | — |
+| `marketing-site` | 48 | config, domain, frontend, router, service, test, unknown | — | — |
 | `marking-ownership` | 7 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |
@@ -66,7 +66,7 @@
 | `session-reopen` | 3 | router, service, test | — | — |
 | `session-report` | 13 | domain, frontend, router, service, test | — | — |
 | `session-wrap-up` | 12 | domain, frontend, router, service, test, unknown | — | — |
-| `skill-map` | 20 | config, domain, frontend, router, seed, service | — | — |
+| `skill-map` | 23 | config, domain, frontend, router, seed, service, test | — | — |
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |
 | `student-home` | 9 | domain, frontend, service, test | — | — |

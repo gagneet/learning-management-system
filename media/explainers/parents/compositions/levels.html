@@ -1,0 +1,98 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson.woff2") format("woff2");
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson-bold.woff2") format("woff2");
+      font-weight: 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+    }
+    #levels-cam {
+      position: absolute;
+      left: 240px;
+      top: 60px;
+      width: 1440px;
+      height: 900px;
+    }
+    #levels-screen {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #e8e4dc;
+      box-shadow: 0 18px 44px rgba(28, 36, 48, 0.12);
+      background: #fbfaf7;
+    }
+    #levels-page {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 1000px;
+    }
+    #levels-page > img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 1000px;
+    }
+    .ring {
+      position: absolute;
+      border: 5px solid #5b4fc4;
+      border-radius: 18px;
+      opacity: 0;
+    }
+    #levels-ring-subject {
+      left: 126px;
+      top: 286px;
+      width: 722px;
+      height: 222px;
+    }
+    #levels-ring-changes {
+      left: 148px;
+      top: 548px;
+      width: 680px;
+      height: 116px;
+    }
+
+  </style>
+  <div id="root" data-composition-id="levels" data-width="1920" data-height="1080">
+    <!-- Stop parent-8-levels: Assessment progress by subject and Level changes. -->
+    <div id="levels-cam">
+      <div id="levels-screen">
+        <div id="levels-page" data-hold>
+          <img id="levels-shot" src="assets/screens/levels.jpg" alt="Year Levels & Progress: English Year 4, level changes, level tests, Tutor stars" />
+          <div id="levels-ring-subject" class="ring"></div>
+          <div id="levels-ring-changes" class="ring"></div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#levels-cam", { opacity: 0, x: 70 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0);
+    tl.fromTo("#levels-ring-subject", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 1.0);
+    tl.to("#levels-ring-subject", { opacity: 0, duration: 0.3 }, 4.6);
+    tl.fromTo("#levels-ring-changes", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 5.6);
+    tl.to("#levels-ring-changes", { opacity: 0, duration: 0.3 }, 10.2);
+    tl.to("#levels-page", { y: -100, duration: 1.0, ease: "power2.inOut" }, 4.6);
+    tl.to("#levels-cam", { opacity: 0, x: -70, duration: 0.4, ease: "power2.in" }, 10.6);
+    window.__timelines["levels"] = tl;
+  </script>
+</template>

@@ -1,0 +1,232 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #kes-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #kes-pos {
+      position: absolute;
+      left: -90px;
+      top: -120px;
+      width: 180px;
+      height: 440px;
+    }
+    #pip-pos {
+      position: absolute;
+      left: -110px;
+      top: -110px;
+      width: 220px;
+      height: 345px;
+    }
+    #kes-svg,
+    #pip-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: visible;
+    }
+  </style>
+  <div id="root" data-composition-id="kestrel" data-width="1920" data-height="1080">
+    <!-- Kestrel: a calm, upright paper kite in the parent violet (original design). Pip, from the children's film, visits at the end. -->
+    <div id="kes-stage" class="clip" data-start="0" data-duration="89" data-layout-allow-overflow data-layout-ignore>
+      <div id="kes-pos">
+        <svg id="kes-svg" width="180" height="440" viewBox="-90 -120 180 440" aria-label="Kestrel, a paper kite">
+          <g id="kes-tail">
+            <path d="M0,100 C 8,140 -8,180 4,220 S 0,280 -4,310" fill="none" stroke="#1c2430" stroke-width="3" stroke-linecap="round" />
+            <path d="M-8,154 L4,160 L-8,166 Z M16,154 L4,160 L16,166 Z" fill="#e1f2f1" stroke="#1c2430" stroke-width="2" stroke-linejoin="round" />
+            <path d="M-11,244 L1,250 L-11,256 Z M13,244 L1,250 L13,256 Z" fill="#e1f2f1" stroke="#1c2430" stroke-width="2" stroke-linejoin="round" />
+          </g>
+          <g id="kes-arm-l">
+            <path d="M-38,-14 Q-56,6 -62,30" fill="none" stroke="#1c2430" stroke-width="4.5" stroke-linecap="round" />
+            <circle cx="-63" cy="33" r="6" fill="#fbfaf7" stroke="#1c2430" stroke-width="3.5" />
+          </g>
+          <g id="kes-arm-r">
+            <path d="M38,-14 Q56,6 62,30" fill="none" stroke="#1c2430" stroke-width="4.5" stroke-linecap="round" />
+            <circle cx="63" cy="33" r="6" fill="#fbfaf7" stroke="#1c2430" stroke-width="3.5" />
+          </g>
+          <g id="kes-breath">
+            <path id="kes-face-l" fill="#8b81dd" />
+            <path id="kes-face-r" fill="#5b4fc4" />
+            <path id="kes-spar" fill="none" stroke="#d9d4f5" stroke-width="3" stroke-dasharray="6 7" />
+            <path id="kes-crease" fill="none" stroke="#3a3190" stroke-width="2.5" stroke-linecap="round" />
+            <path id="kes-outline" fill="none" stroke="#1c2430" stroke-width="5" stroke-linejoin="round" />
+            <g id="kes-eyes">
+              <path d="M-22,-40 Q-14,-46 -6,-40" fill="none" stroke="#1c2430" stroke-width="3" stroke-linecap="round" />
+              <path d="M6,-40 Q14,-46 22,-40" fill="none" stroke="#1c2430" stroke-width="3" stroke-linecap="round" />
+              <ellipse id="kes-eye-l" cx="-14" cy="-32" rx="5" ry="6" fill="#1c2430" />
+              <ellipse id="kes-eye-r" cx="14" cy="-32" rx="5" ry="6" fill="#1c2430" />
+            </g>
+            <path id="kes-mouth" d="M-9,-12 Q0,-5 9,-12" fill="none" stroke="#1c2430" stroke-width="3.5" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+
+      <div id="pip-pos">
+        <svg id="pip-svg" width="220" height="345" viewBox="-110 -110 220 345" aria-label="Pip, a paper kite">
+          <g id="pip-tail">
+            <path d="M0,80 C -14,108 18,128 2,152 S -16,190 6,214" fill="none" stroke="#1c2430" stroke-width="3" stroke-linecap="round" />
+            <path d="M-15,106 L-3,112 L-15,118 Z M9,106 L-3,112 L9,118 Z" fill="#0e7c86" stroke="#1c2430" stroke-width="2" stroke-linejoin="round" />
+            <path d="M-4,146 L8,152 L-4,158 Z M20,146 L8,152 L20,158 Z" fill="#f5c84b" stroke="#1c2430" stroke-width="2" stroke-linejoin="round" />
+          </g>
+          <g id="pip-arm-l">
+            <path d="M-50,-4 Q-70,4 -84,18" fill="none" stroke="#1c2430" stroke-width="5" stroke-linecap="round" />
+            <circle cx="-86" cy="20" r="7" fill="#fff6e5" stroke="#1c2430" stroke-width="4" />
+          </g>
+          <g id="pip-arm-r">
+            <path d="M50,-4 Q70,4 84,18" fill="none" stroke="#1c2430" stroke-width="5" stroke-linecap="round" />
+            <circle cx="86" cy="20" r="7" fill="#fff6e5" stroke="#1c2430" stroke-width="4" />
+          </g>
+          <path d="M0,-80 L0,80 L-62,-8 Z" fill="#f7a54a" />
+          <path d="M0,-80 L62,-8 L0,80 Z" fill="#f08a24" />
+          <path d="M-62,-8 L62,-8" fill="none" stroke="#fde3c2" stroke-width="3" stroke-dasharray="6 7" />
+          <path d="M0,-80 L0,80" fill="none" stroke="#b45309" stroke-width="2.5" />
+          <path d="M0,-80 L62,-8 L0,80 L-62,-8 Z" fill="none" stroke="#1c2430" stroke-width="5" stroke-linejoin="round" />
+          <circle cx="-30" cy="12" r="7" fill="#f6b7a0" />
+          <circle cx="30" cy="12" r="7" fill="#f6b7a0" />
+          <ellipse cx="-17" cy="-8" rx="6" ry="8.5" fill="#1c2430" />
+          <ellipse cx="17" cy="-8" rx="6" ry="8.5" fill="#1c2430" />
+          <path d="M-14,14 Q0,38 14,14 Z" fill="#7a2e1a" stroke="#1c2430" stroke-width="3" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const K = "#kes-pos";
+    // Kestrel glides: long sine eases, a slight lean into the move, never a hop.
+    const glide = (t, dur, x, y, lean = 8) => {
+      tl.to(K, { x, duration: dur, ease: "sine.inOut" }, t);
+      tl.to(K, { y, duration: dur, ease: "power1.inOut" }, t);
+      tl.to(K, { rotation: lean, duration: dur * 0.45, ease: "sine.out" }, t);
+      tl.to(K, { rotation: 0, duration: dur * 0.45, ease: "sine.inOut" }, t + dur * 0.55);
+    };
+    const armL = (t, rotation, dur = 0.35) => tl.to("#kes-arm-l", { rotation, svgOrigin: "-38 -14", duration: dur, ease: "power2.inOut" }, t);
+    const armR = (t, rotation, dur = 0.35) => tl.to("#kes-arm-r", { rotation, svgOrigin: "38 -14", duration: dur, ease: "power2.inOut" }, t);
+    const look = (t, x, y) => tl.to("#kes-eyes", { x, y, duration: 0.3, ease: "power2.out" }, t);
+    const blink = (t) => tl.to(["#kes-eye-l", "#kes-eye-r"], { scaleY: 0.1, transformOrigin: "50% 50%", duration: 0.07, yoyo: true, repeat: 1 }, t);
+    const nod = (t) => tl.to(K, { y: "+=12", duration: 0.22, ease: "sine.inOut", yoyo: true, repeat: 1 }, t);
+    // Pointing left: the left arm lifts toward the target (rotation in degrees, clockwise positive).
+    const point = (t, up, hold) => { armL(t, up); armL(t + hold, 0); };
+    const pointR = (t, up, hold) => { armR(t, -up); armR(t + hold, 0); };
+
+    tl.set(K, { x: 2060, y: 400 }, 0);
+    tl.set("#pip-pos", { x: 2100, y: 80, rotation: -10 }, 0);
+
+    // Invite: the email, the form, sign in.
+    glide(0.3, 1.3, 1500, 420, -8);
+    look(1.6, -4, 0);
+    point(2.9, 55, 1.2);
+    glide(4.6, 0.8, 1430, 470, -4);
+    blink(6.0);
+    point(8.3, 40, 0.6);
+    glide(9.2, 0.7, 1600, 560, 6);
+    point(9.9, 85, 1.2);
+    blink(11.3);
+    point(12.0, 40, 0.6);
+
+    // Overview: the children, the level card, the chart, the switcher.
+    glide(12.9, 1.2, 740, 390, -10);
+    look(14.1, -5, 1);
+    point(14.5, 70, 3.0);
+    glide(17.5, 1.1, 1590, 620, 8);
+    look(18.6, -5, -2);
+    blink(19.8);
+    armR(21.5, -40);
+    armR(22.5, 0);
+    nod(24.1);
+    look(24.9, -5, 2);
+    blink(26.1);
+    glide(27.3, 1.0, 1390, 250, -6);
+    look(28.3, -4, -4);
+    armL(28.7, 110);
+    armL(31.3, 0);
+    nod(30.3);
+    blink(31.9);
+
+    // Absent or late?
+    glide(32.7, 1.2, 1610, 540, 6);
+    look(33.9, -4, 4);
+    point(35.7, 10, 1.4);
+    glide(37.5, 0.8, 1440, 760, -4);
+    look(38.3, -5, -4);
+    nod(39.5);
+    blink(41.5);
+    nod(43.7);
+    blink(45.7);
+
+    // A session's page.
+    glide(46.8, 1.3, 390, 610, -10);
+    look(48.1, 4, -2);
+    pointR(48.8, 70, 2.6);
+    blink(52.1);
+    pointR(53.1, 50, 2.0);
+    nod(55.5);
+    pointR(56.7, 45, 2.4);
+    blink(59.5);
+
+    // Year Levels & Progress.
+    glide(60.1, 1.2, 1300, 720, 8);
+    look(61.3, -5, -2);
+    point(61.7, 75, 3.0);
+    nod(63.5);
+    blink(65.0);
+    point(66.1, 55, 3.6);
+    nod(68.1);
+    nod(69.9);
+
+    // Payments.
+    glide(70.9, 1.2, 1600, 380, -4);
+    look(72.1, -5, 0);
+    point(72.7, 80, 3.6);
+    blink(76.5);
+    nod(74.5);
+    point(76.9, 40, 3.4);
+    nod(78.9);
+
+    // End: Kestrel and Pip together.
+    glide(80.9, 1.4, 1215, 770, -6);
+    look(82.7, 4, -3);
+    tl.to("#pip-pos", { x: 1466, duration: 1.2, ease: "power2.inOut" }, 83.1);
+    tl.to("#pip-pos", { y: 150, duration: 1.2, ease: "back.inOut(1.4)" }, 83.1);
+    tl.to("#pip-pos", { rotation: 0, duration: 0.6, ease: "power2.inOut" }, 83.7);
+    tl.to("#pip-arm-r", { rotation: -80, svgOrigin: "50 -4", duration: 0.2 }, 84.5);
+    tl.to("#pip-arm-r", { rotation: -45, svgOrigin: "50 -4", duration: 0.18, ease: "power1.inOut", yoyo: true, repeat: 3 }, 84.7);
+    tl.to("#pip-arm-r", { rotation: 0, svgOrigin: "50 -4", duration: 0.3, ease: "power1.inOut" }, 85.5);
+    armR(84.9, -60);
+    armR(85.9, 0);
+    blink(87.1);
+
+    // Hand-drawn life at 12 fps, a slow tail sway and breath: all from timeline time.
+    const V = [[0, -100], [48, -30], [0, 100], [-48, -30]];
+    const jit = (f, i) => {
+      const s = Math.sin(f * 12.9898 + i * 78.233) * 43758.5453;
+      return (s - Math.floor(s) - 0.5) * 2.8;
+    };
+    const el = (id) => document.getElementById(id);
+    const clock = { t: 0 };
+    tl.to(clock, {
+      t: 89,
+      duration: 89,
+      ease: "none",
+      onUpdate() {
+        const t = clock.t, f = Math.floor(t * 12);
+        const v = V.map(([x, y], i) => [x + jit(f, i * 2), y + jit(f, i * 2 + 1)]);
+        const p = (a) => `${a[0].toFixed(1)},${a[1].toFixed(1)}`;
+        el("kes-outline").setAttribute("d", `M${p(v[0])} L${p(v[1])} L${p(v[2])} L${p(v[3])} Z`);
+        el("kes-face-l").setAttribute("d", `M${p(v[0])} L${p(v[2])} L${p(v[3])} Z`);
+        el("kes-face-r").setAttribute("d", `M${p(v[0])} L${p(v[1])} L${p(v[2])} Z`);
+        el("kes-crease").setAttribute("d", `M${p(v[0])} L${p(v[2])}`);
+        el("kes-spar").setAttribute("d", `M${p(v[3])} L${p(v[1])}`);
+        el("kes-tail").setAttribute("transform", `rotate(${(4 * Math.sin(t * 1.7)).toFixed(2)} 0 100)`);
+        el("kes-breath").setAttribute("transform", `translate(0 100) scale(1 ${(1 + 0.012 * Math.sin(t * 2.2)).toFixed(4)}) translate(0 -100)`);
+        el("pip-tail").setAttribute("transform", `rotate(${(7 * Math.sin(t * 2.6)).toFixed(2)} 0 80)`);
+      },
+    }, 0);
+    window.__timelines["kestrel"] = tl;
+  </script>
+</template>
