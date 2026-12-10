@@ -36,7 +36,8 @@ export default async function TodayInCentrePage({ searchParams }: { searchParams
   const session = await auth();
   if (!session) redirect("/login");
   const { user } = session;
-  if (!ROLES.includes(user.role)) redirect("/dashboard");
+  // A super admin may have no home centre (the picker falls back to the first centre); everyone else needs theirs.
+  if (!ROLES.includes(user.role) || (!user.centerId && user.role !== "SUPER_ADMIN")) redirect("/dashboard");
   // OPS-12: a super admin picks one centre (a run-sheet for every centre is too long to read); everyone else gets their own.
   const centres = await centreOptions(session);
   const asked = (await searchParams).centreId;

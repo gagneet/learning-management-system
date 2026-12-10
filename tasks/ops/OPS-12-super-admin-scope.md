@@ -1,6 +1,6 @@
 # OPS-12 Super admin: which pages should be all-centre (decision for the owner)
 
-**Status (2026-12-10):** In review: PR #TBD. Decided (proposal as written; people in other centres stay read-only). See `tasks/DECISIONS-2026-12-10.md`.
+**Status (2026-12-10):** In review: PR #189 (stacked on #188). Decided (proposal as written; people in other centres stay read-only). See `tasks/DECISIONS-2026-12-10.md`.
 
 ## Built
 - `lib/centre-scope.ts`: `centreOptions` (super admin: every centre, home first), `centreScope` (list scope; undefined =
