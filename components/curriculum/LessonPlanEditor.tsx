@@ -110,6 +110,8 @@ export interface LessonPlanEditorProps {
   extra?: Record<string, string | number>;
   /** After a save that created a lesson, open `${openAfter}/${its id}`. */
   openAfter?: string;
+  /** Shows a note box (sent as `note`), for example "Why this change?" on a tutor's suggestion. */
+  noteLabel?: string;
 }
 
 export default function LessonPlanEditor(props: LessonPlanEditorProps) {
@@ -117,6 +119,7 @@ export default function LessonPlanEditor(props: LessonPlanEditorProps) {
   const [title, setTitle] = useState(props.title);
   const [plan, setPlan] = useState<LessonPlan>(props.plan);
   const [quickCheck, setQuickCheck] = useState<string[] | null>(props.quickCheck);
+  const [note, setNote] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState<{ tone: "error" | "done"; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -130,7 +133,7 @@ export default function LessonPlanEditor(props: LessonPlanEditorProps) {
     const res = await fetch(props.action, {
       method: props.method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, plan: sent, ...(quickCheck && { quickCheck }), ...props.extra }),
+      body: JSON.stringify({ title, plan: sent, ...(quickCheck && { quickCheck }), ...(props.noteLabel && { note }), ...props.extra }),
     }).catch(() => null);
     setSaving(false);
     const body: { error?: string; errors?: string[]; data?: { id?: string } } = res ? await res.json().catch(() => ({})) : {};
@@ -224,6 +227,12 @@ export default function LessonPlanEditor(props: LessonPlanEditorProps) {
           ))}
           <Errors errors={errors} path="quickCheck" />
         </fieldset>
+      )}
+
+      {props.noteLabel && (
+        <Field label={props.noteLabel} errors={errors} path="note">
+          <textarea rows={3} className={INPUT} value={note} onChange={(e) => setNote(e.target.value)} />
+        </Field>
       )}
 
       <div className="flex items-center gap-3">

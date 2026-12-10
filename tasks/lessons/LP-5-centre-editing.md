@@ -49,3 +49,12 @@ stands) that a leader accepts or declines.
   posting to the existing `POST /api/v1/assessment-levels/[id]/lessons`, which now validates a plan with
   `parseLessonPlan` and reactivates a switched-off row. **Remove this lesson** reuses `DELETE …/centre-copy`.
 - A centre-written lesson has no Quick Check (the slice did not ask for one); linking exercises stays on the level page.
+
+## Built (LP-5c)
+- `ApprovalType.LESSON_SUGGESTION` (migration `20261215090000_lesson_suggestion`, additive). `POST
+  /api/v1/lessons/[lessonId]/suggestions` (TEACHER, ASSESSOR) stores `{ lessonTitle, title, plan, quickCheck?, note? }`.
+- The approve route checks the suggestion still fits (`prepareSuggestion`) before flipping, then `applySuggestion` writes
+  the centre copy (copying the platform lesson first); the reject route declines unchanged. Approvals shows the plan.
+- Tutor page `/dashboard/tutor/lessons/[lessonId]/suggest`, reached from **Suggest a change** in the **Plan** panel.
+- Not built (follow-ups): a notice to leaders when a suggestion arrives and to the tutor when it is decided (Approvals
+  shows the pending count); a tutor's list of their own suggestions.

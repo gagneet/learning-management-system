@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so their students need one more lesson before the promotion test. **Remove this lesson** takes it out again.
   `POST /api/v1/assessment-levels/[id]/lessons` now checks a plan with `parseLessonPlan` (every problem returned) and
   brings back a row the centre switched off.
+- **Tutors suggest lesson changes** (LP-5, part 3): **Suggest a change** in a lesson's **Plan** panel opens the plan
+  editor with a **Why this change?** box; **Send suggestion** files a "Lesson suggestion" in **Approvals**, which shows the
+  suggested plan. Accepting writes it to the centre's copy (made from the platform lesson if needed); a suggestion that no
+  longer fits the lesson is refused with the reason. Declining leaves the lesson as it is. All audited. Route
+  `POST /api/v1/lessons/[lessonId]/suggestions`. **Migration** `20261215090000_lesson_suggestion` (additive: enum value
+  `ApprovalType.LESSON_SUGGESTION`).
 
 ### Fixed
 - `GET /api/v1/assessment-levels/[id]/lessons` lists active lessons only, so a centre copy that was switched off no longer

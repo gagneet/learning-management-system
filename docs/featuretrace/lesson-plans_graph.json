@@ -1,7 +1,7 @@
 {
   "tag": "lesson-plans",
   "generated_by": "repolens featuretrace map",
-  "node_count": 58,
+  "node_count": 63,
   "nodes": [
     {
       "file": "app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx",
@@ -98,6 +98,24 @@
       "line_no": 1
     },
     {
+      "file": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "tag": "lesson-plans",
+      "layer": "router",
+      "description": "LP-5c: a tutor sends a suggested change to a lesson; it waits in Approvals for a leader.",
+      "data_flow": "auth() (tutor) → suggestableLesson (platform or own centre) → parseCentreLessonInput → ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit (centre-scoped)",
+      "related": [
+        "lib/curriculum/lesson-suggestions.ts",
+        "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-suggestions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "app/api/v1/student-lessons/[lessonId]/route.ts",
       "tag": "lesson-plans",
       "layer": "router",
@@ -189,6 +207,25 @@
       "tables": [],
       "tests": [
         "tests/api/student-lesson-page.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "LP-5c: a tutor suggests a change to the lesson their centre uses, in the plan editor; a leader decides it in Approvals.",
+      "data_flow": "auth() (tutor) → AgeAssessmentLesson (platform → the centre's copy if any) → lessonPlanOf → LessonPlanEditor → POST /api/v1/lessons/[lessonId]/suggestions (centre-scoped)",
+      "related": [
+        "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+        "components/curriculum/LessonPlanEditor.tsx",
+        "components/curriculum/LessonPlanButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-suggest-page.test.ts"
       ],
       "line_no": 1
     },
@@ -493,6 +530,26 @@
       "tables": [],
       "tests": [
         "tests/api/lesson-plan.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/lesson-suggestions.ts",
+      "tag": "lesson-plans",
+      "layer": "service",
+      "description": "LP-5c: a tutor suggests a change to a level lesson; a leader accepts it (written to the centre's copy) or declines it.",
+      "data_flow": "POST /api/v1/lessons/[lessonId]/suggestions → ApprovalRequest LESSON_SUGGESTION (centre from the session) → approve route → prepareSuggestion / applySuggestion → centre copy (centre-scoped)",
+      "related": [
+        "lib/curriculum/centre-lessons.ts",
+        "lib/curriculum/centre-lessons-db.ts",
+        "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+        "app/api/governance/approvals/[id]/approve/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-suggestions.test.ts"
       ],
       "line_no": 1
     },
@@ -975,6 +1032,34 @@
       "line_no": 1
     },
     {
+      "file": "tests/api/lesson-suggest-page.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-5c: the tutor's Suggest a change page (the lesson the centre uses, in the editor with a note).",
+      "data_flow": "tests → app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx (centre-scoped)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/lesson-suggestions.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-5c: a tutor suggests a change to a lesson; a leader accepts (written to the centre copy) or declines.",
+      "data_flow": "tests → POST /api/v1/lessons/[lessonId]/suggestions · POST /api/governance/approvals/[id]/approve|reject (LESSON_SUGGESTION) (centre-scoped)",
+      "related": [
+        "lib/curriculum/lesson-suggestions.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "tests/api/paper-pack.test.ts",
       "tag": "lesson-plans",
       "layer": "test",
@@ -1227,6 +1312,42 @@
       "label": ""
     },
     {
+      "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "to": "suggestableLesson (platform or own centre)",
+      "type": "data_flow",
+      "label": "auth() (tutor) → suggestableLesson (platform or own centre)"
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "to": "parseCentreLessonInput",
+      "type": "data_flow",
+      "label": "suggestableLesson (platform or own centre) → parseCentreLessonInput"
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "to": "ApprovalRequest LESSON_SUGGESTION (centreId from the session)",
+      "type": "data_flow",
+      "label": "parseCentreLessonInput → ApprovalRequest LESSON_SUGGESTION (centreId from the session)"
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "to": "audit (centre-scoped)",
+      "type": "data_flow",
+      "label": "ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "to": "lib/curriculum/lesson-suggestions.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "to": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "app/api/v1/student-lessons/[lessonId]/route.ts",
       "to": "loadStudentLesson (own level or own plan item, own centre)",
       "type": "data_flow",
@@ -1403,6 +1524,54 @@
     {
       "from": "app/dashboard/student/lessons/[lessonId]/page.tsx",
       "to": "components/tutoring/StudentWorkspace.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "to": "AgeAssessmentLesson (platform",
+      "type": "data_flow",
+      "label": "auth() (tutor) → AgeAssessmentLesson (platform"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "to": "the centre's copy if any)",
+      "type": "data_flow",
+      "label": "AgeAssessmentLesson (platform → the centre's copy if any)"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "to": "lessonPlanOf",
+      "type": "data_flow",
+      "label": "the centre's copy if any) → lessonPlanOf"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "to": "LessonPlanEditor",
+      "type": "data_flow",
+      "label": "lessonPlanOf → LessonPlanEditor"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "to": "POST /api/v1/lessons/[lessonId]/suggestions (centre-scoped)",
+      "type": "data_flow",
+      "label": "LessonPlanEditor → POST /api/v1/lessons/[lessonId]/suggestions (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "to": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "to": "components/curriculum/LessonPlanEditor.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx",
+      "to": "components/curriculum/LessonPlanButton.tsx",
       "type": "related",
       "label": ""
     },
@@ -1913,6 +2082,54 @@
     {
       "from": "lib/curriculum/lesson-plan.ts",
       "to": "lib/academic/curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "ApprovalRequest LESSON_SUGGESTION (centre from the session)",
+      "type": "data_flow",
+      "label": "POST /api/v1/lessons/[lessonId]/suggestions → ApprovalRequest LESSON_SUGGESTION (centre from the session)"
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "approve route",
+      "type": "data_flow",
+      "label": "ApprovalRequest LESSON_SUGGESTION (centre from the session) → approve route"
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "prepareSuggestion / applySuggestion",
+      "type": "data_flow",
+      "label": "approve route → prepareSuggestion / applySuggestion"
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "centre copy (centre-scoped)",
+      "type": "data_flow",
+      "label": "prepareSuggestion / applySuggestion → centre copy (centre-scoped)"
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "lib/curriculum/centre-lessons.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "lib/curriculum/centre-lessons-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/lesson-suggestions.ts",
+      "to": "app/api/governance/approvals/[id]/approve/route.ts",
       "type": "related",
       "label": ""
     },
@@ -2533,6 +2750,24 @@
       "to": "parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)",
       "type": "data_flow",
       "label": "tests → parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)"
+    },
+    {
+      "from": "tests/api/lesson-suggest-page.test.ts",
+      "to": "app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx (centre-scoped)"
+    },
+    {
+      "from": "tests/api/lesson-suggestions.test.ts",
+      "to": "POST /api/v1/lessons/[lessonId]/suggestions · POST /api/governance/approvals/[id]/approve|reject (LESSON_SUGGESTION) (centre-scoped)",
+      "type": "data_flow",
+      "label": "tests → POST /api/v1/lessons/[lessonId]/suggestions · POST /api/governance/approvals/[id]/approve|reject (LESSON_SUGGESTION) (centre-scoped)"
+    },
+    {
+      "from": "tests/api/lesson-suggestions.test.ts",
+      "to": "lib/curriculum/lesson-suggestions.ts",
+      "type": "related",
+      "label": ""
     },
     {
       "from": "tests/api/paper-pack.test.ts",

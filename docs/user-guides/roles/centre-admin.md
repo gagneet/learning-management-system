@@ -129,6 +129,15 @@ in the **Audit Log**.
 Your students at that level now need to master one more lesson before the promotion test. To take the lesson out again,
 open it and choose **Remove this lesson**. A new lesson has no Quick Check of its own.
 
+### Accept or decline a tutor's lesson suggestion
+
+1. Open **Approvals**. A tutor's suggestion is listed as **Lesson suggestion**.
+2. Select it. You see the lesson, the tutor's note and the **Suggested lesson plan**. **Open the lesson as your centre uses
+   it** shows the current version to compare.
+3. To accept, choose **Approve**. The change is written to your centre's copy of the lesson (the copy is made if your
+   centre has none). If the lesson changed since and the suggestion no longer fits, you are told why and nothing changes.
+4. To decline, choose **Reject** and give a reason. The lesson stays as it is.
+
 ### Create an invoice and record a payment
 
 1. Open **Fees & Invoices**.

@@ -569,6 +569,20 @@ Writing over a row the centre switched off brings it back. Audited (create or up
 A lesson the centre wrote is taken out of use with `DELETE /api/v1/lessons/:lessonId/centre-copy` (**Remove this
 lesson**): the level then has one lesson fewer.
 
+#### POST /api/v1/lessons/:lessonId/suggestions (LP-5c)
+A tutor's **suggested change** to a lesson (leaders edit directly). `lessonId` = an active platform lesson or one of the
+caller's centre. Body: `{ "title", "plan": LessonPlan, "quickCheck"?: string[], "note"?: string (≤ 500) }`, checked as
+for `PUT …/plan`. Creates an `ApprovalRequest` of type `LESSON_SUGGESTION` (`resourceType` `AgeAssessmentLesson`,
+`metadata` `{ lessonTitle, title, plan, quickCheck?, note? }`, centre from the session, expires in 30 days). Audited.
+
+**Authorization:** `TEACHER`, `ASSESSOR` (others 403). **Response (201):** `{ "approvalId" }`. **Errors:** 401, 403,
+404 (not visible to the centre), 400 `{ "error", "errors": string[] }`
+
+Deciding it uses the approvals routes. `POST /api/governance/approvals/:id/approve` on a `LESSON_SUGGESTION` first checks
+the suggestion still fits the lesson the centre uses (400 with the reason, nothing written, still pending), then writes
+it to the centre's copy, copying the platform lesson first when the centre has none; the copy and the save are audited
+as the approver. `POST /api/governance/approvals/:id/reject` (with `comments`) declines it; the lesson is not touched.
+
 ## Notifications (NOT-1)
 
 #### POST /api/notifications · PATCH /api/notifications: removed
