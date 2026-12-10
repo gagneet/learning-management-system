@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Plan for one notifications and alerts pattern: audit and slices NOT-1 to NOT-8 in `tasks/notifications/`.
+- **Year 3 lesson plans** (LP-8): a full 45-minute plan for each of the 14 Year 3 steps (6 English, 8 Mathematics) in
+  `lib/curriculum/plans/english-3.ts` and `maths-3.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
+  concrete → pictorial → abstract; English is I do, we do, you do; four English plans read the Year 3 passage (wombats).
+  Every number sentence is re-checked by `tests/api/lesson-plan-content.test.ts`. Not yet reviewed by a teacher.
 
 ### Changed
 - NOT-1: every notification is written by `notify()` / `notifyAll()` (`lib/notifications-db.ts`); a failed notification never fails

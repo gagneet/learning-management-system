@@ -35,7 +35,7 @@ Practice Sheet.
 | [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | Todo |
 | [LP-6](LP-6-content-year-1.md) | Content: Year 1, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (2.3.0, PR #160) |
 | [LP-7](LP-7-content-year-2.md) | Content: Year 2, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #163) |
-| LP-8 | Content: Year 3 | Content | LP-1 | Todo |
+| [LP-8](LP-8-content-year-3.md) | Content: Year 3, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #166) |
 | [LP-9](LP-9-content-year-4.md) | Content: Year 4, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #164) |
 | [LP-10](LP-10-content-year-5.md) | Content: Year 5, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #168) |
 | [LP-11](LP-11-content-year-6.md) | Content: Year 6, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #165) |
