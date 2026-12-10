@@ -54,3 +54,10 @@ describe("edge", () => {
     expect(html).toMatch(/href="\/"[^>]*>Home</);
   });
 });
+
+describe("edge: a crash inside the dashboard keeps the sidebar and header", () => {
+  it("app/dashboard/error.tsx is the same safe page, so the dashboard layout stays around it", async () => {
+    const DashboardError = (await import("@/app/dashboard/error")).default;
+    expect(DashboardError).toBe(ErrorPage);
+  });
+});

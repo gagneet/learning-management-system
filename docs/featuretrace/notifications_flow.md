@@ -7,9 +7,13 @@
 flowchart LR
 
     subgraph n_frontend["🖥 Frontend"]
+        n_app_dashboard_error_tsx["error.tsx<br/><small>NOT-5: a crash inside the dashboard shows the same…</small>"]
+        n_app_error_tsx["error.tsx<br/><small>NOT-5: a crash shows plain words, Try again and Ho…</small>"]
+        n_app_not_found_tsx["not-found.tsx<br/><small>NOT-5: a bad address shows plain words and a way b…</small>"]
         n_components_NotificationBell_tsx["NotificationBell.tsx<br/><small>NOT-2: the bell. Token colours, an icon per type, …</small>"]
         n_components_notification_icons_ts["notification-icons.ts<br/><small>NOT-2: one icon per notification type, shared by t…</small>"]
         n_components_ui_Banner_tsx["Banner.tsx<br/><small>Banner (page or record state) and FormMessage (the…</small>"]
+        n_components_ui_ConfirmButton_tsx["ConfirmButton.tsx<br/><small>ConfirmButton: a one-way action asks 'Are you sure…</small>"]
     end
     style n_frontend fill:#bbf7d0,color:#14532d
 
@@ -30,6 +34,9 @@ flowchart LR
     style n_domain fill:#e9d5ff,color:#4c1d95
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_confirm_button_test_ts["confirm-button.test.ts<br/><small>NOT-4: one-way actions ask in place (ConfirmButton…</small>"]
+        n_tests_api_empty_states_test_ts["empty-states.test.ts<br/><small>NOT-8: empty areas say 'No X yet.' in text-ink-2, …</small>"]
+        n_tests_api_error_pages_test_ts["error-pages.test.ts<br/><small>NOT-5: a crash or a bad address shows a page in th…</small>"]
         n_tests_api_notice_tones_test_ts["notice-tones.test.ts<br/><small>NOT-3: one set of notice colours (NOTICE_TONES) be…</small>"]
         n_tests_api_notification_bell_test_ts["notification-bell.test.ts<br/><small>NOT-2: the bell's words, icons, severity and new-a…</small>"]
         n_tests_api_notifications_helper_test_ts["notifications-helper.test.ts<br/><small>NOT-1: every notification row is written by notify…</small>"]
@@ -42,6 +49,20 @@ flowchart LR
     n_flow_n_app_api_notifications_route_ts_0 --> n_flow_n_app_api_notifications_route_ts_1
     n_flow_n_app_api_notifications_route_ts_2["prisma.notification (own rows only; global)"]
     n_flow_n_app_api_notifications_route_ts_1 --> n_flow_n_app_api_notifications_route_ts_2
+    n_flow_n_app_dashboard_error_tsx_0["render error under app/dashboard"]
+    n_flow_n_app_dashboard_error_tsx_1["this boundary (the dashboard layout stays)"]
+    n_flow_n_app_dashboard_error_tsx_0 --> n_flow_n_app_dashboard_error_tsx_1
+    n_flow_n_app_dashboard_error_tsx_1 --> n_app_dashboard_error_tsx
+    n_flow_n_app_error_tsx_0["render error"]
+    n_flow_n_app_error_tsx_1["this boundary"]
+    n_flow_n_app_error_tsx_0 --> n_flow_n_app_error_tsx_1
+    n_flow_n_app_error_tsx_2["reset() or /dashboard (which sends each role to its Home); digest to the console only (global)"]
+    n_flow_n_app_error_tsx_1 --> n_flow_n_app_error_tsx_2
+    n_flow_n_app_not_found_tsx_0["unknown route / notFound()"]
+    n_flow_n_app_not_found_tsx_1["session role"]
+    n_flow_n_app_not_found_tsx_0 --> n_flow_n_app_not_found_tsx_1
+    n_flow_n_app_not_found_tsx_2["roleHome() link (global)"]
+    n_flow_n_app_not_found_tsx_1 --> n_flow_n_app_not_found_tsx_2
     n_flow_n_components_NotificationBell_tsx_0["NotificationProvider (GET /api/notifications every 30 s)"]
     n_flow_n_components_NotificationBell_tsx_1["bell"]
     n_flow_n_components_NotificationBell_tsx_0 --> n_flow_n_components_NotificationBell_tsx_1
@@ -55,6 +76,11 @@ flowchart LR
     n_flow_n_components_ui_Banner_tsx_0 --> n_flow_n_components_ui_Banner_tsx_1
     n_flow_n_components_ui_Banner_tsx_2["Banner / FormMessage (global)"]
     n_flow_n_components_ui_Banner_tsx_1 --> n_flow_n_components_ui_Banner_tsx_2
+    n_flow_n_components_ui_ConfirmButton_tsx_0["first press"]
+    n_flow_n_components_ui_ConfirmButton_tsx_1["question + 'Yes, …' / 'Keep' (warning tone from NOTICE_TONES)"]
+    n_flow_n_components_ui_ConfirmButton_tsx_0 --> n_flow_n_components_ui_ConfirmButton_tsx_1
+    n_flow_n_components_ui_ConfirmButton_tsx_2["onConfirm (global)"]
+    n_flow_n_components_ui_ConfirmButton_tsx_1 --> n_flow_n_components_ui_ConfirmButton_tsx_2
     n_flow_n_lib_notification_poll_ts_0["GET /api/notifications every `every` ms"]
     n_flow_n_lib_notification_poll_ts_1["onData; 401"]
     n_flow_n_lib_notification_poll_ts_0 --> n_flow_n_lib_notification_poll_ts_1
@@ -69,6 +95,13 @@ flowchart LR
     n_lib_notifications_db_ts --> n_flow_n_lib_notifications_ts_1
     n_flow_n_lib_notifications_ts_2["prisma.notification rows (global templates)"]
     n_flow_n_lib_notifications_ts_1 --> n_flow_n_lib_notifications_ts_2
+    n_flow_n_tests_api_confirm_button_test_ts_0["tests"]
+    n_flow_n_tests_api_confirm_button_test_ts_0 --> n_components_ui_ConfirmButton_tsx
+    n_flow_n_tests_api_empty_states_test_ts_0["tests"]
+    n_flow_n_tests_api_empty_states_test_ts_1["static scan of app/, components/ (global)"]
+    n_flow_n_tests_api_empty_states_test_ts_0 --> n_flow_n_tests_api_empty_states_test_ts_1
+    n_flow_n_tests_api_error_pages_test_ts_0["tests"]
+    n_flow_n_tests_api_error_pages_test_ts_0 --> n_app_dashboard_error_tsx
     n_flow_n_tests_api_notice_tones_test_ts_0["tests"]
     n_flow_n_tests_api_notice_tones_test_ts_0 --> n_components_ui_Banner_tsx
     n_flow_n_tests_api_notification_bell_test_ts_0["tests"]
@@ -78,9 +111,16 @@ flowchart LR
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_notifications_route_ts -.- n_lib_notifications_db_ts
+    n_app_dashboard_error_tsx -.- n_app_error_tsx
+    n_app_error_tsx -.- n_app_not_found_tsx
+    n_app_error_tsx -.- n_components_ui_Banner_tsx
     n_components_NotificationBell_tsx -.- n_components_notification_icons_ts
     n_components_NotificationBell_tsx -.- n_lib_notifications_ts
+    n_components_ui_ConfirmButton_tsx -.- n_components_ui_Banner_tsx
     n_lib_notifications_db_ts -.- n_lib_notifications_ts
+    n_tests_api_confirm_button_test_ts -.- n_components_ui_ConfirmButton_tsx
+    n_tests_api_error_pages_test_ts -.- n_app_error_tsx
+    n_tests_api_error_pages_test_ts -.- n_app_not_found_tsx
     n_tests_api_notice_tones_test_ts -.- n_components_ui_Banner_tsx
     n_tests_api_notification_bell_test_ts -.- n_components_NotificationBell_tsx
     n_tests_api_notification_bell_test_ts -.- n_lib_notifications_ts
@@ -89,7 +129,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_components_NotificationBell_tsx,n_components_notification_icons_ts,n_components_ui_Banner_tsx frontendClass
+    class n_app_dashboard_error_tsx,n_app_error_tsx,n_app_not_found_tsx,n_components_NotificationBell_tsx,n_components_notification_icons_ts,n_components_ui_Banner_tsx,n_components_ui_ConfirmButton_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_notifications_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
@@ -97,5 +137,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_notifications_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_notice_tones_test_ts,n_tests_api_notification_bell_test_ts,n_tests_api_notifications_helper_test_ts testClass
+    class n_tests_api_confirm_button_test_ts,n_tests_api_empty_states_test_ts,n_tests_api_error_pages_test_ts,n_tests_api_notice_tones_test_ts,n_tests_api_notification_bell_test_ts,n_tests_api_notifications_helper_test_ts testClass
 ```

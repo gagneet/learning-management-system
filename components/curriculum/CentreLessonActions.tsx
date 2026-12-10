@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FormMessage } from "@/components/ui/Banner";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 
 const BUTTON = "rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-ink hover:bg-paper disabled:opacity-50 dark:border-gray-600 dark:text-white";
 
@@ -23,7 +24,6 @@ export default function CentreLessonActions({ kind, lessonId, levelHref, label, 
   const [error, setError] = useState<string | null>(null);
 
   async function run() {
-    if (confirmText && !window.confirm(confirmText)) return;
     setBusy(true);
     setError(null);
     const res = await fetch(`/api/v1/lessons/${lessonId}/centre-copy`, { method: kind === "copy" ? "POST" : "DELETE" }).catch(() => null);
@@ -41,7 +41,13 @@ export default function CentreLessonActions({ kind, lessonId, levelHref, label, 
 
   return (
     <span className="inline-flex items-center gap-2">
-      <button type="button" className={BUTTON} disabled={busy} onClick={run}>{busy ? "Working…" : label}</button>
+      {confirmText ? (
+        <ConfirmButton question={confirmText} confirmLabel={`Yes, ${label.charAt(0).toLowerCase()}${label.slice(1)}`} onConfirm={run} disabled={busy} className={BUTTON}>
+          {busy ? "Working…" : label}
+        </ConfirmButton>
+      ) : (
+        <button type="button" className={BUTTON} disabled={busy} onClick={run}>{busy ? "Working…" : label}</button>
+      )}
       <FormMessage>{error}</FormMessage>
     </span>
   );

@@ -883,7 +883,7 @@
         }
       ],
       "callers": [
-        "app/admin/classes/[id]/edit/StudentManagement.tsx:38"
+        "app/admin/classes/[id]/edit/StudentManagement.tsx:39"
       ],
       "stores": [
         "AuditEvent",
@@ -1238,7 +1238,7 @@
         }
       ],
       "callers": [
-        "components/help/HelpRequestActions.tsx:39"
+        "components/help/HelpRequestActions.tsx:40"
       ],
       "stores": [
         "AuditEvent",
@@ -3328,7 +3328,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/[id]/edit/StudentManagement.tsx:38",
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:39",
           "POST /api/academic/classes/{id}/members",
           "app/api/academic/classes/[id]/members/route.ts:12",
           "AuditEvent",
@@ -3337,7 +3337,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/admin/classes/[id]/edit/StudentManagement.tsx:38"
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:39"
         ],
         "handler_locations": [
           "app/api/academic/classes/[id]/members/route.ts:12"
@@ -3784,14 +3784,14 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/help/HelpRequestActions.tsx:39",
+          "components/help/HelpRequestActions.tsx:40",
           "PATCH /api/academic/help-requests/{id}",
           "app/api/academic/help-requests/[id]/route.ts:111",
           "AuditEvent",
           "HelpRequest"
         ],
         "caller_locations": [
-          "components/help/HelpRequestActions.tsx:39"
+          "components/help/HelpRequestActions.tsx:40"
         ],
         "handler_locations": [
           "app/api/academic/help-requests/[id]/route.ts:111"

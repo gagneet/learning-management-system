@@ -1,7 +1,7 @@
 {
   "tag": "people",
   "generated_by": "repolens featuretrace map",
-  "node_count": 25,
+  "node_count": 27,
   "nodes": [
     {
       "file": "app/admin/users/PeopleForms.tsx",
@@ -251,6 +251,24 @@
       "line_no": 1
     },
     {
+      "file": "lib/approvals.ts",
+      "tag": "people",
+      "layer": "domain",
+      "description": "OPS-17: who decides an approval request, so Approvals shows the rest read-only (\"Waiting for …\").",
+      "data_flow": "viewer + approval (type, requester, metadata) → approvalWaitingFor → approvals page label (centre-scoped)",
+      "related": [
+        "lib/staff.ts (roleChangeBlock), app/dashboard/supervisor/governance/approvals/page.tsx,",
+        "app/api/governance/approvals/[id]/approve/route.ts, app/api/governance/approvals/[id]/reject/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/approval-waiting-for.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/invitations.ts",
       "tag": "people",
       "layer": "domain",
@@ -350,6 +368,21 @@
       "tests": [
         "tests/api/staff.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/approval-waiting-for.test.ts",
+      "tag": "people",
+      "layer": "test",
+      "description": "OPS-17: Approvals shows requests the viewer can't decide read-only, \"Waiting for <role>\".",
+      "data_flow": "fixtures → approvalWaitingFor (pure) → null (may decide) or who decides (centre-scoped)",
+      "related": [
+        "lib/approvals.ts, lib/staff.ts, app/dashboard/supervisor/governance/approvals/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -839,6 +872,30 @@
       "label": ""
     },
     {
+      "from": "lib/approvals.ts",
+      "to": "approvalWaitingFor",
+      "type": "data_flow",
+      "label": "viewer + approval (type, requester, metadata) → approvalWaitingFor"
+    },
+    {
+      "from": "lib/approvals.ts",
+      "to": "approvals page label (centre-scoped)",
+      "type": "data_flow",
+      "label": "approvalWaitingFor → approvals page label (centre-scoped)"
+    },
+    {
+      "from": "lib/approvals.ts",
+      "to": "lib/staff.ts (roleChangeBlock), app/dashboard/supervisor/governance/approvals/page.tsx,",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/approvals.ts",
+      "to": "app/api/governance/approvals/[id]/approve/route.ts, app/api/governance/approvals/[id]/reject/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/invitations.ts",
       "to": "newInviteToken",
       "type": "data_flow",
@@ -967,6 +1024,24 @@
     {
       "from": "lib/staff.ts",
       "to": "lib/staff-db.ts, app/api/v1/staff/route.ts, app/api/v1/people/[id]/route.ts, app/api/v1/people/[id]/invite/route.ts (accountBlock), app/api/governance/approvals/[id]/approve/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/approval-waiting-for.test.ts",
+      "to": "approvalWaitingFor (pure)",
+      "type": "data_flow",
+      "label": "fixtures → approvalWaitingFor (pure)"
+    },
+    {
+      "from": "tests/api/approval-waiting-for.test.ts",
+      "to": "null (may decide) or who decides (centre-scoped)",
+      "type": "data_flow",
+      "label": "approvalWaitingFor (pure) → null (may decide) or who decides (centre-scoped)"
+    },
+    {
+      "from": "tests/api/approval-waiting-for.test.ts",
+      "to": "lib/approvals.ts, lib/staff.ts, app/dashboard/supervisor/governance/approvals/page.tsx",
       "type": "related",
       "label": ""
     },

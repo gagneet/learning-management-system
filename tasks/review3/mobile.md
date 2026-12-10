@@ -1,7 +1,6 @@
 # Review 3: parent and student screens on a phone and a tablet
 
-**Status (2026-12-10):** Reviewed. In review: PR #206 (parent screens: M-1, M-2, M-6), PR #207 (ages 5–8: M-3, M-7,
-M-10), PR #208 (other student screens and dark level bars: M-4, M-5, M-8, M-9).
+**Status (2026-12-10):** Done (2.7.0): PR #206 (parent screens: M-1, M-2, M-6), PR #207 (ages 5–8: M-3, M-7, M-10), PR #208 (other student screens and dark level bars: M-4, M-5, M-8, M-9). Re-check list below after the deploy.
 
 Part of `tasks/ops/OPS-5-review-3.md`.
 

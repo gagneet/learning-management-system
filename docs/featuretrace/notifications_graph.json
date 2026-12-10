@@ -1,7 +1,7 @@
 {
   "tag": "notifications",
   "generated_by": "repolens featuretrace map",
-  "node_count": 10,
+  "node_count": 17,
   "nodes": [
     {
       "file": "app/api/notifications/route.ts",
@@ -17,6 +17,59 @@
       "tables": [],
       "tests": [
         "tests/api/notifications-helper.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/error.tsx",
+      "tag": "notifications",
+      "layer": "frontend",
+      "description": "NOT-5: a crash inside the dashboard shows the same safe page, inside the sidebar and header.",
+      "data_flow": "render error under app/dashboard → this boundary (the dashboard layout stays) → app/error.tsx's page (global)",
+      "related": [
+        "app/error.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/error-pages.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/error.tsx",
+      "tag": "notifications",
+      "layer": "frontend",
+      "description": "NOT-5: a crash shows plain words, Try again and Home; never the error text.",
+      "data_flow": "render error → this boundary → reset() or /dashboard (which sends each role to its Home); digest to the console only (global)",
+      "related": [
+        "app/not-found.tsx",
+        "components/ui/Banner.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/error-pages.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/not-found.tsx",
+      "tag": "notifications",
+      "layer": "frontend",
+      "description": "NOT-5: a bad address shows plain words and a way back (the reader's Home, Help, or Sign in).",
+      "data_flow": "unknown route / notFound() → session role → roleHome() link (global)",
+      "related": [
+        "app/error.tsx",
+        "lib/navigation.ts (roleHome)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/error-pages.test.ts"
       ],
       "line_no": 1
     },
@@ -78,6 +131,24 @@
       "line_no": 1
     },
     {
+      "file": "components/ui/ConfirmButton.tsx",
+      "tag": "notifications",
+      "layer": "frontend",
+      "description": "ConfirmButton: a one-way action asks \"Are you sure?\" in place (NOT-4), never window.confirm.",
+      "data_flow": "first press → question + \"Yes, …\" / \"Keep\" (warning tone from NOTICE_TONES) → onConfirm (global)",
+      "related": [
+        "components/ui/Banner.tsx",
+        "tasks/notifications/README.md (which one for which situation)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/confirm-button.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
       "file": "lib/notification-poll.ts",
       "tag": "notifications",
       "layer": "service",
@@ -128,6 +199,53 @@
         "tests/api/notifications-helper.test.ts",
         "tests/api/unresolved-sessions-job.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/confirm-button.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "NOT-4: one-way actions ask in place (ConfirmButton), never with window.confirm.",
+      "data_flow": "tests → components/ui/ConfirmButton.tsx (confirmStep, initial render) · static scan of app/, components/ (global)",
+      "related": [
+        "components/ui/ConfirmButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/empty-states.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "NOT-8: empty areas say \"No X yet.\" in text-ink-2, with no blame and no jargon.",
+      "data_flow": "tests → static scan of app/, components/ (global)",
+      "related": [
+        "components/list/EmptyState.tsx",
+        "tasks/notifications/NOT-8-empty-states.md"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/error-pages.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "NOT-5: a crash or a bad address shows a page in the house style with a way back.",
+      "data_flow": "tests → app/error.tsx, app/not-found.tsx (auth mocked) (global)",
+      "related": [
+        "app/error.tsx",
+        "app/not-found.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -195,6 +313,72 @@
     {
       "from": "app/api/notifications/route.ts",
       "to": "lib/notifications-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/error.tsx",
+      "to": "this boundary (the dashboard layout stays)",
+      "type": "data_flow",
+      "label": "render error under app/dashboard → this boundary (the dashboard layout stays)"
+    },
+    {
+      "from": "app/dashboard/error.tsx",
+      "to": "app/error.tsx's page (global)",
+      "type": "data_flow",
+      "label": "this boundary (the dashboard layout stays) → app/error.tsx's page (global)"
+    },
+    {
+      "from": "app/dashboard/error.tsx",
+      "to": "app/error.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/error.tsx",
+      "to": "this boundary",
+      "type": "data_flow",
+      "label": "render error → this boundary"
+    },
+    {
+      "from": "app/error.tsx",
+      "to": "reset() or /dashboard (which sends each role to its Home); digest to the console only (global)",
+      "type": "data_flow",
+      "label": "this boundary → reset() or /dashboard (which sends each role to its Home); digest to the console only (global)"
+    },
+    {
+      "from": "app/error.tsx",
+      "to": "app/not-found.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/error.tsx",
+      "to": "components/ui/Banner.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/not-found.tsx",
+      "to": "session role",
+      "type": "data_flow",
+      "label": "unknown route / notFound() → session role"
+    },
+    {
+      "from": "app/not-found.tsx",
+      "to": "roleHome() link (global)",
+      "type": "data_flow",
+      "label": "session role → roleHome() link (global)"
+    },
+    {
+      "from": "app/not-found.tsx",
+      "to": "app/error.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/not-found.tsx",
+      "to": "lib/navigation.ts (roleHome)",
       "type": "related",
       "label": ""
     },
@@ -277,6 +461,30 @@
       "label": ""
     },
     {
+      "from": "components/ui/ConfirmButton.tsx",
+      "to": "question + \"Yes, …\" / \"Keep\" (warning tone from NOTICE_TONES)",
+      "type": "data_flow",
+      "label": "first press → question + \"Yes, …\" / \"Keep\" (warning tone from NOTICE_TONES)"
+    },
+    {
+      "from": "components/ui/ConfirmButton.tsx",
+      "to": "onConfirm (global)",
+      "type": "data_flow",
+      "label": "question + \"Yes, …\" / \"Keep\" (warning tone from NOTICE_TONES) → onConfirm (global)"
+    },
+    {
+      "from": "components/ui/ConfirmButton.tsx",
+      "to": "components/ui/Banner.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/ConfirmButton.tsx",
+      "to": "tasks/notifications/README.md (which one for which situation)",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/notification-poll.ts",
       "to": "onData; 401",
       "type": "data_flow",
@@ -333,6 +541,54 @@
     {
       "from": "lib/notifications.ts",
       "to": "scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/confirm-button.test.ts",
+      "to": "components/ui/ConfirmButton.tsx (confirmStep, initial render) · static scan of app/, components/ (global)",
+      "type": "data_flow",
+      "label": "tests → components/ui/ConfirmButton.tsx (confirmStep, initial render) · static scan of app/, components/ (global)"
+    },
+    {
+      "from": "tests/api/confirm-button.test.ts",
+      "to": "components/ui/ConfirmButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/empty-states.test.ts",
+      "to": "static scan of app/, components/ (global)",
+      "type": "data_flow",
+      "label": "tests → static scan of app/, components/ (global)"
+    },
+    {
+      "from": "tests/api/empty-states.test.ts",
+      "to": "components/list/EmptyState.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/empty-states.test.ts",
+      "to": "tasks/notifications/NOT-8-empty-states.md",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/error-pages.test.ts",
+      "to": "app/error.tsx, app/not-found.tsx (auth mocked) (global)",
+      "type": "data_flow",
+      "label": "tests → app/error.tsx, app/not-found.tsx (auth mocked) (global)"
+    },
+    {
+      "from": "tests/api/error-pages.test.ts",
+      "to": "app/error.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/error-pages.test.ts",
+      "to": "app/not-found.tsx",
       "type": "related",
       "label": ""
     },

@@ -85,11 +85,11 @@ or icon with a text alternative, never colour alone.
 | [NOT-1](NOT-1-one-creation-path.md) | One server path for creating notifications; every type has a link; unused types and the open `POST`/`PATCH /api/notifications` removed | Done (2.5.0, PR #151) |
 | [NOT-2](NOT-2-bell.md) | The bell: token colours, icons per type, severity shown, titles reworded, focus and live region, two-step Clear all | Done (2.5.0, PR #156) |
 | [NOT-3](NOT-3-inline-messages.md) | `NOTICE_TONES` token; Banner from tokens; `FormMessage`; the 34 hand-written inline errors and the one toast moved onto them | Done (2.5.0, PR #158) |
-| [NOT-4](NOT-4-confirm.md) | `ConfirmButton` replaces the three `window.confirm` calls | In review (PR #198) |
-| [NOT-5](NOT-5-error-pages.md) | `app/error.tsx` and `app/not-found.tsx` in the house style | In review (PR #199) |
+| [NOT-4](NOT-4-confirm.md) | `ConfirmButton` replaces the three `window.confirm` calls | Done (2.7.0) |
+| [NOT-5](NOT-5-error-pages.md) | `app/error.tsx` and `app/not-found.tsx` in the house style | Done (2.7.0) |
 | [NOT-6](NOT-6-student-notices.md) | Students aged 5–13 see what is sent to them: News card | Done (2.6.0) |
 | [NOT-7](NOT-7-email.md) | Email goes through `notify()`; one plain-text layout | Todo (after OPS-1) |
-| [NOT-8](NOT-8-empty-states.md) | Empty-state wording sweep | In review (PR #200) |
+| [NOT-8](NOT-8-empty-states.md) | Empty-state wording sweep | Done (2.7.0) |
 
 Every slice: tests first (negative → positive → edge), strict TS, function lens before editing shared helpers,
 `@featuretrace:notifications` on each file in the chain.

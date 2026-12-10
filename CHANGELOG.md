@@ -7,30 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- **Student screens on a phone, and progress bars in dark theme** (review 3, M-4, M-5, M-8, M-9): Home for ages 9–13
-  and 14+ fits a 390 px phone (the page grid grew to the Continue button or the Subjects table: 675 and 583 px). The
-  ages 9–13 top bar puts every tab under **Menu** on a phone and keeps the help button there (**Help**); it was hidden
-  below 640 px. In dark theme, lessons still to come in a level bar or on the 5–8 stepping stones are darker than the
-  lessons done (they were a fixed light grey or white).
+## [2.7.0] - 2026-12-10
 
-- **Ages 5–8 on a phone and a tablet** (review 3, M-3, M-7, M-10): the bottom bar fits a 390 px phone (it was 436 px
-  wide, so the phone zoomed out and the bar, with **Help**, sat below the screen); the account menu opens upwards from
-  it instead of off the right edge; on a tablet the Home plan cards stack until 1024 px instead of three 180 px columns.
-
-- **Parent screens on a phone and a tablet** (review 3, M-1, M-2, M-6): the parent header no longer runs off a 390 px
-  screen or hides tabs behind the child switcher at 820 px. On a phone every tab sits under **Menu**; on a tablet
-  Overview and Sessions show and the rest sit under **More**. **Permissions** puts each switch under its description on
-  a phone instead of squeezing the words into a narrow column.
+Centres copy, edit and write their own lessons, and tutors suggest changes (LP-5); English practice questions apart from the Quick Check, Foundation to Year 10 (LP-14); in-page confirmations, error and not-found pages, empty-state wording (NOT-4, NOT-5, NOT-8); parent and student screens fit phones and tablets (review 3); read-only approvals marked with who decides; a released session report in the demo; effect pinned for npm audit. Migration: `20261215090000_lesson_suggestion` (enum value). Re-seed: yes (demo session report).
 
 ### Added
+- **English practice bank** (LP-14: Foundation to Year 10): each English step has its own practice questions
+  (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
+  English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
+  66 steps, 6 or 7 questions each. Code-only content: no migration, no re-seed.
 - **Error and not-found pages** (NOT-5): `app/error.tsx` says "Something went wrong on this page." with **Try again** and
   **Home**, and never shows the error text (the server logs it; the browser console gets only the digest).
   `app/not-found.tsx` says "We couldn't find that page." with **Home** (the reader's own home), **Help**, and **Sign in**
   for a visitor who is signed out. Both replace the unstyled framework pages.
-
-- **English practice bank** (LP-14, parts 1–2: Foundation to Year 6): each English step has its own practice questions
-
 - **Centre copies of lessons** (LP-5, part 1): a supervisor or centre admin opens a lesson from **Assessment Levels** and
   chooses **Copy to my centre**, then changes the lesson plan, the Quick Check wording and the resources in the editor
   (checked on the server; every problem shown at its field). The copy is used for that centre everywhere (tutor plan,
@@ -51,27 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `POST /api/v1/lessons/[lessonId]/suggestions`. **Migration** `20261215090000_lesson_suggestion` (additive: enum value
   `ApprovalType.LESSON_SUGGESTION`).
 
-### Fixed
-- `GET /api/v1/assessment-levels/[id]/lessons` lists active lessons only, so a centre copy that was switched off no longer
-  hides the platform lesson.
-- A student's lesson opens the Quick Check of the lesson their centre uses (its own copy's), not the platform one.
-
-- **English practice bank** (LP-14: Foundation to Year 10): each English step has its own practice questions
-  (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
-  English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
-  66 steps, 6 or 7 questions each. Code-only content: no migration, no re-seed.
-
-- **Demo: a released session report** (OPS-19): the seed wraps up one recent completed session of a `parent1@lms.com`
-  child and releases its report, built the way the wrap-up builds it (`loadWrapUp`, suggested outcomes,
-  `buildReportBody`, `saveReports`), so the parent's report screen has something to show. `seedReleasedReport` in
-  `prisma/seed-demo-extras.ts`. **Re-seed** to see it; no migration.
-
-### Documentation
-- **Parent guide** (OPS-18): `docs/user-guides/roles/parent.md` explains **Year level pending** (a level not yet matched
-  to a school Year; nothing to do) and what happens when the centre can't add a child to a full session
-  ("Session is full: capacity N, …", shown to staff, not to parents).
-
 ### Changed
+- **Use the platform version** (LP-5) asks in the page with `ConfirmButton`, like every other one-way action (NOT-4).
+- A crash inside the dashboard now shows the NOT-5 error page inside the sidebar and header (`app/dashboard/error.tsx`),
+  instead of replacing the whole screen.
 - **Confirm in place** (NOT-4, accessibility): the three browser "Are you sure?" dialogs (remove a student from a class,
   cancel a help request, archive a fee plan or approve a refund) now ask on the page with `components/ui/ConfirmButton.tsx`:
   the question names the thing, focus moves to **Keep**, Escape cancels, and focus returns to the button.
@@ -87,6 +59,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `approvalWaitingFor` in `lib/approvals.ts`.
 
 ### Fixed
+- **Student screens on a phone, and progress bars in dark theme** (review 3, M-4, M-5, M-8, M-9): Home for ages 9–13
+  and 14+ fits a 390 px phone (the page grid grew to the Continue button or the Subjects table: 675 and 583 px). The
+  ages 9–13 top bar puts every tab under **Menu** on a phone and keeps the help button there (**Help**); it was hidden
+  below 640 px. In dark theme, lessons still to come in a level bar or on the 5–8 stepping stones are darker than the
+  lessons done (they were a fixed light grey or white).
+- **Ages 5–8 on a phone and a tablet** (review 3, M-3, M-7, M-10): the bottom bar fits a 390 px phone (it was 436 px
+  wide, so the phone zoomed out and the bar, with **Help**, sat below the screen); the account menu opens upwards from
+  it instead of off the right edge; on a tablet the Home plan cards stack until 1024 px instead of three 180 px columns.
+- **Parent screens on a phone and a tablet** (review 3, M-1, M-2, M-6): the parent header no longer runs off a 390 px
+  screen or hides tabs behind the child switcher at 820 px. On a phone every tab sits under **Menu**; on a tablet
+  Overview and Sessions show and the rest sit under **More**. **Permissions** puts each switch under its description on
+  a phone instead of squeezing the words into a narrow column.
+- `GET /api/v1/assessment-levels/[id]/lessons` lists active lessons only, so a centre copy that was switched off no longer
+  hides the platform lesson.
+- A student's lesson opens the Quick Check of the lesson their centre uses (its own copy's), not the platform one.
+- **Demo: a released session report** (OPS-19): the seed wraps up one recent completed session of a `parent1@lms.com`
+  child and releases its report, built the way the wrap-up builds it (`loadWrapUp`, suggested outcomes,
+  `buildReportBody`, `saveReports`), so the parent's report screen has something to show. `seedReleasedReport` in
+  `prisma/seed-demo-extras.ts`. **Re-seed** to see it; no migration.
 - **Lesson-plan number-sentence check** (OPS-16, test): `tests/api/lesson-plan-content.test.ts` skipped any number
   sentence followed by a full stop ("so 7 + 5 = 12."), about 75 sentences across the plans. It now reads them; a full
   stop followed by a digit is still a decimal. All 75 were already true, so no plan changed.
@@ -96,9 +87,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only when `Center.settings.demo` is `true`. The fallback for the seed's own slugs (`main-campus`, `online-campus`)
   is gone, so a real centre with one of those slugs is protected. Production's centres carry the mark since the 2.6.0
   re-seed. An empty database still seeds. No migration, no re-seed.
-
 - `npm audit` clean: the Prisma CLI's config package pulled `effect` 3.20.0 (ReDoS, GHSA-7589-6fvf-x4pw, high); an
   override pins it to 3.22.6 until Prisma ships the fix. Build-time only: the running app never loads `effect`.
+
+### Documentation
+- **Parent guide** (OPS-18): `docs/user-guides/roles/parent.md` explains **Year level pending** (a level not yet matched
+  to a school Year; nothing to do) and what happens when the centre can't add a child to a full session
+  ("Session is full: capacity N, …", shown to staff, not to parents).
 
 ## [2.6.0] - 2026-12-10
 
@@ -1320,7 +1315,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/gagneet/learning-management-system/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/gagneet/learning-management-system/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/gagneet/learning-management-system/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/gagneet/learning-management-system/compare/v2.3.0...v2.4.0

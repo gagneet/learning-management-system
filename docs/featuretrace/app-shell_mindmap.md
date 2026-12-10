@@ -39,6 +39,8 @@ mindmap
     m31["🧪 Test"]
       m32["app-shell.test.ts"]
         m33["Which shell each role/age gets, the nav it lists, and how th…"]
-      m34["shell.ts"]
-        m35["E2E helper: the theme switch and sign-out live in the accoun…"]
+      m34["student-tabs-mobile.test.ts"]
+        m35["Review 3 (M-8): the ages 9–13 top bar on a phone: tabs under…"]
+      m36["shell.ts"]
+        m37["E2E helper: the theme switch and sign-out live in the accoun…"]
 ```

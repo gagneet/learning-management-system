@@ -54,17 +54,20 @@
         {
           "symbol": "POST",
           "file": "app/api/governance/approvals/[id]/approve/route.ts",
-          "line": 25
+          "line": 26
         }
       ],
       "callers": [
         "components/governance/ApprovalActions.tsx:25"
       ],
       "stores": [
+        "AgeAssessmentLesson",
         "ApprovalRequest",
         "AuditEvent",
+        "Exercise",
         "Invoice",
         "Refund",
+        "SessionPlanItem",
         "StudentAccount",
         "User"
       ],
@@ -100,7 +103,43 @@
       "layer": "service"
     },
     {
+      "path": "lib/curriculum/centre-lessons-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/curriculum/lesson-suggestions.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201050000_session_plan/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261208160000_plan_item_carry_over/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261209150000_skill_map/migration.sql",
       "layer": "model"
     },
     {
@@ -134,6 +173,14 @@
       "kind": "postgres_table"
     },
     {
+      "name": "AgeAssessmentLesson",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Exercise",
+      "kind": "postgres_table"
+    },
+    {
       "name": "User",
       "kind": "postgres_table"
     },
@@ -143,6 +190,10 @@
     },
     {
       "name": "Invoice",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "SessionPlanItem",
       "kind": "postgres_table"
     }
   ],
@@ -216,11 +267,14 @@
         "static_chain": [
           "components/governance/ApprovalActions.tsx:25",
           "POST /api/governance/approvals/{id}/approve",
-          "app/api/governance/approvals/[id]/approve/route.ts:25",
+          "app/api/governance/approvals/[id]/approve/route.ts:26",
+          "AgeAssessmentLesson",
           "ApprovalRequest",
           "AuditEvent",
+          "Exercise",
           "Invoice",
           "Refund",
+          "SessionPlanItem",
           "StudentAccount",
           "User"
         ],
@@ -228,13 +282,16 @@
           "components/governance/ApprovalActions.tsx:25"
         ],
         "handler_locations": [
-          "app/api/governance/approvals/[id]/approve/route.ts:25"
+          "app/api/governance/approvals/[id]/approve/route.ts:26"
         ],
         "stores": [
+          "AgeAssessmentLesson",
           "ApprovalRequest",
           "AuditEvent",
+          "Exercise",
           "Invoice",
           "Refund",
+          "SessionPlanItem",
           "StudentAccount",
           "User"
         ],

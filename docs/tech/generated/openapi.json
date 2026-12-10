@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "learning-management-system",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "description": "Drafted by repolens from static evidence in the source. Gaps are listed per operation in x-repolens-gaps; nothing that the source does not declare is filled in."
   },
   "paths": {
@@ -1007,7 +1007,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/classes/[id]/edit/StudentManagement.tsx:38"
+          "app/admin/classes/[id]/edit/StudentManagement.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -1324,7 +1324,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/help/HelpRequestActions.tsx:39"
+          "components/help/HelpRequestActions.tsx:40"
         ],
         "x-repolens-stores": [
           {
@@ -4235,7 +4235,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/governance/approvals/[id]/approve/route.ts",
-          "line": 25
+          "line": 26
         },
         "x-repolens-resolution": [
           "exact"
@@ -4245,6 +4245,10 @@
         ],
         "x-repolens-stores": [
           {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
             "name": "ApprovalRequest",
             "kind": "postgres_table"
           },
@@ -4253,11 +4257,19 @@
             "kind": "postgres_table"
           },
           {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
             "name": "Invoice",
             "kind": "postgres_table"
           },
           {
             "name": "Refund",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
             "kind": "postgres_table"
           },
           {
@@ -5942,7 +5954,7 @@
         "x-repolens-handler": {
           "symbol": "GET",
           "file": "app/api/v1/assessment-levels/[id]/lessons/route.ts",
-          "line": 29
+          "line": 32
         },
         "x-repolens-resolution": [
           "exact"
@@ -5989,7 +6001,7 @@
         "x-repolens-handler": {
           "symbol": "POST",
           "file": "app/api/v1/assessment-levels/[id]/lessons/route.ts",
-          "line": 90
+          "line": 94
         },
         "x-repolens-resolution": [
           "exact"
@@ -7142,7 +7154,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "components/curriculum/LessonPlanButton.tsx:38"
+          "components/curriculum/LessonPlanButton.tsx:39"
         ],
         "x-repolens-stores": [
           {
@@ -7232,7 +7244,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:251"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:253"
         ],
         "x-repolens-stores": [
           {
@@ -7245,6 +7257,231 @@
           },
           {
             "name": "Exercise",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/lessons/{lessonId}/centre-copy": {
+      "delete": {
+        "operationId": "delete_api_v1_lessons_lessonId_centre_copy",
+        "summary": "Handled by DELETE (app/api/v1/lessons/[lessonId]/centre-copy/route.ts)",
+        "tags": [
+          "lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "DELETE",
+          "file": "app/api/v1/lessons/[lessonId]/centre-copy/route.ts",
+          "line": 34
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/curriculum/CentreLessonActions.tsx:29"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "response schema"
+        ]
+      },
+      "post": {
+        "operationId": "post_api_v1_lessons_lessonId_centre_copy",
+        "summary": "Handled by POST (app/api/v1/lessons/[lessonId]/centre-copy/route.ts)",
+        "tags": [
+          "lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/lessons/[lessonId]/centre-copy/route.ts",
+          "line": 17
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [
+          "components/curriculum/CentreLessonActions.tsx:29"
+        ],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "SessionPlanItem",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/lessons/{lessonId}/plan": {
+      "put": {
+        "operationId": "put_api_v1_lessons_lessonId_plan",
+        "summary": "Handled by PUT (app/api/v1/lessons/[lessonId]/plan/route.ts)",
+        "tags": [
+          "lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "PUT",
+          "file": "app/api/v1/lessons/[lessonId]/plan/route.ts",
+          "line": 17
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "Exercise",
+            "kind": "postgres_table"
+          }
+        ],
+        "x-repolens-feature": "lessons",
+        "x-repolens-gaps": [
+          "authentication",
+          "query parameters",
+          "path parameter types",
+          "request body",
+          "response schema"
+        ]
+      }
+    },
+    "/api/v1/lessons/{lessonId}/suggestions": {
+      "post": {
+        "operationId": "post_api_v1_lessons_lessonId_suggestions",
+        "summary": "Handled by POST (app/api/v1/lessons/[lessonId]/suggestions/route.ts)",
+        "tags": [
+          "lessons"
+        ],
+        "parameters": [
+          {
+            "name": "lessonId",
+            "in": "path",
+            "required": true,
+            "schema": {},
+            "description": "Type not inferred from source"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response not inferred from source"
+          }
+        },
+        "x-repolens-handler": {
+          "symbol": "POST",
+          "file": "app/api/v1/lessons/[lessonId]/suggestions/route.ts",
+          "line": 17
+        },
+        "x-repolens-resolution": [
+          "exact"
+        ],
+        "x-repolens-callers": [],
+        "x-repolens-stores": [
+          {
+            "name": "AgeAssessmentLesson",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "ApprovalRequest",
+            "kind": "postgres_table"
+          },
+          {
+            "name": "AuditEvent",
             "kind": "postgres_table"
           }
         ],
@@ -7859,7 +8096,7 @@
           "exact"
         ],
         "x-repolens-callers": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:714"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:733"
         ],
         "x-repolens-stores": [
           {
@@ -9930,7 +10167,7 @@
   "x-repolens-build": "repolens 0.3.0 caa2bc821d20 source 8cf541b77cd0 extras sqlglot,tree-sitter",
   "x-repolens-complete": false,
   "x-repolens-incomplete-reasons": [
-    "JAVASCRIPT_PARSE_ERROR x4 (e.g. tests/new-screens.spec.ts:75, tests/new-screens.spec.ts:76, tests/new-screens.spec.ts:95)",
+    "JAVASCRIPT_PARSE_ERROR x5 (e.g. tests/new-screens.spec.ts:75, tests/new-screens.spec.ts:76, tests/new-screens.spec.ts:95)",
     "SQL_PARSE_ERROR x2 (e.g. prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:23, prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql:29)"
   ],
   "x-repolens-unserved-calls": [

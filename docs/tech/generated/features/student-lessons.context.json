@@ -131,6 +131,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Exercise",
+      "kind": "postgres_table"
+    },
+    {
       "name": "StudentSessionEnrollment",
       "kind": "postgres_table"
     },
@@ -144,10 +148,6 @@
     },
     {
       "name": "StudentAgeAssessment",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Exercise",
       "kind": "postgres_table"
     }
   ],

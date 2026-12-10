@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/invitations.test.ts`, `tests/api/invitations.test.ts (route and rules)`, `tests/api/people-import.test.ts`, `tests/api/people.test.ts`, `tests/api/people.test.ts (routes and rules)`, `tests/api/staff.test.ts` |
-| Files in chain | 25 |
+| Test files | `tests/api/approval-waiting-for.test.ts`, `tests/api/invitations.test.ts`, `tests/api/invitations.test.ts (route and rules)`, `tests/api/people-import.test.ts`, `tests/api/people.test.ts`, `tests/api/people.test.ts (routes and rules)`, `tests/api/staff.test.ts` |
+| Files in chain | 27 |
 
 ---
 
@@ -211,7 +211,19 @@
 
 ### 🏛 Domain Layer
 
-**Step 18** — `lib/invitations.ts`
+**Step 18** — `lib/approvals.ts`
+
+> OPS-17: who decides an approval request, so Approvals shows the rest read-only ("Waiting for …").
+
+**Data flow:** viewer + approval (type, requester, metadata) → approvalWaitingFor → approvals page label (centre-scoped)
+
+**Related files:**
+- `lib/staff.ts (roleChangeBlock), app/dashboard/supervisor/governance/approvals/page.tsx,`
+- `app/api/governance/approvals/[id]/approve/route.ts, app/api/governance/approvals/[id]/reject/route.ts`
+
+---
+
+**Step 19** — `lib/invitations.ts`
 
 > R2-5c: invitation rules (pure): a 256-bit token whose sha256 alone is stored, its life, the password rule.
 
@@ -222,7 +234,7 @@
 
 ---
 
-**Step 19** — `lib/people-import.ts`
+**Step 20** — `lib/people-import.ts`
 
 > R2-5c: the family import (pure): the CSV template, an RFC 4180 parser, each row checked with personFields,
 
@@ -233,7 +245,7 @@
 
 ---
 
-**Step 20** — `lib/people.ts`
+**Step 21** — `lib/people.ts`
 
 > R2-5a: the rules for adding and editing a family member (pure): fields, school year, who can sign in.
 
@@ -244,7 +256,7 @@
 
 ---
 
-**Step 21** — `lib/staff.ts`
+**Step 22** — `lib/staff.ts`
 
 > R2-5b: the staff rules (pure): who adds which role, which moves need an approval, who may approve.
 
@@ -257,7 +269,18 @@
 
 ### 🧪 Test Layer
 
-**Step 22** — `tests/api/invitations.test.ts`
+**Step 23** — `tests/api/approval-waiting-for.test.ts`
+
+> OPS-17: Approvals shows requests the viewer can't decide read-only, "Waiting for <role>".
+
+**Data flow:** fixtures → approvalWaitingFor (pure) → null (may decide) or who decides (centre-scoped)
+
+**Related files:**
+- `lib/approvals.ts, lib/staff.ts, app/dashboard/supervisor/governance/approvals/page.tsx`
+
+---
+
+**Step 24** — `tests/api/invitations.test.ts`
 
 > R2-5c: invitation links set a first password (and are the reset): sha256 stored, 7 days, single-use.
 
@@ -265,7 +288,7 @@
 
 ---
 
-**Step 23** — `tests/api/people-import.test.ts`
+**Step 25** — `tests/api/people-import.test.ts`
 
 > R2-5c: families imported from a CSV (one row per student): dry run with a per-row result, then apply.
 
@@ -273,7 +296,7 @@
 
 ---
 
-**Step 24** — `tests/api/people.test.ts`
+**Step 26** — `tests/api/people.test.ts`
 
 > R2-5a: families and students added, edited and deactivated in the app (centre-scoped, audited).
 
@@ -281,7 +304,7 @@
 
 ---
 
-**Step 25** — `tests/api/staff.test.ts`
+**Step 27** — `tests/api/staff.test.ts`
 
 > R2-5b: staff added by a centre admin, role changes (upward ones approved by someone else),
 

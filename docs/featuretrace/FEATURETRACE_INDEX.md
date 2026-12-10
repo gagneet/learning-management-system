@@ -6,7 +6,7 @@
 | Tag | Files | Layers | Toggles | Collections |
 |-----|-------|--------|---------|-------------|
 | `admin-screens` | 11 | domain, frontend, router, test | — | — |
-| `app-shell` | 16 | domain, frontend, test | — | — |
+| `app-shell` | 17 | domain, frontend, test | — | — |
 | `app-version` | 2 | config, test | — | — |
 | `assessment-analytics` | 7 | domain, frontend, test | — | — |
 | `assessment-grid` | 4 | domain, frontend, test | — | — |
@@ -27,7 +27,7 @@
 | `child-switcher` | 3 | domain, frontend, test | — | — |
 | `client-boundary` | 1 | test | — | — |
 | `demo-logins` | 3 | domain, frontend, test | — | — |
-| `demo-seed` | 11 | script, seed, test | — | — |
+| `demo-seed` | 12 | script, seed, test | — | — |
 | `design-tokens` | 2 | config, test | — | — |
 | `exercise-item-check` | 14 | domain, frontend, router, service, test | — | — |
 | `exercise-ownership` | 6 | frontend, router, service, test | — | — |
@@ -40,13 +40,13 @@
 | `help-request` | 15 | domain, frontend, router, test | — | — |
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
-| `lesson-plans` | 43 | domain, frontend, router, seed, service, test | — | — |
+| `lesson-plans` | 63 | domain, frontend, router, seed, service, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
 | `marketing-site` | 47 | config, domain, frontend, router, service, test, unknown | — | — |
 | `marking-ownership` | 7 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |
-| `notifications` | 10 | domain, frontend, router, service, test | — | — |
+| `notifications` | 17 | domain, frontend, router, service, test | — | — |
 | `outcome-progress` | 3 | router, service, test | — | — |
 | `p7-admin` | 26 | domain, frontend, router, test | — | — |
 | `page-templates` | 12 | frontend, test | — | — |
@@ -56,7 +56,7 @@
 | `parent-session` | 9 | domain, frontend, router, test | — | — |
 | `parent-sessions` | 6 | config, domain, frontend, test | — | — |
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
-| `people` | 25 | domain, frontend, router, service, test | — | — |
+| `people` | 27 | domain, frontend, router, service, test | — | — |
 | `promotion-readiness` | 4 | domain, script, service | — | — |
 | `refund-reject` | 6 | frontend, router, service, test | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |

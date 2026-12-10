@@ -19,23 +19,35 @@ mindmap
     m9["Code: service"]
       m10["app/api/finance/_lib/shared.ts"]
       m11["lib/audit.ts"]
-    m12["Code: model"]
-      m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m14["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m15["prisma/migrations/20261212090000_refund_rejection_reason/migration.sql"]
-      m16["prisma/migrations/20261214090000_forgot_password/migration.sql"]
-      m17["prisma/schema.prisma"]
-    m18["Code: frontend"]
-      m19["components/governance/ApprovalActions.tsx"]
-    m20["Stores"]
-      m21["ApprovalRequest (PostgreSQL table)"]
-      m22["Refund (PostgreSQL table)"]
-      m23["AuditEvent (PostgreSQL table)"]
-      m24["User (PostgreSQL table)"]
-      m25["StudentAccount (PostgreSQL table)"]
-      m26["Invoice (PostgreSQL table)"]
-    m27["Gaps"]
-      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/approvals/route.ts"]
+      m12["lib/curriculum/centre-lessons-db.ts"]
+      m13["lib/curriculum/lesson-suggestions.ts"]
+    m14["Code: model"]
+      m15["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m16["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m17["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m18["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m19["prisma/migrations/20261201050000_session_plan/migration.sql"]
+      m20["prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql"]
+      m21["prisma/migrations/20261208160000_plan_item_carry_over/migration.sql"]
+      m22["prisma/migrations/20261209150000_skill_map/migration.sql"]
+      m23["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m24["prisma/migrations/20261212090000_refund_rejection_reason/migration.sql"]
+      m25["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m26["prisma/schema.prisma"]
+    m27["Code: frontend"]
+      m28["components/governance/ApprovalActions.tsx"]
+    m29["Stores"]
+      m30["ApprovalRequest (PostgreSQL table)"]
+      m31["Refund (PostgreSQL table)"]
+      m32["AuditEvent (PostgreSQL table)"]
+      m33["AgeAssessmentLesson (PostgreSQL table)"]
+      m34["Exercise (PostgreSQL table)"]
+      m35["User (PostgreSQL table)"]
+      m36["StudentAccount (PostgreSQL table)"]
+      m37["Invoice (PostgreSQL table)"]
+      m38["SessionPlanItem (PostgreSQL table)"]
+    m39["Gaps"]
+      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/approvals/route.ts"]
 ```
 
 ## Endpoints
@@ -44,7 +56,7 @@ mindmap
 |---|---|---|---|---|---|
 | POST | `/api/governance/approvals/{id}/reject` | app/api/governance/approvals/[id]/reject/route.ts:25 | components/governance/ApprovalActions.tsx:25 | ApprovalRequest, AuditEvent, Refund | exact |
 | GET | `/api/governance/approvals` | app/api/governance/approvals/route.ts:22 | none found | ApprovalRequest | exact |
-| POST | `/api/governance/approvals/{id}/approve` | app/api/governance/approvals/[id]/approve/route.ts:25 | components/governance/ApprovalActions.tsx:25 | ApprovalRequest, AuditEvent, Invoice, Refund, StudentAccount, User | exact |
+| POST | `/api/governance/approvals/{id}/approve` | app/api/governance/approvals/[id]/approve/route.ts:26 | components/governance/ApprovalActions.tsx:25 | AgeAssessmentLesson, ApprovalRequest, AuditEvent, Exercise, Invoice, Refund, SessionPlanItem, StudentAccount, User | exact |
 
 ## Pages
 
@@ -60,7 +72,16 @@ None found.
 | app/api/governance/approvals/route.ts | router |
 | components/governance/ApprovalActions.tsx | frontend |
 | lib/audit.ts | service |
+| lib/curriculum/centre-lessons-db.ts | service |
+| lib/curriculum/lesson-suggestions.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql | model |
+| prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
+| prisma/migrations/20261201050000_session_plan/migration.sql | model |
+| prisma/migrations/20261201060000_remove_legacy_level_exercises/migration.sql | model |
+| prisma/migrations/20261208160000_plan_item_carry_over/migration.sql | model |
+| prisma/migrations/20261209150000_skill_map/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261212090000_refund_rejection_reason/migration.sql | model |
 | prisma/migrations/20261214090000_forgot_password/migration.sql | model |
@@ -82,7 +103,7 @@ Start with `repolens analyze --query governance`. If you add runtime telemetry, 
 |---|---|---|---|---|
 | `POST /api/governance/approvals/{id}/reject` | feature endpoint | components/governance/ApprovalActions.tsx:25 → POST /api/governance/approvals/{id}/reject → app/api/governance/approvals/[id]/reject/route.ts:25 → ApprovalRequest → AuditEvent → Refund | the client and handler locations, then each store boundary | exact |
 | `GET /api/governance/approvals` | feature endpoint | no static caller found → GET /api/governance/approvals → app/api/governance/approvals/route.ts:22 → ApprovalRequest | the client and handler locations, then each store boundary | exact |
-| `POST /api/governance/approvals/{id}/approve` | feature endpoint | components/governance/ApprovalActions.tsx:25 → POST /api/governance/approvals/{id}/approve → app/api/governance/approvals/[id]/approve/route.ts:25 → ApprovalRequest → AuditEvent → Invoice → Refund → StudentAccount → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/governance/approvals/{id}/approve` | feature endpoint | components/governance/ApprovalActions.tsx:25 → POST /api/governance/approvals/{id}/approve → app/api/governance/approvals/[id]/approve/route.ts:26 → AgeAssessmentLesson → ApprovalRequest → AuditEvent → Exercise → Invoice → Refund → SessionPlanItem → StudentAccount → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -67,7 +67,7 @@
         }
       ],
       "callers": [
-        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:714"
+        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:733"
       ],
       "stores": [
         "AgePromotionTest",
@@ -366,7 +366,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:714",
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:733",
           "POST /api/v1/promotion-tests",
           "app/api/v1/promotion-tests/route.ts:134",
           "AgePromotionTest",
@@ -374,7 +374,7 @@
           "AuditEvent"
         ],
         "caller_locations": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:714"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:733"
         ],
         "handler_locations": [
           "app/api/v1/promotion-tests/route.ts:134"

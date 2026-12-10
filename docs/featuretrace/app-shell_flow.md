@@ -30,6 +30,7 @@ flowchart LR
 
     subgraph n_test["🧪 Test"]
         n_tests_api_app_shell_test_ts["app-shell.test.ts<br/><small>Which shell each role/age gets, the nav it lists, …</small>"]
+        n_tests_api_student_tabs_mobile_test_ts["student-tabs-mobile.test.ts<br/><small>Review 3 (M-8): the ages 9–13 top bar on a phone: …</small>"]
         n_tests_helpers_shell_ts["shell.ts<br/><small>E2E helper: the theme switch and sign-out live in …</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -88,6 +89,9 @@ flowchart LR
     n_flow_n_components_shell_nav_items_ts_1 --> n_flow_n_components_shell_nav_items_ts_2
     n_flow_n_components_shell_nav_items_ts_3["SideNav, PageSearch"]
     n_flow_n_components_shell_nav_items_ts_2 --> n_flow_n_components_shell_nav_items_ts_3
+    n_flow_n_tests_api_student_tabs_mobile_test_ts_0["tests"]
+    n_flow_n_tests_api_student_tabs_mobile_test_ts_1["StudentTabs (renderToStaticMarkup) (global)"]
+    n_flow_n_tests_api_student_tabs_mobile_test_ts_0 --> n_flow_n_tests_api_student_tabs_mobile_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
     n_components_navigation_AppShell_tsx -.- n_lib_navigation_ts
@@ -108,6 +112,7 @@ flowchart LR
     n_tests_api_app_shell_test_ts -.- n_lib_navigation_ts
     n_tests_api_app_shell_test_ts -.- n_lib_student_band_ts
     n_tests_api_app_shell_test_ts -.- n_components_dashboard_config_dashboardActions_ts
+    n_tests_api_student_tabs_mobile_test_ts -.- n_components_shell_StudentTabs_tsx
     n_tests_helpers_shell_ts -.- n_components_shell_AccountMenu_tsx
 
     %% ── Node style classes ───────────────────────────
@@ -116,5 +121,5 @@ flowchart LR
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_navigation_ts,n_lib_student_band_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_app_shell_test_ts,n_tests_helpers_shell_ts testClass
+    class n_tests_api_app_shell_test_ts,n_tests_api_student_tabs_mobile_test_ts,n_tests_helpers_shell_ts testClass
 ```
