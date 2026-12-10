@@ -1,6 +1,6 @@
 # WEB-5 Try a question
 
-**Status:** In review: PR #176 (base: #175's branch).
+**Status:** Done (2.4.0, PR #176) (base: #175's branch).
 
 ## Goal
 A visitor picks a Year level (Foundation–Year 10) and English or Mathematics and answers one real Quick Check question.

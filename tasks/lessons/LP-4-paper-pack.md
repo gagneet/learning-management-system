@@ -1,6 +1,6 @@
 # LP-4 Paper lesson pack
 
-**Status (2026-12-10):** In review: PR #172. Needs LP-1.
+**Status (2026-12-10):** Done (2.4.0, PR #172). Needs LP-1.
 
 Built as: `?pack=<code>` on the Skill Map page (`&key=1` answer copy, `&v=<n>` Maths variant, default 4 like the Practice
 Sheet; variant 0 is the Quick Check), view `components/curriculum/LessonPackView.tsx`, worksheet rule `packWorksheet` in

@@ -105,10 +105,12 @@ flowchart LR
     n_flow_n_lib_tutoring_session_plan_ts_2 --> n_flow_n_lib_tutoring_session_plan_ts_3
     n_flow_n_lib_tutoring_session_plan_ts_3 --> n_tbl_SessionPlanItem
     n_flow_n_prisma_seed_level_exercises_ts_0["prisma/seed.ts"]
-    n_flow_n_prisma_seed_level_exercises_ts_1["AgeAssessmentLesson (centreId NULL) + Exercise"]
+    n_flow_n_prisma_seed_level_exercises_ts_1["AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise"]
     n_flow_n_prisma_seed_level_exercises_ts_0 --> n_flow_n_prisma_seed_level_exercises_ts_1
-    n_flow_n_prisma_seed_level_exercises_ts_2["planner lesson library (global)"]
+    n_flow_n_prisma_seed_level_exercises_ts_2["planner lesson library; BAND_STEPS + lessons here"]
     n_flow_n_prisma_seed_level_exercises_ts_1 --> n_flow_n_prisma_seed_level_exercises_ts_2
+    n_flow_n_prisma_seed_level_exercises_ts_3["SkillNode, SkillStep (global)"]
+    n_flow_n_prisma_seed_level_exercises_ts_2 --> n_flow_n_prisma_seed_level_exercises_ts_3
     n_flow_n_tests_api_tutoring_plan_routes_test_ts_0["tests"]
     n_flow_n_tests_api_tutoring_plan_routes_test_ts_1["POST sessions/manage, PATCH plan-items/[id]"]
     n_flow_n_tests_api_tutoring_plan_routes_test_ts_0 --> n_flow_n_tests_api_tutoring_plan_routes_test_ts_1

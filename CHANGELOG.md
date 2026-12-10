@@ -7,36 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
+## [2.4.0] - 2026-12-10
 
-- Legal pages (WEB-8): `/privacy` and `/terms` no longer cite FERPA (a US law) or promise a 7-year audit-log retention the
-  product does not enforce; they now say audit logs are kept and no screen deletes them.
-
-### Changed
-
-- Home page rewritten for parents and children (WEB-4): Pip the paper kite (from the explainer videos) in the hero,
-  For parents and For kids with real demo-centre screenshots, a "How a session works" stepper (each step for the child and
-  the parent), a For tutoring centres block with the feature cards, and parents' questions as native `<details>`. The main
-  button is **Book a demo**; "Get Started Free" (which led to sign-in) is gone. Pip's flutter stops under reduced motion.
-- Try a question on the home page (WEB-5): pick Maths or English and a school year (Foundation to Year 10) and answer one
-  real Quick Check question. The answer is checked on the server; a right answer shows the worked explanation, a wrong one
-  the hint. No answer key reaches the page. The hero's second button is now **Try a question**.
-- Explainer video slots (WEB-6): "Learning with AetherLearn" and "Your child's tutoring, at a glance" appear on the home
-  page under **Watch how it works** when `EXPLAINER_CHILDREN_URL` / `EXPLAINER_PARENTS_URL` are set (optional `_POSTER` and
-  `_CAPTIONS`; read at build time). `preload="none"`, so nothing downloads until play. Unset = no section.
+Lesson plans for Years 2, 4, 5 and 6, the student's online lesson and the printable lesson pack; Science, Reading, Writing and STEM in the Skill Map; the explainer videos; a new public website with Book a demo, enquiries for the super admin, a try-a-question sample and SEO basics. Migration: `20261213100000_enquiries` (new table). Re-seed: yes (band lessons get their Skill Map steps).
 
 ### Added
 - SEO basics (WEB-7): `/robots.txt` (app, admin, API, sign-in and invites kept out), `/sitemap.xml` (public pages, feature
   pages, role guides), a shared-link image (`app/opengraph-image.tsx`), and root metadata with `metadataBase` (from
   `NEXTAUTH_URL`), Open Graph and Twitter cards. The old "comprehensive LMS" description is gone.
-
 - **Lesson pack to print** (LP-4): on the Skill Map, a step with a lesson plan prints a pack. **Student copy**: a
   worksheet in three tiers (**Getting there**, **On track**, **Stretch**; 10–15 questions from the plan's guided,
   independent and fast-finisher practice plus the step's own questions, never the same question twice on a sheet).
   **Answer copy** (staff only, like the whole Skill Map): the tutor's lesson plan on its own page, then the worksheet with
   the key. Mathematics has **New numbers**. Foundation–Year 2 sheets print large with room to write; the step code and the
   Practice Sheet's QR (`AL:SHEET:<code>`) stay on the sheet. No schema change.
-
 - **Online lesson for students** (LP-3): a level lesson with a lesson plan has **Learn the lesson**, on the lesson page in
   **My Assessment** and on the **Now** box of a session. It runs **Learn** → **See it** (worked examples, **Show the
   answer**) → **Try one** (one guided question: a hint after one wrong try, the answer after two) → **Quick Check**, with
@@ -48,16 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   badge) and "Your child's tutoring, at a glance" (parents, 89 s: Kestrel walks through the parent tour), built with HyperFrames from
   read-only captures of the demo site. Sources in `media/explainers/`; MP4s on the GitHub release. Music CC BY 3.0 (credits in
   each project's `assets/audio/CREDITS.md`).
-
-### Added
 - **Science, Reading, Writing and STEM in the Skill Map** (CUR-12): every band lesson (6 Science, Reading and Writing, 5 STEM
   projects in each of Foundation–Year 2, Years 3–5, Years 6–8, Years 9–10) is now a Skill Map step with Australian
   Curriculum v9.0 codes, such as `SC-BIO-FA` or `ST-ENG-9A`. Reading and Writing cite English codes; Science cites the
   Science codes; STEM cites the Science, Mathematics and Technologies codes each project uses. The seed links each band
   lesson to its step and stores its first code, so lesson plans can be written for these lessons by step code (LP-12,
   LP-13). Lessons keep their numbers, titles and exercises. Needs a re-seed to take effect; no migration.
-
-
 - Enquiries (WEB-1): a Book a demo request from the public site is stored as an `Enquiry` (new table, additive
   migration), checked on the server, with a hidden honeypot field and a limit of 5 per IP an hour. When
   `ENQUIRY_NOTIFY_TO` is set and email is configured, the owner gets an email.
@@ -69,19 +49,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Year 5 lesson plans (LP-10): all 14 Year 5 Skill Map steps (8 Mathematics, 6 English) now have a tutor lesson plan,
   45 minutes each, shown on the step page, in the planner and in the live console. Four English plans read the Year 5
   passage. Not yet reviewed by a teacher.
-
 - **Year 2 lesson plans** (LP-7): a full plan for each of the 14 Year 2 steps (6 English, 8 Mathematics) in
   `lib/curriculum/plans/english-2.ts` and `maths-2.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
   concrete → pictorial → abstract; English is I do, we do, you do; three English plans read the Year 2 passage. Checked by
   `tests/api/lesson-plan-content.test.ts` ("Year 2 (LP-7)"). Not yet reviewed by a teacher. No re-seed needed.
-
 - **Year 6 lesson plans** (LP-11): a full lesson plan for every Year 6 step, 6 English and 8 Mathematics, shown on the
   Skill Map step page, the planner and the live console. Three English plans read the Year 6 passage (Market Street).
   Written for AetherLearn and waiting on a teacher's review. No re-seed needed: platform plans are read from code.
-
 - **Year 4 lesson plans** (LP-9): a full lesson plan for each of the 14 Year 4 Skill Map steps (6 English, 8
   Mathematics), shown on the step page, the planner and the live console. Not yet reviewed by a teacher. No re-seed
   needed: platform plans are read from code.
+
+### Changed
+- Home page rewritten for parents and children (WEB-4): Pip the paper kite (from the explainer videos) in the hero,
+  For parents and For kids with real demo-centre screenshots, a "How a session works" stepper (each step for the child and
+  the parent), a For tutoring centres block with the feature cards, and parents' questions as native `<details>`. The main
+  button is **Book a demo**; "Get Started Free" (which led to sign-in) is gone. Pip's flutter stops under reduced motion.
+- Try a question on the home page (WEB-5): pick Maths or English and a school year (Foundation to Year 10) and answer one
+  real Quick Check question. The answer is checked on the server; a right answer shows the worked explanation, a wrong one
+  the hint. No answer key reaches the page. The hero's second button is now **Try a question**.
+- Explainer video slots (WEB-6): "Learning with AetherLearn" and "Your child's tutoring, at a glance" appear on the home
+  page under **Watch how it works** when `EXPLAINER_CHILDREN_URL` / `EXPLAINER_PARENTS_URL` are set (optional `_POSTER` and
+  `_CAPTIONS`; read at build time). `preload="none"`, so nothing downloads until play. Unset = no section.
+
+### Fixed
+- Legal pages (WEB-8): `/privacy` and `/terms` no longer cite FERPA (a US law) or promise a 7-year audit-log retention the
+  product does not enforce; they now say audit logs are kept and no screen deletes them.
 
 ## [2.3.0] - 2026-12-10
 
@@ -1163,7 +1156,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/gagneet/learning-management-system/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/gagneet/learning-management-system/compare/v2.2.2...v2.3.0
 [2.2.2]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/gagneet/learning-management-system/compare/v2.2.0...v2.2.1

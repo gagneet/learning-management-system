@@ -1,6 +1,6 @@
 # WEB-7 SEO basics
 
-**Status:** In review: PR #178.
+**Status:** Done (2.4.0, PR #178).
 
 ## Goal
 Search engines and link previews read the public site properly.

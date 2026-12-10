@@ -1,6 +1,6 @@
 # WEB-6 Explainer video slots
 
-**Status:** In review: PR #177 (base: #176's branch).
+**Status:** Done (2.4.0, PR #177) (base: #176's branch).
 
 ## Goal
 Show "Learning with AetherLearn" (children) and "Your child's tutoring, at a glance" (parents) when their MP4 URLs are set.

@@ -1,6 +1,6 @@
 # WEB-4 Home for parents and children
 
-**Status:** In review: PR #175.
+**Status:** Done (2.4.0, PR #175).
 
 ## Goal
 The home page speaks to parents (progress you can see, reports, the tutor knows when your child is stuck, safe) and to

@@ -1,6 +1,6 @@
 # Public website: enquiries and demos (WEB-1 to WEB-8)
 
-**Status (2026-12-10):** In review (PRs #173 to #179). Audit done against master `b1684ea` and the live site (2.3.0).
+**Status (2026-12-10):** Done in 2.4.0 (PRs #170, #173 to #179). Audit done against master `b1684ea` and the live site (2.3.0).
 
 The public site (everything outside sign-in) should make a parent or a centre owner want to ask for a demo, and make it
 easy to ask. Today it talks mostly to centre staff, and the only way to ask is an email link.

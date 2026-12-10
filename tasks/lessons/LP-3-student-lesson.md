@@ -1,6 +1,6 @@
 # LP-3 The online lesson for the student
 
-**Status (2026-12-10):** In review: PR #169. Needs LP-1.
+**Status (2026-12-10):** Done (2.4.0, PR #169). Needs LP-1.
 
 Built as: page `/dashboard/student/lessons/[lessonId]` (`?item=` = the plan item it was opened from), reached from
 **Learn the lesson** on the level lesson page and on the session's **Now** box; `GET/POST /api/v1/student-lessons/[lessonId]`;

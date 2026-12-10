@@ -123,7 +123,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:115",
+        "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
         "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272"
       ],
       "stores": [
@@ -551,7 +551,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:115",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
           "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272",
           "POST /api/v1/student-placements/{id}/lesson-completions",
           "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129",
@@ -576,7 +576,7 @@
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:115",
+          "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
           "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272"
         ],
         "handler_locations": [

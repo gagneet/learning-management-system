@@ -1,6 +1,6 @@
 # WEB-1 Enquiry model and submission
 
-**Status:** In review: PR #173 (shipped together with WEB-2).
+**Status:** Done (2.4.0, PR #173) (shipped together with WEB-2).
 
 ## Goal
 A demo request or enquiry from the public site is stored, checked on the server, protected from bots, and (when email is
