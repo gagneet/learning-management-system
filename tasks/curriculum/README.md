@@ -18,7 +18,7 @@ Curriculum, Version 9.0. Design and names: `docs/curriculum/README.md`. Featuret
 | CUR-11 | Practice Sheets: a printable sheet per step with its code and QR | Done: Skill Map → a step → Practice Sheet (student and answer copies). Not done: scanning the QR to file an upload against `PaperWork` |
 | CUR-13 | Admin editing of steps | Done: Admin → Skill Map (platform admin): title, goal, curriculum codes, on/off; audited; the platform lesson follows. Questions, year and order stay in code; centre-authored steps are not built |
 | CUR-15 | Demo intake: Teacher Mathematics and Teacher English on the login screen, eleven students (Foundation to Year 10) placed from their checks, weekly groups of five and six | Done |
-| CUR-12 | Science, Reading, Writing and STEM into the Skill Map with v9.0 codes | Todo |
+| [CUR-12](CUR-12-more-subjects.md) | Science, Reading, Writing and STEM into the Skill Map with v9.0 codes | In review: PR #167 |
 | CUR-13b | Centre-authored steps (the platform half is CUR-13 above) | Todo |
 | CUR-14 | Lesson-plan template for tutor-led classes: warm-up, activity, resources, stations, fast-finisher, paired pre and post check | Moved to [tasks/lessons/](../lessons/README.md) (LP-1 to LP-5) |
 

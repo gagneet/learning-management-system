@@ -1,0 +1,184 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    @font-face {
+      font-family: "Atkinson Hyperlegible";
+      src: url("assets/fonts/atkinson.woff2") format("woff2");
+      font-weight: 400;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+    }
+    #help-cam {
+      position: absolute;
+      left: 240px;
+      top: 60px;
+      width: 1440px;
+      height: 900px;
+    }
+    #help-screen {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 3px solid #f3e4c6;
+      box-shadow: 0 18px 44px rgba(28, 36, 48, 0.14);
+      background: #fff6e5;
+    }
+    #help-shot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+    }
+    #help-pick {
+      position: absolute;
+      left: 483px;
+      top: 378px;
+      width: 294px;
+      height: 114px;
+      border-radius: 26px;
+      border: 5px solid #0e7c86;
+      background: rgba(225, 242, 241, 0.45);
+      opacity: 0;
+    }
+    /* The button once the tutor knows (helpOpenText for ages 5 to 8; disabled at 60% as in the app). */
+    #help-open {
+      position: absolute;
+      left: 483px;
+      top: 638px;
+      width: 598px;
+      height: 64px;
+      border-radius: 16px;
+      background: #da8680;
+      color: #fff;
+      font-size: 28px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0;
+    }
+    #help-stars-ring {
+      position: absolute;
+      left: 12px;
+      top: 284px;
+      width: 98px;
+      height: 92px;
+      border-radius: 28px;
+      border: 6px solid #c79a12;
+      opacity: 0;
+    }
+    #help-reply {
+      position: absolute;
+      left: 1372px;
+      top: 270px;
+      width: 330px;
+      background: #fff;
+      border: 2px solid #e8e4dc;
+      border-radius: 26px;
+      padding: 24px 24px 22px;
+      box-shadow: 0 12px 30px rgba(28, 36, 48, 0.12);
+      opacity: 0;
+    }
+    #help-reply h2 {
+      font-size: 29px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    #help-reply p {
+      font-family: "Atkinson Hyperlegible", sans-serif;
+      font-size: 29px;
+      line-height: 1.3;
+      background: #f0f9f8;
+      color: #0e4f56;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    #help-reply .who {
+      margin-top: 12px;
+      font-size: 28px;
+      color: #4a5260;
+    }
+    #help-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 40px;
+      height: 54px;
+      opacity: 0;
+    }
+    #help-flood {
+      position: absolute;
+      inset: 0;
+      background: #e04a44;
+    }
+    #help-flood-out {
+      position: absolute;
+      inset: 0;
+      background: #f5c84b;
+      opacity: 0;
+    }
+  </style>
+  <div id="root" data-composition-id="help" data-width="1920" data-height="1080">
+    <div id="help-cam">
+      <div id="help-screen">
+        <img id="help-shot" src="assets/screens/help.jpg" alt="Request Help: tap a picture, then I need help" />
+        <div id="help-pick"></div>
+        <div id="help-open">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0v1M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></svg>
+          <span data-layout-ignore>Your tutor knows. They are coming.</span>
+        </div>
+        <div id="help-stars-ring"></div>
+      </div>
+    </div>
+
+    <div id="help-reply" data-hold>
+      <h2>Your tutor replied</h2>
+      <p>Share 34 into 2 equal groups. Do the tens first! I'm coming over.</p>
+      <div class="who">John Teacher</div>
+    </div>
+
+    <svg id="help-cursor" viewBox="0 0 40 54" aria-hidden="true">
+      <path d="M4 3 L4 44 L14 34 L21 50 L28 47 L21 31 L35 31 Z" fill="#1c2430" stroke="#fff" stroke-width="3" stroke-linejoin="round" />
+    </svg>
+
+    <div id="help-flood"></div>
+    <div id="help-flood-out"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#help-flood", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.out" }, 0);
+    tl.fromTo("#help-cam", { scale: 1.06 }, { scale: 1, duration: 0.8, ease: "power3.out" }, 0);
+
+    // Mia taps "I'm stuck", then "I need help".
+    const cur = "#help-cursor";
+    tl.fromTo(cur, { opacity: 0, x: 1120, y: 820 }, { opacity: 1, duration: 0.2 }, 1.0);
+    tl.to(cur, { x: 868, y: 490, duration: 0.7, ease: "power2.inOut" }, 1.2);
+    tl.to(cur, { scale: 0.85, duration: 0.06, yoyo: true, repeat: 1 }, 1.95);
+    tl.fromTo("#help-pick", { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.0);
+    tl.to(cur, { x: 1020, y: 726, duration: 0.6, ease: "power2.inOut" }, 2.7);
+    tl.to(cur, { scale: 0.85, duration: 0.06, yoyo: true, repeat: 1 }, 3.45);
+    tl.fromTo("#help-open", { opacity: 0 }, { opacity: 1, duration: 0.25 }, 3.6);
+    tl.to(cur, { opacity: 0, duration: 0.3 }, 4.4);
+
+    // The tutor's reply arrives.
+    tl.fromTo("#help-reply", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 6.5);
+
+    // Pip calls at Stars and dives in.
+    tl.fromTo("#help-stars-ring", { opacity: 0.9, scale: 1 }, { opacity: 0, scale: 1.3, duration: 0.6, ease: "power2.out" }, 13.95);
+    tl.to("#help-reply", { opacity: 0, duration: 0.3 }, 13.9);
+    tl.fromTo("#help-cam", { scale: 1, transformOrigin: "61px 330px" }, { scale: 7, duration: 1.15, ease: "power3.in", immediateRender: false }, 14.1);
+    tl.fromTo("#help-flood-out", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.in" }, 14.8);
+    window.__timelines["help"] = tl;
+  </script>
+</template>

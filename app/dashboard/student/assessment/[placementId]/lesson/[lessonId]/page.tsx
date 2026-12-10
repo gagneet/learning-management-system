@@ -1,7 +1,9 @@
 // @featuretrace:exercise-item-check — Level lesson in the lesson-player frame: the lesson, its practice exercises, its status flow.
+// @featuretrace:lesson-plans — LP-3: a lesson with a plan offers "Learn the lesson" (the student's online lesson).
 // Layer: frontend
-// Data flow: placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient
+// Data flow: placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient (centre-scoped)
 // Related: components/exercises/player/PlayerHeader.tsx
+//          app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: "Learn the lesson")
 //          app/api/v1/student-placements/[id]/lesson-completions/route.ts
 // Tests: tests/api/lesson-player.test.ts
 import { auth } from "@/lib/auth";
@@ -12,6 +14,7 @@ import { LessonDetailClient } from "./LessonDetailClient";
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { studentTier } from "@/lib/student-band";
+import { lessonPlanOf } from "@/lib/curriculum/lesson-plan";
 
 export default async function LessonDetailPage({
   params,
@@ -39,6 +42,7 @@ export default async function LessonDetailPage({
   // Fetch the lesson
   const lesson = await prisma.ageAssessmentLesson.findUnique({
     where: { id: lessonId },
+    include: { skillStep: { select: { code: true, isActive: true } } },
   });
 
   if (
@@ -96,6 +100,8 @@ export default async function LessonDetailPage({
       <LessonDetailClient
         placementId={placementId}
         timeZone={await centreTimezone(placement.centreId)}
+        // LP-3: the online lesson (Learn → See it → Try one), when the lesson has a plan.
+        learnHref={lessonPlanOf(lesson) ? `/dashboard/student/lessons/${lesson.id}` : undefined}
         young={studentTier((await prisma.user.findUnique({ where: { id: user.id }, select: { dateOfBirth: true } }))?.dateOfBirth) === "tier1"}
         placement={{
           id: placement.id,

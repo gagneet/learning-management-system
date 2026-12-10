@@ -1,0 +1,297 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #pip-stage {
+      position: absolute;
+      inset: 0;
+    }
+    #pip-pos,
+    #disc-pos {
+      position: absolute;
+      left: -110px;
+      top: -110px;
+      width: 220px;
+      height: 345px;
+    }
+    #disc-pos {
+      left: -40px;
+      top: -40px;
+      width: 80px;
+      height: 80px;
+    }
+    #pip-scale {
+      position: absolute;
+      inset: 0;
+    }
+    #pip-svg,
+    #disc-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: visible;
+    }
+  </style>
+  <div id="root" data-composition-id="pip" data-width="1920" data-height="1080">
+    <!-- Pip: a small round paper kite (original design). Folded paper in two tints, one crease, a ribbon tail with three bows. -->
+    <div id="pip-stage" class="clip" data-start="0" data-duration="67" data-layout-allow-overflow data-layout-ignore>
+      <div id="disc-pos">
+        <svg id="disc-svg" width="80" height="80" viewBox="-40 -40 80 80" aria-hidden="true">
+          <circle r="30" fill="#f5c84b" stroke="#1c2430" stroke-width="4" />
+          <path d="M-12,-4 A13,13 0 1 1 -9,9" fill="none" stroke="#7a5406" stroke-width="4" stroke-linecap="round" />
+          <path d="M-18,-10 L-12,-3 L-5,-9" fill="none" stroke="#7a5406" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+      <div id="pip-pos">
+        <div id="pip-scale">
+          <svg id="pip-svg" width="220" height="345" viewBox="-110 -110 220 345" aria-label="Pip, a paper kite">
+            <g id="pip-tail">
+              <path d="M0,80 C -14,108 18,128 2,152 S -16,190 6,214" fill="none" stroke="#1c2430" stroke-width="3" stroke-linecap="round" />
+              <path d="M-15,106 L-3,112 L-15,118 Z M9,106 L-3,112 L9,118 Z" fill="#0e7c86" stroke="#1c2430" stroke-width="2" stroke-linejoin="round" />
+              <path d="M-4,146 L8,152 L-4,158 Z M20,146 L8,152 L20,158 Z" fill="#f5c84b" stroke="#1c2430" stroke-width="2" stroke-linejoin="round" />
+              <path d="M-18,184 L-6,190 L-18,196 Z M6,184 L-6,190 L6,196 Z" fill="#0e7c86" stroke="#1c2430" stroke-width="2" stroke-linejoin="round" />
+            </g>
+            <g id="pip-arm-l">
+              <path d="M-50,-4 Q-70,4 -84,18" fill="none" stroke="#1c2430" stroke-width="5" stroke-linecap="round" />
+              <circle cx="-86" cy="20" r="7" fill="#fff6e5" stroke="#1c2430" stroke-width="4" />
+            </g>
+            <g id="pip-arm-r">
+              <path d="M50,-4 Q70,4 84,18" fill="none" stroke="#1c2430" stroke-width="5" stroke-linecap="round" />
+              <circle cx="86" cy="20" r="7" fill="#fff6e5" stroke="#1c2430" stroke-width="4" />
+            </g>
+            <g id="pip-breath">
+              <path id="pip-face-l" fill="#f7a54a" />
+              <path id="pip-face-r" fill="#f08a24" />
+              <path id="pip-spar" fill="none" stroke="#fde3c2" stroke-width="3" stroke-dasharray="6 7" />
+              <path id="pip-crease" fill="none" stroke="#b45309" stroke-width="2.5" stroke-linecap="round" />
+              <path id="pip-outline" fill="none" stroke="#1c2430" stroke-width="5" stroke-linejoin="round" />
+              <circle cx="-30" cy="12" r="7" fill="#f6b7a0" />
+              <circle cx="30" cy="12" r="7" fill="#f6b7a0" />
+              <g id="pip-eyes">
+                <ellipse id="pip-eye-l" cx="-17" cy="-8" rx="6" ry="8.5" fill="#1c2430" />
+                <ellipse id="pip-eye-r" cx="17" cy="-8" rx="6" ry="8.5" fill="#1c2430" />
+                <circle cx="-15" cy="-11" r="2" fill="#fff" />
+                <circle cx="19" cy="-11" r="2" fill="#fff" />
+              </g>
+              <path id="pip-mouth" d="M-12,16 Q0,27 12,16" fill="none" stroke="#1c2430" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const P = "#pip-pos", S = "#pip-scale", D = "#disc-pos";
+    const MOUTH = {
+      smile: { d: "M-12,16 Q0,27 12,16", fill: "none" },
+      delight: { d: "M-14,14 Q0,38 14,14 Z", fill: "#7a2e1a" },
+      oh: { d: "M-6,22 Q-6,14 0,14 Q6,14 6,22 Q6,30 0,30 Q-6,30 -6,22 Z", fill: "#7a2e1a" },
+      think: { d: "M-12,22 Q-6,17 0,21 T12,18", fill: "none" },
+    };
+    const face = (t, m) => tl.set("#pip-mouth", { attr: { d: MOUTH[m].d, fill: MOUTH[m].fill } }, t);
+    const look = (t, x, y, dur = 0.2) => tl.to("#pip-eyes", { x, y, duration: dur, ease: "power2.out" }, t);
+    const blink = (t) => tl.to(["#pip-eye-l", "#pip-eye-r"], { scaleY: 0.1, transformOrigin: "50% 50%", duration: 0.06, yoyo: true, repeat: 1 }, t);
+    // A flight: x and y on different eases so the path arcs; a bank into the turn, then level.
+    const fly = (t, dur, x, y, bank = 10, carry = false) => {
+      tl.to(P, { x, duration: dur, ease: "power2.inOut" }, t);
+      tl.to(P, { y, duration: dur, ease: "back.inOut(1.4)" }, t);
+      tl.to(P, { rotation: bank, duration: dur * 0.4, ease: "power2.out" }, t);
+      tl.to(P, { rotation: 0, duration: dur * 0.5, ease: "power2.inOut" }, t + dur * 0.5);
+      if (carry) {
+        tl.to(D, { x, duration: dur, ease: "power2.inOut" }, t + 0.06);
+        tl.to(D, { y: y + 118, duration: dur, ease: "back.inOut(1.4)" }, t + 0.06);
+      }
+    };
+    const squash = (t, sx = 1.18, sy = 0.82, settle = 0.45) => {
+      tl.to(S, { scaleX: sx, scaleY: sy, transformOrigin: "110px 190px", duration: 0.08, ease: "power2.out" }, t);
+      tl.to(S, { scaleX: 1, scaleY: 1, transformOrigin: "110px 190px", duration: settle, ease: "elastic.out(1, 0.45)" }, t + 0.08);
+    };
+    const hop = (t, up = 40) => {
+      tl.to(S, { scaleX: 1.1, scaleY: 0.88, transformOrigin: "110px 190px", duration: 0.12, ease: "power2.out" }, t);
+      tl.to(S, { scaleX: 0.92, scaleY: 1.1, duration: 0.12, ease: "power2.out" }, t + 0.12);
+      tl.to(P, { y: `-=${up}`, duration: 0.2, ease: "power2.out" }, t + 0.12);
+      tl.to(P, { y: `+=${up}`, duration: 0.2, ease: "power2.in" }, t + 0.32);
+      squash(t + 0.52, 1.12, 0.88);
+    };
+    const armL = (t, rotation, dur = 0.25, ease = "back.out(2)") => tl.to("#pip-arm-l", { rotation, svgOrigin: "-50 -4", duration: dur, ease }, t);
+    const armR = (t, rotation, dur = 0.25, ease = "back.out(2)") => tl.to("#pip-arm-r", { rotation, svgOrigin: "50 -4", duration: dur, ease }, t);
+    const dive = (t, x, y) => {
+      tl.to(P, { x, y, scale: 0.18, rotation: 30, duration: 0.55, ease: "power3.in" }, t);
+      tl.to(P, { opacity: 0, duration: 0.12 }, t + 0.48);
+    };
+    const emerge = (t, x, y) => {
+      tl.set(P, { x: 960, y: 540, scale: 0.25, rotation: -20, opacity: 1 }, t);
+      tl.to(P, { scale: 1, duration: 0.6, ease: "back.out(1.6)" }, t);
+      fly(t, 0.9, x, y, -12);
+    };
+
+    // ---- Home: Pip drops in and stomps on Start ----
+    tl.set(P, { x: 607, y: -220, rotation: -8 }, 0);
+    tl.set(D, { x: 1960, y: 120, opacity: 0 }, 0);
+    face(0, "delight");
+    tl.to(P, { y: 548, duration: 0.6, ease: "power2.in" }, 0.15);
+    tl.to(P, { rotation: 6, duration: 0.3, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0.15);
+    squash(0.75, 1.18, 0.82, 0.2);
+    face(0.8, "smile");
+    armR(0.8, -70, 0.15);
+    armR(0.95, 0, 0.15, "power1.inOut");
+    look(0.9, -2, 6);
+    hop(1.03, 34);
+    face(1.5, "delight");
+    dive(1.8, 606, 658);
+
+    // ---- Quick Check ----
+    emerge(3.7, 720, 400);
+    face(3.7, "smile");
+    look(4.6, -4, 4);
+    tl.to(P, { rotation: -12, duration: 0.2, ease: "power2.out" }, 5.1);
+    armL(5.1, 28, 0.2);
+    armL(5.32, 40, 0.06, "power2.in");
+    armL(5.45, 0, 0.3, "power2.inOut");
+    tl.to(P, { rotation: 0, duration: 0.18, ease: "power2.inOut" }, 5.45);
+    fly(5.65, 0.75, 1500, 650, 12);
+    look(6.4, -5, 0, 0.3);
+    blink(7.0);
+    // the wrong try: a jolt, a squash, then thinking
+    face(8.15, "oh");
+    tl.to(S, { scaleX: 0.9, scaleY: 1.12, transformOrigin: "110px 190px", duration: 0.1, ease: "power2.out" }, 8.15);
+    squash(8.3, 1.14, 0.86);
+    face(8.75, "think");
+    look(8.75, -5, -4, 0.3);
+    tl.to(P, { rotation: -8, duration: 0.4, ease: "sine.inOut" }, 8.8);
+    tl.to(P, { rotation: 0, duration: 0.3, ease: "sine.inOut" }, 9.25);
+    // to the counters, acting out the hint
+    face(9.6, "smile");
+    fly(9.6, 0.8, 1350, 700, -10);
+    look(10.4, -5, 2);
+    armL(11.1, 35, 0.25);
+    armL(11.5, 0, 0.3, "power2.inOut");
+    armR(11.2, -30, 0.25);
+    armR(11.6, 0, 0.3, "power2.inOut");
+    blink(12.2);
+    armL(12.7, 40, 0.25);
+    armL(13.2, 0, 0.3, "power2.inOut");
+    face(12.8, "think");
+    // the right answer: joy
+    face(15.55, "delight");
+    hop(15.5, 70);
+    armL(15.6, 60, 0.2);
+    armR(15.6, -60, 0.2);
+    armL(16.4, 0, 0.4, "power2.inOut");
+    armR(16.4, 0, 0.4, "power2.inOut");
+    face(17.4, "smile");
+    blink(18.2);
+    // stuck on the next one: Pip points at Help
+    face(19.4, "think");
+    look(19.4, -5, 5, 0.3);
+    face(20.6, "smile");
+    fly(20.6, 1.0, 450, 836, 14);
+    armL(21.7, -20, 0.3);
+    blink(24.5);
+    tl.to(P, { rotation: -14, duration: 0.15, ease: "power2.out" }, 25.9);
+    armL(25.95, -32, 0.08, "power2.in");
+    dive(26.2, 301, 902);
+
+    // ---- Help ----
+    emerge(27.9, 1560, 600);
+    armL(27.9, 0, 0.2);
+    look(28.8, -5, -1);
+    blink(30.0);
+    face(31.3, "delight");
+    hop(31.3, 30);
+    face(32.6, "smile");
+    fly(33.3, 0.6, 1545, 740, 6);
+    look(34.2, -2, -6, 0.3);
+    tl.to(P, { y: "+=10", duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1 }, 35.4);
+    tl.to(P, { y: "+=10", duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1 }, 36.2);
+    look(37.2, 3, 2, 0.3);
+    face(37.3, "delight");
+    hop(37.4, 26);
+    face(38.3, "smile");
+    blink(38.9);
+    fly(40.1, 0.9, 440, 390, 14);
+    look(40.9, -5, 0);
+    armL(41.05, 26, 0.25);
+    tl.to(P, { rotation: -12, duration: 0.15, ease: "power2.out" }, 41.45);
+    armL(41.5, 40, 0.08, "power2.in");
+    dive(41.75, 301, 390);
+
+    // ---- Badge: Pip carries the badge in and drops it into place ----
+    tl.set(P, { x: 1960, y: 120, scale: 1, rotation: 0, opacity: 1 }, 46.1);
+    tl.set(D, { x: 1960, y: 238, opacity: 1, scale: 1 }, 46.1);
+    armL(46.1, -55, 0.2);
+    armR(46.1, 55, 0.2);
+    look(46.1, -4, 5);
+    blink(46.9);
+    fly(46.2, 1.8, 768, 470, -10, true);
+    tl.to(P, { y: "-=8", duration: 0.25, ease: "sine.inOut", yoyo: true, repeat: 1 }, 48.0);
+    face(48.45, "oh");
+    armL(48.5, 10, 0.2);
+    armR(48.5, -10, 0.2);
+    tl.to(D, { y: 613, rotation: 20, duration: 0.45, ease: "power2.in" }, 48.53);
+    tl.to(D, { scale: 1.15, duration: 0.06 }, 48.98);
+    tl.to(D, { opacity: 0, duration: 0.15 }, 49.04);
+    tl.to(P, { y: 440, duration: 0.3, ease: "power2.out" }, 48.55);
+    face(49.0, "delight");
+    armL(49.1, 0, 0.3, "power2.inOut");
+    armR(49.1, 0, 0.3, "power2.inOut");
+    fly(49.5, 0.7, 1090, 560, 8);
+    hop(50.4, 36);
+    hop(51.5, 36);
+    armR(51.8, -75, 0.2);
+    armR(52.05, -45, 0.15, "power1.inOut");
+    armR(52.2, -75, 0.15, "power1.inOut");
+    armR(52.4, 0, 0.25, "power1.inOut");
+    face(52.5, "smile");
+    blink(52.8);
+    look(55.4, 0, 0, 0.3);
+    blink(57.0);
+
+    // ---- End card: Pip settles on top of the phone and waves ----
+    fly(58.9, 1.1, 1466, 150, -12);
+    squash(60.0, 1.12, 0.88);
+    face(60.3, "delight");
+    armR(60.4, -80, 0.2);
+    armR(60.6, -45, 0.18, "power1.inOut");
+    armR(60.78, -80, 0.18, "power1.inOut");
+    armR(60.96, -45, 0.18, "power1.inOut");
+    armR(61.14, -80, 0.18, "power1.inOut");
+    armR(61.5, 0, 0.3, "power1.inOut");
+    face(61.6, "smile");
+    look(62.4, -4, 3, 0.3);
+    blink(63.0);
+    look(63.6, 0, 0, 0.3);
+    blink(65.8);
+
+    // Hand-drawn life: the outline boils at 12 fps, the tail sways, Pip breathes. All from timeline time.
+    const V = [[0, -80], [62, -8], [0, 80], [-62, -8]];
+    const jit = (f, i) => {
+      const s = Math.sin(f * 12.9898 + i * 78.233) * 43758.5453;
+      return (s - Math.floor(s) - 0.5) * 3.2;
+    };
+    const el = (id) => document.getElementById(id);
+    const clock = { t: 0 };
+    tl.to(clock, {
+      t: 67,
+      duration: 67,
+      ease: "none",
+      onUpdate() {
+        const t = clock.t, f = Math.floor(t * 12);
+        const v = V.map(([x, y], i) => [x + jit(f, i * 2), y + jit(f, i * 2 + 1)]);
+        const p = (a) => `${a[0].toFixed(1)},${a[1].toFixed(1)}`;
+        el("pip-outline").setAttribute("d", `M${p(v[0])} L${p(v[1])} L${p(v[2])} L${p(v[3])} Z`);
+        el("pip-face-l").setAttribute("d", `M${p(v[0])} L${p(v[2])} L${p(v[3])} Z`);
+        el("pip-face-r").setAttribute("d", `M${p(v[0])} L${p(v[1])} L${p(v[2])} Z`);
+        el("pip-crease").setAttribute("d", `M${p(v[0])} L${p(v[2])}`);
+        el("pip-spar").setAttribute("d", `M${p(v[3])} L${p(v[1])}`);
+        el("pip-tail").setAttribute("transform", `rotate(${(7 * Math.sin(t * 2.6)).toFixed(2)} 0 80)`);
+        el("pip-breath").setAttribute("transform", `translate(0 80) scale(1 ${(1 + 0.018 * Math.sin(t * 3.3)).toFixed(4)}) translate(0 -80)`);
+      },
+    }, 0);
+    window.__timelines["pip"] = tl;
+  </script>
+</template>
