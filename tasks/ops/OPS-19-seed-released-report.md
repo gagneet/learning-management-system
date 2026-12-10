@@ -1,6 +1,6 @@
 # OPS-19 Demo: a released session report
 
-**Status (2026-12-10):** In review. Labels enhancement; milestone 6. Needs a re-seed to show.
+**Status (2026-12-10):** In review: PR #197. Labels enhancement; milestone 6. Needs a re-seed to show.
 
 ## Found
 No seed file wrote a `SessionReport`, so no demo parent could open `/dashboard/parent/reports/[id]` and the parent
