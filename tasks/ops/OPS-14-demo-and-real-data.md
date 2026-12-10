@@ -1,6 +1,6 @@
 # OPS-14 Keep demo data apart from the real organisation
 
-**Status (2026-12-10):** Part 1 in review: PR #TBD; part 2 needs the owner (demo address, second database). Decided in
+**Status (2026-12-10):** Part 1 in review: PR #184; part 2 needs the owner (demo address, second database). Decided in
 `tasks/DECISIONS-2026-12-10.md` (13). Labels security, database; milestone 5.
 
 ## Found
