@@ -13,8 +13,9 @@ Featuretrace tag: `lesson-plans` (new). Names: add any new name to `lib/curricul
 - Years 1–6 already have 84 Skill Map steps: 6 English and 8 Mathematics per year (`lib/curriculum/english.ts`, `maths.ts`).
   Each is a level lesson (`AgeAssessmentLesson.skillStepId`) with a four-question Quick Check, a hint and a worked solution
   per question, and a printable Practice Sheet (CUR-11).
-- Science, Reading and Writing have 6 lessons per band and STEM 5 projects per band (`prisma/seed-level-exercises.ts`), not
-  in the Skill Map and with no curriculum codes (CUR-12).
+- Science, Reading and Writing have 6 lessons per band and STEM 5 projects per band (`prisma/seed-level-exercises.ts`). CUR-12
+  makes each a Skill Map step with v9.0 codes (`lib/curriculum/bands.ts`, codes such as `SC-BIO-FA`); their plans are keyed
+  by those step codes and fit 45 minutes.
 - `AgeAssessmentLesson.contentData` (Json, nullable) is unused by the screens. `POST /api/v1/assessment-levels/[id]/lessons`
   already writes centre-authored lessons, which supersede the platform lesson with the same key for that centre
   (`lib/academic/curriculum.ts`).

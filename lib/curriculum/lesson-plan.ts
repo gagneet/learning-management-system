@@ -6,6 +6,7 @@
 //          lib/academic/curriculum.ts
 // Tests: tests/api/lesson-plan.test.ts
 import type { Prisma } from "@prisma/client";
+import { BAND_LESSON_MINUTES, BAND_STEPS, bandStepCode } from "./bands";
 import { ALL_STEPS } from "./index";
 import { PLATFORM_PLANS } from "./plans";
 import { codeOf } from "./skill-map";
@@ -194,11 +195,12 @@ export function lessonPlanOf(row: PlanRow, platform: Readonly<Record<string, Les
 
 /** Every problem with a set of platform plans: unknown step codes, and plans that don't parse within their lesson's minutes. */
 export function platformPlanErrors(plans: Readonly<Record<string, LessonPlan>>): string[] {
-  const steps = new Map(ALL_STEPS.map((s) => [codeOf(s), s]));
+  // Step code → the minutes of its lesson: a year step's lesson time, or a band lesson's (Science, Reading, Writing, STEM).
+  const minutes = new Map([...ALL_STEPS.map((s) => [codeOf(s), lessonMinutes(s.year)] as const), ...BAND_STEPS.map((s) => [bandStepCode(s), BAND_LESSON_MINUTES] as const)]);
   return Object.entries(plans).flatMap(([code, plan]) => {
-    const step = steps.get(code);
-    if (!step) return [`${code} is not a Skill Map step`];
-    const r = parseLessonPlan(plan, lessonMinutes(step.year));
+    const max = minutes.get(code);
+    if (max === undefined) return [`${code} is not a Skill Map step`];
+    const r = parseLessonPlan(plan, max);
     return r.ok ? [] : r.errors.map((e) => `${code}: ${e}`);
   });
 }
