@@ -187,7 +187,7 @@ export const MATHS_5_PLANS: Record<string, LessonPlan> = {
     },
     teach: {
       explain:
-        "The denominator tells us the size of the parts. When two fractions have the same denominator, the parts are the same size, so we only add or take away the numerators. The denominator does not change: 3 eighths and 2 eighths make 5 eighths, just as 3 apples and 2 apples make 5 apples. If the answer has more parts than make one whole, write it as a mixed numeral: 7/5 is 5/5 and 2/5 more, so 1 2/5. To take a fraction from 1, write the whole as a fraction first: 1 is 10/10.",
+        "The denominator tells us the size of the parts. When two fractions have the same denominator, the parts are the same size, so we only add or take away the numerators. The denominator does not change: 3 eighths and 2 eighths make 5 eighths, just as 3 apples and 2 apples make 5 apples. If the answer has more parts than make one whole, write it as a mixed numeral: 7/5 is 5/5 and 2/5 more, so 1 2/5. To take a fraction from 1, first write 1 with the same denominator: 1 is 10/10 when taking away tenths, and 8/8 when taking away eighths.",
       workedExamples: [
         {
           problem: "With fraction strips cut into eighths, show 3/8 of a pizza and then add 4/8 more.",
