@@ -15,8 +15,6 @@ failed notification never fails the action that caused it.
   `api/tickets`, `api/tickets/[id]/comments`, `api/v1/student-placements/[id]/lesson-completions`,
   `api/v1/promotion-tests/[id]/attempts`, `lib/academic/lesson-progress.ts`, `lib/tutoring/session-report-db.ts`,
   `lib/rewards/badges.ts`, `scripts/remindUnresolvedSessions.ts`.
-- `POST /api/v1/help-requests` (used by the student help page and the workspace) notifies the session's tutor
-  (`HELP_REQUEST`), as the older academic route already does.
 - Delete the nine templates nothing sends (`HOMEWORK_SUBMITTED`, `HOMEWORK_GRADED`, `SESSION_STARTING`,
   `SESSION_CANCELLED`, `PARENT_MESSAGE`, `TUTOR_NOTE`, `GOAL_ACHIEVED`, `AWARD_REDEEMED`, `AWARD_FULFILLED`).
   A type comes back with its first sender.
@@ -32,6 +30,7 @@ failed notification never fails the action that caused it.
 - Negative: a database error in `notify` resolves to 0 and logs, it does not throw; `POST /api/notifications` is gone
   (no export); no file outside the helper writes `prisma.notification.create`/`createMany`.
 - Positive: `notify` writes title, message, link, priority from the template; `notifyAll` writes all rows in one call;
-  a student's help request through `/api/v1/help-requests` notifies the session tutor with a link to the request.
+  a help request (`/api/v1/help-requests` re-exports the academic route) still notifies the session tutor with a
+  link to the request.
 - Edge: `notifyAll([])` writes nothing; `extra` replaces the stored data but not the message; existing route tests
   (absences, tickets, badges, session report, unresolved sessions, lesson progress) still pass unchanged.
