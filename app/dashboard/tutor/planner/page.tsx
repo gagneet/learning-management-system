@@ -1,5 +1,6 @@
 // @featuretrace:tutoring-plan — Tutor planner: students with their levels, a live preview of each plan, and the level-lesson library.
 // @featuretrace:booking-conflicts — The planner gets each student's sessions for the next 12 weeks, so the picker can mark who is busy.
+// @featuretrace:lesson-plans — LP-2: a library lesson with a plan (the resolved lesson's, centre copy first) offers "Plan".
 // Layer: frontend
 // Data flow: auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions
 //            for the next 12 weeks) → SessionPlannerClient → PlanSessionForm (centre-scoped)
@@ -9,7 +10,6 @@
 //          app/api/academic/sessions/manage/route.ts
 //          lib/tutoring/booking-conflicts.ts
 // Tests: tests/api/booking-conflicts.test.ts
-// @featuretrace:lesson-plans — LP-2: a library lesson with a plan (the resolved lesson's, centre copy first) offers "Plan".
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";

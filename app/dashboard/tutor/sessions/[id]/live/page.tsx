@@ -1,11 +1,11 @@
 // @featuretrace:tutoring-console — Live tutor console: loads every enrolled student's state; ?focus= opens one student.
+// @featuretrace:lesson-plans — LP-2: the focused student's level lessons that have a plan get a "Plan" button (side panel).
 // Layer: frontend
 // Data flow: auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins + register
 //            → studentState/sortByNeed/studentLocation/waitMinutes/hasArrived/suggestPresent/currentPresence → TutorConsole (centre-scoped)
 // Related: lib/tutoring/console.ts
 //          components/tutoring/TutorConsole.tsx
 //          components/tutoring/ConsoleParts.tsx
-// @featuretrace:lesson-plans — LP-2: the focused student's level lessons that have a plan get a "Plan" button (side panel).
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
