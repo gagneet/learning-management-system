@@ -1,6 +1,6 @@
 # NOT-4 Confirm in place, not in a browser dialog
 
-**Status (2026-12-10):** In review: PR #TBD.
+**Status (2026-12-10):** In review: PR #198.
 
 ## Goal
 One-way actions ask "Are you sure?" the same way everywhere, in the page's own style.

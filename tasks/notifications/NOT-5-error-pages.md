@@ -1,6 +1,6 @@
 # NOT-5 Error and not-found pages
 
-**Status (2026-12-10):** In review: PR #TBD.
+**Status (2026-12-10):** In review: PR #199.
 
 Built as scoped, with two notes: Help links to the public `/support` page (there is no in-app help page), and no
 `app/global-error.tsx` (it only catches a crash in the root layout itself, which has no data; the framework page is
