@@ -35,8 +35,6 @@ export default async function TicketDetailPage({
   if (!session) redirect("/login");
   const { user } = session;
   if (!allowedRoles.includes(user.role as Role)) redirect("/dashboard");
-  const timeZone = await centreTimezone(user.centerId);
-  const stamp = (d: Date) => formatInZone(d, timeZone, "dateTime");
 
   const canViewAll = hasPermission(session, Permissions.TICKET_VIEW_ALL);
   const ticket = await prisma.ticket.findUnique({
@@ -54,6 +52,9 @@ export default async function TicketDetailPage({
   // 404 (not 403) so ticket ids from other centres/users aren't confirmable.
   if (!ticket || (user.role !== "SUPER_ADMIN" && ticket.centreId !== user.centerId)) notFound();
   if (!canViewAll && ticket.createdById !== user.id && ticket.assignedToId !== user.id) notFound();
+  // OPS-12: the ticket's own centre zone (a super admin opens tickets from every centre).
+  const timeZone = await centreTimezone(ticket.centreId);
+  const stamp = (d: Date) => formatInZone(d, timeZone, "dateTime");
 
   const canUpdate = hasPermission(session, Permissions.TICKET_UPDATE);
   const canAssign = hasPermission(session, Permissions.TICKET_ASSIGN);

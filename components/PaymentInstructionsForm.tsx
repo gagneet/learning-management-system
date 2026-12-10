@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { SaveBar, inputClass, labelClass, primaryButton } from "@/components/templates";
 import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
 import type { PaymentInstructions } from "@/lib/payment-instructions";
+import { centreQuery } from "@/lib/tenancy";
 
 const FIELDS: { key: keyof PaymentInstructions; label: string; hint?: string; inputMode?: "numeric" }[] = [
   { key: "accountName", label: "Account name" },
@@ -17,7 +18,7 @@ const FIELDS: { key: keyof PaymentInstructions; label: string; hint?: string; in
   { key: "bpayBillerCode", label: "BPAY biller code (optional)", inputMode: "numeric" },
 ];
 
-export default function PaymentInstructionsForm({ initial }: { initial: PaymentInstructions }) {
+export default function PaymentInstructionsForm({ initial, centreId }: { initial: PaymentInstructions; centreId?: string }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const [status, setStatus] = useState<SaveState>({ kind: "idle" });
@@ -26,7 +27,7 @@ export default function PaymentInstructionsForm({ initial }: { initial: PaymentI
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus({ kind: "saving" });
-    const res = await fetch("/api/academic/centre-settings/payment", {
+    const res = await fetch(`/api/academic/centre-settings/payment${centreQuery(centreId)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(v),

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { SaveBar, inputClass, labelClass, primaryButton } from "@/components/templates";
 import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
 import type { Bands, MasteryRules, RuleKey } from "@/lib/tutoring/mastery-rules";
+import { centreQuery } from "@/lib/tenancy";
 
 const KEYS: RuleKey[] = ["passMark", "timeFactor"];
 const LABEL: Record<RuleKey, string> = { passMark: "Pass mark (%)", timeFactor: "Time allowed (× planned)" };
@@ -17,7 +18,7 @@ const num = (s: string) => (s === "" ? null : Number(s));
 
 type Props =
   | { scope: "organisation"; initial: Bands }
-  | { scope: "centre"; initial: Partial<MasteryRules>; band: Bands; standard: MasteryRules }
+  | { scope: "centre"; initial: Partial<MasteryRules>; band: Bands; standard: MasteryRules; centreId?: string }
   | { scope: "student"; studentId: string; initial: Partial<MasteryRules>; band: Bands; standard: MasteryRules };
 
 export default function MasteryRulesForm(props: Props) {
@@ -38,7 +39,7 @@ export default function MasteryRulesForm(props: Props) {
     props.scope === "organisation"
       ? "/api/academic/platform-settings/mastery-rules"
       : props.scope === "centre"
-        ? "/api/academic/centre-settings/mastery-rules"
+        ? `/api/academic/centre-settings/mastery-rules${centreQuery(props.centreId)}`
         : `/api/academic/students/${props.studentId}/mastery-rules`;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {

@@ -183,8 +183,8 @@ describe("Today in the centre (supervisors)", () => {
     expect(where.centreId).toBe("c1");
   });
 
-  it("supervisors and centre admins get a Today card; finance, students and parents don't", () => {
-    for (const role of ["CENTER_SUPERVISOR", "CENTER_ADMIN"] as const) {
+  it("supervisors, centre admins and (OPS-12) super admins get a Today card; finance, students and parents don't", () => {
+    for (const role of ["CENTER_SUPERVISOR", "CENTER_ADMIN", "SUPER_ADMIN"] as const) {
       expect(getActionCardsForRole(role).find((c) => c.href === "/dashboard/supervisor/today")?.title, role).toBe("Today in the centre");
     }
     for (const role of ["FINANCE_ADMIN", "STUDENT", "PARENT", "ASSESSOR"] as const) {

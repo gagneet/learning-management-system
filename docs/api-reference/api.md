@@ -362,6 +362,18 @@ deactivated accounts all get the same 410 `{ "error" }`. The link is marked used
 (`updateMany` where `usedAt` is null), so a second accept gets 410. 200 `{ "ok": true }`; the page then opens
 `/login?password=set`. Audited as an update of the user (no password). Page: `/invite/{token}`.
 
+#### POST /api/auth/forgot-password (no sign-in; OPS-11)
+404 `{ "error": "Not found" }` unless `EMAIL_SERVER_HOST` and `NEXTAUTH_URL` are set. Body `{ "email" }`. Always 200
+`{ "message": "If that address has an account, we've emailed a link to set a new password. It works once, for 30 minutes." }`:
+the same for a known, unknown, deactivated or rate-limited address and for a malformed body. All work runs after the
+response (`after()`), so timing doesn't depend on the address either: each request is stored in `PasswordResetRequest`
+(user id or null, client IP from `clientIp`; no address), then, for an active account under both limits (3 an hour per
+account, 10 an hour per IP, counted from those rows across processes; no lockout), older unused invitations for the person
+expire, a new `Invitation` (sha256 only, `createdById` = the person, 30 minutes) is created, the link
+`{NEXTAUTH_URL}/invite/{token}` is emailed and the request is audited (`Invitation` create, no token). Unknown addresses
+leave no audit row. Page: `/forgot-password`. Accepting the link is `POST /api/invitations/accept`, which also sets
+`User.passwordChangedAt`: sessions signed in before it end at their next refresh (within 5 minutes).
+
 #### POST /api/v1/people/import
 Centre admin, supervisor (and super admin, in their session's centre). Body `{ "csv", "mode": "dry-run" | "apply" }`. Columns:
 `parent_name, parent_email, parent_phone (optional), student_name, student_email, date_of_birth (YYYY-MM-DD), school_year
@@ -536,6 +548,31 @@ Audited (`Course`, before/after status). `centreId` in the body → 403.
 `gradeMin` / `gradeMax` are school years: `0` = Foundation … `12` = Year 12, blank/null = no limit (numbers or numeric
 strings). Outside that range → 400; From Year after To Year → 400 `"From Year must be the same as or before To Year."`. On
 PATCH a single end is checked against the stored other end. Error words now say "tutor" and "centre".
+
+---
+
+## OPS-12 changes (super admin across centres)
+
+#### PUT /api/academic/centre-settings · …/terms · …/session-close · …/mastery-rules · …/session-reports · …/gamification · …/payment · …/supervisor-money · …/privacy
+New optional query `?centreId=` (never in the body: `centreId` in the body is still 403). A super admin's write goes to
+that centre and is audited with its `centreId`; unknown centre → 404 `{ "error": "Centre not found" }`. Any other role's
+`?centreId=` is ignored (their own centre, via `getCentreIdForQuery`). Without it, the session's centre as before.
+
+#### Pages (no API change)
+`/dashboard/supervisor/fees`, `/dashboard/supervisor/transactions`, `/dashboard/supervisor/tickets` and
+`/dashboard/supervisor/governance/audit` take `?centreId=` (a super admin: that centre, an unknown one = every centre;
+anyone else: ignored). `/admin/settings` and `/dashboard/supervisor/today` take `?centreId=` as the picked centre (a super
+admin; default the home centre). `/dashboard/supervisor/today` is now open to a super admin.
+
+---
+
+## OPS-13 changes (centre admins decide refunds)
+
+#### POST /api/finance/refunds/[id]/approve · POST /api/finance/refunds/[id]/reject
+`FINANCE_REFUND_APPROVE` now includes centre admins (finance admin, centre admin, super admin). Rules unchanged: 403 for
+the caller's own request or another centre's refund (a super admin any centre). A refund that is no longer PENDING (for
+example decided by someone else a moment earlier) now answers **409** `{ "error": "Refund is not in PENDING status" }`
+(was 400). Audited as before.
 
 ---
 

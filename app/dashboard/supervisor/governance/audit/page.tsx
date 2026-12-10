@@ -3,6 +3,8 @@
 // Layer: frontend
 // Data flow: searchParams → where (centre) → AuditEvent rows → table
 // Related: lib/audit.ts, app/dashboard/supervisor/governance/approvals/page.tsx
+// @featuretrace:super-admin-scope — OPS-12: a super admin reads every centre's audit events (Centre column, Centre filter
+// ?centreId=); each row is stamped in its own centre's zone.
 // @featuretrace:centre-time — Audit rows stamped in the centre zone; From/To are the centre's calendar days (dayRange), not UTC days.
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -17,13 +19,14 @@ import { DataTable, ListPage, TH } from "@/components/templates";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 import { dayRange } from "@/lib/list-specs";
+import { centreOptions, centreScope } from "@/lib/centre-scope";
 
 const ACTIONS = ["CREATE", "UPDATE", "DELETE", "APPROVE", "REJECT", "ESCALATE"] as const satisfies readonly AuditAction[];
 const PER_PAGE = 50;
 /** Dense rows: the log is scanned, not read. */
 const DENSE = "px-4 py-2 align-top text-[13px] text-ink dark:text-gray-100";
 
-type Filters = { action?: string; resourceType?: string; userId?: string; from?: string; to?: string; page?: string };
+type Filters = { centreId?: string; action?: string; resourceType?: string; userId?: string; from?: string; to?: string; page?: string };
 
 const asRecord = (v: Prisma.JsonValue | null): Record<string, unknown> =>
   v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : v == null ? {} : { value: v };
@@ -34,9 +37,14 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   if (!session) redirect("/login");
   const { user } = session;
   if (!hasPermission(session, Permissions.AUDIT_VIEW)) redirect("/dashboard");
-  const timeZone = await centreTimezone(user.centerId);
-
   const f = await searchParams;
+  // OPS-12: undefined = every centre (a super admin with no centre filter); everyone else is held to their own centre.
+  const centres = await centreOptions(session);
+  const centreId = centreScope(session, typeof f.centreId === "string" ? f.centreId : undefined, centres);
+  const centreName = new Map(centres.map((c) => [c.id, c.name]));
+  const showCentre = centres.length > 0 && !centreId;
+  const timeZone = await centreTimezone(centreId ?? user.centerId);
+  const tzOf = (id: string | null) => centres.find((c) => c.id === id)?.timezone ?? timeZone;
   const action = ACTIONS.find((a) => a === f.action);
   // From/To are the centre's calendar days (WF-1), not UTC days.
   const createdAt = dayRange(f.from, f.to, timeZone);
@@ -45,7 +53,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   const page = Math.max(1, Number.parseInt(f.page ?? "1", 10) || 1);
 
   const where: Prisma.AuditEventWhereInput = {
-    centreId: user.centerId,
+    centreId,
     ...(action && { action }),
     ...(f.resourceType && { resourceType: f.resourceType }),
     ...(f.userId && { userId: f.userId }),
@@ -55,8 +63,8 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   const [events, total, resourceTypes, actors] = await Promise.all([
     prisma.auditEvent.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE }),
     prisma.auditEvent.count({ where }),
-    prisma.auditEvent.findMany({ where: { centreId: user.centerId }, distinct: ["resourceType"], select: { resourceType: true }, orderBy: { resourceType: "asc" } }),
-    prisma.auditEvent.findMany({ where: { centreId: user.centerId }, distinct: ["userId"], select: { userId: true, userName: true }, orderBy: { userName: "asc" } }),
+    prisma.auditEvent.findMany({ where: { centreId }, distinct: ["resourceType"], select: { resourceType: true }, orderBy: { resourceType: "asc" } }),
+    prisma.auditEvent.findMany({ where: { centreId }, distinct: ["userId"], select: { userId: true, userName: true }, orderBy: { userName: "asc" } }),
   ]);
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
   const pageHref = (p: number) => {
@@ -73,17 +81,26 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
     REJECT: "bg-[#FDECEA] text-[#9B2A20] dark:bg-red-950/60 dark:text-red-200",
     ESCALATE: "bg-[#FDF1E6] text-[#7E3D12] dark:bg-orange-950/60 dark:text-orange-200",
   };
-  const filtered = Boolean(action || f.resourceType || f.userId || from || to);
+  const filtered = Boolean(centreId && centres.length > 0) || Boolean(action || f.resourceType || f.userId || from || to);
 
   return (
     <ListPage
       eyebrow="Governance"
       title="Audit Log"
-      description="Every privileged change in your centre, newest first."
+      description={`Every privileged change in ${centres.length === 0 ? "your centre" : centreId ? centreName.get(centreId) : "every centre"}, newest first.`}
       actions={<Link href="/dashboard/supervisor/governance/approvals" className={textLink}>Approvals</Link>}
       toolbar={
         <>
           <form method="get" className={`${card} flex flex-wrap items-end gap-3 p-4`} aria-label="Filter audit log">
+            {centres.length > 0 && (
+              <label className={fieldLabel}>
+                Centre
+                <select name="centreId" defaultValue={centreId ?? ""} className={`${field} mt-1 block`}>
+                  <option value="">All centres</option>
+                  {centres.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </label>
+            )}
             <label className={fieldLabel}>
               Action
               <select name="action" defaultValue={action ?? ""} className={`${field} mt-1 block`}>
@@ -140,6 +157,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
               <th scope="col" className={`${TH} w-[170px]`}>Time</th>
               <th scope="col" className={`${TH} w-[100px]`}>Action</th>
               <th scope="col" className={TH}>Resource</th>
+              {showCentre && <th scope="col" className={TH}>Centre</th>}
               <th scope="col" className={TH}>By</th>
               <th scope="col" className={`${TH} w-[260px]`}>Changes</th>
             </tr>
@@ -152,12 +170,13 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
               const changed = keys.filter((k) => show(before[k]) !== show(after[k]));
               return (
                 <tr key={e.id}>
-                  <td className={`${DENSE} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{formatInZone(e.createdAt, timeZone, "stamp")}</td>
+                  <td className={`${DENSE} whitespace-nowrap font-mono text-xs text-ink-2 dark:text-gray-300`}>{formatInZone(e.createdAt, tzOf(e.centreId), "stamp")}</td>
                   <td className={DENSE}><span className={`${badge} ${actionTone[e.action] ?? "bg-subtle text-ink-2"}`}>{label(e.action)}</span></td>
                   <td className={DENSE}>
                     <span className="font-medium">{e.resourceType}</span>
                     <span className="block break-all font-mono text-[11px] text-ink-3 dark:text-gray-400">{e.resourceId}</span>
                   </td>
+                  {showCentre && <td className={DENSE}>{(e.centreId && centreName.get(e.centreId)) ?? "—"}</td>}
                   <td className={DENSE}>
                     {e.userName}
                     <span className="block text-xs text-ink-2 dark:text-gray-300">{label(e.userRole)}</span>

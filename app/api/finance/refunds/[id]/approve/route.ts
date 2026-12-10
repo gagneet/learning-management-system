@@ -1,7 +1,7 @@
 /**
  * Refund Approval API
  *
- * POST /api/finance/refunds/[id]/approve - Approve refund (FINANCE_ADMIN only)
+ * POST /api/finance/refunds/[id]/approve - Approve refund (FINANCE_REFUND_APPROVE: finance admin, centre admin, super admin; never your own request)
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -13,7 +13,7 @@ import { approveRefund, clientIp, errorToResponse } from "@/app/api/finance/_lib
 
 /**
  * POST /api/finance/refunds/[id]/approve
- * Approve refund (FINANCE_ADMIN only)
+ * Approve refund (FINANCE_REFUND_APPROVE: finance admin, centre admin, super admin; never your own request)
  */
 export async function POST(
   request: NextRequest,
@@ -50,7 +50,7 @@ export async function POST(
     if (!result) {
       return NextResponse.json(
         { error: "Refund is not in PENDING status" },
-        { status: 400 }
+        { status: 409 }
       );
     }
 

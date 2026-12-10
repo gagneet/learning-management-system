@@ -5,6 +5,8 @@
 // sorted and paged (UX-7b), with a Decimal sum of every matching row in the footer.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(TRANSACTIONS_SPEC) → paymentsWhere / refundsWhere (centre) → tables
+// @featuretrace:super-admin-scope — OPS-12: a super admin sees every centre's payments and refunds (Centre column, Centre filter
+// ?centreId=) and may still decide refunds in any centre.
 // Related: lib/list-specs.ts, components/list/*
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
@@ -14,6 +16,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasAnyPermission, hasPermission, Permissions } from "@/lib/rbac";
 import { centreTimezone } from "@/lib/academic/route-helpers";
+import { centreOptions, centreScope } from "@/lib/centre-scope";
 import { listHref, listState, parseListParams, type SearchParams } from "@/lib/list-params";
 import { TRANSACTIONS_SPEC, paymentsWhere, refundsWhere } from "@/lib/list-specs";
 import ListToolbar, { field, fieldLabel, textLink } from "@/components/list/ListToolbar";
@@ -30,25 +33,31 @@ const words = (v: string) => v.replace(/_/g, " ").toLowerCase();
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session) redirect("/login");
-  // A supervisor reads payments and refunds while their centre has supervisorCanSeeMoney on (D5); approving stays finance-only.
+  // A supervisor reads payments and refunds while their centre has supervisorCanSeeMoney on (D5); deciding refunds needs FINANCE_REFUND_APPROVE (finance admin, centre admin).
   const supervisorReads = session.user.role === "CENTER_SUPERVISOR" && (await canViewCentreMoney(session));
   if (!supervisorReads && !hasAnyPermission(session, [Permissions.FINANCE_PAYMENT_VIEW, Permissions.FINANCE_REFUND_VIEW])) {
     redirect("/dashboard");
   }
 
   const { user } = session;
-  const centreId = user.centerId;
   const canViewPayments = supervisorReads || hasPermission(session, Permissions.FINANCE_PAYMENT_VIEW);
   const canViewRefunds = supervisorReads || hasPermission(session, Permissions.FINANCE_REFUND_VIEW);
   const canApprove = hasPermission(session, Permissions.FINANCE_REFUND_APPROVE);
 
   const p = parseListParams(await searchParams, TRANSACTIONS_SPEC);
+  // OPS-12: undefined = every centre (a super admin with no centre filter); everyone else is held to their own centre.
+  const centres = await centreOptions(session);
+  const centreId = centreScope(session, p.filters.centreId, centres);
+  const centreName = new Map(centres.map((c) => [c.id, c.name]));
+  const showCentre = centres.length > 0 && !centreId;
+  const extra = showCentre ? 1 : 0;
   // A view the viewer can't see falls back to the one they can.
   const view = (p.filters.view === "payments" && canViewPayments) || !canViewRefunds ? "payments" : "refunds";
   const { current, filtered, stateKey } = listState(p, TRANSACTIONS_SPEC);
   // Choosing the Payments view isn't narrowing the list.
   const narrowed = filtered && (p.q !== "" || Object.entries(p.filters).some(([k, v]) => k !== "view" && v));
-  const tz = await centreTimezone(centreId);
+  const tz = await centreTimezone(centreId ?? user.centerId);
+  const tzOf = (id: string) => centres.find((c) => c.id === id)?.timezone ?? tz;
   const pw = paymentsWhere(centreId, p, tz);
   const rw = refundsWhere(centreId, p, tz);
 
@@ -126,7 +135,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
           {views.length > 1 && (
             <nav aria-label="Show" className="inline-flex w-fit gap-0.5 rounded-[10px] bg-subtle p-[3px] dark:bg-gray-700">
               {views.map(([v, label]) => (
-                <Link key={v} href={listHref(BASE, {}, v === "refunds" ? {} : { view: v })} aria-current={view === v ? "page" : undefined} className={tab(view === v)}>
+                <Link key={v} href={listHref(BASE, { centreId: current.centreId }, v === "refunds" ? {} : { view: v })} aria-current={view === v ? "page" : undefined} className={tab(view === v)}>
                   {label}
                 </Link>
               ))}
@@ -141,11 +150,14 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             filtered={narrowed}
             total={total}
             noun={view === "payments" ? ["payment", "payments"] : ["refund", "refunds"]}
-            selects={
-              view === "payments"
+            selects={[
+              ...(view === "payments"
                 ? [{ name: "method", label: "Method", value: p.filters.method, any: "Any", options: Object.values(PaymentMethod).map((m) => [m, words(m)] as const) }]
-                : [{ name: "status", label: "Status", value: p.filters.status, any: "Any", options: Object.values(RefundStatus).map((m) => [m, words(m)] as const) }]
-            }
+                : [{ name: "status", label: "Status", value: p.filters.status, any: "Any", options: Object.values(RefundStatus).map((m) => [m, words(m)] as const) }]),
+              ...(centres.length > 0
+                ? [{ name: "centreId", label: "Centre", value: centreId, any: "All centres", options: centres.map((c) => [c.id, c.name] as const) }]
+                : []),
+            ]}
           >
             {view === "payments" && <input type="hidden" name="view" value="payments" />}
             <div>
@@ -173,6 +185,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
               <thead>
                 <tr>
                   <th scope="col" className={TH}>Refund</th><th scope="col" className={TH}>Invoice</th><th scope="col" className={TH}>Student</th>
+                  {showCentre && <th scope="col" className={TH}>Centre</th>}
                   {sortHead("Amount", "amount")}<th scope="col" className={TH}>Reason</th>{sortHead("Requested", "date")}
                   <th scope="col" className={TH}>Status</th><th scope="col" className={TH}><span className="sr-only">Actions</span></th>
                 </tr>
@@ -185,11 +198,12 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                       <td className={`${TD} font-mono text-xs`}>{r.refundNumber}</td>
                       <td className={TD}>{invoiceLink(r.payment.invoice.id, r.payment.invoice.invoiceNumber)}</td>
                       <td className={TD}>{r.payment.invoice.studentAccount.student.name}</td>
+                      {showCentre && <td className={TD}>{centreName.get(r.centreId) ?? "—"}</td>}
                       <td className={`${TD} ${num}`}>{money(r.amount.toNumber())}</td>
                       <td className={TD}>{r.reason}</td>
                       <td className={TD}>
                         {r.requestedBy.name}
-                        <span className="block font-mono text-xs text-ink-2 dark:text-gray-300">{shortDate(r.createdAt, tz)}</span>
+                        <span className="block font-mono text-xs text-ink-2 dark:text-gray-300">{shortDate(r.createdAt, tzOf(r.centreId))}</span>
                       </td>
                       <td className={TD}>
                         <span className={statusClass(r.status)}>{statusLabel(r.status)}</span>
@@ -220,7 +234,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                   );
                 })}
               </tbody>
-              {foot(8, 4)}
+              {foot(8 + extra, 4 + extra)}
             </DataTable>
           )}
         </section>
@@ -236,15 +250,17 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
               <thead>
                 <tr>
                   {sortHead("Date", "date")}<th scope="col" className={TH}>Invoice</th><th scope="col" className={TH}>Student</th>
+                  {showCentre && <th scope="col" className={TH}>Centre</th>}
                   {sortHead("Amount", "amount")}<th scope="col" className={TH}>Method</th><th scope="col" className={TH}>Reference</th><th scope="col" className={TH}>Recorded by</th>
                 </tr>
               </thead>
               <tbody>
                 {payments.map((pay) => (
                   <tr key={pay.id}>
-                    <td className={`${TD} font-mono text-xs`}>{shortDate(pay.paymentDate, tz)}</td>
+                    <td className={`${TD} font-mono text-xs`}>{shortDate(pay.paymentDate, tzOf(pay.centreId))}</td>
                     <td className={TD}>{invoiceLink(pay.invoice.id, pay.invoice.invoiceNumber)}</td>
                     <td className={TD}>{pay.invoice.studentAccount.student.name}</td>
+                    {showCentre && <td className={TD}>{centreName.get(pay.centreId) ?? "—"}</td>}
                     <td className={`${TD} ${num}`}>{money(pay.amount.toNumber())}</td>
                     <td className={TD}>{statusLabel(pay.method)}</td>
                     <td className={`${TD} font-mono text-xs`}>{pay.reference ?? "—"}</td>
@@ -252,7 +268,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                   </tr>
                 ))}
               </tbody>
-              {foot(7, 4)}
+              {foot(7 + extra, 4 + extra)}
             </DataTable>
           )}
         </section>

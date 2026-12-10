@@ -8,8 +8,9 @@ import { useRouter } from "next/navigation";
 import { SaveBar, primaryButton } from "@/components/templates";
 import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
 import { checkBox, checkHint, checkRow } from "@/components/GamificationSettingsForm";
+import { centreQuery } from "@/lib/tenancy";
 
-export default function SupervisorMoneyForm({ initial }: { initial: boolean }) {
+export default function SupervisorMoneyForm({ initial, centreId }: { initial: boolean; centreId?: string }) {
   const router = useRouter();
   const [on, setOn] = useState(initial);
   const [status, setStatus] = useState<SaveState>({ kind: "idle" });
@@ -17,7 +18,7 @@ export default function SupervisorMoneyForm({ initial }: { initial: boolean }) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus({ kind: "saving" });
-    const res = await fetch("/api/academic/centre-settings/supervisor-money", {
+    const res = await fetch(`/api/academic/centre-settings/supervisor-money${centreQuery(centreId)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ supervisorCanSeeMoney: on }),

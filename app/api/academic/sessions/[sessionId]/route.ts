@@ -321,7 +321,8 @@ export async function PUT(
         status: updatedSession.status,
         ...(overlapAccepted.length > 0 && { overlapAccepted }),
       },
-      user.centerId,
+      // OPS-12: the session's own centre (a super admin may act on another centre's session from Today in the centre).
+      existingSession.centreId ?? user.centerId,
       clientIp(request)
     );
 

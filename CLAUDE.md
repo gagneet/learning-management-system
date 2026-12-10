@@ -394,6 +394,7 @@ validateCentreAccess(session, resource.centreId);
 
 ### Seeding
 - Run `npm run db:seed` to populate database with demo data
+- The seed deletes every row of about 50 tables first, so it refuses (exit 1, nothing deleted) when any centre is not a demo centre (OPS-14, `prisma/seed-guard.ts`). Demo = `Center.settings.demo: true`, written by the seed; the seed's own slugs (`main-campus`, `online-campus`) with no `demo` key also count, for centres made before the mark. `SEED_ALLOW_REAL_DATA=1` overrides, on a throwaway copy only. `npm run seed:check` lists unmarked centres
 - Creates centers, users (all roles), courses, modules, lessons
 - Demo credentials are in README.md
 
