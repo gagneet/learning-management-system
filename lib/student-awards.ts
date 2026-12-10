@@ -8,12 +8,13 @@
 import type { BadgeCategory, RedemptionStatus, TuitionSubject } from "@prisma/client";
 import { SUBJECT_NAME } from "@/lib/student-home";
 import { XP_AWARDS, readBadgeCriteria, type BadgeRule } from "@/lib/config/gamification";
+import { TERMS } from "@/lib/curriculum/terms";
 
 /** How points are earned (research rule 1); the same amounts as XP_AWARDS in lib/config/gamification.ts. */
 export const MASTERY_RULES: ReadonlyArray<{ points: number; label: string }> = [
   { points: XP_AWARDS.LESSON_MASTERED, label: "lesson or homework mastered" },
   { points: XP_AWARDS.GOAL_REACHED, label: "goal reached" },
-  { points: XP_AWARDS.PROMOTION_PASSED, label: "promotion test passed" },
+  { points: XP_AWARDS.PROMOTION_PASSED, label: `${TERMS.levelTest} passed` },
   { points: XP_AWARDS.TUTOR_STAR, label: "star from your tutor" },
 ];
 
@@ -73,7 +74,7 @@ export function certificates(
       return {
         id: l.placementId,
         title: `${l.subjectName} · next level`,
-        detail: l.promotionNext ? "Pass the promotion test" : `${left} lesson${left === 1 ? "" : "s"} to go`,
+        detail: l.promotionNext ? `Pass the ${TERMS.levelTest}` : `${left} lesson${left === 1 ? "" : "s"} to go`,
       };
     }),
   };
