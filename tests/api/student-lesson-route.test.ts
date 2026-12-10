@@ -93,6 +93,16 @@ describe("GET /api/v1/student-lessons/[lessonId]", () => {
     expect(shown).not.toContain('"answer":"7 (3 + 4 = 7)"');
   });
 
+  it("LP-5: the centre's copy replaces the platform lesson for its students (its plan, its own Quick Check)", async () => {
+    m(prisma.ageAssessmentLesson.findFirst).mockResolvedValue(lesson(null, false));
+    const copy = { ...lesson("cA", false), id: "cA-1", skillStep: null, contentData: { lessonPlan: { ...PLAN, objective: "I can add the Centre A way." } } };
+    m(prisma.ageAssessmentLesson.findMany).mockResolvedValue([lesson(null, false), copy]);
+    const body = await (await get()).json();
+    expect(body).toMatchObject({ lessonId: "cA-1", plan: { objective: "I can add the Centre A way." } });
+    expect(JSON.stringify(body)).not.toContain(PLAN.support!);
+    expect(m(prisma.exercise.findFirst).mock.calls[0][0].where).toMatchObject({ ageLessonId: "cA-1", isActive: true });
+  });
+
   it("positive: a lesson on the student's own plan item opens even when it is not their level", async () => {
     m(prisma.studentAgeAssessment.findFirst).mockResolvedValue(null);
     m(prisma.sessionPlanItem.findFirst).mockResolvedValue(item());

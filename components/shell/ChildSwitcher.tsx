@@ -62,7 +62,8 @@ export default function ChildSwitcher({ kids, selectedId }: { kids: ChildRef[]; 
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" className={`${pill} min-h-11`}>
         <Dot name={selected.name} />
         <span className="sr-only">Child: </span>
-        {firstName(selected.name)}
+        {/* Review 3: on a phone the initials stand for the name, so the header fits 390 px. */}
+        <span className="sr-only sm:not-sr-only">{firstName(selected.name)}</span>
         <ChevronDown className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
       </button>
       {open && (

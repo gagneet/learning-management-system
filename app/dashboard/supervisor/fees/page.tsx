@@ -246,6 +246,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
                       method="PUT"
                       body={{ status: fp.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE" }}
                       confirmText={fp.status === "ACTIVE" ? `Archive "${fp.name}"? It can no longer be used for new invoices.` : undefined}
+                      confirmLabel="Yes, archive"
                     >
                       {fp.status === "ACTIVE" ? "Archive" : "Reactivate"}
                     </ActionButton>

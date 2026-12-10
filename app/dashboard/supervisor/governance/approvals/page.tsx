@@ -23,6 +23,8 @@ import { QueueLayout, queueRowClass } from "@/components/templates";
 import { Segmented } from "@/components/ui/Segmented";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
+import { parseLessonPlan, passageOf } from "@/lib/curriculum/lesson-plan";
+import LessonPlanView from "@/components/curriculum/LessonPlanView";
 
 const TABS = ["PENDING", "APPROVED", "REJECTED", "EXPIRED"] as const satisfies readonly ApprovalStatus[];
 const STATUS_BADGE: Record<ApprovalStatus, string> = {
@@ -76,7 +78,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   const now = new Date();
   const canApprove = hasPermission(session, Permissions.APPROVAL_APPROVE);
-  const canReject = hasPermission(session, Permissions.APPROVAL_REJECT);
+  // LP-5c: whoever may accept a lesson suggestion may also decline it (the reject route asks for APPROVAL_APPROVE).
+  const canReject = hasPermission(session, Permissions.APPROVAL_REJECT) || (a?.type === "LESSON_SUGGESTION" && canApprove);
   const canApproveRefunds = hasPermission(session, Permissions.FINANCE_REFUND_APPROVE);
   const clearHref = listHref(BASE, {}, status === "PENDING" ? {} : { status });
   const expiringSoon = approvals.filter((x) => x.status === "PENDING" && x.expiresAt >= now && x.expiresAt.getTime() - now.getTime() < DAY).length;
@@ -87,6 +90,14 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const waitingFor = a ? approvalWaitingFor(viewer, a) : null;
   const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && waitingFor === null && (canApprove || canReject));
   const metadata = a?.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata) ? a.metadata : {};
+  // LP-5c: a lesson suggestion shows its lesson, the tutor's note and the suggested plan instead of raw metadata.
+  const suggestedPlan = a?.type === "LESSON_SUGGESTION" ? parseLessonPlan((metadata as Record<string, unknown>).plan) : null;
+  const suggestedLesson = suggestedPlan && a
+    ? await prisma.ageAssessmentLesson.findFirst({ where: { id: a.resourceId, isActive: true, OR: [{ centreId: null }, { centreId: a.centreId }] }, select: { id: true, assessmentAgeId: true } })
+    : null;
+  const shownMetadata = suggestedPlan
+    ? Object.entries(metadata).filter(([k]) => ["lessonTitle", "title", "note", "quickCheck"].includes(k))
+    : Object.entries(metadata);
 
   return (
     <QueueLayout
@@ -199,13 +210,29 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                   </>
                 )}
               </dd>
-              {Object.entries(metadata).map(([k, v]) => (
+              {suggestedLesson && (
+                <>
+                  <dt className="text-ink-2 dark:text-gray-300">Lesson</dt>
+                  <dd>
+                    <Link href={`/admin/assessments/${suggestedLesson.assessmentAgeId}/lessons/${suggestedLesson.id}`} className="font-semibold text-[var(--role-ink,#0E6E78)] underline underline-offset-4 dark:text-blue-300">
+                      Open the lesson as your centre uses it
+                    </Link>
+                  </dd>
+                </>
+              )}
+              {shownMetadata.map(([k, v]) => (
                 <div key={k} className="contents">
                   <dt className="text-ink-2 dark:text-gray-300">{k}</dt>
                   <dd className="break-all text-ink dark:text-gray-100">{typeof v === "object" ? JSON.stringify(v) : String(v)}</dd>
                 </div>
               ))}
             </dl>
+            {suggestedPlan?.ok && (
+              <section className="rounded-card border border-line bg-white p-5 dark:border-gray-700 dark:bg-gray-800">
+                <h3 className="mb-2 text-sm font-semibold text-ink dark:text-white">Suggested lesson plan</h3>
+                <LessonPlanView plan={suggestedPlan.plan} passage={passageOf(suggestedPlan.plan)} />
+              </section>
+            )}
             {a.status !== "PENDING" && (
               <p className="text-sm text-ink-2 dark:text-gray-300">
                 {label(a.status)} by {a.approvedByName ?? "—"}

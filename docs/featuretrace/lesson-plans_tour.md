@@ -10,8 +10,8 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `ActivityLog` |
-| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/english-practice.test.ts`, `tests/api/lesson-plan-content.test.ts`, `tests/api/lesson-plan-view.test.ts`, `tests/api/lesson-plan.test.ts`, `tests/api/lesson-player.test.ts`, `tests/api/paper-pack.test.ts`, `tests/api/seed-curriculum.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/student-lesson-page.test.ts`, `tests/api/student-lesson-route.test.ts`, `tests/api/student-lesson.test.ts`, `tests/api/tutoring-work-record.test.ts`, `tests/api/tutoring-workspace.test.ts` |
-| Files in chain | 45 |
+| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/centre-lesson-page.test.ts`, `tests/api/centre-lessons-routes.test.ts`, `tests/api/centre-lessons.test.ts`, `tests/api/centre-lessons.test.ts, tests/api/lesson-plan-editor.test.ts`, `tests/api/centre-new-lesson.test.ts`, `tests/api/english-practice.test.ts`, `tests/api/lesson-plan-content.test.ts`, `tests/api/lesson-plan-view.test.ts`, `tests/api/lesson-plan.test.ts`, `tests/api/lesson-player.test.ts`, `tests/api/lesson-suggest-page.test.ts`, `tests/api/lesson-suggestions.test.ts`, `tests/api/paper-pack.test.ts`, `tests/api/seed-curriculum.test.ts`, `tests/api/skill-map.test.ts`, `tests/api/student-lesson-page.test.ts`, `tests/api/student-lesson-route.test.ts`, `tests/api/student-lesson.test.ts`, `tests/api/tutoring-work-record.test.ts`, `tests/api/tutoring-workspace.test.ts` |
+| Files in chain | 63 |
 
 ---
 
@@ -19,7 +19,34 @@
 
 ### 🖥 Frontend Layer
 
-**Step 1** — `app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx`
+**Step 1** — `app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx`
+
+> LP-5: one level lesson for a centre leader: the platform plan with Copy to my centre, or the centre's copy in the editor.
+
+**Data flow:** auth() (leader) → AgeAssessmentLesson (platform or own centre) → lessonPlanOf / platformChanged → LessonPlanView | LessonPlanEditor + CentreLessonActions (centre-scoped)
+
+**Related files:**
+- `components/curriculum/LessonPlanEditor.tsx`
+- `components/curriculum/CentreLessonActions.tsx`
+- `lib/curriculum/centre-lessons.ts`
+- `lib/curriculum/centre-lessons-db.ts`
+
+---
+
+**Step 2** — `app/admin/assessments/[levelId]/lessons/new/page.tsx`
+
+> LP-5b: a leader writes a new lesson for a level and subject (the next free number) in the plan editor.
+
+**Data flow:** auth() (leader) → AgeAssessmentLesson numbers (visibleCurriculum + resolveLessons) → nextLessonNumber → LessonPlanEditor → POST /api/v1/assessment-levels/[id]/lessons (centre-scoped)
+
+**Related files:**
+- `components/curriculum/LessonPlanEditor.tsx`
+- `app/api/v1/assessment-levels/[id]/lessons/route.ts`
+- `lib/curriculum/centre-lessons.ts`
+
+---
+
+**Step 3** — `app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx`
 
 > LP-3: "Learn the lesson" card when the lesson has a plan.
 
@@ -31,7 +58,7 @@
 
 ---
 
-**Step 2** — `app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx`
+**Step 4** — `app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/page.tsx`
 
 > LP-3: a lesson with a plan offers "Learn the lesson" (the student's online lesson).
 
@@ -44,7 +71,7 @@
 
 ---
 
-**Step 3** — `app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx`
+**Step 5** — `app/dashboard/student/lessons/[lessonId]/StudentLessonClient.tsx`
 
 > The student's online lesson, one screen at a time: Learn → See it → Try one → Quick Check (by age tier).
 
@@ -57,7 +84,7 @@
 
 ---
 
-**Step 4** — `app/dashboard/student/lessons/[lessonId]/page.tsx`
+**Step 6** — `app/dashboard/student/lessons/[lessonId]/page.tsx`
 
 > The student's online lesson (LP-3), from a plan item (?item=) or the level's lesson page; no plan → straight to the Quick Check.
 
@@ -70,7 +97,20 @@
 
 ---
 
-**Step 5** — `app/dashboard/tutor/planner/page.tsx`
+**Step 7** — `app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx`
+
+> LP-5c: a tutor suggests a change to the lesson their centre uses, in the plan editor; a leader decides it in Approvals.
+
+**Data flow:** auth() (tutor) → AgeAssessmentLesson (platform → the centre's copy if any) → lessonPlanOf → LessonPlanEditor → POST /api/v1/lessons/[lessonId]/suggestions (centre-scoped)
+
+**Related files:**
+- `app/api/v1/lessons/[lessonId]/suggestions/route.ts`
+- `components/curriculum/LessonPlanEditor.tsx`
+- `components/curriculum/LessonPlanButton.tsx`
+
+---
+
+**Step 8** — `app/dashboard/tutor/planner/page.tsx`
 
 > LP-2: a library lesson with a plan (the resolved lesson's, centre copy first) offers "Plan".
 
@@ -85,7 +125,7 @@
 
 ---
 
-**Step 6** — `app/dashboard/tutor/sessions/[id]/live/page.tsx`
+**Step 9** — `app/dashboard/tutor/sessions/[id]/live/page.tsx`
 
 > LP-2: the focused student's level lessons that have a plan get a "Plan" button (side panel).
 
@@ -98,7 +138,7 @@
 
 ---
 
-**Step 7** — `app/dashboard/tutor/skill-map/page.tsx`
+**Step 10** — `app/dashboard/tutor/skill-map/page.tsx`
 
 > LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own; LP-4: and its Lesson pack (staff only).
 
@@ -111,7 +151,19 @@
 
 ---
 
-**Step 8** — `components/curriculum/LessonPackView.tsx`
+**Step 11** — `components/curriculum/CentreLessonActions.tsx`
+
+> LP-5: the Copy to my centre and Use the platform version buttons.
+
+**Data flow:** button → POST/DELETE /api/v1/lessons/[lessonId]/centre-copy → the copy's (or platform lesson's) page (centre-scoped)
+
+**Related files:**
+- `app/api/v1/lessons/[lessonId]/centre-copy/route.ts`
+- `app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx`
+
+---
+
+**Step 12** — `components/curriculum/LessonPackView.tsx`
 
 > The paper lesson pack (LP-4): student copy = worksheet in three tiers; answer copy (staff only) = tutor plan + worksheet with the key.
 
@@ -124,7 +176,7 @@
 
 ---
 
-**Step 9** — `components/curriculum/LessonPlanButton.tsx`
+**Step 13** — `components/curriculum/LessonPlanButton.tsx`
 
 > "Lesson plan" button: fetches the plan the tutor's centre uses and opens it in a side panel.
 
@@ -138,7 +190,20 @@
 
 ---
 
-**Step 10** — `components/curriculum/LessonPlanView.tsx`
+**Step 14** — `components/curriculum/LessonPlanEditor.tsx`
+
+> LP-5: the form over a LessonPlan (lists as add/remove rows); the server validates with parseLessonPlan and its field errors show here.
+
+**Data flow:** LessonPlan + title + Quick Check wording → PUT/POST `action` → { errors } shown at each field (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/centre-lessons.ts`
+- `app/api/v1/lessons/[lessonId]/plan/route.ts`
+- `app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx`
+
+---
+
+**Step 15** — `components/curriculum/LessonPlanView.tsx`
 
 > One view of a lesson plan for staff (Skill Map step, planner and console side panel); prints cleanly.
 
@@ -151,7 +216,7 @@
 
 ---
 
-**Step 11** — `components/tutoring/PlanSessionForm.tsx`
+**Step 16** — `components/tutoring/PlanSessionForm.tsx`
 
 > Library: a lesson with a plan offers "Plan" (LessonPlanButton side panel).
 
@@ -166,7 +231,7 @@
 
 ---
 
-**Step 12** — `components/tutoring/StudentWorkspace.tsx`
+**Step 17** — `components/tutoring/StudentWorkspace.tsx`
 
 > LP-3: the current item's level lesson with a plan offers "Learn the lesson" (?item= notes it on the plan item).
 
@@ -181,7 +246,7 @@
 
 ---
 
-**Step 13** — `components/tutoring/TutorConsole.tsx`
+**Step 18** — `components/tutoring/TutorConsole.tsx`
 
 > Focus panel: "Plan" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton); the work record names "Opened the lesson" and "Finished Try one" (LP-3).
 
@@ -197,7 +262,7 @@
 
 ### 🔌 Router Layer
 
-**Step 14** — `app/api/v1/lesson-plans/[lessonId]/route.ts`
+**Step 19** — `app/api/v1/lesson-plans/[lessonId]/route.ts`
 
 > The lesson plan for staff: the lesson the caller's centre uses (its own copy wins) and its plan.
 
@@ -209,7 +274,44 @@
 
 ---
 
-**Step 15** — `app/api/v1/student-lessons/[lessonId]/route.ts`
+**Step 20** — `app/api/v1/lessons/[lessonId]/centre-copy/route.ts`
+
+> LP-5: Copy to my centre (POST, a platform lesson) and Use the platform version (DELETE, the centre's copy).
+
+**Data flow:** auth() (leader) → editorCentre (session centre only) → copyLessonToCentre / removeCentreLesson → audit (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/centre-lessons-db.ts`
+- `app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx`
+
+---
+
+**Step 21** — `app/api/v1/lessons/[lessonId]/plan/route.ts`
+
+> LP-5: save the centre's own lesson (title, plan, Quick Check wording), validated on the server.
+
+**Data flow:** auth() (leader) → editorCentre (session centre only) → parseCentreLessonInput (parseLessonPlan) → saveCentreLesson → audit (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/centre-lessons.ts`
+- `lib/curriculum/centre-lessons-db.ts`
+- `components/curriculum/LessonPlanEditor.tsx`
+
+---
+
+**Step 22** — `app/api/v1/lessons/[lessonId]/suggestions/route.ts`
+
+> LP-5c: a tutor sends a suggested change to a lesson; it waits in Approvals for a leader.
+
+**Data flow:** auth() (tutor) → suggestableLesson (platform or own centre) → parseCentreLessonInput → ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/lesson-suggestions.ts`
+- `app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx`
+
+---
+
+**Step 23** — `app/api/v1/student-lessons/[lessonId]/route.ts`
 
 > The online lesson for the student: its plan (studentView only), the Try one check, and what is noted on the plan item.
 
@@ -225,7 +327,21 @@
 
 ### ⚙️ Service Layer
 
-**Step 16** — `lib/curriculum/lesson-plan-db.ts`
+**Step 24** — `lib/curriculum/centre-lessons-db.ts`
+
+> LP-5: copy a platform lesson to a centre (with its Quick Check), save the centre's plan, go back to the platform version.
+
+**Data flow:** AgeAssessmentLesson (platform, centreId NULL) → centre copy (centreId from the session) + Exercise copies; upcoming TODO plan items re-pointed (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/centre-lessons.ts`
+- `lib/academic/curriculum.ts`
+- `app/api/v1/lessons/[lessonId]/centre-copy/route.ts`
+- `app/api/v1/lessons/[lessonId]/plan/route.ts`
+
+---
+
+**Step 25** — `lib/curriculum/lesson-plan-db.ts`
 
 > Loads the lesson a centre uses in place of platform lessons (its own copy wins) with its plan.
 
@@ -239,7 +355,21 @@
 
 ---
 
-**Step 17** — `lib/curriculum/student-lesson-db.ts`
+**Step 26** — `lib/curriculum/lesson-suggestions.ts`
+
+> LP-5c: a tutor suggests a change to a level lesson; a leader accepts it (written to the centre's copy) or declines it.
+
+**Data flow:** POST /api/v1/lessons/[lessonId]/suggestions → ApprovalRequest LESSON_SUGGESTION (centre from the session) → approve route → prepareSuggestion / applySuggestion → centre copy (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/centre-lessons.ts`
+- `lib/curriculum/centre-lessons-db.ts`
+- `app/api/v1/lessons/[lessonId]/suggestions/route.ts`
+- `app/api/governance/approvals/[id]/approve/route.ts`
+
+---
+
+**Step 27** — `lib/curriculum/student-lesson-db.ts`
 
 > Which level lesson a student may open (own level in their centre, or on their own plan item) and its plan.
 
@@ -253,7 +383,7 @@
 
 ---
 
-**Step 18** — `lib/tutoring/work-record.ts`
+**Step 28** — `lib/tutoring/work-record.ts`
 
 > LP-3: LESSON_OPENED and LESSON_TRY_DONE note the student's online lesson on the plan item.
 
@@ -269,7 +399,7 @@
 
 ---
 
-**Step 19** — `lib/tutoring/workspace.ts`
+**Step 29** — `lib/tutoring/workspace.ts`
 
 > LP-3: each item says whether its level lesson has a plan (lessonId), for "Learn the lesson".
 
@@ -284,7 +414,20 @@
 
 ### 🏛 Domain Layer
 
-**Step 20** — `lib/curriculum/english-practice.ts`
+**Step 30** — `lib/curriculum/centre-lessons.ts`
+
+> LP-5 rules for a centre's own lesson: where a copy came from, whether the platform plan changed since, and the editor's input.
+
+**Data flow:** AgeAssessmentLesson.contentData (copiedFrom, lessonPlan) + editor body → parseCentreLessonInput / rewordQuestions / platformChanged (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/centre-lessons-db.ts`
+- `lib/curriculum/lesson-plan.ts`
+- `app/api/v1/lessons/[lessonId]/plan/route.ts`
+
+---
+
+**Step 31** — `lib/curriculum/english-practice.ts`
 
 > LP-14: each English step's practice bank, kept apart from its Quick Check (pack Stretch tier, Practice Sheet).
 
@@ -296,7 +439,7 @@
 
 ---
 
-**Step 21** — `lib/curriculum/lesson-plan.ts`
+**Step 32** — `lib/curriculum/lesson-plan.ts`
 
 > One LessonPlan shape for every level lesson: validated, stored in AgeAssessmentLesson.contentData.lessonPlan; platform plans live in code.
 
@@ -309,7 +452,7 @@
 
 ---
 
-**Step 22** — `lib/curriculum/paper-pack.ts`
+**Step 33** — `lib/curriculum/paper-pack.ts`
 
 > The paper lesson pack's worksheet (LP-4): three tiers from the plan's practice and the step's questions.
 
@@ -322,7 +465,7 @@
 
 ---
 
-**Step 23** — `lib/curriculum/plans/english-1.ts`
+**Step 34** — `lib/curriculum/plans/english-1.ts`
 
 > Year 1 English lesson plans (LP-6), one per Skill Map step, written for AetherLearn.
 
@@ -334,7 +477,7 @@
 
 ---
 
-**Step 24** — `lib/curriculum/plans/english-2.ts`
+**Step 35** — `lib/curriculum/plans/english-2.ts`
 
 > Year 2 English lesson plans (LP-7), one per Skill Map step, written for AetherLearn.
 
@@ -346,7 +489,7 @@
 
 ---
 
-**Step 25** — `lib/curriculum/plans/english-3.ts`
+**Step 36** — `lib/curriculum/plans/english-3.ts`
 
 > Year 3 English lesson plans (LP-8), one per Skill Map step, written for AetherLearn.
 
@@ -358,7 +501,7 @@
 
 ---
 
-**Step 26** — `lib/curriculum/plans/english-4.ts`
+**Step 37** — `lib/curriculum/plans/english-4.ts`
 
 > Year 4 English lesson plans (LP-9), one per Skill Map step, written for AetherLearn.
 
@@ -370,7 +513,7 @@
 
 ---
 
-**Step 27** — `lib/curriculum/plans/english-5.ts`
+**Step 38** — `lib/curriculum/plans/english-5.ts`
 
 > Year 5 English lesson plans (LP-10), one per Skill Map step, written for AetherLearn.
 
@@ -382,7 +525,7 @@
 
 ---
 
-**Step 28** — `lib/curriculum/plans/english-6.ts`
+**Step 39** — `lib/curriculum/plans/english-6.ts`
 
 > Year 6 English lesson plans (LP-11), one per Skill Map step, written for AetherLearn.
 
@@ -394,7 +537,7 @@
 
 ---
 
-**Step 29** — `lib/curriculum/plans/index.ts`
+**Step 40** — `lib/curriculum/plans/index.ts`
 
 > Every platform lesson plan, keyed by Skill Map step code.
 
@@ -406,7 +549,7 @@
 
 ---
 
-**Step 30** — `lib/curriculum/plans/maths-1.ts`
+**Step 41** — `lib/curriculum/plans/maths-1.ts`
 
 > Year 1 Mathematics lesson plans (LP-6), one per Skill Map step, written for AetherLearn.
 
@@ -418,7 +561,7 @@
 
 ---
 
-**Step 31** — `lib/curriculum/plans/maths-2.ts`
+**Step 42** — `lib/curriculum/plans/maths-2.ts`
 
 > Year 2 Mathematics lesson plans (LP-7), one per Skill Map step, written for AetherLearn.
 
@@ -430,7 +573,7 @@
 
 ---
 
-**Step 32** — `lib/curriculum/plans/maths-3.ts`
+**Step 43** — `lib/curriculum/plans/maths-3.ts`
 
 > Year 3 Mathematics lesson plans (LP-8), one per Skill Map step, written for AetherLearn.
 
@@ -442,7 +585,7 @@
 
 ---
 
-**Step 33** — `lib/curriculum/plans/maths-4.ts`
+**Step 44** — `lib/curriculum/plans/maths-4.ts`
 
 > Year 4 Mathematics lesson plans (LP-9), one per Skill Map step, written for AetherLearn.
 
@@ -454,7 +597,7 @@
 
 ---
 
-**Step 34** — `lib/curriculum/plans/maths-5.ts`
+**Step 45** — `lib/curriculum/plans/maths-5.ts`
 
 > Year 5 Mathematics lesson plans (LP-10), one per Skill Map step, written for AetherLearn.
 
@@ -466,7 +609,7 @@
 
 ---
 
-**Step 35** — `lib/curriculum/plans/maths-6.ts`
+**Step 46** — `lib/curriculum/plans/maths-6.ts`
 
 > Year 6 Mathematics lesson plans (LP-11), one per Skill Map step, written for AetherLearn.
 
@@ -478,7 +621,7 @@
 
 ---
 
-**Step 36** — `lib/curriculum/student-lesson.ts`
+**Step 47** — `lib/curriculum/student-lesson.ts`
 
 > The online lesson for the student (LP-3): Learn → See it → Try one → Quick Check, shaped by age tier.
 
@@ -494,7 +637,7 @@
 
 ### 🌱 Seed Layer
 
-**Step 37** — `prisma/seed-curriculum.ts`
+**Step 48** — `prisma/seed-curriculum.ts`
 
 > skillLessons puts a step's platform lesson plan in its lesson's contentData.
 
@@ -511,7 +654,42 @@
 
 ### 🧪 Test Layer
 
-**Step 38** — `tests/api/english-practice.test.ts`
+**Step 49** — `tests/api/centre-lesson-page.test.ts`
+
+> LP-5: the leader's lesson page (platform plan + Copy to my centre, or the copy in the editor).
+
+**Data flow:** tests → app/admin/assessments/[levelId]/lessons/[lessonId]/page.tsx (centre-scoped)
+
+---
+
+**Step 50** — `tests/api/centre-lessons-routes.test.ts`
+
+> LP-5: Copy to my centre, Edit plan, Use the platform version (who may, what is written, what is audited).
+
+**Data flow:** tests → POST/DELETE /api/v1/lessons/[lessonId]/centre-copy · PUT /api/v1/lessons/[lessonId]/plan · centre-lessons-db (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/centre-lessons-db.ts`
+
+---
+
+**Step 51** — `tests/api/centre-lessons.test.ts`
+
+> LP-5: the rules for a centre's copy of a lesson (copied-from marker, platform changed, Quick Check wording, save input).
+
+**Data flow:** tests → lib/curriculum/centre-lessons.ts (pure, centre-scoped)
+
+---
+
+**Step 52** — `tests/api/centre-new-lesson.test.ts`
+
+> LP-5b: a leader writes a new lesson for a level (POST /api/v1/assessment-levels/[id]/lessons with a plan).
+
+**Data flow:** tests → POST /api/v1/assessment-levels/[id]/lessons (centre-scoped)
+
+---
+
+**Step 53** — `tests/api/english-practice.test.ts`
 
 > LP-14: every English step has a practice bank apart from its Quick Check; packs and Practice Sheets use it.
 
@@ -524,7 +702,7 @@
 
 ---
 
-**Step 39** — `tests/api/lesson-plan-content.test.ts`
+**Step 54** — `tests/api/lesson-plan-content.test.ts`
 
 > LP-6: checks on platform lesson plan content. The general rules run on every plan in
 
@@ -532,7 +710,15 @@
 
 ---
 
-**Step 40** — `tests/api/lesson-plan-view.test.ts`
+**Step 55** — `tests/api/lesson-plan-editor.test.ts`
+
+> LP-5: the lesson plan editor shows every LessonPlan field, and the Quick Check wording only when there is one.
+
+**Data flow:** tests → components/curriculum/LessonPlanEditor.tsx (centre-scoped)
+
+---
+
+**Step 56** — `tests/api/lesson-plan-view.test.ts`
 
 > LP-2: the lesson plan for the tutor (route, centre copy, view).
 
@@ -540,7 +726,7 @@
 
 ---
 
-**Step 41** — `tests/api/lesson-plan.test.ts`
+**Step 57** — `tests/api/lesson-plan.test.ts`
 
 > LP-1: one LessonPlan shape, validated, stored in AgeAssessmentLesson.contentData; platform plans in code.
 
@@ -548,7 +734,26 @@
 
 ---
 
-**Step 42** — `tests/api/paper-pack.test.ts`
+**Step 58** — `tests/api/lesson-suggest-page.test.ts`
+
+> LP-5c: the tutor's Suggest a change page (the lesson the centre uses, in the editor with a note).
+
+**Data flow:** tests → app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx (centre-scoped)
+
+---
+
+**Step 59** — `tests/api/lesson-suggestions.test.ts`
+
+> LP-5c: a tutor suggests a change to a lesson; a leader accepts (written to the centre copy) or declines.
+
+**Data flow:** tests → POST /api/v1/lessons/[lessonId]/suggestions · POST /api/governance/approvals/[id]/approve|reject (LESSON_SUGGESTION) (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/lesson-suggestions.ts`
+
+---
+
+**Step 60** — `tests/api/paper-pack.test.ts`
 
 > LP-4: the paper lesson pack (worksheet in three tiers, answer key, tutor plan) and who may print the answers.
 
@@ -561,7 +766,7 @@
 
 ---
 
-**Step 43** — `tests/api/student-lesson-page.test.ts`
+**Step 61** — `tests/api/student-lesson-page.test.ts`
 
 > LP-3: the student lesson page's payload (studentView only), its way in and its edges.
 
@@ -573,7 +778,7 @@
 
 ---
 
-**Step 44** — `tests/api/student-lesson-route.test.ts`
+**Step 62** — `tests/api/student-lesson-route.test.ts`
 
 > LP-3: who reaches a student lesson, what its payload holds, and what is recorded on the plan item.
 
@@ -585,7 +790,7 @@
 
 ---
 
-**Step 45** — `tests/api/student-lesson.test.ts`
+**Step 63** — `tests/api/student-lesson.test.ts`
 
 > LP-3: the online lesson for the student (screens by age band, Try one check).
 

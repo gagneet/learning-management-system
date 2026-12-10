@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { money } from "./format";
 import { FormMessage } from "@/components/ui/Banner";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 
 // Redesign tokens (template F field and button styles, compact for inline row actions).
 const input =
@@ -60,6 +61,7 @@ export function ActionButton({
   body,
   children,
   confirmText,
+  confirmLabel,
   disabled,
   title,
 }: {
@@ -67,25 +69,32 @@ export function ActionButton({
   method?: string;
   body?: unknown;
   children: React.ReactNode;
+  /** Asked in place before the action runs (ConfirmButton). */
   confirmText?: string;
+  /** "Yes, archive". */
+  confirmLabel?: string;
   disabled?: boolean;
   title?: string;
 }) {
   const { busy, error, submit } = useSubmit();
   return (
     <span className="inline-flex flex-col items-start gap-1">
-      <button
-        type="button"
-        className={secondary}
-        disabled={busy || disabled}
-        title={title}
-        onClick={() => {
-          if (confirmText && !window.confirm(confirmText)) return;
-          void submit(url, method, body);
-        }}
-      >
-        {busy ? "Working…" : children}
-      </button>
+      {confirmText ? (
+        <ConfirmButton
+          question={confirmText}
+          confirmLabel={confirmLabel ?? "Yes"}
+          onConfirm={() => void submit(url, method, body)}
+          disabled={busy || disabled}
+          title={title}
+          className={secondary}
+        >
+          {busy ? "Working…" : children}
+        </ConfirmButton>
+      ) : (
+        <button type="button" className={secondary} disabled={busy || disabled} title={title} onClick={() => void submit(url, method, body)}>
+          {busy ? "Working…" : children}
+        </button>
+      )}
       <FormMessage>{error}</FormMessage>
     </span>
   );
