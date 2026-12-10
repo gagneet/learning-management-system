@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Ages 5–8 on a phone and a tablet** (review 3, M-3, M-7, M-10): the bottom bar fits a 390 px phone (it was 436 px
+  wide, so the phone zoomed out and the bar, with **Help**, sat below the screen); the account menu opens upwards from
+  it instead of off the right edge; on a tablet the Home plan cards stack until 1024 px instead of three 180 px columns.
+
 - **Parent screens on a phone and a tablet** (review 3, M-1, M-2, M-6): the parent header no longer runs off a 390 px
   screen or hides tabs behind the child switcher at 820 px. On a phone every tab sits under **Menu**; on a tablet
   Overview and Sessions show and the rest sit under **More**. **Permissions** puts each switch under its description on

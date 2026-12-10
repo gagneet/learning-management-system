@@ -207,3 +207,27 @@ describe("item 7: the prize shop is off", () => {
     expect(html).not.toContain('href="/dashboard/student/awards"');
   });
 });
+
+describe("ages 5–8 on a phone and a tablet (review 3, mobile M-3, M-10)", () => {
+  const user = { name: "Mia Chen", email: "m@x", role: "STUDENT" as const, courses: true };
+  it("negative: below 768 px no rail tile has a fixed 64 px width, so five tiles, the avatar and Help fit 390 px", async () => {
+    const { default: YoungRail } = await import("@/components/shell/YoungRail");
+    const html = renderToStaticMarkup(h(YoungRail, { user }));
+    const nav = html.match(/<nav aria-label="Main"[^>]*>.*<\/nav>/s)?.[0] ?? "";
+    const tiles = [...nav.matchAll(/<a [^>]*class="([^"]*)"/g)].map((m) => m[1]);
+    expect(tiles).toHaveLength(5);
+    for (const cls of tiles) {
+      expect(cls.split(" ")).not.toContain("w-16");
+      expect(cls.split(" ")).toContain("md:w-[84px]");
+    }
+    expect(nav).toMatch(/^<nav aria-label="Main" class="[^"]*min-w-0 flex-1/);
+    const help = html.match(/<a [^>]*href="\/dashboard\/student\/help"[^>]*>/)?.[0] ?? "";
+    expect(help).toMatch(/ h-14 /);
+  });
+  it("positive: the account menu opens upwards on the phone bar and to the right of the tablet rail", async () => {
+    const { MENU_PLACE } = await import("@/components/shell/AccountMenu");
+    expect(MENU_PLACE.rail).toMatch(/(^| )bottom-full( |$)/);
+    expect(MENU_PLACE.rail).toMatch(/(^| )right-0( |$)/);
+    expect(MENU_PLACE.rail).toMatch(/md:left-full/);
+  });
+});
