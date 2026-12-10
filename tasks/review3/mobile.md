@@ -1,7 +1,7 @@
 # Review 3: parent and student screens on a phone and a tablet
 
-**Status (2026-12-10):** Reviewed. Fixes in review: parent screens (M-1, M-2, M-6), ages 5–8 (M-3, M-7, M-10), other student
-screens (M-4, M-5, M-8, M-9). PR numbers in the table below.
+**Status (2026-12-10):** Reviewed. In review: PR #206 (parent screens: M-1, M-2, M-6), PR #207 (ages 5–8: M-3, M-7,
+M-10), PR #208 (other student screens and dark level bars: M-4, M-5, M-8, M-9).
 
 Part of `tasks/ops/OPS-5-review-3.md`.
 
@@ -51,9 +51,9 @@ Part of `tasks/ops/OPS-5-review-3.md`.
 
 | Findings | Fix | PR |
 |----------|-----|----|
-| M-1, M-2, M-6 | Parent header: below 768 px every tab sits under **Menu** (small logo; the child switcher shows initials, the name stays for screen readers); from 768 px Overview and Sessions show and the rest sit under **More**; all tabs from 1200 px. Permissions: the words keep a 15rem basis so the switch wraps under them. | see PR list |
-| M-3, M-7, M-10 | Ages 5–8 rail: below 768 px the tiles share the row (`flex-1`, up to 64 px), Help is 56 px; the account menu opens upwards from the bottom bar. Home plan cards: three columns from 1024 px. | see PR list |
-| M-4, M-5, M-8, M-9 | `grid-cols-1` on the 9–13 and 14+ Home grids (and `min-w-0` on the truncated Continue label); 9–13 header: tabs under **Menu** below 640 px and the help button shown as **Help**; `LevelProgress` dark colours for lessons to come. | see PR list |
+| M-1, M-2, M-6 | Parent header: below 768 px every tab sits under **Menu** (small logo; the child switcher shows initials, the name stays for screen readers); from 768 px Overview and Sessions show and the rest sit under **More**; all tabs from 1200 px. Permissions: the words keep a 15rem basis so the switch wraps under them. | #206 |
+| M-3, M-7, M-10 | Ages 5–8 rail: below 768 px the tiles share the row (`flex-1`, up to 64 px), Help is 56 px; the account menu opens upwards from the bottom bar. Home plan cards: three columns from 1024 px. | #207 |
+| M-4, M-5, M-8, M-9 | `grid-cols-1` on the 9–13 and 14+ Home grids (and `min-w-0` on the truncated Continue label); 9–13 header: tabs under **Menu** below 640 px and the help button shown as **Help**; `LevelProgress` dark colours for lessons to come. | #208 |
 
 ## Re-check on the live site after the next deploy
 
