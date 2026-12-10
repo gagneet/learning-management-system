@@ -7,6 +7,7 @@
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PARENT_TICKET_TYPES, TICKET_PRIORITIES, TICKET_TYPES, button, card, input, label, primaryFill, secondaryFill, ticketTypeWord } from "./ticketUi";
+import { FormMessage } from "@/components/ui/Banner";
 
 /** `parent`: offer only the parent-facing types (WF-14; the API refuses the rest from parents). */
 export default function TicketCreateForm({ parent = false }: { parent?: boolean }) {
@@ -74,7 +75,7 @@ export default function TicketCreateForm({ parent = false }: { parent?: boolean 
           </select>
         </label>
       </div>
-      {error && <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">{error}</p>}
+      <FormMessage>{error}</FormMessage>
       <div className="flex gap-3">
         <button type="submit" disabled={saving} className={`${button} ${primaryFill}`}>
           {saving ? "Creating…" : "Create ticket"}

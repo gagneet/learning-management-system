@@ -19,6 +19,7 @@ import { ageLabel, isPastSla } from "@/lib/marking/queue";
 import { rubricFor } from "@/lib/marking/rubrics";
 import { beingMarkedBy, OWNER_LABEL } from "@/lib/marking/ownership";
 import { autoScoreOf, KIND_LABEL, rowKey, rubricToScore, suggestedScore, type TutorMarkKind, type TutorMarkRow } from "@/lib/marking/tutor-queue";
+import { FormMessage } from "@/components/ui/Banner";
 
 const KIND_ICON: Record<TutorMarkKind, LucideIcon> = { lesson: BookOpen, paper: FileText, homework: ClipboardList };
 const PROMPTS = [
@@ -409,11 +410,7 @@ function MarkPanel({ row, onMarked, canSendToAssessor }: { row: TutorMarkRow; on
         </span>
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-need-help dark:text-red-300">
-          {error}
-        </p>
-      )}
+      <FormMessage>{error}</FormMessage>
 
       {canSend && (
         <label className="flex min-h-11 items-start gap-2 text-sm text-ink dark:text-white">

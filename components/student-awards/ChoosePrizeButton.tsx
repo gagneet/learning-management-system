@@ -5,6 +5,7 @@
 // Related: components/student-awards/AwardsView.tsx
 //          app/api/v1/awards/[id]/redeem/route.ts
 import { useState } from "react";
+import { FormMessage } from "@/components/ui/Banner";
 
 export default function ChoosePrizeButton({ awardId, name }: { awardId: string; name: string }) {
   const [busy, setBusy] = useState(false);
@@ -40,11 +41,7 @@ export default function ChoosePrizeButton({ awardId, name }: { awardId: string; 
         {busy ? "Choosing…" : "Choose"}
         <span className="sr-only"> {name}</span>
       </button>
-      {error && (
-        <span role="alert" className="text-xs text-need-help dark:text-red-300">
-          {error}
-        </span>
-      )}
+      <FormMessage as="span" size="xs">{error}</FormMessage>
     </span>
   );
 }

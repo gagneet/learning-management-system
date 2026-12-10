@@ -8,6 +8,7 @@ import Link from "next/link";
 import { DataTable, KpiStrip, TD, TH, inputClass } from "@/components/templates";
 import { textLink } from "@/components/list/ListToolbar";
 import { SubjectChip } from "@/components/ui/Chip";
+import { Banner } from "@/components/ui/Banner";
 
 type PromotionTestSummary = {
   id: string;
@@ -141,11 +142,7 @@ export function AssessmentAdminClient({ levels, stats }: Props) {
         </p>
       </div>
 
-      {error && (
-        <p role="alert" className="rounded-[10px] border border-[#F4C7C2] bg-[#FDECEA] px-3 py-2 text-sm text-[#9B2A20] dark:border-red-800 dark:bg-red-950/40 dark:text-red-100">
-          {error}
-        </p>
-      )}
+      {error && <Banner tone="danger">{error}</Banner>}
 
       {filtered.length === 0 ? (
         <div className="rounded-card border border-line bg-white px-6 py-12 text-center dark:border-gray-700 dark:bg-gray-800">

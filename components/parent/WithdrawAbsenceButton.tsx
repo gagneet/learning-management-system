@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { secondaryButton } from "@/components/templates/FormPage";
+import { FormMessage } from "@/components/ui/Banner";
 
 /** `notice` (WF-14b): the parent said late / joining online; the button takes that back instead. */
 export default function WithdrawAbsenceButton({
@@ -60,11 +61,7 @@ export default function WithdrawAbsenceButton({
       >
         {busy ? "Saving…" : words}
       </button>
-      {error && (
-        <span role="alert" className="text-[13px] text-[#B42318] dark:text-red-300">
-          {error}
-        </span>
-      )}
+      <FormMessage as="span">{error}</FormMessage>
     </span>
   );
 }

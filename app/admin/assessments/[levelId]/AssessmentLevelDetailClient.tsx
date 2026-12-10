@@ -5,6 +5,7 @@ import { formatInZone } from "@/lib/academic/timezone";
 import { curriculumGap } from "@/lib/academic/promotion-readiness";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, X, Plus, Save, Pencil } from "lucide-react";
+import { Banner } from "@/components/ui/Banner";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -290,16 +291,8 @@ function LessonInlineEditPanel({
         </button>
       </div>
 
-      {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 rounded-lg px-3 py-2 text-xs">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 rounded-lg px-3 py-2 text-xs">
-          Lesson saved successfully.
-        </div>
-      )}
+      {error && <Banner tone="danger">{error}</Banner>}
+      {success && <Banner tone="success">Lesson saved.</Banner>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Curriculum Code */}

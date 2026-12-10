@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import type { HelpRequestStatus } from "@prisma/client";
 import { HELP_ACTION_LABEL, HELP_STATUS_LABEL, MAX_HELP_REPLY } from "@/lib/help-requests";
+import { FormMessage } from "@/components/ui/Banner";
 
 const STEP_CLS: Partial<Record<HelpRequestStatus, string>> = {
   ACKNOWLEDGED: "bg-purple-700 hover:bg-purple-800 text-white",
@@ -89,8 +90,9 @@ export default function HelpRequestActions({ id, actions, canReply, idPrefix = "
           </button>
         </form>
       )}
-      <p role="status" className="text-sm font-medium text-green-800 dark:text-green-300">{done}</p>
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {/* Always mounted, so the done words are announced when they arrive. */}
+      <p role="status" className="text-sm font-medium text-notice-success-ink dark:text-green-300">{done}</p>
+      <FormMessage>{error}</FormMessage>
     </div>
   );
 }

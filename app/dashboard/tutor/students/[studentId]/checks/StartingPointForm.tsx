@@ -10,6 +10,7 @@ import { useState } from "react";
 import { inputClass, primaryButton, secondaryButton } from "@/components/templates";
 import { Card } from "@/components/ui/Card";
 import { yearLabel } from "@/lib/curriculum/terms";
+import { FormMessage } from "@/components/ui/Banner";
 
 interface Question { id: string; text: string; options: string[] | null; passage: string | null }
 interface Result {
@@ -110,7 +111,7 @@ export function StartingPointForm({ studentId, back, paper, questions }: {
           </li>
         ))}
       </ol>
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+      <FormMessage>{error}</FormMessage>
       <p className="text-sm text-ink-2 dark:text-gray-300">{answered} of {questions.length} answered. A question left blank is marked as not right.</p>
       <p className="flex flex-wrap gap-2">
         <button type="submit" disabled={busy} className={primaryButton}>{busy ? "Saving…" : "Save and mark"}</button>

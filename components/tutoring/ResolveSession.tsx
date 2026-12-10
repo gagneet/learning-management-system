@@ -10,6 +10,7 @@
 // Tests: tests/api/todays-sessions.test.ts (neverStarted, the "resolve" check), tests/api/resolve-session.test.ts (both answers, the two-step cancel, errors)
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FormMessage } from "@/components/ui/Banner";
 
 const BTN =
   "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-[10px] border px-3.5 text-[13px] font-medium transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50";
@@ -78,11 +79,7 @@ export default function ResolveSession({
           </button>
         </div>
       )}
-      {error && (
-        <p role="alert" className="text-[13px] text-[#9B2A20] dark:text-red-300">
-          {error}
-        </p>
-      )}
+      <FormMessage>{error}</FormMessage>
     </div>
   );
 }

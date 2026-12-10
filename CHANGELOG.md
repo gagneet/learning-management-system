@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   urgent notices. Titles are sentence case without emoji or "!" ("Help requested", "Badge earned", "Moved up a level").
   Opening the list moves focus into it and Escape returns to the bell; new notifications are announced to screen readers;
   "Clear all" asks once more before clearing.
+- NOT-3: one set of notice colours (`NOTICE_TONES` in `lib/design/tokens.ts`, Tailwind `notice-*`) behind `Banner` and the new
+  `FormMessage` (an error or "done" line next to the button). About 40 screens that wrote their own red or green line or box now
+  use them, so errors look and sound the same everywhere. The student lesson page's message stays on screen instead of vanishing
+  after 3.5 seconds.
 
 ### Removed
 - NOT-1: `POST` and `PATCH /api/notifications` (no caller; POST let a user send any message and link to another user) and nine

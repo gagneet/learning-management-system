@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 import colors from "tailwindcss/colors";
-import { tokens, ROLE_TINTS, NEED_STATES } from "./lib/design/tokens";
+import { tokens, ROLE_TINTS, NEED_STATES, NOTICE_TONES } from "./lib/design/tokens";
 
 /**
  * WCAG 2.2 AA (1.4.3): Tailwind's green/yellow/orange/amber 600 fail 4.5:1 with white text and as text on white.
@@ -50,6 +50,8 @@ const config: Config = {
           ok: NEED_STATES.on_track.solid,
           done: NEED_STATES.done.solid,
         },
+        // NOT-3: bg-notice-danger-tint, border-notice-danger-line, text-notice-danger-ink, … (Banner, FormMessage)
+        notice: NOTICE_TONES,
         // Keep existing
         background: "var(--background)",
         foreground: "var(--foreground)",

@@ -13,6 +13,7 @@ import AttemptReview from "@/components/exercises/AttemptReview";
 import { ageLabel, isPastSla, type QueueKpis, type QueueType } from "@/lib/marking/queue";
 import { beingMarkedBy, OWNER_ERROR, OWNER_LABEL } from "@/lib/marking/ownership";
 import type { QueueRowView } from "@/lib/marking/load";
+import { FormMessage } from "@/components/ui/Banner";
 
 const TYPE_ICON: Record<QueueType, LucideIcon> = { Paper: FileText, Online: Laptop, Test: TrendingUp };
 const PILL_LABEL: Record<"All" | QueueType, string> = { All: "All", Paper: "Paper", Online: "Online", Test: "Tests" };
@@ -325,16 +326,8 @@ function MarkPanes({ row, canModerate, timeZone, onReleased, onSaved }: { row: Q
             Send to moderation (second marker)
           </label>
         )}
-        {error && (
-          <p role="alert" className="text-sm text-need-help dark:text-red-300">
-            {error}
-          </p>
-        )}
-        {saved && (
-          <p role="status" className="text-sm text-need-ok dark:text-green-300">
-            {saved}
-          </p>
-        )}
+        <FormMessage>{error}</FormMessage>
+        <FormMessage tone="done">{saved}</FormMessage>
         <div className="mt-auto grid grid-cols-[1fr_1.4fr] gap-2">
           <button
             type="button"

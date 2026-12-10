@@ -7,6 +7,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, labelClass, primaryButton } from "@/components/templates/FormPage";
+import { FormMessage } from "@/components/ui/Banner";
 
 /** `min` comes from the server page (lib/invitations.ts uses node:crypto, so it stays out of the browser bundle). */
 export default function InviteForm({ token, email, min }: { token: string; email: string; min: number }) {
@@ -38,7 +39,7 @@ export default function InviteForm({ token, email, min }: { token: string; email
         <label htmlFor="invite-confirm" className={labelClass}>Type it again</label>
         <input id="invite-confirm" name="confirm" type="password" required autoComplete="new-password" className={inputClass} />
       </div>
-      {error && <p role="alert" className="text-sm text-[#B42318] dark:text-red-300">{error}</p>}
+      <FormMessage>{error}</FormMessage>
       <div><button type="submit" disabled={busy} className={primaryButton}>{busy ? "Saving…" : "Set password"}</button></div>
     </form>
   );

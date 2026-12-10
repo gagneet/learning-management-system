@@ -7,6 +7,7 @@
 // Tests: tests/api/session-report.test.ts
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FormMessage } from "@/components/ui/Banner";
 
 const BTN =
   "inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-sm font-medium focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 disabled:opacity-50 [@media(pointer:coarse)]:h-11";
@@ -56,11 +57,7 @@ export default function ReportReview({ id, initialNote, studentName, max }: { id
         <button type="button" disabled={busy} onClick={() => save(true)} className={`${BTN} bg-role-tutor text-white hover:bg-[#2A58A6]`}>
           Send to family
         </button>
-        {message && (
-          <p role={message.ok ? "status" : "alert"} className={`text-sm ${message.ok ? "text-[#276B43] dark:text-green-300" : "text-[#9B2A20] dark:text-red-300"}`}>
-            {message.text}
-          </p>
-        )}
+        <FormMessage tone={message?.ok ? "done" : "error"}>{message?.text}</FormMessage>
       </div>
     </div>
   );

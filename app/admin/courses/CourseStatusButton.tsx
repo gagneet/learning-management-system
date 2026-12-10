@@ -5,6 +5,7 @@
 // Related: app/api/v1/courses/[id]/route.ts, app/admin/courses/page.tsx, lib/admin/course-publish.ts
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { FormMessage } from "@/components/ui/Banner";
 
 export function CourseStatusButton({ id, title, status }: { id: string; title: string; status: "DRAFT" | "PUBLISHED" | "ARCHIVED" }) {
   const router = useRouter();
@@ -32,11 +33,7 @@ export function CourseStatusButton({ id, title, status }: { id: string; title: s
       >
         {next === "PUBLISHED" ? "Publish" : "Move to draft"}
       </button>
-      {error && (
-        <span role="alert" className="max-w-[28ch] text-right text-xs text-[#9B2A20] dark:text-red-300">
-          {error}
-        </span>
-      )}
+      <FormMessage as="span" size="xs" className="max-w-[28ch] text-right">{error}</FormMessage>
     </span>
   );
 }

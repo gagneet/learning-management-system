@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import type { StarReason } from "@prisma/client";
 import { Loader2, Star } from "lucide-react";
 import { STAR_REASONS } from "@/lib/rewards/stars";
+import { FormMessage } from "@/components/ui/Banner";
 
 export default function GiveStar({ studentId, studentName }: { studentId: string; studentName: string }) {
   const router = useRouter();
@@ -93,11 +94,7 @@ export default function GiveStar({ studentId, studentName }: { studentId: string
               className="mt-1 w-full rounded-[10px] border border-line px-3 py-2 text-sm text-ink placeholder:text-ink-3 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
             />
           </div>
-          {error && (
-            <p role="alert" className="text-sm text-need-help dark:text-red-300">
-              {error}
-            </p>
-          )}
+          <FormMessage>{error}</FormMessage>
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setOpen(false)} className="min-h-10 rounded-[10px] px-3 text-sm text-ink-2 hover:text-ink [@media(pointer:coarse)]:min-h-11 dark:text-gray-300">
               Cancel

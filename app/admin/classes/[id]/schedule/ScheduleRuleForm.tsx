@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { inputClass, labelClass, primaryButton } from "@/components/templates";
+import { Banner } from "@/components/ui/Banner";
 
 interface ScheduleRuleFormProps {
   classId: string;
@@ -93,11 +94,7 @@ export function ScheduleRuleForm({ classId }: ScheduleRuleFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {error && (
-        <p role="alert" className="rounded-[10px] border border-[#F4C7C2] bg-[#FDECEA] px-3 py-2 text-sm text-[#9B2A20] dark:border-red-800 dark:bg-red-950/40 dark:text-red-100">
-          {error}
-        </p>
-      )}
+      {error && <Banner tone="danger">{error}</Banner>}
 
       <fieldset>
         <legend className={labelClass}>Days of the week</legend>

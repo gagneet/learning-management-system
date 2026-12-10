@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { money } from "./format";
+import { FormMessage } from "@/components/ui/Banner";
 
 // Redesign tokens (template F field and button styles, compact for inline row actions).
 const input =
@@ -52,13 +53,6 @@ function useSubmit() {
   return { busy, error, submit };
 }
 
-function ErrorText({ error }: { error: string | null }) {
-  return error ? (
-    <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">
-      {error}
-    </p>
-  ) : null;
-}
 
 export function ActionButton({
   url,
@@ -92,7 +86,7 @@ export function ActionButton({
       >
         {busy ? "Working…" : children}
       </button>
-      <ErrorText error={error} />
+      <FormMessage>{error}</FormMessage>
     </span>
   );
 }
@@ -127,7 +121,7 @@ export function RejectRefundButton({ refundId, refundNumber, disabled, title }: 
           Cancel
         </button>
       </span>
-      <ErrorText error={error} />
+      <FormMessage>{error}</FormMessage>
     </form>
   );
 }
@@ -195,7 +189,7 @@ export function FeePlanForm({ plan, onDone }: { plan?: FeePlanRow; onDone?: () =
           {busy ? "Saving…" : plan ? "Save plan" : "Create plan"}
         </button>
         {onDone && <button type="button" className={secondary} onClick={onDone}>Cancel</button>}
-        <ErrorText error={error} />
+        <FormMessage>{error}</FormMessage>
       </div>
     </form>
   );
@@ -324,7 +318,7 @@ export function InvoiceForm({
           Total: <strong>{money(subtotal + (Number(tax) || 0))}</strong>
         </span>
         <button type="submit" className={primary} disabled={busy}>{busy ? "Creating…" : "Create invoice"}</button>
-        <ErrorText error={error} />
+        <FormMessage>{error}</FormMessage>
       </div>
     </form>
   );
@@ -371,7 +365,7 @@ export function PaymentForm({ invoiceId, balance }: { invoiceId: string; balance
         <input id="pay-ref" className={input} value={form.reference} onChange={(e) => setForm({ ...form, reference: e.target.value })} />
       </div>
       <button type="submit" className={primary} disabled={busy}>{busy ? "Recording…" : "Record payment"}</button>
-      <div className="sm:col-span-5"><ErrorText error={error} /></div>
+      <div className="sm:col-span-5"><FormMessage>{error}</FormMessage></div>
     </form>
   );
 }
@@ -418,7 +412,7 @@ export function RefundForm({ paymentId, refundable }: { paymentId: string; refun
         <button type="submit" className={primary} disabled={busy}>{busy ? "Sending…" : "Submit"}</button>
         <button type="button" className={secondary} onClick={() => setOpen(false)}>Cancel</button>
       </div>
-      <div className="sm:col-span-4"><ErrorText error={error} /></div>
+      <div className="sm:col-span-4"><FormMessage>{error}</FormMessage></div>
     </form>
   );
 }

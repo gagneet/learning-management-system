@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { TicketPriority, TicketStatus } from "@prisma/client";
 import { TICKET_PRIORITIES, TICKET_STATUSES, button, card, input, label, primaryFill, dangerFill } from "./ticketUi";
+import { Banner } from "@/components/ui/Banner";
 
 type Props = {
   ticket: {
@@ -78,11 +79,7 @@ export default function TicketDetailControls({ ticket, canUpdate, canAssign, can
 
   return (
     <div className="flex flex-col gap-5">
-      {error && (
-        <p role="alert" className="rounded-xl border border-[#F4C7C2] bg-[#FDECEA] px-4 py-3 text-sm text-[#9B2A20] dark:border-red-800 dark:bg-red-950/40 dark:text-red-100">
-          {error}
-        </p>
-      )}
+      {error && <Banner tone="danger">{error}</Banner>}
 
       {canUpdate && (
         <form onSubmit={saveTicket} className={`${card} flex flex-col gap-3 p-5`} aria-label="Update ticket">

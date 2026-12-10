@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { button, dangerFill, input, primaryFill } from "@/components/tickets/ticketUi";
+import { FormMessage } from "@/components/ui/Banner";
 
 export default function ApprovalActions({ id, canApprove, canReject }: { id: string; canApprove: boolean; canReject: boolean }) {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function ApprovalActions({ id, canApprove, canReject }: { id: str
         Comment {canReject && "(required to reject)"}
         <textarea value={comments} onChange={(e) => setComments(e.target.value)} rows={3} className={input} />
       </label>
-      {error && <p role="alert" className="text-sm text-[#9B2A20] dark:text-red-300">{error}</p>}
+      <FormMessage>{error}</FormMessage>
       <div className="flex flex-wrap gap-3">
         {canApprove && (
           <button type="button" disabled={busy} onClick={() => decide("approve")} className={`${button} ${primaryFill}`}>
