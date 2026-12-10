@@ -30,7 +30,7 @@ const words = (v: string) => v.replace(/_/g, " ").toLowerCase();
 export default async function TransactionsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await auth();
   if (!session) redirect("/login");
-  // A supervisor reads payments and refunds while their centre has supervisorCanSeeMoney on (D5); approving stays finance-only.
+  // A supervisor reads payments and refunds while their centre has supervisorCanSeeMoney on (D5); deciding refunds needs FINANCE_REFUND_APPROVE (finance admin, centre admin).
   const supervisorReads = session.user.role === "CENTER_SUPERVISOR" && (await canViewCentreMoney(session));
   if (!supervisorReads && !hasAnyPermission(session, [Permissions.FINANCE_PAYMENT_VIEW, Permissions.FINANCE_REFUND_VIEW])) {
     redirect("/dashboard");

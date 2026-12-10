@@ -12,7 +12,7 @@ What you can do:
 - Edit the platform curriculum: the **Skill Map** steps, and the platform lessons and promotion tests under **Assessment Levels**.
 - Set the organisation defaults for ending sessions and the pass mark.
 - Change your home centre's settings, fees and people.
-- Approve or reject refunds.
+- Approve or reject refunds. Centre admins and finance admins can too; nobody decides a refund they asked for.
 
 What you can't do:
 

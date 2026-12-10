@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Centre admins approve and reject refunds** (OPS-13): `CENTER_ADMIN` has `FINANCE_REFUND_APPROVE`, so **Transactions**
+  shows them **Approve** and **Reject**. The routes still refuse your own request, another centre's refund and one
+  already decided; a refund decided by someone else a moment earlier now answers 409 (was 400).
+
 ### Added
 - **Forgot password** (OPS-11, security): a **Forgot password?** link on `/login` and a `/forgot-password` page, shown only
   when outgoing email is set up (`EMAIL_SERVER_HOST`, `NEXTAUTH_URL`); otherwise the page says "Ask your centre for a new
