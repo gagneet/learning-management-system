@@ -14,7 +14,8 @@ const primary = `${button} bg-[var(--role-ink,#1C2430)] text-white hover:brightn
 const secondary = `${button} border border-line-hover bg-white text-ink hover:border-ink-3 dark:border-gray-600 dark:bg-gray-800 dark:text-white`;
 
 export default async function NotFound() {
-  const session = await auth();
+  // A failed session read must not turn a 404 into a crash: treat it as signed out.
+  const session = await auth().catch(() => null);
   const role = session?.user?.role;
   return (
     <PageBody width="form" className="text-base">

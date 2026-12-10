@@ -14,7 +14,7 @@ const button = "inline-flex min-h-11 items-center justify-center rounded-[10px] 
 
 export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   // The server already logged the full error; the digest lets support match this crash to that log line.
-  useEffect(() => console.error("Page error", error.digest ?? ""), [error]);
+  useEffect(() => console.error("Page error", error.digest ?? "(no digest)"), [error]);
 
   return (
     <PageBody width="form" className="text-base">
