@@ -1,9 +1,10 @@
 // @featuretrace:list-toolkit — Approvals (template D queue): status tabs, type filter, search and pages in the URL (UX-7b), the
-// selected request (?id=) in the middle and approve / decline on the right.
+// selected request (?id=) in the middle and approve / decline on the right. OPS-17: a request the viewer can't decide is
+// read-only, marked "Waiting for <role>" (lib/approvals.ts); the routes refuse it anyway.
 // Layer: frontend
 // Data flow: searchParams → parseListParams(APPROVALS_SPEC) → approvalsWhere (centre) → queue rows → selected request → ApprovalActions
-// Related: lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx
-import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
+// Related: lib/approvals.ts, lib/list-specs.ts, components/list/*, components/templates/QueueLayout.tsx, components/governance/ApprovalActions.tsx
+import { approvalWaitingFor } from "@/lib/approvals";
 import { canViewCentreMoney } from "@/lib/supervisor-money";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -82,13 +83,9 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   const expired = a ? a.status === "PENDING" && a.expiresAt < now : false;
   const own = a ? a.requestedById === user.id : false;
-  const roleMove = a?.type === "ROLE_CHANGE" ? roleChangeOf(a.metadata) : null;
-  const allowed = a
-    ? a.type === "ROLE_CHANGE"
-      ? !!roleMove && roleChangeBlock(user, { requestedById: a.requestedById, to: roleMove.to }) === null
-      : a.type !== "REFUND" || canApproveRefunds
-    : false;
-  const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && allowed && (canApprove || canReject));
+  const viewer = { id: user.id, role: user.role, canApproveRefunds };
+  const waitingFor = a ? approvalWaitingFor(viewer, a) : null;
+  const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && waitingFor === null && (canApprove || canReject));
   const metadata = a?.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata) ? a.metadata : {};
 
   return (
@@ -147,6 +144,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             <ul>
               {approvals.map((x) => {
                 const past = x.status === "PENDING" && x.expiresAt < now;
+                const waiting = x.status === "PENDING" && !past ? approvalWaitingFor(viewer, x) : null;
                 return (
                   <li key={x.id}>
                     <Link href={listHref(BASE, current, { id: x.id, page: current.page })} scroll={false} aria-current={x.id === a?.id ? "true" : undefined} className={queueRowClass(x.id === a?.id)}>
@@ -158,6 +156,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                       <span className="flex flex-wrap gap-1.5">
                         <span className={`${badge} ${STATUS_BADGE[x.status]}`}>{label(x.status)}</span>
                         {past && <span className={`${badge} bg-[#4A5260] text-white`}>Past expiry</span>}
+                        {waiting && <span className={`${badge} bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200`}>Waiting for {waiting}</span>}
                       </span>
                     </Link>
                   </li>
@@ -177,6 +176,9 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
               <h2 className="text-xl font-semibold text-ink dark:text-white">{label(a.type)}</h2>
               <span className={`${badge} ${STATUS_BADGE[a.status]}`}>{label(a.status)}</span>
               {expired && <span className={`${badge} bg-[#4A5260] text-white`}>Past expiry</span>}
+              {a.status === "PENDING" && !expired && waitingFor && (
+                <span className={`${badge} bg-subtle text-ink-2 dark:bg-gray-700 dark:text-gray-200`}>Waiting for {waitingFor}</span>
+              )}
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 rounded-card border border-line bg-white p-5 text-[13px] dark:border-gray-700 dark:bg-gray-800">
               <dt className="text-ink-2 dark:text-gray-300">Requested by</dt>
@@ -231,7 +233,9 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                     ? "This request is past its expiry and can no longer be decided."
                     : own
                       ? "You raised this request, so another approver must decide it."
-                      : "You can't decide this kind of request."}
+                      : waitingFor
+                        ? `Waiting for ${waitingFor}. You can read this request, but only ${waitingFor} can decide it.`
+                        : "You can't decide this kind of request."}
             </p>
           )}
         </>
