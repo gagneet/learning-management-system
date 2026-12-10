@@ -13,6 +13,8 @@ import { LevelProgress } from "@/components/ui/LevelProgress";
 import { pathWindow, readingFirst, youngSteps, type YoungLook } from "@/lib/student-home";
 import { helpOpenText } from "@/lib/help-requests";
 import type { StudentHomeView } from "@/lib/student-home-data";
+import type { NewsItem } from "@/lib/student-news";
+import NewsCard from "./NewsCard";
 import ReadAloudButton from "./ReadAloudButton";
 
 const KIND_ICON: Record<string, LucideIcon> = { COMPUTER: Laptop, WRITTEN: PencilLine, TUTOR_LED: User };
@@ -61,7 +63,7 @@ function lookFor(look: YoungLook): Look {
   }
 }
 
-export default function YoungHome({ view }: { view: StudentHomeView }) {
+export default function YoungHome({ view, news = [] }: { view: StudentHomeView; news?: NewsItem[] }) {
   const { firstName, today, rewards, stars, tutorNote, levels, openHelp } = view;
   const cards = today ? youngSteps(today.steps) : [];
   const path = readingFirst(levels);
@@ -96,6 +98,8 @@ export default function YoungHome({ view }: { view: StudentHomeView }) {
           </span>
         </Link>
       )}
+
+      <NewsCard items={news} tier="tier1" />
 
       {cards.length > 0 && (
         <section aria-label="Today" className="grid gap-6 md:grid-cols-3">

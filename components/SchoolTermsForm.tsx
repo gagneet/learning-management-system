@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { SaveBar, inputClass, labelClass, primaryButton } from "@/components/templates";
 import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
 import type { SchoolTerm } from "@/lib/academic/school-terms";
+import { centreQuery } from "@/lib/tenancy";
 
 export interface TermYear {
   year: number;
@@ -15,7 +16,7 @@ export interface TermYear {
   isDefault: boolean;
 }
 
-export default function SchoolTermsForm({ years }: { years: TermYear[] }) {
+export default function SchoolTermsForm({ years, centreId }: { years: TermYear[]; centreId?: string }) {
   const router = useRouter();
   const [year, setYear] = useState(years[0].year);
   const [byYear, setByYear] = useState<Record<number, TermYear>>(Object.fromEntries(years.map((y) => [y.year, y])));
@@ -31,7 +32,7 @@ export default function SchoolTermsForm({ years }: { years: TermYear[] }) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus({ kind: "saving" });
-    const res = await fetch("/api/academic/centre-settings/terms", {
+    const res = await fetch(`/api/academic/centre-settings/terms${centreQuery(centreId)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ year, terms: shown.terms }),

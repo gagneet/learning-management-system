@@ -29,9 +29,11 @@ export const TUTOR_PAST_SESSIONS_SPEC: ListSpec<"date" | "title", "mode"> = {
   filters: { mode: { allowed: ["ONLINE", "PHYSICAL", "HYBRID"] } },
 };
 
-export const TICKETS_SPEC: ListSpec<"priority" | "subject" | "sla" | "created", "status" | "priority" | "type"> = {
+// OPS-12: `centreId` is a super admin's centre filter; the page resolves it with centreScope (anyone else's is ignored).
+export const TICKETS_SPEC: ListSpec<"priority" | "subject" | "sla" | "created", "status" | "priority" | "type" | "centreId"> = {
   sorts: ["priority", "subject", "sla", "created"], defaultSort: "priority", defaultDir: "desc",
   filters: {
+    centreId: { allowed: ID },
     status: { allowed: TICKET_STATUSES },
     priority: { allowed: TICKET_PRIORITIES },
     type: { allowed: TICKET_TYPES },
@@ -75,7 +77,7 @@ export function tutorCatchupsWhere(tutorId: string, p: ListParams<"due" | "stude
 }
 
 type TxSort = "date" | "amount";
-type TxFilter = "view" | "method" | "status" | "from" | "to";
+type TxFilter = "view" | "method" | "status" | "from" | "to" | "centreId";
 export const TRANSACTIONS_SPEC: ListSpec<TxSort, TxFilter> = {
   sorts: ["date", "amount"], defaultSort: "date", defaultDir: "desc",
   filters: {
@@ -84,6 +86,7 @@ export const TRANSACTIONS_SPEC: ListSpec<TxSort, TxFilter> = {
     status: { allowed: Object.values(RefundStatus) },
     from: { allowed: DAY },
     to: { allowed: DAY },
+    centreId: { allowed: ID },
   },
 };
 type TxParams = ListParams<TxSort, TxFilter>;
@@ -99,7 +102,8 @@ export function dayRange(from: string | undefined, to: string | undefined, tz: s
 }
 const studentOf = (q: string) => ({ studentAccount: { student: { name: like(q) } } });
 
-export function paymentsWhere(centreId: string, p: TxParams, tz: string): Prisma.PaymentWhereInput {
+/** `centreId` undefined = every centre (a super admin, OPS-12). */
+export function paymentsWhere(centreId: string | undefined, p: TxParams, tz: string): Prisma.PaymentWhereInput {
   const range = dayRange(p.filters.from, p.filters.to, tz);
   return {
     centreId,
@@ -109,7 +113,7 @@ export function paymentsWhere(centreId: string, p: TxParams, tz: string): Prisma
   };
 }
 
-export function refundsWhere(centreId: string, p: TxParams, tz: string): Prisma.RefundWhereInput {
+export function refundsWhere(centreId: string | undefined, p: TxParams, tz: string): Prisma.RefundWhereInput {
   const range = dayRange(p.filters.from, p.filters.to, tz);
   return {
     centreId,
@@ -136,12 +140,13 @@ export function approvalsWhere(centreId: string | undefined, p: ListParams<"crea
   };
 }
 
-export const INVOICES_SPEC: ListSpec<"created" | "due" | "balance", "status"> = {
+export const INVOICES_SPEC: ListSpec<"created" | "due" | "balance", "status" | "centreId"> = {
   sorts: ["created", "due", "balance"], defaultSort: "created", defaultDir: "desc",
-  filters: { status: { allowed: Object.values(InvoiceStatus) } },
+  filters: { status: { allowed: Object.values(InvoiceStatus) }, centreId: { allowed: ID } },
 };
 
-export function invoicesWhere(centreId: string, p: ListParams<"created" | "due" | "balance", "status">, todayStart: Date): Prisma.InvoiceWhereInput {
+/** `centreId` undefined = every centre (a super admin, OPS-12). */
+export function invoicesWhere(centreId: string | undefined, p: ListParams<"created" | "due" | "balance", "status" | "centreId">, todayStart: Date): Prisma.InvoiceWhereInput {
   return {
     centreId,
     ...(p.filters.status && invoiceStatusWhere(p.filters.status, todayStart)),

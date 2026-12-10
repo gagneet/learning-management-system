@@ -42,7 +42,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 
     const result = await rejectRefund(id, session.user, reason, refund.centreId, clientIp(request));
-    if (!result) return NextResponse.json({ error: "Refund is not in PENDING status" }, { status: 400 });
+    if (!result) return NextResponse.json({ error: "Refund is not in PENDING status" }, { status: 409 });
     return NextResponse.json({ refund: { id, status: "REJECTED", rejectionReason: reason } });
   } catch (error) {
     return errorToResponse(error, "rejecting refund");

@@ -152,6 +152,8 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.FINANCE_PAYMENT_CREATE,
     Permissions.FINANCE_PAYMENT_VIEW,
     Permissions.FINANCE_REFUND_REQUEST,
+    // OPS-13: decides refunds too (never their own request: the routes refuse it).
+    Permissions.FINANCE_REFUND_APPROVE,
     Permissions.FINANCE_REFUND_VIEW,
   ],
 

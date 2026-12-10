@@ -118,6 +118,8 @@ model User {
   phone          String?
   /// R2-5a: set = deactivated: cannot sign in and drops out of pickers; history is kept (never deleted).
   deactivatedAt  DateTime?
+  /// OPS-11: when the password was last set from a link; sessions signed in before it end at the next refresh.
+  passwordChangedAt DateTime?
   /// R2-5a / R2-4: calendar year the student was in Foundation, so the school year is (this year − foundationYear) and never goes stale.
   foundationYear Int?
 
@@ -2465,6 +2467,18 @@ model Invitation {
 
   @@index([userId])
   @@index([centreId])
+}
+
+/// OPS-11: one row per "Forgot password?" request, known address or not. Counts the rate limits across processes;
+/// keeps no email address (userId is null for an unknown one). Rows older than a day are deleted by later requests.
+model PasswordResetRequest {
+  id        String   @id @default(cuid())
+  userId    String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([ipAddress, createdAt])
 }
 
 // -----------------------------------------------------------------------------

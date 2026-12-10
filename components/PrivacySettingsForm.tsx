@@ -9,8 +9,9 @@ import type { PrivacySettings } from "@/lib/centre-privacy";
 import { SaveBar, primaryButton } from "@/components/templates";
 import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
 import { checkBox, checkHint, checkRow } from "@/components/GamificationSettingsForm";
+import { centreQuery } from "@/lib/tenancy";
 
-export default function PrivacySettingsForm({ initial }: { initial: PrivacySettings }) {
+export default function PrivacySettingsForm({ initial, centreId }: { initial: PrivacySettings; centreId?: string }) {
   const router = useRouter();
   const [on, setOn] = useState(initial.parentsSeeHelpRequests);
   const [status, setStatus] = useState<SaveState>({ kind: "idle" });
@@ -18,7 +19,7 @@ export default function PrivacySettingsForm({ initial }: { initial: PrivacySetti
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus({ kind: "saving" });
-    const res = await fetch("/api/academic/centre-settings/privacy", {
+    const res = await fetch(`/api/academic/centre-settings/privacy${centreQuery(centreId)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ parentsSeeHelpRequests: on }),

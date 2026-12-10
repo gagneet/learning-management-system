@@ -11,10 +11,13 @@ import GroupSizeWarning from "@/components/tutoring/GroupSizeWarning";
 import type { TutoringSettings } from "@/lib/tutoring/capacity";
 import { SaveBar, inputClass, labelClass, primaryButton } from "@/components/templates";
 import { SaveStatus, type SaveState } from "@/components/templates/SaveStatus";
+import { centreQuery } from "@/lib/tenancy";
 
 interface Props {
   initial: TutoringSettings;
   ceiling: number;
+  /** OPS-12: the centre a super admin picked on Centre Settings; unset = the session's centre. */
+  centreId?: string;
 }
 
 interface SaveResponse {
@@ -22,7 +25,7 @@ interface SaveResponse {
   warningText?: string[];
 }
 
-export default function TutoringSettingsForm({ initial, ceiling }: Props) {
+export default function TutoringSettingsForm({ initial, ceiling, centreId }: Props) {
   const router = useRouter();
   const [values, setValues] = useState<TutoringSettings>(initial);
   const [status, setStatus] = useState<SaveState>({ kind: "idle" });
@@ -33,7 +36,7 @@ export default function TutoringSettingsForm({ initial, ceiling }: Props) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus({ kind: "saving" });
-    const res = await fetch("/api/academic/centre-settings", {
+    const res = await fetch(`/api/academic/centre-settings${centreQuery(centreId)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
