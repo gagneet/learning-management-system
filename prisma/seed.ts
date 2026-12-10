@@ -7,7 +7,9 @@ import { approveRefund } from '../app/api/finance/_lib/shared';
 import { generateCatchups } from '../scripts/generateCatchups';
 import { updateOverdueCatchups } from '../scripts/updateOverdueCatchups';
 import { generateSessionPlans } from '../lib/tutoring/session-plan';
-import { CONTENT_SUBJECTS, contentLessons, lessonDescription, levelExercises } from './seed-level-exercises';
+import { CONTENT_SUBJECTS, contentLessons, lessonDescription, levelExercises, seedBandSteps } from './seed-level-exercises';
+import { BAND_LESSON_MINUTES, bandStepCode, bandStepFor } from '../lib/curriculum/bands';
+import { yearForAge } from '../lib/curriculum/terms';
 import { levelTestRows, seedSkillMap, seedStartingPointChecks, skillLessons } from './seed-curriculum';
 import { seedSkillTutors } from './seed-skill-tutors';
 import { seedAgeStudents, seedLiveSession, animateLiveSession, seedRecognition, enableSupervisorMoney, place, ENGLISH_LIVE } from './seed-demo-extras';
@@ -3395,6 +3397,8 @@ async function main() {
   // to its step and its Australian Curriculum v9.0 code. Science, Reading, Writing (6) and STEM (5) follow below.
   const skillStepIds = await seedSkillMap(prisma);
   console.log(`  ✅ Skill Map: ${Object.keys(skillStepIds).length} steps (English and Mathematics, Foundation–Year 10)`);
+  const bandStepIds = await seedBandSteps(prisma);
+  console.log(`  ✅ Skill Map: ${Object.keys(bandStepIds).length} band steps (Science, Reading, Writing, STEM)`);
   console.log(`  ✅ ${await seedStartingPointChecks(prisma)} Starting Point Checks (forms A and B per year and subject)`);
 
   let totalLessonsCreated = 0;
@@ -3413,18 +3417,24 @@ async function main() {
   }
   // WF-7b/WF-7c: Science, Reading, Writing (and STEM projects) per band (F–2, 3–5, 6–8, 9–10), so those placements plan a real lesson and exercise.
   for (const def of AGE_LEVEL_DEFS) for (const subject of CONTENT_SUBJECTS) {
-    const lessons = contentLessons(subject, def.ageYear).map((l, idx, all) => ({
-      assessmentAgeId:    ageLevelMap[`${def.ageYear}-${def.ageMonth}`],
-      subject,
-      lessonNumber:       idx + 1,
-      title:              `${def.australianYear} — ${l.title}`,
-      description:        lessonDescription(subject, def.australianYear, idx, l),
-      learningObjectives: l.objectives.map((objective) => ({ objective, bloomsLevel: 'Comprehension' })),
-      strandArea:         l.strand,
-      difficultyScore:    Math.round(((idx + 1) / all.length) * 60 + def.ageYear * 3),
-      estimatedMinutes:   45,
-      isActive:           true,
-    }));
+    const lessons = contentLessons(subject, def.ageYear).map((l, idx, all) => {
+      const step = bandStepFor(subject, yearForAge(def.ageYear), idx);
+      return {
+        assessmentAgeId:    ageLevelMap[`${def.ageYear}-${def.ageMonth}`],
+        subject,
+        lessonNumber:       idx + 1,
+        title:              `${def.australianYear} — ${l.title}`,
+        description:        lessonDescription(subject, def.australianYear, idx, l),
+        learningObjectives: l.objectives.map((objective) => ({ objective, bloomsLevel: 'Comprehension' })),
+        strandArea:         l.strand,
+        difficultyScore:    Math.round(((idx + 1) / all.length) * 60 + def.ageYear * 3),
+        estimatedMinutes:   BAND_LESSON_MINUTES,
+        // CUR-12: the band lesson's Skill Map step and its first v9.0 code.
+        skillStepId:        step ? bandStepIds[bandStepCode(step)] : undefined,
+        curriculumCode:     step?.codes[0],
+        isActive:           true,
+      };
+    });
     await prisma.ageAssessmentLesson.createMany({ data: lessons, skipDuplicates: true });
     totalLessonsCreated += lessons.length;
   }

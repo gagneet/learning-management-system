@@ -11,6 +11,7 @@ import { LevelProgress } from "@/components/ui/LevelProgress";
 import type { PlanItemKind } from "@prisma/client";
 import type { HomeworkTone } from "@/lib/student-home";
 import type { StudentHomeView } from "@/lib/student-home-data";
+import { TERMS } from "@/lib/curriculum/terms";
 
 const CARD = "flex flex-col rounded-card-student border border-[#E2E8E6] bg-white dark:border-gray-700 dark:bg-gray-800";
 const H2 = "text-xl font-semibold text-ink dark:text-white";
@@ -172,8 +173,8 @@ export default function MiddleHome({ view }: { view: StudentHomeView }) {
               </div>
               <LevelProgress done={main.done} total={main.total} label={`${main.subjectName}: lessons mastered`} onDark />
               <div className="flex flex-wrap justify-between gap-2 text-sm">
-                <span>{main.promotionNext ? "Next: promotion test" : `Next: lesson ${main.done + 1}`}</span>
-                {!main.promotionNext && <span>Then promotion test</span>}
+                <span>{main.promotionNext ? `Next: ${TERMS.levelTest}` : `Next: lesson ${main.done + 1}`}</span>
+                {!main.promotionNext && <span>Then the {TERMS.levelTest}</span>}
               </div>
               {others.length > 0 && (
                 <>

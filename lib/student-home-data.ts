@@ -32,6 +32,7 @@ import {
   type RunWeek,
   type SubjectLevel,
 } from "@/lib/student-home";
+import { TERMS } from "@/lib/curriculum/terms";
 
 export interface TodayView {
   sessionId: string;
@@ -234,7 +235,7 @@ export async function loadStudentHome(
         }
       : null,
     openHelp,
-    upcomingAssessment: promo ? { title: `${promo.subjectName} promotion test`, detail: `${promo.yearLabel} → next level · ask your tutor for the date` } : null,
+    upcomingAssessment: promo ? { title: `${promo.subjectName} ${TERMS.levelTest}`, detail: `${promo.yearLabel} → next level · ask your tutor for the date` } : null,
     goals: goals.map((g) => ({
       id: g.id,
       text: g.goalText,

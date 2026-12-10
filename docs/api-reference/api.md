@@ -461,6 +461,54 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 **Response (200):** `text/csv; charset=utf-8`. **Errors:** 401, 403, 500
 
+### Guided tour (GD-3)
+
+#### POST /api/users/tour
+Marks the signed-in user's first-visit tour as seen (Skip, Finish or Escape). No body; it only ever writes the caller's own
+`User.accessibilitySettings.tourSeenAt` (other keys are kept). Own preference, like the theme, so not audited.
+
+**Authorization:** PARENT, STUDENT (other roles have no tour: 403)
+
+**Response (200):** `{ "ok": true }`. **Errors:** 401, 403
+
+---
+
+## Lesson plans (LP-2)
+
+#### GET /api/v1/lesson-plans/:lessonId
+The lesson plan of a level lesson, as the caller's centre uses it: when the centre has its own active copy of a platform
+lesson (same level, subject and lesson number), the copy and its plan are returned instead. Plans hold answers, so only
+staff may read them.
+
+**Authorization:** `TEACHER`, `ASSESSOR`, `CENTER_SUPERVISOR`, `CENTER_ADMIN`, `SUPER_ADMIN`. A centre-authored lesson of
+another centre is 404 (a super admin may read any).
+
+**Response (200):** `{ "lessonId", "title", "stepCode" | null, "plan": LessonPlan, "passage": string | null }` (`LessonPlan`
+in `lib/curriculum/lesson-plan.ts`; `passage` is the reading passage the plan names). **Errors:** 401, 403, 404 (no such
+lesson, another centre's lesson, or a lesson with no plan)
+
+#### GET /api/v1/student-lessons/:lessonId (LP-3)
+The online lesson for the signed-in student: the plan as `studentView(plan, revealed)` (never the support note or practice
+answers; worked-example answers only with `revealed=1`). Query: `item` (optional) = the student's own plan item the lesson
+was opened from.
+
+**Authorization:** `STUDENT` only. The lesson must be in the student's centre (or a platform lesson; the centre's own copy
+then replaces it) and either at the student's current level in that subject or on their own plan item (`item`).
+
+**Response (200):** `{ "lessonId", "title", "plan": StudentLessonPlan }`. **Errors:** 401, 403, 404 (not theirs, or no plan)
+
+#### POST /api/v1/student-lessons/:lessonId (LP-3)
+- `{ "event": "OPENED", "planItemId" }`: notes in the work record that the student opened the lesson from that plan item
+  (`LESSON_OPENED`, once per item). 409 when the session isn't running or the tutor ended it for the student.
+- `{ "event": "TRY", "answer", "wrongSoFar", "planItemId"? }`: checks the **Try one** question (the first guided practice
+  item). Response `{ "correct": true | false | null, "hint": boolean, "shown": string | null, "recorded": boolean }`: a
+  wrong first try gets `hint`; the answer is `shown` once right, after the second wrong try, or when the computer can't
+  judge it (`correct: null`). When finished and opened from a running plan item, `LESSON_TRY_DONE` is noted once
+  (`recorded`); nothing is marked.
+
+**Authorization:** as GET. **Errors:** 400 (unknown event, blank answer), 401, 403 (not a student, `centreId` in body),
+404, 409
+
 ---
 
 ## Review 2 changes (R2-12, admin screens)
@@ -475,6 +523,18 @@ Audited (`Course`, before/after status). `centreId` in the body → 403.
 `gradeMin` / `gradeMax` are school years: `0` = Foundation … `12` = Year 12, blank/null = no limit (numbers or numeric
 strings). Outside that range → 400; From Year after To Year → 400 `"From Year must be the same as or before To Year."`. On
 PATCH a single end is checked against the stored other end. Error words now say "tutor" and "centre".
+
+---
+
+## OPS-8 changes (refunds can be rejected)
+
+#### POST /api/finance/refunds/[id]/reject
+New. Body `{ reason }` (required, trimmed, at most 500 characters). Needs `FINANCE_REFUND_APPROVE` (finance admin, super admin),
+like approving. 400 no reason, too long, `centreId` in the body (403) or the refund is no longer PENDING; 403 the caller asked for
+the refund, or it is in another centre; 404 unknown refund. Sets `status` REJECTED, `approvedById` / `approvedAt` (the person who
+decided, as the approvals reject route already did) and the new `Refund.rejectionReason` (migration
+`20261212090000_refund_rejection_reason`). No money moves. Audited as `REJECT Refund` with the reason. Response
+`{ refund: { id, status, rejectionReason } }`.
 
 ---
 
@@ -532,6 +592,22 @@ Two new `type` values from the daily job `job:remindUnresolvedSessions`: `SESSIO
 - `DELETE /api/v1/absences` (PARENT): body `{ sessionId, studentId }`. Takes back the parent's own absence report ("Reported by parent…"). 400 bad body or `centreId` sent; 403 not a parent; 404 not their child or not booked into the session; 409 the session has started (or is LIVE / past), the absence was recorded by the centre, or nothing to withdraw. The record goes back to unmarked, the untouched catch-up is withdrawn (`withdrawCatchUpForAttendance`), and the record is deleted unless a started catch-up still hangs on it. Response `{ withdrawn, catchUpWithdrawn, recordRemoved }`. Notifies the tutor (`ABSENCE_WITHDRAWN`); audited (`DELETE AttendanceRecord`). WF-14b: also takes back a late / joining-online notice before the start (the `PENDING` record is deleted; tutor told with `ATTENDANCE_NOTICE`).
 - `POST /api/tickets`: `type` and `priority` are validated (400). Parents may raise `GENERAL` (shown as "Question") or `COMPLAINT` only (403 otherwise). New optional `sessionId` + `studentId` (parents only; 400 from staff): the server writes the subject ("Question about Jane's session on Wed 9 Dec · 4:00 PM") and an opening line naming child, session and tutor, assigns the ticket to the session's tutor and notifies them (`TICKET_ASKED`). 404 when the child isn't theirs, isn't booked, or the session is in another centre. Description 10–1500 characters.
 - `POST /api/tickets/[id]/comments`: a reply that isn't internal and isn't by the ticket's creator notifies the creator (`TICKET_REPLY`, linking to their own tickets page).
+
+## OPS-10 changes (moderation and the tutor's second opinion)
+
+A draft `WorkMark` sent to moderation (`moderation: true`) no longer holds the item: any other person who may mark it gets
+no 409 from `POST /api/v1/marking-queue/claim` or `POST /api/v1/marking-queue/marks`. Opening it (`claim`) answers
+`{ claimed: false }` and leaves the first marker's draft as it is; saving or releasing records the saver as the marker. A
+released mark is never re-marked (409, unchanged).
+
+#### POST /api/v1/marking-queue/flag
+New. TEACHER only (403 otherwise). Body `{ kind: "LESSON" | "HOMEWORK", itemId }` (400 for another kind or a `centreId` in the
+body). 404 when the item isn't in this tutor's queue; 409 when it is already marked, the centre has no assessor, or another
+tutor holds it. Saves (or turns the tutor's open draft into) a DRAFT `WorkMark` with `moderation: true` and the tutor as
+marker, which moves the item to the assessor. Audited (`UPDATE WorkMark`, `afterState.moderation: true`). Response
+`{ flagged: true }`.
+
+---
 
 ## v2 Changes (2.0.0-beta.9: WF-11, marking ownership)
 

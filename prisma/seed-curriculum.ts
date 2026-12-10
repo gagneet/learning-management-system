@@ -1,7 +1,9 @@
 // @featuretrace:skill-map — Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.
+// @featuretrace:lesson-plans — skillLessons puts a step's platform lesson plan in its lesson's contentData.
 // Layer: seed
-// Data flow: lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)
+// Data flow: lib/curriculum (steps, papers, plans) → seedTree (English, Maths; band steps via seed-level-exercises) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)
 // Related: prisma/seed.ts
+//          lib/curriculum/bands.ts
 //          prisma/seed-level-exercises.ts
 //          lib/curriculum/index.ts
 //          lib/curriculum/papers.ts
@@ -10,13 +12,12 @@ import type { ExerciseType, Prisma, PrismaClient } from "@prisma/client";
 import { ALL_STEPS, SKILL_MAP, SKILL_SUBJECTS } from "../lib/curriculum";
 import { CURRICULUM_VERSION, describeCode } from "../lib/curriculum/ac9";
 import { levelTest, startingPointCheck } from "../lib/curriculum/papers";
-import { codeOf, stepExercise, stepsFor, type StepDef } from "../lib/curriculum/skill-map";
-import { ageForYear, strandCode, topicCode, yearForAge, YEAR_LEVELS, yearLabel, type SkillSubject } from "../lib/curriculum/terms";
+import { lessonMinutes, withPlan, type LessonPlan } from "../lib/curriculum/lesson-plan";
+import { PLATFORM_PLANS } from "../lib/curriculum/plans";
+import { codeOf, stepExercise, stepsFor, type StepDef, type StrandDef, type TopicDef } from "../lib/curriculum/skill-map";
+import { ageForYear, strandCode, topicCode, yearForAge, YEAR_LEVELS, yearLabel, type MapSubject, type SkillSubject } from "../lib/curriculum/terms";
 
-type Db = PrismaClient | Prisma.TransactionClient;
-
-/** Minutes a step's lesson is planned for: shorter for the youngest. */
-const lessonMinutes = (year: number): number => (year <= 2 ? 30 : 45);
+export type Db = PrismaClient | Prisma.TransactionClient;
 
 export interface SkillLesson {
   stepCode: string;
@@ -28,13 +29,15 @@ export interface SkillLesson {
   strandArea: string;
   difficultyScore: number;
   estimatedMinutes: number;
+  /** { lessonPlan } when the step has a platform plan (LP-1). */
+  contentData?: Prisma.InputJsonObject;
 }
 
 /**
  * The platform lessons for a subject at an assessment age: one per step, in teaching order. Ages outside
  * Foundation–Year 10 have none. The description quotes ACARA's wording for the first code (CC BY 4.0, see AC9_ATTRIBUTION).
  */
-export function skillLessons(subject: SkillSubject, ageYear: number): SkillLesson[] {
+export function skillLessons(subject: SkillSubject, ageYear: number, plans: Readonly<Record<string, LessonPlan>> = PLATFORM_PLANS): SkillLesson[] {
   const year = yearForAge(ageYear);
   const steps = stepsFor(ALL_STEPS, subject, year);
   return steps.map((s, i) => {
@@ -50,6 +53,7 @@ export function skillLessons(subject: SkillSubject, ageYear: number): SkillLesso
       strandArea: strand?.title ?? "",
       difficultyScore: Math.min(100, Math.round(((i + 1) / steps.length) * 60 + ageYear * 3)),
       estimatedMinutes: lessonMinutes(year),
+      ...(plans[codeOf(s)] ? { contentData: withPlan(null, plans[codeOf(s)]) } : {}),
     };
   });
 }
@@ -82,33 +86,53 @@ export function skillExercise(subject: SkillSubject, ageYear: number, lessonInde
   };
 }
 
-/** Creates or updates every strand, topic and step. Returns step code → id. Safe to run again. */
+/** A step as written to SkillStep: `year` is SkillStep.yearLevel (a band step's first year). */
+export interface TreeStep {
+  code: string;
+  subject: MapSubject;
+  topic: string;
+  year: number;
+  sequenceOrder: number;
+  title: string;
+  goal: string;
+  codes: string[];
+}
+
+/** Creates or updates one subject's strands, topics and steps. Returns step code → id. Safe to run again. */
+export async function seedTree(db: Db, subject: MapSubject, strands: StrandDef[], topics: TopicDef[], steps: TreeStep[]): Promise<Record<string, string>> {
+  const strandIds: Record<string, string> = {};
+  for (const [i, st] of strands.entries()) {
+    const data = { subject, kind: "STRAND" as const, title: st.title, sequenceOrder: i + 1, parentId: null, isActive: true };
+    const row = await db.skillNode.upsert({ where: { code: strandCode(subject, st.code) }, update: data, create: { ...data, code: strandCode(subject, st.code) } });
+    strandIds[st.code] = row.id;
+  }
+  const topicIds: Record<string, string> = {};
+  for (const [i, t] of topics.entries()) {
+    const data = { subject, kind: "TOPIC" as const, title: t.title, sequenceOrder: i + 1, parentId: strandIds[t.strand], isActive: true };
+    const row = await db.skillNode.upsert({ where: { code: topicCode(subject, t.code) }, update: data, create: { ...data, code: topicCode(subject, t.code) } });
+    topicIds[t.code] = row.id;
+  }
+  const stepIds: Record<string, string> = {};
+  for (const s of steps) {
+    const data = {
+      topicId: topicIds[s.topic], subject, yearLevel: s.year, sequenceOrder: s.sequenceOrder, title: s.title, goal: s.goal,
+      curriculumCodes: s.codes, curriculumVersion: CURRICULUM_VERSION, isActive: true,
+    };
+    const row = await db.skillStep.upsert({ where: { code: s.code }, update: data, create: { ...data, code: s.code } });
+    stepIds[s.code] = row.id;
+  }
+  return stepIds;
+}
+
+/** Creates or updates every English and Mathematics strand, topic and step. Returns step code → id. Safe to run again. */
 export async function seedSkillMap(db: Db): Promise<Record<string, string>> {
   const stepIds: Record<string, string> = {};
   for (const subject of SKILL_SUBJECTS) {
     const { strands, topics } = SKILL_MAP[subject];
-    const strandIds: Record<string, string> = {};
-    for (const [i, st] of strands.entries()) {
-      const data = { subject, kind: "STRAND" as const, title: st.title, sequenceOrder: i + 1, parentId: null, isActive: true };
-      const row = await db.skillNode.upsert({ where: { code: strandCode(subject, st.code) }, update: data, create: { ...data, code: strandCode(subject, st.code) } });
-      strandIds[st.code] = row.id;
-    }
-    const topicIds: Record<string, string> = {};
-    for (const [i, t] of topics.entries()) {
-      const data = { subject, kind: "TOPIC" as const, title: t.title, sequenceOrder: i + 1, parentId: strandIds[t.strand], isActive: true };
-      const row = await db.skillNode.upsert({ where: { code: topicCode(subject, t.code) }, update: data, create: { ...data, code: topicCode(subject, t.code) } });
-      topicIds[t.code] = row.id;
-    }
-    for (const year of YEAR_LEVELS) {
-      for (const [i, s] of stepsFor(ALL_STEPS, subject, year).entries()) {
-        const data = {
-          topicId: topicIds[s.topic], subject, yearLevel: year, sequenceOrder: i + 1, title: s.title, goal: s.goal,
-          curriculumCodes: s.codes, curriculumVersion: CURRICULUM_VERSION, isActive: true,
-        };
-        const row = await db.skillStep.upsert({ where: { code: codeOf(s) }, update: data, create: { ...data, code: codeOf(s) } });
-        stepIds[codeOf(s)] = row.id;
-      }
-    }
+    const steps = YEAR_LEVELS.flatMap((year) =>
+      stepsFor(ALL_STEPS, subject, year).map((s, i) => ({ code: codeOf(s), subject, topic: s.topic, year, sequenceOrder: i + 1, title: s.title, goal: s.goal, codes: s.codes })),
+    );
+    Object.assign(stepIds, await seedTree(db, subject, strands, topics, steps));
   }
   return stepIds;
 }

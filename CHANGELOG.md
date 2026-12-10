@@ -10,6 +10,137 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Plan for one notifications and alerts pattern: audit and slices NOT-1 to NOT-8 in `tasks/notifications/`.
 
+## [2.4.0] - 2026-12-10
+
+Lesson plans for Years 2, 4, 5 and 6, the student's online lesson and the printable lesson pack; Science, Reading, Writing and STEM in the Skill Map; the explainer videos; a new public website with Book a demo, enquiries for the super admin, a try-a-question sample and SEO basics. Migration: `20261213100000_enquiries` (new table). Re-seed: yes (band lessons get their Skill Map steps).
+
+### Added
+- SEO basics (WEB-7): `/robots.txt` (app, admin, API, sign-in and invites kept out), `/sitemap.xml` (public pages, feature
+  pages, role guides), a shared-link image (`app/opengraph-image.tsx`), and root metadata with `metadataBase` (from
+  `NEXTAUTH_URL`), Open Graph and Twitter cards. The old "comprehensive LMS" description is gone.
+- **Lesson pack to print** (LP-4): on the Skill Map, a step with a lesson plan prints a pack. **Student copy**: a
+  worksheet in three tiers (**Getting there**, **On track**, **Stretch**; 10–15 questions from the plan's guided,
+  independent and fast-finisher practice plus the step's own questions, never the same question twice on a sheet).
+  **Answer copy** (staff only, like the whole Skill Map): the tutor's lesson plan on its own page, then the worksheet with
+  the key. Mathematics has **New numbers**. Foundation–Year 2 sheets print large with room to write; the step code and the
+  Practice Sheet's QR (`AL:SHEET:<code>`) stay on the sheet. No schema change.
+- **Online lesson for students** (LP-3): a level lesson with a lesson plan has **Learn the lesson**, on the lesson page in
+  **My Assessment** and on the **Now** box of a session. It runs **Learn** → **See it** (worked examples, **Show the
+  answer**) → **Try one** (one guided question: a hint after one wrong try, the answer after two) → **Quick Check**, with
+  **Skip to the Quick Check**. Ages 5–8 get one idea per screen and **Read to me**; 14+ get fewer screens. Students get
+  only `studentView` of the plan (no support note, no practice answers). Opening it and finishing Try one from a plan item
+  show in the tutor's work record (**Opened the lesson**, **Finished Try one**). New page
+  `/dashboard/student/lessons/[lessonId]` and route `GET/POST /api/v1/student-lessons/[lessonId]`. No schema change.
+- **Explainer videos** (GD-5): "Learning with AetherLearn" (children, 67 s: Pip leads Mia through a lesson, a hint, help and a
+  badge) and "Your child's tutoring, at a glance" (parents, 89 s: Kestrel walks through the parent tour), built with HyperFrames from
+  read-only captures of the demo site. Sources in `media/explainers/`; MP4s on the GitHub release. Music CC BY 3.0 (credits in
+  each project's `assets/audio/CREDITS.md`).
+- **Science, Reading, Writing and STEM in the Skill Map** (CUR-12): every band lesson (6 Science, Reading and Writing, 5 STEM
+  projects in each of Foundation–Year 2, Years 3–5, Years 6–8, Years 9–10) is now a Skill Map step with Australian
+  Curriculum v9.0 codes, such as `SC-BIO-FA` or `ST-ENG-9A`. Reading and Writing cite English codes; Science cites the
+  Science codes; STEM cites the Science, Mathematics and Technologies codes each project uses. The seed links each band
+  lesson to its step and stores its first code, so lesson plans can be written for these lessons by step code (LP-12,
+  LP-13). Lessons keep their numbers, titles and exercises. Needs a re-seed to take effect; no migration.
+- Enquiries (WEB-1): a Book a demo request from the public site is stored as an `Enquiry` (new table, additive
+  migration), checked on the server, with a hidden honeypot field and a limit of 5 per IP an hour. When
+  `ENQUIRY_NOTIFY_TO` is set and email is configured, the owner gets an email.
+- Book a demo form (WEB-2) on `/contact` replaces the email link: parent or centre, name, email, phone (optional),
+  child's school year, suburb or centre, message and consent. Works without JavaScript. `/privacy` has a new
+  "Enquiries and demo requests" section. Every **Book a demo** link goes to the form, and phones get it in the site menu.
+- Enquiries list (WEB-3) for the super admin at `/admin/enquiries` (new **Enquiries** card): search, filter by status,
+  and mark each request New, Contacted or Closed; every change is audited.
+- Year 5 lesson plans (LP-10): all 14 Year 5 Skill Map steps (8 Mathematics, 6 English) now have a tutor lesson plan,
+  45 minutes each, shown on the step page, in the planner and in the live console. Four English plans read the Year 5
+  passage. Not yet reviewed by a teacher.
+- **Year 2 lesson plans** (LP-7): a full plan for each of the 14 Year 2 steps (6 English, 8 Mathematics) in
+  `lib/curriculum/plans/english-2.ts` and `maths-2.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
+  concrete → pictorial → abstract; English is I do, we do, you do; three English plans read the Year 2 passage. Checked by
+  `tests/api/lesson-plan-content.test.ts` ("Year 2 (LP-7)"). Not yet reviewed by a teacher. No re-seed needed.
+- **Year 6 lesson plans** (LP-11): a full lesson plan for every Year 6 step, 6 English and 8 Mathematics, shown on the
+  Skill Map step page, the planner and the live console. Three English plans read the Year 6 passage (Market Street).
+  Written for AetherLearn and waiting on a teacher's review. No re-seed needed: platform plans are read from code.
+- **Year 4 lesson plans** (LP-9): a full lesson plan for each of the 14 Year 4 Skill Map steps (6 English, 8
+  Mathematics), shown on the step page, the planner and the live console. Not yet reviewed by a teacher. No re-seed
+  needed: platform plans are read from code.
+
+### Changed
+- Home page rewritten for parents and children (WEB-4): Pip the paper kite (from the explainer videos) in the hero,
+  For parents and For kids with real demo-centre screenshots, a "How a session works" stepper (each step for the child and
+  the parent), a For tutoring centres block with the feature cards, and parents' questions as native `<details>`. The main
+  button is **Book a demo**; "Get Started Free" (which led to sign-in) is gone. Pip's flutter stops under reduced motion.
+- Try a question on the home page (WEB-5): pick Maths or English and a school year (Foundation to Year 10) and answer one
+  real Quick Check question. The answer is checked on the server; a right answer shows the worked explanation, a wrong one
+  the hint. No answer key reaches the page. The hero's second button is now **Try a question**.
+- Explainer video slots (WEB-6): "Learning with AetherLearn" and "Your child's tutoring, at a glance" appear on the home
+  page under **Watch how it works** when `EXPLAINER_CHILDREN_URL` / `EXPLAINER_PARENTS_URL` are set (optional `_POSTER` and
+  `_CAPTIONS`; read at build time). `preload="none"`, so nothing downloads until play. Unset = no section.
+
+### Fixed
+- Legal pages (WEB-8): `/privacy` and `/terms` no longer cite FERPA (a US law) or promise a 7-year audit-log retention the
+  product does not enforce; they now say audit logs are kept and no screen deletes them.
+
+## [2.3.0] - 2026-12-10
+
+Lesson plans for tutors (with all of Year 1 written), the role guides and a first-visit tour inside the app, and fixes for the
+gaps found while writing the guides. Migration: `20261212090000_refund_rejection_reason` (one nullable column). No re-seed
+needed: platform lesson plans are read from code.
+
+### Added
+- **Second opinion from the tutor's queue** (OPS-10): in a centre with an assessor, a tutor can tick **Send to an assessor
+  for a second opinion** on a lesson or homework; it moves to the assessor. New `POST /api/v1/marking-queue/flag`.
+
+- **Refunds can be rejected** (OPS-8): whoever may approve a refund can now **Reject** it on **Transactions**, with a reason
+  (shown on the row, kept in the audit log). New `POST /api/finance/refunds/[id]/reject`; new nullable column
+  `Refund.rejectionReason` (migration `20261212090000_refund_rejection_reason`).
+- **Refund banner** (OPS-8): the Home banner for pending refunds opens **Transactions** filtered to pending refunds, not
+  **Approvals** (refunds never create an approval request). It shows only to people who can open Transactions.
+
+- **Level Test on student screens** (OPS-9): the student Home, My Assessment and the rewards page say **Level Test**
+  (`TERMS.levelTest`), not "promotion test".
+
+- **Menu links** (OPS-7): tutors get **Skill Map** in the sidebar, centre admins get **All Courses** (`/admin/courses`,
+  where they publish courses).
+- **Lesson plan format** (LP-1): one `LessonPlan` shape (`lib/curriculum/lesson-plan.ts`): objective, success criteria,
+  new words, warm-up, teach with worked examples, guided and independent practice, fast-finisher, support note,
+  resources and timings. Checked by `parseLessonPlan` (lengths, 1–5 success criteria, at least one worked example,
+  minutes within the lesson's time). Platform plans live in code (`lib/curriculum/plans/`, keyed by step code); the seed
+  writes them to `AgeAssessmentLesson.contentData.lessonPlan`, and a centre copy of a lesson carries its own. No schema
+  change.
+- **Lesson plans for tutors** (LP-2): the Skill Map shows a step's **Lesson plan** (and **Lesson plan to print**); the
+  planner's **Library** and the console's **Today's plan** have a **Plan** button that opens it in a side panel. The plan
+  is the one the tutor's centre uses: a centre's own copy of a lesson replaces the platform plan. New route
+  `GET /api/v1/lesson-plans/[lessonId]` (staff only).
+- **Year 1 lesson plans** (LP-6): a full plan for each of the 14 Year 1 steps (6 English, 8 Mathematics) in
+  `lib/curriculum/plans/english-1.ts` and `maths-1.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
+  concrete → pictorial → abstract; English is I do, we do, you do; three English plans read the Year 1 passage. Every
+  number sentence is re-checked by `tests/api/lesson-plan-content.test.ts`. Not yet reviewed by a teacher.
+
+- **Help in the app** (GD-2): **Help** in the account menu opens the guide for your role at `/docs/<role>` (student, parent,
+  tutor, assessor, supervisor, centre admin, finance admin, super admin, and the two tours). The pages are rendered from
+  the Markdown in `docs/user-guides/roles/` (a small built-in parser: no new dependency, raw HTML is shown as text), need no
+  sign-in, and wide tables scroll inside their own box. `/docs` links each role section to its full guide.
+- **Guided tour for parents and students** (GD-3): on the first visit to Home, a card walks through the stops of
+  `parent-tour.md` / `student-tour.md` (same ids, in `lib/tours.ts`), pointing at each part of the screen. Native
+  `<dialog>`, no library: keyboard only works, Escape skips, focus moves into the card, smooth scrolling only without
+  reduced motion. Ages 5–8 get six stops in larger type with **Read to me**; 14+ gets the dark card. Never shown to staff or
+  while the student is in a live session. Skip or Finish records it (`POST /api/users/tour` →
+  `User.accessibilitySettings.tourSeenAt`, no migration; also remembered in the browser). Replay: **Take the tour** on
+  the parent and student guides (Help in the account menu).
+
+### Fixed
+- **Moderation** (OPS-10): a draft sent to moderation no longer shows "Being marked by" to a second assessor; any assessor
+  can moderate it. A released mark stays as it is.
+
+## [2.2.2] - 2026-12-10
+
+Security release: no open Dependabot alerts remain.
+
+### Security
+- **nodemailer 10** (OPS-1): `nodemailer` 7.0.13 → 10.6.6, clearing every open Dependabot alert (4 high, 15 medium, 1 low;
+  highest fix 10.1.4, address parser). `@types/nodemailer` removed: nodemailer 10 ships its own types. An `overrides` entry
+  lets next-auth's optional nodemailer peer (`^7 || ^8`, its unused email provider) take 10.x.
+- `sendEmail()` refuses a recipient or subject with a line break (header injection) and sends nothing.
+
 ## [2.2.1] - 2026-12-10
 
 Documentation and planning release; no code paths change. Includes the seed fix merged after 2.2.0.
@@ -1028,7 +1159,10 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/gagneet/learning-management-system/compare/v2.3.0...v2.4.0
+[2.3.0]: https://github.com/gagneet/learning-management-system/compare/v2.2.2...v2.3.0
+[2.2.2]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/gagneet/learning-management-system/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/gagneet/learning-management-system/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/gagneet/learning-management-system/compare/v2.1.0...v2.1.1

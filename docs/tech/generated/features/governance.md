@@ -22,18 +22,19 @@ mindmap
     m12["Code: model"]
       m13["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m14["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m15["prisma/schema.prisma"]
-    m16["Code: frontend"]
-      m17["components/governance/ApprovalActions.tsx"]
-    m18["Stores"]
-      m19["ApprovalRequest (PostgreSQL table)"]
-      m20["Refund (PostgreSQL table)"]
-      m21["AuditEvent (PostgreSQL table)"]
-      m22["User (PostgreSQL table)"]
-      m23["StudentAccount (PostgreSQL table)"]
-      m24["Invoice (PostgreSQL table)"]
-    m25["Gaps"]
-      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/approvals/route.ts"]
+      m15["prisma/migrations/20261212090000_refund_rejection_reason/migration.sql"]
+      m16["prisma/schema.prisma"]
+    m17["Code: frontend"]
+      m18["components/governance/ApprovalActions.tsx"]
+    m19["Stores"]
+      m20["ApprovalRequest (PostgreSQL table)"]
+      m21["Refund (PostgreSQL table)"]
+      m22["AuditEvent (PostgreSQL table)"]
+      m23["User (PostgreSQL table)"]
+      m24["StudentAccount (PostgreSQL table)"]
+      m25["Invoice (PostgreSQL table)"]
+    m26["Gaps"]
+      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/governance/approvals/route.ts"]
 ```
 
 ## Endpoints
@@ -60,6 +61,7 @@ None found.
 | lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261212090000_refund_rejection_reason/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

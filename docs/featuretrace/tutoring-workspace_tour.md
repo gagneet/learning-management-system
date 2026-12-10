@@ -42,6 +42,7 @@
 - `app/dashboard/student/session/[sessionId]/page.tsx`
 - `app/api/academic/plan-items/[id]/route.ts`
 - `components/tutoring/DeviceCheck.tsx`
+- `app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: "Learn the lesson")`
 
 ---
 

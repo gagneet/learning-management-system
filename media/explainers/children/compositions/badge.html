@@ -1,0 +1,154 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+    }
+    #badge-cam {
+      position: absolute;
+      left: 240px;
+      top: 60px;
+      width: 1440px;
+      height: 900px;
+    }
+    #badge-screen {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 3px solid #f3e4c6;
+      box-shadow: 0 18px 44px rgba(28, 36, 48, 0.14);
+      background: #fff6e5;
+    }
+    #badge-page {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 1119px;
+    }
+    #badge-shot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 1119px;
+    }
+    /* "Never Give Up" once earned: the same tile style as First Steps and Ten Sessions. */
+    #badge-tile {
+      position: absolute;
+      left: 421px;
+      top: 719px;
+      width: 212px;
+      height: 141px;
+      background: #fff;
+      border: 2px solid #e8e4dc;
+      border-radius: 14px;
+      opacity: 0;
+    }
+    #badge-icon {
+      position: absolute;
+      left: 66px;
+      top: 13px;
+      width: 80px;
+      height: 80px;
+      border-radius: 40px;
+      background: #fdefc4;
+    }
+    #badge-icon svg {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+    }
+    #badge-name {
+      position: absolute;
+      left: 0;
+      top: 106px;
+      width: 212px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    #badge-count {
+      position: absolute;
+      left: 760px;
+      top: 514px;
+      width: 120px;
+      height: 30px;
+      background: #fff;
+      font-size: 15px;
+      color: #4a5260;
+      text-align: right;
+      line-height: 30px;
+      opacity: 0;
+    }
+    .bit {
+      position: absolute;
+      width: 14px;
+      height: 22px;
+      border: 2px solid #1c2430;
+      border-radius: 3px;
+      opacity: 0;
+    }
+    #badge-flood {
+      position: absolute;
+      inset: 0;
+      background: #f5c84b;
+    }
+  </style>
+  <div id="root" data-composition-id="badge" data-width="1920" data-height="1080">
+    <div id="badge-cam">
+      <div id="badge-screen">
+        <div id="badge-page">
+          <img id="badge-shot" src="assets/screens/stars.jpg" alt="My awards: subjects, Mastery points, Badges, Stars from tutors" />
+          <div id="badge-count" data-layout-ignore>3 of 5 earned</div>
+          <div id="badge-tile">
+            <div id="badge-icon">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8a6408" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+            </div>
+            <div id="badge-name" data-layout-ignore>Never Give Up</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="bit-1" class="bit" style="left: 760px; top: 600px; background: #f08a24"></div>
+    <div id="bit-2" class="bit" style="left: 760px; top: 600px; background: #0e7c86"></div>
+    <div id="bit-3" class="bit" style="left: 760px; top: 600px; background: #f5c84b"></div>
+    <div id="bit-4" class="bit" style="left: 760px; top: 600px; background: #f7a54a"></div>
+    <div id="bit-5" class="bit" style="left: 760px; top: 600px; background: #0e7c86"></div>
+    <div id="bit-6" class="bit" style="left: 760px; top: 600px; background: #f5c84b"></div>
+    <div id="badge-flood"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#badge-flood", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.out" }, 0);
+    tl.fromTo("#badge-cam", { scale: 1.06 }, { scale: 1, duration: 0.8, ease: "power3.out" }, 0);
+    // Scroll down to the Badges.
+    tl.fromTo("#badge-page", { y: 0 }, { y: -219, duration: 1.4, ease: "power2.inOut" }, 1.0);
+
+    // The badge lands (Pip drops it at 5.4 s): the tile turns earned, the count goes up, paper bits fly.
+    tl.fromTo("#badge-tile", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.6)" }, 5.42);
+    tl.fromTo("#badge-count", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 5.8);
+    const bits = [[-150, -170, -200], [-60, -220, 140], [40, -240, -90], [130, -190, 220], [190, -120, -160], [-200, -90, 120]];
+    bits.forEach(([dx, dy, r], i) => {
+      const id = `#bit-${i + 1}`;
+      tl.fromTo(id, { opacity: 1, x: 0, y: 0, rotation: 0 }, { x: dx, rotation: r, duration: 1.1, ease: "power1.out" }, 5.45);
+      tl.fromTo(id, { y: 0 }, { y: dy, duration: 0.45, ease: "power2.out", immediateRender: false }, 5.45);
+      tl.to(id, { y: dy + 260, duration: 0.65, ease: "power2.in" }, 5.9);
+      tl.to(id, { opacity: 0, duration: 0.2 }, 6.35);
+    });
+
+    // Push in on the new badge, hold, ease back out.
+    tl.to("#badge-cam", { scale: 1.5, transformOrigin: "527px 570px", duration: 1.0, ease: "power3.inOut" }, 6.6);
+    tl.to("#badge-cam", { scale: 1, transformOrigin: "527px 570px", duration: 1.0, ease: "power3.inOut" }, 11.8);
+    window.__timelines["badge"] = tl;
+  </script>
+</template>

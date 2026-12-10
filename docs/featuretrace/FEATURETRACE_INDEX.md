@@ -39,9 +39,10 @@
 | `help-request` | 15 | domain, frontend, router, test | — | — |
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
+| `lesson-plans` | 41 | domain, frontend, router, seed, service, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
-| `marketing-site` | 24 | domain, frontend, test | — | — |
-| `marking-ownership` | 6 | domain, router, test | — | — |
+| `marketing-site` | 48 | config, domain, frontend, router, service, test, unknown | — | — |
+| `marking-ownership` | 7 | domain, router, test | — | — |
 | `marking-review` | 2 | frontend, test | — | — |
 | `mastery-rules` | 9 | domain, frontend, router, service, test | — | — |
 | `notifications` | 1 | service | — | — |
@@ -56,19 +57,20 @@
 | `payment-instructions` | 9 | domain, frontend, router, service, test | — | — |
 | `people` | 25 | domain, frontend, router, service, test | — | — |
 | `promotion-readiness` | 4 | domain, script, service | — | — |
+| `refund-reject` | 5 | frontend, router, service, test | — | — |
 | `rewards` | 10 | domain, frontend, router, test | — | — |
 | `school-terms` | 5 | domain, frontend, router, test | — | — |
 | `session-close-settings` | 6 | domain, frontend, router, test | — | — |
 | `session-end` | 4 | router, service, test | — | — |
 | `session-expiry` | 3 | script, service, test | — | — |
 | `session-reopen` | 3 | router, service, test | — | — |
-| `session-report` | 12 | domain, frontend, router, service, test | — | — |
+| `session-report` | 13 | domain, frontend, router, service, test | — | — |
 | `session-wrap-up` | 12 | domain, frontend, router, service, test, unknown | — | — |
-| `skill-map` | 20 | config, domain, frontend, router, seed, service | — | — |
+| `skill-map` | 23 | config, domain, frontend, router, seed, service, test | — | — |
 | `student-awards` | 6 | domain, frontend, test | — | — |
 | `student-goals` | 2 | domain, test | — | — |
 | `student-home` | 9 | domain, frontend, service, test | — | — |
-| `student-pages` | 22 | domain, frontend, service, test | — | — |
+| `student-pages` | 23 | domain, frontend, service, test | — | — |
 | `supervisor-analytics` | 6 | domain, frontend, service, test | — | — |
 | `supervisor-export` | 3 | router, service, test | — | — |
 | `supervisor-money` | 4 | frontend, router, service, test | — | — |
@@ -100,6 +102,7 @@
 | `tutoring-workspace` | 5 | frontend, service, test | — | — |
 | `ui-card` | 4 | frontend, test | — | — |
 | `ui-primitives` | 8 | frontend, test | — | — |
+| `user-guides` | 13 | domain, frontend, router, test | — | — |
 | `wayfinding` | 16 | domain, frontend, router, test | — | — |
 | `wcag-audit` | 1 | test | — | — |
 | `young-band` | 5 | domain, frontend, test | — | — |

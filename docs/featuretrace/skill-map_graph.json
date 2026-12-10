@@ -1,7 +1,7 @@
 {
   "tag": "skill-map",
   "generated_by": "repolens featuretrace map",
-  "node_count": 20,
+  "node_count": 23,
   "nodes": [
     {
       "file": "app/admin/skill-map/StepEditor.tsx",
@@ -153,7 +153,7 @@
       "tag": "skill-map",
       "layer": "domain",
       "description": "Official Australian Curriculum v9.0 content descriptions, by code.",
-      "data_flow": "ac9-content.json → describeCode / isKnownCode → skill map data, tutor Skill Map page (global)",
+      "data_flow": "ac9-content.json → describeCode / isKnownCode / codeSpan → skill map data, tutor Skill Map page (global)",
       "related": [
         "lib/curriculum/ac9-content.json",
         "lib/curriculum/skill-map.ts"
@@ -163,6 +163,26 @@
       "tables": [],
       "tests": [
         "tests/api/skill-map.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/bands.ts",
+      "tag": "skill-map",
+      "layer": "domain",
+      "description": "CUR-12: Science, Reading, Writing and STEM steps, one per band lesson, with their v9.0 codes.",
+      "data_flow": "BAND_MAP (topic + codes per band lesson) → BAND_STEPS / bandStepFor → seed (SkillStep, AgeAssessmentLesson.skillStepId), platformPlanErrors (global)",
+      "related": [
+        "prisma/seed-level-exercises.ts",
+        "prisma/seed-curriculum.ts",
+        "lib/curriculum/ac9.ts",
+        "lib/curriculum/lesson-plan.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/skill-map-bands.test.ts"
       ],
       "line_no": 1
     },
@@ -340,9 +360,10 @@
       "tag": "skill-map",
       "layer": "seed",
       "description": "Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.",
-      "data_flow": "lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)",
+      "data_flow": "lib/curriculum (steps, papers, plans) → seedTree (English, Maths; band steps via seed-level-exercises) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)",
       "related": [
         "prisma/seed.ts",
+        "lib/curriculum/bands.ts",
         "prisma/seed-level-exercises.ts",
         "lib/curriculum/index.ts",
         "lib/curriculum/papers.ts"
@@ -354,6 +375,26 @@
         "tests/api/seed-curriculum.test.ts"
       ],
       "line_no": 1
+    },
+    {
+      "file": "prisma/seed-level-exercises.ts",
+      "tag": "skill-map",
+      "layer": "seed",
+      "description": "CUR-12: bandStepRows / seedBandSteps give each band lesson its Skill Map step (titles from here, codes from lib/curriculum/bands.ts).",
+      "data_flow": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise → planner lesson library; BAND_STEPS + lessons here → SkillNode, SkillStep (global)",
+      "related": [
+        "prisma/seed.ts",
+        "lib/curriculum/bands.ts",
+        "prisma/seed-curriculum.ts",
+        "app/dashboard/tutor/planner/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seed-level-exercises.test.ts"
+      ],
+      "line_no": 2
     },
     {
       "file": "prisma/seed-skill-tutors.ts",
@@ -372,6 +413,22 @@
       "tests": [
         "tests/api/seed-skill-tutors.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/skill-map-bands.test.ts",
+      "tag": "skill-map",
+      "layer": "test",
+      "description": "CUR-12: Science, Reading, Writing and STEM band lessons as Skill Map steps with v9.0 codes.",
+      "data_flow": "tests → BAND_STEPS / bandStepFor / bandCodeProblem / codeSpan / bandStepRows / platformPlanErrors (global)",
+      "related": [
+        "lib/curriculum/bands.ts",
+        "prisma/seed-level-exercises.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     }
   ],
@@ -630,15 +687,15 @@
     },
     {
       "from": "lib/curriculum/ac9.ts",
-      "to": "describeCode / isKnownCode",
+      "to": "describeCode / isKnownCode / codeSpan",
       "type": "data_flow",
-      "label": "ac9-content.json → describeCode / isKnownCode"
+      "label": "ac9-content.json → describeCode / isKnownCode / codeSpan"
     },
     {
       "from": "lib/curriculum/ac9.ts",
       "to": "skill map data, tutor Skill Map page (global)",
       "type": "data_flow",
-      "label": "describeCode / isKnownCode → skill map data, tutor Skill Map page (global)"
+      "label": "describeCode / isKnownCode / codeSpan → skill map data, tutor Skill Map page (global)"
     },
     {
       "from": "lib/curriculum/ac9.ts",
@@ -649,6 +706,42 @@
     {
       "from": "lib/curriculum/ac9.ts",
       "to": "lib/curriculum/skill-map.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/bands.ts",
+      "to": "BAND_STEPS / bandStepFor",
+      "type": "data_flow",
+      "label": "BAND_MAP (topic + codes per band lesson) → BAND_STEPS / bandStepFor"
+    },
+    {
+      "from": "lib/curriculum/bands.ts",
+      "to": "seed (SkillStep, AgeAssessmentLesson.skillStepId), platformPlanErrors (global)",
+      "type": "data_flow",
+      "label": "BAND_STEPS / bandStepFor → seed (SkillStep, AgeAssessmentLesson.skillStepId), platformPlanErrors (global)"
+    },
+    {
+      "from": "lib/curriculum/bands.ts",
+      "to": "prisma/seed-level-exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/bands.ts",
+      "to": "prisma/seed-curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/bands.ts",
+      "to": "lib/curriculum/ac9.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/bands.ts",
+      "to": "lib/curriculum/lesson-plan.ts",
       "type": "related",
       "label": ""
     },
@@ -912,9 +1005,15 @@
     },
     {
       "from": "prisma/seed-curriculum.ts",
+      "to": "seedTree (English, Maths; band steps via seed-level-exercises)",
+      "type": "data_flow",
+      "label": "lib/curriculum (steps, papers, plans) → seedTree (English, Maths; band steps via seed-level-exercises)"
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
       "to": "SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise",
       "type": "data_flow",
-      "label": "lib/curriculum (steps, papers) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"
+      "label": "seedTree (English, Maths; band steps via seed-level-exercises) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise"
     },
     {
       "from": "prisma/seed-curriculum.ts",
@@ -924,13 +1023,19 @@
     },
     {
       "from": "prisma/seed-curriculum.ts",
-      "to": "AgeAssessmentLesson (centreId NULL) + Exercise (global)",
+      "to": "AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)",
       "type": "data_flow",
-      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL) + Exercise (global)"
+      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)"
     },
     {
       "from": "prisma/seed-curriculum.ts",
       "to": "prisma/seed.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-curriculum.ts",
+      "to": "lib/curriculum/bands.ts",
       "type": "related",
       "label": ""
     },
@@ -949,6 +1054,48 @@
     {
       "from": "prisma/seed-curriculum.ts",
       "to": "lib/curriculum/papers.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise",
+      "type": "data_flow",
+      "label": "prisma/seed.ts → AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise"
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "planner lesson library; BAND_STEPS + lessons here",
+      "type": "data_flow",
+      "label": "AgeAssessmentLesson (centreId NULL, skillStepId) + Exercise → planner lesson library; BAND_STEPS + lessons here"
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "SkillNode, SkillStep (global)",
+      "type": "data_flow",
+      "label": "planner lesson library; BAND_STEPS + lessons here → SkillNode, SkillStep (global)"
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "prisma/seed.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "lib/curriculum/bands.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "prisma/seed-curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "prisma/seed-level-exercises.ts",
+      "to": "app/dashboard/tutor/planner/page.tsx",
       "type": "related",
       "label": ""
     },
@@ -979,6 +1126,24 @@
     {
       "from": "prisma/seed-skill-tutors.ts",
       "to": "lib/demo-accounts.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/skill-map-bands.test.ts",
+      "to": "BAND_STEPS / bandStepFor / bandCodeProblem / codeSpan / bandStepRows / platformPlanErrors (global)",
+      "type": "data_flow",
+      "label": "tests → BAND_STEPS / bandStepFor / bandCodeProblem / codeSpan / bandStepRows / platformPlanErrors (global)"
+    },
+    {
+      "from": "tests/api/skill-map-bands.test.ts",
+      "to": "lib/curriculum/bands.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/skill-map-bands.test.ts",
+      "to": "prisma/seed-level-exercises.ts",
       "type": "related",
       "label": ""
     }

@@ -172,7 +172,7 @@ describe("CatchUpPlayerView", () => {
 describe("AssessmentView", () => {
   const s: SubjectMap = {
     placementId: "pl1", subject: "MATHEMATICS", subjectName: "Maths", yearLabel: "Year 4", done: 2, total: 25, promotionNext: false,
-    nextText: "23 lessons, then the promotion test", vs: { text: "−0.6 yrs", tone: "behind" }, promotion: "23 lessons, then the promotion test",
+    nextText: "23 lessons, then the Level Test", vs: { text: "−0.6 yrs", tone: "behind" }, promotion: "23 lessons, then the Level Test",
     lessons: [
       { id: "l1", lessonNumber: 1, title: "Place value", state: "done" },
       { id: "l2", lessonNumber: 2, title: "Adding", state: "done" },

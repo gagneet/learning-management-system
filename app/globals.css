@@ -225,3 +225,11 @@ html.theme-gray:not(.dark) .text-indigo-600 { color: #4338ca; }
 [data-band="young"] .young-hide {
   display: none;
 }
+
+/* @featuretrace:marketing-site — Pip's one gentle flutter on the home page hero (WEB-4); none under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pip-flutter { animation: pip-flutter 5s ease-in-out infinite; transform-origin: 50% 30%; }
+  .pip-flutter .pip-tail { animation: pip-tail 2.4s ease-in-out infinite; transform-origin: 0 80px; transform-box: view-box; }
+}
+@keyframes pip-flutter { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+@keyframes pip-tail { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
