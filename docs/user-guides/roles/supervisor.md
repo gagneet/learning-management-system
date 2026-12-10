@@ -170,7 +170,7 @@ open it and choose **Remove this lesson**. A new lesson has no Quick Check of it
 - Everything you change is recorded. **Audit Log** lists every privileged change in your centre, newest first. You can filter it.
 - Dates and times are shown in your centre's time zone, whatever device you use.
 - You don't see the centre's money unless your centre admin turns on **Supervisors can see the centre's money** (Centre Settings, **Staff access**). When it is on, your Home shows revenue and **Outstanding** and the **Revenue & outstanding fees** chart. Those figures link to the invoice and payment pages, which you can read but not change.
-- **Approvals** shows requests waiting for a decision. Role changes are decided by a centre admin, so you can read them but not decide them.
+- **Approvals** shows requests waiting for a decision. You can read every request, but some aren't yours to decide. Those carry a grey **Waiting for a centre admin** label in the list (**Waiting for a super admin** for a move to centre admin, **Waiting for a finance admin or centre admin** for a refund), and the **Decision** panel has no buttons. Role changes are decided by a centre admin; refunds by a finance admin or centre admin.
 - Deactivating is never deleting. A deactivated person's history stays.
 
 ## Getting help

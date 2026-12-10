@@ -33,6 +33,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hides the platform lesson.
 - A student's lesson opens the Quick Check of the lesson their centre uses (its own copy's), not the platform one.
 
+- **English practice bank** (LP-14: Foundation to Year 10): each English step has its own practice questions
+  (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
+  English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
+  66 steps, 6 or 7 questions each. Code-only content: no migration, no re-seed.
+
+- **Demo: a released session report** (OPS-19): the seed wraps up one recent completed session of a `parent1@lms.com`
+  child and releases its report, built the way the wrap-up builds it (`loadWrapUp`, suggested outcomes,
+  `buildReportBody`, `saveReports`), so the parent's report screen has something to show. `seedReleasedReport` in
+  `prisma/seed-demo-extras.ts`. **Re-seed** to see it; no migration.
+
+### Documentation
+- **Parent guide** (OPS-18): `docs/user-guides/roles/parent.md` explains **Year level pending** (a level not yet matched
+  to a school Year; nothing to do) and what happens when the centre can't add a child to a full session
+  ("Session is full: capacity N, …", shown to staff, not to parents).
+
+### Changed
+- **Approvals: who decides** (OPS-17, ux): on **Approval Requests**, a pending request the viewer can't decide carries a
+  grey **Waiting for a centre admin** label (**a super admin** for a move to centre admin, **a finance admin or centre
+  admin** for a refund) in the list and on the request, and the **Decision** panel says so with no buttons. Supervisors
+  and finance admins used to see these with only "You can't decide this kind of request." The routes still refuse.
+  `approvalWaitingFor` in `lib/approvals.ts`.
+
+### Fixed
+- **Lesson-plan number-sentence check** (OPS-16, test): `tests/api/lesson-plan-content.test.ts` skipped any number
+  sentence followed by a full stop ("so 7 + 5 = 12."), about 75 sentences across the plans. It now reads them; a full
+  stop followed by a digit is still a decimal. All 75 were already true, so no plan changed.
+
+### Security
+- **Seed guard: only the demo mark counts** (OPS-15): `npm run db:seed` and `npm run seed:check` treat a centre as demo
+  only when `Center.settings.demo` is `true`. The fallback for the seed's own slugs (`main-campus`, `online-campus`)
+  is gone, so a real centre with one of those slugs is protected. Production's centres carry the mark since the 2.6.0
+  re-seed. An empty database still seeds. No migration, no re-seed.
+
+- `npm audit` clean: the Prisma CLI's config package pulled `effect` 3.20.0 (ReDoS, GHSA-7589-6fvf-x4pw, high); an
+  override pins it to 3.22.6 until Prisma ships the fix. Build-time only: the running app never loads `effect`.
+
 ## [2.6.0] - 2026-12-10
 
 Decisions of 2026-12-10 built: centre admins decide refunds; the super admin sees every centre (lists) or picks one (settings, Today); forgot password (off until email is set up); a News card for students aged 5–13; the seed refuses to erase a real organisation; Australian privacy rights on /privacy, /gdpr removed. Migration: `20261214090000_forgot_password` (additive). Re-seed: yes (marks the demo centres).

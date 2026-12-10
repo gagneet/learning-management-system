@@ -45,9 +45,24 @@ export interface StepDef {
   passage?: string;
   /** Questions for a variant: 0 = the step's Quick Check, others feed papers. Always the same for the same variant. */
   items: (variant: number) => Item[];
+  /**
+   * English only (LP-14): questions for practice, kept apart from the Quick Check so practice never gives the check
+   * away. The lesson pack's Stretch tier and the Practice Sheet use these. Maths has none: its variants make new numbers.
+   */
+  practice?: Item[];
 }
 
 export const codeOf = (s: StepDef): string => stepCode(s.subject, s.topic, s.year, s.letter);
+
+const norm = (s: string): string => s.toLowerCase().replace(/\s+/g, " ").trim();
+
+/**
+ * What makes two questions the same: the wording and the set of options, ignoring case, spacing and option order.
+ * English stems repeat ("Which word is spelt correctly?") with different options, and those are different questions.
+ */
+export function questionKey(question: string, options?: readonly string[]): string {
+  return [norm(question), ...(options ?? []).map(norm).sort()].join(" | ");
+}
 
 /** Steps of a subject at a school year, in teaching order (their position is the lesson number). */
 export function stepsFor<T extends StepDef>(all: readonly T[], subject: SkillSubject, year: number): T[] {

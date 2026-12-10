@@ -93,6 +93,9 @@
     },
     "@auth/core": {
       "nodemailer": "$nodemailer"
+    },
+    "@prisma/config": {
+      "effect": "3.22.6"
     }
   }
 }

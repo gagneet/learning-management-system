@@ -2,7 +2,7 @@
 // Layer: test
 // Data flow: fixtures → prisma/seed-guard.ts → refusal or null (global)
 // Related: prisma/seed-guard.ts, prisma/seed.ts, scripts/seed-check.ts
-import { DEMO_CENTRE_SLUGS, isDemoCentre, markDemo, seedGuard, unmarkedCentres } from "@/prisma/seed-guard";
+import { isDemoCentre, markDemo, seedGuard, unmarkedCentres } from "@/prisma/seed-guard";
 
 const real = { name: "Bright Minds Parramatta", slug: "bright-minds", settings: { timezone: "Australia/Sydney" } };
 const marked = { name: "Main Campus", slug: "main-campus", settings: { demo: true } };
@@ -28,10 +28,10 @@ describe("seedGuard", () => {
     expect(seedGuard([real], { SEED_ALLOW_REAL_DATA: "1" })).toBeNull();
   });
 
-  it("edge: the seed's own centres from before the mark (legacy, no demo key) count as demo", () => {
-    for (const slug of DEMO_CENTRE_SLUGS) expect(isDemoCentre({ slug, settings: { language: "en" } })).toBe(true);
-    expect(isDemoCentre({ slug: "main-campus", settings: null })).toBe(true);
-    expect(seedGuard([{ name: "Main Campus", slug: "main-campus", settings: { timezone: "Australia/Sydney" } }], {})).toBeNull();
+  it("negative (OPS-15): a centre with no demo key is real, even with one of the seed's slugs", () => {
+    expect(isDemoCentre({ slug: "main-campus", settings: { language: "en" } })).toBe(false);
+    expect(isDemoCentre({ slug: "online-campus", settings: null })).toBe(false);
+    expect(seedGuard([{ name: "Main Campus", slug: "main-campus", settings: { timezone: "Australia/Sydney" } }], {})).toMatch(/Main Campus/);
   });
 
   it("edge: a seed slug explicitly marked demo: false is real; odd settings shapes are not demo", () => {

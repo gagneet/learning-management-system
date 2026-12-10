@@ -41,7 +41,7 @@ Practice Sheet.
 | [LP-11](LP-11-content-year-6.md) | Content: Year 6, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #165) |
 | [LP-12](LP-12-stem-science.md) | Content: STEM and Science, Foundation–Year 2 and Years 3–5 bands (+ Year 6 from the 6–8 band) | Content | LP-1, CUR-12 | Todo |
 | LP-13 | Content: Reading and Writing, the same bands as LP-12 | Content | LP-1, CUR-12 | Todo |
-| [LP-14](LP-14-english-practice-bank.md) | English practice bank apart from the Quick Check, for the lesson pack and Practice Sheet | Content + UI | LP-4 | Todo |
+| [LP-14](LP-14-english-practice-bank.md) | English practice bank apart from the Quick Check, for the lesson pack and Practice Sheet | Content + UI | LP-4 | In review (F–2) |
 
 LP-7 to LP-11 follow LP-6's file exactly, with the year changed; they get their own file when started.
 

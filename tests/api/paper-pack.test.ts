@@ -9,7 +9,7 @@ import { createElement as h, isValidElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ALL_STEPS } from "@/lib/curriculum";
 import { PLATFORM_PLANS } from "@/lib/curriculum/plans";
-import { codeOf, type StepDef } from "@/lib/curriculum/skill-map";
+import { codeOf, questionKey, type StepDef } from "@/lib/curriculum/skill-map";
 import { packWorksheet, PACK_MAX, PACK_MIN } from "@/lib/curriculum/paper-pack";
 import { TERMS } from "@/lib/curriculum/terms";
 import type { LessonPlan } from "@/lib/curriculum/lesson-plan";
@@ -54,7 +54,7 @@ describe("packWorksheet", () => {
 
   it("edge: English steps with fixed questions repeat nothing within one sheet", () => {
     for (const code of Object.keys(PLATFORM_PLANS).filter((c) => c.startsWith("EN-"))) {
-      const prompts = all(packWorksheet(PLATFORM_PLANS[code], step(code), 4)).map((q) => q.prompt.toLowerCase());
+      const prompts = all(packWorksheet(PLATFORM_PLANS[code], step(code), 4)).map((q) => questionKey(q.prompt, q.options));
       expect(new Set(prompts).size, code).toBe(prompts.length);
     }
   });

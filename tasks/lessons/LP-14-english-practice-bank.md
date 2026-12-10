@@ -1,6 +1,17 @@
 # LP-14 English practice bank: questions apart from the Quick Check
 
-**Status (2026-12-10):** Todo. Needs LP-4 (done in 2.4.0). Found while building LP-4.
+**Status (2026-12-10):** In review: Foundation–Year 2 and the platform change (PR #192), then Years 3–6 and Years 7–10 (chained). Needs LP-4 (done in 2.4.0). Found while building LP-4.
+
+## As built
+- `StepDef.practice` (`lib/curriculum/skill-map.ts`); the banks live in `lib/curriculum/english-practice.ts` keyed by step
+  code, given the step's hint by `english.ts`; `practiceProblems()` (in `english.ts`) is the content check.
+- "The same question" = `questionKey()`: wording **and** option set (case, spacing and option order ignored). English
+  stems repeat ("Which word is spelt correctly?") with different options; the pack's no-repeat rule uses the same key,
+  so two such questions can share a sheet. A practice question may reuse a Quick Check stem with different options.
+- `practiceSheetItems()` (`lib/curriculum/paper-pack.ts`) replaces the page's `sheetItems`. An English step with no bank
+  yet prints a shorter sheet (never the Quick Check). While the bands were landing, the test's `WRITTEN_TO_YEAR` limited the content check; it now covers every English step.
+- Not in scope, still open: English Starting Point Check forms A/B and the Level Test draw from the same four Quick Check
+  questions (variants only reorder them).
 
 ## Problem
 Each English step in `lib/curriculum/english.ts` has one fixed bank of four questions, and that bank is also the step's
