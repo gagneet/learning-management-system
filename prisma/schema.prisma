@@ -852,6 +852,8 @@ enum ApprovalType {
   FEE_WAIVER
   /// R2-5b: moving a staff member to a higher role (metadata: from, to, name); applied when approved.
   ROLE_CHANGE
+  /// LP-5c: a tutor's suggested change to a level lesson (metadata: lessonTitle, title, plan, quickCheck?, note?); accepting writes the centre's copy.
+  LESSON_SUGGESTION
 }
 
 enum ApprovalStatus {

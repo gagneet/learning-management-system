@@ -158,6 +158,8 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/supervisor/assessment-kpis": { label: "Assessment KPIs" },
   "/dashboard/supervisor/assessment-risk": { label: "Students at Risk" },
 
+  "/dashboard/tutor/lessons/[lessonId]/suggest": { label: "Suggest a change" },
+
   // Admin
   "/admin/users": { label: "Users" },
   "/admin/users/families/new": { label: "Add Family", parent: "/admin/users" },

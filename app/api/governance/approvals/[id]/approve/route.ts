@@ -9,11 +9,12 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { validateCentreAccess } from "@/lib/tenancy";
-import { auditApprove, auditUpdate } from "@/lib/audit";
+import { auditApprove, auditCreate, auditUpdate } from "@/lib/audit";
 import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
 import { parseRequestBody } from "@/lib/api-utils";
 import { Role } from "@prisma/client";
 import { approveRefund, clientIp, errorToResponse } from "@/app/api/finance/_lib/shared";
+import { applySuggestion, prepareSuggestion } from "@/lib/curriculum/lesson-suggestions";
 
 /**
  * POST /api/governance/approvals/[id]/approve
@@ -71,6 +72,10 @@ export async function POST(
       return NextResponse.json({ error: "Approval request has expired" }, { status: 400 });
     }
 
+    // LP-5c: a lesson suggestion must still fit its lesson before it is accepted (nothing is written for a stale one).
+    const suggestion = approval.type === "LESSON_SUGGESTION" && approval.status === "PENDING" ? await prepareSuggestion(approval) : null;
+    if (suggestion && !suggestion.ok) return NextResponse.json({ error: suggestion.error }, { status: 400 });
+
     // Atomic PENDING -> APPROVED transition (prevents double-processing; expiry checked in the same write). R2-5b: a role
     // change is applied in the same transaction, so an approval is never consumed without its move.
     const flipped = await prisma.$transaction(async (tx) => {
@@ -110,6 +115,17 @@ export async function POST(
       });
       if (refund) {
         await approveRefund(refund.id, session.user, clientIp(request));
+      }
+    }
+
+    if (suggestion?.ok) {
+      const who = [session.user.id, session.user.name || session.user.email || "Unknown", session.user.role as Role] as const;
+      const applied = await applySuggestion(approval.resourceId, approval.centreId, suggestion.input);
+      if (applied?.copiedFrom) {
+        await auditCreate(...who, "AgeAssessmentLesson", applied.lessonId, { action: "COPY_TO_CENTRE", copiedFrom: applied.copiedFrom, approvalId: approval.id }, approval.centreId, clientIp(request));
+      }
+      if (applied?.save.status === 200) {
+        await auditUpdate(...who, "AgeAssessmentLesson", applied.lessonId, applied.save.before, { action: "ACCEPT_SUGGESTION", approvalId: approval.id, ...applied.save.after }, approval.centreId, clientIp(request));
       }
     }
 
