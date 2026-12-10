@@ -2,6 +2,7 @@
 // with Year levels, level-vs-age line by term, recent sessions with shared tutor notes, next session ("Absent or late?"),
 // tutor recognition (latest star), this term, payments.
 // Pure view: no data fetching. Never shows assessment ages, XP or ranks.
+// @featuretrace:user-guides — GD-3: the progress and next-session cards carry data-tour ids the parent tour points at.
 // Layer: frontend
 // Data flow: page.tsx (Prisma → lib/parent-overview) → ParentView props → this view
 // Related: app/dashboard/parent/page.tsx
@@ -145,7 +146,7 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
 
       <div className="grid items-start gap-[22px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-[22px]">
-          <section className={`${CARD} flex flex-col gap-[18px] px-[26px] py-6`} aria-labelledby="how-going">
+          <section data-tour="parent-4-progress" className={`${CARD} flex flex-col gap-[18px] px-[26px] py-6`} aria-labelledby="how-going">
             <div className="flex flex-wrap items-baseline gap-x-2.5">
               <h1 id="how-going" className="flex-1 text-xl font-semibold text-ink dark:text-white">How {v.child.first} is going</h1>
               <span className="text-[13px] text-ink-3 dark:text-gray-400">updated after each session</span>
@@ -225,7 +226,7 @@ export function ParentDashboardView({ v }: { v: ParentView }) {
         </div>
 
         <div className="flex flex-col gap-[22px]">
-          <section className="flex flex-col gap-2.5 rounded-[18px] bg-role-parent px-6 py-[22px] text-white" aria-labelledby="next-session">
+          <section data-tour="parent-5-next-session" className="flex flex-col gap-2.5 rounded-[18px] bg-role-parent px-6 py-[22px] text-white" aria-labelledby="next-session">
             <h2 id="next-session" className="text-[13px] font-normal">{v.next?.live ? "In session now" : "Next session"}</h2>
             {v.next ? (
               <>

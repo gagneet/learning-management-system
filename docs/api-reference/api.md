@@ -461,6 +461,32 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 **Response (200):** `text/csv; charset=utf-8`. **Errors:** 401, 403, 500
 
+### Guided tour (GD-3)
+
+#### POST /api/users/tour
+Marks the signed-in user's first-visit tour as seen (Skip, Finish or Escape). No body; it only ever writes the caller's own
+`User.accessibilitySettings.tourSeenAt` (other keys are kept). Own preference, like the theme, so not audited.
+
+**Authorization:** PARENT, STUDENT (other roles have no tour: 403)
+
+**Response (200):** `{ "ok": true }`. **Errors:** 401, 403
+
+---
+
+## Lesson plans (LP-2)
+
+#### GET /api/v1/lesson-plans/:lessonId
+The lesson plan of a level lesson, as the caller's centre uses it: when the centre has its own active copy of a platform
+lesson (same level, subject and lesson number), the copy and its plan are returned instead. Plans hold answers, so only
+staff may read them.
+
+**Authorization:** `TEACHER`, `ASSESSOR`, `CENTER_SUPERVISOR`, `CENTER_ADMIN`, `SUPER_ADMIN`. A centre-authored lesson of
+another centre is 404 (a super admin may read any).
+
+**Response (200):** `{ "lessonId", "title", "stepCode" | null, "plan": LessonPlan, "passage": string | null }` (`LessonPlan`
+in `lib/curriculum/lesson-plan.ts`; `passage` is the reading passage the plan names). **Errors:** 401, 403, 404 (no such
+lesson, another centre's lesson, or a lesson with no plan)
+
 ---
 
 ## Review 2 changes (R2-12, admin screens)

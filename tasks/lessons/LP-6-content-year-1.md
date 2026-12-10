@@ -1,6 +1,6 @@
 # LP-6 Content: Year 1 lesson plans (English and Mathematics)
 
-**Status (2026-12-10):** Todo. Needs LP-1. LP-7 to LP-11 (Years 2–6) copy this file with the year changed.
+**Status (2026-12-10):** In review: PR #160 (on LP-2, PR #154). LP-7 to LP-11 (Years 2–6) copy this file with the year changed.
 
 ## Goal
 A full `LessonPlan` for each Year 1 step: 6 English and 8 Mathematics lessons, written for AetherLearn, aligned to v9.0.
@@ -17,6 +17,13 @@ A full `LessonPlan` for each Year 1 step: 6 English and 8 Mathematics lessons, w
 ## Acceptance
 - All 14 Year 1 steps have a plan that parses; each worked example's answer checked by a test where it is numeric.
 - The Year 1 reading passage is used by at least two English plans.
+
+## Built
+- The rules above are tested for every registered plan in `tests/api/lesson-plan-content.test.ts` (general block) and for
+  Year 1 in its "Year 1 (LP-6)" block. LP-7 to LP-11 copy that block with the year changed.
+- Numeric answers: each answer carries its number sentence ("13 (8 + 5 = 13)"); the test re-does every sentence in a
+  plan, and a worked example whose answer is a number must show the sentence that gives it.
+- Warm-ups revise the ladder step below (Foundation) where the topic has one, else the step taught just before in Year 1.
 
 ## Tests
 - Negative: no plan uses US spelling from a short list (color, center, math, …); no answer-key text in `studentView`.
