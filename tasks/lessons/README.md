@@ -32,7 +32,7 @@ Practice Sheet.
 | [LP-3](LP-3-student-lesson.md) | The online lesson for the student: Learn → See it → Try one → Quick Check, by age band | UI | LP-1 | Todo |
 | [LP-4](LP-4-paper-pack.md) | Paper lesson pack: worksheet in three tiers, answer key, tutor plan on one page | UI | LP-1 | Todo |
 | [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | Todo |
-| [LP-6](LP-6-content-year-1.md) | Content: Year 1, English 6 + Mathematics 8 lessons | Content | LP-1 | In review |
+| [LP-6](LP-6-content-year-1.md) | Content: Year 1, English 6 + Mathematics 8 lessons | Content | LP-1 | In review: PR #160 |
 | LP-7 | Content: Year 2 (same as LP-6) | Content | LP-1 | Todo |
 | LP-8 | Content: Year 3 | Content | LP-1 | Todo |
 | LP-9 | Content: Year 4 | Content | LP-1 | Todo |
