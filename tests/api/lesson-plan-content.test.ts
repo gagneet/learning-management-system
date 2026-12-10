@@ -16,7 +16,8 @@ const PLANS = Object.entries(PLATFORM_PLANS).map(([code, plan]) => ({ code, plan
 const NUM = String.raw`[−-]?\$?\d+(?:\.\d+)?(?:c|cm|mm|m|km|kg|g|mL|L|%)?`;
 const OP = "[+−×÷-]";
 const SIDE = String.raw`${NUM}(?:\s*${OP}\s*${NUM})*`;
-const SENTENCE = new RegExp(String.raw`(?<![\w.$])(${SIDE})\s*=\s*(${SIDE})(?![\w.])`, "g");
+// A full stop after the last number ends the sentence; a full stop then a digit is a decimal, so the match backs off.
+const SENTENCE = new RegExp(String.raw`(?<![\w.$])(${SIDE})\s*=\s*(${SIDE})(?![\w]|\.\d)`, "g");
 const TOKEN = new RegExp(`${NUM}|${OP}`, "g");
 
 const value = (t: string): number => Number(t.replace(/^−/, "-").replace(/[^\d.-]/g, ""));
@@ -62,6 +63,14 @@ describe("the number-sentence check itself", () => {
     expect(sentences("7 + 5 = 13").map((s) => s.ok)).toEqual([false]);
     expect(sentences("10 − 3 = 6").map((s) => s.ok)).toEqual([false]);
     expect(sentences("1/2 + 1/4 = 3/4, x − 3 = 7, 3:15")).toEqual([]);
+  });
+
+  it("reads a sentence that ends a sentence (trailing full stop), and still keeps decimals whole (OPS-16)", () => {
+    expect(sentences("So 7 + 5 = 12.").map((s) => s.ok)).toEqual([true]);
+    expect(sentences("So 7 + 5 = 13.").map((s) => s.ok)).toEqual([false]);
+    expect(sentences("Add: 6 + 9 = 15. Then 15 − 6 = 9.").map((s) => s.ok)).toEqual([true, true]);
+    expect(sentences("1.5 + 1 = 2.5.").map((s) => s.ok)).toEqual([true]);
+    expect(sentences("17 ÷ 2 = 8 r 1.").map((s) => s.ok)).toEqual([false]);
   });
 });
 
