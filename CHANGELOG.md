@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Try a question on the home page (WEB-5): pick Maths or English and a school year (Foundation to Year 10) and answer one
   real Quick Check question. The answer is checked on the server; a right answer shows the worked explanation, a wrong one
   the hint. No answer key reaches the page. The hero's second button is now **Try a question**.
+- Explainer video slots (WEB-6): "Learning with AetherLearn" and "Your child's tutoring, at a glance" appear on the home
+  page under **Watch how it works** when `EXPLAINER_CHILDREN_URL` / `EXPLAINER_PARENTS_URL` are set (optional `_POSTER` and
+  `_CAPTIONS`; read at build time). `preload="none"`, so nothing downloads until play. Unset = no section.
 
 ### Added
 - **Explainer videos** (GD-5): "Learning with AetherLearn" (children, 67 s: Pip leads Mia through a lesson, a hint, help and a

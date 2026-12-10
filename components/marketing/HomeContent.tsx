@@ -1,7 +1,7 @@
 // @featuretrace:marketing-site — Home page body (WEB-4): hero for parents and children with Pip, For parents, For children, how a session works, for centres, FAQ, demo band.
 // Layer: frontend
 // Data flow: static copy (facts from docs/user-guides/roles/{parent,student}.md) + lib/marketing/features.ts → this view ← app/page.tsx (global)
-// Related: components/marketing/{Pip,HowItWorks,TryAQuestion,DemoBand,MarketingShell}.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE)
+// Related: components/marketing/{Pip,HowItWorks,TryAQuestion,ExplainerVideos,DemoBand,MarketingShell}.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE)
 // Tests: tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts, tests/home.spec.ts
 // Copy rule: only what the product does today. No customers, testimonials, statistics or prices. Screenshots are real captures of the seeded demo.
 import Image from "next/image";
@@ -18,6 +18,7 @@ import { DemoBand } from "./DemoBand";
 import { Pip } from "./Pip";
 import { HowItWorks } from "./HowItWorks";
 import { TryAQuestion } from "./TryAQuestion";
+import { ExplainerVideos, explainerVideos } from "./ExplainerVideos";
 import { SAMPLE_QUESTIONS } from "@/lib/marketing/sample-questions";
 
 const DEMO = "/contact#book";
@@ -112,6 +113,7 @@ function Screenshot({ src, alt, caption, width, height }: { src: string; alt: st
 }
 
 export function HomeContent() {
+  const videos = explainerVideos();
   return (
     <MarketingMain>
       {/* Hero: Pip on its string, the one moving thing on the page. */}
@@ -185,6 +187,12 @@ export function HomeContent() {
       <Section id="how" title="How a session works" lead="Choose a step to see it from your child's side and from yours.">
         <HowItWorks />
       </Section>
+
+      {videos.length > 0 && (
+        <Section id="watch-title" title="Watch how it works" lead="Two short films: one for children, one for parents. Captions are on.">
+          <ExplainerVideos videos={videos} />
+        </Section>
+      )}
 
       <Section
         id="try"
