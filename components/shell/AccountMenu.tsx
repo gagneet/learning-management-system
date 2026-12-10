@@ -1,5 +1,6 @@
 "use client";
-// @featuretrace:app-shell — Account button + 260 px popover: profile, settings, theme, reading & accessibility, sign out.
+// @featuretrace:app-shell — Account button + 260 px popover: profile, settings, theme, reading & accessibility, help, sign out.
+// @featuretrace:user-guides — GD-2: Help opens the signed-in role's guide (guideHref).
 // Layer: frontend
 // Data flow: shell user → AccountMenu → ThemeToggle (ThemeContext) · signOut (next-auth)
 // Related: components/shell/SideNav.tsx
@@ -7,9 +8,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
-import { Accessibility, ChevronDown, ChevronsUpDown, Loader2, LogOut, Settings, SunMoon, User } from "lucide-react";
+import { Accessibility, ChevronDown, ChevronsUpDown, CircleHelp, Loader2, LogOut, Settings, SunMoon, User } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { roleLabel } from "@/lib/navigation";
+import { guideHref } from "@/lib/guides";
 import { AWARDS_HREF } from "./nav-items";
 
 export interface ShellUser {
@@ -151,6 +153,9 @@ export default function AccountMenu({ user, variant = "compact", dark = false }:
           </div>
           <Link href="/dashboard/settings#reading" className={item} onClick={close}>
             <Accessibility className="h-4 w-4" aria-hidden="true" /> Reading &amp; accessibility
+          </Link>
+          <Link href={guideHref(user.role)} className={item} onClick={close}>
+            <CircleHelp className="h-4 w-4" aria-hidden="true" /> Help
           </Link>
           <button
             type="button"
