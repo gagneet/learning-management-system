@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   planner's **Library** and the console's **Today's plan** have a **Plan** button that opens it in a side panel. The plan
   is the one the tutor's centre uses: a centre's own copy of a lesson replaces the platform plan. New route
   `GET /api/v1/lesson-plans/[lessonId]` (staff only).
+- **Year 1 lesson plans** (LP-6): a full plan for each of the 14 Year 1 steps (6 English, 8 Mathematics) in
+  `lib/curriculum/plans/english-1.ts` and `maths-1.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
+  concrete → pictorial → abstract; English is I do, we do, you do; three English plans read the Year 1 passage. Every
+  number sentence is re-checked by `tests/api/lesson-plan-content.test.ts`. Not yet reviewed by a teacher.
 
 - **Help in the app** (GD-2): **Help** in the account menu opens the guide for your role at `/docs/<role>` (student, parent,
   tutor, assessor, supervisor, centre admin, finance admin, super admin, and the two tours). The pages are rendered from

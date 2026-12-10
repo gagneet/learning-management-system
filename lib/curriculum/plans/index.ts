@@ -8,5 +8,7 @@
 // To add a year: write lib/curriculum/plans/<english|maths>-<year>.ts exporting a Record<stepCode, LessonPlan>
 // and spread it in here. tests/api/lesson-plan.test.ts checks every plan names a real step and parses.
 import type { LessonPlan } from "../lesson-plan";
+import { ENGLISH_1_PLANS } from "./english-1";
+import { MATHS_1_PLANS } from "./maths-1";
 
-export const PLATFORM_PLANS: Readonly<Record<string, LessonPlan>> = {};
+export const PLATFORM_PLANS: Readonly<Record<string, LessonPlan>> = { ...ENGLISH_1_PLANS, ...MATHS_1_PLANS };
