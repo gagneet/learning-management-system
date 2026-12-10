@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tutor, assessor, supervisor, centre admin, finance admin, super admin, and the two tours). The pages are rendered from
   the Markdown in `docs/user-guides/roles/` (a small built-in parser: no new dependency, raw HTML is shown as text), need no
   sign-in, and wide tables scroll inside their own box. `/docs` links each role section to its full guide.
+- **Guided tour for parents and students** (GD-3): on the first visit to Home, a card walks through the stops of
+  `parent-tour.md` / `student-tour.md` (same ids, in `lib/tours.ts`), pointing at each part of the screen. Native
+  `<dialog>`, no library: keyboard only works, Escape skips, focus moves into the card, smooth scrolling only without
+  reduced motion. Ages 5–8 get six stops in larger type with **Read to me**; 14+ gets the dark card. Never shown to staff or
+  while the student is in a live session. Skip or Finish records it (`POST /api/users/tour` →
+  `User.accessibilitySettings.tourSeenAt`, no migration; also remembered in the browser). Replay: **Take the tour** on
+  the parent and student guides (Help in the account menu).
 
 ## [2.2.2] - 2026-12-10
 

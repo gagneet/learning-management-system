@@ -159,7 +159,7 @@ You can change these at any time.
 
 ## Getting help
 
-- To read this guide in the app, open your account menu (your initials, top right) and press **Help**.
+- To read this guide in the app, open your account menu (your initials, top right) and press **Help**. **Take the tour** there shows the first-visit tour again.
 - For a question about a session, use **Ask about this session** on that session's page.
 - For anything else, raise a ticket in **Support Tickets**.
 - If you cannot sign in, or your link has expired, contact the centre and ask for a new link.
