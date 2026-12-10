@@ -28,7 +28,7 @@ Practice Sheet.
 | Slice | What | Kind | Depends on | Status |
 |---|---|---|---|---|
 | [LP-1](LP-1-plan-format.md) | One `LessonPlan` shape, validated, stored in `contentData`; platform plans in code next to the steps | Model | — | In review: PR #149 |
-| [LP-2](LP-2-tutor-view.md) | The plan for the tutor: Skill Map step page, planner, live console | UI | LP-1 | In review |
+| [LP-2](LP-2-tutor-view.md) | The plan for the tutor: Skill Map step page, planner, live console | UI | LP-1 | In review: PR #154 |
 | [LP-3](LP-3-student-lesson.md) | The online lesson for the student: Learn → See it → Try one → Quick Check, by age band | UI | LP-1 | Todo |
 | [LP-4](LP-4-paper-pack.md) | Paper lesson pack: worksheet in three tiers, answer key, tutor plan on one page | UI | LP-1 | Todo |
 | [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | Todo |
