@@ -15,5 +15,5 @@ export async function updateEnquiryStatus(form: FormData): Promise<void> {
   if (!session) return;
   const result = await setEnquiryStatus(session.user, String(form.get("id") ?? ""), String(form.get("status") ?? ""), clientIp({ headers: await headers() }));
   if ("error" in result) console.warn(`Enquiry status not changed: ${result.error}`);
-  revalidatePath("/admin/enquiries");
+  else revalidatePath("/admin/enquiries");
 }
