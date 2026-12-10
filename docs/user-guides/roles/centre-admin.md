@@ -121,7 +121,7 @@ To ask for a refund, open the invoice, choose **Request refund** next to the pay
 
 1. Open **Transactions**. The page is called **Payments & Refunds** and opens on **Refunds**. Its description says how many refunds are waiting.
 2. Find the refund. You can filter by **Status** and by date with **From** and **To**.
-3. Choose **Approve** on its row and confirm. Or choose **Reject**, type the **Reason for rejecting**, and choose **Reject refund**.
+3. Choose **Approve** on its row. The row asks **Approve refund … for …?**; choose **Yes, approve**, or **Keep** to leave it. Or choose **Reject**, type the **Reason for rejecting**, and choose **Reject refund**.
 
 You can't approve or reject your own refund request. The buttons are greyed out for those. If someone else decided the refund a moment before you, you see **Refund is not in PENDING status** and nothing changes. Every decision is recorded in the **Audit Log**.
 

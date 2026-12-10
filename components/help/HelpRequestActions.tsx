@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import type { HelpRequestStatus } from "@prisma/client";
 import { HELP_ACTION_LABEL, HELP_STATUS_LABEL, MAX_HELP_REPLY } from "@/lib/help-requests";
 import { FormMessage } from "@/components/ui/Banner";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
 
 const STEP_CLS: Partial<Record<HelpRequestStatus, string>> = {
   ACKNOWLEDGED: "bg-purple-700 hover:bg-purple-800 text-white",
@@ -52,7 +53,6 @@ export default function HelpRequestActions({ id, actions, canReply, idPrefix = "
   }
 
   function step(s: HelpRequestStatus): void {
-    if (s === "CANCELLED" && !window.confirm("Cancel this help request? You can't undo this.")) return;
     void patch({ status: s }, HELP_STATUS_LABEL[s]);
   }
 
@@ -65,11 +65,25 @@ export default function HelpRequestActions({ id, actions, canReply, idPrefix = "
     <div className="space-y-3">
       {actions.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {actions.map((s) => (
-            <button key={s} type="button" disabled={busy} onClick={() => step(s)} className={`${btn} ${STEP_CLS[s] ?? ""}`}>
-              {HELP_ACTION_LABEL[s]}
-            </button>
-          ))}
+          {actions.map((s) =>
+            s === "CANCELLED" ? (
+              <ConfirmButton
+                key={s}
+                question="Cancel this help request? You can't undo this."
+                confirmLabel="Yes, cancel it"
+                cancelLabel="Keep it"
+                onConfirm={() => step(s)}
+                disabled={busy}
+                className={`${btn} ${STEP_CLS[s] ?? ""}`}
+              >
+                {HELP_ACTION_LABEL[s]}
+              </ConfirmButton>
+            ) : (
+              <button key={s} type="button" disabled={busy} onClick={() => step(s)} className={`${btn} ${STEP_CLS[s] ?? ""}`}>
+                {HELP_ACTION_LABEL[s]}
+              </button>
+            ),
+          )}
         </div>
       )}
       {canReply && (
