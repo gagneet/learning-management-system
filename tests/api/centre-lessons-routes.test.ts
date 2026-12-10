@@ -138,6 +138,8 @@ describe("POST /api/v1/lessons/[lessonId]/centre-copy", () => {
     expect((await copy(req("POST"), ctx("p1"))).status).toBe(201);
     expect(prisma.ageAssessmentLesson.create).not.toHaveBeenCalled();
     expect(m(prisma.ageAssessmentLesson.update).mock.calls[0][0]).toMatchObject({ where: { id: "cA-1" }, data: { isActive: true } });
+    expect(prisma.exercise.updateMany).toHaveBeenCalledWith({ where: { ageLessonId: "cA-1" }, data: { isActive: false } });
+    expect(m(prisma.exercise.updateMany).mock.invocationCallOrder[0]).toBeLessThan(m(prisma.exercise.create).mock.invocationCallOrder[0]);
   });
 
   it("edge: the platform plan changes after the copy: the copy keeps its plan and is flagged as behind", async () => {
