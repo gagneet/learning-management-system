@@ -21,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `_CAPTIONS`; read at build time). `preload="none"`, so nothing downloads until play. Unset = no section.
 
 ### Added
+- SEO basics (WEB-7): `/robots.txt` (app, admin, API, sign-in and invites kept out), `/sitemap.xml` (public pages, feature
+  pages, role guides), a shared-link image (`app/opengraph-image.tsx`), and root metadata with `metadataBase` (from
+  `NEXTAUTH_URL`), Open Graph and Twitter cards. The old "comprehensive LMS" description is gone.
+
 - **Lesson pack to print** (LP-4): on the Skill Map, a step with a lesson plan prints a pack. **Student copy**: a
   worksheet in three tiers (**Getting there**, **On track**, **Stretch**; 10–15 questions from the plan's guided,
   independent and fast-finisher practice plus the step's own questions, never the same question twice on a sheet).
