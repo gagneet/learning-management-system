@@ -1,7 +1,7 @@
 {
   "tag": "todays-sessions",
   "generated_by": "repolens featuretrace map",
-  "node_count": 11,
+  "node_count": 10,
   "nodes": [
     {
       "file": "app/dashboard/supervisor/today/page.tsx",
@@ -69,23 +69,6 @@
         "tests/api/todays-sessions.test.ts (neverStarted, the \"resolve\" check), tests/api/resolve-session.test.ts (both answers, the two-step cancel, errors)"
       ],
       "line_no": 2
-    },
-    {
-      "file": "lib/notifications.ts",
-      "tag": "todays-sessions",
-      "layer": "domain",
-      "description": "Notification templates; WF-5 adds SESSION_UNRESOLVED (tutor) and SESSIONS_UNRESOLVED_CENTRE (leaders after 24 h).",
-      "data_flow": "callers (routes, scheduled jobs) → createNotification(type, userId, data) → prisma.notification rows (global templates)",
-      "related": [
-        "scripts/remindUnresolvedSessions.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [
-        "tests/api/unresolved-sessions-job.test.ts"
-      ],
-      "line_no": 1
     },
     {
       "file": "lib/tutoring/run-sheet-load.ts",
@@ -306,24 +289,6 @@
     {
       "from": "components/tutoring/ResolveSession.tsx",
       "to": "scripts/remindUnresolvedSessions.ts (the daily reminder that leads here)",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "lib/notifications.ts",
-      "to": "createNotification(type, userId, data)",
-      "type": "data_flow",
-      "label": "callers (routes, scheduled jobs) → createNotification(type, userId, data)"
-    },
-    {
-      "from": "lib/notifications.ts",
-      "to": "prisma.notification rows (global templates)",
-      "type": "data_flow",
-      "label": "createNotification(type, userId, data) → prisma.notification rows (global templates)"
-    },
-    {
-      "from": "lib/notifications.ts",
-      "to": "scripts/remindUnresolvedSessions.ts",
       "type": "related",
       "label": ""
     },

@@ -31,7 +31,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/invitations/accept` | app/api/invitations/accept/route.ts:18 | app/invite/[token]/InviteForm.tsx:23 | AuditEvent, Invitation, User | exact |
+| POST | `/api/invitations/accept` | app/api/invitations/accept/route.ts:18 | app/invite/[token]/InviteForm.tsx:24 | AuditEvent, Invitation, User | exact |
 
 ## Pages
 
@@ -61,7 +61,7 @@ Start with `repolens analyze --query invitations`. If you add runtime telemetry,
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/invitations/accept` | feature endpoint | app/invite/[token]/InviteForm.tsx:23 → POST /api/invitations/accept → app/api/invitations/accept/route.ts:18 → AuditEvent → Invitation → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/invitations/accept` | feature endpoint | app/invite/[token]/InviteForm.tsx:24 → POST /api/invitations/accept → app/api/invitations/accept/route.ts:18 → AuditEvent → Invitation → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

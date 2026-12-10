@@ -1120,19 +1120,19 @@
     "POST /api/academic/attendance/bulk",
     "POST /api/academic/sessions/{dynamic}/wrap-up",
     "POST /api/v1/consents",
+    "POST /api/v1/marking-queue/flag",
+    "GET /api/academic/paper-work/{dynamic}/file",
     "POST /api/v1/student-placements/{dynamic}/lesson-completions",
     "PATCH /api/v1/homework/{dynamic}",
     "PATCH /api/academic/paper-work/{dynamic}",
-    "GET /api/academic/paper-work/{dynamic}/file",
     "POST /api/v1/marking-queue/claim",
-    "POST /api/v1/marking-queue/flag",
+    "POST /api/academic/paper-work",
     "PATCH /api/academic/plan-items/{dynamic}",
     "GET /api/v1/lesson-plans/{dynamic}",
-    "POST /api/academic/paper-work",
     "POST /api/v1/promotion-tests/{dynamic}/attempts",
     "POST /api/v1/tutor-notes",
-    "POST /api/users/tour",
     "POST /api/v1/absences",
+    "POST /api/users/tour",
     "POST /api/v1/marking-queue/marks",
     "PUT /api/academic/sessions/{dynamic}",
     "POST /api/lesson-builder",
@@ -1154,8 +1154,8 @@
     "DELETE /api/v1/student-goals/{dynamic}",
     "GET /api/v1/student-goals/{dynamic}",
     "PATCH /api/v1/student-goals/{dynamic}",
-    "POST /api/v1/exercises/{dynamic}/start",
     "POST /api/v1/exercises/{dynamic}/check",
+    "POST /api/v1/exercises/{dynamic}/start",
     "POST /api/v1/exercises/{dynamic}/submit",
     "PATCH /api/academic/session-reports/{dynamic}"
   ],
@@ -1357,6 +1357,60 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "POST /api/v1/marking-queue/flag",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/marking-queue/flag",
+          "app/api/v1/marking-queue/flag/route.ts:19",
+          "AgeLessonCompletion",
+          "AuditEvent",
+          "HomeworkAssignment",
+          "PaperWork",
+          "User",
+          "WorkMark"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/marking-queue/flag/route.ts:19"
+        ],
+        "stores": [
+          "AgeLessonCompletion",
+          "AuditEvent",
+          "HomeworkAssignment",
+          "PaperWork",
+          "User",
+          "WorkMark"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "GET /api/academic/paper-work/{id}/file",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "GET /api/academic/paper-work/{id}/file",
+          "app/api/academic/paper-work/[id]/file/route.ts:12",
+          "PaperWork"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/academic/paper-work/[id]/file/route.ts:12"
+        ],
+        "stores": [
+          "PaperWork"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/v1/student-placements/{id}/lesson-completions",
         "direction": "outbound request",
         "served": true,
@@ -1462,28 +1516,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "GET /api/academic/paper-work/{id}/file",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "GET /api/academic/paper-work/{id}/file",
-          "app/api/academic/paper-work/[id]/file/route.ts:12",
-          "PaperWork"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/paper-work/[id]/file/route.ts:12"
-        ],
-        "stores": [
-          "PaperWork"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "POST /api/v1/marking-queue/claim",
         "direction": "outbound request",
         "served": true,
@@ -1518,31 +1550,31 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "POST /api/v1/marking-queue/flag",
+        "request": "POST /api/academic/paper-work",
         "direction": "outbound request",
         "served": true,
         "static_chain": [
           "no static caller found",
-          "POST /api/v1/marking-queue/flag",
-          "app/api/v1/marking-queue/flag/route.ts:19",
-          "AgeLessonCompletion",
+          "POST /api/academic/paper-work",
+          "app/api/academic/paper-work/route.ts:32",
+          "ActivityLog",
           "AuditEvent",
-          "HomeworkAssignment",
+          "GuardianConsent",
           "PaperWork",
-          "User",
-          "WorkMark"
+          "SessionPlanItem",
+          "StudentSessionEnrollment"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/marking-queue/flag/route.ts:19"
+          "app/api/academic/paper-work/route.ts:32"
         ],
         "stores": [
-          "AgeLessonCompletion",
+          "ActivityLog",
           "AuditEvent",
-          "HomeworkAssignment",
+          "GuardianConsent",
           "PaperWork",
-          "User",
-          "WorkMark"
+          "SessionPlanItem",
+          "StudentSessionEnrollment"
         ],
         "resolution": [
           "exact"
@@ -1595,38 +1627,6 @@
         ],
         "stores": [
           "AgeAssessmentLesson"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "POST /api/academic/paper-work",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/academic/paper-work",
-          "app/api/academic/paper-work/route.ts:32",
-          "ActivityLog",
-          "AuditEvent",
-          "GuardianConsent",
-          "PaperWork",
-          "SessionPlanItem",
-          "StudentSessionEnrollment"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/academic/paper-work/route.ts:32"
-        ],
-        "stores": [
-          "ActivityLog",
-          "AuditEvent",
-          "GuardianConsent",
-          "PaperWork",
-          "SessionPlanItem",
-          "StudentSessionEnrollment"
         ],
         "resolution": [
           "exact"
@@ -1704,28 +1704,6 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
-        "request": "POST /api/users/tour",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/users/tour",
-          "app/api/users/tour/route.ts:14",
-          "User"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/users/tour/route.ts:14"
-        ],
-        "stores": [
-          "User"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
         "request": "POST /api/v1/absences",
         "direction": "outbound request",
         "served": true,
@@ -1752,6 +1730,28 @@
           "Center",
           "Notification",
           "StudentSessionEnrollment",
+          "User"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
+        "request": "POST /api/users/tour",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/users/tour",
+          "app/api/users/tour/route.ts:14",
+          "User"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/users/tour/route.ts:14"
+        ],
+        "stores": [
           "User"
         ],
         "resolution": [
@@ -2427,6 +2427,28 @@
         "first_check": "the client and handler locations, then each store boundary"
       },
       {
+        "request": "POST /api/v1/exercises/{id}/check",
+        "direction": "outbound request",
+        "served": true,
+        "static_chain": [
+          "no static caller found",
+          "POST /api/v1/exercises/{id}/check",
+          "app/api/v1/exercises/[id]/check/route.ts:26",
+          "ExerciseAttempt"
+        ],
+        "caller_locations": [],
+        "handler_locations": [
+          "app/api/v1/exercises/[id]/check/route.ts:26"
+        ],
+        "stores": [
+          "ExerciseAttempt"
+        ],
+        "resolution": [
+          "exact"
+        ],
+        "first_check": "the client and handler locations, then each store boundary"
+      },
+      {
         "request": "POST /api/v1/exercises/{id}/start",
         "direction": "outbound request",
         "served": true,
@@ -2452,28 +2474,6 @@
           "HomeworkAssignment",
           "SessionPlanItem",
           "StudentSessionEnrollment"
-        ],
-        "resolution": [
-          "exact"
-        ],
-        "first_check": "the client and handler locations, then each store boundary"
-      },
-      {
-        "request": "POST /api/v1/exercises/{id}/check",
-        "direction": "outbound request",
-        "served": true,
-        "static_chain": [
-          "no static caller found",
-          "POST /api/v1/exercises/{id}/check",
-          "app/api/v1/exercises/[id]/check/route.ts:26",
-          "ExerciseAttempt"
-        ],
-        "caller_locations": [],
-        "handler_locations": [
-          "app/api/v1/exercises/[id]/check/route.ts:26"
-        ],
-        "stores": [
-          "ExerciseAttempt"
         ],
         "resolution": [
           "exact"

@@ -15,44 +15,45 @@ mindmap
     m5["Code: service"]
       m6["lib/audit.ts"]
       m7["lib/gamification-settings.ts"]
-      m8["lib/rewards/badges.ts"]
-      m9["lib/tutoring/mastery-rules-db.ts"]
-    m10["Code: model"]
-      m11["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m12["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
-      m13["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
-      m14["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m15["prisma/migrations/20261201150000_spelling_age/migration.sql"]
-      m16["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m17["prisma/migrations/20261209130000_attendance_location/migration.sql"]
-      m18["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
-      m19["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
-      m20["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m21["prisma/schema.prisma"]
-    m22["Code: frontend"]
-      m23["app/dashboard/student/catchups/#91;id#93;/StudentCatchUpActions.tsx"]
-      m24["components/catchups/CatchUpControls.tsx"]
-    m25["Stores"]
-      m26["AgeLessonCompletion (PostgreSQL table)"]
-      m27["StudentAgeAssessment (PostgreSQL table)"]
-      m28["AgeAssessmentHistory (PostgreSQL table)"]
-      m29["CatchUpPackage (PostgreSQL table)"]
-      m30["SessionOutcome (PostgreSQL table)"]
-      m31["AttendanceRecord (PostgreSQL table)"]
-      m32["AcademicProfile (PostgreSQL table)"]
-      m33["Center (PostgreSQL table)"]
-      m34["AuditEvent (PostgreSQL table)"]
-      m35["User (PostgreSQL table)"]
-      m36["Notification (PostgreSQL table)"]
+      m8["lib/notifications-db.ts"]
+      m9["lib/rewards/badges.ts"]
+      m10["lib/tutoring/mastery-rules-db.ts"]
+    m11["Code: model"]
+      m12["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m13["prisma/migrations/20260412232500_remove_legacy_unmanaged_tables/migration.sql"]
+      m14["prisma/migrations/20260413011500_restore_assessment_and_admin_logs/migration.sql"]
+      m15["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m16["prisma/migrations/20261201150000_spelling_age/migration.sql"]
+      m17["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m18["prisma/migrations/20261209130000_attendance_location/migration.sql"]
+      m19["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
+      m20["prisma/migrations/20261209143000_academic_profile_mastery_rules/migration.sql"]
+      m21["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m22["prisma/schema.prisma"]
+    m23["Code: frontend"]
+      m24["app/dashboard/student/catchups/#91;id#93;/StudentCatchUpActions.tsx"]
+      m25["components/catchups/CatchUpControls.tsx"]
+    m26["Stores"]
+      m27["AgeLessonCompletion (PostgreSQL table)"]
+      m28["StudentAgeAssessment (PostgreSQL table)"]
+      m29["AgeAssessmentHistory (PostgreSQL table)"]
+      m30["CatchUpPackage (PostgreSQL table)"]
+      m31["SessionOutcome (PostgreSQL table)"]
+      m32["AttendanceRecord (PostgreSQL table)"]
+      m33["AcademicProfile (PostgreSQL table)"]
+      m34["Center (PostgreSQL table)"]
+      m35["AuditEvent (PostgreSQL table)"]
+      m36["User (PostgreSQL table)"]
       m37["BadgeDefinition (PostgreSQL table)"]
       m38["BadgeAward (PostgreSQL table)"]
+      m39["Notification (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/catchups/{id}` | app/api/catchups/[id]/route.ts:18 | app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21, components/catchups/CatchUpControls.tsx:37 | AcademicProfile, AgeAssessmentHistory, AgeLessonCompletion, AttendanceRecord, AuditEvent, BadgeAward, BadgeDefinition, CatchUpPackage, Center, Notification, SessionOutcome, StudentAgeAssessment, User | exact |
+| PATCH | `/api/catchups/{id}` | app/api/catchups/[id]/route.ts:18 | app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:22, components/catchups/CatchUpControls.tsx:38 | AcademicProfile, AgeAssessmentHistory, AgeLessonCompletion, AttendanceRecord, AuditEvent, BadgeAward, BadgeDefinition, CatchUpPackage, Center, Notification, SessionOutcome, StudentAgeAssessment, User | exact |
 
 ## Pages
 
@@ -67,6 +68,7 @@ None found.
 | components/catchups/CatchUpControls.tsx | frontend |
 | lib/audit.ts | service |
 | lib/gamification-settings.ts | service |
+| lib/notifications-db.ts | service |
 | lib/rewards/badges.ts | service |
 | lib/tutoring/mastery-rules-db.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
@@ -93,7 +95,7 @@ Start with `repolens analyze --query catchups`. If you add runtime telemetry, ca
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/catchups/{id}` | feature endpoint | app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:21 → components/catchups/CatchUpControls.tsx:37 → PATCH /api/catchups/{id} → app/api/catchups/[id]/route.ts:18 → AcademicProfile → AgeAssessmentHistory → AgeLessonCompletion → AttendanceRecord → AuditEvent → BadgeAward → BadgeDefinition → CatchUpPackage → Center → Notification → SessionOutcome → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/catchups/{id}` | feature endpoint | app/dashboard/student/catchups/[id]/StudentCatchUpActions.tsx:22 → components/catchups/CatchUpControls.tsx:38 → PATCH /api/catchups/{id} → app/api/catchups/[id]/route.ts:18 → AcademicProfile → AgeAssessmentHistory → AgeLessonCompletion → AttendanceRecord → AuditEvent → BadgeAward → BadgeDefinition → CatchUpPackage → Center → Notification → SessionOutcome → StudentAgeAssessment → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

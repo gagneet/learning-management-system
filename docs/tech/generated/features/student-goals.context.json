@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/student/goals/GoalActions.tsx:39"
+        "app/dashboard/student/goals/GoalActions.tsx:40"
       ],
       "stores": [
         "AuditEvent",
@@ -41,7 +41,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/student/goals/GoalActions.tsx:39"
+        "app/dashboard/student/goals/GoalActions.tsx:40"
       ],
       "stores": [
         "AuditEvent",
@@ -63,7 +63,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/student/goals/NewGoalForm.tsx:25"
+        "app/dashboard/student/goals/NewGoalForm.tsx:26"
       ],
       "stores": [
         "AuditEvent",
@@ -87,7 +87,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/student/goals/GoalActions.tsx:39"
+        "app/dashboard/student/goals/GoalActions.tsx:40"
       ],
       "stores": [
         "StudentGoal"
@@ -206,7 +206,7 @@
       "code": "DYNAMIC_HTTP_REQUEST",
       "severity": "info",
       "message": "HTTP URL or method requires runtime values.",
-      "evidence": "app/dashboard/student/goals/GoalActions.tsx:39"
+      "evidence": "app/dashboard/student/goals/GoalActions.tsx:40"
     }
   ],
   "debugging": {
@@ -218,7 +218,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/goals/GoalActions.tsx:39",
+          "app/dashboard/student/goals/GoalActions.tsx:40",
           "PATCH /api/v1/student-goals/{id}",
           "app/api/v1/student-goals/[id]/route.ts:87",
           "AuditEvent",
@@ -228,7 +228,7 @@
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/student/goals/GoalActions.tsx:39"
+          "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "handler_locations": [
           "app/api/v1/student-goals/[id]/route.ts:87"
@@ -250,14 +250,14 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/goals/GoalActions.tsx:39",
+          "app/dashboard/student/goals/GoalActions.tsx:40",
           "DELETE /api/v1/student-goals/{id}",
           "app/api/v1/student-goals/[id]/route.ts:180",
           "AuditEvent",
           "StudentGoal"
         ],
         "caller_locations": [
-          "app/dashboard/student/goals/GoalActions.tsx:39"
+          "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "handler_locations": [
           "app/api/v1/student-goals/[id]/route.ts:180"
@@ -276,7 +276,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/goals/NewGoalForm.tsx:25",
+          "app/dashboard/student/goals/NewGoalForm.tsx:26",
           "POST /api/v1/student-goals",
           "app/api/v1/student-goals/route.ts:101",
           "AuditEvent",
@@ -285,7 +285,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/student/goals/NewGoalForm.tsx:25"
+          "app/dashboard/student/goals/NewGoalForm.tsx:26"
         ],
         "handler_locations": [
           "app/api/v1/student-goals/route.ts:101"
@@ -306,13 +306,13 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/student/goals/GoalActions.tsx:39",
+          "app/dashboard/student/goals/GoalActions.tsx:40",
           "GET /api/v1/student-goals/{id}",
           "app/api/v1/student-goals/[id]/route.ts:25",
           "StudentGoal"
         ],
         "caller_locations": [
-          "app/dashboard/student/goals/GoalActions.tsx:39"
+          "app/dashboard/student/goals/GoalActions.tsx:40"
         ],
         "handler_locations": [
           "app/api/v1/student-goals/[id]/route.ts:25"

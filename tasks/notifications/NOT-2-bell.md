@@ -1,6 +1,6 @@
 # NOT-2 The bell
 
-**Status (2026-12-10):** In review: PR #156. Depends on NOT-1. No shell edits: `NotificationBell.tsx` and `lib/notifications.ts` only.
+**Status (2026-12-10):** Done (2.5.0, PR #156). Depends on NOT-1. No shell edits: `NotificationBell.tsx` and `lib/notifications.ts` only.
 
 ## Goal
 The bell looks like the rest of the redesign, says how urgent each notice is, and works by keyboard and screen reader.

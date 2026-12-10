@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-10
+
+Year 3 lesson plans complete Years 1–6; notifications and alerts made consistent: one server path for notifications, the bell redesigned, and one notice style for inline messages. No migration; no re-seed needed.
+
 ### Added
 - Plan for one notifications and alerts pattern: audit and slices NOT-1 to NOT-8 in `tasks/notifications/`.
 - **Year 3 lesson plans** (LP-8): a full 45-minute plan for each of the 14 Year 3 steps (6 English, 8 Mathematics) in
@@ -1179,7 +1183,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/gagneet/learning-management-system/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/gagneet/learning-management-system/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/gagneet/learning-management-system/compare/v2.2.2...v2.3.0
 [2.2.2]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...v2.2.2

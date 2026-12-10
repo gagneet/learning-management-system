@@ -36,7 +36,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/GiveStar.tsx:27"
+        "components/tutoring/GiveStar.tsx:28"
       ],
       "stores": [
         "AuditEvent",
@@ -174,7 +174,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/GiveStar.tsx:27",
+          "components/tutoring/GiveStar.tsx:28",
           "POST /api/v1/tutor-stars",
           "app/api/v1/tutor-stars/route.ts:22",
           "AuditEvent",
@@ -185,7 +185,7 @@
           "XPTransaction"
         ],
         "caller_locations": [
-          "components/tutoring/GiveStar.tsx:27"
+          "components/tutoring/GiveStar.tsx:28"
         ],
         "handler_locations": [
           "app/api/v1/tutor-stars/route.ts:22"

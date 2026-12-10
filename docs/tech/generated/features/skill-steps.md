@@ -34,7 +34,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| PATCH | `/api/v1/skill-steps/{code}` | app/api/v1/skill-steps/[code]/route.ts:22 | app/admin/skill-map/StepEditor.tsx:21 | AgeAssessmentLesson, AuditEvent, SkillStep | exact |
+| PATCH | `/api/v1/skill-steps/{code}` | app/api/v1/skill-steps/[code]/route.ts:22 | app/admin/skill-map/StepEditor.tsx:22 | AgeAssessmentLesson, AuditEvent, SkillStep | exact |
 
 ## Pages
 
@@ -67,7 +67,7 @@ Start with `repolens analyze --query skill-steps`. If you add runtime telemetry,
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `PATCH /api/v1/skill-steps/{code}` | feature endpoint | app/admin/skill-map/StepEditor.tsx:21 → PATCH /api/v1/skill-steps/{code} → app/api/v1/skill-steps/[code]/route.ts:22 → AgeAssessmentLesson → AuditEvent → SkillStep | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/skill-steps/{code}` | feature endpoint | app/admin/skill-map/StepEditor.tsx:22 → PATCH /api/v1/skill-steps/{code} → app/api/v1/skill-steps/[code]/route.ts:22 → AgeAssessmentLesson → AuditEvent → SkillStep | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

@@ -1,8 +1,63 @@
 {
   "tag": "notifications",
   "generated_by": "repolens featuretrace map",
-  "node_count": 1,
+  "node_count": 9,
   "nodes": [
+    {
+      "file": "app/api/notifications/route.ts",
+      "tag": "notifications",
+      "layer": "router",
+      "description": "The bell's API: read and clear your own notifications. NOT-1: no POST (rows come only from lib/notifications-db.ts).",
+      "data_flow": "components/NotificationProvider.tsx → GET / DELETE /api/notifications → prisma.notification (own rows only; global)",
+      "related": [
+        "lib/notifications-db.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/notifications-helper.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/NotificationBell.tsx",
+      "tag": "notifications",
+      "layer": "frontend",
+      "description": "NOT-2: the bell. Token colours, an icon per type, severity in words, focus handling, new arrivals announced.",
+      "data_flow": "NotificationProvider (GET /api/notifications every 30 s) → bell → POST /api/notifications/[id]/read, /read-all, DELETE (own rows; global)",
+      "related": [
+        "components/NotificationProvider.tsx",
+        "lib/notifications.ts (templates, severityWord, newArrivalsText)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/notification-bell.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/ui/Banner.tsx",
+      "tag": "notifications",
+      "layer": "frontend",
+      "description": "Banner (page or record state) and FormMessage (the result of the action just taken), both from NOTICE_TONES.",
+      "data_flow": "lib/design/tokens.ts NOTICE_TONES → tailwind `notice-*` → Banner / FormMessage (global)",
+      "related": [
+        "components/tutoring/GroupSizeWarning.tsx",
+        "components/templates/SaveStatus.tsx",
+        "tasks/notifications/README.md (which one for which situation)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/ui-primitives.test.ts",
+        "tests/api/notice-tones.test.ts"
+      ],
+      "line_no": 1
+    },
     {
       "file": "lib/notification-poll.ts",
       "tag": "notifications",
@@ -19,9 +74,165 @@
         "tests/api/consistency.test.ts"
       ],
       "line_no": 1
+    },
+    {
+      "file": "lib/notifications-db.ts",
+      "tag": "notifications",
+      "layer": "service",
+      "description": "NOT-1: the one server path that writes notification rows (template title, message, link, priority).",
+      "data_flow": "routes, lib services, scheduled jobs → notify / notifyAll → prisma.notification rows (global; callers pass recipients from their own centre)",
+      "related": [
+        "lib/notifications.ts (templates, client-safe)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/notifications-helper.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/notifications.ts",
+      "tag": "notifications",
+      "layer": "domain",
+      "description": "Notification templates (client-safe): title, message, in-app link and priority per type.",
+      "data_flow": "lib/notifications-db.ts notify / notifyAll → createNotification(type, userId, data) → prisma.notification rows (global templates)",
+      "related": [
+        "lib/notifications-db.ts (the only writer)",
+        "scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/notifications-helper.test.ts",
+        "tests/api/unresolved-sessions-job.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/notice-tones.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "NOT-3: one set of notice colours (NOTICE_TONES) behind Banner and FormMessage; no hand-written alert lines.",
+      "data_flow": "tests → lib/design/tokens.ts NOTICE_TONES · components/ui/Banner.tsx (Banner, FormMessage) · static scan of app/, components/ (global)",
+      "related": [
+        "components/ui/Banner.tsx",
+        "lib/design/tokens.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/notification-bell.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "NOT-2: the bell's words, icons, severity and new-arrival announcement.",
+      "data_flow": "tests → lib/notifications.ts (templates, severityWord, newArrivalsText) · components/NotificationBell.tsx (iconFor, NotificationItem) (global)",
+      "related": [
+        "components/NotificationBell.tsx",
+        "lib/notifications.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/notifications-helper.test.ts",
+      "tag": "notifications",
+      "layer": "test",
+      "description": "NOT-1: every notification row is written by notify()/notifyAll(), each type links in-app.",
+      "data_flow": "tests → lib/notifications-db.ts (mocked Prisma) · static scan of app/, lib/, scripts/ (global)",
+      "related": [
+        "lib/notifications-db.ts",
+        "lib/notifications.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
+    {
+      "from": "app/api/notifications/route.ts",
+      "to": "GET / DELETE /api/notifications",
+      "type": "data_flow",
+      "label": "components/NotificationProvider.tsx → GET / DELETE /api/notifications"
+    },
+    {
+      "from": "app/api/notifications/route.ts",
+      "to": "prisma.notification (own rows only; global)",
+      "type": "data_flow",
+      "label": "GET / DELETE /api/notifications → prisma.notification (own rows only; global)"
+    },
+    {
+      "from": "app/api/notifications/route.ts",
+      "to": "lib/notifications-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/NotificationBell.tsx",
+      "to": "bell",
+      "type": "data_flow",
+      "label": "NotificationProvider (GET /api/notifications every 30 s) → bell"
+    },
+    {
+      "from": "components/NotificationBell.tsx",
+      "to": "POST /api/notifications/[id]/read, /read-all, DELETE (own rows; global)",
+      "type": "data_flow",
+      "label": "bell → POST /api/notifications/[id]/read, /read-all, DELETE (own rows; global)"
+    },
+    {
+      "from": "components/NotificationBell.tsx",
+      "to": "components/NotificationProvider.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/NotificationBell.tsx",
+      "to": "lib/notifications.ts (templates, severityWord, newArrivalsText)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/Banner.tsx",
+      "to": "tailwind `notice-*`",
+      "type": "data_flow",
+      "label": "lib/design/tokens.ts NOTICE_TONES → tailwind `notice-*`"
+    },
+    {
+      "from": "components/ui/Banner.tsx",
+      "to": "Banner / FormMessage (global)",
+      "type": "data_flow",
+      "label": "tailwind `notice-*` → Banner / FormMessage (global)"
+    },
+    {
+      "from": "components/ui/Banner.tsx",
+      "to": "components/tutoring/GroupSizeWarning.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/Banner.tsx",
+      "to": "components/templates/SaveStatus.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/ui/Banner.tsx",
+      "to": "tasks/notifications/README.md (which one for which situation)",
+      "type": "related",
+      "label": ""
+    },
     {
       "from": "lib/notification-poll.ts",
       "to": "onData; 401",
@@ -37,6 +248,102 @@
     {
       "from": "lib/notification-poll.ts",
       "to": "components/NotificationProvider.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notifications-db.ts",
+      "to": "notify / notifyAll",
+      "type": "data_flow",
+      "label": "routes, lib services, scheduled jobs → notify / notifyAll"
+    },
+    {
+      "from": "lib/notifications-db.ts",
+      "to": "prisma.notification rows (global; callers pass recipients from their own centre)",
+      "type": "data_flow",
+      "label": "notify / notifyAll → prisma.notification rows (global; callers pass recipients from their own centre)"
+    },
+    {
+      "from": "lib/notifications-db.ts",
+      "to": "lib/notifications.ts (templates, client-safe)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "createNotification(type, userId, data)",
+      "type": "data_flow",
+      "label": "lib/notifications-db.ts notify / notifyAll → createNotification(type, userId, data)"
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "prisma.notification rows (global templates)",
+      "type": "data_flow",
+      "label": "createNotification(type, userId, data) → prisma.notification rows (global templates)"
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "lib/notifications-db.ts (the only writer)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/notifications.ts",
+      "to": "scripts/remindUnresolvedSessions.ts (WF-5: SESSION_UNRESOLVED, SESSIONS_UNRESOLVED_CENTRE)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notice-tones.test.ts",
+      "to": "lib/design/tokens.ts NOTICE_TONES · components/ui/Banner.tsx (Banner, FormMessage) · static scan of app/, components/ (global)",
+      "type": "data_flow",
+      "label": "tests → lib/design/tokens.ts NOTICE_TONES · components/ui/Banner.tsx (Banner, FormMessage) · static scan of app/, components/ (global)"
+    },
+    {
+      "from": "tests/api/notice-tones.test.ts",
+      "to": "components/ui/Banner.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notice-tones.test.ts",
+      "to": "lib/design/tokens.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notification-bell.test.ts",
+      "to": "lib/notifications.ts (templates, severityWord, newArrivalsText) · components/NotificationBell.tsx (iconFor, NotificationItem) (global)",
+      "type": "data_flow",
+      "label": "tests → lib/notifications.ts (templates, severityWord, newArrivalsText) · components/NotificationBell.tsx (iconFor, NotificationItem) (global)"
+    },
+    {
+      "from": "tests/api/notification-bell.test.ts",
+      "to": "components/NotificationBell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notification-bell.test.ts",
+      "to": "lib/notifications.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-helper.test.ts",
+      "to": "lib/notifications-db.ts (mocked Prisma) · static scan of app/, lib/, scripts/ (global)",
+      "type": "data_flow",
+      "label": "tests → lib/notifications-db.ts (mocked Prisma) · static scan of app/, lib/, scripts/ (global)"
+    },
+    {
+      "from": "tests/api/notifications-helper.test.ts",
+      "to": "lib/notifications-db.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/notifications-helper.test.ts",
+      "to": "lib/notifications.ts",
       "type": "related",
       "label": ""
     }

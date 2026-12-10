@@ -189,7 +189,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/PaperUpload.tsx:38"
+        "components/tutoring/PaperUpload.tsx:39"
       ],
       "stores": [
         "ActivityLog",
@@ -453,7 +453,7 @@
         }
       ],
       "callers": [
-        "app/admin/classes/[id]/edit/EditClassForm.tsx:45"
+        "app/admin/classes/[id]/edit/EditClassForm.tsx:46"
       ],
       "stores": [
         "AuditEvent",
@@ -538,8 +538,8 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:284",
-        "components/tutoring/PaperMarkForm.tsx:40"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:285",
+        "components/tutoring/PaperMarkForm.tsx:41"
       ],
       "stores": [
         "ActivityLog",
@@ -629,9 +629,9 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:188",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:199"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:195",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:200"
       ],
       "stores": [
         "PaperWork"
@@ -750,7 +750,7 @@
         }
       ],
       "callers": [
-        "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:54"
+        "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:55"
       ],
       "stores": [
         "AuditEvent",
@@ -776,7 +776,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/ReportReview.tsx:24"
+        "components/tutoring/ReportReview.tsx:25"
       ],
       "stores": [
         "AuditEvent",
@@ -832,7 +832,7 @@
         }
       ],
       "callers": [
-        "components/tutoring/ResolveSession.tsx:40",
+        "components/tutoring/ResolveSession.tsx:41",
         "components/tutoring/SessionCloseSettingsForm.tsx:35"
       ],
       "stores": [
@@ -1228,7 +1228,7 @@
         }
       ],
       "callers": [
-        "components/help/HelpRequestActions.tsx:38"
+        "components/help/HelpRequestActions.tsx:39"
       ],
       "stores": [
         "AuditEvent",
@@ -1695,6 +1695,10 @@
       "layer": "service"
     },
     {
+      "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/rewards/badges.ts",
       "layer": "service"
     },
@@ -1905,11 +1909,11 @@
       "kind": "postgres_table"
     },
     {
-      "name": "HelpRequest",
+      "name": "Notification",
       "kind": "postgres_table"
     },
     {
-      "name": "Notification",
+      "name": "HelpRequest",
       "kind": "postgres_table"
     },
     {
@@ -2441,7 +2445,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/PaperUpload.tsx:38",
+          "components/tutoring/PaperUpload.tsx:39",
           "POST /api/academic/paper-work",
           "app/api/academic/paper-work/route.ts:32",
           "ActivityLog",
@@ -2452,7 +2456,7 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/tutoring/PaperUpload.tsx:38"
+          "components/tutoring/PaperUpload.tsx:39"
         ],
         "handler_locations": [
           "app/api/academic/paper-work/route.ts:32"
@@ -2767,7 +2771,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:45",
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:46",
           "PATCH /api/academic/classes/{id}",
           "app/api/academic/classes/[id]/route.ts:13",
           "AuditEvent",
@@ -2776,7 +2780,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/admin/classes/[id]/edit/EditClassForm.tsx:45"
+          "app/admin/classes/[id]/edit/EditClassForm.tsx:46"
         ],
         "handler_locations": [
           "app/api/academic/classes/[id]/route.ts:13"
@@ -2869,8 +2873,8 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:284",
-          "components/tutoring/PaperMarkForm.tsx:40",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:285",
+          "components/tutoring/PaperMarkForm.tsx:41",
           "PATCH /api/academic/paper-work/{id}",
           "app/api/academic/paper-work/[id]/route.ts:18",
           "ActivityLog",
@@ -2881,8 +2885,8 @@
           "WorkMark"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:284",
-          "components/tutoring/PaperMarkForm.tsx:40"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:285",
+          "components/tutoring/PaperMarkForm.tsx:41"
         ],
         "handler_locations": [
           "app/api/academic/paper-work/[id]/route.ts:18"
@@ -2981,17 +2985,17 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:188",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:199",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:195",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:200",
           "GET /api/academic/paper-work/{id}/file",
           "app/api/academic/paper-work/[id]/file/route.ts:12",
           "PaperWork"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:188",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:194",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:199"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:189",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:195",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:200"
         ],
         "handler_locations": [
           "app/api/academic/paper-work/[id]/file/route.ts:12"
@@ -3137,7 +3141,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:54",
+          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:55",
           "POST /api/academic/classes/{id}/schedule",
           "app/api/academic/classes/[id]/schedule/route.ts:74",
           "AuditEvent",
@@ -3148,7 +3152,7 @@
           "Session"
         ],
         "caller_locations": [
-          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:54"
+          "app/admin/classes/[id]/schedule/ScheduleRuleForm.tsx:55"
         ],
         "handler_locations": [
           "app/api/academic/classes/[id]/schedule/route.ts:74"
@@ -3171,7 +3175,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/ReportReview.tsx:24",
+          "components/tutoring/ReportReview.tsx:25",
           "PATCH /api/academic/session-reports/{id}",
           "app/api/academic/session-reports/[id]/route.ts:23",
           "AuditEvent",
@@ -3180,7 +3184,7 @@
           "SessionReport"
         ],
         "caller_locations": [
-          "components/tutoring/ReportReview.tsx:24"
+          "components/tutoring/ReportReview.tsx:25"
         ],
         "handler_locations": [
           "app/api/academic/session-reports/[id]/route.ts:23"
@@ -3249,7 +3253,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/tutoring/ResolveSession.tsx:40",
+          "components/tutoring/ResolveSession.tsx:41",
           "components/tutoring/SessionCloseSettingsForm.tsx:35",
           "PUT /api/academic/sessions/{sessionId}",
           "app/api/academic/sessions/[sessionId]/route.ts:151",
@@ -3262,7 +3266,7 @@
           "StudentSessionEnrollment"
         ],
         "caller_locations": [
-          "components/tutoring/ResolveSession.tsx:40",
+          "components/tutoring/ResolveSession.tsx:41",
           "components/tutoring/SessionCloseSettingsForm.tsx:35"
         ],
         "handler_locations": [
@@ -3757,14 +3761,14 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/help/HelpRequestActions.tsx:38",
+          "components/help/HelpRequestActions.tsx:39",
           "PATCH /api/academic/help-requests/{id}",
           "app/api/academic/help-requests/[id]/route.ts:111",
           "AuditEvent",
           "HelpRequest"
         ],
         "caller_locations": [
-          "components/help/HelpRequestActions.tsx:38"
+          "components/help/HelpRequestActions.tsx:39"
         ],
         "handler_locations": [
           "app/api/academic/help-requests/[id]/route.ts:111"

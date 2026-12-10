@@ -25,33 +25,34 @@ mindmap
     m15["Code: service"]
       m16["lib/academic/route-helpers.ts"]
       m17["lib/audit.ts"]
-    m18["Code: model"]
-      m19["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m20["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
-      m21["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
-      m22["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
-      m23["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m24["prisma/schema.prisma"]
-    m25["Code: frontend"]
-      m26["components/parent/AskAboutSession.tsx"]
-      m27["components/tickets/TicketCreateForm.tsx"]
-    m28["Stores"]
-      m29["AuditEvent (PostgreSQL table)"]
-      m30["Ticket (PostgreSQL table)"]
-      m31["TicketComment (PostgreSQL table)"]
-      m32["Notification (PostgreSQL table)"]
-      m33["User (PostgreSQL table)"]
-      m34["StudentSessionEnrollment (PostgreSQL table)"]
-      m35["SLAConfig (PostgreSQL table)"]
-      m36["Center (PostgreSQL table)"]
-    m37["Gaps"]
-      m38["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
+      m18["lib/notifications-db.ts"]
+    m19["Code: model"]
+      m20["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m21["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m22["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
+      m23["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
+      m24["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m25["prisma/schema.prisma"]
+    m26["Code: frontend"]
+      m27["components/parent/AskAboutSession.tsx"]
+      m28["components/tickets/TicketCreateForm.tsx"]
+    m29["Stores"]
+      m30["AuditEvent (PostgreSQL table)"]
+      m31["Ticket (PostgreSQL table)"]
+      m32["TicketComment (PostgreSQL table)"]
+      m33["Notification (PostgreSQL table)"]
+      m34["User (PostgreSQL table)"]
+      m35["StudentSessionEnrollment (PostgreSQL table)"]
+      m36["SLAConfig (PostgreSQL table)"]
+      m37["Center (PostgreSQL table)"]
+    m38["Gaps"]
       m39["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
-      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/escalate/route.ts"]
-      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
+      m40["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/comments/route.ts"]
+      m41["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/escalate/route.ts"]
       m42["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
       m43["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
-      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/route.ts"]
+      m44["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/#91;id#93;/route.ts"]
+      m45["API_HANDLER_WITHOUT_STATIC_CALLER app/api/tickets/route.ts"]
 ```
 
 ## Endpoints
@@ -64,7 +65,7 @@ mindmap
 | GET | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:24 | none found | Ticket | exact |
 | GET | `/api/tickets` | app/api/tickets/route.ts:45 | none found | Ticket | exact |
 | PUT | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:100 | none found | AuditEvent, Ticket, User | exact |
-| POST | `/api/tickets` | app/api/tickets/route.ts:144 | components/parent/AskAboutSession.tsx:35, components/tickets/TicketCreateForm.tsx:26 | AuditEvent, Center, Notification, SLAConfig, StudentSessionEnrollment, Ticket, User | exact |
+| POST | `/api/tickets` | app/api/tickets/route.ts:144 | components/parent/AskAboutSession.tsx:36, components/tickets/TicketCreateForm.tsx:27 | AuditEvent, Center, Notification, SLAConfig, StudentSessionEnrollment, Ticket, User | exact |
 | DELETE | `/api/tickets/{id}` | app/api/tickets/[id]/route.ts:221 | none found | AuditEvent, Ticket | exact |
 
 ## Pages
@@ -83,6 +84,7 @@ None found.
 | components/tickets/TicketCreateForm.tsx | frontend |
 | lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
+| lib/notifications-db.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
@@ -116,7 +118,7 @@ Start with `repolens analyze --query tickets`. If you add runtime telemetry, car
 | `GET /api/tickets/{id}` | feature endpoint | no static caller found → GET /api/tickets/{id} → app/api/tickets/[id]/route.ts:24 → Ticket | the client and handler locations, then each store boundary | exact |
 | `GET /api/tickets` | feature endpoint | no static caller found → GET /api/tickets → app/api/tickets/route.ts:45 → Ticket | the client and handler locations, then each store boundary | exact |
 | `PUT /api/tickets/{id}` | feature endpoint | no static caller found → PUT /api/tickets/{id} → app/api/tickets/[id]/route.ts:100 → AuditEvent → Ticket → User | the client and handler locations, then each store boundary | exact |
-| `POST /api/tickets` | feature endpoint | components/parent/AskAboutSession.tsx:35 → components/tickets/TicketCreateForm.tsx:26 → POST /api/tickets → app/api/tickets/route.ts:144 → AuditEvent → Center → Notification → SLAConfig → StudentSessionEnrollment → Ticket → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/tickets` | feature endpoint | components/parent/AskAboutSession.tsx:36 → components/tickets/TicketCreateForm.tsx:27 → POST /api/tickets → app/api/tickets/route.ts:144 → AuditEvent → Center → Notification → SLAConfig → StudentSessionEnrollment → Ticket → User | the client and handler locations, then each store boundary | exact |
 | `DELETE /api/tickets/{id}` | feature endpoint | no static caller found → DELETE /api/tickets/{id} → app/api/tickets/[id]/route.ts:221 → AuditEvent → Ticket | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

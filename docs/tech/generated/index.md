@@ -9,7 +9,7 @@ Analysis complete: **no**
 
 | Output | What it holds | Limit |
 |---|---|---|
-| [openapi.json](openapi.json) | 190 operations, 4 unserved calls | Paths, methods and path parameters come from route declarations; request and response schemas are only named when the source declares a model, and every unresolved part is listed in `x-repolens-gaps` rather than guessed (conservatively: `authentication` and `query parameters` are listed on every operation). A route that answers every method (a Pages Router API route) is under the path-item extension `x-repolens-any-method`, which Swagger UI and client generators do not show. |
+| [openapi.json](openapi.json) | 188 operations, 4 unserved calls | Paths, methods and path parameters come from route declarations; request and response schemas are only named when the source declares a model, and every unresolved part is listed in `x-repolens-gaps` rather than guessed (conservatively: `authentication` and `query parameters` are listed on every operation). A route that answers every method (a Pages Router API route) is under the path-item extension `x-repolens-any-method`, which Swagger UI and client generators do not show. |
 | [schema.md](schema.md) ([.mmd](schema.mmd)) | 125 stores | The ER diagram shows only columns declared in scanned `CREATE TABLE`/`ALTER TABLE` DDL or a PostgreSQL Prisma schema, and relationships declared as foreign keys; MongoDB fields are not inferred. SQL files apply in path order, with `DROP TABLE`, `DROP COLUMN`, `RENAME` and `SET`/`DROP NOT NULL` applied; a dropped constraint is not, and `public.t` and `t` are separate tables. |
 | [architecture.md](architecture.md) ([.mmd](architecture.mmd)) | 60 feature groups | Feature groups are route areas named by their first path segment, not business features, and the edges are static evidence, not observed traffic. |
 | [debugging.md](debugging.md) | static trace plans for 60 feature groups | Trace points are candidates from static evidence. Repository Lens installs no runtime instrumentation and cannot prove which path executes in production. |
@@ -55,7 +55,7 @@ Analysis complete: **no**
 - [lessons](features/lessons.md) ([context](features/lessons.context.json)): 0 pages, 2 endpoints, 3 stores
 - [login](features/login.md) ([context](features/login.context.json)): 1 page, 0 endpoints, 0 stores
 - [marking-queue](features/marking-queue.md) ([context](features/marking-queue.context.json)): 0 pages, 4 endpoints, 23 stores
-- [notifications](features/notifications.md) ([context](features/notifications.context.json)): 0 pages, 7 endpoints, 4 stores
+- [notifications](features/notifications.md) ([context](features/notifications.context.json)): 0 pages, 5 endpoints, 1 store
 - [people](features/people.md) ([context](features/people.context.json)): 0 pages, 4 endpoints, 7 stores
 - [privacy](features/privacy.md) ([context](features/privacy.context.json)): 1 page, 0 endpoints, 0 stores
 - [promotion-tests](features/promotion-tests.md) ([context](features/promotion-tests.context.json)): 0 pages, 6 endpoints, 11 stores

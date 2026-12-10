@@ -124,7 +124,7 @@
       ],
       "callers": [
         "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273"
       ],
       "stores": [
         "AcademicProfile",
@@ -230,6 +230,10 @@
     },
     {
       "path": "lib/marking/ownership-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/notifications-db.ts",
       "layer": "service"
     },
     {
@@ -355,15 +359,15 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Notification",
+      "kind": "postgres_table"
+    },
+    {
       "name": "PlatformSetting",
       "kind": "postgres_table"
     },
     {
       "name": "Center",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Notification",
       "kind": "postgres_table"
     },
     {
@@ -552,7 +556,7 @@
         "served": true,
         "static_chain": [
           "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273",
           "POST /api/v1/student-placements/{id}/lesson-completions",
           "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129",
           "AcademicProfile",
@@ -577,7 +581,7 @@
         ],
         "caller_locations": [
           "app/dashboard/student/assessment/[placementId]/lesson/[lessonId]/LessonDetailClient.tsx:120",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:272"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:273"
         ],
         "handler_locations": [
           "app/api/v1/student-placements/[id]/lesson-completions/route.ts:129"

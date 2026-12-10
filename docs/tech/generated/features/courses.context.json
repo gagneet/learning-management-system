@@ -29,7 +29,7 @@
         }
       ],
       "callers": [
-        "app/admin/courses/CourseStatusButton.tsx:18"
+        "app/admin/courses/CourseStatusButton.tsx:19"
       ],
       "stores": [
         "AuditEvent",
@@ -101,7 +101,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/courses/CourseStatusButton.tsx:18",
+          "app/admin/courses/CourseStatusButton.tsx:19",
           "PATCH /api/v1/courses/{id}",
           "app/api/v1/courses/[id]/route.ts:18",
           "AuditEvent",
@@ -109,7 +109,7 @@
           "Lesson"
         ],
         "caller_locations": [
-          "app/admin/courses/CourseStatusButton.tsx:18"
+          "app/admin/courses/CourseStatusButton.tsx:19"
         ],
         "handler_locations": [
           "app/api/v1/courses/[id]/route.ts:18"

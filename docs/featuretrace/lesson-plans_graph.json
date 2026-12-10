@@ -1,7 +1,7 @@
 {
   "tag": "lesson-plans",
   "generated_by": "repolens featuretrace map",
-  "node_count": 41,
+  "node_count": 43,
   "nodes": [
     {
       "file": "app/api/v1/lesson-plans/[lessonId]/route.ts",
@@ -384,6 +384,24 @@
       "line_no": 1
     },
     {
+      "file": "lib/curriculum/plans/english-3.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "Year 3 English lesson plans (LP-8), one per Skill Map step, written for AetherLearn.",
+      "data_flow": "ENGLISH_3_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)",
+      "related": [
+        "lib/curriculum/plans/index.ts",
+        "lib/curriculum/english.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan-content.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/curriculum/plans/english-4.ts",
       "tag": "lesson-plans",
       "layer": "domain",
@@ -479,6 +497,24 @@
       "layer": "domain",
       "description": "Year 2 Mathematics lesson plans (LP-7), one per Skill Map step, written for AetherLearn.",
       "data_flow": "MATHS_2_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)",
+      "related": [
+        "lib/curriculum/plans/index.ts",
+        "lib/curriculum/maths.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/lesson-plan-content.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/plans/maths-3.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "Year 3 Mathematics lesson plans (LP-8), one per Skill Map step, written for AetherLearn.",
+      "data_flow": "MATHS_3_PLANS → PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)",
       "related": [
         "lib/curriculum/plans/index.ts",
         "lib/curriculum/maths.ts"
@@ -1419,6 +1455,30 @@
       "label": ""
     },
     {
+      "from": "lib/curriculum/plans/english-3.ts",
+      "to": "PLATFORM_PLANS",
+      "type": "data_flow",
+      "label": "ENGLISH_3_PLANS → PLATFORM_PLANS"
+    },
+    {
+      "from": "lib/curriculum/plans/english-3.ts",
+      "to": "lessonPlanOf (platform lessons), seed contentData (global)",
+      "type": "data_flow",
+      "label": "PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)"
+    },
+    {
+      "from": "lib/curriculum/plans/english-3.ts",
+      "to": "lib/curriculum/plans/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/english-3.ts",
+      "to": "lib/curriculum/english.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "lib/curriculum/plans/english-4.ts",
       "to": "PLATFORM_PLANS",
       "type": "data_flow",
@@ -1558,6 +1618,30 @@
     },
     {
       "from": "lib/curriculum/plans/maths-2.ts",
+      "to": "lib/curriculum/maths.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/maths-3.ts",
+      "to": "PLATFORM_PLANS",
+      "type": "data_flow",
+      "label": "MATHS_3_PLANS → PLATFORM_PLANS"
+    },
+    {
+      "from": "lib/curriculum/plans/maths-3.ts",
+      "to": "lessonPlanOf (platform lessons), seed contentData (global)",
+      "type": "data_flow",
+      "label": "PLATFORM_PLANS → lessonPlanOf (platform lessons), seed contentData (global)"
+    },
+    {
+      "from": "lib/curriculum/plans/maths-3.ts",
+      "to": "lib/curriculum/plans/index.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/plans/maths-3.ts",
       "to": "lib/curriculum/maths.ts",
       "type": "related",
       "label": ""

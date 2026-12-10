@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/assessor/AssessorQueue.tsx:186"
+        "app/dashboard/assessor/AssessorQueue.tsx:187"
       ],
       "stores": [
         "AcademicProfile",
@@ -58,8 +58,8 @@
         }
       ],
       "callers": [
-        "app/dashboard/assessor/AssessorQueue.tsx:164",
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:217"
+        "app/dashboard/assessor/AssessorQueue.tsx:165",
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:218"
       ],
       "stores": [
         "AgeLessonCompletion",
@@ -86,7 +86,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249"
+        "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:250"
       ],
       "stores": [
         "AgeLessonCompletion",
@@ -186,6 +186,10 @@
     },
     {
       "path": "lib/marking/tutor-load.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/notifications-db.ts",
       "layer": "service"
     },
     {
@@ -335,6 +339,10 @@
       "kind": "postgres_table"
     },
     {
+      "name": "Notification",
+      "kind": "postgres_table"
+    },
+    {
       "name": "StudentSessionEnrollment",
       "kind": "postgres_table"
     },
@@ -356,10 +364,6 @@
     },
     {
       "name": "User",
-      "kind": "postgres_table"
-    },
-    {
-      "name": "Notification",
       "kind": "postgres_table"
     },
     {
@@ -393,7 +397,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/assessor/AssessorQueue.tsx:186",
+          "app/dashboard/assessor/AssessorQueue.tsx:187",
           "POST /api/v1/marking-queue/marks",
           "app/api/v1/marking-queue/marks/route.ts:19",
           "AcademicProfile",
@@ -420,7 +424,7 @@
           "XPTransaction"
         ],
         "caller_locations": [
-          "app/dashboard/assessor/AssessorQueue.tsx:186"
+          "app/dashboard/assessor/AssessorQueue.tsx:187"
         ],
         "handler_locations": [
           "app/api/v1/marking-queue/marks/route.ts:19"
@@ -459,8 +463,8 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/assessor/AssessorQueue.tsx:164",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:217",
+          "app/dashboard/assessor/AssessorQueue.tsx:165",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:218",
           "POST /api/v1/marking-queue/claim",
           "app/api/v1/marking-queue/claim/route.ts:20",
           "AgeLessonCompletion",
@@ -472,8 +476,8 @@
           "WorkMark"
         ],
         "caller_locations": [
-          "app/dashboard/assessor/AssessorQueue.tsx:164",
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:217"
+          "app/dashboard/assessor/AssessorQueue.tsx:165",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:218"
         ],
         "handler_locations": [
           "app/api/v1/marking-queue/claim/route.ts:20"
@@ -497,7 +501,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249",
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:250",
           "POST /api/v1/marking-queue/flag",
           "app/api/v1/marking-queue/flag/route.ts:19",
           "AgeLessonCompletion",
@@ -508,7 +512,7 @@
           "WorkMark"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:249"
+          "app/dashboard/tutor/marking/TutorMarkingQueue.tsx:250"
         ],
         "handler_locations": [
           "app/api/v1/marking-queue/flag/route.ts:19"

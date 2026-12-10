@@ -67,7 +67,7 @@
         }
       ],
       "callers": [
-        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:721"
+        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:714"
       ],
       "stores": [
         "AgePromotionTest",
@@ -169,6 +169,10 @@
     },
     {
       "path": "lib/gamification-utils.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/notifications-db.ts",
       "layer": "service"
     },
     {
@@ -358,7 +362,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:721",
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:714",
           "POST /api/v1/promotion-tests",
           "app/api/v1/promotion-tests/route.ts:134",
           "AgePromotionTest",
@@ -366,7 +370,7 @@
           "AuditEvent"
         ],
         "caller_locations": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:721"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:714"
         ],
         "handler_locations": [
           "app/api/v1/promotion-tests/route.ts:134"

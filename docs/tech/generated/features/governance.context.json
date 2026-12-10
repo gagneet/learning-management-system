@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "components/governance/ApprovalActions.tsx:24"
+        "components/governance/ApprovalActions.tsx:25"
       ],
       "stores": [
         "ApprovalRequest",
@@ -58,7 +58,7 @@
         }
       ],
       "callers": [
-        "components/governance/ApprovalActions.tsx:24"
+        "components/governance/ApprovalActions.tsx:25"
       ],
       "stores": [
         "ApprovalRequest",
@@ -160,7 +160,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/governance/ApprovalActions.tsx:24",
+          "components/governance/ApprovalActions.tsx:25",
           "POST /api/governance/approvals/{id}/reject",
           "app/api/governance/approvals/[id]/reject/route.ts:25",
           "ApprovalRequest",
@@ -168,7 +168,7 @@
           "Refund"
         ],
         "caller_locations": [
-          "components/governance/ApprovalActions.tsx:24"
+          "components/governance/ApprovalActions.tsx:25"
         ],
         "handler_locations": [
           "app/api/governance/approvals/[id]/reject/route.ts:25"
@@ -210,7 +210,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "components/governance/ApprovalActions.tsx:24",
+          "components/governance/ApprovalActions.tsx:25",
           "POST /api/governance/approvals/{id}/approve",
           "app/api/governance/approvals/[id]/approve/route.ts:25",
           "ApprovalRequest",
@@ -221,7 +221,7 @@
           "User"
         ],
         "caller_locations": [
-          "components/governance/ApprovalActions.tsx:24"
+          "components/governance/ApprovalActions.tsx:25"
         ],
         "handler_locations": [
           "app/api/governance/approvals/[id]/approve/route.ts:25"

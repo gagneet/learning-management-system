@@ -147,7 +147,8 @@
       "description": "The words inside a SaveBar's status: saved (green), error (red, announced as an alert), or nothing.",
       "data_flow": "",
       "related": [
-        "components/templates/FormPage.tsx (SaveBar renders the role=\"status\" wrapper)"
+        "components/templates/FormPage.tsx (SaveBar renders the role=\"status\" wrapper)",
+        "components/ui/Banner.tsx (FormMessage, NOT-3)"
       ],
       "toggle": null,
       "collections": [],
@@ -261,6 +262,12 @@
     {
       "from": "components/templates/SaveStatus.tsx",
       "to": "components/templates/FormPage.tsx (SaveBar renders the role=\"status\" wrapper)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/templates/SaveStatus.tsx",
+      "to": "components/ui/Banner.tsx (FormMessage, NOT-3)",
       "type": "related",
       "label": ""
     },

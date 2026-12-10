@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/admin/skill-map/StepEditor.tsx:21"
+        "app/admin/skill-map/StepEditor.tsx:22"
       ],
       "stores": [
         "AgeAssessmentLesson",
@@ -96,7 +96,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/skill-map/StepEditor.tsx:21",
+          "app/admin/skill-map/StepEditor.tsx:22",
           "PATCH /api/v1/skill-steps/{code}",
           "app/api/v1/skill-steps/[code]/route.ts:22",
           "AgeAssessmentLesson",
@@ -104,7 +104,7 @@
           "SkillStep"
         ],
         "caller_locations": [
-          "app/admin/skill-map/StepEditor.tsx:21"
+          "app/admin/skill-map/StepEditor.tsx:22"
         ],
         "handler_locations": [
           "app/api/v1/skill-steps/[code]/route.ts:22"

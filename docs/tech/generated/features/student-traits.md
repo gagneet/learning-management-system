@@ -34,7 +34,7 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:9 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:359 | AuditEvent, Course, StudentStrengthWeakness, User | exact |
+| POST | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:9 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360 | AuditEvent, Course, StudentStrengthWeakness, User | exact |
 | GET | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:86 | none found | StudentStrengthWeakness, User | exact |
 
 ## Pages
@@ -66,7 +66,7 @@ Start with `repolens analyze --query student-traits`. If you add runtime telemet
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/student-traits` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:359 → POST /api/v1/student-traits → app/api/v1/student-traits/route.ts:9 → AuditEvent → Course → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-traits` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360 → POST /api/v1/student-traits → app/api/v1/student-traits/route.ts:9 → AuditEvent → Course → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-traits` | feature endpoint | no static caller found → GET /api/v1/student-traits → app/api/v1/student-traits/route.ts:86 → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
