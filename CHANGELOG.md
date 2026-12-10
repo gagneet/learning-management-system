@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Error and not-found pages** (NOT-5): `app/error.tsx` says "Something went wrong on this page." with **Try again** and
+  **Home**, and never shows the error text (the server logs it; the browser console gets only the digest).
+  `app/not-found.tsx` says "We couldn't find that page." with **Home** (the reader's own home), **Help**, and **Sign in**
+  for a visitor who is signed out. Both replace the unstyled framework pages.
+
 - **English practice bank** (LP-14, parts 1–2: Foundation to Year 6): each English step has its own practice questions
   (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
   English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
@@ -47,12 +52,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `npm audit` clean: the Prisma CLI's config package pulled `effect` 3.20.0 (ReDoS, GHSA-7589-6fvf-x4pw, high); an
   override pins it to 3.22.6 until Prisma ships the fix. Build-time only: the running app never loads `effect`.
-
-### Added
-- **Error and not-found pages** (NOT-5): `app/error.tsx` says "Something went wrong on this page." with **Try again** and
-  **Home**, and never shows the error text (the server logs it; the browser console gets only the digest).
-  `app/not-found.tsx` says "We couldn't find that page." with **Home** (the reader's own home), **Help**, and **Sign in**
-  for a visitor who is signed out. Both replace the unstyled framework pages.
 
 ## [2.6.0] - 2026-12-10
 
