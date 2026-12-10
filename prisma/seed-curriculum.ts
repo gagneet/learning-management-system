@@ -1,6 +1,6 @@
 // @featuretrace:skill-map — Seeds the Skill Map, its level lessons and exercises, Starting Point Checks and Level Tests.
-// Layer: seed
 // @featuretrace:lesson-plans — skillLessons puts a step's platform lesson plan in its lesson's contentData.
+// Layer: seed
 // Data flow: lib/curriculum (steps, papers, plans) → SkillNode, SkillStep, StartingPointCheck, AgePromotionTest; skillLessons / skillExercise → prisma/seed.ts → AgeAssessmentLesson (centreId NULL, contentData.lessonPlan) + Exercise (global)
 // Related: prisma/seed.ts
 //          prisma/seed-level-exercises.ts

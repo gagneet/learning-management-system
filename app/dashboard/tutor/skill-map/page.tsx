@@ -1,12 +1,12 @@
 // @featuretrace:skill-map — Tutor Skill Map: browse every step by subject and year, open its Quick Check with worked answers, and print Practice Sheets, Starting Point Checks and Level Tests.
+// @featuretrace:lesson-plans — LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own.
 // Layer: frontend
 // Data flow: auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet
+// Data flow (lesson plans): auth() centre → platform lessons of the steps → effectivePlanLessons (centre-scoped) → LessonPlanView
 // Related: lib/curriculum/index.ts
 //          lib/curriculum/papers.ts
 //          lib/curriculum/ac9.ts
 // Tests: tests/api/skill-map.test.ts
-// @featuretrace:lesson-plans — LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own.
-// Data flow (lesson plans): auth() centre → platform lessons of the steps → effectivePlanLessons (centre-scoped) → LessonPlanView
 import Link from "next/link";
 import QRCode from "qrcode";
 import { redirect } from "next/navigation";
