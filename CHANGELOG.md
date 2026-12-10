@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Legal pages (WEB-8): `/privacy` and `/terms` no longer cite FERPA (a US law) or promise a 7-year audit-log retention the
+  product does not enforce; they now say audit logs are kept and no screen deletes them.
+
 ### Changed
 
 - Home page rewritten for parents and children (WEB-4): Pip the paper kite (from the explainer videos) in the hero,

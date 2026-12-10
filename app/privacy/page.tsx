@@ -93,7 +93,7 @@ export default function PrivacyPolicyPage() {
           <Terms
             items={[
               { term: "Security", detail: "Detect and investigate unauthorized access or suspicious activity" },
-              { term: "Compliance", detail: "Meet regulatory requirements (GDPR, FERPA, etc.)" },
+              { term: "Privacy requests", detail: "Show what happened to your information when you ask" },
               { term: "Accountability", detail: "Track who made changes to sensitive information" },
               { term: "Data Protection", detail: "Prevent data loss during centre transfers" },
               { term: "Dispute Resolution", detail: "Provide evidence for resolving conflicts" },
@@ -112,8 +112,7 @@ export default function PrivacyPolicyPage() {
           />
           <SubHeading>Audit Log Retention</SubHeading>
           <p>
-            Audit logs are retained for a minimum of 7 years to comply with legal and regulatory requirements. After this period, logs may be archived or deleted
-            in accordance with our data retention policy.
+            Audit logs are kept. There is no screen in AetherLearn that deletes them.
           </p>
         </DocSection>
 
