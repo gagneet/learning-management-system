@@ -11,7 +11,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import TicketCreateForm from "@/components/tickets/TicketCreateForm";
 import { getActionCardsForRole } from "@/components/dashboard/config/dashboardActions";
 import { HomeContent } from "@/components/marketing/HomeContent";
-import { DEFAULT_TUTORING_SETTINGS } from "@/lib/tutoring/capacity";
+import { DEFAULT_TUTORING_SETTINGS, EFFECTIVE_GROUP_SIZE } from "@/lib/tutoring/capacity";
 
 const h = vi.hoisted(() => ({ open: false, first: true }));
 vi.mock("react", async (orig) => {
@@ -59,9 +59,10 @@ describe("super admin Home (WF-13)", () => {
 });
 
 describe("public home (WF-13)", () => {
-  it("the hybrid illustration shows the group size a new centre starts with", () => {
+  // WEB-4 replaced the seat illustration; the group-size answer still comes from the product's own number.
+  it("the group-size answer uses the product's warning threshold, not a hard-coded number", () => {
     const html = renderToStaticMarkup(createElement(HomeContent));
-    expect(html).toContain(`1 tutor · ${DEFAULT_TUTORING_SETTINGS.defaultGroupSize} students`);
-    expect((html.match(/Own lesson · /g) ?? []).length).toBe(DEFAULT_TUTORING_SETTINGS.defaultGroupSize);
+    expect(html).toContain(`goes above ${EFFECTIVE_GROUP_SIZE} students`);
+    expect(DEFAULT_TUTORING_SETTINGS.defaultGroupSize).toBeLessThanOrEqual(EFFECTIVE_GROUP_SIZE);
   });
 });

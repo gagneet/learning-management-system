@@ -1,0 +1,640 @@
+{
+  "tag": "user-guides",
+  "generated_by": "repolens featuretrace map",
+  "node_count": 13,
+  "nodes": [
+    {
+      "file": "app/api/users/tour/route.ts",
+      "tag": "user-guides",
+      "layer": "router",
+      "description": "GD-3: Skip or Finish marks the signed-in parent's or student's own tour as seen.",
+      "data_flow": "auth() session (own user only; no body) → User.accessibilitySettings.tourSeenAt (global)",
+      "related": [
+        "lib/tours.ts",
+        "components/guides/GuidedTour.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/guided-tour.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/dashboard/parent/ParentDashboardView.tsx",
+      "tag": "user-guides",
+      "layer": "frontend",
+      "description": "GD-3: the progress and next-session cards carry data-tour ids the parent tour points at.",
+      "data_flow": "page.tsx (Prisma → lib/parent-overview) → ParentView props → this view",
+      "related": [
+        "app/dashboard/parent/page.tsx",
+        "app/dashboard/parent/ChildPills.tsx",
+        "lib/parent-overview.ts",
+        "components/parent/ReportAbsenceButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/parent-dashboard-view.test.ts"
+      ],
+      "line_no": 5
+    },
+    {
+      "file": "app/dashboard/parent/page.tsx",
+      "tag": "user-guides",
+      "layer": "frontend",
+      "description": "GD-3: mounts the parent's first-visit tour (User.accessibilitySettings.tourSeenAt, else localStorage).",
+      "data_flow": "auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)",
+      "related": [
+        "lib/parent-overview.ts",
+        "lib/parent-child.ts",
+        "app/dashboard/parent/ParentDashboardView.tsx",
+        "app/dashboard/parent/ChildPills.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 4
+    },
+    {
+      "file": "app/dashboard/student/layout.tsx",
+      "tag": "user-guides",
+      "layer": "frontend",
+      "description": "GD-3: mounts the first-visit tour (Home only, never while a session is LIVE).",
+      "data_flow": "auth() → prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)",
+      "related": [
+        "components/tutoring/PresenceReporter.tsx",
+        "lib/tutoring/presence.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "app/docs/[role]/page.tsx",
+      "tag": "user-guides",
+      "layer": "router",
+      "description": "GD-2: /docs/<role> renders that role's guide from docs/user-guides/roles/<role>.md. Public: no private data.",
+      "data_flow": "slug (whitelist; unknown → 404) → read Markdown at build → parseMarkdown → DocPage + GuideMarkdown (global)",
+      "related": [
+        "lib/guides.ts",
+        "components/guides/GuideMarkdown.tsx",
+        "app/docs/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/user-guides.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/docs/page.tsx",
+      "tag": "user-guides",
+      "layer": "frontend",
+      "description": "GD-2: each role section links to its full guide at /docs/<role>.",
+      "data_flow": "GUIDES (lib/guides.ts) → links (global)",
+      "related": [
+        "lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 2
+    },
+    {
+      "file": "components/guides/GuideMarkdown.tsx",
+      "tag": "user-guides",
+      "layer": "frontend",
+      "description": "GD-2: renders a parsed guide as React elements (text is escaped by React; no HTML is injected).",
+      "data_flow": "parseMarkdown blocks → headings, lists, tables (wide tables scroll in their own box) (global)",
+      "related": [
+        "lib/guides.ts",
+        "app/docs/[role]/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/user-guides.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/guides/GuidedTour.tsx",
+      "tag": "user-guides",
+      "layer": "frontend",
+      "description": "GD-3: first-visit tour on the parent's or student's Home: a native <dialog> card points at each stop in turn.",
+      "data_flow": "server (role, stops for the band, seen flag, live session) + localStorage + ?tour=1 → offerTour → placeStops → <dialog> · Skip/Finish → POST /api/users/tour (global)",
+      "related": [
+        "lib/tours.ts",
+        "app/api/users/tour/route.ts",
+        "app/dashboard/student/layout.tsx",
+        "app/dashboard/parent/page.tsx",
+        "components/exercises/player/ReadAloudButton.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/guided-tour.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/shell/AccountMenu.tsx",
+      "tag": "user-guides",
+      "layer": "frontend",
+      "description": "GD-2: Help opens the signed-in role's guide (guideHref).",
+      "data_flow": "shell user → AccountMenu → ThemeToggle (ThemeContext) · signOut (next-auth)",
+      "related": [
+        "components/shell/SideNav.tsx",
+        "components/ThemeToggle.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 3
+    },
+    {
+      "file": "lib/guides.ts",
+      "tag": "user-guides",
+      "layer": "domain",
+      "description": "GD-2: the role guides in docs/user-guides/roles/ as in-app pages; which guide each role's Help opens.",
+      "data_flow": "Markdown text → parseMarkdown → blocks (pure; no HTML is ever passed through) → GuideMarkdown (global)",
+      "related": [
+        "components/guides/GuideMarkdown.tsx",
+        "app/docs/[role]/page.tsx",
+        "components/shell/AccountMenu.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/user-guides.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/tours.ts",
+      "tag": "user-guides",
+      "layer": "domain",
+      "description": "GD-3: the first-visit tour for parents and students. Stops copied from the Markdown tours (same ids, same order).",
+      "data_flow": "docs/user-guides/roles/{parent,student}-tour.md (reference) → PARENT_TOUR / STUDENT_TOUR → tourFor(role, tier) → GuidedTour (global)",
+      "related": [
+        "components/guides/GuidedTour.tsx",
+        "app/api/users/tour/route.ts",
+        "app/dashboard/student/layout.tsx",
+        "app/dashboard/parent/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/guided-tour.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/guided-tour.test.ts",
+      "tag": "user-guides",
+      "layer": "test",
+      "description": "GD-3: the in-app tour follows the Markdown tours, points at real targets, and only shows when it should.",
+      "data_flow": "docs/user-guides/roles/*-tour.md ↔ lib/tours.ts; POST /api/users/tour → User.accessibilitySettings.tourSeenAt (global)",
+      "related": [
+        "lib/tours.ts, components/guides/GuidedTour.tsx, app/api/users/tour/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/user-guides.test.ts",
+      "tag": "user-guides",
+      "layer": "test",
+      "description": "GD-2: the role guides render inside the app from the Markdown in docs/user-guides/roles/.",
+      "data_flow": "docs/user-guides/roles/*.md → parseMarkdown → GuideMarkdown (global)",
+      "related": [
+        "lib/guides.ts, components/guides/GuideMarkdown.tsx, app/docs/[role]/page.tsx, components/shell/AccountMenu.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "app/api/users/tour/route.ts",
+      "to": "User.accessibilitySettings.tourSeenAt (global)",
+      "type": "data_flow",
+      "label": "auth() session (own user only; no body) → User.accessibilitySettings.tourSeenAt (global)"
+    },
+    {
+      "from": "app/api/users/tour/route.ts",
+      "to": "lib/tours.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/api/users/tour/route.ts",
+      "to": "components/guides/GuidedTour.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "lib/parent-overview)",
+      "type": "data_flow",
+      "label": "page.tsx (Prisma → lib/parent-overview)"
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "ParentView props",
+      "type": "data_flow",
+      "label": "lib/parent-overview) → ParentView props"
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "this view",
+      "type": "data_flow",
+      "label": "ParentView props → this view"
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "app/dashboard/parent/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "app/dashboard/parent/ChildPills.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "lib/parent-overview.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/ParentDashboardView.tsx",
+      "to": "components/parent/ReportAbsenceButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "parent's children",
+      "type": "data_flow",
+      "label": "auth → parent's children"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "selectedChild(cookie)",
+      "type": "data_flow",
+      "label": "parent's children → selectedChild(cookie)"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "Prisma (that child only) + starsForStudent",
+      "type": "data_flow",
+      "label": "selectedChild(cookie) → Prisma (that child only) + starsForStudent"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-overview (levelStory, termFigure) + payLabel",
+      "type": "data_flow",
+      "label": "Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "ParentDashboardView (centre-scoped)",
+      "type": "data_flow",
+      "label": "lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-overview.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "lib/parent-child.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "app/dashboard/parent/ParentDashboardView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/parent/page.tsx",
+      "to": "app/dashboard/parent/ChildPills.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "prisma.studentSessionEnrollment (own, LIVE)",
+      "type": "data_flow",
+      "label": "auth() → prisma.studentSessionEnrollment (own, LIVE)"
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "PresenceReporter (centre-scoped)",
+      "type": "data_flow",
+      "label": "prisma.studentSessionEnrollment (own, LIVE) → PresenceReporter (centre-scoped)"
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "components/tutoring/PresenceReporter.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/dashboard/student/layout.tsx",
+      "to": "lib/tutoring/presence.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/docs/[role]/page.tsx",
+      "to": "404)",
+      "type": "data_flow",
+      "label": "slug (whitelist; unknown → 404)"
+    },
+    {
+      "from": "app/docs/[role]/page.tsx",
+      "to": "read Markdown at build",
+      "type": "data_flow",
+      "label": "404) → read Markdown at build"
+    },
+    {
+      "from": "app/docs/[role]/page.tsx",
+      "to": "parseMarkdown",
+      "type": "data_flow",
+      "label": "read Markdown at build → parseMarkdown"
+    },
+    {
+      "from": "app/docs/[role]/page.tsx",
+      "to": "DocPage + GuideMarkdown (global)",
+      "type": "data_flow",
+      "label": "parseMarkdown → DocPage + GuideMarkdown (global)"
+    },
+    {
+      "from": "app/docs/[role]/page.tsx",
+      "to": "lib/guides.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/docs/[role]/page.tsx",
+      "to": "components/guides/GuideMarkdown.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/docs/[role]/page.tsx",
+      "to": "app/docs/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/docs/page.tsx",
+      "to": "links (global)",
+      "type": "data_flow",
+      "label": "GUIDES (lib/guides.ts) → links (global)"
+    },
+    {
+      "from": "app/docs/page.tsx",
+      "to": "lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/guides/GuideMarkdown.tsx",
+      "to": "headings, lists, tables (wide tables scroll in their own box) (global)",
+      "type": "data_flow",
+      "label": "parseMarkdown blocks → headings, lists, tables (wide tables scroll in their own box) (global)"
+    },
+    {
+      "from": "components/guides/GuideMarkdown.tsx",
+      "to": "lib/guides.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/guides/GuideMarkdown.tsx",
+      "to": "app/docs/[role]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "offerTour",
+      "type": "data_flow",
+      "label": "server (role, stops for the band, seen flag, live session) + localStorage + ?tour=1 → offerTour"
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "placeStops",
+      "type": "data_flow",
+      "label": "offerTour → placeStops"
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "<dialog> · Skip/Finish",
+      "type": "data_flow",
+      "label": "placeStops → <dialog> · Skip/Finish"
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "POST /api/users/tour (global)",
+      "type": "data_flow",
+      "label": "<dialog> · Skip/Finish → POST /api/users/tour (global)"
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "lib/tours.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "app/api/users/tour/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "app/dashboard/student/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "app/dashboard/parent/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/guides/GuidedTour.tsx",
+      "to": "components/exercises/player/ReadAloudButton.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/AccountMenu.tsx",
+      "to": "AccountMenu",
+      "type": "data_flow",
+      "label": "shell user → AccountMenu"
+    },
+    {
+      "from": "components/shell/AccountMenu.tsx",
+      "to": "ThemeToggle (ThemeContext) · signOut (next-auth)",
+      "type": "data_flow",
+      "label": "AccountMenu → ThemeToggle (ThemeContext) · signOut (next-auth)"
+    },
+    {
+      "from": "components/shell/AccountMenu.tsx",
+      "to": "components/shell/SideNav.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/shell/AccountMenu.tsx",
+      "to": "components/ThemeToggle.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/guides.ts",
+      "to": "parseMarkdown",
+      "type": "data_flow",
+      "label": "Markdown text → parseMarkdown"
+    },
+    {
+      "from": "lib/guides.ts",
+      "to": "blocks (pure; no HTML is ever passed through)",
+      "type": "data_flow",
+      "label": "parseMarkdown → blocks (pure; no HTML is ever passed through)"
+    },
+    {
+      "from": "lib/guides.ts",
+      "to": "GuideMarkdown (global)",
+      "type": "data_flow",
+      "label": "blocks (pure; no HTML is ever passed through) → GuideMarkdown (global)"
+    },
+    {
+      "from": "lib/guides.ts",
+      "to": "components/guides/GuideMarkdown.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/guides.ts",
+      "to": "app/docs/[role]/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/guides.ts",
+      "to": "components/shell/AccountMenu.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tours.ts",
+      "to": "PARENT_TOUR / STUDENT_TOUR",
+      "type": "data_flow",
+      "label": "docs/user-guides/roles/{parent,student}-tour.md (reference) → PARENT_TOUR / STUDENT_TOUR"
+    },
+    {
+      "from": "lib/tours.ts",
+      "to": "tourFor(role, tier)",
+      "type": "data_flow",
+      "label": "PARENT_TOUR / STUDENT_TOUR → tourFor(role, tier)"
+    },
+    {
+      "from": "lib/tours.ts",
+      "to": "GuidedTour (global)",
+      "type": "data_flow",
+      "label": "tourFor(role, tier) → GuidedTour (global)"
+    },
+    {
+      "from": "lib/tours.ts",
+      "to": "components/guides/GuidedTour.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tours.ts",
+      "to": "app/api/users/tour/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tours.ts",
+      "to": "app/dashboard/student/layout.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/tours.ts",
+      "to": "app/dashboard/parent/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/guided-tour.test.ts",
+      "to": "User.accessibilitySettings.tourSeenAt (global)",
+      "type": "data_flow",
+      "label": "docs/user-guides/roles/*-tour.md ↔ lib/tours.ts; POST /api/users/tour → User.accessibilitySettings.tourSeenAt (global)"
+    },
+    {
+      "from": "tests/api/guided-tour.test.ts",
+      "to": "lib/tours.ts, components/guides/GuidedTour.tsx, app/api/users/tour/route.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/user-guides.test.ts",
+      "to": "parseMarkdown",
+      "type": "data_flow",
+      "label": "docs/user-guides/roles/*.md → parseMarkdown"
+    },
+    {
+      "from": "tests/api/user-guides.test.ts",
+      "to": "GuideMarkdown (global)",
+      "type": "data_flow",
+      "label": "parseMarkdown → GuideMarkdown (global)"
+    },
+    {
+      "from": "tests/api/user-guides.test.ts",
+      "to": "lib/guides.ts, components/guides/GuideMarkdown.tsx, app/docs/[role]/page.tsx, components/shell/AccountMenu.tsx",
+      "type": "related",
+      "label": ""
+    }
+  ],
+  "data_stores": {
+    "collections": [],
+    "tables": []
+  },
+  "feature_toggles": []
+}

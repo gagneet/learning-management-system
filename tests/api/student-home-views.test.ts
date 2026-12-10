@@ -45,8 +45,8 @@ function view(over: Partial<StudentHomeView> = {}): StudentHomeView {
     ],
     dueThisWeek: { count: 1, soonest: "Due tomorrow: Essay plan" },
     levels: [
-      { placementId: "p1", subject: "MATHEMATICS", subjectName: "Maths", yearLabel: "Year 5", done: 3, total: 25, promotionNext: false, nextText: "22 lessons, then the promotion test", vs: { text: "+0.4 yrs", tone: "ahead" } },
-      { placementId: "p2", subject: "READING", subjectName: "Reading", yearLabel: "Year 4", done: 10, total: 25, promotionNext: false, nextText: "15 lessons, then the promotion test", vs: { text: "at level", tone: "at" } },
+      { placementId: "p1", subject: "MATHEMATICS", subjectName: "Maths", yearLabel: "Year 5", done: 3, total: 25, promotionNext: false, nextText: "22 lessons, then the Level Test", vs: { text: "+0.4 yrs", tone: "ahead" } },
+      { placementId: "p2", subject: "READING", subjectName: "Reading", yearLabel: "Year 4", done: 10, total: 25, promotionNext: false, nextText: "15 lessons, then the Level Test", vs: { text: "at level", tone: "at" } },
     ],
     levelChart: { subjectName: "Maths", xLabels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], level: [null, 4.5, 4.5, 5, 5, 5], expected: [5.1, 5.2, 5.3, 5.4, 5.5, 5.6] },
     tutorNote: { text: "You kept trying on the hard words!", tutorName: "Ms Priya", when: "today" },
@@ -54,7 +54,7 @@ function view(over: Partial<StudentHomeView> = {}): StudentHomeView {
     weeklyRun: { weeks: [{ label: "W1", state: "on" }, { label: "Fixed", state: "fixed" }, { label: "W3", state: "off" }, { label: "W4", state: "on" }, { label: "W5", state: "on" }, { label: "W6", state: "on" }], count: 5 },
     stars: 7,
     nextSession: { id: "s1", title: "Algebra · Quadratics", mode: "ONLINE", whenText: "6:00 pm", tutorName: "Marcus Lee", live: false, joinHref: "https://meet.example/x", external: true },
-    upcomingAssessment: { title: "Maths promotion test", detail: "Year 5 → next level · ask your tutor for the date" },
+    upcomingAssessment: { title: "Maths Level Test", detail: "Year 5 → next level · ask your tutor for the date" },
     goals: [{ id: "g1", text: "Reach Year 6 in Maths", achieved: false, targetText: "By 2 Mar 2027" }],
     ...over,
   };
@@ -168,7 +168,7 @@ describe("TeenHome (14+)", () => {
     expect(html).toMatch(/href="https:\/\/meet\.example\/x" target="_blank" rel="noopener noreferrer"[^>]*>Join/);
     expect(t).toContain("1 item");
     expect(t).toContain("Due tomorrow: Essay plan");
-    expect(t).toContain("Maths promotion test");
+    expect(t).toContain("Maths Level Test");
   });
   it("subjects table with level progress, Year level and vs-year delta", () => {
     expect(html).toMatch(/<table[^>]*>[\s\S]*<th scope="row"[^>]*>Maths<\/th>/);

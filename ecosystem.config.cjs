@@ -42,8 +42,8 @@ module.exports = {
         DEMO_LOGINS: 'true',
         // Optional overrides from .env.production, left out when unset (pm2 would otherwise pass the string "undefined").
         // DEMO_LOGINS there wins over the default above; CLIENT_IP_HEADER names the proxy-set client IP header
-        // (lib/request-ip.ts; default x-real-ip). EMAIL_* send session reports to parents (lib/email.ts; no host = no email).
-        ...optional('DEMO_LOGINS', 'CLIENT_IP_HEADER', 'EMAIL_SERVER_HOST', 'EMAIL_SERVER_PORT', 'EMAIL_SERVER_USER', 'EMAIL_SERVER_PASSWORD', 'EMAIL_FROM'),
+        // (lib/request-ip.ts; default x-real-ip). EMAIL_* send session reports to parents (lib/email.ts; no host = no email); ENQUIRY_NOTIFY_TO gets demo requests (WEB-1).
+        ...optional('DEMO_LOGINS', 'CLIENT_IP_HEADER', 'EMAIL_SERVER_HOST', 'EMAIL_SERVER_PORT', 'EMAIL_SERVER_USER', 'EMAIL_SERVER_PASSWORD', 'EMAIL_FROM', 'ENQUIRY_NOTIFY_TO'),
       },
       error_file: './logs/pm2-error.log',
       out_file: './logs/pm2-out.log',

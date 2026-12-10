@@ -1,13 +1,14 @@
 "use client";
 // @featuretrace:exercise-item-check — Level lesson in the lesson-player frame (design: Student Lesson Player).
+// @featuretrace:lesson-plans — LP-3: "Learn the lesson" card when the lesson has a plan.
 // Layer: frontend
-// Data flow: page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id]
+// Data flow: page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id] (centre-scoped)
 // Related: components/exercises/player/PlayerHeader.tsx
 //          components/exercises/player/parts.tsx
 // Tests: tests/api/lesson-player.test.ts
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Clock, Send } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Clock, Send } from "lucide-react";
 import { lessonPath, progressSegments, subjectName } from "@/lib/exercise-player";
 import { formatInZone } from "@/lib/academic/timezone";
 import { PlayerHeader } from "@/components/exercises/player/PlayerHeader";
@@ -15,6 +16,7 @@ import { GoalsCard, PanelCard, type Goal } from "@/components/exercises/player/p
 import { ToolsCard } from "@/components/exercises/player/ToolsCard";
 import { BreakPrompt } from "@/components/exercises/player/BreakPrompt";
 import { Banner } from "@/components/ui/Banner";
+import { TERMS } from "@/lib/curriculum/terms";
 
 interface Props {
   placementId: string;
@@ -62,6 +64,8 @@ interface Props {
   timeZone: string;
   /** Ages 5–8 (R2-9): "English · lesson 6", no difficulty, minutes, codes or the adult description. */
   young?: boolean;
+  /** LP-3: the online lesson, when the lesson has a plan. */
+  learnHref?: string;
 }
 
 /** Status always shows as a word; colour only supports it. */
@@ -94,6 +98,7 @@ export function LessonDetailClient({
   exercises = [],
   timeZone,
   young = false,
+  learnHref,
 }: Props) {
   const shortDate = (iso: string | null) => formatInZone(iso, timeZone, "date");
   const [currentStatus, setCurrentStatus] = useState(completion?.status ?? "NOT_STARTED");
@@ -264,6 +269,20 @@ export function LessonDetailClient({
                   ))}
                 </ol>
               </div>
+            )}
+
+            {learnHref && (
+              <Link
+                href={learnHref}
+                className="flex min-h-[88px] items-center gap-4 rounded-[18px] border-[3px] border-[#0E7C86] bg-[#F0F9F8] px-5 py-3 transition-colors duration-150 ease-out hover:bg-[#E1F2F1] dark:border-teal-400 dark:bg-teal-900/30"
+              >
+                <BookOpen aria-hidden className="h-7 w-7 flex-none text-[#0E7C86] dark:text-teal-300" />
+                <span className="flex flex-1 flex-col">
+                  <span className="font-read text-xl font-bold text-ink dark:text-white">Learn the lesson</span>
+                  <span className="text-sm text-ink-2 dark:text-gray-300">{young ? "Learn it, see it, try one." : `${TERMS.learn}, ${TERMS.seeIt} and ${TERMS.tryOne}, then the ${TERMS.quickCheck}.`}</span>
+                </span>
+                <ArrowRight aria-hidden className="h-6 w-6 text-[#0E7C86] dark:text-teal-300" />
+              </Link>
             )}
 
             {exercises.length > 0 && (

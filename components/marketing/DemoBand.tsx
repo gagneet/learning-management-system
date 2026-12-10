@@ -18,7 +18,7 @@ export function DemoBand({ title = "See it with your own centre in mind" }: { ti
         </div>
         <div className="flex flex-wrap gap-3">
           <Link
-            href="/contact"
+            href="/contact#book"
             className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-[#E8E4DC]"
           >
             Book a demo

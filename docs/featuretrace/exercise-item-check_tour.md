@@ -23,7 +23,7 @@
 
 > Level lesson in the lesson-player frame (design: Student Lesson Player).
 
-**Data flow:** page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id]
+**Data flow:** page → LessonDetailClient → POST /api/v1/student-placements/[id]/lesson-completions (status flow); practice → /dashboard/student/exercises/[id] (centre-scoped)
 
 **Related files:**
 - `components/exercises/player/PlayerHeader.tsx`
@@ -35,10 +35,11 @@
 
 > Level lesson in the lesson-player frame: the lesson, its practice exercises, its status flow.
 
-**Data flow:** placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient
+**Data flow:** placement (own) → lesson (effective for centre) → its active exercises + own handed-in attempts → LessonDetailClient (centre-scoped)
 
 **Related files:**
 - `components/exercises/player/PlayerHeader.tsx`
+- `app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: "Learn the lesson")`
 - `app/api/v1/student-placements/[id]/lesson-completions/route.ts`
 
 ---

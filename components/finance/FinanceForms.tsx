@@ -1,4 +1,7 @@
 "use client";
+// @featuretrace:refund-reject — RejectRefundButton: reason field → POST /api/finance/refunds/[id]/reject → refresh.
+// Layer: frontend
+// Data flow: Transactions row → RejectRefundButton → reject route (centre-scoped)
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -85,6 +88,41 @@ export function ActionButton({
       </button>
       <FormMessage>{error}</FormMessage>
     </span>
+  );
+}
+
+/** OPS-8: turn down a pending refund. A reason is required; it is shown on the refund row and kept in the audit log. */
+export function RejectRefundButton({ refundId, refundNumber, disabled, title }: { refundId: string; refundNumber: string; disabled?: boolean; title?: string }) {
+  const { busy, error, submit } = useSubmit();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  if (!open) {
+    return (
+      <button type="button" className={secondary} disabled={disabled} title={title} onClick={() => setOpen(true)}>
+        Reject
+      </button>
+    );
+  }
+  return (
+    <form
+      className="flex flex-col items-start gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit(`/api/finance/refunds/${refundId}/reject`, "POST", { reason });
+      }}
+    >
+      <label className={label} htmlFor={`reject-${refundId}`}>Reason for rejecting {refundNumber}</label>
+      <input id={`reject-${refundId}`} className={input} required maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
+      <span className="flex gap-2">
+        <button type="submit" className={secondary} disabled={busy || !reason.trim()}>
+          {busy ? "Working…" : "Reject refund"}
+        </button>
+        <button type="button" className={secondary} disabled={busy} onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </span>
+      <ErrorText error={error} />
+    </form>
   );
 }
 

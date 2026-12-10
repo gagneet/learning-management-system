@@ -1,7 +1,7 @@
 {
   "tag": "marketing-site",
   "generated_by": "repolens featuretrace map",
-  "node_count": 24,
+  "node_count": 48,
   "nodes": [
     {
       "file": "app/about/page.tsx",
@@ -19,18 +19,88 @@
       "line_no": 1
     },
     {
-      "file": "app/contact/page.tsx",
+      "file": "app/admin/enquiries/actions.ts",
       "tag": "marketing-site",
-      "layer": "frontend",
-      "description": "/contact (template H): book a demo, get support, privacy and legal requests, all by email.",
-      "data_flow": "",
+      "layer": "router",
+      "description": "WEB-3: the status change on /admin/enquiries (super admin only, audited).",
+      "data_flow": "status form → updateEnquiryStatus → setEnquiryStatus (lib/marketing/enquiry.ts) → Enquiry + AuditEvent (global)",
       "related": [
-        "components/Header.tsx (\"Book a demo\" links here), app/support/page.tsx"
+        "app/admin/enquiries/page.tsx"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
-      "tests": [],
+      "tests": [
+        "tests/api/admin-enquiries.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/admin/enquiries/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "WEB-3: /admin/enquiries, every Book a demo request for the super admin, with status New / Contacted / Closed.",
+      "data_flow": "searchParams → parseListParams(ENQUIRIES_SPEC) → enquiriesWhere → Enquiry rows; status form → updateEnquiryStatus (global)",
+      "related": [
+        "app/admin/enquiries/actions.ts, lib/list-specs.ts, app/contact/EnquiryForm.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/admin-enquiries.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/contact/EnquiryForm.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Book a demo form (WEB-2): works without JavaScript; errors per field, then a plain confirmation.",
+      "data_flow": "form → sendEnquiry (server action) → submitEnquiry → Enquiry (global)",
+      "related": [
+        "app/contact/actions.ts, lib/marketing/enquiry.ts, app/privacy/page.tsx (#enquiries)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/enquiry-form.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/contact/actions.ts",
+      "tag": "marketing-site",
+      "layer": "router",
+      "description": "Book a demo form's server action: the client IP from the proxy header, then submitEnquiry.",
+      "data_flow": "/contact EnquiryForm → sendEnquiry → submitEnquiry (lib/marketing/enquiry.ts) → Enquiry (global)",
+      "related": [
+        "app/contact/EnquiryForm.tsx, lib/marketing/enquiry.ts, lib/request-ip.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/enquiry.test.ts, tests/api/enquiry-form.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "app/contact/page.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "/contact (template H): the Book a demo form (WEB-2), then support, privacy and legal channels.",
+      "data_flow": "EnquiryForm → sendEnquiry (app/contact/actions.ts) → Enquiry (global)",
+      "related": [
+        "components/Header.tsx (\"Book a demo\" links to #book), app/contact/EnquiryForm.tsx, app/support/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/enquiry-form.test.ts, tests/api/marketing-routes.test.ts"
+      ],
       "line_no": 1
     },
     {
@@ -38,7 +108,7 @@
       "tag": "marketing-site",
       "layer": "frontend",
       "description": "/docs (template H): a guide to each role's pages, plus the API basics.",
-      "data_flow": "",
+      "data_flow": "GUIDES (lib/guides.ts) → links (global)",
       "related": [
         "lib/navigation.ts (the page names used here), docs/user-guides/*, config/nginx/lms (rate limits)"
       ],
@@ -96,6 +166,22 @@
       "line_no": 1
     },
     {
+      "file": "app/layout.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Root metadata: base URL, description, Open Graph and Twitter cards (WEB-7).",
+      "data_flow": "localStorage.themeMode → <html class=theme-*|dark>",
+      "related": [
+        "contexts/ThemeContext.tsx",
+        "app/globals.css"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "app/login/LoginForm.tsx",
       "tag": "marketing-site",
       "layer": "frontend",
@@ -130,6 +216,21 @@
       "line_no": 1
     },
     {
+      "file": "app/opengraph-image.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "WEB-7: the card shown when a public page is shared (1200×630): wordmark, line, and a paper kite. No numbers.",
+      "data_flow": "static → ImageResponse (built once) → og:image / twitter:image on every page without its own (global)",
+      "related": [
+        "app/layout.tsx, components/marketing/Pip.tsx (WEB-4; same colours)"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
       "file": "app/page.tsx",
       "tag": "marketing-site",
       "layer": "frontend",
@@ -159,6 +260,38 @@
       "collections": [],
       "tables": [],
       "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "app/robots.ts",
+      "tag": "marketing-site",
+      "layer": "router",
+      "description": "WEB-7: /robots.txt — the public site is open to search engines; the app, API and invites are not.",
+      "data_flow": "siteUrl → MetadataRoute.Robots (global)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seo.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "app/sitemap.ts",
+      "tag": "marketing-site",
+      "layer": "router",
+      "description": "WEB-7: /sitemap.xml — every public page, feature page and role guide.",
+      "data_flow": "FEATURE_SLUGS + GUIDES + fixed public routes → MetadataRoute.Sitemap (global)",
+      "related": [
+        "lib/marketing/features.ts, lib/guides.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seo.test.ts"
+      ],
       "line_no": 1
     },
     {
@@ -206,6 +339,23 @@
       "collections": [],
       "tables": [],
       "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/ExplainerVideos.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "WEB-6: the two GD-5 explainer videos on the home page; each appears only when its MP4 URL is set.",
+      "data_flow": "EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read at build: the home page is static) → explainerVideos → <video> (global)",
+      "related": [
+        "components/marketing/HomeContent.tsx, .env.production.template, tasks/guides/GD-5-explainer-videos.md"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/explainer-videos.test.ts"
+      ],
       "line_no": 1
     },
     {
@@ -261,18 +411,35 @@
       "file": "components/marketing/HomeContent.tsx",
       "tag": "marketing-site",
       "layer": "frontend",
-      "description": "Home page body: hero, three role stories, how hybrid sessions work, proof (product facts only), features, CTA.",
-      "data_flow": "static copy + lib/marketing/features.ts → this view (pure, no hooks) ← app/page.tsx",
+      "description": "Home page body (WEB-4): hero for parents and children with Pip, For parents, For children, how a session works, for centres, FAQ, demo band.",
+      "data_flow": "static copy (facts from docs/user-guides/roles/{parent,student}.md) + lib/marketing/features.ts → this view ← app/page.tsx (global)",
       "related": [
-        "components/marketing/MarketingShell.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE), lib/config/gamification.ts"
+        "components/marketing/{Pip,HowItWorks,TryAQuestion,ExplainerVideos,DemoBand,MarketingShell}.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE)"
       ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts (seats = default group size), tests/home.spec.ts"
+        "tests/api/marketing-pages.test.ts, tests/api/wf13-polish.test.ts, tests/home.spec.ts"
       ],
       "line_no": 1
+    },
+    {
+      "file": "components/marketing/HowItWorks.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "\"How a session works\" stepper on the home page (WEB-4): four steps, each told for the child and for the parent.",
+      "data_flow": "SESSION_STEPS (static, product facts from docs/user-guides/roles/{student,parent}.md) → buttons + one panel (global)",
+      "related": [
+        "components/marketing/HomeContent.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 2
     },
     {
       "file": "components/marketing/LoginAside.tsx",
@@ -299,6 +466,23 @@
       "data_flow": "app/{page,features,about,contact,support,docs,privacy,terms,gdpr} → MarketingShell → Header + page + Footer",
       "related": [
         "components/Header.tsx, components/Footer.tsx, components/templates/DocPage.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "components/marketing/Pip.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "Pip, the paper-kite mascot from the children's explainer (media/explainers/children/compositions/pip.html), as a still SVG.",
+      "data_flow": "static SVG (decorative) ← components/marketing/HomeContent.tsx (global)",
+      "related": [
+        "app/globals.css (.pip-flutter, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md"
       ],
       "toggle": null,
       "collections": [],
@@ -341,6 +525,70 @@
       "line_no": 1
     },
     {
+      "file": "components/marketing/TryAQuestion.tsx",
+      "tag": "marketing-site",
+      "layer": "frontend",
+      "description": "WEB-5: Try a question on the home page: pick a subject and a school year, answer one real Quick Check item.",
+      "data_flow": "SAMPLE_QUESTIONS (props, no answer key) → answer → checkTryQuestion (server action) → right/hint shown in an aria-live region (global)",
+      "related": [
+        "lib/marketing/sample-questions.ts, components/marketing/try-question-action.ts, components/marketing/HomeContent.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/sample-questions.test.ts, tests/api/marketing-pages.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "components/marketing/try-question-action.ts",
+      "tag": "marketing-site",
+      "layer": "router",
+      "description": "WEB-5: checks a Try a question answer on the server, so the answer key never reaches the page.",
+      "data_flow": "TryAQuestion → checkTryQuestion → checkSample (lib/marketing/sample-questions.ts) (global)",
+      "related": [
+        "components/marketing/TryAQuestion.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/sample-questions.test.ts"
+      ],
+      "line_no": 2
+    },
+    {
+      "file": "lib/list-specs.ts",
+      "tag": "marketing-site",
+      "layer": "unknown",
+      "description": "WEB-3: the super admin's enquiries list (global: enquiries have no centre).",
+      "data_flow": "",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 193
+    },
+    {
+      "file": "lib/marketing/enquiry.ts",
+      "tag": "marketing-site",
+      "layer": "service",
+      "description": "Book a demo / enquiry (WEB-1): server-side validation, honeypot, per-IP limit, store, owner email.",
+      "data_flow": "/contact form → app/contact/actions.ts → submitEnquiry(form, clientIp) → Enquiry (+ sendEmail to ENQUIRY_NOTIFY_TO) (global)",
+      "related": [
+        "prisma/schema.prisma (Enquiry), lib/email.ts, lib/request-ip.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/enquiry.test.ts, tests/api/admin-enquiries.test.ts (setEnquiryStatus)"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "lib/marketing/features.ts",
       "tag": "marketing-site",
       "layer": "domain",
@@ -355,6 +603,113 @@
       "tests": [
         "tests/api/marketing-pages.test.ts"
       ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marketing/sample-questions.ts",
+      "tag": "marketing-site",
+      "layer": "domain",
+      "description": "WEB-5: Try a question — one Quick Check item from each year's first step without a reading passage.",
+      "data_flow": "ALL_STEPS → stepExercise → publicQuestions → SAMPLE_QUESTIONS (home page); answer → checkSample → checkOneAnswer (global)",
+      "related": [
+        "components/marketing/TryAQuestion.tsx, components/marketing/actions.ts, lib/exercises.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/sample-questions.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/marketing/site.ts",
+      "tag": "marketing-site",
+      "layer": "config",
+      "description": "WEB-7: the public site's own URL for absolute links (sitemap, robots, Open Graph).",
+      "data_flow": "NEXTAUTH_URL (must match the public URL, CLAUDE.md) → siteUrl → app/{layout,robots,sitemap}.ts (global)",
+      "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seo.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/admin-enquiries.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "WEB-3: the super admin's enquiries list (filters, search) and audited status changes.",
+      "data_flow": "",
+      "related": [
+        "lib/marketing/enquiry.ts (setEnquiryStatus), lib/list-specs.ts (ENQUIRIES_SPEC), app/admin/enquiries/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/enquiry-form.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "WEB-2: the Book a demo form on /contact and the header's demo link on phones.",
+      "data_flow": "",
+      "related": [
+        "app/contact/EnquiryForm.tsx, app/contact/page.tsx, components/Header.tsx, lib/marketing/enquiry.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/enquiry.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "WEB-1: Book a demo / enquiry validation, honeypot, per-IP limit and the owner email.",
+      "data_flow": "",
+      "related": [
+        "lib/marketing/enquiry.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/explainer-videos.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "WEB-6: explainer video slots on the home page, shown only when their URLs are set.",
+      "data_flow": "",
+      "related": [
+        "components/marketing/ExplainerVideos.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/legal-claims.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "WEB-8: the legal pages make no claims the product does not back (no FERPA, no promised retention period).",
+      "data_flow": "",
+      "related": [
+        "app/privacy/page.tsx, app/terms/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
       "line_no": 1
     },
     {
@@ -386,6 +741,36 @@
       "tables": [],
       "tests": [],
       "line_no": 1
+    },
+    {
+      "file": "tests/api/sample-questions.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "WEB-5: Try a question on the home page — one real Quick Check item per subject and year, checked on the server.",
+      "data_flow": "",
+      "related": [
+        "lib/marketing/sample-questions.ts, components/marketing/TryAQuestion.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/seo.test.ts",
+      "tag": "marketing-site",
+      "layer": "test",
+      "description": "WEB-7: robots.txt, sitemap.xml and the root metadata (Open Graph) for the public site.",
+      "data_flow": "",
+      "related": [
+        "app/robots.ts, app/sitemap.ts, app/layout.tsx, lib/marketing/site.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     }
   ],
   "edges": [
@@ -396,10 +781,130 @@
       "label": ""
     },
     {
-      "from": "app/contact/page.tsx",
-      "to": "components/Header.tsx (\"Book a demo\" links here), app/support/page.tsx",
+      "from": "app/admin/enquiries/actions.ts",
+      "to": "updateEnquiryStatus",
+      "type": "data_flow",
+      "label": "status form → updateEnquiryStatus"
+    },
+    {
+      "from": "app/admin/enquiries/actions.ts",
+      "to": "setEnquiryStatus (lib/marketing/enquiry.ts)",
+      "type": "data_flow",
+      "label": "updateEnquiryStatus → setEnquiryStatus (lib/marketing/enquiry.ts)"
+    },
+    {
+      "from": "app/admin/enquiries/actions.ts",
+      "to": "Enquiry + AuditEvent (global)",
+      "type": "data_flow",
+      "label": "setEnquiryStatus (lib/marketing/enquiry.ts) → Enquiry + AuditEvent (global)"
+    },
+    {
+      "from": "app/admin/enquiries/actions.ts",
+      "to": "app/admin/enquiries/page.tsx",
       "type": "related",
       "label": ""
+    },
+    {
+      "from": "app/admin/enquiries/page.tsx",
+      "to": "parseListParams(ENQUIRIES_SPEC)",
+      "type": "data_flow",
+      "label": "searchParams → parseListParams(ENQUIRIES_SPEC)"
+    },
+    {
+      "from": "app/admin/enquiries/page.tsx",
+      "to": "enquiriesWhere",
+      "type": "data_flow",
+      "label": "parseListParams(ENQUIRIES_SPEC) → enquiriesWhere"
+    },
+    {
+      "from": "app/admin/enquiries/page.tsx",
+      "to": "Enquiry rows; status form",
+      "type": "data_flow",
+      "label": "enquiriesWhere → Enquiry rows; status form"
+    },
+    {
+      "from": "app/admin/enquiries/page.tsx",
+      "to": "updateEnquiryStatus (global)",
+      "type": "data_flow",
+      "label": "Enquiry rows; status form → updateEnquiryStatus (global)"
+    },
+    {
+      "from": "app/admin/enquiries/page.tsx",
+      "to": "app/admin/enquiries/actions.ts, lib/list-specs.ts, app/contact/EnquiryForm.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/contact/EnquiryForm.tsx",
+      "to": "sendEnquiry (server action)",
+      "type": "data_flow",
+      "label": "form → sendEnquiry (server action)"
+    },
+    {
+      "from": "app/contact/EnquiryForm.tsx",
+      "to": "submitEnquiry",
+      "type": "data_flow",
+      "label": "sendEnquiry (server action) → submitEnquiry"
+    },
+    {
+      "from": "app/contact/EnquiryForm.tsx",
+      "to": "Enquiry (global)",
+      "type": "data_flow",
+      "label": "submitEnquiry → Enquiry (global)"
+    },
+    {
+      "from": "app/contact/EnquiryForm.tsx",
+      "to": "app/contact/actions.ts, lib/marketing/enquiry.ts, app/privacy/page.tsx (#enquiries)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/contact/actions.ts",
+      "to": "sendEnquiry",
+      "type": "data_flow",
+      "label": "/contact EnquiryForm → sendEnquiry"
+    },
+    {
+      "from": "app/contact/actions.ts",
+      "to": "submitEnquiry (lib/marketing/enquiry.ts)",
+      "type": "data_flow",
+      "label": "sendEnquiry → submitEnquiry (lib/marketing/enquiry.ts)"
+    },
+    {
+      "from": "app/contact/actions.ts",
+      "to": "Enquiry (global)",
+      "type": "data_flow",
+      "label": "submitEnquiry (lib/marketing/enquiry.ts) → Enquiry (global)"
+    },
+    {
+      "from": "app/contact/actions.ts",
+      "to": "app/contact/EnquiryForm.tsx, lib/marketing/enquiry.ts, lib/request-ip.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/contact/page.tsx",
+      "to": "sendEnquiry (app/contact/actions.ts)",
+      "type": "data_flow",
+      "label": "EnquiryForm → sendEnquiry (app/contact/actions.ts)"
+    },
+    {
+      "from": "app/contact/page.tsx",
+      "to": "Enquiry (global)",
+      "type": "data_flow",
+      "label": "sendEnquiry (app/contact/actions.ts) → Enquiry (global)"
+    },
+    {
+      "from": "app/contact/page.tsx",
+      "to": "components/Header.tsx (\"Book a demo\" links to #book), app/contact/EnquiryForm.tsx, app/support/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/docs/page.tsx",
+      "to": "links (global)",
+      "type": "data_flow",
+      "label": "GUIDES (lib/guides.ts) → links (global)"
     },
     {
       "from": "app/docs/page.tsx",
@@ -434,6 +939,24 @@
     {
       "from": "app/gdpr/page.tsx",
       "to": "components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/privacy/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "<html class=theme-*|dark>",
+      "type": "data_flow",
+      "label": "localStorage.themeMode → <html class=theme-*|dark>"
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "contexts/ThemeContext.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/layout.tsx",
+      "to": "app/globals.css",
       "type": "related",
       "label": ""
     },
@@ -480,6 +1003,24 @@
       "label": ""
     },
     {
+      "from": "app/opengraph-image.tsx",
+      "to": "ImageResponse (built once)",
+      "type": "data_flow",
+      "label": "static → ImageResponse (built once)"
+    },
+    {
+      "from": "app/opengraph-image.tsx",
+      "to": "og:image / twitter:image on every page without its own (global)",
+      "type": "data_flow",
+      "label": "ImageResponse (built once) → og:image / twitter:image on every page without its own (global)"
+    },
+    {
+      "from": "app/opengraph-image.tsx",
+      "to": "app/layout.tsx, components/marketing/Pip.tsx (WEB-4; same colours)",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "app/page.tsx",
       "to": "components/marketing/HomeContent.tsx, components/marketing/MarketingShell.tsx",
       "type": "related",
@@ -488,6 +1029,24 @@
     {
       "from": "app/privacy/page.tsx",
       "to": "components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/terms/page.tsx, app/gdpr/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "app/robots.ts",
+      "to": "MetadataRoute.Robots (global)",
+      "type": "data_flow",
+      "label": "siteUrl → MetadataRoute.Robots (global)"
+    },
+    {
+      "from": "app/sitemap.ts",
+      "to": "MetadataRoute.Sitemap (global)",
+      "type": "data_flow",
+      "label": "FEATURE_SLUGS + GUIDES + fixed public routes → MetadataRoute.Sitemap (global)"
+    },
+    {
+      "from": "app/sitemap.ts",
+      "to": "lib/marketing/features.ts, lib/guides.ts",
       "type": "related",
       "label": ""
     },
@@ -506,6 +1065,24 @@
     {
       "from": "components/marketing/DemoBand.tsx",
       "to": "components/marketing/HomeContent.tsx, components/marketing/FeatureIndex.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/ExplainerVideos.tsx",
+      "to": "explainerVideos",
+      "type": "data_flow",
+      "label": "EXPLAINER_{CHILDREN,PARENTS}_{URL,POSTER,CAPTIONS} (read at build: the home page is static) → explainerVideos"
+    },
+    {
+      "from": "components/marketing/ExplainerVideos.tsx",
+      "to": "<video> (global)",
+      "type": "data_flow",
+      "label": "explainerVideos → <video> (global)"
+    },
+    {
+      "from": "components/marketing/ExplainerVideos.tsx",
+      "to": "components/marketing/HomeContent.tsx, .env.production.template, tasks/guides/GD-5-explainer-videos.md",
       "type": "related",
       "label": ""
     },
@@ -541,13 +1118,25 @@
     },
     {
       "from": "components/marketing/HomeContent.tsx",
-      "to": "this view (pure, no hooks) ← app/page.tsx",
+      "to": "this view ← app/page.tsx (global)",
       "type": "data_flow",
-      "label": "static copy + lib/marketing/features.ts → this view (pure, no hooks) ← app/page.tsx"
+      "label": "static copy (facts from docs/user-guides/roles/{parent,student}.md) + lib/marketing/features.ts → this view ← app/page.tsx (global)"
     },
     {
       "from": "components/marketing/HomeContent.tsx",
-      "to": "components/marketing/MarketingShell.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE), lib/config/gamification.ts",
+      "to": "components/marketing/{Pip,HowItWorks,TryAQuestion,ExplainerVideos,DemoBand,MarketingShell}.tsx, lib/tutoring/capacity.ts (EFFECTIVE_GROUP_SIZE)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/HowItWorks.tsx",
+      "to": "buttons + one panel (global)",
+      "type": "data_flow",
+      "label": "SESSION_STEPS (static, product facts from docs/user-guides/roles/{student,parent}.md) → buttons + one panel (global)"
+    },
+    {
+      "from": "components/marketing/HowItWorks.tsx",
+      "to": "components/marketing/HomeContent.tsx",
       "type": "related",
       "label": ""
     },
@@ -576,6 +1165,12 @@
       "label": ""
     },
     {
+      "from": "components/marketing/Pip.tsx",
+      "to": "app/globals.css (.pip-flutter, off under prefers-reduced-motion), tasks/guides/GD-5-storylines.md",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "components/marketing/Prose.tsx",
       "to": "components/templates/DocPage.tsx, app/{about,contact,support,docs,privacy,terms,gdpr}/page.tsx",
       "type": "related",
@@ -584,6 +1179,72 @@
     {
       "from": "components/marketing/ScreenshotSlot.tsx",
       "to": "components/marketing/FeatureTemplate.tsx, design_handoff_aetherlearn/README.md (striped placeholders)",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/TryAQuestion.tsx",
+      "to": "answer",
+      "type": "data_flow",
+      "label": "SAMPLE_QUESTIONS (props, no answer key) → answer"
+    },
+    {
+      "from": "components/marketing/TryAQuestion.tsx",
+      "to": "checkTryQuestion (server action)",
+      "type": "data_flow",
+      "label": "answer → checkTryQuestion (server action)"
+    },
+    {
+      "from": "components/marketing/TryAQuestion.tsx",
+      "to": "right/hint shown in an aria-live region (global)",
+      "type": "data_flow",
+      "label": "checkTryQuestion (server action) → right/hint shown in an aria-live region (global)"
+    },
+    {
+      "from": "components/marketing/TryAQuestion.tsx",
+      "to": "lib/marketing/sample-questions.ts, components/marketing/try-question-action.ts, components/marketing/HomeContent.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/marketing/try-question-action.ts",
+      "to": "checkTryQuestion",
+      "type": "data_flow",
+      "label": "TryAQuestion → checkTryQuestion"
+    },
+    {
+      "from": "components/marketing/try-question-action.ts",
+      "to": "checkSample (lib/marketing/sample-questions.ts) (global)",
+      "type": "data_flow",
+      "label": "checkTryQuestion → checkSample (lib/marketing/sample-questions.ts) (global)"
+    },
+    {
+      "from": "components/marketing/try-question-action.ts",
+      "to": "components/marketing/TryAQuestion.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marketing/enquiry.ts",
+      "to": "app/contact/actions.ts",
+      "type": "data_flow",
+      "label": "/contact form → app/contact/actions.ts"
+    },
+    {
+      "from": "lib/marketing/enquiry.ts",
+      "to": "submitEnquiry(form, clientIp)",
+      "type": "data_flow",
+      "label": "app/contact/actions.ts → submitEnquiry(form, clientIp)"
+    },
+    {
+      "from": "lib/marketing/enquiry.ts",
+      "to": "Enquiry (+ sendEmail to ENQUIRY_NOTIFY_TO) (global)",
+      "type": "data_flow",
+      "label": "submitEnquiry(form, clientIp) → Enquiry (+ sendEmail to ENQUIRY_NOTIFY_TO) (global)"
+    },
+    {
+      "from": "lib/marketing/enquiry.ts",
+      "to": "prisma/schema.prisma (Enquiry), lib/email.ts, lib/request-ip.ts",
       "type": "related",
       "label": ""
     },
@@ -606,6 +1267,84 @@
       "label": ""
     },
     {
+      "from": "lib/marketing/sample-questions.ts",
+      "to": "stepExercise",
+      "type": "data_flow",
+      "label": "ALL_STEPS → stepExercise"
+    },
+    {
+      "from": "lib/marketing/sample-questions.ts",
+      "to": "publicQuestions",
+      "type": "data_flow",
+      "label": "stepExercise → publicQuestions"
+    },
+    {
+      "from": "lib/marketing/sample-questions.ts",
+      "to": "SAMPLE_QUESTIONS (home page); answer",
+      "type": "data_flow",
+      "label": "publicQuestions → SAMPLE_QUESTIONS (home page); answer"
+    },
+    {
+      "from": "lib/marketing/sample-questions.ts",
+      "to": "checkSample",
+      "type": "data_flow",
+      "label": "SAMPLE_QUESTIONS (home page); answer → checkSample"
+    },
+    {
+      "from": "lib/marketing/sample-questions.ts",
+      "to": "checkOneAnswer (global)",
+      "type": "data_flow",
+      "label": "checkSample → checkOneAnswer (global)"
+    },
+    {
+      "from": "lib/marketing/sample-questions.ts",
+      "to": "components/marketing/TryAQuestion.tsx, components/marketing/actions.ts, lib/exercises.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/marketing/site.ts",
+      "to": "siteUrl",
+      "type": "data_flow",
+      "label": "NEXTAUTH_URL (must match the public URL, CLAUDE.md) → siteUrl"
+    },
+    {
+      "from": "lib/marketing/site.ts",
+      "to": "app/{layout,robots,sitemap}.ts (global)",
+      "type": "data_flow",
+      "label": "siteUrl → app/{layout,robots,sitemap}.ts (global)"
+    },
+    {
+      "from": "tests/api/admin-enquiries.test.ts",
+      "to": "lib/marketing/enquiry.ts (setEnquiryStatus), lib/list-specs.ts (ENQUIRIES_SPEC), app/admin/enquiries/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/enquiry-form.test.ts",
+      "to": "app/contact/EnquiryForm.tsx, app/contact/page.tsx, components/Header.tsx, lib/marketing/enquiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/enquiry.test.ts",
+      "to": "lib/marketing/enquiry.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/explainer-videos.test.ts",
+      "to": "components/marketing/ExplainerVideos.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/legal-claims.test.ts",
+      "to": "app/privacy/page.tsx, app/terms/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "tests/api/marketing-pages.test.ts",
       "to": "lib/marketing/features.ts, components/marketing/*.tsx, app/page.tsx, app/features/[slug]/page.tsx",
       "type": "related",
@@ -614,6 +1353,18 @@
     {
       "from": "tests/api/marketing-routes.test.ts",
       "to": "app/{page,features,about,contact,support,docs,privacy,terms,gdpr}, components/marketing/MarketingShell.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/sample-questions.test.ts",
+      "to": "lib/marketing/sample-questions.ts, components/marketing/TryAQuestion.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/seo.test.ts",
+      "to": "app/robots.ts, app/sitemap.ts, app/layout.tsx, lib/marketing/site.ts",
       "type": "related",
       "label": ""
     }

@@ -37,7 +37,7 @@ export interface FilterLink {
 }
 
 export default function TutorMarkingQueue({
-  header, footer, filters, current, rows, initialKey, afterMark = "next", emptyText, timeZone,
+  header, footer, filters, current, rows, initialKey, afterMark = "next", emptyText, timeZone, canSendToAssessor = false,
 }: {
   header: ReactNode;
   footer?: ReactNode;
@@ -50,6 +50,8 @@ export default function TutorMarkingQueue({
   emptyText: string;
   /** The centre's zone (hand-in times). */
   timeZone: string;
+  /** OPS-10: the centre has an assessor, so lessons and homework can go to them for a second opinion. */
+  canSendToAssessor?: boolean;
 }) {
   const router = useRouter();
   const [selected, setSelected] = useState<string | null>(initialKey && rows.some((r) => rowKey(r) === initialKey) ? initialKey : rows[0] ? rowKey(rows[0]) : null);
@@ -134,7 +136,7 @@ export default function TutorMarkingQueue({
       listLabel="Work to mark"
       list={list}
       preview={row ? <WorkPreview row={row} timeZone={timeZone} /> : <p className="text-sm text-ink-2 dark:text-gray-300">Choose an item to see the work.</p>}
-      panel={row ? <MarkPanel key={rowKey(row)} row={row} onMarked={onMarked} /> : undefined}
+      panel={row ? <MarkPanel key={rowKey(row)} row={row} onMarked={onMarked} canSendToAssessor={canSendToAssessor} /> : undefined}
       footer={footer}
     />
   );
@@ -207,7 +209,7 @@ function WorkPreview({ row, timeZone }: { row: TutorMarkRow; timeZone: string })
 
 const MARK_KIND = { lesson: "LESSON", paper: "PAPER", homework: "HOMEWORK" } as const;
 
-function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void }) {
+function MarkPanel({ row, onMarked, canSendToAssessor }: { row: TutorMarkRow; onMarked: () => void; canSendToAssessor: boolean }) {
   const criteria = rubricFor(row.subject, row.strand);
   const [heldBy, setHeldBy] = useState<string | null>(row.heldBy ?? null);
   // WF-11: opening the item claims it, so the assessor's queue shows "Being marked by …".
@@ -229,6 +231,9 @@ function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void 
   const [rubric, setRubric] = useState<(number | null)[]>(Array(criteria.length).fill(null));
   const [feedback, setFeedback] = useState(row.homework?.feedback ?? row.paper?.feedback ?? "");
   const [error, setError] = useState<string | null>(null);
+  // OPS-10: paper is already the assessor's in a centre with one, so only lessons and homework can be sent.
+  const canSend = canSendToAssessor && row.kind !== "paper";
+  const [toAssessor, setToAssessor] = useState(false);
   const [pending, start_] = useTransition();
   const max = Number(outOf);
 
@@ -238,6 +243,21 @@ function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void 
     const s = rubricToScore(next, max > 0 ? max : 100);
     if (s !== null) setScore(String(s));
   };
+
+  const sendToAssessor = () =>
+    start_(async () => {
+      setError(null);
+      const res = await fetch("/api/v1/marking-queue/flag", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: MARK_KIND[row.kind], itemId: row.id }),
+      }).catch(() => null);
+      if (!res?.ok) {
+        setError(((await res?.json().catch(() => ({}))) as { error?: string } | undefined)?.error ?? "Couldn't send it. Try again.");
+        return;
+      }
+      onMarked();
+    });
 
   const send = (action: "mark" | "revise") =>
     start_(async () => {
@@ -392,6 +412,24 @@ function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void 
 
       <FormMessage>{error}</FormMessage>
 
+      {canSend && (
+        <label className="flex min-h-11 items-start gap-2 text-sm text-ink dark:text-white">
+          <input type="checkbox" checked={toAssessor} onChange={(e) => setToAssessor(e.target.checked)} disabled={heldBy !== null} className="mt-0.5 h-4 w-4" aria-describedby="to-assessor-help" />
+          <span>
+            Send to an assessor for a second opinion
+            <span id="to-assessor-help" className="block text-xs text-ink-3 dark:text-gray-400">
+              The assessor marks it instead of you. It leaves your queue.
+            </span>
+          </span>
+        </label>
+      )}
+
+      {toAssessor ? (
+        <button type="button" disabled={pending || heldBy !== null} onClick={sendToAssessor} className="mt-auto flex h-[46px] items-center justify-center gap-2 rounded-xl bg-[var(--role-ink,#1C2430)] text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-ink">
+          {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          Send to assessor
+        </button>
+      ) : (
       <div className={`mt-auto grid gap-2 ${row.kind === "lesson" ? "grid-cols-[1fr_1.4fr]" : "grid-cols-1"}`}>
         {row.kind === "lesson" && (
           <button type="button" disabled={pending || heldBy !== null} onClick={() => send("revise")} className="h-[46px] rounded-xl border border-line-hover bg-white text-sm text-ink disabled:opacity-60 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
@@ -403,6 +441,7 @@ function MarkPanel({ row, onMarked }: { row: TutorMarkRow; onMarked: () => void 
           {row.kind === "lesson" ? "Mark complete" : row.kind === "homework" ? (row.homework?.status === "GRADED" ? "Update grade" : "Save grade") : "Save mark"}
         </button>
       </div>
+      )}
     </>
   );
 }

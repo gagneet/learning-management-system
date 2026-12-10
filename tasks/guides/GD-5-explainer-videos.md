@@ -1,6 +1,6 @@
 # GD-5 Animated explainer videos
 
-**Status (2026-12-10):** Todo. Storyline to be chosen by the owner first.
+**Status (2026-12-10):** Done: storyline A built and rendered (children 67 s, parents 89 s, 1920×1080, 30 fps); MP4s attached to the GitHub release, sources in `media/explainers/`.
 
 ## Goal
 Two short animated videos, made with HyperFrames (HTML rendered to video), each following the guided tour for its audience:

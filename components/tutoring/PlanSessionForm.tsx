@@ -1,6 +1,7 @@
 "use client";
 // @featuretrace:tutoring-plan — Plan-a-session workspace: session details, then three columns — students, plan items
 //                                (computer / with tutor / written, previewed live), and the level-lesson library.
+// @featuretrace:lesson-plans — Library: a lesson with a plan offers "Plan" (LessonPlanButton side panel).
 // @featuretrace:booking-conflicts — The picker marks a student who is busy at the chosen time; booking them anyway needs a tick
 //                                   (allowOverlap). A tutor or room clash comes back from the server as a 409 message.
 // Layer: frontend
@@ -25,12 +26,15 @@ import { planLanes, previewPlans, type PreviewStudent } from "@/lib/tutoring/ses
 import { overlaps, overrideTick } from "@/lib/tutoring/booking-conflicts";
 import { formatInZone, zonedTimeToUtc } from "@/lib/academic/timezone";
 import { defaultPlanSubject, noLessonWarning } from "@/lib/tutoring/plan";
+import LessonPlanButton from "@/components/curriculum/LessonPlanButton";
 
 export interface PlannerLesson {
   id: string;
   title: string;
   lessonNumber: number;
   estimatedMinutes: number;
+  /** LP-2: the lesson has a lesson plan ("Plan" opens it). */
+  hasPlan?: boolean;
   exercises: { id: string; title: string; type: string }[];
 }
 
@@ -322,6 +326,11 @@ export default function PlanSessionForm({ students, defaultGroupSize, maxGroupSi
                   </div>
                   <p className="text-sm font-semibold text-ink dark:text-white">{lesson.title}</p>
                   <p className="text-xs text-ink-2 dark:text-gray-300">For {names.join(", ")} · about {lesson.estimatedMinutes} min</p>
+                  {lesson.hasPlan && (
+                    <div>
+                      <LessonPlanButton lessonId={lesson.id} lessonTitle={lesson.title} />
+                    </div>
+                  )}
                   {lesson.exercises.length > 0 && (
                     <ul className="mt-1 flex flex-col gap-1">
                       {lesson.exercises.map((x) => (

@@ -1,17 +1,18 @@
-// @featuretrace:marketing-site — /contact (template H): book a demo, get support, privacy and legal requests, all by email.
+// @featuretrace:marketing-site — /contact (template H): the Book a demo form (WEB-2), then support, privacy and legal channels.
 // Layer: frontend
-// Related: components/Header.tsx ("Book a demo" links here), app/support/page.tsx
-// No contact form: there is no endpoint behind one, so the page offers the real channels (email, in-app tickets).
+// Data flow: EnquiryForm → sendEnquiry (app/contact/actions.ts) → Enquiry (global)
+// Related: components/Header.tsx ("Book a demo" links to #book), app/contact/EnquiryForm.tsx, app/support/page.tsx
+// Tests: tests/api/enquiry-form.test.ts, tests/api/marketing-routes.test.ts
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Mail } from "lucide-react";
 import { DocPage } from "@/components/templates";
-import { MarketingShell, pillPrimary } from "@/components/marketing/MarketingShell";
-import { Bullets, DocSection, Terms, proseLink } from "@/components/marketing/Prose";
+import { MarketingShell } from "@/components/marketing/MarketingShell";
+import { DocSection, Terms, proseLink } from "@/components/marketing/Prose";
+import { EnquiryForm } from "./EnquiryForm";
 
 export const metadata: Metadata = {
   title: "Contact | AetherLearn",
-  description: "Book a demo of AetherLearn, get support, or send a privacy or legal request.",
+  description: "Book a demo of AetherLearn for your child or your tutoring centre, get support, or send a privacy request.",
 };
 
 const SUPPORT = "support@lms.gagneet.com";
@@ -19,22 +20,13 @@ const SUPPORT = "support@lms.gagneet.com";
 export default function ContactPage() {
   return (
     <MarketingShell>
-      <DocPage eyebrow="Contact" title="Contact us" meta="We answer by email. Signed-in users can also raise a support ticket.">
-        <DocSection id="demo" title="Book a demo">
-          <p>Email us and we will arrange a walk-through. It helps to tell us:</p>
-          <Bullets
-            items={[
-              "your centre's name and where it is,",
-              "how many tutors and students you have, and whether you teach in person, online or both,",
-              "what you use today for sessions, progress and fees.",
-            ]}
-          />
-          <div>
-            <a href={`mailto:${SUPPORT}?subject=${encodeURIComponent("Demo request")}`} className={pillPrimary}>
-              <Mail className="h-4 w-4" aria-hidden="true" />
-              Email us to book a demo
-            </a>
-          </div>
+      <DocPage eyebrow="Contact" title="Contact us" meta="Book a demo, or ask us anything. Signed-in users can also raise a support ticket.">
+        <DocSection id="book" title="Book a demo">
+          <p>
+            Parents: tell us your child&apos;s school year and what they find hard. Centres: tell us where you are and how you run your sessions.
+            We reply by email and show you the parts that matter to you.
+          </p>
+          <EnquiryForm />
         </DocSection>
 
         <DocSection id="support" title="Help with your account">

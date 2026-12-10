@@ -1,8 +1,10 @@
 # Student tour: your first visit
 
-A guided tour of AetherLearn for a new student, in the order you meet things. Each stop has a stable id so it can become an in-app tour step or a video scene. Where a stop looks different for ages 5 to 8, 9 to 13 or 14 and over, it says so.
+A guided tour of AetherLearn for a new student, in the order you meet things. Each stop has a stable id: the in-app tour (`lib/tours.ts`) uses the same ids in the same order, and a test checks they match. Where a stop looks different for ages 5 to 8, 9 to 13 or 14 and over, it says so.
 
 The full guide is [student.md](student.md).
+
+In the app, the tour starts by itself on your first visit to Home. To see it again, press **Help** in your account menu, then **Take the tour**.
 
 ## Stop 1: Signing in
 
