@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - NOT-1: every notification is written by `notify()` / `notifyAll()` (`lib/notifications-db.ts`); a failed notification never fails
   the action behind it. Every notification type links to the thing it is about.
+- NOT-2: the notification bell uses the design tokens, an icon per type instead of emoji, and says "Urgent" or "Soon" beside
+  urgent notices. Titles are sentence case without emoji or "!" ("Help requested", "Badge earned", "Moved up a level").
+  Opening the list moves focus into it and Escape returns to the bell; new notifications are announced to screen readers;
+  "Clear all" asks once more before clearing.
 
 ### Removed
 - NOT-1: `POST` and `PATCH /api/notifications` (no caller; POST let a user send any message and link to another user) and nine

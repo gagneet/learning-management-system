@@ -58,15 +58,15 @@ export interface NotificationTemplate {
 export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTemplate> = {
   HELP_REQUEST: {
     type: 'HELP_REQUEST',
-    title: '🆘 Help Request',
-    getMessage: (data) => `${data.studentName} needs help${data.sessionTitle ? ` in ${data.sessionTitle}` : ""}`,
+    title: 'Help requested',
+    getMessage: (data) => `${data.studentName} needs help${data.sessionTitle ? ` in ${data.sessionTitle}` : ""}.`,
     getLink: (data) => `/dashboard/tutor/help/${data.helpRequestId}`,
     priority: 'URGENT',
   },
   ACHIEVEMENT_EARNED: {
     type: 'ACHIEVEMENT_EARNED',
-    title: '🏆 Achievement Unlocked!',
-    getMessage: (data) => `Congratulations! You earned "${data.badgeName}"`,
+    title: 'Badge earned',
+    getMessage: (data) => `You earned the "${data.badgeName}" badge.`,
     getLink: () => `/dashboard/student/gamification`,
     priority: 'LOW',
   },
@@ -101,7 +101,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
   // Phase 4 — Assessment Engine
   ASSESSMENT_READY_FOR_PROMOTION: {
     type: 'ASSESSMENT_READY_FOR_PROMOTION',
-    title: '🎯 Student Ready for Promotion',
+    title: 'Ready for the promotion test',
     getMessage: (data) =>
       `${data.studentName} has completed all lessons in ${data.subject} (${data.levelLabel}) and is ready for a promotion test.`,
     getLink: (data) =>
@@ -110,7 +110,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
   },
   ASSESSMENT_LESSON_SUBMITTED: {
     type: 'ASSESSMENT_LESSON_SUBMITTED',
-    title: '📖 Lesson Submitted for Marking',
+    title: 'Lesson to mark',
     getMessage: (data) =>
       `${data.studentName} submitted "${data.lessonTitle}" (${data.subject} Lesson ${data.lessonNumber}) for marking.`,
     getLink: (data) =>
@@ -119,15 +119,15 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
   },
   ASSESSMENT_PROMOTED: {
     type: 'ASSESSMENT_PROMOTED',
-    title: '🏆 Assessment Level Promoted!',
+    title: 'Moved up a level',
     getMessage: (data) =>
-      `Great news! You have been promoted in ${data.subject} from ${data.fromLevel} to ${data.toLevel}.`,
+      `You moved up in ${data.subject}, from ${data.fromLevel} to ${data.toLevel}.`,
     getLink: () => `/dashboard/student/assessment`,
     priority: 'HIGH',
   },
   ABSENCE_REPORTED: {
     type: 'ABSENCE_REPORTED',
-    title: '📅 Absence Reported',
+    title: 'Absence reported',
     getMessage: (data) =>
       `${data.studentName}'s parent reported them absent from "${data.sessionTitle}" on ${data.sessionDate}${data.reason ? `: ${data.reason}` : "."}`,
     getLink: (data) => `/dashboard/tutor/sessions/${data.sessionId}`,
@@ -142,7 +142,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
   },
   SESSION_REPORT_READY: {
     type: 'SESSION_REPORT_READY',
-    title: '📝 Session report ready',
+    title: 'Session report ready',
     getMessage: (data) => `${data.studentName}'s report for "${data.sessionTitle}" on ${data.sessionDate} is ready to read.`,
     getLink: (data) => `/dashboard/parent/reports/${data.reportId}`,
     priority: 'MEDIUM',
@@ -190,40 +190,14 @@ export function createNotification(
   };
 }
 
-/**
- * Get notification icon based on type
- */
-export function getNotificationIcon(type: NotificationType): string {
-  const icons: Record<NotificationType, string> = {
-    HELP_REQUEST: '🆘',
-    ACHIEVEMENT_EARNED: '🏆',
-    CHILD_BADGE_EARNED: '🏅',
-    ABSENCE_WITHDRAWN: '📅',
-    TICKET_ASKED: '💬',
-    TICKET_REPLY: '💬',
-    ASSESSMENT_READY_FOR_PROMOTION: '🎯',
-    ASSESSMENT_LESSON_SUBMITTED: '📖',
-    ASSESSMENT_PROMOTED: '🏆',
-    ABSENCE_REPORTED: '📅',
-    ATTENDANCE_NOTICE: '📅',
-    SESSION_REPORT_READY: '📝',
-    SESSION_UNRESOLVED: '⏰',
-    SESSIONS_UNRESOLVED_CENTRE: '⏰',
-  };
-
-  return icons[type];
+/** NOT-2: the word shown beside an urgent notice (colour is never the only signal); none for LOW and MEDIUM. */
+export function severityWord(priority: Notification['priority']): string | null {
+  return priority === 'URGENT' ? 'Urgent' : priority === 'HIGH' ? 'Soon' : null;
 }
 
-/**
- * Get notification color based on priority
- */
-export function getNotificationColor(priority: string): string {
-  const colors = {
-    LOW: 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 border-gray-300 dark:border-gray-700',
-    MEDIUM: 'bg-blue-50 dark:bg-blue-900 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700',
-    HIGH: 'bg-orange-50 dark:bg-orange-900 text-orange-800 dark:text-orange-200 border-orange-300 dark:border-orange-700',
-    URGENT: 'bg-red-50 dark:bg-red-900 text-red-800 dark:text-red-200 border-red-300 dark:border-red-700',
-  };
-
-  return colors[priority as keyof typeof colors] || colors.LOW;
+/** What the bell's live region says when the unread count rises between polls; nothing on first load (prev null) or a fall. */
+export function newArrivalsText(prev: number | null, next: number | null): string {
+  if (prev === null || next === null || next <= prev) return '';
+  const n = next - prev;
+  return `${n} new notification${n === 1 ? '' : 's'}`;
 }
