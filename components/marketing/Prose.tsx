@@ -1,6 +1,6 @@
 // @featuretrace:marketing-site — Building blocks for long-form public pages inside DocPage (sections the contents sidebar links to, lists, callouts).
 // Layer: frontend
-// Related: components/templates/DocPage.tsx, app/{about,contact,support,docs,privacy,terms,gdpr}/page.tsx
+// Related: components/templates/DocPage.tsx, app/{about,contact,support,docs,privacy,terms}/page.tsx
 // Tests: tests/api/marketing-pages.test.ts
 import type { ReactNode } from "react";
 

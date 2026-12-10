@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Privacy rights for Australia** (decisions 9–11, 2026-12-10): `/gdpr` is removed (the GDPR does not apply to an
+  Australian business without an EU presence). `/privacy` "Your rights" now covers access (APP 12) and correction
+  (APP 13) under the Privacy Act 1988, and how to ask (the centre first, or the contact page); the GDPR line under
+  international transfers is gone. The footer's "Your privacy rights" and the sitemap point at `/privacy`.
+  `/privacy` and `/terms` say audit logs are kept for at least 7 years (they include financial records).
+
+### Removed
+- `public/aether-learn.png` (2.2 MB, referenced nowhere).
+
 ### Security
 - **The seed cannot erase a real organisation** (OPS-14 part 1): `npm run db:seed` checks the centres before its first
   delete and stops with exit 1 when any is not a demo centre. The seed marks its centres `Center.settings.demo: true`;

@@ -1,6 +1,6 @@
 // @featuretrace:marketing-site — Every public page renders one main and one h1 in the public shell; doc pages' contents link to real sections.
 // Layer: test
-// Related: app/{page,features,about,contact,support,docs,privacy,terms,gdpr}, components/marketing/MarketingShell.tsx
+// Related: app/{page,features,about,contact,support,docs,privacy,terms}, components/marketing/MarketingShell.tsx
 import { createElement as h, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -19,7 +19,6 @@ const PAGES: Record<string, () => Promise<PageModule>> = {
   "/docs": () => import("@/app/docs/page"),
   "/privacy": () => import("@/app/privacy/page"),
   "/terms": () => import("@/app/terms/page"),
-  "/gdpr": () => import("@/app/gdpr/page"),
 };
 
 async function render(route: string): Promise<string> {
@@ -42,7 +41,7 @@ describe("public pages", () => {
     });
   }
 
-  for (const route of ["/about", "/support", "/docs", "/privacy", "/terms", "/gdpr"]) {
+  for (const route of ["/about", "/support", "/docs", "/privacy", "/terms"]) {
     it(`${route}: every contents link points at a section on the page`, async () => {
       const html = await render(route);
       const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);

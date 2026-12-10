@@ -1,6 +1,6 @@
 // @featuretrace:marketing-site — Public page frame: the public header and footer around a 1200 px content column.
 // Layer: frontend
-// Data flow: app/{page,features,about,contact,support,docs,privacy,terms,gdpr} → MarketingShell → Header + page + Footer
+// Data flow: app/{page,features,about,contact,support,docs,privacy,terms} → MarketingShell → Header + page + Footer
 // Related: components/Header.tsx, components/Footer.tsx, components/templates/DocPage.tsx
 // Tests: tests/api/marketing-pages.test.ts
 import type { ReactNode } from "react";

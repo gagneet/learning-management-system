@@ -16,7 +16,7 @@ easy to ask. Today it talks mostly to centre staff, and the only way to ask is a
 | `/contact` | "Email us to book a demo" (`mailto:support@…`), support tickets, privacy and legal emails | One mailto button |
 | `/support` | Where to ask, nine FAQs (plain `<h3>` + text) | Contact link |
 | `/docs`, `/docs/[role]` | Role guides | none |
-| `/privacy`, `/terms`, `/gdpr` | Legal text | none |
+| `/privacy`, `/terms` | Legal text (`/gdpr` removed 2026-12-10; rights at `/privacy#rights`) | none |
 | `/login`, `/invite/[token]` | Sign-in (demo accounts only when `DEMO_LOGINS` allows), set password from an invite | n/a |
 
 ### Problems
@@ -77,4 +77,8 @@ with a single gentle flutter that stops under reduced motion. No invented number
 ## Decisions for the owner
 - Where enquiry emails go: `ENQUIRY_NOTIFY_TO` (unset = no email; the list in the app is always there).
 - The video URLs: `EXPLAINER_CHILDREN_URL`, `EXPLAINER_PARENTS_URL` (plus optional `_POSTER`, `_CAPTIONS`), set before the build.
-- Whether to delete `public/aether-learn.png` (unused, 2.2 MB) and the `/gdpr` page (GDPR wording on an Australian site).
+- Decided 2026-12-10 (`tasks/DECISIONS-2026-12-10.md` 9–11), done in PR #185 (in review):
+  `/gdpr` removed; `/privacy` "Your rights" (`#rights`) covers access (APP 12) and correction (APP 13) under the
+  Privacy Act 1988 and how to ask; the footer's "Your privacy rights" links there. Audit logs: "kept for at least
+  7 years" (financial records) on `/privacy` and `/terms`. `public/aether-learn.png` deleted.
+- Still open: `/privacy` section 8 says "We comply with COPPA" (a US law), a compliance claim left for the owner.

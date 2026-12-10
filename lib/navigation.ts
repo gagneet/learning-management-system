@@ -70,7 +70,6 @@ const ROUTES: Record<string, Route> = {
   "/courses/[slug]/lessons/[lessonId]": { label: "Lesson", parent: "/courses/[slug]" },
   "/support": { label: "Support" },
   "/docs": { label: "Documentation" },
-  "/gdpr": { label: "Privacy & data" },
   "/dashboard/profile": { label: "My Profile" },
   "/dashboard/settings": { label: "Settings" },
 

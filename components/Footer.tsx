@@ -31,7 +31,7 @@ const SITE_COLUMNS: { heading: string; links: { label: string; href: string }[] 
     links: [
       { label: "Privacy policy", href: "/privacy" },
       { label: "Terms of service", href: "/terms" },
-      { label: "Privacy & data", href: "/gdpr" },
+      { label: "Your privacy rights", href: "/privacy#rights" },
     ],
   },
 ];
