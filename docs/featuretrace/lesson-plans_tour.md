@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/lesson-plan-content.test.ts`, `tests/api/lesson-plan-view.test.ts`, `tests/api/lesson-plan.test.ts`, `tests/api/seed-curriculum.test.ts`, `tests/api/skill-map.test.ts` |
-| Files in chain | 17 |
+| Test files | `tests/api/booking-conflicts.test.ts`, `tests/api/lesson-plan-content.test.ts`, `tests/api/lesson-plan-view.test.ts`, `tests/api/lesson-plan.test.ts`, `tests/api/paper-pack.test.ts`, `tests/api/seed-curriculum.test.ts`, `tests/api/skill-map.test.ts` |
+| Files in chain | 20 |
 
 ---
 
@@ -48,7 +48,7 @@
 
 **Step 3** — `app/dashboard/tutor/skill-map/page.tsx`
 
-> LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own.
+> LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own; LP-4: and its Lesson pack (staff only).
 
 **Data flow:** auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet
 
@@ -59,7 +59,20 @@
 
 ---
 
-**Step 4** — `components/curriculum/LessonPlanButton.tsx`
+**Step 4** — `components/curriculum/LessonPackView.tsx`
+
+> The paper lesson pack (LP-4): student copy = worksheet in three tiers; answer copy (staff only) = tutor plan + worksheet with the key.
+
+**Data flow:** Skill Map page (staff only, ?pack=) → plan resolved for the centre + step → packWorksheet → print (A4, same CSS as the Practice Sheet) (centre-scoped)
+
+**Related files:**
+- `lib/curriculum/paper-pack.ts`
+- `components/curriculum/LessonPlanView.tsx`
+- `app/dashboard/tutor/skill-map/page.tsx`
+
+---
+
+**Step 5** — `components/curriculum/LessonPlanButton.tsx`
 
 > "Lesson plan" button: fetches the plan the tutor's centre uses and opens it in a side panel.
 
@@ -73,7 +86,7 @@
 
 ---
 
-**Step 5** — `components/curriculum/LessonPlanView.tsx`
+**Step 6** — `components/curriculum/LessonPlanView.tsx`
 
 > One view of a lesson plan for staff (Skill Map step, planner and console side panel); prints cleanly.
 
@@ -86,7 +99,7 @@
 
 ---
 
-**Step 6** — `components/tutoring/PlanSessionForm.tsx`
+**Step 7** — `components/tutoring/PlanSessionForm.tsx`
 
 > Library: a lesson with a plan offers "Plan" (LessonPlanButton side panel).
 
@@ -101,7 +114,7 @@
 
 ---
 
-**Step 7** — `components/tutoring/TutorConsole.tsx`
+**Step 8** — `components/tutoring/TutorConsole.tsx`
 
 > Focus panel: "Plan" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton).
 
@@ -117,7 +130,7 @@
 
 ### 🔌 Router Layer
 
-**Step 8** — `app/api/v1/lesson-plans/[lessonId]/route.ts`
+**Step 9** — `app/api/v1/lesson-plans/[lessonId]/route.ts`
 
 > The lesson plan for staff: the lesson the caller's centre uses (its own copy wins) and its plan.
 
@@ -131,7 +144,7 @@
 
 ### ⚙️ Service Layer
 
-**Step 9** — `lib/curriculum/lesson-plan-db.ts`
+**Step 10** — `lib/curriculum/lesson-plan-db.ts`
 
 > Loads the lesson a centre uses in place of platform lessons (its own copy wins) with its plan.
 
@@ -147,7 +160,7 @@
 
 ### 🏛 Domain Layer
 
-**Step 10** — `lib/curriculum/lesson-plan.ts`
+**Step 11** — `lib/curriculum/lesson-plan.ts`
 
 > One LessonPlan shape for every level lesson: validated, stored in AgeAssessmentLesson.contentData.lessonPlan; platform plans live in code.
 
@@ -160,7 +173,20 @@
 
 ---
 
-**Step 11** — `lib/curriculum/plans/english-1.ts`
+**Step 12** — `lib/curriculum/paper-pack.ts`
+
+> The paper lesson pack's worksheet (LP-4): three tiers from the plan's practice and the step's questions.
+
+**Data flow:** LessonPlan (resolved for the centre) + StepDef.items(variant) → packWorksheet → LessonPackView (global)
+
+**Related files:**
+- `lib/curriculum/lesson-plan.ts`
+- `lib/curriculum/skill-map.ts`
+- `components/curriculum/LessonPackView.tsx`
+
+---
+
+**Step 13** — `lib/curriculum/plans/english-1.ts`
 
 > Year 1 English lesson plans (LP-6), one per Skill Map step, written for AetherLearn.
 
@@ -172,7 +198,7 @@
 
 ---
 
-**Step 12** — `lib/curriculum/plans/index.ts`
+**Step 14** — `lib/curriculum/plans/index.ts`
 
 > Every platform lesson plan, keyed by Skill Map step code.
 
@@ -184,7 +210,7 @@
 
 ---
 
-**Step 13** — `lib/curriculum/plans/maths-1.ts`
+**Step 15** — `lib/curriculum/plans/maths-1.ts`
 
 > Year 1 Mathematics lesson plans (LP-6), one per Skill Map step, written for AetherLearn.
 
@@ -198,7 +224,7 @@
 
 ### 🌱 Seed Layer
 
-**Step 14** — `prisma/seed-curriculum.ts`
+**Step 16** — `prisma/seed-curriculum.ts`
 
 > skillLessons puts a step's platform lesson plan in its lesson's contentData.
 
@@ -214,7 +240,7 @@
 
 ### 🧪 Test Layer
 
-**Step 15** — `tests/api/lesson-plan-content.test.ts`
+**Step 17** — `tests/api/lesson-plan-content.test.ts`
 
 > LP-6: checks on platform lesson plan content. The general rules run on every plan in
 
@@ -222,7 +248,7 @@
 
 ---
 
-**Step 16** — `tests/api/lesson-plan-view.test.ts`
+**Step 18** — `tests/api/lesson-plan-view.test.ts`
 
 > LP-2: the lesson plan for the tutor (route, centre copy, view).
 
@@ -230,10 +256,23 @@
 
 ---
 
-**Step 17** — `tests/api/lesson-plan.test.ts`
+**Step 19** — `tests/api/lesson-plan.test.ts`
 
 > LP-1: one LessonPlan shape, validated, stored in AgeAssessmentLesson.contentData; platform plans in code.
 
 **Data flow:** tests → parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)
+
+---
+
+**Step 20** — `tests/api/paper-pack.test.ts`
+
+> LP-4: the paper lesson pack (worksheet in three tiers, answer key, tutor plan) and who may print the answers.
+
+**Data flow:** tests → packWorksheet · LessonPackView · Skill Map page (pack=) (global)
+
+**Related files:**
+- `lib/curriculum/paper-pack.ts`
+- `components/curriculum/LessonPackView.tsx`
+- `app/dashboard/tutor/skill-map/page.tsx`
 
 ---

@@ -10,6 +10,7 @@ flowchart LR
         n_app_dashboard_tutor_planner_page_tsx["page.tsx<br/><small>LP-2: a library lesson with a plan (the resolved l…</small>"]
         n_app_dashboard_tutor_sessions__id__live_page_tsx["page.tsx<br/><small>LP-2: the focused student's level lessons that hav…</small>"]
         n_app_dashboard_tutor_skill_map_page_tsx["page.tsx<br/><small>LP-2: each step shows the lesson plan the tutor's …</small>"]
+        n_components_curriculum_LessonPackView_tsx["LessonPackView.tsx<br/><small>The paper lesson pack (LP-4): student copy = works…</small>"]
         n_components_curriculum_LessonPlanButton_tsx["LessonPlanButton.tsx<br/><small>'Lesson plan' button: fetches the plan the tutor's…</small>"]
         n_components_curriculum_LessonPlanView_tsx["LessonPlanView.tsx<br/><small>One view of a lesson plan for staff (Skill Map ste…</small>"]
         n_components_tutoring_PlanSessionForm_tsx["PlanSessionForm.tsx<br/><small>Library: a lesson with a plan offers 'Plan' (Lesso…</small>"]
@@ -29,6 +30,7 @@ flowchart LR
 
     subgraph n_domain["🏛 Domain"]
         n_lib_curriculum_lesson_plan_ts{{"lesson-plan.ts<br/><small>One LessonPlan shape for every level lesson: valid…</small>"}}
+        n_lib_curriculum_paper_pack_ts{{"paper-pack.ts<br/><small>The paper lesson pack's worksheet (LP-4): three ti…</small>"}}
         n_lib_curriculum_plans_english_1_ts{{"english-1.ts<br/><small>Year 1 English lesson plans (LP-6), one per Skill …</small>"}}
         n_lib_curriculum_plans_index_ts{{"index.ts<br/><small>Every platform lesson plan, keyed by Skill Map ste…</small>"}}
         n_lib_curriculum_plans_maths_1_ts{{"maths-1.ts<br/><small>Year 1 Mathematics lesson plans (LP-6), one per Sk…</small>"}}
@@ -44,6 +46,7 @@ flowchart LR
         n_tests_api_lesson_plan_content_test_ts["lesson-plan-content.test.ts<br/><small>LP-6: checks on platform lesson plan content. The …</small>"]
         n_tests_api_lesson_plan_view_test_ts["lesson-plan-view.test.ts<br/><small>LP-2: the lesson plan for the tutor (route, centre…</small>"]
         n_tests_api_lesson_plan_test_ts["lesson-plan.test.ts<br/><small>LP-1: one LessonPlan shape, validated, stored in A…</small>"]
+        n_tests_api_paper_pack_test_ts["paper-pack.test.ts<br/><small>LP-4: the paper lesson pack (worksheet in three ti…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
@@ -68,6 +71,13 @@ flowchart LR
     n_flow_n_app_dashboard_tutor_skill_map_page_tsx_0 --> n_flow_n_app_dashboard_tutor_skill_map_page_tsx_1
     n_flow_n_app_dashboard_tutor_skill_map_page_tsx_2["step cards, one paper or one Practice Sheet"]
     n_flow_n_app_dashboard_tutor_skill_map_page_tsx_1 --> n_flow_n_app_dashboard_tutor_skill_map_page_tsx_2
+    n_flow_n_components_curriculum_LessonPackView_tsx_0["Skill Map page (staff only, ?pack=)"]
+    n_flow_n_components_curriculum_LessonPackView_tsx_1["plan resolved for the centre + step"]
+    n_flow_n_components_curriculum_LessonPackView_tsx_0 --> n_flow_n_components_curriculum_LessonPackView_tsx_1
+    n_flow_n_components_curriculum_LessonPackView_tsx_2["packWorksheet"]
+    n_flow_n_components_curriculum_LessonPackView_tsx_1 --> n_flow_n_components_curriculum_LessonPackView_tsx_2
+    n_flow_n_components_curriculum_LessonPackView_tsx_3["print (A4, same CSS as the Practice Sheet) (centre-scoped)"]
+    n_flow_n_components_curriculum_LessonPackView_tsx_2 --> n_flow_n_components_curriculum_LessonPackView_tsx_3
     n_flow_n_components_curriculum_LessonPlanButton_tsx_0["planner Library / console 'Today's plan'"]
     n_flow_n_components_curriculum_LessonPlanButton_tsx_1["GET /api/v1/lesson-plans/[lessonId]"]
     n_flow_n_components_curriculum_LessonPlanButton_tsx_0 --> n_flow_n_components_curriculum_LessonPlanButton_tsx_1
@@ -96,6 +106,11 @@ flowchart LR
     n_flow_n_lib_curriculum_lesson_plan_ts_0 --> n_flow_n_lib_curriculum_lesson_plan_ts_1
     n_flow_n_lib_curriculum_lesson_plan_ts_2["seed, tutor plan view, student lesson (studentView)"]
     n_flow_n_lib_curriculum_lesson_plan_ts_1 --> n_flow_n_lib_curriculum_lesson_plan_ts_2
+    n_flow_n_lib_curriculum_paper_pack_ts_0["LessonPlan (resolved for the centre) + StepDef.items(variant)"]
+    n_flow_n_lib_curriculum_paper_pack_ts_1["packWorksheet"]
+    n_flow_n_lib_curriculum_paper_pack_ts_0 --> n_flow_n_lib_curriculum_paper_pack_ts_1
+    n_flow_n_lib_curriculum_paper_pack_ts_2["LessonPackView (global)"]
+    n_flow_n_lib_curriculum_paper_pack_ts_1 --> n_flow_n_lib_curriculum_paper_pack_ts_2
     n_flow_n_lib_curriculum_plans_english_1_ts_0["ENGLISH_1_PLANS"]
     n_flow_n_lib_curriculum_plans_english_1_ts_1["PLATFORM_PLANS"]
     n_flow_n_lib_curriculum_plans_english_1_ts_0 --> n_flow_n_lib_curriculum_plans_english_1_ts_1
@@ -127,12 +142,18 @@ flowchart LR
     n_flow_n_tests_api_lesson_plan_test_ts_0["tests"]
     n_flow_n_tests_api_lesson_plan_test_ts_1["parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)"]
     n_flow_n_tests_api_lesson_plan_test_ts_0 --> n_flow_n_tests_api_lesson_plan_test_ts_1
+    n_flow_n_tests_api_paper_pack_test_ts_0["tests"]
+    n_flow_n_tests_api_paper_pack_test_ts_1["packWorksheet · LessonPackView · Skill Map page (pack=) (global)"]
+    n_flow_n_tests_api_paper_pack_test_ts_0 --> n_flow_n_tests_api_paper_pack_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
     n_app_api_v1_lesson_plans__lessonId__route_ts -.- n_lib_curriculum_lesson_plan_db_ts
     n_app_api_v1_lesson_plans__lessonId__route_ts -.- n_components_curriculum_LessonPlanButton_tsx
     n_app_dashboard_tutor_planner_page_tsx -.- n_components_tutoring_PlanSessionForm_tsx
     n_app_dashboard_tutor_sessions__id__live_page_tsx -.- n_components_tutoring_TutorConsole_tsx
+    n_components_curriculum_LessonPackView_tsx -.- n_lib_curriculum_paper_pack_ts
+    n_components_curriculum_LessonPackView_tsx -.- n_components_curriculum_LessonPlanView_tsx
+    n_components_curriculum_LessonPackView_tsx -.- n_app_dashboard_tutor_skill_map_page_tsx
     n_components_curriculum_LessonPlanButton_tsx -.- n_components_curriculum_LessonPlanView_tsx
     n_components_curriculum_LessonPlanButton_tsx -.- n_components_tutoring_PlanSessionForm_tsx
     n_components_curriculum_LessonPlanButton_tsx -.- n_components_tutoring_TutorConsole_tsx
@@ -142,21 +163,25 @@ flowchart LR
     n_lib_curriculum_lesson_plan_db_ts -.- n_app_dashboard_tutor_skill_map_page_tsx
     n_lib_curriculum_lesson_plan_ts -.- n_lib_curriculum_plans_index_ts
     n_lib_curriculum_lesson_plan_ts -.- n_prisma_seed_curriculum_ts
+    n_lib_curriculum_paper_pack_ts -.- n_lib_curriculum_lesson_plan_ts
     n_lib_curriculum_plans_english_1_ts -.- n_lib_curriculum_plans_index_ts
     n_lib_curriculum_plans_index_ts -.- n_prisma_seed_curriculum_ts
     n_lib_curriculum_plans_maths_1_ts -.- n_lib_curriculum_plans_index_ts
+    n_tests_api_paper_pack_test_ts -.- n_lib_curriculum_paper_pack_ts
+    n_tests_api_paper_pack_test_ts -.- n_components_curriculum_LessonPackView_tsx
+    n_tests_api_paper_pack_test_ts -.- n_app_dashboard_tutor_skill_map_page_tsx
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_dashboard_tutor_planner_page_tsx,n_app_dashboard_tutor_sessions__id__live_page_tsx,n_app_dashboard_tutor_skill_map_page_tsx,n_components_curriculum_LessonPlanButton_tsx,n_components_curriculum_LessonPlanView_tsx,n_components_tutoring_PlanSessionForm_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
+    class n_app_dashboard_tutor_planner_page_tsx,n_app_dashboard_tutor_sessions__id__live_page_tsx,n_app_dashboard_tutor_skill_map_page_tsx,n_components_curriculum_LessonPackView_tsx,n_components_curriculum_LessonPlanButton_tsx,n_components_curriculum_LessonPlanView_tsx,n_components_tutoring_PlanSessionForm_tsx,n_components_tutoring_TutorConsole_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_api_v1_lesson_plans__lessonId__route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_curriculum_lesson_plan_db_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
-    class n_lib_curriculum_lesson_plan_ts,n_lib_curriculum_plans_english_1_ts,n_lib_curriculum_plans_index_ts,n_lib_curriculum_plans_maths_1_ts domainClass
+    class n_lib_curriculum_lesson_plan_ts,n_lib_curriculum_paper_pack_ts,n_lib_curriculum_plans_english_1_ts,n_lib_curriculum_plans_index_ts,n_lib_curriculum_plans_maths_1_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_lesson_plan_content_test_ts,n_tests_api_lesson_plan_view_test_ts,n_tests_api_lesson_plan_test_ts testClass
+    class n_tests_api_lesson_plan_content_test_ts,n_tests_api_lesson_plan_view_test_ts,n_tests_api_lesson_plan_test_ts,n_tests_api_paper_pack_test_ts testClass
     classDef seedClass fill:#fef9c3,stroke:#9ca3af,color:#854d0e
     class n_prisma_seed_curriculum_ts seedClass
 ```
