@@ -34,7 +34,8 @@ When you sign in you land on **Centre overview**. It shows your centre for the p
 - **Students without a level placement**, when there are any.
 - **Export report** downloads the overview as a spreadsheet file (CSV).
 
-The sidebar lists **Home**, then **Today in the centre**, **Class Assessment**, **Approvals** and **Support Tickets**, then **Session reports**, **Manage Users**, **Assessment Analytics**, **Assessment KPIs**, **Assessment Risk**, **Assessment Levels**, **Help Requests**, **Audit Log** and **Centre Settings**.
+The sidebar lists **Home**, then **Today in the centre**, **Class Assessment**, **Approvals** and **Support Tickets**, then **Session reports**, **Manage Users**, **Assessment Analytics**, **Assessment KPIs**, **Assessment Risk**, **Assessment Levels**, **Help Requests**, **Audit Log** and **Centre Settings**. When your centre lets you see money,
+**Fees & Invoices** and **Transactions** follow.
 
 ## How do I…
 
