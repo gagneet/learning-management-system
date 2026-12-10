@@ -1,6 +1,6 @@
 # NOT-6 Students aged 5–13 see what is sent to them
 
-**Status (2026-12-10):** Todo. **Decision needed from the owner.**
+**Status (2026-12-10):** Todo. Decided: option (a), a News card (see `tasks/DECISIONS-2026-12-10.md`).
 
 ## Seen
 `ACHIEVEMENT_EARNED` and `ASSESSMENT_PROMOTED` are written for students, but the bell is only in `TopBar` (staff and

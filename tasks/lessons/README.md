@@ -48,7 +48,7 @@ LP-7 to LP-11 follow LP-6's file exactly, with the year changed; they get their 
 Order: LP-1 → LP-2 → LP-6 (one year end to end, so a teacher can review the format on real content) → LP-3 → LP-4 →
 LP-5 → LP-7 … LP-11 → CUR-12 → LP-12, LP-13. Platform work is about 5 PRs; content about 8.
 
-## Decisions waiting on the owner
+## Decisions (settled 2026-12-10, see `../DECISIONS-2026-12-10.md`)
 
 1. **Who may edit.** Proposal: supervisors and centre admins edit their centre's copy; tutors send a suggestion that a
    supervisor accepts (same pattern as approvals). Alternative: tutors edit directly.

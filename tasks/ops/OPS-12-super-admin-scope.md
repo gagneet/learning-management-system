@@ -1,6 +1,6 @@
 # OPS-12 Super admin: which pages should be all-centre (decision for the owner)
 
-**Status (2026-12-10):** Waiting on the owner's decision. Nothing built.
+**Status (2026-12-10):** Decided (proposal as written; people in other centres stay read-only). See `tasks/DECISIONS-2026-12-10.md`.
 
 ## Seen (2026-12-10)
 A super admin signs in with a home centre. Some pages already show every centre (Home overview, All Users, All Courses,

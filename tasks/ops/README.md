@@ -14,5 +14,7 @@ Items carried from `tasks/archive/workflow/NEXT-SESSION.md` and from tasks/READM
 | [OPS-8](OPS-8-refund-reject.md) | Refunds can be rejected; the Home refund banner opens Transactions | P2 | Done (2.3.0, PR #155) |
 | [OPS-9](OPS-9-level-test-wording.md) | Student screens say Level Test (`TERMS`), not "promotion test" | P3 | Done (2.3.0, PR #157) |
 | [OPS-10](OPS-10-moderation-claim.md) | A draft sent to moderation no longer locks out the second marker; tutors can send work to an assessor | P2 | Done (2.3.0, PR #161) |
-| [OPS-11](OPS-11-forgot-password.md) | Forgot password: emailed one-time link (design only) | P2 | Todo (needs sign-off and OPS-4) |
-| [OPS-12](OPS-12-super-admin-scope.md) | Super admin: which pages should show every centre | P3 | Waiting on the owner |
+| [OPS-11](OPS-11-forgot-password.md) | Forgot password: emailed one-time link (design only) | P2 | Design approved, todo |
+| [OPS-12](OPS-12-super-admin-scope.md) | Super admin: which pages should show every centre | P2 | Decided, todo |
+| [OPS-13](OPS-13-centre-admin-refunds.md) | Centre admins approve and reject refunds (not their own) | P1 | Todo |
+| [OPS-14](OPS-14-demo-and-real-data.md) | Demo data apart from the real organisation: seed guard, then two deployments | P0 | Part 1 todo; part 2 needs the owner |

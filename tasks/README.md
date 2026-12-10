@@ -8,8 +8,9 @@ Finished slices move to [archive/](archive/README.md). Statuses checked against 
 
 | Folder | Feature | Status | Research |
 |---|---|---|---|
+| [DECISIONS-2026-12-10](DECISIONS-2026-12-10.md) | The open decisions settled from research and the code | Settled; OPS-14 part 2 needs the owner | |
 | [website](website/README.md) | WEB-1 to WEB-8: public site for parents and children, Book a demo form stored as enquiries, try a question, explainer videos, SEO | WEB-1 to WEB-8 done (2.4.0); owner decisions in the README | |
-| [lessons](lessons/README.md) | LP-1 to LP-14: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | LP-1 to LP-4, LP-6 to LP-11 done (2.3.0 to 2.5.0); LP-5, LP-12 to LP-14 todo; decisions waiting | `docs/curriculum/README.md` |
+| [lessons](lessons/README.md) | LP-1 to LP-14: lesson plans, online lessons and paper packs for Years 1–6 (English, Mathematics, then STEM, Science, Reading, Writing); centres copy and edit | LP-1 to LP-4, LP-6 to LP-11 done (2.3.0 to 2.5.0); LP-5, LP-12 to LP-14 todo; decisions settled | `docs/curriculum/README.md` |
 | [guides](guides/README.md) | GD-1 to GD-5: role guides, help in the app, guided tour for parents and students, screenshots, explainer videos | GD-1, GD-2, GD-3, GD-5 done (2.2.1 to 2.4.0); GD-4 (screenshots) todo, needs OPS-3 | |
 | [notifications](notifications/README.md) | NOT-1 to NOT-8: one pattern for notifications, alerts, inline messages, confirmations, error pages and email | NOT-1 to NOT-3 done (2.5.0); NOT-6 needs a decision | |
 | [ops](ops/README.md) | OPS-1 to OPS-12: nodemailer, cron, E2E, email, review 3, guide-gap fixes, forgot password, super-admin scope | OPS-1, OPS-6 to OPS-10 done; OPS-2, OPS-4 wait on the owner; OPS-3, OPS-5, OPS-11, OPS-12 todo | |
