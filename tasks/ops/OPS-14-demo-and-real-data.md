@@ -24,6 +24,6 @@
 - Deploy script: migrate both databases, seed only the demo one.
 
 ## Follow-up after the 2.6.0 re-seed
-- Once every production centre carries `settings.demo: true` (the 2.6.0 re-seed writes it), drop the slug fallback in
-  `prisma/seed-guard.ts` (`DEMO_CENTRE_SLUGS`): a real centre someone names "Main Campus" must not count as demo.
+- Done in [OPS-15](OPS-15-seed-guard-flag-only.md): the 2.6.0 re-seed marked both production centres, so the slug
+  fallback (`DEMO_CENTRE_SLUGS`) is gone; only `settings.demo: true` counts as demo.
 - There is no screen to create a centre yet; part 2 needs one (super admin), writing `settings.demo: false`.

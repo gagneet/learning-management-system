@@ -394,7 +394,7 @@ validateCentreAccess(session, resource.centreId);
 
 ### Seeding
 - Run `npm run db:seed` to populate database with demo data
-- The seed deletes every row of about 50 tables first, so it refuses (exit 1, nothing deleted) when any centre is not a demo centre (OPS-14, `prisma/seed-guard.ts`). Demo = `Center.settings.demo: true`, written by the seed; the seed's own slugs (`main-campus`, `online-campus`) with no `demo` key also count, for centres made before the mark. `SEED_ALLOW_REAL_DATA=1` overrides, on a throwaway copy only. `npm run seed:check` lists unmarked centres
+- The seed deletes every row of about 50 tables first, so it refuses (exit 1, nothing deleted) when any centre is not a demo centre (OPS-14, `prisma/seed-guard.ts`). Demo = `Center.settings.demo: true`, written by the seed; nothing else counts (a centre with no `demo` key is real, whatever its slug). `SEED_ALLOW_REAL_DATA=1` overrides, on a throwaway copy only. `npm run seed:check` lists unmarked centres
 - Creates centers, users (all roles), courses, modules, lessons
 - Demo credentials are in README.md
 
@@ -512,7 +512,7 @@ If deployment fails or issues occur:
 - JSX: `react-jsx` (new JSX transform)
 - Target: ES2017
 - TypeScript pinned to 6.0.x: typescript-eslint requires `<6.1`
-- nodemailer 10.x (ships its own types; no `@types/nodemailer`). `overrides` in `package.json` points next-auth's and @auth/core's optional peer `nodemailer ^7 || ^8` (their email provider) at our version: the app signs in with credentials only, and without the override `npm ls` reports nodemailer as invalid. Drop it once next-auth accepts 10.x
+- nodemailer 10.x (ships its own types; no `@types/nodemailer`). `overrides` in `package.json` points next-auth's and @auth/core's optional peer `nodemailer ^7 || ^8` (their email provider) at our version: the app signs in with credentials only, and without the override `npm ls` reports nodemailer as invalid. Drop it once next-auth accepts 10.x. A second override pins `@prisma/config`'s `effect` to 3.22.6 (GHSA-7589-6fvf-x4pw); drop it once Prisma depends on effect ≥3.22.1
 
 ### ESLint Configuration
 - **Version**: ESLint v9 with flat config (`eslint.config.mjs`)
@@ -631,5 +631,6 @@ All documentation is organized under the `docs/` directory:
 - The seed starts a hybrid session for `teacher@lms.com` 25 minutes before it runs, with help, idle, stuck, on-track and done students (sidebar: "Live session"). A second, small room runs for `teacher.english@lms.com` (Daniel Wright): Ruby Tran, Noah Kelly and Aisha Khan in Room 6, started 15 minutes before (`ENGLISH_LIVE` in `prisma/seed-demo-extras.ts`): one asking for help, one on track, one idle. States are computed against the current time, so re-seed to get a fresh room.
 - A realistic term (`prisma/seed-demo-term.ts`): weekly after-school timetable for both tutors in Sydney time (14 weeks of registers, marked lessons, parent notes and monthly fees; 2 weeks ahead). Every student has a parent (`parent.<surname>@lms.com` / `admin123`). A tutor's students = `tutorStudentWhere()` (courses or sessions), used by Home and My Students
 - Skill Map intake (`prisma/seed-skill-tutors.ts`): Priya Nair (`teacher.maths@`) and Daniel Wright (`teacher.english@`) each take two weekly groups (Foundation–Year 5, six students; Years 6–10, five) in Rooms 5 and 6. Eleven students, one per school year (`ruby.tran@lms.com` … `hannah.lee@lms.com`, `student123`), placed from seeded Starting Point sittings, so levels sit a year below, at or above the school year
+- `parent1@lms.com` has one released session report (latest completed session of Jane Student or Sophia Patel; `seedReleasedReport`, OPS-19); every other report is unseeded
 - Main Campus has `supervisorCanSeeMoney` on (D5 switch, Centre Settings → Staff access), so the supervisor overview shows revenue and outstanding fees.
 - Client IPs for audit logs: always `clientIp(request)` from `lib/request-ip.ts` (proxy-set `X-Real-IP`, or `CLIENT_IP_HEADER`). Never read `X-Forwarded-For`.
