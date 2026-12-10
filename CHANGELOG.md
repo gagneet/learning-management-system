@@ -8,11 +8,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **English practice bank** (LP-14, parts 1–2: Foundation to Year 6): each English step has its own practice questions
+- **Centre copies of lessons** (LP-5, part 1): a supervisor or centre admin opens a lesson from **Assessment Levels** and
+  chooses **Copy to my centre**, then changes the lesson plan, the Quick Check wording and the resources in the editor
+  (checked on the server; every problem shown at its field). The copy is used for that centre everywhere (tutor plan,
+  student lesson, lesson pack, readiness) and no other centre is affected. **Use the platform version** switches the
+  copy off again; marked work keeps its record. When the platform plan changes after a copy, the editor says
+  "Platform version changed." Every copy, save and revert is audited. Routes `POST`/`DELETE
+  /api/v1/lessons/[lessonId]/centre-copy`, `PUT /api/v1/lessons/[lessonId]/plan`; page
+  `/admin/assessments/[levelId]/lessons/[lessonId]`. No migration.
+- **Write a new lesson** (LP-5, part 2): on a level's **Lessons** tab a supervisor or centre admin chooses **Write a new
+  lesson**, fills in the plan and chooses **Add lesson**. It takes the level's next free number, for their centre only,
+  so their students need one more lesson before the promotion test. **Remove this lesson** takes it out again.
+  `POST /api/v1/assessment-levels/[id]/lessons` now checks a plan with `parseLessonPlan` (every problem returned) and
+  brings back a row the centre switched off.
+- **Tutors suggest lesson changes** (LP-5, part 3): **Suggest a change** in a lesson's **Plan** panel opens the plan
+  editor with a **Why this change?** box; **Send suggestion** files a "Lesson suggestion" in **Approvals**, which shows the
+  suggested plan. Accepting writes it to the centre's copy (made from the platform lesson if needed); a suggestion that no
+  longer fits the lesson is refused with the reason. Declining leaves the lesson as it is. All audited. Route
+  `POST /api/v1/lessons/[lessonId]/suggestions`. **Migration** `20261215090000_lesson_suggestion` (additive: enum value
+  `ApprovalType.LESSON_SUGGESTION`).
+
+### Fixed
+- `GET /api/v1/assessment-levels/[id]/lessons` lists active lessons only, so a centre copy that was switched off no longer
+  hides the platform lesson.
+- A student's lesson opens the Quick Check of the lesson their centre uses (its own copy's), not the platform one.
+
+- **English practice bank** (LP-14: Foundation to Year 10): each English step has its own practice questions
   (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take
   English questions only from them, so practising never shows the student the check. Mathematics is unchanged.
-  Years 7 to 10 follow in the next PR; until it lands those steps print a shorter English sheet instead of the
-  Quick Check. Code-only content: no migration, no re-seed.
+  66 steps, 6 or 7 questions each. Code-only content: no migration, no re-seed.
 
 - **Demo: a released session report** (OPS-19): the seed wraps up one recent completed session of a `parent1@lms.com`
   child and releases its report, built the way the wrap-up builds it (`loadWrapUp`, suggested outcomes,

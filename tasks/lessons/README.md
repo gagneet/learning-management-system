@@ -32,7 +32,7 @@ Practice Sheet.
 | [LP-2](LP-2-tutor-view.md) | The plan for the tutor: Skill Map step page, planner, live console | UI | LP-1 | Done (2.3.0, PR #154) |
 | [LP-3](LP-3-student-lesson.md) | The online lesson for the student: Learn → See it → Try one → Quick Check, by age band | UI | LP-1 | Done (PR #169) |
 | [LP-4](LP-4-paper-pack.md) | Paper lesson pack: worksheet in three tiers, answer key, tutor plan on one page | UI | LP-1 | Done (PR #172) |
-| [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | Todo |
+| [LP-5](LP-5-centre-editing.md) | Copy, edit and write lessons for a centre (supervisor, centre admin; tutors suggest) | Feature | LP-1 | In review (3 PRs) |
 | [LP-6](LP-6-content-year-1.md) | Content: Year 1, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (2.3.0, PR #160) |
 | [LP-7](LP-7-content-year-2.md) | Content: Year 2, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #163) |
 | [LP-8](LP-8-content-year-3.md) | Content: Year 3, English 6 + Mathematics 8 lessons | Content | LP-1 | Done (PR #166) |
