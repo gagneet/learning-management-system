@@ -1,6 +1,7 @@
-// @featuretrace:marketing-site — /privacy (template H, long form with a contents sidebar). Policy wording unchanged by the redesign.
+// @featuretrace:marketing-site — /privacy (template H, long form with a contents sidebar). "Your rights" (#rights) states the
+// Australian access and correction rights (decision 9, 2026-12-10; replaces /gdpr); audit logs kept at least 7 years (decision 10).
 // Layer: frontend
-// Related: components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/terms/page.tsx, app/gdpr/page.tsx
+// Related: components/templates/DocPage.tsx, components/marketing/Prose.tsx, app/terms/page.tsx, components/Footer.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/components/templates";
@@ -112,7 +113,8 @@ export default function PrivacyPolicyPage() {
           />
           <SubHeading>Audit Log Retention</SubHeading>
           <p>
-            Audit logs are kept. There is no screen in AetherLearn that deletes them.
+            Audit logs are kept for at least 7 years, because they include financial records such as invoices, payments and refunds. There is no screen
+            in AetherLearn that deletes them.
           </p>
         </DocSection>
 
@@ -166,18 +168,27 @@ export default function PrivacyPolicyPage() {
         </DocSection>
 
         <DocSection id="rights" title="7. Your Rights">
-          <p>You have the following rights regarding your personal information:</p>
+          <p>Under the Australian Privacy Act 1988, you can ask for:</p>
           <Terms
             items={[
-              { term: "Access", detail: "Request a copy of your personal data" },
-              { term: "Correction", detail: "Request correction of inaccurate information" },
-              { term: "Deletion", detail: "Request deletion of your data (subject to legal requirements)" },
-              { term: "Portability", detail: "Request your data in a machine-readable format" },
-              { term: "Objection", detail: "Object to certain processing of your data" },
-              { term: "Audit History", detail: "Request your complete audit log history" },
+              { term: "Access (APP 12)", detail: "A copy of the personal information we hold about you, or about your child." },
+              { term: "Correction (APP 13)", detail: "A fix to information that is wrong, out of date, incomplete or misleading." },
+              { term: "Audit history", detail: "The audit history of your own account." },
             ]}
           />
-          <p>To exercise these rights, please contact us at {mail("privacy@lms.gagneet.com")}.</p>
+          <SubHeading>How to ask</SubHeading>
+          <Bullets
+            items={[
+              "Start with your tutoring centre. It runs your account and your child's records, and can show or correct most of them.",
+              <>
+                Or ask us through the <Link href="/contact" className={proseLink}>contact page</Link>, or email {mail("privacy@lms.gagneet.com")}.
+              </>,
+              "We may need to check who you are before we answer. If we can't do what you ask, we tell you why.",
+            ]}
+          />
+          <p>
+            If you are not happy with our answer, you can complain to the Office of the Australian Information Commissioner (OAIC).
+          </p>
         </DocSection>
 
         <DocSection id="children" title="8. Children's Privacy">
@@ -189,8 +200,8 @@ export default function PrivacyPolicyPage() {
 
         <DocSection id="transfers" title="9. International Data Transfers">
           <p>
-            Your information may be transferred to and processed in countries other than your country of residence. We ensure appropriate safeguards are in
-            place for international transfers in compliance with GDPR and other applicable laws.
+            Some of the services we use to run the platform may store or process information outside Australia. We choose them with care and only send
+            them what they need.
           </p>
         </DocSection>
 
@@ -226,7 +237,7 @@ export default function PrivacyPolicyPage() {
             ]}
           />
           <p>
-            See also our <Link href="/terms" className={proseLink}>Terms of Service</Link> and <Link href="/gdpr" className={proseLink}>Privacy &amp; data rights</Link>.
+            See also our <Link href="/terms" className={proseLink}>Terms of Service</Link> and <a href="#rights" className={proseLink}>Your rights</a> above.
           </p>
         </DocSection>
       </DocPage>

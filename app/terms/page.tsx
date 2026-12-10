@@ -190,7 +190,7 @@ export default function TermsOfServicePage() {
             items={[
               "All actions are logged for security and compliance",
               "Multi-tenant architecture ensures data isolation between centres",
-              "Audit logs are kept; there is no screen in AetherLearn that deletes them",
+              "Audit logs are kept for at least 7 years (they include financial records); there is no screen in AetherLearn that deletes them",
               "You can request your audit history at any time",
             ]}
           />
@@ -207,8 +207,8 @@ export default function TermsOfServicePage() {
         <DocSection id="termination" title="10. Termination">
           <SubHeading>By You</SubHeading>
           <p>
-            You may terminate your account at any time by contacting us. Upon termination, your access to the Service will cease, but audit logs will be
-            retained according to our retention policy.
+            You may terminate your account at any time by contacting us. Upon termination, your access to the Service will cease, but audit logs are kept for
+            at least 7 years.
           </p>
           <SubHeading>By Us</SubHeading>
           <p>
