@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Forgot password** (OPS-11, security): a **Forgot password?** link on `/login` and a `/forgot-password` page, shown only
+  when outgoing email is set up (`EMAIL_SERVER_HOST`, `NEXTAUTH_URL`); otherwise the page says "Ask your centre for a new
+  sign-in link" and the route answers 404, so it ships switched off. `POST /api/auth/forgot-password` gives the same
+  answer for every address and does its work after responding; it reuses the invitation link (hashed, single-use,
+  30 minutes, newest revokes older), rate-limits 3 an hour per account and 10 per IP from stored rows, and audits the
+  request and the password set. Setting a password from any link now ends the person's other sessions within 5 minutes.
+  **Migration** `20261214090000_forgot_password` (additive: `User.passwordChangedAt`, table `PasswordResetRequest`).
+
 ## [2.5.0] - 2026-12-10
 
 Year 3 lesson plans complete Years 1–6; notifications and alerts made consistent: one server path for notifications, the bell redesigned, and one notice style for inline messages. No migration; no re-seed needed.

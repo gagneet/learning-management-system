@@ -52,7 +52,7 @@ To add many families at once, use **Import families** on the **Users** page. Dow
 3. Choose **Add staff member**. You are taken to their page.
 4. Under **Sign-in**, choose **Send invitation**. They set their own password from the link.
 
-If email is set up, the link is emailed. If not, the page shows it once: choose **Copy link** and send it yourself. The link works once, for 7 days. **Send a new link** is also how to reset a forgotten password.
+If email is set up, the link is emailed. If not, the page shows it once: choose **Copy link** and send it yourself. The link works once, for 7 days. **Send a new link** is also how to reset a forgotten password. When email is set up, people can also use **Forgot password?** on the sign-in page: it emails them a link that works once, for 30 minutes, and stops older links working.
 
 ### Change a staff member's role
 
