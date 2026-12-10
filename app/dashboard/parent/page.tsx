@@ -1,6 +1,7 @@
 // @featuretrace:parent-overview — Parent dashboard for the selected child (header switcher / in-page pills, al_child cookie).
 // Levels are turned into Year levels here (levelLabel FAMILY), so no assessment age is serialised; no XP or ranks.
 // @featuretrace:payment-instructions — The payments card opens the soonest unpaid invoice: "Pay now" only with the centre's instructions set.
+// @featuretrace:user-guides — GD-3: mounts the parent's first-visit tour (User.accessibilitySettings.tourSeenAt, else localStorage).
 // Layer: frontend
 // Data flow: auth → parent's children → selectedChild(cookie) → Prisma (that child only) + starsForStudent → lib/parent-overview (levelStory, termFigure) + payLabel → ParentDashboardView (centre-scoped)
 // R2-5c: a first-sign-in card leads to Permissions while a child has no photo/recording decision (childrenAwaitingConsent).
@@ -47,6 +48,8 @@ import { ParentDashboardView, type ParentView } from "./ParentDashboardView";
 import Link from "next/link";
 import { primaryButton } from "@/components/templates";
 import { childrenAwaitingConsent } from "@/lib/tutoring/consent";
+import GuidedTour from "@/components/guides/GuidedTour";
+import { PARENT_TOUR, tourSeen } from "@/lib/tours";
 
 const AVATARS = ["#0E7C86", "#2F62B8", "#A23B7A", "#2E7D4F"]; // white initials at ≥ 4.5:1
 const PRESENT = ["PRESENT", "LATE"] as const;
@@ -64,7 +67,7 @@ export default async function ParentDashboardPage() {
   const { user } = session;
   if (user.role !== "PARENT") redirect("/dashboard");
 
-  const [children, jar, tz, centre] = await Promise.all([
+  const [children, jar, tz, centre, me] = await Promise.all([
     prisma.user.findMany({
       where: { parentId: user.id, role: "STUDENT" },
       select: { id: true, name: true, dateOfBirth: true, foundationYear: true },
@@ -74,12 +77,17 @@ export default async function ParentDashboardPage() {
     centreTimezone(user.centerId),
     // How families pay (WF-12) and the centre's school terms (R2-4)
     prisma.center.findUnique({ where: { id: user.centerId }, select: { settings: true } }),
+    prisma.user.findUnique({ where: { id: user.id }, select: { accessibilitySettings: true } }),
   ]);
   const child = selectedChild(children, jar.get(CHILD_COOKIE)?.value);
+  const tour = (
+    <GuidedTour role="PARENT" stops={PARENT_TOUR} userId={user.id} seen={tourSeen(me?.accessibilitySettings)} live={false} home="/dashboard/parent" />
+  );
 
   if (!child) {
     return (
       <main id="main-content" className={PAGE}>
+        {tour}
         <h1 className="text-2xl font-semibold text-ink dark:text-white">No children linked</h1>
         <p className="mt-2 text-ink-2 dark:text-gray-300">Please contact your centre administrator to link your children&apos;s accounts.</p>
       </main>
@@ -329,6 +337,7 @@ export default async function ParentDashboardPage() {
 
   return (
     <main id="main-content" className={PAGE}>
+      {tour}
       {waitingNames.length > 0 && (
         <section aria-labelledby="consent-card" className="mb-6 rounded-card border-2 border-[#0E7C86] bg-white px-5 py-4 dark:bg-gray-800">
           <h2 id="consent-card" className="text-base font-semibold text-ink dark:text-white">

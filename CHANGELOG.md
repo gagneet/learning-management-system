@@ -19,6 +19,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is the one the tutor's centre uses: a centre's own copy of a lesson replaces the platform plan. New route
   `GET /api/v1/lesson-plans/[lessonId]` (staff only).
 
+- **Help in the app** (GD-2): **Help** in the account menu opens the guide for your role at `/docs/<role>` (student, parent,
+  tutor, assessor, supervisor, centre admin, finance admin, super admin, and the two tours). The pages are rendered from
+  the Markdown in `docs/user-guides/roles/` (a small built-in parser: no new dependency, raw HTML is shown as text), need no
+  sign-in, and wide tables scroll inside their own box. `/docs` links each role section to its full guide.
+- **Guided tour for parents and students** (GD-3): on the first visit to Home, a card walks through the stops of
+  `parent-tour.md` / `student-tour.md` (same ids, in `lib/tours.ts`), pointing at each part of the screen. Native
+  `<dialog>`, no library: keyboard only works, Escape skips, focus moves into the card, smooth scrolling only without
+  reduced motion. Ages 5–8 get six stops in larger type with **Read to me**; 14+ gets the dark card. Never shown to staff or
+  while the student is in a live session. Skip or Finish records it (`POST /api/users/tour` →
+  `User.accessibilitySettings.tourSeenAt`, no migration; also remembered in the browser). Replay: **Take the tour** on
+  the parent and student guides (Help in the account menu).
+
+## [2.2.2] - 2026-12-10
+
+Security release: no open Dependabot alerts remain.
+
+### Security
+- **nodemailer 10** (OPS-1): `nodemailer` 7.0.13 → 10.6.6, clearing every open Dependabot alert (4 high, 15 medium, 1 low;
+  highest fix 10.1.4, address parser). `@types/nodemailer` removed: nodemailer 10 ships its own types. An `overrides` entry
+  lets next-auth's optional nodemailer peer (`^7 || ^8`, its unused email provider) take 10.x.
+- `sendEmail()` refuses a recipient or subject with a line break (header injection) and sends nothing.
+
 ## [2.2.1] - 2026-12-10
 
 Documentation and planning release; no code paths change. Includes the seed fix merged after 2.2.0.
@@ -1037,7 +1059,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.2.2...HEAD
+[2.2.2]: https://github.com/gagneet/learning-management-system/compare/v2.2.1...v2.2.2
 [2.2.1]: https://github.com/gagneet/learning-management-system/compare/v2.2.0...v2.2.1
 [2.2.0]: https://github.com/gagneet/learning-management-system/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/gagneet/learning-management-system/compare/v2.1.0...v2.1.1
