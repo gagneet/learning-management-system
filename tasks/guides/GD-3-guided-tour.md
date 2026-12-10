@@ -1,6 +1,6 @@
 # GD-3 In-app guided tour for parents and students
 
-**Status (2026-12-10):** In review: PR #PRNUM.
+**Status (2026-12-10):** In review: PR #159.
 
 ## Goal
 On a parent's or student's first sign-in, offer a short tour: a card points at each part of the screen in turn, using the
