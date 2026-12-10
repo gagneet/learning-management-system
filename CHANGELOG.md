@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ("Session is full: capacity N, …", shown to staff, not to parents).
 
 ### Changed
+- **Confirm in place** (NOT-4, accessibility): the three browser "Are you sure?" dialogs (remove a student from a class,
+  cancel a help request, archive a fee plan or approve a refund) now ask on the page with `components/ui/ConfirmButton.tsx`:
+  the question names the thing, focus moves to **Keep**, Escape cancels, and focus returns to the button.
 - **Approvals: who decides** (OPS-17, ux): on **Approval Requests**, a pending request the viewer can't decide carries a
   grey **Waiting for a centre admin** label (**a super admin** for a move to centre admin, **a finance admin or centre
   admin** for a refund) in the list and on the request, and the **Decision** panel says so with no buttons. Supervisors
