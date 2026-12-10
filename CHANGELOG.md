@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Error and not-found pages** (NOT-5): `app/error.tsx` says "Something went wrong on this page." with **Try again** and
+  **Home**, and never shows the error text (the server logs it; the browser console gets only the digest).
+  `app/not-found.tsx` says "We couldn't find that page." with **Home** (the reader's own home), **Help**, and **Sign in**
+  for a visitor who is signed out. Both replace the unstyled framework pages.
+
+- **English practice bank** (LP-14, parts 1–2: Foundation to Year 6): each English step has its own practice questions
+
 - **Centre copies of lessons** (LP-5, part 1): a supervisor or centre admin opens a lesson from **Assessment Levels** and
   chooses **Copy to my centre**, then changes the lesson plan, the Quick Check wording and the resources in the editor
   (checked on the server; every problem shown at its field). The copy is used for that centre everywhere (tutor plan,
