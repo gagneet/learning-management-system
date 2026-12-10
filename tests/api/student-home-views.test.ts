@@ -136,6 +136,9 @@ describe("YoungHome (5–8)", () => {
     expect(a).toContain("shadow-[0_8px_0_#F2C08C]");
     expect(html).toMatch(/h-20[^>]*>.*Start<\/span>/);
   });
+  it("review 3 (M-7): the three step cards share a row only from 1024 px, so on a tablet each card is full width", () => {
+    expect(html).toContain('<section aria-label="Today" class="grid gap-6 lg:grid-cols-3">');
+  });
   it("reading path as stepping stones; My stars links to awards with the count and the latest praise", () => {
     expect(text(html)).toContain("My reading path");
     expect(html).toMatch(/<ol role="meter"/);

@@ -69,9 +69,16 @@ export function Avatar({ user, size = 34 }: { user: ShellUser; size?: number }) 
 const item =
   "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm text-ink hover:bg-subtle focus-visible:bg-subtle dark:text-gray-100 dark:hover:bg-gray-700";
 
+/** Where the open menu sits. Rail: upwards from the phone's bottom bar (review 3, M-10), to the right of the tablet rail. */
+export const MENU_PLACE: Record<"sidebar" | "compact" | "rail", string> = {
+  sidebar: "bottom-full left-0 mb-2",
+  compact: "right-0 top-full mt-2",
+  rail: "bottom-full right-0 mb-3 md:bottom-0 md:right-auto md:left-full md:mb-0 md:ml-3",
+};
+
 /**
  * `sidebar`: full-width button with name and role (staff and teen sidebars); opens upwards.
- * `compact`: avatar only (top bars); opens downwards, right-aligned. `rail`: avatar in the young rail; opens to the right.
+ * `compact`: avatar only (top bars); opens downwards, right-aligned. `rail`: avatar in the young rail; opens upwards on a phone, to the right on a tablet.
  */
 export default function AccountMenu({ user, variant = "compact", dark = false }: { user: ShellUser; variant?: "sidebar" | "compact" | "rail"; dark?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -101,8 +108,7 @@ export default function AccountMenu({ user, variant = "compact", dark = false }:
   };
 
   const close = () => setOpen(false);
-  const place =
-    variant === "sidebar" ? "bottom-full left-0 mb-2" : variant === "rail" ? "bottom-0 left-full ml-3" : "right-0 top-full mt-2";
+  const place = MENU_PLACE[variant];
 
   return (
     <div ref={ref} className={`relative ${variant === "sidebar" ? "w-full" : ""}`}>

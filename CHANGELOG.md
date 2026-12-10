@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Ages 5–8 on a phone and a tablet** (review 3, M-3, M-7, M-10): the bottom bar fits a 390 px phone (it was 436 px
+  wide, so the phone zoomed out and the bar, with **Help**, sat below the screen); the account menu opens upwards from
+  it instead of off the right edge; on a tablet the Home plan cards stack until 1024 px instead of three 180 px columns.
+
 ### Added
 - **English practice bank** (LP-14, parts 1–2: Foundation to Year 6): each English step has its own practice questions
   (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take

@@ -101,8 +101,9 @@ export default function YoungHome({ view, news = [] }: { view: StudentHomeView; 
 
       <NewsCard items={news} tier="tier1" />
 
+      {/* Review 3 (M-7): three columns from 1024 px; at 768 px beside the rail each card was about 180 px wide. */}
       {cards.length > 0 && (
-        <section aria-label="Today" className="grid gap-6 md:grid-cols-3">
+        <section aria-label="Today" className="grid gap-6 lg:grid-cols-3">
           {cards.map((c) => {
             const l = lookFor(c.look);
             const Pic = KIND_ICON[c.kind] ?? Laptop;
