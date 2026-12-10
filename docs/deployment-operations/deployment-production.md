@@ -241,7 +241,8 @@ npm run db:generate
 # Run database migrations
 npx prisma migrate deploy
 
-# Seed database (optional, for demo data)
+# Seed database (optional, for demo data). It refuses, and deletes nothing, when any centre
+# is not a demo centre (Center.settings.demo); `npm run seed:check` lists those centres.
 npm run db:seed
 
 # Build application
