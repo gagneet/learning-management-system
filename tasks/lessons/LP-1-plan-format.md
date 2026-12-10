@@ -1,6 +1,6 @@
 # LP-1 Lesson plan format
 
-**Status (2026-12-10):** In review.
+**Status (2026-12-10):** In review: PR #149.
 
 ## Goal
 One typed, validated shape for a lesson plan, stored in `AgeAssessmentLesson.contentData`, so every later slice (tutor view,
