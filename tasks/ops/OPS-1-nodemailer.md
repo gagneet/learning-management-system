@@ -1,6 +1,6 @@
 # OPS-1 Upgrade nodemailer (all open Dependabot alerts)
 
-**Status (2026-12-10):** In review: PR #TBD. Release as 2.2.2.
+**Status (2026-12-10):** In review: PR #148. Release as 2.2.2.
 
 ## Seen (2026-12-10)
 Every open alert on master is `nodemailer` (direct dependency, `^7.0.13`): 4 high, 15 medium, 1 low. The highest fix is
