@@ -13,7 +13,7 @@ describe("robots.txt", () => {
     const r = robots();
     const rule = Array.isArray(r.rules) ? r.rules[0] : r.rules;
     expect(rule.allow).toBe("/");
-    for (const path of ["/dashboard", "/admin", "/api", "/invite"]) expect(rule.disallow).toContain(path);
+    for (const path of ["/dashboard", "/admin", "/api", "/invite", "/login"]) expect(rule.disallow).toContain(path);
     expect(r.sitemap).toBe(`${siteUrl()}/sitemap.xml`);
   });
 });
