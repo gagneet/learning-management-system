@@ -97,8 +97,15 @@ each worksheet.
      group**). The student sees it straight away.
    - write a private **Note** for their record and press **Add note**
    - add a **Photo of [name]'s paper work**, and mark paper work
-   - read their **Work record** for this session
+   - read their **Work record** for this session. When a student opens a lesson's online lesson from their plan, it
+     shows **Opened the lesson**, and **Finished Try one** once they have done its practice question.
 6. If a student marked absent turns up and starts working, a banner offers **Mark [name] late**.
+
+Students can open a level lesson's online lesson with **Learn the lesson**: **Learn**, **See it** (worked examples),
+**Try one** (one question from the plan's guided practice), then the **Quick Check**. It shows them the plan's
+objective, explanation, new words and worked examples. It never shows the note for a stuck student or the practice
+answers. They can skip straight to the Quick Check if you have already taught it. Opening it and Try one are noted in the
+work record, not marked.
 
 A plan item marked **Says finished** means the student pressed finished but there is no photo of the work yet.
 
@@ -211,6 +218,21 @@ stuck; **Lesson plan to print** shows it on its own page), open its **Quick Chec
 solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). Each year
 also has papers to print: **Starting Point Check, Form A**, **Form B** and the **Level Test**, as a
 **Tutor copy (with answers)** or **Student copy (no answers)**.
+
+#### Print a lesson pack
+
+A step with a lesson plan also has **Lesson pack to print** (open the step's **Lesson plan** to find it). The pack is a
+worksheet in three tiers: **Getting there** (the plan's practice to do together), **On track** (the plan's practice to do
+on their own) and **Stretch** (the fast finisher and more of the step's questions), 10 to 15 questions in all.
+
+1. Press **Student copy**, then **Print the student copy**, and print one for each student. It has room for a name and the date, and space to write.
+   Foundation to Year 2 sheets use large type.
+2. Press **Answer copy**, then **Print the answer copy**, and print one for yourself. It starts with your lesson plan on its own page, then the same
+   worksheet with every answer.
+3. For Mathematics, press **New numbers** for a sheet with different numbers. Print the student and answer copies
+   without pressing it in between, so the answers match.
+
+Only staff can open a pack. Each sheet carries the step code and the same QR code as the Practice Sheet.
 
 ### Promote a student
 
