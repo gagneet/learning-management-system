@@ -32,11 +32,11 @@ Things to know about the link:
 
 ## Your overview
 
-After you sign in you land on **Overview**. The tabs across the top are **Overview**, **Sessions**, **Year Levels & Progress**, **Payments**, **Support Tickets** and **Permissions**. On a smaller screen, the last tabs sit under **More**.
+After you sign in you land on **Overview**. The tabs across the top are **Overview**, **Sessions**, **Year Levels & Progress**, **Payments**, **Support Tickets** and **Permissions**. On a tablet, **Overview** and **Sessions** show and the other tabs sit under **More**. On a phone, every tab sits under **Menu**.
 
 ### If you have more than one child
 
-Every page shows one child at a time. Use the child's name at the top right of the screen to switch. On the overview you can also pick a child from the row of names at the top. The page stays where it is and shows the other child.
+Every page shows one child at a time. Use the child's name at the top right of the screen to switch (on a phone it shows the child's initials). On the overview you can also pick a child from the row of names at the top. The page stays where it is and shows the other child.
 
 If you have one child, their name shows at the top right and there is nothing to switch.
 

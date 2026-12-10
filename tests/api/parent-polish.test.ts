@@ -9,6 +9,7 @@ import { SUBJECT_LABEL } from "@/lib/subjects";
 import { ticketTypeOptions, ticketTypeWord } from "@/components/tickets/ticketUi";
 import { ParentSessionsView } from "@/app/dashboard/parent/sessions/ParentSessionsView";
 import ParentNav from "@/components/shell/ParentNav";
+import ConsentSettings from "@/components/tutoring/ConsentSettings";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => "/dashboard/parent/tickets" }));
 vi.mock("@/components/NotificationBell", () => ({ default: () => null }));
@@ -78,10 +79,44 @@ describe("ticket types (R2-10 #8)", () => {
 });
 
 describe("parent menu (R2-10 #5)", () => {
-  it("positive: tabs past the fourth fold into 'More' below 1200 px; the current tab marks 'More'", () => {
+  it("positive: tabs past the second fold into 'More' below 1200 px; the current tab marks 'More'", () => {
     const html = renderToStaticMarkup(h(ParentNav, { user: { name: "Robert", email: "r@x", role: "PARENT" }, kids: [], selectedId: null }));
     expect(html).toMatch(/<details[^>]*min-\[1200px\]:hidden/);
     expect(text(html)).toContain("More");
     expect(html).toMatch(/<summary[^>]*aria-current="page"|<summary[^>]*bg-\[var\(--role-pill\)\]/);
   });
 });
+
+describe("parent header on a phone and a tablet (review 3, mobile)", () => {
+  const nav = () => renderToStaticMarkup(h(ParentNav, { user: { name: "Robert", email: "r@x", role: "PARENT" }, kids: [], selectedId: null }));
+  const tabs = (html: string) => [...html.matchAll(/<li class="([^"]*)"><a[^>]*>([^<]+)<\/a><\/li>/g)];
+  it("negative: below 768 px no tab sits in the top row, so the header never runs past a 390 px screen", () => {
+    const top = tabs(nav()).filter(([, cls]) => cls.includes("shrink-0"));
+    expect(top.length).toBeGreaterThan(0);
+    for (const [, cls] of top) expect(cls).toMatch(/(^|\s)hidden(\s|$)/);
+  });
+  it("positive: on a tablet only Overview and Sessions show; every tab is in the menu at the width where it is hidden", () => {
+    const html = nav();
+    const top = tabs(html).filter(([, cls]) => cls.includes("shrink-0"));
+    expect(top.filter(([cls]) => cls.includes("md:block")).map((m) => m[2])).toEqual(["Overview", "Sessions"]);
+    const menu = tabs(html).filter(([, cls]) => !cls.includes("shrink-0"));
+    expect(menu.map((m) => m[2])).toEqual(top.map((m) => m[2]));
+    expect(menu.slice(0, 2).every(([, cls]) => cls.includes("md:hidden"))).toBe(true);
+    expect(text(html)).toContain("Menu");
+  });
+  it("edge: the wide logo gives way to the small one below 640 px", () => {
+    const html = nav();
+    expect(html).toMatch(/<img[^>]*aetherlearn-favicon[^>]*sm:hidden|<img[^>]*sm:hidden[^>]*aetherlearn-favicon/);
+  });
+});
+
+describe("permissions on a phone (review 3, mobile)", () => {
+  it("positive: the words keep at least 15rem, so on a 390 px phone the switch drops below them instead of squeezing them", () => {
+    const html = renderToStaticMarkup(h(ConsentSettings, { students: [{ id: "s1", name: "Ava", consents: { RECORDING: true, WORK_PHOTOS: false } }], timeZone: "UTC" }));
+    const heading = html.indexOf('id="perm-s1-RECORDING"');
+    const wrapper = html.slice(0, heading).match(/<div class="([^"]*)"><h2 $/)?.[1] ?? "";
+    expect(wrapper).toMatch(/basis-60/);
+    expect(wrapper).toMatch(/flex-1/);
+  });
+});
+

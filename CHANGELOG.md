@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Parent screens on a phone and a tablet** (review 3, M-1, M-2, M-6): the parent header no longer runs off a 390 px
+  screen or hides tabs behind the child switcher at 820 px. On a phone every tab sits under **Menu**; on a tablet
+  Overview and Sessions show and the rest sit under **More**. **Permissions** puts each switch under its description on
+  a phone instead of squeezing the words into a narrow column.
+
 ## [2.6.0] - 2026-12-10
 
 Decisions of 2026-12-10 built: centre admins decide refunds; the super admin sees every centre (lists) or picks one (settings, Today); forgot password (off until email is set up); a News card for students aged 5–13; the seed refuses to erase a real organisation; Australian privacy rights on /privacy, /gdpr removed. Migration: `20261214090000_forgot_password` (additive). Re-seed: yes (marks the demo centres).
