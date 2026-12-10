@@ -1,8 +1,10 @@
 # Parent tour: your first visit
 
-A short guided tour for a parent signing in for the first time. Each stop is one screen or card, in the order a new parent meets it. Stop ids are stable, so each stop can become a step in an in-app tour or a scene in a video.
+A short guided tour for a parent signing in for the first time. Each stop is one screen or card, in the order a new parent meets it. Stop ids are stable: the in-app tour (`lib/tours.ts`) uses the same ids in the same order, and a test checks they match.
 
 Demo account for recording: `parent1@lms.com`, password `admin123` (two children). Labels in bold are exactly as they appear on screen.
+
+In the app, the tour starts by itself on your first visit to Home. To see it again, press **Help** in your account menu, then **Take the tour**.
 
 ## Stop 1: Choose your password
 

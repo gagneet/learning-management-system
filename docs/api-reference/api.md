@@ -461,6 +461,16 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 **Response (200):** `text/csv; charset=utf-8`. **Errors:** 401, 403, 500
 
+### Guided tour (GD-3)
+
+#### POST /api/users/tour
+Marks the signed-in user's first-visit tour as seen (Skip, Finish or Escape). No body; it only ever writes the caller's own
+`User.accessibilitySettings.tourSeenAt` (other keys are kept). Own preference, like the theme, so not audited.
+
+**Authorization:** PARENT, STUDENT (other roles have no tour: 403)
+
+**Response (200):** `{ "ok": true }`. **Errors:** 401, 403
+
 ---
 
 ## Review 2 changes (R2-12, admin screens)
