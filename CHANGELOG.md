@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   minutes within the lesson's time). Platform plans live in code (`lib/curriculum/plans/`, keyed by step code); the seed
   writes them to `AgeAssessmentLesson.contentData.lessonPlan`, and a centre copy of a lesson carries its own. No schema
   change.
+- **Lesson plans for tutors** (LP-2): the Skill Map shows a step's **Lesson plan** (and **Lesson plan to print**); the
+  planner's **Library** and the console's **Today's plan** have a **Plan** button that opens it in a side panel. The plan
+  is the one the tutor's centre uses: a centre's own copy of a lesson replaces the platform plan. New route
+  `GET /api/v1/lesson-plans/[lessonId]` (staff only).
 
 - **Help in the app** (GD-2): **Help** in the account menu opens the guide for your role at `/docs/<role>` (student, parent,
   tutor, assessor, supervisor, centre admin, finance admin, super admin, and the two tours). The pages are rendered from

@@ -60,9 +60,11 @@ still owe from earlier days are listed at the top under **Wrap-ups outstanding f
    students. You can't go above your centre's maximum.
 5. Tick the students. Each shows their subjects and levels. If a student has more than one subject, pick the one this
    session is for.
-6. Check the plan items. Each student gets their own plan from their current level: computer practice, time with
+6. In the **Library**, a lesson with a lesson plan has a **Plan** button: it opens the plan beside
+   the planner.
+7. Check the plan items. Each student gets their own plan from their current level: computer practice, time with
    you, and written work. Your one-to-one times are staggered so you see one student at a time.
-7. Press **Create session and plans**.
+8. Press **Create session and plans**.
 
 If a student is already booked at that time, you are told. To book them anyway, tick **Book them anyway** and create
 the session again.
@@ -89,7 +91,8 @@ each worksheet.
 5. Click a tile to focus on that student. Opening it counts as a visit. In focus you can:
    - mark the register with **Here today?** (**In room**, **Online** or **Not here**)
    - answer their help request
-   - see **Today's plan** and change it under **Edit plan**
+   - see **Today's plan** and change it under **Edit plan**. A level lesson with a lesson plan has a **Plan** button
+     that opens the plan beside the console.
    - give a star under **Recognise effort** (**Kept trying**, **Great strategy**, **Checked own work** or **Helped the
      group**). The student sees it straight away.
    - write a private **Note** for their record and press **Add note**
@@ -198,8 +201,10 @@ Past results are listed under **Results**.
 ### Use the Skill Map
 
 The **Skill Map** (open **Resources**, then **Skill Map**, at /dashboard/tutor/skill-map) shows every step in English
-and Mathematics from Foundation to Year 10. Pick a subject and year. For each step you can open its **Quick Check** with
-answers, hints and worked solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). Each year
+and Mathematics from Foundation to Year 10. Pick a subject and year. For each step you can open its **Lesson plan** (when it has one:
+objective, timings, warm-up, teaching with worked examples, practice, fast finisher and what to do if a student is
+stuck; **Lesson plan to print** shows it on its own page), open its **Quick Check** with answers, hints and worked
+solutions, and print a **Practice Sheet** (**Student sheet** or **Answer sheet**). Each year
 also has papers to print: **Starting Point Check, Form A**, **Form B** and the **Level Test**, as a
 **Tutor copy (with answers)** or **Student copy (no answers)**.
 

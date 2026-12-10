@@ -1,5 +1,6 @@
 "use client";
 // @featuretrace:tutoring-console — Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
+// @featuretrace:lesson-plans — Focus panel: "Plan" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton).
 // @featuretrace:help-request — Focus panel: one-tap help steps + quick reply + link to the request's detail page.
 // Layer: frontend
 // Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,
@@ -14,6 +15,7 @@ import { useRouter } from "next/navigation";
 import type { PlanItemStatus, SessionMode, SessionStatus } from "@prisma/client";
 import { Armchair, Check, CheckCircle2, ClipboardCheck, HelpCircle, LayoutGrid, Printer, Video, X, type LucideIcon } from "lucide-react";
 import PlanEditor, { type StudentPlanView } from "@/components/tutoring/PlanEditor";
+import LessonPlanButton from "@/components/curriculum/LessonPlanButton";
 import {
   groupByLocation,
   LOCATION_LABEL,
@@ -44,6 +46,8 @@ export type { ConsoleTile } from "./ConsoleParts";
 
 export interface ConsoleFocus {
   plan: StudentPlanView;
+  /** LP-2: level lessons in this plan that have a lesson plan. */
+  lessonPlans?: { lessonId: string; title: string }[];
   workRecord: { id: string; type: string; at: string }[];
   paper: PaperView[];
 }
@@ -473,6 +477,12 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
 
             <div className="flex flex-col gap-2">
               <h3 className={H3}>Today&apos;s plan</h3>
+              {focus.lessonPlans?.map((l) => (
+                <p key={l.lessonId} className="flex items-center gap-2 text-[13px] text-ink-2 dark:text-gray-300">
+                  <LessonPlanButton lessonId={l.lessonId} lessonTitle={l.title} />
+                  <span className="min-w-0 truncate">{l.title}</span>
+                </p>
+              ))}
               {focus.plan.items.length === 0 ? (
                 <p className="text-sm text-ink-3 dark:text-gray-400">No plan for this session yet.</p>
               ) : (
