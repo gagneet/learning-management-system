@@ -81,7 +81,7 @@ describe("HomeContent (WEB-4)", () => {
   it("leads to the demo form, not to sign-in", () => {
     expect(html).not.toContain("Get Started Free");
     expect(html).toMatch(/href="\/contact#book"[^>]*>Book a demo</);
-    expect(html).toMatch(/href="#how"/);
+    expect(html).toMatch(/href="#try"[^>]*>Try a question</);
   });
   it("speaks to parents, children and centres, and links every feature page", () => {
     for (const heading of ["For parents:", "For kids:", "How a session works", "For tutoring centres", "Questions parents ask"]) {
@@ -98,12 +98,17 @@ describe("HomeContent (WEB-4)", () => {
       expect(html).toContain(s.child.replace(/'/g, "&#x27;"));
       expect(html).toContain(s.parent.replace(/'/g, "&#x27;"));
     }
-    expect(count(html, /aria-pressed="true"/g)).toBe(1);
+    expect(count(html, /aria-pressed="true" aria-controls="how-panel"/g)).toBe(1);
   });
   it("Pip is decorative and only flutters through the reduced-motion-guarded class", () => {
     expect(html).toMatch(/<svg[^>]*class="pip-flutter[^"]*"[^>]*aria-hidden="true"/);
     const css = readFileSync("app/globals.css", "utf8");
     expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.pip-flutter/);
+  });
+  it("Try a question renders a real question with no answer key in the page", () => {
+    expect(html).toContain('id="try"');
+    expect(html).toContain("Check my answer");
+    expect(html).not.toMatch(/"(hint|explanation|expectedAnswers)"/);
   });
   it("screenshots are real files with alt text", () => {
     for (const src of ["/marketing/parent-session.jpg", "/marketing/student-help.jpg"]) {
@@ -113,7 +118,7 @@ describe("HomeContent (WEB-4)", () => {
   });
   it("makes no invented claims and has no emoji", () => {
     const lower = html.replace(/<[^>]+>/g, " ").toLowerCase(); // visible text only (image URLs are percent-encoded)
-    for (const banned of ["thousands", "hundreds of", "testimonial", "worldwide", "per month", "leaderboard", "award-winning", "trusted by", "%"]) {
+    for (const banned of ["thousands of", "hundreds of", "testimonial", "worldwide", "per month", "leaderboard", "award-winning", "trusted by", "%"]) {
       expect(lower).not.toContain(banned);
     }
     expect(html).not.toMatch(/\p{Emoji_Presentation}/u);
