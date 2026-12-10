@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Level Test on student screens** (OPS-9): the student Home, My Assessment and the rewards page say **Level Test**
+  (`TERMS.levelTest`), not "promotion test".
+
 ## [2.2.2] - 2026-12-10
 
 Security release: no open Dependabot alerts remain.

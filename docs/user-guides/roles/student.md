@@ -67,7 +67,7 @@ The page shows today's date, your name and your centre.
 
 - **Next session**: your next lesson, where it is (**At the centre**, **Online**, or **At the centre or online**), when, and your tutor. The button says **Join now** when it is running.
 - **Due this week**: how many homework items are due.
-- **Upcoming assessment**: your next promotion test, if you are ready for one.
+- **Upcoming assessment**: your next **Level Test**, if you are ready for one.
 - **Subjects**: a table with each subject, your progress through the level, your **Level**, and how it compares with your school year (**vs year**). **Levels** opens the detail.
 - A chart of your assessed level this year, with the level expected for your age.
 - **Homework**: what is still to hand in. **All** opens the Homework page.
@@ -164,7 +164,7 @@ The **Repair your week** box shows that finishing a catch-up makes that week cou
 3. Press **Next: lesson** to open your next lesson.
 4. Older students can press **All lessons on this level** to see every lesson. Each one is **Mastered**, **Needs another go**, **Waiting for marking**, **Next** or **Not yet**.
 
-When you have mastered every lesson on your level, you are ready for the promotion test. The page says to ask your tutor for the date.
+When you have mastered every lesson on your level, you are ready for the **Level Test**. The page says to ask your tutor for the date.
 
 On a lesson page you can see **What you will learn** and the **Practice** for the lesson. Press **Start lesson** to begin. When the work is finished, hand it in for your tutor to mark with **Confirm and hand in**.
 
@@ -182,7 +182,7 @@ Younger students see the goals they chose with their tutor. Ask your tutor if yo
 This page only shows if your centre uses rewards.
 
 1. Open **My Achievements** (ages 5 to 8: press **Stars**). The page is called **My awards**.
-2. **Mastery points** shows your points and how you earn them: mastering a lesson or homework, reaching a goal, passing a promotion test, and getting a star from your tutor. You earn points by mastering lessons and reaching goals, not by doing more questions.
+2. **Mastery points** shows your points and how you earn them: mastering a lesson or homework, reaching a goal, passing a Level Test, and getting a star from your tutor. You earn points by mastering lessons and reaching goals, not by doing more questions.
 3. **Badges** shows the badges you have earned and the ones still to come. Badges are given automatically and never taken away.
 4. **Stars from tutors** shows the stars your tutor gave you and why.
 5. If your centre has a **Prize shelf**, press **Choose** next to a prize you have enough points for. **My prizes** shows what you chose and whether the front desk has it ready.
