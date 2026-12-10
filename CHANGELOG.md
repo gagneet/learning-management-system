@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Explainer videos** (GD-5): "Learning with AetherLearn" (children, 67 s: Pip leads Mia through a lesson, a hint, help and a
+  badge) and "Your child's tutoring, at a glance" (parents, 89 s: Kestrel walks through the parent tour), built with HyperFrames from
+  read-only captures of the demo site. Sources in `media/explainers/`; MP4s on the GitHub release. Music CC BY 3.0 (credits in
+  each project's `assets/audio/CREDITS.md`).
+
+### Added
 - **Science, Reading, Writing and STEM in the Skill Map** (CUR-12): every band lesson (6 Science, Reading and Writing, 5 STEM
   projects in each of Foundation–Year 2, Years 3–5, Years 6–8, Years 9–10) is now a Skill Map step with Australian
   Curriculum v9.0 codes, such as `SC-BIO-FA` or `ST-ENG-9A`. Reading and Writing cite English codes; Science cites the
