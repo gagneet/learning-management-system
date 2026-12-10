@@ -91,6 +91,7 @@ describe("OPS-13: centre admins decide refunds", () => {
     expect((await doApprove()).status).toBe(403);
     expect((await doReject()).status).toBe(403);
     expect(m(tx.refund.updateMany)).not.toHaveBeenCalled();
+    expect(m(prisma.refund.updateMany)).not.toHaveBeenCalled();
   });
 
   it("still refuses a supervisor and a tutor", async () => {
