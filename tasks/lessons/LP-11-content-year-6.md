@@ -1,6 +1,6 @@
 # LP-11 Content: Year 6 lesson plans (English and Mathematics)
 
-**Status (2026-12-10):** In review (on 2.3.0). Copies [LP-6](LP-6-content-year-1.md) with the year changed.
+**Status (2026-12-10):** In review: PR #165 (on 2.3.0). Copies [LP-6](LP-6-content-year-1.md) with the year changed.
 
 ## Goal
 A full `LessonPlan` for each Year 6 step: 6 English and 8 Mathematics lessons, written for AetherLearn, aligned to v9.0.
