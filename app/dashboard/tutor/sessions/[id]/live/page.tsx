@@ -1,4 +1,5 @@
 // @featuretrace:tutoring-console — Live tutor console: loads every enrolled student's state; ?focus= opens one student.
+// @featuretrace:lesson-plans — LP-2: the focused student's level lessons that have a plan get a "Plan" button (side panel).
 // Layer: frontend
 // Data flow: auth() → canRunConsole → Session + enrolments + plans + help + ActivityLog + open video joins + register
 //            → studentState/sortByNeed/studentLocation/waitMinutes/hasArrived/suggestPresent/currentPresence → TutorConsole (centre-scoped)
@@ -32,6 +33,8 @@ import PageCrumb from "@/components/navigation/PageCrumb";
 import { closeSettingsFor } from "@/lib/tutoring/close-settings";
 import { noticeLabel } from "@/lib/absences";
 import { reopenCheck, sessionReopenTargets, type ReopenCheck } from "@/lib/tutoring/session-end";
+import { lessonPlanOf } from "@/lib/curriculum/lesson-plan";
+import { PLAN_LESSON_SELECT } from "@/lib/curriculum/lesson-plan-db";
 
 /** WF-3c: what the console may offer; the route re-checks. */
 const reopenView = (c: ReopenCheck): { until: string | null } | null => (c.ok ? { until: c.until?.toISOString() ?? null } : null);
@@ -104,7 +107,7 @@ export default async function TutorConsolePage({
 
   const enrollmentIds = s.studentEnrollments.map((e) => e.id);
   const focusId = focusParam && enrollmentIds.includes(focusParam) ? focusParam : null;
-  const [visits, workRecord, paper, inCall, timeZone, reopenMinutes, studentFinished, assessorMarks] = await Promise.all([
+  const [visits, workRecord, paper, inCall, timeZone, reopenMinutes, studentFinished, assessorMarks, focusLessons] = await Promise.all([
     prisma.activityLog.findMany({
       where: { enrollmentId: { in: enrollmentIds }, activityType: "TUTOR_VISIT" },
       select: { enrollmentId: true, timestamp: true },
@@ -141,7 +144,17 @@ export default async function TutorConsolePage({
         })
       : Promise.resolve([]),
     centreHasAssessor(s.centreId),
+    // LP-2: the level lessons in the focused student's plan, for "Plan".
+    focusId
+      ? prisma.sessionPlanItem.findMany({
+          where: { enrollmentId: focusId, centreId: s.centreId, ageLessonId: { not: null } },
+          select: { ageLesson: { select: PLAN_LESSON_SELECT } },
+          orderBy: { order: "asc" },
+          distinct: ["ageLessonId"],
+        })
+      : Promise.resolve([]),
   ]);
+  const lessonPlans = focusLessons.flatMap(({ ageLesson: l }) => (l && lessonPlanOf(l) ? [{ lessonId: l.id, title: l.title }] : []));
   const finishedByStudent = new Set(studentFinished.map((a) => a.activityId));
   const photographed = new Set(paper.map((p) => p.planItemId));
   const inVideoCall = new Set(inCall.map((v) => v.userId));
@@ -234,6 +247,7 @@ export default async function TutorConsolePage({
             saysFinished: saysFinished(i, { hasPhoto: photographed.has(i.id), byStudent: finishedByStudent.has(i.id) }),
           })),
         },
+        lessonPlans,
         workRecord: workRecord.map((w) => ({ id: w.id, type: w.activityType, at: w.timestamp.toISOString() })),
         paper: paper.map((p) => ({
           id: p.id,

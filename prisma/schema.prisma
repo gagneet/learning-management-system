@@ -1380,9 +1380,12 @@ model Refund {
   requestedById String
   requestedBy   User   @relation("RequestedRefunds", fields: [requestedById], references: [id])
 
+  /// Whoever decided it (approved or rejected; OPS-8)
   approvedById String?
   approvedBy   User?     @relation("ApprovedRefunds", fields: [approvedById], references: [id])
   approvedAt   DateTime?
+  /// Why it was turned down (OPS-8); null unless REJECTED
+  rejectionReason String? @db.Text
 
   approvalRequestId String?          @unique
   approvalRequest   ApprovalRequest? @relation(fields: [approvalRequestId], references: [id])

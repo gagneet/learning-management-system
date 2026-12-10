@@ -1,3 +1,8 @@
+// @featuretrace:refund-reject — rejectRefund: PENDING → REJECTED with the reason, then auditReject.
+// Layer: service
+// Data flow: reject route → rejectRefund (refund row by id, caller already checked the centre) → auditReject (centre-scoped)
+// Related: app/api/finance/refunds/[id]/reject/route.ts
+// Tests: tests/api/refund-reject.test.ts
 /**
  * Shared helpers for finance / governance / ticket routes.
  * (`_lib` is a private folder: not routed by Next.js.)
@@ -6,7 +11,7 @@
 import { NextResponse } from "next/server";
 import { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { auditApprove } from "@/lib/audit";
+import { auditApprove, auditReject } from "@/lib/audit";
 
 export class BadRequestError extends Error {}
 
@@ -142,6 +147,31 @@ export async function approveRefund(refundId: string, actor: Actor, ipAddress?: 
     );
   }
   return result;
+}
+
+/**
+ * OPS-8: turn down a PENDING refund. Nothing moves (money only moves on approval). The decider is stored in
+ * approvedById/approvedAt, as the approvals reject route already does for a REFUND request. Null = no longer pending.
+ */
+export async function rejectRefund(refundId: string, actor: Actor, reason: string, centreId: string, ipAddress?: string) {
+  const now = new Date();
+  const { count } = await prisma.refund.updateMany({
+    where: { id: refundId, status: "PENDING" },
+    data: { status: "REJECTED", approvedById: actor.id, approvedAt: now, rejectionReason: reason },
+  });
+  if (count !== 1) return null;
+  await auditReject(
+    actor.id,
+    actor.name || actor.email || "Unknown",
+    actor.role as Role,
+    "Refund",
+    refundId,
+    { status: "PENDING" },
+    { status: "REJECTED", reason, rejectedAt: now.toISOString() },
+    centreId,
+    ipAddress
+  );
+  return { rejectedAt: now };
 }
 
 export { clientIp } from "@/lib/request-ip";

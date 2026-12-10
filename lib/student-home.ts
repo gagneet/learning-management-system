@@ -12,6 +12,7 @@ import type { AttendanceStatus, CatchUpStatus, HomeworkStatus, PlanItemKind, Pla
 import { currentPlanItem } from "@/lib/tutoring/workspace";
 import { YEAR_LEVEL_PENDING } from "@/lib/tutoring/levels";
 import { levelProgress } from "@/lib/academic/promotion-readiness";
+import { TERMS } from "@/lib/curriculum/terms";
 
 const DAY = 86_400_000;
 
@@ -266,10 +267,10 @@ export function subjectLevels(placements: PlacementInput[], dob: Date | null, no
       total: lp.required,
       promotionNext: lp.ready,
       nextText: lp.ready
-        ? "Promotion test next"
+        ? `${TERMS.levelTest} next`
         : lp.required === 0
           ? "No lessons at this level yet"
-          : `${lp.left} lesson${lp.left === 1 ? "" : "s"}, then the promotion test`,
+          : `${lp.left} lesson${lp.left === 1 ? "" : "s"}, then the ${TERMS.levelTest}`,
       vs: vsYear(p.currentAge, dob, now),
     };
   });

@@ -1,5 +1,6 @@
 // @featuretrace:tutoring-plan — Tutor planner: students with their levels, a live preview of each plan, and the level-lesson library.
 // @featuretrace:booking-conflicts — The planner gets each student's sessions for the next 12 weeks, so the picker can mark who is busy.
+// @featuretrace:lesson-plans — LP-2: a library lesson with a plan (the resolved lesson's, centre copy first) offers "Plan".
 // Layer: frontend
 // Data flow: auth() → prisma (centre students + ACTIVE placements, their current level lessons + exercises, centre settings, each student's sessions
 //            for the next 12 weeks) → SessionPlannerClient → PlanSessionForm (centre-scoped)
@@ -14,6 +15,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { resolveLessons, visibleCurriculum } from "@/lib/academic/curriculum";
+import { lessonPlanOf } from "@/lib/curriculum/lesson-plan";
 import { readTutoringSettings } from "@/lib/tutoring/capacity";
 import { levelLabel } from "@/lib/tutoring/levels";
 import { sessionEnd } from "@/lib/tutoring/my-day";
@@ -92,6 +94,8 @@ export default async function SessionPlannerPage() {
             centreId: true,
             title: true,
             estimatedMinutes: true,
+            contentData: true,
+            skillStep: { select: { code: true, isActive: true } },
             exercises: { where: { isActive: true }, orderBy: { sequenceOrder: "asc" }, select: { id: true, title: true, exerciseType: true } },
           },
         }),
@@ -116,6 +120,7 @@ export default async function SessionPlannerPage() {
               title: l.title,
               lessonNumber: l.lessonNumber,
               estimatedMinutes: l.estimatedMinutes,
+              hasPlan: lessonPlanOf(l) !== null,
               exercises: l.exercises.map((x) => ({ id: x.id, title: x.title, type: x.exerciseType })),
             },
           };

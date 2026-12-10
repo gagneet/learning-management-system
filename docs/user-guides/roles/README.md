@@ -16,5 +16,7 @@ try it with. Times are always your centre's local time.
 
 How the parts fit together: [AetherLearn at a glance](../../architecture/product-mindmap.md).
 
-These guides are the source for the in-app help and tours that are planned in [tasks/guides/](../../../tasks/guides/README.md).
+In the app, **Help** in your account menu opens the guide for your role. Every guide is also at `/docs/<guide>` (for example
+`/docs/parent`), with no sign-in needed. These files are the source for those pages and for the plans in
+[tasks/guides/](../../../tasks/guides/README.md).
 When a screen's wording changes, its guide changes in the same pull request.

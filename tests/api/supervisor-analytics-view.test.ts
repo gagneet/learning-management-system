@@ -67,6 +67,14 @@ describe("SupervisorAnalyticsView", () => {
     expect(text(html)).toContain("Unpaid invoices");
   });
 
+  it("OPS-8: the pending-refunds banner opens Transactions filtered to pending, not Approvals", () => {
+    const html = renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view({ pendingRefunds: 2 }) }));
+    expect(text(html)).toContain("2 refund requests waiting for a decision.");
+    expect(html).toContain('href="/dashboard/supervisor/transactions?status=PENDING"');
+    expect(html).not.toContain("/dashboard/supervisor/governance/approvals");
+    expect(text(renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view() })))).not.toContain("refund request");
+  });
+
   it("unplaced students: the card shows the first 10 and says how many there are", () => {
     const students = Array.from({ length: 13 }, (_, i) => ({ id: `s${i}`, name: `Student ${String(i).padStart(2, "0")}`, email: `s${i}@x` }));
     const html = renderToStaticMarkup(h(SupervisorAnalyticsView, { v: view({ unplaced: { students, canPlace: false } }) }));

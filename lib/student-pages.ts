@@ -8,6 +8,7 @@ import { lessonVerdict, type CompletionForMastery } from "@/lib/academic/promoti
 import type { CatchUpStatus, HomeworkStatus, PromotionOutcome, SessionMode, SessionStatus } from "@prisma/client";
 import type { StudentTier } from "@/lib/student-band";
 import { dayDiff, dayKey, dueWords, longDate } from "@/lib/student-home";
+import { TERMS } from "@/lib/curriculum/terms";
 
 const MIN = 60_000;
 const shortDay = (d: Date, tz: string) => new Intl.DateTimeFormat("en-AU", { timeZone: tz, day: "numeric", month: "short" }).format(d);
@@ -277,7 +278,7 @@ export function lessonMap<L extends { id: string; lessonNumber: number; title: s
 
 /** What comes next on a level, plus how the latest promotion test went. */
 export function promotionText(level: { promotionNext: boolean; nextText: string }, lastOutcome: PromotionOutcome | null): string {
-  if (lastOutcome === "PENDING" || lastOutcome === "BORDERLINE") return "Promotion test done · waiting for marking";
+  if (lastOutcome === "PENDING" || lastOutcome === "BORDERLINE") return `${TERMS.levelTest} done · waiting for marking`;
   const base = level.promotionNext ? `${level.nextText} · ask your tutor for the date` : level.nextText;
   if (lastOutcome === "PROMOTED" || lastOutcome === "LEVEL_SKIPPED") return `${base} · you passed your last test`;
   return base;

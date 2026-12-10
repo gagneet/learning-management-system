@@ -13,6 +13,7 @@ import { SubjectChip } from "@/components/ui/Chip";
 import { pathWindow, type SubjectLevel, type VsTone } from "@/lib/student-home";
 import { LESSON_STATE_LABEL, type LessonState } from "@/lib/student-pages";
 import type { StudentTier } from "@/lib/student-band";
+import { TERMS } from "@/lib/curriculum/terms";
 
 export interface SubjectMap extends SubjectLevel {
   lessons: { id: string; lessonNumber: number; title: string; state: LessonState }[];
@@ -111,7 +112,7 @@ export default function AssessmentView({ tier, subjects }: { tier: StudentTier; 
       <PageHeader
         size={young ? "tier1" : "tier2"}
         title={young ? "My learning map" : "My assessment progress"}
-        description={young ? "Every star is a lesson you know. Keep going!" : "Your level in each subject, the lessons you've mastered, and when your next promotion test is."}
+        description={young ? "Every star is a lesson you know. Keep going!" : `Your level in each subject, the lessons you've mastered, and when your next ${TERMS.levelTest} is.`}
       />
       {subjects.length === 0 ? (
         <p className="rounded-card-student border border-line bg-white px-6 py-8 font-read text-[17px] text-ink-2 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">

@@ -461,6 +461,32 @@ The centre overview as a CSV download (`centre-overview-<period>-<date>.csv`): k
 
 **Response (200):** `text/csv; charset=utf-8`. **Errors:** 401, 403, 500
 
+### Guided tour (GD-3)
+
+#### POST /api/users/tour
+Marks the signed-in user's first-visit tour as seen (Skip, Finish or Escape). No body; it only ever writes the caller's own
+`User.accessibilitySettings.tourSeenAt` (other keys are kept). Own preference, like the theme, so not audited.
+
+**Authorization:** PARENT, STUDENT (other roles have no tour: 403)
+
+**Response (200):** `{ "ok": true }`. **Errors:** 401, 403
+
+---
+
+## Lesson plans (LP-2)
+
+#### GET /api/v1/lesson-plans/:lessonId
+The lesson plan of a level lesson, as the caller's centre uses it: when the centre has its own active copy of a platform
+lesson (same level, subject and lesson number), the copy and its plan are returned instead. Plans hold answers, so only
+staff may read them.
+
+**Authorization:** `TEACHER`, `ASSESSOR`, `CENTER_SUPERVISOR`, `CENTER_ADMIN`, `SUPER_ADMIN`. A centre-authored lesson of
+another centre is 404 (a super admin may read any).
+
+**Response (200):** `{ "lessonId", "title", "stepCode" | null, "plan": LessonPlan, "passage": string | null }` (`LessonPlan`
+in `lib/curriculum/lesson-plan.ts`; `passage` is the reading passage the plan names). **Errors:** 401, 403, 404 (no such
+lesson, another centre's lesson, or a lesson with no plan)
+
 ---
 
 ## Review 2 changes (R2-12, admin screens)
@@ -475,6 +501,18 @@ Audited (`Course`, before/after status). `centreId` in the body → 403.
 `gradeMin` / `gradeMax` are school years: `0` = Foundation … `12` = Year 12, blank/null = no limit (numbers or numeric
 strings). Outside that range → 400; From Year after To Year → 400 `"From Year must be the same as or before To Year."`. On
 PATCH a single end is checked against the stored other end. Error words now say "tutor" and "centre".
+
+---
+
+## OPS-8 changes (refunds can be rejected)
+
+#### POST /api/finance/refunds/[id]/reject
+New. Body `{ reason }` (required, trimmed, at most 500 characters). Needs `FINANCE_REFUND_APPROVE` (finance admin, super admin),
+like approving. 400 no reason, too long, `centreId` in the body (403) or the refund is no longer PENDING; 403 the caller asked for
+the refund, or it is in another centre; 404 unknown refund. Sets `status` REJECTED, `approvedById` / `approvedAt` (the person who
+decided, as the approvals reject route already did) and the new `Refund.rejectionReason` (migration
+`20261212090000_refund_rejection_reason`). No money moves. Audited as `REJECT Refund` with the reason. Response
+`{ refund: { id, status, rejectionReason } }`.
 
 ---
 

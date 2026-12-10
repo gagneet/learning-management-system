@@ -15,6 +15,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Second opinion from the tutor's queue** (OPS-10): in a centre with an assessor, a tutor can tick **Send to an assessor
   for a second opinion** on a lesson or homework; it moves to the assessor. New `POST /api/v1/marking-queue/flag`.
 
+- **Refunds can be rejected** (OPS-8): whoever may approve a refund can now **Reject** it on **Transactions**, with a reason
+  (shown on the row, kept in the audit log). New `POST /api/finance/refunds/[id]/reject`; new nullable column
+  `Refund.rejectionReason` (migration `20261212090000_refund_rejection_reason`).
+- **Refund banner** (OPS-8): the Home banner for pending refunds opens **Transactions** filtered to pending refunds, not
+  **Approvals** (refunds never create an approval request). It shows only to people who can open Transactions.
+
+- **Level Test on student screens** (OPS-9): the student Home, My Assessment and the rewards page say **Level Test**
+  (`TERMS.levelTest`), not "promotion test".
+
+- **Menu links** (OPS-7): tutors get **Skill Map** in the sidebar, centre admins get **All Courses** (`/admin/courses`,
+  where they publish courses).
+
+### Added
+- **Lesson plan format** (LP-1): one `LessonPlan` shape (`lib/curriculum/lesson-plan.ts`): objective, success criteria,
+  new words, warm-up, teach with worked examples, guided and independent practice, fast-finisher, support note,
+  resources and timings. Checked by `parseLessonPlan` (lengths, 1–5 success criteria, at least one worked example,
+  minutes within the lesson's time). Platform plans live in code (`lib/curriculum/plans/`, keyed by step code); the seed
+  writes them to `AgeAssessmentLesson.contentData.lessonPlan`, and a centre copy of a lesson carries its own. No schema
+  change.
+- **Lesson plans for tutors** (LP-2): the Skill Map shows a step's **Lesson plan** (and **Lesson plan to print**); the
+  planner's **Library** and the console's **Today's plan** have a **Plan** button that opens it in a side panel. The plan
+  is the one the tutor's centre uses: a centre's own copy of a lesson replaces the platform plan. New route
+  `GET /api/v1/lesson-plans/[lessonId]` (staff only).
+- **Year 1 lesson plans** (LP-6): a full plan for each of the 14 Year 1 steps (6 English, 8 Mathematics) in
+  `lib/curriculum/plans/english-1.ts` and `maths-1.ts`, written for AetherLearn and aligned to v9.0. Mathematics goes
+  concrete → pictorial → abstract; English is I do, we do, you do; three English plans read the Year 1 passage. Every
+  number sentence is re-checked by `tests/api/lesson-plan-content.test.ts`. Not yet reviewed by a teacher.
+
+- **Help in the app** (GD-2): **Help** in the account menu opens the guide for your role at `/docs/<role>` (student, parent,
+  tutor, assessor, supervisor, centre admin, finance admin, super admin, and the two tours). The pages are rendered from
+  the Markdown in `docs/user-guides/roles/` (a small built-in parser: no new dependency, raw HTML is shown as text), need no
+  sign-in, and wide tables scroll inside their own box. `/docs` links each role section to its full guide.
+- **Guided tour for parents and students** (GD-3): on the first visit to Home, a card walks through the stops of
+  `parent-tour.md` / `student-tour.md` (same ids, in `lib/tours.ts`), pointing at each part of the screen. Native
+  `<dialog>`, no library: keyboard only works, Escape skips, focus moves into the card, smooth scrolling only without
+  reduced motion. Ages 5–8 get six stops in larger type with **Read to me**; 14+ gets the dark card. Never shown to staff or
+  while the student is in a live session. Skip or Finish records it (`POST /api/users/tour` →
+  `User.accessibilitySettings.tourSeenAt`, no migration; also remembered in the browser). Replay: **Take the tour** on
+  the parent and student guides (Help in the account menu).
+
 ## [2.2.2] - 2026-12-10
 
 Security release: no open Dependabot alerts remain.
