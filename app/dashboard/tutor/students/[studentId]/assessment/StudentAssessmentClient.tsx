@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatInZone } from "@/lib/academic/timezone";
 import Link from "next/link";
+import { TERMS } from "@/lib/curriculum/terms";
 import {
   BookOpen,
   CheckCircle,
@@ -246,7 +247,7 @@ function PlacementCard({
         {showLessons && (
           <div className="px-5 py-4 bg-gray-50 dark:bg-gray-750">
             {placement.lessonCompletions.length === 0 ? (
-              <p className="text-sm text-gray-500 dark:text-gray-400">No lessons tracked yet.</p>
+              <p className="text-sm text-ink-2 dark:text-gray-300">No lessons tracked yet.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {placement.lessonCompletions.map((lc) => (
@@ -411,7 +412,7 @@ export function StudentAssessmentClient({ student, placements, assessmentAges, c
           </h3>
           <p className="text-gray-500 dark:text-gray-400">
             {canEdit
-              ? "This student hasn't been placed in any subjects. Use the placement API to assign a starting assessment age level."
+              ? `This student hasn't been placed in any subjects. Give a ${TERMS.startingPoint} to place them.`
               : "You haven't been placed in any assessment subjects yet."}
           </p>
         </div>

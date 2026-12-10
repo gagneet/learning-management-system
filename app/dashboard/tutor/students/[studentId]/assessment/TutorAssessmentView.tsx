@@ -14,6 +14,7 @@ import { Banner } from "@/components/ui/Banner";
 import { signed } from "@/components/charts/scale";
 import { formatInZone } from "@/lib/academic/timezone";
 import { levelBand, subjectShort } from "@/lib/tutor-students";
+import { TERMS } from "@/lib/curriculum/terms";
 import type { StudentAssessmentClient } from "./StudentAssessmentClient";
 import type { ComponentProps } from "react";
 
@@ -201,8 +202,14 @@ export function TutorAssessmentView({ student, placements, timeZone }: { student
 
       {placements.length === 0 ? (
         <div className="rounded-card border border-dashed border-line px-6 py-10 text-center dark:border-gray-700">
-          <p className="text-base font-semibold text-ink dark:text-white">No placements yet</p>
-          <p className="mt-1 text-sm text-ink-2 dark:text-gray-300">This student hasn&apos;t been placed in any subjects. Use the placement API to assign a starting assessment age level.</p>
+          <p className="text-base font-semibold text-ink dark:text-white">No placements yet.</p>
+          <p className="mt-1 text-sm text-ink-2 dark:text-gray-300">
+            {student.name} hasn&apos;t been placed in a subject.{" "}
+            <Link href={`/dashboard/tutor/students/${student.id}/checks`} className="font-semibold underline underline-offset-4">
+              Give a {TERMS.startingPoint}
+            </Link>{" "}
+            to place them.
+          </p>
         </div>
       ) : (
         <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">

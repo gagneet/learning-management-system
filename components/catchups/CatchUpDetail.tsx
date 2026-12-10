@@ -74,7 +74,7 @@ export default function CatchUpDetail(p: CatchUpDetailProps) {
       <div>
         <h2 className="font-semibold text-gray-900 dark:text-white mb-2">Resources</h2>
         {resources.length === 0 ? (
-          <p className="text-gray-500 dark:text-gray-400 text-sm">No resources attached yet.</p>
+          <p className="text-sm text-ink-2 dark:text-gray-300">No resources attached yet.</p>
         ) : (
           <ul className="space-y-1">
             {resources.map((r, i) =>

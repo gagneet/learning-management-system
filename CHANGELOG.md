@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `app/not-found.tsx` says "We couldn't find that page." with **Home** (the reader's own home), **Help**, and **Sign in**
   for a visitor who is signed out. Both replace the unstyled framework pages.
 
+### Changed
+- **Empty-state wording** (NOT-8): the empty lines that were faint grey are now `text-ink-2` and read "No X yet."
+  (class roster, catch-up resources, level lessons, promotion tests, linked exercises, lessons tracked). A student with
+  no placement now says "Give a Starting Point Check to place them." with a link to the student's checks, instead of
+  "Use the placement API". The assessment levels list says "No levels yet." or, when filtered, "No levels match.".
+  The roster adds "Add one from the list above.". There was no "Oops" or "Sorry, no" left to remove.
+
 ## [2.6.0] - 2026-12-10
 
 Decisions of 2026-12-10 built: centre admins decide refunds; the super admin sees every centre (lists) or picks one (settings, Today); forgot password (off until email is set up); a News card for students aged 5–13; the seed refuses to erase a real organisation; Australian privacy rights on /privacy, /gdpr removed. Migration: `20261214090000_forgot_password` (additive). Re-seed: yes (marks the demo centres).
