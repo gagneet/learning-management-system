@@ -79,6 +79,7 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/student/session/[sessionId]": { label: "Session", parent: "/dashboard/student/sessions" },
   "/dashboard/student/homework": { label: "Homework" },
   "/dashboard/student/exercises/[id]": { label: "Exercise", parent: "/dashboard/student/homework" },
+  "/dashboard/student/lessons/[lessonId]": { label: "Lesson", parent: "/dashboard/student/assessment" },
   "/dashboard/student/help": { label: "Request Help" },
   "/dashboard/student/help/[id]": { label: "Help Request" },
   "/dashboard/student/goals": { label: "My Goals" },

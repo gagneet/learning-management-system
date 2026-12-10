@@ -1,0 +1,75 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Lexend";
+      src: url("assets/fonts/lexend.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      font-family: "Lexend", sans-serif;
+      color: #1c2430;
+      background: #fbfaf7;
+    }
+    #end-title {
+      position: absolute;
+      left: 230px;
+      top: 360px;
+      width: 880px;
+      font-size: 76px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+    #end-line {
+      position: absolute;
+      left: 234px;
+      top: 580px;
+      width: 880px;
+      font-size: 48px;
+      font-weight: 500;
+      color: #3a3190;
+    }
+    #end-phone {
+      position: absolute;
+      left: 1300px;
+      top: 230px;
+      width: 332px;
+      height: 552px;
+      border-radius: 46px;
+      background: #1c2430;
+      padding: 16px;
+    }
+    #end-phone img {
+      display: block;
+      width: 300px;
+      height: 520px;
+      border-radius: 32px;
+    }
+    #end-phone-shadow {
+      position: absolute;
+      left: 1316px;
+      top: 776px;
+      width: 300px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(28, 36, 48, 0.16);
+    }
+  </style>
+  <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
+    <div id="end-title" data-hold>Your child's tutoring,<br />at a glance</div>
+    <div id="end-line">You always know what's happening.</div>
+    <div id="end-phone-shadow"></div>
+    <div id="end-phone"><img id="end-phone-shot" src="assets/screens/overview-phone.jpg" alt="The parent Overview on a phone" /></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // The phone is the one hero move; the words print left to right after it.
+    tl.fromTo("#end-phone", { x: 260, rotation: 6 }, { x: 0, rotation: 0, duration: 0.8, ease: "power3.out" }, 0.1);
+    tl.fromTo("#end-phone-shadow", { x: 260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "power3.out" }, 0.1);
+    tl.fromTo("#end-title", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "power2.inOut" }, 0.45);
+    tl.fromTo("#end-line", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "power2.inOut" }, 1.4);
+    window.__timelines["endcard"] = tl;
+  </script>
+</template>

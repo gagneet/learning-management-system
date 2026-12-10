@@ -1,15 +1,17 @@
 "use client";
 // @featuretrace:tutoring-workspace — The student's own session screen (template E): what to do now, "Stuck?", today's plan, join + device check.
+// @featuretrace:lesson-plans — LP-3: the current item's level lesson with a plan offers "Learn the lesson" (?item= notes it on the plan item).
 // Layer: frontend
 // Data flow: page props → PATCH /api/academic/plan-items/[id], POST /api/v1/help-requests → router.refresh (centre-scoped)
 // Related: lib/tutoring/workspace.ts
 //          app/dashboard/student/session/[sessionId]/page.tsx
 //          app/api/academic/plan-items/[id]/route.ts
 //          components/tutoring/DeviceCheck.tsx
+//          app/dashboard/student/lessons/[lessonId]/page.tsx (LP-3: "Learn the lesson")
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Circle, Hand, Laptop, MonitorPlay, PencilLine, Play, User, type LucideIcon } from "lucide-react";
+import { BookOpen, Check, Circle, Hand, Laptop, MonitorPlay, PencilLine, Play, User, type LucideIcon } from "lucide-react";
 import PaperUpload from "@/components/tutoring/PaperUpload";
 import DeviceCheck from "@/components/tutoring/DeviceCheck";
 import { PanelCard } from "@/components/exercises/player/parts";
@@ -141,6 +143,15 @@ export default function StudentWorkspace({ ws, young = false }: { ws: StudentWor
                     </p>
                   </div>
                 </div>
+                {current.lessonId && (
+                  <Link
+                    href={`/dashboard/student/lessons/${current.lessonId}?item=${current.id}`}
+                    className="inline-flex min-h-11 items-center gap-2 self-start font-semibold text-[#0E6E78] underline underline-offset-2 dark:text-teal-300"
+                  >
+                    <BookOpen className="h-5 w-5" aria-hidden="true" />
+                    Learn the lesson
+                  </Link>
+                )}
                 {current.kind === "TUTOR_LED" ? (
                   <p className="font-read text-lg text-ink-2 dark:text-gray-200">Your tutor will come and work with you. Get your things ready.</p>
                 ) : (

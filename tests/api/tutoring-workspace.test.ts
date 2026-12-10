@@ -9,6 +9,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import StudentWorkspace from "@/components/tutoring/StudentWorkspace";
 import type { StudentWorkspaceView } from "@/lib/tutoring/workspace";
+import { PLAN } from "./lesson-plan.fixture";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 
@@ -81,6 +82,16 @@ describe("loadStudentWorkspace", () => {
     expect(ws?.items[0]).toMatchObject({ exerciseId: "x1", exerciseTitle: "Quick practice" });
     expect(ws?.openHelpRequest).toEqual({ id: "h1", status: "PENDING" });
     expect(ws?.session).toMatchObject({ title: "Tuesday Maths", tutorName: "Ms Tutor", startTime: "2026-12-01T05:00:00.000Z" });
+  });
+
+  it("LP-3: an item whose level lesson has a plan offers the lesson; one without a plan does not", async () => {
+    const withPlan = { title: "Add", centreId: "c1", estimatedMinutes: 30, contentData: { lessonPlan: PLAN }, skillStep: null };
+    findFirst.mockResolvedValue({ ...row, planItems: [{ ...row.planItems[1], ageLessonId: "L1", ageLesson: withPlan }, { ...row.planItems[0], ageLessonId: "L2" }] });
+    const ws = await loadStudentWorkspace(db, student, "sess1");
+    expect(ws?.items.map((i) => i.lessonId)).toEqual(["L1", null]);
+    const html = renderToStaticMarkup(createElement(StudentWorkspace, { ws: ws! }));
+    expect(html).toContain('href="/dashboard/student/lessons/L1?item=p1"');
+    expect(html).toContain("Learn the lesson");
   });
 
   it("WF-3a: says when the tutor ended the session for this student (null while still working)", async () => {
