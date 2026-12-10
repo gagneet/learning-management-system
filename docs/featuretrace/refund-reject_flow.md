@@ -23,6 +23,7 @@ flowchart LR
     style n_service fill:#fed7aa,color:#7c2d12
 
     subgraph n_test["🧪 Test"]
+        n_tests_api_refund_centre_admin_test_ts["refund-centre-admin.test.ts<br/><small>OPS-13: a centre admin approves and rejects refund…</small>"]
         n_tests_api_refund_reject_test_ts["refund-reject.test.ts<br/><small>OPS-8: whoever may approve a refund may reject it,…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
@@ -48,6 +49,11 @@ flowchart LR
     n_flow_n_components_finance_FinanceForms_tsx_0 --> n_flow_n_components_finance_FinanceForms_tsx_1
     n_flow_n_components_finance_FinanceForms_tsx_2["reject route (centre-scoped)"]
     n_flow_n_components_finance_FinanceForms_tsx_1 --> n_flow_n_components_finance_FinanceForms_tsx_2
+    n_flow_n_tests_api_refund_centre_admin_test_ts_0["tests"]
+    n_flow_n_tests_api_refund_centre_admin_test_ts_1["POST /api/finance/refunds/[id]/{approve,reject}"]
+    n_flow_n_tests_api_refund_centre_admin_test_ts_0 --> n_flow_n_tests_api_refund_centre_admin_test_ts_1
+    n_flow_n_tests_api_refund_centre_admin_test_ts_2["approveRefund / rejectRefund (centre-scoped)"]
+    n_flow_n_tests_api_refund_centre_admin_test_ts_1 --> n_flow_n_tests_api_refund_centre_admin_test_ts_2
     n_flow_n_tests_api_refund_reject_test_ts_0["tests"]
     n_flow_n_tests_api_refund_reject_test_ts_1["POST /api/finance/refunds/[id]/reject"]
     n_flow_n_tests_api_refund_reject_test_ts_0 --> n_flow_n_tests_api_refund_reject_test_ts_1
@@ -66,5 +72,5 @@ flowchart LR
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_app_api_finance__lib_shared_ts serviceClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_refund_reject_test_ts testClass
+    class n_tests_api_refund_centre_admin_test_ts,n_tests_api_refund_reject_test_ts testClass
 ```

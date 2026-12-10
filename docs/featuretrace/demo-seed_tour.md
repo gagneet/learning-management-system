@@ -9,8 +9,8 @@
 
 | Aspect | Detail |
 |--------|--------|
-| Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/api/seed-assessor-work.test.ts`, `tests/api/seed-check.test.ts`, `tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts` |
-| Files in chain | 9 |
+| Test files | `tests/api/demo-term-seed.test.ts (incl. WF-12: placement counts and "ready" follow the centre's 25-lesson rule), tests/api/booking-conflicts.test.ts (no tutor, student or room double bookings)`, `tests/api/seed-assessor-work.test.ts`, `tests/api/seed-check.test.ts`, `tests/api/seed-guard.test.ts`, `tests/demo-seed.spec.ts, tests/api/seed-english-live.test.ts` |
+| Files in chain | 11 |
 
 ---
 
@@ -52,22 +52,33 @@
 
 ---
 
+**Step 4** — `prisma/seed-guard.ts`
+
+> OPS-14: the seed deletes every row of ~50 tables, so it refuses when a real centre exists.
+
+**Data flow:** center.findMany (slug, name, settings) → seedGuard → stop before any delete, or run (global: every centre)
+
+**Related files:**
+- `prisma/seed.ts, scripts/seed-check.ts`
+
+---
+
 ### 📜 Script Layer
 
-**Step 4** — `scripts/seed-check.ts`
+**Step 5** — `scripts/seed-check.ts`
 
 > R2-13: `npm run seed:check`, a read-only check that the seeded demo does not contradict itself.
 
 **Data flow:** DATABASE_URL (refused for lms_production unless SEED_CHECK_ALLOW_PROD=1) → findMany only → pure checks → report,
 
 **Related files:**
-- `prisma/seed.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts`
+- `prisma/seed.ts, prisma/seed-guard.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts`
 
 ---
 
 ### 🧪 Test Layer
 
-**Step 5** — `tests/api/demo-term-seed.test.ts`
+**Step 6** — `tests/api/demo-term-seed.test.ts`
 
 > The demo term: a weekly after-school timetable in the centre's zone, past weeks completed, the next ones scheduled.
 
@@ -76,7 +87,7 @@
 
 ---
 
-**Step 6** — `tests/api/seed-assessor-work.test.ts`
+**Step 7** — `tests/api/seed-assessor-work.test.ts`
 
 > R2-11: the assessor's seeded work: one scan past the SLA, a point on the turnaround chart every week,
 
@@ -87,7 +98,7 @@
 
 ---
 
-**Step 7** — `tests/api/seed-check.test.ts`
+**Step 8** — `tests/api/seed-check.test.ts`
 
 > R2-13: the pure checks behind `npm run seed:check`, on fixtures (never a database).
 
@@ -98,7 +109,7 @@
 
 ---
 
-**Step 8** — `tests/api/seed-english-live.test.ts`
+**Step 9** — `tests/api/seed-english-live.test.ts`
 
 > A second live room: Teacher English (Daniel Wright) with three of his youngest students.
 
@@ -106,7 +117,18 @@
 
 ---
 
-**Step 9** — `tests/demo-seed.spec.ts`
+**Step 10** — `tests/api/seed-guard.test.ts`
+
+> OPS-14: the seed refuses to wipe a database that holds a real (unmarked) centre.
+
+**Data flow:** fixtures → prisma/seed-guard.ts → refusal or null (global)
+
+**Related files:**
+- `prisma/seed-guard.ts, prisma/seed.ts, scripts/seed-check.ts`
+
+---
+
+**Step 11** — `tests/demo-seed.spec.ts`
 
 > The demo data reaches the designed screens: a live room, one student per age band, tutor stars,
 

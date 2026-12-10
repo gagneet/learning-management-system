@@ -25,7 +25,7 @@
 **Data flow:** request → demoAccounts(process.env) → LoginForm (client) (global)
 
 **Related files:**
-- `lib/demo-accounts.ts, app/login/LoginForm.tsx`
+- `lib/demo-accounts.ts, app/login/LoginForm.tsx, lib/password-reset.ts (OPS-11: "Forgot password?" only when email is set up)`
 
 ---
 

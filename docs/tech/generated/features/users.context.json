@@ -122,6 +122,10 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261214090000_forgot_password/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }

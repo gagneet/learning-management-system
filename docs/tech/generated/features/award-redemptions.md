@@ -22,18 +22,19 @@ mindmap
       m12["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m13["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
       m14["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m15["prisma/schema.prisma"]
-    m16["Stores"]
-      m17["XPTransaction (PostgreSQL table)"]
-      m18["GamificationProfile (PostgreSQL table)"]
-      m19["AwardRedemption (PostgreSQL table)"]
-      m20["Award (PostgreSQL table)"]
-      m21["AuditEvent (PostgreSQL table)"]
-      m22["User (PostgreSQL table)"]
-    m23["Gaps"]
-      m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/#91;id#93;/route.ts"]
+      m15["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m16["prisma/schema.prisma"]
+    m17["Stores"]
+      m18["XPTransaction (PostgreSQL table)"]
+      m19["GamificationProfile (PostgreSQL table)"]
+      m20["AwardRedemption (PostgreSQL table)"]
+      m21["Award (PostgreSQL table)"]
+      m22["AuditEvent (PostgreSQL table)"]
+      m23["User (PostgreSQL table)"]
+    m24["Gaps"]
       m25["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/#91;id#93;/route.ts"]
-      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/route.ts"]
+      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/#91;id#93;/route.ts"]
+      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/award-redemptions/route.ts"]
 ```
 
 ## Endpoints
@@ -59,6 +60,7 @@ None found.
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

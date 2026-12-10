@@ -20,15 +20,16 @@ mindmap
     m10["Code: model"]
       m11["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m12["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m13["prisma/schema.prisma"]
-    m14["Code: frontend"]
-      m15["app/dashboard/profile/ProfileForm.tsx"]
-      m16["components/guides/GuidedTour.tsx"]
-      m17["contexts/ThemeContext.tsx"]
-    m18["Stores"]
-      m19["User (PostgreSQL table)"]
-    m20["Gaps"]
-      m21["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
+      m13["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m14["prisma/schema.prisma"]
+    m15["Code: frontend"]
+      m16["app/dashboard/profile/ProfileForm.tsx"]
+      m17["components/guides/GuidedTour.tsx"]
+      m18["contexts/ThemeContext.tsx"]
+    m19["Stores"]
+      m20["User (PostgreSQL table)"]
+    m21["Gaps"]
+      m22["API_HANDLER_WITHOUT_STATIC_CALLER app/api/users/me/route.ts"]
 ```
 
 ## Endpoints
@@ -56,6 +57,7 @@ None found.
 | contexts/ThemeContext.tsx | frontend |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

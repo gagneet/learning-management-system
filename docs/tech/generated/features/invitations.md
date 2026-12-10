@@ -18,13 +18,14 @@ mindmap
       m8["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m9["prisma/migrations/20261210100000_people_management/migration.sql"]
       m10["prisma/migrations/20261211100000_invitations/migration.sql"]
-      m11["prisma/schema.prisma"]
-    m12["Code: frontend"]
-      m13["app/invite/#91;token#93;/InviteForm.tsx"]
-    m14["Stores"]
-      m15["AuditEvent (PostgreSQL table)"]
-      m16["Invitation (PostgreSQL table)"]
-      m17["User (PostgreSQL table)"]
+      m11["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m12["prisma/schema.prisma"]
+    m13["Code: frontend"]
+      m14["app/invite/#91;token#93;/InviteForm.tsx"]
+    m15["Stores"]
+      m16["AuditEvent (PostgreSQL table)"]
+      m17["Invitation (PostgreSQL table)"]
+      m18["User (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -47,6 +48,7 @@ None found.
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261211100000_invitations/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

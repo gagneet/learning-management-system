@@ -14,7 +14,6 @@ flowchart LR
         n_app_docs_page_tsx["page.tsx<br/><small>/docs (template H): a guide to each role's pages, …</small>"]
         n_app_features__slug__page_tsx["page.tsx<br/><small>/features/{slug}: the seven feature pages, one sha…</small>"]
         n_app_features_page_tsx["page.tsx<br/><small>/features: index of the seven feature pages.</small>"]
-        n_app_gdpr_page_tsx["page.tsx<br/><small>/gdpr 'Privacy & data' (template H, long form with…</small>"]
         n_app_layout_tsx["layout.tsx<br/><small>Root metadata: base URL, description, Open Graph a…</small>"]
         n_app_login_LoginForm_tsx["LoginForm.tsx<br/><small>/login form (template F, split screen): brand pane…</small>"]
         n_app_login_sign_in_ts["sign-in.ts<br/><small>/login submit: next-auth signIn (redirect: false),…</small>"]
@@ -69,7 +68,7 @@ flowchart LR
         n_tests_api_enquiry_form_test_ts["enquiry-form.test.ts<br/><small>WEB-2: the Book a demo form on /contact and the he…</small>"]
         n_tests_api_enquiry_test_ts["enquiry.test.ts<br/><small>WEB-1: Book a demo / enquiry validation, honeypot,…</small>"]
         n_tests_api_explainer_videos_test_ts["explainer-videos.test.ts<br/><small>WEB-6: explainer video slots on the home page, sho…</small>"]
-        n_tests_api_legal_claims_test_ts["legal-claims.test.ts<br/><small>WEB-8: the legal pages make no claims the product …</small>"]
+        n_tests_api_legal_claims_test_ts["legal-claims.test.ts<br/><small>WEB-8 / decisions 9–10 (2026-12-10): the legal pag…</small>"]
         n_tests_api_marketing_pages_test_ts["marketing-pages.test.ts<br/><small>Public site: feature data, the feature template, t…</small>"]
         n_tests_api_marketing_routes_test_ts["marketing-routes.test.ts<br/><small>Every public page renders one main and one h1 in t…</small>"]
         n_tests_api_sample_questions_test_ts["sample-questions.test.ts<br/><small>WEB-5: Try a question on the home page — one real …</small>"]
@@ -159,7 +158,7 @@ flowchart LR
     n_flow_n_components_marketing_HowItWorks_tsx_0["SESSION_STEPS (static, product facts from docs/user-guides/roles/{student,parent}.md)"]
     n_flow_n_components_marketing_HowItWorks_tsx_1["buttons + one panel (global)"]
     n_flow_n_components_marketing_HowItWorks_tsx_0 --> n_flow_n_components_marketing_HowItWorks_tsx_1
-    n_flow_n_components_marketing_MarketingShell_tsx_0["app/{page,features,about,contact,support,docs,privacy,terms,gdpr}"]
+    n_flow_n_components_marketing_MarketingShell_tsx_0["app/{page,features,about,contact,support,docs,privacy,terms}"]
     n_flow_n_components_marketing_MarketingShell_tsx_1["MarketingShell"]
     n_flow_n_components_marketing_MarketingShell_tsx_0 --> n_flow_n_components_marketing_MarketingShell_tsx_1
     n_flow_n_components_marketing_MarketingShell_tsx_2["Header + page + Footer"]
@@ -214,7 +213,7 @@ flowchart LR
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
-    class n_app_about_page_tsx,n_app_admin_enquiries_page_tsx,n_app_contact_EnquiryForm_tsx,n_app_contact_page_tsx,n_app_docs_page_tsx,n_app_features__slug__page_tsx,n_app_features_page_tsx,n_app_gdpr_page_tsx,n_app_layout_tsx,n_app_login_LoginForm_tsx,n_app_login_sign_in_ts,n_app_opengraph_image_tsx,n_app_page_tsx,n_app_privacy_page_tsx,n_app_support_page_tsx,n_app_terms_page_tsx,n_components_marketing_DemoBand_tsx,n_components_marketing_ExplainerVideos_tsx,n_components_marketing_FeatureIcon_tsx,n_components_marketing_FeatureIndex_tsx,n_components_marketing_FeatureTemplate_tsx,n_components_marketing_HomeContent_tsx,n_components_marketing_HowItWorks_tsx,n_components_marketing_LoginAside_tsx,n_components_marketing_MarketingShell_tsx,n_components_marketing_Pip_tsx,n_components_marketing_Prose_tsx,n_components_marketing_ScreenshotSlot_tsx,n_components_marketing_TryAQuestion_tsx frontendClass
+    class n_app_about_page_tsx,n_app_admin_enquiries_page_tsx,n_app_contact_EnquiryForm_tsx,n_app_contact_page_tsx,n_app_docs_page_tsx,n_app_features__slug__page_tsx,n_app_features_page_tsx,n_app_layout_tsx,n_app_login_LoginForm_tsx,n_app_login_sign_in_ts,n_app_opengraph_image_tsx,n_app_page_tsx,n_app_privacy_page_tsx,n_app_support_page_tsx,n_app_terms_page_tsx,n_components_marketing_DemoBand_tsx,n_components_marketing_ExplainerVideos_tsx,n_components_marketing_FeatureIcon_tsx,n_components_marketing_FeatureIndex_tsx,n_components_marketing_FeatureTemplate_tsx,n_components_marketing_HomeContent_tsx,n_components_marketing_HowItWorks_tsx,n_components_marketing_LoginAside_tsx,n_components_marketing_MarketingShell_tsx,n_components_marketing_Pip_tsx,n_components_marketing_Prose_tsx,n_components_marketing_ScreenshotSlot_tsx,n_components_marketing_TryAQuestion_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
     class n_app_admin_enquiries_actions_ts,n_app_contact_actions_ts,n_app_robots_ts,n_app_sitemap_ts,n_components_marketing_try_question_action_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12

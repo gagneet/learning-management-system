@@ -31,24 +31,25 @@ mindmap
       m21["prisma/migrations/20261209140000_attendance_parent_notice/migration.sql"]
       m22["prisma/migrations/20261210100000_people_management/migration.sql"]
       m23["prisma/migrations/20261212090000_refund_rejection_reason/migration.sql"]
-      m24["prisma/schema.prisma"]
-    m25["Code: frontend"]
-      m26["app/dashboard/supervisor/SupervisorAnalyticsView.tsx"]
-    m27["Stores"]
-      m28["Center (PostgreSQL table)"]
-      m29["AgePromotionTest (PostgreSQL table)"]
-      m30["StudentSessionEnrollment (PostgreSQL table)"]
-      m31["Session (PostgreSQL table)"]
-      m32["AttendanceRecord (PostgreSQL table)"]
-      m33["AgeLessonCompletion (PostgreSQL table)"]
-      m34["User (PostgreSQL table)"]
-      m35["PaperWork (PostgreSQL table)"]
-      m36["HomeworkAssignment (PostgreSQL table)"]
-      m37["Refund (PostgreSQL table)"]
-      m38["Invoice (PostgreSQL table)"]
-      m39["Payment (PostgreSQL table)"]
-      m40["StudentAgeAssessment (PostgreSQL table)"]
-      m41["CatchUpPackage (PostgreSQL table)"]
+      m24["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m25["prisma/schema.prisma"]
+    m26["Code: frontend"]
+      m27["app/dashboard/supervisor/SupervisorAnalyticsView.tsx"]
+    m28["Stores"]
+      m29["Center (PostgreSQL table)"]
+      m30["AgePromotionTest (PostgreSQL table)"]
+      m31["StudentSessionEnrollment (PostgreSQL table)"]
+      m32["Session (PostgreSQL table)"]
+      m33["AttendanceRecord (PostgreSQL table)"]
+      m34["AgeLessonCompletion (PostgreSQL table)"]
+      m35["User (PostgreSQL table)"]
+      m36["PaperWork (PostgreSQL table)"]
+      m37["HomeworkAssignment (PostgreSQL table)"]
+      m38["Refund (PostgreSQL table)"]
+      m39["Invoice (PostgreSQL table)"]
+      m40["Payment (PostgreSQL table)"]
+      m41["StudentAgeAssessment (PostgreSQL table)"]
+      m42["CatchUpPackage (PostgreSQL table)"]
 ```
 
 ## Endpoints
@@ -84,6 +85,7 @@ None found.
 | prisma/migrations/20261209140000_attendance_parent_notice/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
 | prisma/migrations/20261212090000_refund_rejection_reason/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

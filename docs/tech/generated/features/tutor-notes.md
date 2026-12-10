@@ -26,21 +26,22 @@ mindmap
       m16["prisma/migrations/20261208120000_enrollment_ended/migration.sql"]
       m17["prisma/migrations/20261208140000_session_wrap_up/migration.sql"]
       m18["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m19["prisma/schema.prisma"]
-    m20["Code: frontend"]
-      m21["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
-      m22["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
-    m23["Stores"]
-      m24["StudentSessionEnrollment (PostgreSQL table)"]
-      m25["ActivityLog (PostgreSQL table)"]
-      m26["User (PostgreSQL table)"]
-      m27["TutorNote (PostgreSQL table)"]
-      m28["AuditEvent (PostgreSQL table)"]
-    m29["Gaps"]
-      m30["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
+      m19["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m20["prisma/schema.prisma"]
+    m21["Code: frontend"]
+      m22["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
+      m23["app/dashboard/tutor/students/#91;studentId#93;/promote/PromoteStudentClient.tsx"]
+    m24["Stores"]
+      m25["StudentSessionEnrollment (PostgreSQL table)"]
+      m26["ActivityLog (PostgreSQL table)"]
+      m27["User (PostgreSQL table)"]
+      m28["TutorNote (PostgreSQL table)"]
+      m29["AuditEvent (PostgreSQL table)"]
+    m30["Gaps"]
       m31["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
       m32["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
-      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/route.ts"]
+      m33["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
+      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/route.ts"]
 ```
 
 ## Endpoints
@@ -72,6 +73,7 @@ None found.
 | prisma/migrations/20261208120000_enrollment_ended/migration.sql | model |
 | prisma/migrations/20261208140000_session_wrap_up/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

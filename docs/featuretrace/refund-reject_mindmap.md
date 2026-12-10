@@ -18,6 +18,8 @@ mindmap
       m10["shared.ts"]
         m11["rejectRefund: PENDING → REJECTED with the reason, then audit…"]
     m12["🧪 Test"]
-      m13["refund-reject.test.ts"]
-        m14["OPS-8: whoever may approve a refund may reject it, with a re…"]
+      m13["refund-centre-admin.test.ts"]
+        m14["OPS-13: a centre admin approves and rejects refunds in their…"]
+      m15["refund-reject.test.ts"]
+        m16["OPS-8: whoever may approve a refund may reject it, with a re…"]
 ```

@@ -7,24 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-10
+
+Decisions of 2026-12-10 built: centre admins decide refunds; the super admin sees every centre (lists) or picks one (settings, Today); forgot password (off until email is set up); a News card for students aged 5–13; the seed refuses to erase a real organisation; Australian privacy rights on /privacy, /gdpr removed. Migration: `20261214090000_forgot_password` (additive). Re-seed: yes (marks the demo centres).
+
+### Added
+- **Forgot password** (OPS-11, security): a **Forgot password?** link on `/login` and a `/forgot-password` page, shown only
+  when outgoing email is set up (`EMAIL_SERVER_HOST`, `NEXTAUTH_URL`); otherwise the page says "Ask your centre for a new
+  sign-in link" and the route answers 404, so it ships switched off. `POST /api/auth/forgot-password` gives the same
+  answer for every address and does its work after responding; it reuses the invitation link (hashed, single-use,
+  30 minutes, newest revokes older), rate-limits 3 an hour per account and 10 per IP from stored rows, and audits the
+  request and the password set. Setting a password from any link now ends the person's other sessions within 5 minutes.
+  **Migration** `20261214090000_forgot_password` (additive: `User.passwordChangedAt`, table `PasswordResetRequest`).
+- **News card for students aged 5 to 13** (NOT-6): their homes have no bell, so badge and level-up notices were never
+  read. Home now shows up to three unread notices (newest first), marked read when shown; more wait for the next visit.
+  Ages 5–8 get a picture per notice, large type and "Well done!" on good news; ages 9–13 a plain list. No card when
+  there is nothing new; students 14+ keep the bell. `lib/student-news.ts`, `components/student-home/NewsCard.tsx`; the
+  bell's icon per type moved to `components/notification-icons.ts` so both share it.
+
 ### Changed
 - **Privacy rights for Australia** (decisions 9–11, 2026-12-10): `/gdpr` is removed (the GDPR does not apply to an
   Australian business without an EU presence). `/privacy` "Your rights" now covers access (APP 12) and correction
   (APP 13) under the Privacy Act 1988, and how to ask (the centre first, or the contact page); the GDPR line under
   international transfers is gone. The footer's "Your privacy rights" and the sitemap point at `/privacy`.
   `/privacy` and `/terms` say audit logs are kept for at least 7 years (they include financial records).
-
-### Removed
-- `public/aether-learn.png` (2.2 MB, referenced nowhere).
-
-### Security
-- **The seed cannot erase a real organisation** (OPS-14 part 1): `npm run db:seed` checks the centres before its first
-  delete and stops with exit 1 when any is not a demo centre. The seed marks its centres `Center.settings.demo: true`;
-  its own two centres (`main-campus`, `online-campus`) made before the mark still count as demo, so the next re-seed
-  runs and marks them. `SEED_ALLOW_REAL_DATA=1` overrides (throwaway copy only). `npm run seed:check` lists unmarked
-  centres. No migration (settings is JSON).
-
-### Changed
 - **Super admin sees every centre** (OPS-12): **Fees & Invoices**, **Transactions**, **Support Tickets** and **Audit
   Log** list every centre for a super admin, with a **Centre** column and a **Centre** filter (`?centreId=`, read through
   `getCentreIdForQuery`/`centreScope` in `lib/centre-scope.ts`; other roles stay on their own centre whatever the URL says).
@@ -35,20 +41,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shows them **Approve** and **Reject**. The routes still refuse your own request, another centre's refund and one
   already decided; a refund decided by someone else a moment earlier now answers 409 (was 400).
 
-### Added
-- **Forgot password** (OPS-11, security): a **Forgot password?** link on `/login` and a `/forgot-password` page, shown only
-  when outgoing email is set up (`EMAIL_SERVER_HOST`, `NEXTAUTH_URL`); otherwise the page says "Ask your centre for a new
-  sign-in link" and the route answers 404, so it ships switched off. `POST /api/auth/forgot-password` gives the same
-  answer for every address and does its work after responding; it reuses the invitation link (hashed, single-use,
-  30 minutes, newest revokes older), rate-limits 3 an hour per account and 10 per IP from stored rows, and audits the
-  request and the password set. Setting a password from any link now ends the person's other sessions within 5 minutes.
-  **Migration** `20261214090000_forgot_password` (additive: `User.passwordChangedAt`, table `PasswordResetRequest`).
+### Security
+- **The seed cannot erase a real organisation** (OPS-14 part 1): `npm run db:seed` checks the centres before its first
+  delete and stops with exit 1 when any is not a demo centre. The seed marks its centres `Center.settings.demo: true`;
+  its own two centres (`main-campus`, `online-campus`) made before the mark still count as demo, so the next re-seed
+  runs and marks them. `SEED_ALLOW_REAL_DATA=1` overrides (throwaway copy only). `npm run seed:check` lists unmarked
+  centres. No migration (settings is JSON).
 
-- **News card for students aged 5 to 13** (NOT-6): their homes have no bell, so badge and level-up notices were never
-  read. Home now shows up to three unread notices (newest first), marked read when shown; more wait for the next visit.
-  Ages 5–8 get a picture per notice, large type and "Well done!" on good news; ages 9–13 a plain list. No card when
-  there is nothing new; students 14+ keep the bell. `lib/student-news.ts`, `components/student-home/NewsCard.tsx`; the
-  bell's icon per type moved to `components/notification-icons.ts` so both share it.
+### Removed
+- `public/aether-learn.png` (2.2 MB, referenced nowhere).
 
 ## [2.5.0] - 2026-12-10
 
@@ -1226,7 +1227,8 @@ Pre-release of the AetherLearn redesign. Fixes are still in progress before 2.0.
 
 ---
 
-[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/gagneet/learning-management-system/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/gagneet/learning-management-system/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/gagneet/learning-management-system/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/gagneet/learning-management-system/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/gagneet/learning-management-system/compare/v2.2.2...v2.3.0

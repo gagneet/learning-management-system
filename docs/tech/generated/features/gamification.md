@@ -23,18 +23,19 @@ mindmap
       m13["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
       m14["prisma/migrations/20261202090000_gamification_consolidate/migration.sql"]
       m15["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m16["prisma/schema.prisma"]
-    m17["Stores"]
-      m18["Center (PostgreSQL table)"]
-      m19["AuditEvent (PostgreSQL table)"]
-      m20["User (PostgreSQL table)"]
-      m21["BadgeDefinition (PostgreSQL table)"]
-      m22["BadgeAward (PostgreSQL table)"]
-      m23["XPTransaction (PostgreSQL table)"]
-      m24["GamificationProfile (PostgreSQL table)"]
-    m25["Gaps"]
-      m26["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/award-badge/route.ts"]
-      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/award-xp/route.ts"]
+      m16["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m17["prisma/schema.prisma"]
+    m18["Stores"]
+      m19["Center (PostgreSQL table)"]
+      m20["AuditEvent (PostgreSQL table)"]
+      m21["User (PostgreSQL table)"]
+      m22["BadgeDefinition (PostgreSQL table)"]
+      m23["BadgeAward (PostgreSQL table)"]
+      m24["XPTransaction (PostgreSQL table)"]
+      m25["GamificationProfile (PostgreSQL table)"]
+    m26["Gaps"]
+      m27["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/award-badge/route.ts"]
+      m28["API_HANDLER_WITHOUT_STATIC_CALLER app/api/gamification/award-xp/route.ts"]
 ```
 
 ## Endpoints
@@ -61,6 +62,7 @@ None found.
 | prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261202090000_gamification_consolidate/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

@@ -18,16 +18,17 @@ mindmap
     m8["Code: model"]
       m9["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
       m10["prisma/migrations/20261210100000_people_management/migration.sql"]
-      m11["prisma/schema.prisma"]
-    m12["Code: frontend"]
-      m13["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
-    m14["Stores"]
-      m15["User (PostgreSQL table)"]
-      m16["Course (PostgreSQL table)"]
-      m17["StudentStrengthWeakness (PostgreSQL table)"]
-      m18["AuditEvent (PostgreSQL table)"]
-    m19["Gaps"]
-      m20["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-traits/route.ts"]
+      m11["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m12["prisma/schema.prisma"]
+    m13["Code: frontend"]
+      m14["app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClient.tsx"]
+    m15["Stores"]
+      m16["User (PostgreSQL table)"]
+      m17["Course (PostgreSQL table)"]
+      m18["StudentStrengthWeakness (PostgreSQL table)"]
+      m19["AuditEvent (PostgreSQL table)"]
+    m20["Gaps"]
+      m21["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-traits/route.ts"]
 ```
 
 ## Endpoints
@@ -50,6 +51,7 @@ None found.
 | lib/audit.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
 | prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps

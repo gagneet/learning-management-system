@@ -8,7 +8,7 @@
       "tag": "todays-sessions",
       "layer": "frontend",
       "description": "/dashboard/supervisor/today: Today in the centre. Every tutor's sessions today with room, seats, status and what's",
-      "data_flow": "auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count;",
+      "data_flow": "auth() (CENTER_ADMIN / CENTER_SUPERVISOR; SUPER_ADMIN picks a centre) → loadTodaysSessions(null, centre) → centreDay / runSheetChecks → table; open help count;",
       "related": [
         "lib/tutoring/run-sheet.ts",
         "lib/tutoring/run-sheet-load.ts",
@@ -182,7 +182,7 @@
       "from": "app/dashboard/supervisor/today/page.tsx",
       "to": "loadTodaysSessions(null, centre)",
       "type": "data_flow",
-      "label": "auth() (CENTER_ADMIN / CENTER_SUPERVISOR) → loadTodaysSessions(null, centre)"
+      "label": "auth() (CENTER_ADMIN / CENTER_SUPERVISOR; SUPER_ADMIN picks a centre) → loadTodaysSessions(null, centre)"
     },
     {
       "from": "app/dashboard/supervisor/today/page.tsx",

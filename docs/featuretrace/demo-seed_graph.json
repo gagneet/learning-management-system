@@ -1,7 +1,7 @@
 {
   "tag": "demo-seed",
   "generated_by": "repolens featuretrace map",
-  "node_count": 9,
+  "node_count": 11,
   "nodes": [
     {
       "file": "prisma/seed-assessor-work.ts",
@@ -56,13 +56,30 @@
       "line_no": 1
     },
     {
+      "file": "prisma/seed-guard.ts",
+      "tag": "demo-seed",
+      "layer": "seed",
+      "description": "OPS-14: the seed deletes every row of ~50 tables, so it refuses when a real centre exists.",
+      "data_flow": "center.findMany (slug, name, settings) → seedGuard → stop before any delete, or run (global: every centre)",
+      "related": [
+        "prisma/seed.ts, scripts/seed-check.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/seed-guard.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
       "file": "scripts/seed-check.ts",
       "tag": "demo-seed",
       "layer": "script",
       "description": "R2-13: `npm run seed:check`, a read-only check that the seeded demo does not contradict itself.",
       "data_flow": "DATABASE_URL (refused for lms_production unless SEED_CHECK_ALLOW_PROD=1) → findMany only → pure checks → report,",
       "related": [
-        "prisma/seed.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts"
+        "prisma/seed.ts, prisma/seed-guard.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts"
       ],
       "toggle": null,
       "collections": [],
@@ -124,6 +141,21 @@
       "description": "A second live room: Teacher English (Daniel Wright) with three of his youngest students.",
       "data_flow": "tests → ENGLISH_LIVE · seedLiveSession(options) with a fake db (global)",
       "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/seed-guard.test.ts",
+      "tag": "demo-seed",
+      "layer": "test",
+      "description": "OPS-14: the seed refuses to wipe a database that holds a real (unmarked) centre.",
+      "data_flow": "fixtures → prisma/seed-guard.ts → refusal or null (global)",
+      "related": [
+        "prisma/seed-guard.ts, prisma/seed.ts, scripts/seed-check.ts"
+      ],
       "toggle": null,
       "collections": [],
       "tables": [],
@@ -202,6 +234,24 @@
       "label": ""
     },
     {
+      "from": "prisma/seed-guard.ts",
+      "to": "seedGuard",
+      "type": "data_flow",
+      "label": "center.findMany (slug, name, settings) → seedGuard"
+    },
+    {
+      "from": "prisma/seed-guard.ts",
+      "to": "stop before any delete, or run (global: every centre)",
+      "type": "data_flow",
+      "label": "seedGuard → stop before any delete, or run (global: every centre)"
+    },
+    {
+      "from": "prisma/seed-guard.ts",
+      "to": "prisma/seed.ts, scripts/seed-check.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "scripts/seed-check.ts",
       "to": "findMany only",
       "type": "data_flow",
@@ -221,7 +271,7 @@
     },
     {
       "from": "scripts/seed-check.ts",
-      "to": "prisma/seed.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts",
+      "to": "prisma/seed.ts, prisma/seed-guard.ts, prisma/seed-demo-term.ts, prisma/seed-demo-extras.ts, lib/tutoring/plan.ts",
       "type": "related",
       "label": ""
     },
@@ -272,6 +322,24 @@
       "to": "ENGLISH_LIVE · seedLiveSession(options) with a fake db (global)",
       "type": "data_flow",
       "label": "tests → ENGLISH_LIVE · seedLiveSession(options) with a fake db (global)"
+    },
+    {
+      "from": "tests/api/seed-guard.test.ts",
+      "to": "prisma/seed-guard.ts",
+      "type": "data_flow",
+      "label": "fixtures → prisma/seed-guard.ts"
+    },
+    {
+      "from": "tests/api/seed-guard.test.ts",
+      "to": "refusal or null (global)",
+      "type": "data_flow",
+      "label": "prisma/seed-guard.ts → refusal or null (global)"
+    },
+    {
+      "from": "tests/api/seed-guard.test.ts",
+      "to": "prisma/seed-guard.ts, prisma/seed.ts, scripts/seed-check.ts",
+      "type": "related",
+      "label": ""
     },
     {
       "from": "tests/demo-seed.spec.ts",

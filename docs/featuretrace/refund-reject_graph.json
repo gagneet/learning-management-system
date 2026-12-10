@@ -1,7 +1,7 @@
 {
   "tag": "refund-reject",
   "generated_by": "repolens featuretrace map",
-  "node_count": 5,
+  "node_count": 6,
   "nodes": [
     {
       "file": "app/api/finance/_lib/shared.ts",
@@ -65,6 +65,21 @@
       "tables": [],
       "tests": [],
       "line_no": 2
+    },
+    {
+      "file": "tests/api/refund-centre-admin.test.ts",
+      "tag": "refund-reject",
+      "layer": "test",
+      "description": "OPS-13: a centre admin approves and rejects refunds in their centre (never their own",
+      "data_flow": "tests → POST /api/finance/refunds/[id]/{approve,reject} → approveRefund / rejectRefund (centre-scoped)",
+      "related": [
+        "lib/rbac.ts, app/api/finance/refunds/[id]/approve/route.ts, app/api/finance/refunds/[id]/reject/route.ts"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
     },
     {
       "file": "tests/api/refund-reject.test.ts",
@@ -154,6 +169,24 @@
       "to": "reject route (centre-scoped)",
       "type": "data_flow",
       "label": "RejectRefundButton → reject route (centre-scoped)"
+    },
+    {
+      "from": "tests/api/refund-centre-admin.test.ts",
+      "to": "POST /api/finance/refunds/[id]/{approve,reject}",
+      "type": "data_flow",
+      "label": "tests → POST /api/finance/refunds/[id]/{approve,reject}"
+    },
+    {
+      "from": "tests/api/refund-centre-admin.test.ts",
+      "to": "approveRefund / rejectRefund (centre-scoped)",
+      "type": "data_flow",
+      "label": "POST /api/finance/refunds/[id]/{approve,reject} → approveRefund / rejectRefund (centre-scoped)"
+    },
+    {
+      "from": "tests/api/refund-centre-admin.test.ts",
+      "to": "lib/rbac.ts, app/api/finance/refunds/[id]/approve/route.ts, app/api/finance/refunds/[id]/reject/route.ts",
+      "type": "related",
+      "label": ""
     },
     {
       "from": "tests/api/refund-reject.test.ts",
