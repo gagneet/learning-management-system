@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Legal pages (WEB-8): `/privacy` and `/terms` no longer cite FERPA (a US law) or promise a 7-year audit-log retention the
+  product does not enforce; they now say audit logs are kept and no screen deletes them.
+
 ### Added
 - **Online lesson for students** (LP-3): a level lesson with a lesson plan has **Learn the lesson**, on the lesson page in
   **My Assessment** and on the **Now** box of a session. It runs **Learn** → **See it** (worked examples, **Show the
