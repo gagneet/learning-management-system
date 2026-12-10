@@ -107,6 +107,10 @@ describe("MiddleHome (9–13)", () => {
     expect(text(html)).toContain("repaired with a catch-up");
     expect(text(html)).not.toContain("group goal");
   });
+  it("review 3 (M-4): one grid column below 1024 px, and the Continue label can shrink, so the page fits 390 px", () => {
+    expect(html).toMatch(/<div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-/);
+    expect(html).toMatch(/<span class="min-w-0 truncate">Continue: Sound game<\/span>/);
+  });
   it("no XP, leaderboard or streak", () => {
     expect(text(html)).not.toMatch(NO_REWARD_NOISE);
   });
@@ -187,6 +191,9 @@ describe("TeenHome (14+)", () => {
     expect(html).toMatch(/href="\/dashboard\/student\/goals"[^>]*>Edit/);
     expect(t).toContain("Private feedback");
     expect(html).toMatch(/lucide-lock/);
+  });
+  it("review 3 (M-5): one grid column below 1024 px, so the subjects table scrolls inside its card on a phone", () => {
+    expect(html).toMatch(/<div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-/);
   });
   it("no XP, leaderboard or streak", () => {
     expect(t).not.toMatch(NO_REWARD_NOISE);

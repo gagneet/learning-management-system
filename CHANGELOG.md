@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Student screens on a phone, and progress bars in dark theme** (review 3, M-4, M-5, M-8, M-9): Home for ages 9–13
+  and 14+ fits a 390 px phone (the page grid grew to the Continue button or the Subjects table: 675 and 583 px). The
+  ages 9–13 top bar puts every tab under **Menu** on a phone and keeps the help button there (**Help**); it was hidden
+  below 640 px. In dark theme, lessons still to come in a level bar or on the 5–8 stepping stones are darker than the
+  lessons done (they were a fixed light grey or white).
+
 ### Added
 - **English practice bank** (LP-14, parts 1–2: Foundation to Year 6): each English step has its own practice questions
   (at least six), kept apart from its Quick Check. The lesson pack's **Stretch** tier and the **Practice Sheet** take

@@ -65,7 +65,7 @@ The page says **Hey** and your first name, "ready for today?". Under it is today
 - **Our group goal** shows a goal your whole group is working on together, if your tutor has set one.
 - **Weekly run** shows the weeks you came to a lesson. A missed week can be repaired with a catch-up lesson.
 
-The tabs across the top are **Today**, **My Sessions**, **Homework**, **My Goals** and **My Achievements**. **My Achievements** only shows if your centre uses rewards. **More** holds **Browse Courses**, **Catch-ups** and **My Assessment**. The red **Ask for help** button is at the top right.
+The tabs across the top are **Today**, **My Sessions**, **Homework**, **My Goals** and **My Achievements**. **My Achievements** only shows if your centre uses rewards. **More** holds **Browse Courses**, **Catch-ups** and **My Assessment**. The red **Ask for help** button is at the top right. On a phone, every tab sits under **Menu** and the button says **Help**.
 
 ### Ages 14 and over
 
@@ -159,7 +159,7 @@ Things that help:
 
 You can ask for help while you are in a live lesson.
 
-1. Press **Help** (ages 5 to 8), **Ask for help** (ages 9 to 13) or **Request Help** (ages 14 and over). You can also press **I need help** in the **Stuck?** box on your lesson page.
+1. Press **Help** (ages 5 to 8), **Ask for help** (ages 9 to 13; **Help** on a phone) or **Request Help** (ages 14 and over). You can also press **I need help** in the **Stuck?** box on your lesson page.
 2. Ages 5 to 8 can tap a picture: **I'm stuck**, **I can't read it**, **Computer problem** or **I've finished**. You don't have to.
 3. Older students can type what they need help with. This is optional.
 4. Press **I need help**.
