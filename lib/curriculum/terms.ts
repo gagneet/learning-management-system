@@ -38,6 +38,11 @@ export const TERMS = {
   workedSolution: "Worked solution",
   /** What the tutor teaches a step's lesson from: objective, worked examples, practice, timings. */
   lessonPlan: "Lesson plan",
+  /** The printed pack for a lesson (LP-4): the tutor's plan, a worksheet in three tiers and its answer key. */
+  lessonPack: "Lesson pack",
+  /** The worksheet's three tiers, easiest first. */
+  packTier: { gettingThere: "Getting there", onTrack: "On track", stretch: "Stretch" },
+
   /** The student's online lesson (LP-3), in order: the explanation, the worked examples, one guided question. */
   learn: "Learn",
   seeIt: "See it",

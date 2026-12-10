@@ -1,7 +1,7 @@
 {
   "tag": "lesson-plans",
   "generated_by": "repolens featuretrace map",
-  "node_count": 38,
+  "node_count": 41,
   "nodes": [
     {
       "file": "app/api/v1/lesson-plans/[lessonId]/route.ts",
@@ -158,7 +158,7 @@
       "file": "app/dashboard/tutor/skill-map/page.tsx",
       "tag": "lesson-plans",
       "layer": "frontend",
-      "description": "LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own.",
+      "description": "LP-2: each step shows the lesson plan the tutor's centre uses (its own copy wins), and prints it on its own; LP-4: and its Lesson pack (staff only).",
       "data_flow": "auth() → effectiveSteps (code steps with the admin's stored wording; global platform content, no centre data) → step cards, one paper or one Practice Sheet",
       "related": [
         "lib/curriculum/index.ts",
@@ -172,6 +172,25 @@
         "tests/api/skill-map.test.ts"
       ],
       "line_no": 2
+    },
+    {
+      "file": "components/curriculum/LessonPackView.tsx",
+      "tag": "lesson-plans",
+      "layer": "frontend",
+      "description": "The paper lesson pack (LP-4): student copy = worksheet in three tiers; answer copy (staff only) = tutor plan + worksheet with the key.",
+      "data_flow": "Skill Map page (staff only, ?pack=) → plan resolved for the centre + step → packWorksheet → print (A4, same CSS as the Practice Sheet) (centre-scoped)",
+      "related": [
+        "lib/curriculum/paper-pack.ts",
+        "components/curriculum/LessonPlanView.tsx",
+        "app/dashboard/tutor/skill-map/page.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/paper-pack.test.ts"
+      ],
+      "line_no": 1
     },
     {
       "file": "components/curriculum/LessonPlanButton.tsx",
@@ -306,6 +325,25 @@
       "tables": [],
       "tests": [
         "tests/api/lesson-plan.test.ts"
+      ],
+      "line_no": 1
+    },
+    {
+      "file": "lib/curriculum/paper-pack.ts",
+      "tag": "lesson-plans",
+      "layer": "domain",
+      "description": "The paper lesson pack's worksheet (LP-4): three tiers from the plan's practice and the step's questions.",
+      "data_flow": "LessonPlan (resolved for the centre) + StepDef.items(variant) → packWorksheet → LessonPackView (global)",
+      "related": [
+        "lib/curriculum/lesson-plan.ts",
+        "lib/curriculum/skill-map.ts",
+        "components/curriculum/LessonPackView.tsx"
+      ],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [
+        "tests/api/paper-pack.test.ts"
       ],
       "line_no": 1
     },
@@ -642,6 +680,23 @@
       "description": "LP-1: one LessonPlan shape, validated, stored in AgeAssessmentLesson.contentData; platform plans in code.",
       "data_flow": "tests → parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)",
       "related": [],
+      "toggle": null,
+      "collections": [],
+      "tables": [],
+      "tests": [],
+      "line_no": 1
+    },
+    {
+      "file": "tests/api/paper-pack.test.ts",
+      "tag": "lesson-plans",
+      "layer": "test",
+      "description": "LP-4: the paper lesson pack (worksheet in three tiers, answer key, tutor plan) and who may print the answers.",
+      "data_flow": "tests → packWorksheet · LessonPackView · Skill Map page (pack=) (global)",
+      "related": [
+        "lib/curriculum/paper-pack.ts",
+        "components/curriculum/LessonPackView.tsx",
+        "app/dashboard/tutor/skill-map/page.tsx"
+      ],
       "toggle": null,
       "collections": [],
       "tables": [],
@@ -1004,6 +1059,42 @@
       "label": ""
     },
     {
+      "from": "components/curriculum/LessonPackView.tsx",
+      "to": "plan resolved for the centre + step",
+      "type": "data_flow",
+      "label": "Skill Map page (staff only, ?pack=) → plan resolved for the centre + step"
+    },
+    {
+      "from": "components/curriculum/LessonPackView.tsx",
+      "to": "packWorksheet",
+      "type": "data_flow",
+      "label": "plan resolved for the centre + step → packWorksheet"
+    },
+    {
+      "from": "components/curriculum/LessonPackView.tsx",
+      "to": "print (A4, same CSS as the Practice Sheet) (centre-scoped)",
+      "type": "data_flow",
+      "label": "packWorksheet → print (A4, same CSS as the Practice Sheet) (centre-scoped)"
+    },
+    {
+      "from": "components/curriculum/LessonPackView.tsx",
+      "to": "lib/curriculum/paper-pack.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPackView.tsx",
+      "to": "components/curriculum/LessonPlanView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "components/curriculum/LessonPackView.tsx",
+      "to": "app/dashboard/tutor/skill-map/page.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "components/curriculum/LessonPlanButton.tsx",
       "to": "GET /api/v1/lesson-plans/[lessonId]",
       "type": "data_flow",
@@ -1246,6 +1337,36 @@
     {
       "from": "lib/curriculum/lesson-plan.ts",
       "to": "lib/academic/curriculum.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/paper-pack.ts",
+      "to": "packWorksheet",
+      "type": "data_flow",
+      "label": "LessonPlan (resolved for the centre) + StepDef.items(variant) → packWorksheet"
+    },
+    {
+      "from": "lib/curriculum/paper-pack.ts",
+      "to": "LessonPackView (global)",
+      "type": "data_flow",
+      "label": "packWorksheet → LessonPackView (global)"
+    },
+    {
+      "from": "lib/curriculum/paper-pack.ts",
+      "to": "lib/curriculum/lesson-plan.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/paper-pack.ts",
+      "to": "lib/curriculum/skill-map.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "lib/curriculum/paper-pack.ts",
+      "to": "components/curriculum/LessonPackView.tsx",
       "type": "related",
       "label": ""
     },
@@ -1722,6 +1843,30 @@
       "to": "parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)",
       "type": "data_flow",
       "label": "tests → parseLessonPlan / studentView / lessonPlanOf / withPlan / platformPlanErrors / skillLessons (global)"
+    },
+    {
+      "from": "tests/api/paper-pack.test.ts",
+      "to": "packWorksheet · LessonPackView · Skill Map page (pack=) (global)",
+      "type": "data_flow",
+      "label": "tests → packWorksheet · LessonPackView · Skill Map page (pack=) (global)"
+    },
+    {
+      "from": "tests/api/paper-pack.test.ts",
+      "to": "lib/curriculum/paper-pack.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/paper-pack.test.ts",
+      "to": "components/curriculum/LessonPackView.tsx",
+      "type": "related",
+      "label": ""
+    },
+    {
+      "from": "tests/api/paper-pack.test.ts",
+      "to": "app/dashboard/tutor/skill-map/page.tsx",
+      "type": "related",
+      "label": ""
     },
     {
       "from": "tests/api/student-lesson-page.test.ts",

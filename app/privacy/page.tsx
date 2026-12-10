@@ -23,7 +23,8 @@ const CONTENTS = [
   { id: "children", label: "8. Children's privacy" },
   { id: "transfers", label: "9. International transfers" },
   { id: "changes", label: "10. Changes to this policy" },
-  { id: "contact", label: "11. Contact us" },
+  { id: "enquiries", label: "11. Enquiries and demo requests" },
+  { id: "contact", label: "12. Contact us" },
 ];
 
 const mail = (address: string) => (
@@ -200,7 +201,22 @@ export default function PrivacyPolicyPage() {
           </p>
         </DocSection>
 
-        <DocSection id="contact" title="11. Contact Us">
+        <DocSection id="enquiries" title="11. Enquiries and Demo Requests">
+          <p>
+            When you book a demo or send an enquiry from this website, we keep what you type in the form (your name, email, phone if you give it, your
+            child&apos;s school year, suburb or centre, and message), the time you agreed, and the internet address the request came from.
+          </p>
+          <Bullets
+            items={[
+              "We use it only to reply to you, arrange a demo, and stop spam.",
+              "Only the people who run AetherLearn see it. It does not go on a mailing list and is not sold or shared.",
+              <>To see, correct or delete it, email {mail("privacy@lms.gagneet.com")}.</>,
+            ]}
+          />
+          <p>We aim to handle your personal information in line with the Australian Privacy Principles.</p>
+        </DocSection>
+
+        <DocSection id="contact" title="12. Contact Us">
           <p>If you have questions or concerns about this Privacy Policy or our data practices, please contact us:</p>
           <Terms
             items={[
