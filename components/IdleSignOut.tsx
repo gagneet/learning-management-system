@@ -63,7 +63,7 @@ export default function IdleSignOut({ idleMs, warnMs, name }: { idleMs: number; 
             last.current = Date.now();
             setLeft(null);
           }}
-          className="mt-6 inline-flex min-h-16 w-full items-center justify-center rounded-xl bg-blue-700 px-6 text-xl font-semibold text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300"
+          className="mt-6 inline-flex min-h-16 w-full items-center justify-center rounded-xl bg-blue-700 px-6 text-xl font-semibold text-white hover:bg-blue-800"
         >
           I&apos;m here
         </button>

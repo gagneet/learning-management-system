@@ -130,7 +130,7 @@ export default function AccountMenu({
         aria-haspopup="true"
         className={
           variant === "sidebar"
-            ? `flex min-h-[58px] w-full items-center gap-2.5 rounded-lg px-2 py-3 text-left ${dark ? "text-white hover:bg-[#2A313C]" : "hover:bg-subtle dark:hover:bg-gray-700"}`
+            ? `flex min-h-[58px] w-full items-center gap-2.5 rounded-lg px-2 py-3 text-left ${dark ? "focus-light text-white hover:bg-[#2A313C]" : "hover:bg-subtle dark:hover:bg-gray-700"}`
             : "flex min-h-11 items-center gap-1.5 rounded-full p-0.5 hover:bg-subtle dark:hover:bg-gray-700"
         }
       >

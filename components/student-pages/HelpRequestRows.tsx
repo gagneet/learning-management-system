@@ -34,7 +34,7 @@ function Rows({ rows }: { rows: HelpRequestRow[] }) {
       {rows.map((r) => (
         <li
           key={r.id}
-          className="relative flex flex-col gap-1.5 border-t border-line-soft px-5 py-4 first:border-t-0 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-inset has-[.card-link:focus-visible]:ring-[var(--role,#0E7C86)] dark:border-gray-700"
+          className="relative flex flex-col gap-1.5 border-t border-line-soft px-5 py-4 first:border-t-0 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-inset has-[.card-link:focus-visible]:ring-[var(--role-ink)] dark:has-[.card-link:focus-visible]:ring-[var(--role-pill)] dark:border-gray-700"
         >
           <div className="flex items-start gap-3">
             <h3 className="min-w-0 flex-1">

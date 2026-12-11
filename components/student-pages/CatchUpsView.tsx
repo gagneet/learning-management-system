@@ -80,7 +80,7 @@ export default function CatchUpsView({
           {rows.map((r) => (
             <li
               key={r.id}
-              className={`relative flex flex-col gap-2 border px-5 py-4 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role,#0E7C86)] ${
+              className={`relative flex flex-col gap-2 border px-5 py-4 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role-ink)] dark:has-[.card-link:focus-visible]:ring-[var(--role-pill)] ${
                 young ? "rounded-card-young" : "rounded-card-student"
               } ${r.state === "done" ? "border-line-soft bg-paper dark:border-gray-700 dark:bg-gray-800/60" : "border-line bg-white dark:border-gray-700 dark:bg-gray-800"}`}
             >

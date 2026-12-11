@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Focus you can see and find (AUD-wcag-1, audit M1, M5, M7, Low 6). The focus ring is now solid: the role's ink colour
+  on light pages, and its light pill colour in Dark and in the teen sidebar, at least 3:1 in Light, Gray and Dark
+  (it was the role colour at 40 %, 1.3–1.9:1). Fifteen controls that drew their own faint ring now use it, as do
+  notification items in the bell, the auto-graded switch and "Jump to a page". Focus scrolled into view now clears the
+  sticky top bar, the parent and 9–13 headers, and the 5–8 rail (`scroll-padding`).
+
 ### Security
 - Level Test can't be brute-forced (audit C-M1, C-L1, C-L2, AUD-security-6). Only staff record a Level Test attempt
   (`POST /api/v1/promotion-tests/[id]/attempts`); a student's own submit gets 403. Students and parents no longer see

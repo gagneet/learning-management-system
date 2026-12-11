@@ -87,7 +87,7 @@ const SWATCH: Record<NeedState, string> = { help: "#C2362B", idle: "#C0601A", st
 const STATES: NeedState[] = ["help", "idle", "stuck", "waiting", "on_track", "away", "done"];
 
 const CARD = "rounded-card border border-line bg-white dark:border-gray-700 dark:bg-gray-800";
-const BTN = "inline-flex h-8 items-center justify-center whitespace-nowrap rounded-lg border border-black/10 bg-white px-3 text-xs font-medium text-ink transition-colors duration-150 ease-out hover:bg-subtle focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/40 dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 [@media(pointer:coarse)]:h-11";
+const BTN = "inline-flex h-8 items-center justify-center whitespace-nowrap rounded-lg border border-black/10 bg-white px-3 text-xs font-medium text-ink transition-colors duration-150 ease-out hover:bg-subtle dark:border-gray-600 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 [@media(pointer:coarse)]:h-11";
 
 export function initials(name: string): string {
   return name
@@ -128,7 +128,7 @@ export function ConsoleTileButton({ tile: t, selected, onOpen }: { tile: Console
       data-testid="console-tile"
       aria-pressed={selected}
       onClick={() => onOpen(t)}
-      className={`flex h-full w-full flex-col gap-2.5 rounded-[14px] border-2 p-3.5 text-left text-ink transition-colors duration-150 ease-out focus:outline-none focus-visible:ring-[3px] focus-visible:ring-role-tutor/50 dark:text-white ${TILE_CLS[t.state]} ${
+      className={`flex h-full w-full flex-col gap-2.5 rounded-[14px] border-2 p-3.5 text-left text-ink transition-colors duration-150 ease-out dark:text-white ${TILE_CLS[t.state]} ${
         selected ? "ring-[3px] ring-role-tutor" : ""
       }`}
     >

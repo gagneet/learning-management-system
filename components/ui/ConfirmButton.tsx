@@ -15,7 +15,7 @@ export function confirmStep(open: boolean, event: ConfirmEvent): { open: boolean
   return { open: false, fire: event === "confirm" };
 }
 
-const base = "inline-flex min-h-9 items-center justify-center rounded-[10px] px-3 text-[13px] font-semibold disabled:opacity-60 [@media(pointer:coarse)]:min-h-11 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400";
+const base = "inline-flex min-h-9 items-center justify-center rounded-[10px] px-3 text-[13px] font-semibold disabled:opacity-60 [@media(pointer:coarse)]:min-h-11";
 
 /**
  * Two-step button for a destructive or one-way action. The question names the thing and, if it can't be undone, says so

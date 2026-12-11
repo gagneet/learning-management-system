@@ -79,7 +79,7 @@ export default function SideNav({ user, dark = false }: { user: ShellUser; dark?
 
   const body = (
     <>
-      <div className="flex items-center justify-between">
+      <div className={`flex items-center justify-between ${dark ? "focus-light" : ""}`}>
         <Link href={roleHome(user.role)} aria-label="AetherLearn home" className={`mx-2 mb-1.5 inline-flex min-h-11 items-center rounded-md ${dark ? "rounded-lg bg-white px-2 py-1" : ""}`}>
           <Image src="/aetherlearn-header-logo.png" alt="AetherLearn" width={152} height={38} className="h-[38px] w-auto" priority />
         </Link>
@@ -94,7 +94,7 @@ export default function SideNav({ user, dark = false }: { user: ShellUser; dark?
           {showCentre ? ` · ${user.centreName}` : ""}
         </span>
       </p>
-      <nav aria-label="Main" className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+      <nav aria-label="Main" className={`-mx-1 min-h-0 flex-1 overflow-y-auto px-1 ${dark ? "focus-light" : ""}`}>
         <NavLinks items={items} current={current} dark={dark} />
       </nav>
       <div className={`mt-2 border-t pt-1 ${dark ? "border-[#2A313C]" : "border-line dark:border-gray-700"}`}>

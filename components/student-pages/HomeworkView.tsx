@@ -53,7 +53,7 @@ export default function HomeworkView({
           {rows.map((h) => (
             <li
               key={h.id}
-              className="relative grid grid-cols-1 gap-2 border-t border-[#EEF2F1] py-4 first:border-t-0 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role,#0E7C86)] sm:grid-cols-[minmax(0,1fr)_160px_130px] sm:items-center sm:gap-4 dark:border-gray-700"
+              className="relative grid grid-cols-1 gap-2 border-t border-[#EEF2F1] py-4 first:border-t-0 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role-ink)] dark:has-[.card-link:focus-visible]:ring-[var(--role-pill)] sm:grid-cols-[minmax(0,1fr)_160px_130px] sm:items-center sm:gap-4 dark:border-gray-700"
             >
               <div className="flex min-w-0 flex-col gap-0.5">
                 <h2 className="min-w-0">

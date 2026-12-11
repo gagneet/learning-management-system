@@ -65,7 +65,7 @@ function UpcomingItem({ s, young }: { s: UpcomingRow; young: boolean }) {
   const joinCls =
     "relative z-10 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-role-student px-4 text-sm font-semibold text-white hover:bg-[#0B6A73]";
   return (
-    <li className="relative grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-line-soft px-5 py-4 first:border-t-0 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-inset has-[.card-link:focus-visible]:ring-[var(--role,#0E7C86)] sm:grid-cols-[88px_minmax(0,1fr)_auto] sm:items-center dark:border-gray-700">
+    <li className="relative grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-line-soft px-5 py-4 first:border-t-0 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-inset has-[.card-link:focus-visible]:ring-[var(--role-ink)] dark:has-[.card-link:focus-visible]:ring-[var(--role-pill)] sm:grid-cols-[88px_minmax(0,1fr)_auto] sm:items-center dark:border-gray-700">
       <span className="font-mono text-sm text-ink-2 dark:text-gray-300">{s.timeText}</span>
       <div className="flex min-w-0 flex-col gap-1">
         <h4 className="min-w-0">
@@ -155,7 +155,7 @@ export default function SessionsView({
               return (
                 <li
                   key={s.id}
-                  className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-line-soft px-5 py-3.5 first:border-t-0 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-inset has-[.card-link:focus-visible]:ring-[var(--role,#0E7C86)] dark:border-gray-700"
+                  className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-line-soft px-5 py-3.5 first:border-t-0 has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-inset has-[.card-link:focus-visible]:ring-[var(--role-ink)] dark:has-[.card-link:focus-visible]:ring-[var(--role-pill)] dark:border-gray-700"
                 >
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <h3 className="min-w-0">

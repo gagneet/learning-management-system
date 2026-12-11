@@ -94,7 +94,7 @@ function KpiTile({ k }: { k: Kpi }) {
     <article
       title={k.hint}
       className={`relative flex flex-col gap-1.5 rounded-[14px] border border-line bg-white px-[18px] py-4 dark:border-gray-700 dark:bg-gray-800 ${
-        k.href ? "transition-colors duration-150 ease-out hover:border-line-hover has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role,#C0601A)] dark:hover:border-gray-500" : ""
+        k.href ? "transition-colors duration-150 ease-out hover:border-line-hover has-[.card-link:focus-visible]:ring-[3px] has-[.card-link:focus-visible]:ring-[var(--role-ink)] dark:has-[.card-link:focus-visible]:ring-[var(--role-pill)] dark:hover:border-gray-500" : ""
       }`}
     >
       <p className="text-xs text-ink-2 dark:text-gray-300">
