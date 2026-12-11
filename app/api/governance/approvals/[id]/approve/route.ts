@@ -14,7 +14,7 @@ import { roleChangeBlock, roleChangeOf } from "@/lib/staff";
 import { parseRequestBody } from "@/lib/api-utils";
 import { Role } from "@prisma/client";
 import { approveRefund, clientIp, errorToResponse } from "@/app/api/finance/_lib/shared";
-import { applySuggestion, canDecideSuggestion, notifySuggestionDecided, prepareSuggestion } from "@/lib/curriculum/lesson-suggestions";
+import { applySuggestion, canDecideSuggestion, notifySuggestionDecided, prepareSuggestion, settleSuggestion } from "@/lib/curriculum/lesson-suggestions";
 
 /**
  * POST /api/governance/approvals/[id]/approve
@@ -140,6 +140,8 @@ export async function POST(
         return NextResponse.json({ error: `The suggestion could not be applied (${why}). It is still waiting.` }, { status: 409 });
       }
       await auditUpdate(...who, "AgeAssessmentLesson", applied.lessonId, applied.save.before, { action: "ACCEPT_SUGGESTION", approvalId: approval.id, ...applied.save.after }, approval.centreId, clientIp(request));
+      // NOT-10: only now (applied, so it stays accepted) do the leaders' "suggested" notices settle.
+      await settleSuggestion(approval.id);
     }
 
     if (roleMove && flipped.roleApplied) {

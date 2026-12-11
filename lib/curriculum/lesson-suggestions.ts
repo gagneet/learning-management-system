@@ -12,7 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { canEditCurriculumRow } from "@/lib/academic/curriculum";
 import { createNotification } from "@/lib/notifications";
-import { notify, notifyAll } from "@/lib/notifications-db";
+import { notify, notifyAll, settleNotifications } from "@/lib/notifications-db";
 import { parseCentreLessonInput, rewordQuestions, type CentreLessonInput } from "./centre-lessons";
 import { copyLessonToCentre, saveCentreLesson, type SaveResult } from "./centre-lessons-db";
 
@@ -47,8 +47,17 @@ export async function notifySuggestionArrived(s: { approvalId: string; centreId:
   return notifyAll(people.map((p) => createNotification("LESSON_SUGGESTION_RECEIVED", p.id, data)));
 }
 
-/** Tells the tutor the decision and the decider's comment. Callers call it once, after their atomic PENDING flip. */
-export function notifySuggestionDecided(
+/**
+ * NOT-10: the arrival notice is read for every decider once the suggestion is decided. Decline passes its transaction
+ * (atomic with the flip); accept calls it after the change is applied, because a failed apply puts the request back to
+ * Waiting and the notice must stay open then.
+ */
+export function settleSuggestion(approvalId: string, db?: Parameters<typeof settleNotifications>[3]): Promise<number> {
+  return settleNotifications("LESSON_SUGGESTION_RECEIVED", "approvalId", [approvalId], db);
+}
+
+/** Tells the tutor the decision and the decider's comment. Callers call it once, after their atomic PENDING flip. Never throws. */
+export async function notifySuggestionDecided(
   approval: { id: string; requestedById: string; metadata: unknown },
   decision: "accepted" | "declined",
   deciderName: string,

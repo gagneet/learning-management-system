@@ -10,7 +10,7 @@
 //          lib/tutoring/levels.ts
 import { noticeLabel } from "@/lib/absences";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import type { PlanItemKind } from "@prisma/client";
 import { CalendarDays, ClipboardCheck, ExternalLink, Play, Printer, Video } from "lucide-react";
 import { auth } from "@/lib/auth";
@@ -62,7 +62,8 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
       },
     },
   });
-  if (!s) notFound();
+  // NOT-10: a session that is gone (an old "Session not started" link) opens My Sessions with a banner.
+  if (!s) redirect("/dashboard/tutor/sessions?gone=1");
   if (s.tutorId !== user.id) redirect("/dashboard"); // own sessions only
 
   // Level label (staff view) of the lesson each plan was built from

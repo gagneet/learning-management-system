@@ -13,7 +13,7 @@ import { validateCentreAccess } from "@/lib/tenancy";
 import { auditReject } from "@/lib/audit";
 import { parseRequestBody } from "@/lib/api-utils";
 import { Role } from "@prisma/client";
-import { canDecideSuggestion, notifySuggestionDecided } from "@/lib/curriculum/lesson-suggestions";
+import { canDecideSuggestion, notifySuggestionDecided, settleSuggestion } from "@/lib/curriculum/lesson-suggestions";
 import { clientIp, errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
@@ -91,6 +91,8 @@ export async function POST(
           data: { status: "REJECTED", approvedById: session.user.id, approvedAt: now },
         });
       }
+      // NOT-10: the leaders' "suggested" notices settle with the decision, in the same transaction.
+      if (res.count === 1 && approval.type === "LESSON_SUGGESTION") await settleSuggestion(approval.id, tx);
       return res.count === 1;
     });
 

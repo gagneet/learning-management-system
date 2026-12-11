@@ -28,6 +28,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tasks: WEB-9 to WEB-11 (signed-in visitors, feature screenshots, example report); NOT-9 points at LP-15; OPS-3 runs E2E
   against the demo database and OPS-14 part 2 happens at the move to production (owner, 2026-12-11).
 
+### Fixed
+- Notifications follow the data (NOT-10). A **Help requested** notification is marked read for everyone told once its
+  request moves on (acknowledged, being helped, helped, cancelled, or closed with its session); a **Session not started**
+  reminder once the session is started or resolved; a **Lesson change suggested** notice once the suggestion is decided.
+  Information (badges, reports, replies) is never marked read for the reader. A settled notification shows **Done** in
+  the bell. Opening an item someone already dealt with shows "Already dealt with: … by … at …" (help requests,
+  approvals); an item that no longer exists opens its list (**Help Requests**, **Approvals**, **My Sessions**) with a note
+  saying so, not a 404. New column `Notification.settledAt` (migration `20261216090000_notification_settled_at`). The demo seed clears old notifications and raises the live rooms' help
+  requests through the app's own function, so each tutor's bell matches their room (re-seed after deploying).
+
 ## [2.7.0] - 2026-12-10
 
 Centres copy, edit and write their own lessons, and tutors suggest changes (LP-5); English practice questions apart from the Quick Check, Foundation to Year 10 (LP-14); in-page confirmations, error and not-found pages, empty-state wording (NOT-4, NOT-5, NOT-8); parent and student screens fit phones and tablets (review 3); read-only approvals marked with who decides; a released session report in the demo; effect pinned for npm audit. Migration: `20261215090000_lesson_suggestion` (enum value). Re-seed: yes (demo session report).

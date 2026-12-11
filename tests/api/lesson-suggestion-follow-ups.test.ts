@@ -23,7 +23,7 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn((to: string) => { throw new 
 vi.mock("@/lib/academic/route-helpers", () => ({ centreTimezone: vi.fn(async () => "Australia/Sydney") }));
 vi.mock("@/lib/curriculum/plans", () => ({ PLATFORM_PLANS: {} }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn(), auditApprove: vi.fn(), auditReject: vi.fn() }));
-vi.mock("@/lib/notifications-db", () => ({ notify: vi.fn(async () => 1), notifyAll: vi.fn(async (rows: unknown[]) => rows.length) }));
+vi.mock("@/lib/notifications-db", () => ({ notify: vi.fn(async () => 1), notifyAll: vi.fn(async (rows: unknown[]) => rows.length), settleNotifications: vi.fn(async () => 0) }));
 vi.mock("@/lib/curriculum/centre-lessons-db", () => ({ copyLessonToCentre: vi.fn(), saveCentreLesson: vi.fn() }));
 vi.mock("@/lib/prisma", () => {
   const p = {

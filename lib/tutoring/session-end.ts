@@ -7,10 +7,12 @@
 //          lib/tutoring/session-expiry.ts
 //          components/tutoring/TutorConsole.tsx
 //          app/api/academic/sessions/[sessionId]/reopen/route.ts
+//          lib/help-requests-db.ts (NOT-10: open help closed through moveHelpRequests, which settles the tutor's notice)
 // Tests: tests/api/session-end.test.ts, tests/api/session-reopen.test.ts
 import type { Prisma, SessionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { OPEN_HELP_STATUSES } from "@/lib/help-requests";
+import { moveHelpRequests } from "@/lib/help-requests-db";
 
 /** What a student is told when their part of the session is over (plan items, help, photos). */
 export const ENDED_FOR_STUDENT = "Your tutor has finished this session for you.";
@@ -34,10 +36,7 @@ export async function endForStudent(
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.studentSessionEnrollment.updateMany({ where: { id: e.id, endedAt: null }, data: { endedAt: now, endedById: byId } });
     if (count !== 1) return null;
-    await tx.helpRequest.updateMany({
-      where: { sessionId: e.sessionId, studentId: e.studentId, status: { in: [...OPEN_HELP_STATUSES] } },
-      data: { status: "CANCELLED", resolvedAt: now },
-    });
+    await moveHelpRequests(tx, { sessionId: e.sessionId, studentId: e.studentId, status: { in: [...OPEN_HELP_STATUSES] } }, { status: "CANCELLED", resolvedAt: now });
     return now;
   });
 }
@@ -53,10 +52,7 @@ export async function endOpenEnrolments(db: Prisma.TransactionClient, sessionIds
     where: { sessionId: { in: sessionIds }, endedAt: null },
     data: { endedAt: now, endedById: byId },
   });
-  await db.helpRequest.updateMany({
-    where: { sessionId: { in: sessionIds }, status: { in: [...OPEN_HELP_STATUSES] } },
-    data: { status: "CANCELLED", resolvedAt: now },
-  });
+  await moveHelpRequests(db, { sessionId: { in: sessionIds }, status: { in: [...OPEN_HELP_STATUSES] } }, { status: "CANCELLED", resolvedAt: now });
 }
 
 export type ReopenCheck = { ok: true; until: Date | null } | { ok: false; error: string };
