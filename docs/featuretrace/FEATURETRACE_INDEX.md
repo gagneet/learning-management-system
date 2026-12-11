@@ -16,6 +16,7 @@
 | `assessor-turnaround` | 3 | domain, router | — | — |
 | `attendance-marking` | 4 | domain, frontend, test | — | — |
 | `audit-ip` | 2 | domain, test | — | — |
+| `awards-catalogue` | 6 | domain, frontend, router, test | — | — |
 | `badges` | 4 | domain, seed, test | — | — |
 | `booking-conflicts` | 12 | domain, frontend, router, seed, test, unknown | — | — |
 | `carry-over` | 5 | frontend, router, service, test | — | — |
@@ -35,6 +36,7 @@
 | `forgot-password` | 5 | frontend, router, service, test | — | — |
 | `gamification` | 14 | config, frontend, router, service, test | — | — |
 | `governance` | 2 | frontend | — | — |
+| `group-goals` | 5 | domain, frontend, router, test | — | — |
 | `help-inbox` | 6 | domain, frontend, test | — | — |
 | `help-queue` | 5 | frontend, test | — | — |
 | `help-request` | 16 | domain, frontend, router, service, test | — | — |
@@ -42,6 +44,7 @@
 | `idle-signout` | 3 | frontend | — | — |
 | `lesson-builder` | 2 | frontend | — | — |
 | `lesson-plans` | 66 | domain, frontend, router, seed, service, test | — | — |
+| `level-test-edit` | 4 | domain, frontend, router, test | — | — |
 | `level-test-integrity` | 5 | domain, router, test | — | — |
 | `list-toolkit` | 22 | domain, frontend, test | — | — |
 | `marketing-site` | 47 | config, domain, frontend, router, service, test, unknown | — | — |
@@ -62,7 +65,7 @@
 | `promotion-readiness` | 4 | domain, script, service | — | — |
 | `refund-reject` | 6 | frontend, router, service, test | — | — |
 | `reward-redemptions` | 8 | frontend, router, service, test | — | — |
-| `rewards` | 10 | domain, frontend, router, test | — | — |
+| `rewards` | 9 | domain, frontend, router, test | — | — |
 | `school-terms` | 5 | domain, frontend, router, test | — | — |
 | `session-close-settings` | 6 | domain, frontend, router, test | — | — |
 | `session-end` | 4 | router, service, test | — | — |
@@ -91,6 +94,7 @@
 | `tutor-courses` | 1 | frontend | — | — |
 | `tutor-marking` | 6 | domain, frontend, test | — | — |
 | `tutor-my-day` | 9 | domain, frontend, router, service, test | — | — |
+| `tutor-note-edit` | 4 | domain, frontend, router, test | — | — |
 | `tutor-promotion` | 4 | domain, frontend, test | — | — |
 | `tutor-resources` | 3 | frontend | — | — |
 | `tutor-session-views` | 3 | domain, frontend, test | — | — |

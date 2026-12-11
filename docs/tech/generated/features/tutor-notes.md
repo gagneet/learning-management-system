@@ -41,21 +41,19 @@ mindmap
       m31["AuditEvent (PostgreSQL table)"]
       m32["Center (PostgreSQL table)"]
     m33["Gaps"]
-      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
-      m35["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
-      m36["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/#91;id#93;/route.ts"]
-      m37["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/route.ts"]
+      m34["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/tutor-notes/route.ts"]
+      m35["DYNAMIC_HTTP_REQUEST app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClie"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:149 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:385, app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172 | ActivityLog, AuditEvent, Center, StudentSessionEnrollment, TutorNote, User | exact |
-| PATCH | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:116 | none found | AuditEvent, TutorNote | exact |
-| GET | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:14 | none found | Center, TutorNote, User | exact |
-| GET | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:22 | none found | Center, TutorNote, User | exact |
-| DELETE | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:264 | none found | AuditEvent, TutorNote | exact |
+| POST | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:150 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:393, app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172 | ActivityLog, AuditEvent, Center, StudentSessionEnrollment, TutorNote, User | exact |
+| PATCH | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:143 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013 | AuditEvent, Center, TutorNote, User | exact |
+| GET | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:22 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013 | Center, TutorNote, User | exact |
+| GET | `/api/v1/tutor-notes` | app/api/v1/tutor-notes/route.ts:23 | none found | Center, TutorNote, User | exact |
+| DELETE | `/api/v1/tutor-notes/{id}` | app/api/v1/tutor-notes/[id]/route.ts:181 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013 | AuditEvent, Center, TutorNote, User | exact |
 
 ## Pages
 
@@ -85,10 +83,8 @@ None found.
 
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/tutor-notes/[id]/route.ts | No static frontend caller was found for DELETE /api/v1/tutor-notes/{dynamic}. |
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/tutor-notes/[id]/route.ts | No static frontend caller was found for GET /api/v1/tutor-notes/{dynamic}. |
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/tutor-notes/[id]/route.ts | No static frontend caller was found for PATCH /api/v1/tutor-notes/{dynamic}. |
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/tutor-notes/route.ts | No static frontend caller was found for GET /api/v1/tutor-notes. |
+| DYNAMIC_HTTP_REQUEST | info | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013 | HTTP URL or method requires runtime values. |
 
 ## Debugging plan
 
@@ -98,11 +94,11 @@ Start with `repolens analyze --query tutor-notes`. If you add runtime telemetry,
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/tutor-notes` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:385 → app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172 → POST /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:149 → ActivityLog → AuditEvent → Center → StudentSessionEnrollment → TutorNote → User | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → PATCH /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:116 → AuditEvent → TutorNote | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → GET /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:14 → Center → TutorNote → User | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/tutor-notes` | feature endpoint | no static caller found → GET /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:22 → Center → TutorNote → User | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/v1/tutor-notes/{id}` | feature endpoint | no static caller found → DELETE /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:264 → AuditEvent → TutorNote | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/tutor-notes` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:393 → app/dashboard/tutor/students/[studentId]/promote/PromoteStudentClient.tsx:172 → POST /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:150 → ActivityLog → AuditEvent → Center → StudentSessionEnrollment → TutorNote → User | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/tutor-notes/{id}` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013 → PATCH /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:143 → AuditEvent → Center → TutorNote → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/tutor-notes/{id}` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013 → GET /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:22 → Center → TutorNote → User | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/tutor-notes` | feature endpoint | no static caller found → GET /api/v1/tutor-notes → app/api/v1/tutor-notes/route.ts:23 → Center → TutorNote → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/tutor-notes/{id}` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013 → DELETE /api/v1/tutor-notes/{id} → app/api/v1/tutor-notes/[id]/route.ts:181 → AuditEvent → Center → TutorNote → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

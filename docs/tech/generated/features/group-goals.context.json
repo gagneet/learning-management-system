@@ -12,14 +12,19 @@
         {
           "symbol": "POST",
           "file": "app/api/v1/group-goals/route.ts",
-          "line": 17
+          "line": 26
         }
       ],
-      "callers": [],
+      "callers": [
+        "components/rewards/GroupGoalForm.tsx:23"
+      ],
       "stores": [
         "AuditEvent",
+        "Center",
         "ClassCohort",
-        "GroupGoal"
+        "GroupGoal",
+        "Notification",
+        "User"
       ],
       "resolution": [
         "exact"
@@ -33,11 +38,31 @@
       "layer": "router"
     },
     {
+      "path": "components/rewards/GroupGoalForm.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "lib/academic/route-helpers.ts",
+      "layer": "service"
+    },
+    {
       "path": "lib/audit.ts",
       "layer": "service"
     },
     {
+      "path": "lib/notifications-db.ts",
+      "layer": "service"
+    },
+    {
+      "path": "lib/tutor-student-access.ts",
+      "layer": "service"
+    },
+    {
       "path": "prisma/migrations/20260412232000_baseline_existing_schema/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql",
       "layer": "model"
     },
     {
@@ -53,11 +78,27 @@
       "layer": "model"
     },
     {
+      "path": "prisma/migrations/20261210100000_people_management/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261214090000_forgot_password/migration.sql",
+      "layer": "model"
+    },
+    {
+      "path": "prisma/migrations/20261216090000_notification_settled_at/migration.sql",
+      "layer": "model"
+    },
+    {
       "path": "prisma/schema.prisma",
       "layer": "model"
     }
   ],
   "stores": [
+    {
+      "name": "Center",
+      "kind": "postgres_table"
+    },
     {
       "name": "AuditEvent",
       "kind": "postgres_table"
@@ -67,19 +108,20 @@
       "kind": "postgres_table"
     },
     {
+      "name": "User",
+      "kind": "postgres_table"
+    },
+    {
       "name": "GroupGoal",
+      "kind": "postgres_table"
+    },
+    {
+      "name": "Notification",
       "kind": "postgres_table"
     }
   ],
   "calls_to_other_groups": [],
-  "gaps": [
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
-      "message": "No static frontend caller was found for POST /api/v1/group-goals.",
-      "evidence": "app/api/v1/group-goals/route.ts"
-    }
-  ],
+  "gaps": [],
   "debugging": {
     "mode": "static guidance; no code or production instrumentation is installed",
     "impact_query": "repolens analyze --query group-goals",
@@ -89,21 +131,29 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "no static caller found",
+          "components/rewards/GroupGoalForm.tsx:23",
           "POST /api/v1/group-goals",
-          "app/api/v1/group-goals/route.ts:17",
+          "app/api/v1/group-goals/route.ts:26",
           "AuditEvent",
+          "Center",
           "ClassCohort",
-          "GroupGoal"
+          "GroupGoal",
+          "Notification",
+          "User"
         ],
-        "caller_locations": [],
+        "caller_locations": [
+          "components/rewards/GroupGoalForm.tsx:23"
+        ],
         "handler_locations": [
-          "app/api/v1/group-goals/route.ts:17"
+          "app/api/v1/group-goals/route.ts:26"
         ],
         "stores": [
           "AuditEvent",
+          "Center",
           "ClassCohort",
-          "GroupGoal"
+          "GroupGoal",
+          "Notification",
+          "User"
         ],
         "resolution": [
           "exact"
@@ -111,9 +161,7 @@
         "first_check": "the client and handler locations, then each store boundary"
       }
     ],
-    "diagnostics": [
-      "API_HANDLER_WITHOUT_STATIC_CALLER"
-    ],
+    "diagnostics": [],
     "safe_runtime_fields_if_instrumented": [
       "trace or request id",
       "route template",

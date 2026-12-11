@@ -4,15 +4,21 @@ A comprehensive web-based platform for managing courses, users, and learning con
 
 ## Release status
 
-**Current version: `2.10.0`** (released 2026-12-11). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
+**Current version: `2.11.0`** (released 2026-12-11). The version also shows in the app footer and at `/api/health`. See the [CHANGELOG](CHANGELOG.md) and [GitHub releases](https://github.com/gagneet/learning-management-system/releases).
 
 | Line | Tags | What it is |
 |------|------|------------|
-| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0`, `v2.7.0`, `v2.8.0`, `v2.8.1`, `v2.9.0`, `v2.10.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
+| 2.x | `v2.0.0`, `v2.1.0`, `v2.1.1`, `v2.2.0`, `v2.2.1`, `v2.2.2`, `v2.3.0`, `v2.4.0`, `v2.5.0`, `v2.6.0`, `v2.7.0`, `v2.8.0`, `v2.8.1`, `v2.9.0`, `v2.10.0`, `v2.11.0` (pre-releases `v2.0.0-beta.1` – `v2.0.0-beta.9`) | The AetherLearn redesign: design tokens, app shell, the designed screens, the Assessor role, mastery-only XP, and follow-ups (parent absence reporting, supervisor money switch, client-IP hardening, demo data, supervisor report export, a realistic demo term, Today's Sessions and session expiry, the all-roles workflow review: ending, wrapping up, reopening and reporting a session, carry-over, flexible pass marks, booking clashes, centre time, parent session view) |
 | 1.x | `v1.0.0` – `v1.18.1` | The original build: Phase 1 tutoring platform, tutoring core (TC-0–TC-10), finance, tickets, governance, gamification, UX-1–UX-8 |
 | 0.x | `v0.1.0` – `v0.5.0` | Early development (Feb 2026) |
 
 Fixes to 2.0 ship as `2.0.N`, new features as `2.N.0`.
+
+### New in 2.11.0
+- **Prize catalogue** (centre admins, supervisors): add, edit, archive and put back the prizes students spend Mastery points on.
+- **Edit or delete a tutor note**: on a student's **Notes** tab; only the author edits, leaders may delete.
+- **Edit a Level Test**: leaders and the super admin edit a test's settings and questions; a leader's edit of a platform test saves the centre's own copy; recorded attempts never change.
+- **Group goals**: a tutor sets one shared weekly target for a class on the session page; students see the group's progress. Weeks run Monday to Sunday in the centre's time.
 
 ### New in 2.10.0
 - **Who sees which students**: a centre switch, Centre Settings → Staff access → **Tutors see only their own students** (centre admins and supervisors). Off by default: tutors open any student in the centre. On: a tutor sees only the students they teach; leaders and the assessor always see the whole centre.

@@ -16,7 +16,7 @@
         }
       ],
       "callers": [
-        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360"
+        "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:368"
       ],
       "stores": [
         "AuditEvent",
@@ -119,6 +119,12 @@
       "severity": "info",
       "message": "No static frontend caller was found for GET /api/v1/student-traits.",
       "evidence": "app/api/v1/student-traits/route.ts"
+    },
+    {
+      "code": "DYNAMIC_HTTP_REQUEST",
+      "severity": "info",
+      "message": "HTTP URL or method requires runtime values.",
+      "evidence": "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013"
     }
   ],
   "debugging": {
@@ -130,7 +136,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360",
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:368",
           "POST /api/v1/student-traits",
           "app/api/v1/student-traits/route.ts:14",
           "AuditEvent",
@@ -140,7 +146,7 @@
           "User"
         ],
         "caller_locations": [
-          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360"
+          "app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:368"
         ],
         "handler_locations": [
           "app/api/v1/student-traits/route.ts:14"
@@ -185,7 +191,8 @@
       }
     ],
     "diagnostics": [
-      "API_HANDLER_WITHOUT_STATIC_CALLER"
+      "API_HANDLER_WITHOUT_STATIC_CALLER",
+      "DYNAMIC_HTTP_REQUEST"
     ],
     "safe_runtime_fields_if_instrumented": [
       "trace or request id",

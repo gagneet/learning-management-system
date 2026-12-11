@@ -70,7 +70,7 @@
         }
       ],
       "callers": [
-        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:733"
+        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:743"
       ],
       "stores": [
         "AgePromotionTest",
@@ -89,11 +89,14 @@
         {
           "symbol": "PATCH",
           "file": "app/api/v1/promotion-tests/[id]/route.ts",
-          "line": 117
+          "line": 123
         }
       ],
-      "callers": [],
+      "callers": [
+        "app/admin/assessments/[levelId]/LevelTestEditForm.tsx:97"
+      ],
       "stores": [
+        "AgePromotionAttempt",
         "AgePromotionTest",
         "AuditEvent"
       ],
@@ -128,7 +131,7 @@
         {
           "symbol": "GET",
           "file": "app/api/v1/promotion-tests/[id]/route.ts",
-          "line": 36
+          "line": 33
         }
       ],
       "callers": [],
@@ -144,6 +147,10 @@
   "files": [
     {
       "path": "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx",
+      "layer": "frontend"
+    },
+    {
+      "path": "app/admin/assessments/[levelId]/LevelTestEditForm.tsx",
       "layer": "frontend"
     },
     {
@@ -294,12 +301,6 @@
     {
       "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
       "severity": "info",
-      "message": "No static frontend caller was found for PATCH /api/v1/promotion-tests/{dynamic}.",
-      "evidence": "app/api/v1/promotion-tests/[id]/route.ts"
-    },
-    {
-      "code": "API_HANDLER_WITHOUT_STATIC_CALLER",
-      "severity": "info",
       "message": "No static frontend caller was found for GET /api/v1/promotion-tests.",
       "evidence": "app/api/v1/promotion-tests/route.ts"
     }
@@ -387,7 +388,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:733",
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:743",
           "POST /api/v1/promotion-tests",
           "app/api/v1/promotion-tests/route.ts:134",
           "AgePromotionTest",
@@ -395,7 +396,7 @@
           "AuditEvent"
         ],
         "caller_locations": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:733"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:743"
         ],
         "handler_locations": [
           "app/api/v1/promotion-tests/route.ts:134"
@@ -415,17 +416,21 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "no static caller found",
+          "app/admin/assessments/[levelId]/LevelTestEditForm.tsx:97",
           "PATCH /api/v1/promotion-tests/{id}",
-          "app/api/v1/promotion-tests/[id]/route.ts:117",
+          "app/api/v1/promotion-tests/[id]/route.ts:123",
+          "AgePromotionAttempt",
           "AgePromotionTest",
           "AuditEvent"
         ],
-        "caller_locations": [],
+        "caller_locations": [
+          "app/admin/assessments/[levelId]/LevelTestEditForm.tsx:97"
+        ],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/route.ts:117"
+          "app/api/v1/promotion-tests/[id]/route.ts:123"
         ],
         "stores": [
+          "AgePromotionAttempt",
           "AgePromotionTest",
           "AuditEvent"
         ],
@@ -463,12 +468,12 @@
         "static_chain": [
           "no static caller found",
           "GET /api/v1/promotion-tests/{id}",
-          "app/api/v1/promotion-tests/[id]/route.ts:36",
+          "app/api/v1/promotion-tests/[id]/route.ts:33",
           "AgePromotionTest"
         ],
         "caller_locations": [],
         "handler_locations": [
-          "app/api/v1/promotion-tests/[id]/route.ts:36"
+          "app/api/v1/promotion-tests/[id]/route.ts:33"
         ],
         "stores": [
           "AgePromotionTest"

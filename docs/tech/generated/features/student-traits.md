@@ -32,13 +32,14 @@ mindmap
       m22["Center (PostgreSQL table)"]
     m23["Gaps"]
       m24["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/student-traits/route.ts"]
+      m25["DYNAMIC_HTTP_REQUEST app/dashboard/tutor/students/#91;studentId#93;/StudentProfileClie"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:14 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360 | AuditEvent, Center, Course, StudentStrengthWeakness, User | exact |
+| POST | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:14 | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:368 | AuditEvent, Center, Course, StudentStrengthWeakness, User | exact |
 | GET | `/api/v1/student-traits` | app/api/v1/student-traits/route.ts:92 | none found | Center, StudentStrengthWeakness, User | exact |
 
 ## Pages
@@ -64,6 +65,7 @@ None found.
 | Code | Severity | Evidence | Message |
 |---|---|---|---|
 | API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/student-traits/route.ts | No static frontend caller was found for GET /api/v1/student-traits. |
+| DYNAMIC_HTTP_REQUEST | info | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:1013 | HTTP URL or method requires runtime values. |
 
 ## Debugging plan
 
@@ -73,7 +75,7 @@ Start with `repolens analyze --query student-traits`. If you add runtime telemet
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/student-traits` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:360 → POST /api/v1/student-traits → app/api/v1/student-traits/route.ts:14 → AuditEvent → Center → Course → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/student-traits` | feature endpoint | app/dashboard/tutor/students/[studentId]/StudentProfileClient.tsx:368 → POST /api/v1/student-traits → app/api/v1/student-traits/route.ts:14 → AuditEvent → Center → Course → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/student-traits` | feature endpoint | no static caller found → GET /api/v1/student-traits → app/api/v1/student-traits/route.ts:92 → Center → StudentStrengthWeakness → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source

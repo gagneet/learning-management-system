@@ -13,26 +13,36 @@ mindmap
     m3["Code: router"]
       m4["app/api/v1/group-goals/route.ts"]
     m5["Code: service"]
-      m6["lib/audit.ts"]
-    m7["Code: model"]
-      m8["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
-      m9["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
-      m10["prisma/migrations/20261202150000_rewards_mastery/migration.sql"]
-      m11["prisma/migrations/20261202170000_rewards_keep_history/migration.sql"]
-      m12["prisma/schema.prisma"]
-    m13["Stores"]
-      m14["AuditEvent (PostgreSQL table)"]
-      m15["ClassCohort (PostgreSQL table)"]
-      m16["GroupGoal (PostgreSQL table)"]
-    m17["Gaps"]
-      m18["API_HANDLER_WITHOUT_STATIC_CALLER app/api/v1/group-goals/route.ts"]
+      m6["lib/academic/route-helpers.ts"]
+      m7["lib/audit.ts"]
+      m8["lib/notifications-db.ts"]
+      m9["lib/tutor-student-access.ts"]
+    m10["Code: model"]
+      m11["prisma/migrations/20260412232000_baseline_existing_schema/migration.sql"]
+      m12["prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migr"]
+      m13["prisma/migrations/20261201030000_tutoring_group_size/migration.sql"]
+      m14["prisma/migrations/20261202150000_rewards_mastery/migration.sql"]
+      m15["prisma/migrations/20261202170000_rewards_keep_history/migration.sql"]
+      m16["prisma/migrations/20261210100000_people_management/migration.sql"]
+      m17["prisma/migrations/20261214090000_forgot_password/migration.sql"]
+      m18["prisma/migrations/20261216090000_notification_settled_at/migration.sql"]
+      m19["prisma/schema.prisma"]
+    m20["Code: frontend"]
+      m21["components/rewards/GroupGoalForm.tsx"]
+    m22["Stores"]
+      m23["Center (PostgreSQL table)"]
+      m24["AuditEvent (PostgreSQL table)"]
+      m25["ClassCohort (PostgreSQL table)"]
+      m26["User (PostgreSQL table)"]
+      m27["GroupGoal (PostgreSQL table)"]
+      m28["Notification (PostgreSQL table)"]
 ```
 
 ## Endpoints
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| POST | `/api/v1/group-goals` | app/api/v1/group-goals/route.ts:17 | none found | AuditEvent, ClassCohort, GroupGoal | exact |
+| POST | `/api/v1/group-goals` | app/api/v1/group-goals/route.ts:26 | components/rewards/GroupGoalForm.tsx:23 | AuditEvent, Center, ClassCohort, GroupGoal, Notification, User | exact |
 
 ## Pages
 
@@ -43,18 +53,24 @@ None found.
 | File | Layer |
 |---|---|
 | app/api/v1/group-goals/route.ts | router |
+| components/rewards/GroupGoalForm.tsx | frontend |
+| lib/academic/route-helpers.ts | service |
 | lib/audit.ts | service |
+| lib/notifications-db.ts | service |
+| lib/tutor-student-access.ts | service |
 | prisma/migrations/20260412232000_baseline_existing_schema/migration.sql | model |
+| prisma/migrations/20261201020000_centre_curriculum_timezone_decimal_amounts/migration.sql | model |
 | prisma/migrations/20261201030000_tutoring_group_size/migration.sql | model |
 | prisma/migrations/20261202150000_rewards_mastery/migration.sql | model |
 | prisma/migrations/20261202170000_rewards_keep_history/migration.sql | model |
+| prisma/migrations/20261210100000_people_management/migration.sql | model |
+| prisma/migrations/20261214090000_forgot_password/migration.sql | model |
+| prisma/migrations/20261216090000_notification_settled_at/migration.sql | model |
 | prisma/schema.prisma | model |
 
 ## Gaps
 
-| Code | Severity | Evidence | Message |
-|---|---|---|---|
-| API_HANDLER_WITHOUT_STATIC_CALLER | info | app/api/v1/group-goals/route.ts | No static frontend caller was found for POST /api/v1/group-goals. |
+No diagnostics in this group's files or endpoints.
 
 ## Debugging plan
 
@@ -64,7 +80,7 @@ Start with `repolens analyze --query group-goals`. If you add runtime telemetry,
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `POST /api/v1/group-goals` | feature endpoint | no static caller found → POST /api/v1/group-goals → app/api/v1/group-goals/route.ts:17 → AuditEvent → ClassCohort → GroupGoal | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/group-goals` | feature endpoint | components/rewards/GroupGoalForm.tsx:23 → POST /api/v1/group-goals → app/api/v1/group-goals/route.ts:26 → AuditEvent → Center → ClassCohort → GroupGoal → Notification → User | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

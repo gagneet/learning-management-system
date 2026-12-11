@@ -56,12 +56,12 @@ mindmap
 
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
-| GET | `/api/v1/awards` | app/api/v1/awards/route.ts:15 | none found | Award, Center, GamificationProfile, User | exact |
-| DELETE | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:196 | none found | AuditEvent, Award, AwardRedemption | exact |
-| POST | `/api/v1/awards` | app/api/v1/awards/route.ts:136 | none found | AuditEvent, Award | exact |
-| PATCH | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:88 | none found | AuditEvent, Award | exact |
+| GET | `/api/v1/awards` | app/api/v1/awards/route.ts:21 | none found | Award, Center, GamificationProfile, User | exact |
+| DELETE | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:73 | none found | AuditEvent, Award, AwardRedemption | exact |
+| POST | `/api/v1/awards` | app/api/v1/awards/route.ts:131 | none found | AuditEvent, Award | exact |
+| PATCH | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:49 | none found | AuditEvent, Award | exact |
 | POST | `/api/v1/awards/{id}/redeem` | app/api/v1/awards/[id]/redeem/route.ts:20 | components/student-awards/ChoosePrizeButton.tsx:18 | AuditEvent, Award, AwardRedemption, Center, GamificationProfile, Notification, User, XPTransaction | exact |
-| GET | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:18 | none found | Award | exact |
+| GET | `/api/v1/awards/{id}` | app/api/v1/awards/[id]/route.ts:23 | none found | Award, Center | exact |
 
 ## Pages
 
@@ -106,12 +106,12 @@ Start with `repolens analyze --query awards`. If you add runtime telemetry, carr
 
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
-| `GET /api/v1/awards` | feature endpoint | no static caller found → GET /api/v1/awards → app/api/v1/awards/route.ts:15 → Award → Center → GamificationProfile → User | the client and handler locations, then each store boundary | exact |
-| `DELETE /api/v1/awards/{id}` | feature endpoint | no static caller found → DELETE /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:196 → AuditEvent → Award → AwardRedemption | the client and handler locations, then each store boundary | exact |
-| `POST /api/v1/awards` | feature endpoint | no static caller found → POST /api/v1/awards → app/api/v1/awards/route.ts:136 → AuditEvent → Award | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/awards/{id}` | feature endpoint | no static caller found → PATCH /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:88 → AuditEvent → Award | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/awards` | feature endpoint | no static caller found → GET /api/v1/awards → app/api/v1/awards/route.ts:21 → Award → Center → GamificationProfile → User | the client and handler locations, then each store boundary | exact |
+| `DELETE /api/v1/awards/{id}` | feature endpoint | no static caller found → DELETE /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:73 → AuditEvent → Award → AwardRedemption | the client and handler locations, then each store boundary | exact |
+| `POST /api/v1/awards` | feature endpoint | no static caller found → POST /api/v1/awards → app/api/v1/awards/route.ts:131 → AuditEvent → Award | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/awards/{id}` | feature endpoint | no static caller found → PATCH /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:49 → AuditEvent → Award | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/awards/{id}/redeem` | feature endpoint | components/student-awards/ChoosePrizeButton.tsx:18 → POST /api/v1/awards/{id}/redeem → app/api/v1/awards/[id]/redeem/route.ts:20 → AuditEvent → Award → AwardRedemption → Center → GamificationProfile → Notification → User → XPTransaction | the client and handler locations, then each store boundary | exact |
-| `GET /api/v1/awards/{id}` | feature endpoint | no static caller found → GET /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:18 → Award | the client and handler locations, then each store boundary | exact |
+| `GET /api/v1/awards/{id}` | feature endpoint | no static caller found → GET /api/v1/awards/{id} → app/api/v1/awards/[id]/route.ts:23 → Award → Center | the client and handler locations, then each store boundary | exact |
 
 ## Not known from the source
 

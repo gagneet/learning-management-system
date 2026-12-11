@@ -1,6 +1,6 @@
 # AUD-ui-3: Prize catalogue
 
-Status: In review: PR #241
+Status: Done (2.11.0, PR #241)
 
 ## Goal
 Owner decision AUD-simplify-3 (2026-12-11): build a screen for every API-only feature. Students redeem Mastery points for

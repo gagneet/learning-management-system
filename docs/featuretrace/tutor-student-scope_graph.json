@@ -109,12 +109,14 @@
       "layer": "router",
       "description": "Award redemptions in the catalogue: staff see the students studentReadWhere allows (AUD-logic-3).",
       "data_flow": "GET /api/v1/awards?includeRedemptions=true → studentReadWhere → AwardRedemption (centre-scoped)",
-      "related": [],
+      "related": [
+        "lib/rewards/catalogue.ts"
+      ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutor-student-scope.test.ts"
+        "tests/api/tutor-student-scope.test.ts, tests/api/awards-catalogue.test.ts"
       ],
       "line_no": 1
     },
@@ -214,12 +216,15 @@
       "layer": "router",
       "description": "One note: staff outside studentReadWhere get 404 (AUD-logic-3).",
       "data_flow": "GET /api/v1/tutor-notes/[id] → canReadStudent → TutorNote (centre-scoped)",
-      "related": [],
+      "related": [
+        "lib/tutor-notes.ts"
+      ],
       "toggle": null,
       "collections": [],
       "tables": [],
       "tests": [
-        "tests/api/tutor-student-scope.test.ts"
+        "tests/api/tutor-student-scope.test.ts",
+        "tests/api/tutor-note-edit.test.ts"
       ],
       "line_no": 1
     },
@@ -547,6 +552,12 @@
       "label": "studentReadWhere → AwardRedemption (centre-scoped)"
     },
     {
+      "from": "app/api/v1/awards/route.ts",
+      "to": "lib/rewards/catalogue.ts",
+      "type": "related",
+      "label": ""
+    },
+    {
       "from": "app/api/v1/promotion-tests/[id]/attempts/route.ts",
       "to": "studentReadWhere / canReadStudent",
       "type": "data_flow",
@@ -629,6 +640,12 @@
       "to": "TutorNote (centre-scoped)",
       "type": "data_flow",
       "label": "canReadStudent → TutorNote (centre-scoped)"
+    },
+    {
+      "from": "app/api/v1/tutor-notes/[id]/route.ts",
+      "to": "lib/tutor-notes.ts",
+      "type": "related",
+      "label": ""
     },
     {
       "from": "app/api/v1/tutor-notes/route.ts",

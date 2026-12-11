@@ -1,6 +1,6 @@
 # AUD-ui-6: Group goals (tutor screen) (simplify M1)
 
-Status: In review: PR #240
+Status: Done (2.11.0, PR #240)
 
 ## Goal
 A tutor sets this week's shared goal for one of their classes from the app and sees the class's progress. Owner decision

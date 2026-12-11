@@ -62,7 +62,7 @@ mindmap
 | Method | Path | Handler | Callers | Stores | Resolution |
 |---|---|---|---|---|---|
 | DELETE | `/api/v1/lessons/{lessonId}/centre-copy` | app/api/v1/lessons/[lessonId]/centre-copy/route.ts:34 | components/curriculum/CentreLessonActions.tsx:29 | AgeAssessmentLesson, AuditEvent, Exercise, SessionPlanItem | exact |
-| PATCH | `/api/v1/lessons/{lessonId}` | app/api/v1/lessons/[lessonId]/route.ts:26 | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:253 | AgeAssessmentLesson, AuditEvent, Exercise | exact |
+| PATCH | `/api/v1/lessons/{lessonId}` | app/api/v1/lessons/[lessonId]/route.ts:26 | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257 | AgeAssessmentLesson, AuditEvent, Exercise | exact |
 | GET | `/api/v1/lessons/{lessonId}` | app/api/v1/lessons/[lessonId]/route.ts:174 | none found | AgeAssessmentLesson | exact |
 | POST | `/api/v1/lessons/{lessonId}/centre-copy` | app/api/v1/lessons/[lessonId]/centre-copy/route.ts:17 | components/curriculum/CentreLessonActions.tsx:29 | AgeAssessmentLesson, AuditEvent, Exercise, SessionPlanItem | exact |
 | PUT | `/api/v1/lessons/{lessonId}/plan` | app/api/v1/lessons/[lessonId]/plan/route.ts:17 | none found | AgeAssessmentLesson, AuditEvent, Exercise | exact |
@@ -118,7 +118,7 @@ Start with `repolens analyze --query lessons`. If you add runtime telemetry, car
 | Request | Direction | Static chain | First check | Resolution |
 |---|---|---|---|---|
 | `DELETE /api/v1/lessons/{lessonId}/centre-copy` | feature endpoint | components/curriculum/CentreLessonActions.tsx:29 → DELETE /api/v1/lessons/{lessonId}/centre-copy → app/api/v1/lessons/[lessonId]/centre-copy/route.ts:34 → AgeAssessmentLesson → AuditEvent → Exercise → SessionPlanItem | the client and handler locations, then each store boundary | exact |
-| `PATCH /api/v1/lessons/{lessonId}` | feature endpoint | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:253 → PATCH /api/v1/lessons/{lessonId} → app/api/v1/lessons/[lessonId]/route.ts:26 → AgeAssessmentLesson → AuditEvent → Exercise | the client and handler locations, then each store boundary | exact |
+| `PATCH /api/v1/lessons/{lessonId}` | feature endpoint | app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257 → PATCH /api/v1/lessons/{lessonId} → app/api/v1/lessons/[lessonId]/route.ts:26 → AgeAssessmentLesson → AuditEvent → Exercise | the client and handler locations, then each store boundary | exact |
 | `GET /api/v1/lessons/{lessonId}` | feature endpoint | no static caller found → GET /api/v1/lessons/{lessonId} → app/api/v1/lessons/[lessonId]/route.ts:174 → AgeAssessmentLesson | the client and handler locations, then each store boundary | exact |
 | `POST /api/v1/lessons/{lessonId}/centre-copy` | feature endpoint | components/curriculum/CentreLessonActions.tsx:29 → POST /api/v1/lessons/{lessonId}/centre-copy → app/api/v1/lessons/[lessonId]/centre-copy/route.ts:17 → AgeAssessmentLesson → AuditEvent → Exercise → SessionPlanItem | the client and handler locations, then each store boundary | exact |
 | `PUT /api/v1/lessons/{lessonId}/plan` | feature endpoint | no static caller found → PUT /api/v1/lessons/{lessonId}/plan → app/api/v1/lessons/[lessonId]/plan/route.ts:17 → AgeAssessmentLesson → AuditEvent → Exercise | the client and handler locations, then each store boundary | exact |

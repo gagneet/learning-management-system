@@ -33,7 +33,7 @@ Analysis complete: **no**
 - [consents](features/consents.md) ([context](features/consents.context.json)): 0 pages, 2 endpoints, 3 stores
 - [contact](features/contact.md) ([context](features/contact.context.json)): 1 page, 0 endpoints, 1 store
 - [courses](features/courses.md) ([context](features/courses.context.json)): 3 pages, 1 endpoint, 3 stores
-- [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 89 pages, 0 endpoints, 54 stores
+- [dashboard](features/dashboard.md) ([context](features/dashboard.context.json)): 90 pages, 0 endpoints, 54 stores
 - [docs](features/docs.md) ([context](features/docs.context.json)): 2 pages, 0 endpoints, 1 store
 - [exercises](features/exercises.md) ([context](features/exercises.context.json)): 0 pages, 4 endpoints, 7 stores
 - [families](features/families.md) ([context](features/families.context.json)): 0 pages, 2 endpoints, 3 stores
@@ -42,7 +42,7 @@ Analysis complete: **no**
 - [forgot-password](features/forgot-password.md) ([context](features/forgot-password.context.json)): 1 page, 0 endpoints, 0 stores
 - [gamification](features/gamification.md) ([context](features/gamification.context.json)): 0 pages, 2 endpoints, 7 stores
 - [governance](features/governance.md) ([context](features/governance.context.json)): 0 pages, 3 endpoints, 10 stores
-- [group-goals](features/group-goals.md) ([context](features/group-goals.context.json)): 0 pages, 1 endpoint, 3 stores
+- [group-goals](features/group-goals.md) ([context](features/group-goals.context.json)): 0 pages, 1 endpoint, 6 stores
 - [health](features/health.md) ([context](features/health.context.json)): 0 pages, 1 endpoint, 0 stores
 - [help-requests](features/help-requests.md) ([context](features/help-requests.context.json)): 0 pages, 1 endpoint, 0 stores
 - [home](features/home.md) ([context](features/home.context.json)): 1 page, 0 endpoints, 1 store

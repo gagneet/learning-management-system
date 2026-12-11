@@ -40,7 +40,7 @@
         }
       ],
       "callers": [
-        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:253"
+        "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257"
       ],
       "stores": [
         "AgeAssessmentLesson",
@@ -330,7 +330,7 @@
         "direction": "feature endpoint",
         "served": true,
         "static_chain": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:253",
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257",
           "PATCH /api/v1/lessons/{lessonId}",
           "app/api/v1/lessons/[lessonId]/route.ts:26",
           "AgeAssessmentLesson",
@@ -338,7 +338,7 @@
           "Exercise"
         ],
         "caller_locations": [
-          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:253"
+          "app/admin/assessments/[levelId]/AssessmentLevelDetailClient.tsx:257"
         ],
         "handler_locations": [
           "app/api/v1/lessons/[lessonId]/route.ts:26"

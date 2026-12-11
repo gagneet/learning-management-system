@@ -1,6 +1,6 @@
 # AUD-ui-4: Edit or delete a tutor note
 
-Status: In review: PR #239
+Status: Done (2.11.0, PR #239)
 
 ## Goal
 A tutor fixes or removes a note they wrote, from the student's record. Owner decision (AUD-simplify-3): build a screen for

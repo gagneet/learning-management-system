@@ -59,6 +59,7 @@
 **Data flow:** auth() → rbac REWARD_REDEMPTION_DECIDE → AwardRedemption by redemptionWhere (the caller's centre) → RedemptionDecision (centre-scoped)
 
 **Related files:**
+- `app/dashboard/supervisor/rewards/catalogue/page.tsx (Prize catalogue link, REWARD_CATALOGUE_MANAGE only)`
 - `app/dashboard/supervisor/rewards/page.tsx, app/dashboard/tutor/rewards/page.tsx (the same screen, own tab links)`
 - `components/rewards/RedemptionDecision.tsx`
 - `app/api/v1/award-redemptions/[id]/route.ts`

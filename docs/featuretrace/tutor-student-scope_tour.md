@@ -10,7 +10,7 @@
 | Aspect | Detail |
 |--------|--------|
 | Tables | `Center` |
-| Test files | `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts`, `tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts`, `tests/api/tutor-student-scope.test.ts` |
+| Test files | `tests/api/booking-conflicts.test.ts, tests/api/session-end.test.ts, tests/api/notifications-settle.test.ts, tests/api/session-ended-edits.test.ts`, `tests/api/tutor-note-edit.test.ts`, `tests/api/tutor-student-access.test.ts, tests/api/tutor-student-scope.test.ts`, `tests/api/tutor-student-scope.test.ts`, `tests/api/tutor-student-scope.test.ts, tests/api/awards-catalogue.test.ts` |
 | Files in chain | 25 |
 
 ---
@@ -176,6 +176,9 @@
 
 **Data flow:** GET /api/v1/awards?includeRedemptions=true → studentReadWhere → AwardRedemption (centre-scoped)
 
+**Related files:**
+- `lib/rewards/catalogue.ts`
+
 ---
 
 **Step 15** — `app/api/v1/promotion-tests/[id]/attempts/route.ts`
@@ -231,6 +234,9 @@
 > One note: staff outside studentReadWhere get 404 (AUD-logic-3).
 
 **Data flow:** GET /api/v1/tutor-notes/[id] → canReadStudent → TutorNote (centre-scoped)
+
+**Related files:**
+- `lib/tutor-notes.ts`
 
 ---
 
