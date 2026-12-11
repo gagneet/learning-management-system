@@ -15,7 +15,7 @@ import { PATCH as editPerson } from "@/app/api/v1/people/[id]/route";
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ auditCreate: vi.fn(), auditUpdate: vi.fn() }));
 vi.mock("@/lib/academic/route-helpers", async (orig) => ({ ...(await orig<object>()), centreTimezone: vi.fn(async () => "Australia/Sydney") }));
-vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() }, invitation: { findFirst: vi.fn() } } }));
 
 const m = <T>(fn: T) => fn as unknown as Mock;
 const NOW = new Date("2026-12-09T01:00:00Z"); // 9 Dec 2026, Sydney
@@ -29,6 +29,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   m(prisma.user.create).mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({ id: "new1", ...data }));
   m(prisma.user.update).mockImplementation(async ({ data }: { data: Record<string, unknown> }) => ({ id: "p1", ...data }));
+  m(prisma.invitation.findFirst).mockResolvedValue(null);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -144,6 +145,61 @@ describe("PATCH /api/v1/people/[id]", () => {
     as("CENTER_ADMIN", "s1");
     expect((await patch({ active: false })).status).toBe(400);
     expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("AUD-security-10: staff can't change the email of someone who has a password", () => {
+  const person = (over: Record<string, unknown> = {}) => ({
+    id: "p1", role: "PARENT", centerId: "c1", name: "Ann Lee", email: "ann@b.co", phone: null, dateOfBirth: null, foundationYear: null, deactivatedAt: null, passwordChangedAt: null, ...over,
+  });
+  const patch = (body: unknown, id = "p1") => editPerson(new NextRequest("http://localhost/api", { method: "PATCH", body: JSON.stringify(body) }), ctx(id));
+  // findUnique: the person, then the uniqueness check on the new address.
+  const found = (p: object) => m(prisma.user.findUnique).mockImplementation(async ({ where }: { where: { id?: string } }) => (where.id ? p : null));
+
+  it("negative: a centre admin or supervisor changing a password-holder's email is refused (409), nothing written", async () => {
+    for (const role of ["CENTER_ADMIN", "CENTER_SUPERVISOR"]) {
+      as(role);
+      found(person({ passwordChangedAt: NOW }));
+      const res = await patch({ email: "mine@evil.co" });
+      expect(res.status).toBe(409);
+      expect((await res.json()).error).toMatch(/Ann Lee has their own password.*super admin/);
+    }
+    // An old accepted invitation (before passwordChangedAt existed) counts too.
+    as("CENTER_ADMIN");
+    found(person());
+    m(prisma.invitation.findFirst).mockResolvedValue({ id: "inv0" });
+    expect((await patch({ email: "mine@evil.co", name: "Ann" })).status).toBe(409);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(auditUpdate).not.toHaveBeenCalled();
+  });
+  it("negative: a centre admin changing a password-holding tutor's email is refused too", async () => {
+    as("CENTER_ADMIN");
+    found(person({ id: "t1", role: "TEACHER", passwordChangedAt: NOW }));
+    expect((await patch({ email: "mine@evil.co" }, "t1")).status).toBe(409);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+  it("negative: another centre's person is 404 before anything else", async () => {
+    as("CENTER_ADMIN");
+    found(person({ centerId: "c2" }));
+    expect((await patch({ email: "x@b.co" })).status).toBe(404);
+  });
+  it("positive: staff fix the email of someone who never signed in; the same email resent, or other fields, are fine for a password-holder", async () => {
+    as("CENTER_SUPERVISOR");
+    found(person());
+    expect((await patch({ email: "Ann.Lee@b.co" })).status).toBe(200);
+    expect(m(prisma.user.update).mock.calls[0][0].data).toEqual({ email: "ann.lee@b.co" });
+    found(person({ passwordChangedAt: NOW }));
+    expect((await patch({ name: "Ann Smith", email: "ANN@b.co" })).status).toBe(200);
+    expect(m(prisma.user.update).mock.calls[1][0].data).toEqual({ name: "Ann Smith", email: "ann@b.co" });
+  });
+  it("positive: a super admin may change it; a centre admin may change their own", async () => {
+    as("SUPER_ADMIN");
+    found(person({ passwordChangedAt: NOW }));
+    expect((await patch({ email: "new@b.co" })).status).toBe(200);
+    as("CENTER_ADMIN", "a1");
+    found(person({ id: "a1", role: "CENTER_ADMIN", passwordChangedAt: NOW }));
+    expect((await patch({ email: "me@b.co" }, "a1")).status).toBe(200);
+    expect(prisma.user.update).toHaveBeenCalledTimes(2);
   });
 });
 

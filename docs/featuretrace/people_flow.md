@@ -23,6 +23,7 @@ flowchart LR
         n_app_api_v1_families_route_ts["route.ts<br/><small>R2-5a: 'Add family': a parent account in the calle…</small>"]
         n_app_api_v1_people__id__handover_route_ts["route.ts<br/><small>R2-5b: hand a staff member's upcoming sessions and…</small>"]
         n_app_api_v1_people__id__invite_route_ts["route.ts<br/><small>R2-5c: send an invitation link (first password, or…</small>"]
+        n_app_api_v1_people__id__reset_route_ts["route.ts<br/><small>AUD-security-10: the super admin's password reset.…</small>"]
         n_app_api_v1_people__id__route_ts["route.ts<br/><small>R2-5a: edit a parent or student (name, email, phon…</small>"]
         n_app_api_v1_people_import_route_ts["route.ts<br/><small>R2-5c: import families from a CSV: 'dry-run' retur…</small>"]
         n_app_api_v1_staff_route_ts["route.ts<br/><small>R2-5b: 'Add staff': a tutor, assessor, supervisor …</small>"]
@@ -50,6 +51,7 @@ flowchart LR
         n_tests_api_people_import_test_ts["people-import.test.ts<br/><small>R2-5c: families imported from a CSV (one row per s…</small>"]
         n_tests_api_people_test_ts["people.test.ts<br/><small>R2-5a: families and students added, edited and dea…</small>"]
         n_tests_api_staff_test_ts["staff.test.ts<br/><small>R2-5b: staff added by a centre admin, role changes…</small>"]
+        n_tests_api_super_admin_reset_test_ts["super-admin-reset.test.ts<br/><small>AUD-security-10: the super admin's password reset:…</small>"]
     end
     style n_test fill:#e5e7eb,color:#374151
 
@@ -62,7 +64,7 @@ flowchart LR
     n_flow_n_app_admin_users__id__page_tsx_0["session + id"]
     n_flow_n_app_admin_users__id__page_tsx_1["prisma.user (same centre unless SUPER_ADMIN, read-only then)"]
     n_flow_n_app_admin_users__id__page_tsx_0 --> n_flow_n_app_admin_users__id__page_tsx_1
-    n_flow_n_app_admin_users__id__page_tsx_2["PeopleForms (centre-scoped)"]
+    n_flow_n_app_admin_users__id__page_tsx_2["PeopleForms (centre-scoped; the reset is global)"]
     n_flow_n_app_admin_users__id__page_tsx_1 --> n_flow_n_app_admin_users__id__page_tsx_2
     n_flow_n_app_admin_users_families_new_page_tsx_0["session (centre admin / supervisor)"]
     n_flow_n_app_admin_users_families_new_page_tsx_1["NewFamilyForm"]
@@ -126,12 +128,27 @@ flowchart LR
     n_flow_n_app_api_v1_people__id__invite_route_ts_0 --> n_flow_n_app_api_v1_people__id__invite_route_ts_1
     n_flow_n_app_api_v1_people__id__invite_route_ts_2["person (same centre, accountBlock, active)"]
     n_flow_n_app_api_v1_people__id__invite_route_ts_1 --> n_flow_n_app_api_v1_people__id__invite_route_ts_2
-    n_flow_n_app_api_v1_people__id__invite_route_ts_3["Invitation (sha256 only)"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_3["ownPasswordSet"]
     n_flow_n_app_api_v1_people__id__invite_route_ts_2 --> n_flow_n_app_api_v1_people__id__invite_route_ts_3
-    n_flow_n_app_api_v1_people__id__invite_route_ts_4["sendEmail | link back once"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_4["Invitation (sha256 only)"]
     n_flow_n_app_api_v1_people__id__invite_route_ts_3 --> n_flow_n_app_api_v1_people__id__invite_route_ts_4
-    n_flow_n_app_api_v1_people__id__invite_route_ts_5["auditCreate (centre-scoped)"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_5["sendEmail | link back once (never-set only)"]
     n_flow_n_app_api_v1_people__id__invite_route_ts_4 --> n_flow_n_app_api_v1_people__id__invite_route_ts_5
+    n_flow_n_app_api_v1_people__id__invite_route_ts_6["auditCreate (centre-scoped)"]
+    n_flow_n_app_api_v1_people__id__invite_route_ts_5 --> n_flow_n_app_api_v1_people__id__invite_route_ts_6
+    n_flow_n_app_api_v1_people__id__reset_route_ts_0["POST"]
+    n_flow_n_app_api_v1_people__id__reset_route_ts_1["auth (SUPER_ADMIN only)"]
+    n_flow_n_app_api_v1_people__id__reset_route_ts_0 --> n_flow_n_app_api_v1_people__id__reset_route_ts_1
+    n_flow_n_app_api_v1_people__id__reset_route_ts_2["person (any centre; accountBlock, active, ownPasswordSet)"]
+    n_flow_n_app_api_v1_people__id__reset_route_ts_1 --> n_flow_n_app_api_v1_people__id__reset_route_ts_2
+    n_flow_n_app_api_v1_people__id__reset_route_ts_3["Invitation (sha256 only)"]
+    n_flow_n_app_api_v1_people__id__reset_route_ts_2 --> n_flow_n_app_api_v1_people__id__reset_route_ts_3
+    n_flow_n_app_api_v1_people__id__reset_route_ts_4["auditCreate"]
+    n_flow_n_app_api_v1_people__id__reset_route_ts_3 --> n_flow_n_app_api_v1_people__id__reset_route_ts_4
+    n_flow_n_app_api_v1_people__id__reset_route_ts_5["notify PASSWORD_RESET_ISSUED"]
+    n_flow_n_app_api_v1_people__id__reset_route_ts_4 --> n_flow_n_app_api_v1_people__id__reset_route_ts_5
+    n_flow_n_app_api_v1_people__id__reset_route_ts_6["link back once (global)"]
+    n_flow_n_app_api_v1_people__id__reset_route_ts_5 --> n_flow_n_app_api_v1_people__id__reset_route_ts_6
     n_flow_n_app_api_v1_people__id__route_ts_0["PATCH body"]
     n_flow_n_app_api_v1_people__id__route_ts_1["familyRequest"]
     n_flow_n_app_api_v1_people__id__route_ts_0 --> n_flow_n_app_api_v1_people__id__route_ts_1
@@ -139,10 +156,12 @@ flowchart LR
     n_flow_n_app_api_v1_people__id__route_ts_1 --> n_flow_n_app_api_v1_people__id__route_ts_2
     n_flow_n_app_api_v1_people__id__route_ts_3["personFields + active"]
     n_flow_n_app_api_v1_people__id__route_ts_2 --> n_flow_n_app_api_v1_people__id__route_ts_3
-    n_flow_n_app_api_v1_people__id__route_ts_4["prisma.user.update"]
+    n_flow_n_app_api_v1_people__id__route_ts_4["email lock (ownPasswordSet)"]
     n_flow_n_app_api_v1_people__id__route_ts_3 --> n_flow_n_app_api_v1_people__id__route_ts_4
-    n_flow_n_app_api_v1_people__id__route_ts_5["auditUpdate (centre-scoped)"]
+    n_flow_n_app_api_v1_people__id__route_ts_5["prisma.user.update"]
     n_flow_n_app_api_v1_people__id__route_ts_4 --> n_flow_n_app_api_v1_people__id__route_ts_5
+    n_flow_n_app_api_v1_people__id__route_ts_6["auditUpdate (centre-scoped)"]
+    n_flow_n_app_api_v1_people__id__route_ts_5 --> n_flow_n_app_api_v1_people__id__route_ts_6
     n_flow_n_app_api_v1_people_import_route_ts_0["POST { csv, mode }"]
     n_flow_n_app_api_v1_people_import_route_ts_1["familyRequest"]
     n_flow_n_app_api_v1_people_import_route_ts_0 --> n_flow_n_app_api_v1_people_import_route_ts_1
@@ -243,19 +262,23 @@ flowchart LR
     n_flow_n_tests_api_staff_test_ts_0["tests"]
     n_flow_n_tests_api_staff_test_ts_1["canAssignRole · roleChange · roleChangeBlock (pure) · POST /api/v1/staff · PATCH /api/v1/people/[id]"]
     n_flow_n_tests_api_staff_test_ts_0 --> n_flow_n_tests_api_staff_test_ts_1
+    n_flow_n_tests_api_super_admin_reset_test_ts_0["tests"]
+    n_flow_n_tests_api_super_admin_reset_test_ts_1["POST /api/v1/people/[id]/reset (global: super admin only)"]
+    n_flow_n_tests_api_super_admin_reset_test_ts_0 --> n_flow_n_tests_api_super_admin_reset_test_ts_1
 
     %% ── Related (weak) edges ─────────────────────────
+    n_app_api_v1_people__id__reset_route_ts -.- n_app_api_v1_people__id__invite_route_ts
     n_lib_approvals_ts -.- n_lib_staff_ts
 
     %% ── Node style classes ───────────────────────────
     classDef frontendClass fill:#bbf7d0,stroke:#9ca3af,color:#14532d
     class n_app_admin_users_PeopleForms_tsx,n_app_admin_users__id__page_tsx,n_app_admin_users_families_new_page_tsx,n_app_admin_users_import_page_tsx,n_app_admin_users_staff_new_page_tsx,n_app_invite__token__InviteForm_tsx,n_app_invite__token__page_tsx frontendClass
     classDef routerClass fill:#bfdbfe,stroke:#9ca3af,color:#1e3a5f
-    class n_app_api_invitations_accept_route_ts,n_app_api_v1_families__id__students_route_ts,n_app_api_v1_families_route_ts,n_app_api_v1_people__id__handover_route_ts,n_app_api_v1_people__id__invite_route_ts,n_app_api_v1_people__id__route_ts,n_app_api_v1_people_import_route_ts,n_app_api_v1_staff_route_ts routerClass
+    class n_app_api_invitations_accept_route_ts,n_app_api_v1_families__id__students_route_ts,n_app_api_v1_families_route_ts,n_app_api_v1_people__id__handover_route_ts,n_app_api_v1_people__id__invite_route_ts,n_app_api_v1_people__id__reset_route_ts,n_app_api_v1_people__id__route_ts,n_app_api_v1_people_import_route_ts,n_app_api_v1_staff_route_ts routerClass
     classDef serviceClass fill:#fed7aa,stroke:#9ca3af,color:#7c2d12
     class n_lib_people_db_ts,n_lib_staff_db_ts serviceClass
     classDef domainClass fill:#e9d5ff,stroke:#9ca3af,color:#4c1d95
     class n_lib_approvals_ts,n_lib_invitations_ts,n_lib_people_import_ts,n_lib_people_ts,n_lib_staff_ts domainClass
     classDef testClass fill:#e5e7eb,stroke:#9ca3af,color:#374151
-    class n_tests_api_approval_waiting_for_test_ts,n_tests_api_invitations_test_ts,n_tests_api_people_import_test_ts,n_tests_api_people_test_ts,n_tests_api_staff_test_ts testClass
+    class n_tests_api_approval_waiting_for_test_ts,n_tests_api_invitations_test_ts,n_tests_api_people_import_test_ts,n_tests_api_people_test_ts,n_tests_api_staff_test_ts,n_tests_api_super_admin_reset_test_ts testClass
 ```

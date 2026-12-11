@@ -69,6 +69,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The people import gives one message, "The parent's email is already in use." or "The student's email is already in
   use.", for any address that belongs to someone of another role or centre, so a CSV can't probe where an address is used
   (audit A-L8).
+- Staff can't change the email of someone who has their own password (AUD-security-10). A supervisor or centre admin could
+  change it to their own address and then get a link to it. `PATCH /api/v1/people/[id]` now answers 409 "… has their own
+  password, so only a super admin can change their email." for anyone below super admin; the person page shows the
+  **Email** read-only. Someone who never signed in can still be corrected, and staff can change their own.
+- Super-admin password reset (AUD-security-10). `POST /api/v1/people/[id]/reset`: a super admin can create a set-password
+  link for someone who has a password, even while the site doesn't send email. **Password reset** on the person page shows
+  it once, cancels older links, is audited, and tells the person in the app ("Password reset issued").
 
 ## [2.8.1] - 2026-12-11
 

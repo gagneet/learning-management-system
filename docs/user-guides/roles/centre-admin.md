@@ -57,6 +57,8 @@ If email is set up, the link is emailed. If not, the page shows it once: choose 
 
 Once someone has set their own password, the button says **Email a new link** (to reset a forgotten password). That link goes to their email only and is never shown to you, for staff and families alike. If the site doesn't send email yet, you see "… already has a password. A new link can only go to their own email, and this site doesn't send email yet." When email is set up, people can also use **Forgot password?** on the sign-in page: it emails them a link that works once, for 30 minutes, and stops older links working.
 
+Once someone has their own password, their **Email** is read-only for you, with the note "They have their own password, so only a super admin can change their email." A new address would let whoever changed it reset their password. If you try anyway, the page says "… has their own password, so only a super admin can change their email." You can still correct the email of someone who has never signed in. Forgotten passwords while the site doesn't send email: ask your super admin, who can create a reset link.
+
 ### Change a staff member's role
 
 1. Open **Manage Users** and open the person's name.

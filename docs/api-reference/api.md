@@ -310,7 +310,9 @@ year) so it moves up each January. The age tier follows the date of birth. 404 w
 #### PATCH /api/v1/people/{id}
 Edits a parent or student in your centre: any of `name`, `email`, `phone` (parent), `dateOfBirth`, `schoolYear` (student), and
 `active` (false = deactivate: sets `deactivatedAt`; true = reactivate). Any other key (including `role`) is 400; you can't
-deactivate yourself (400); a staff account is 403. A deactivated person can't sign in, an open session ends at the next token
+deactivate yourself (400); a staff account is 403. A new `email` for someone else who has their own password
+(`ownPasswordSet`) is 409 `{ "error": "… has their own password, so only a super admin can change their email." }` for
+anyone below `SUPER_ADMIN` (AUD-security-10); your own email, or someone who never signed in, is fine. A deactivated person can't sign in, an open session ends at the next token
 refresh (≤ 5 min), and they leave the student/tutor pickers; their records stay.
 
 ### Staff (R2-5b)
@@ -332,6 +334,14 @@ As for families (name, email, phone, `active`), plus `role`, sent on its own:
 Refused: your own role (400), a family account (400), a role you can't give or a centre admin's role unless you are a super
 admin (403), the centre's only active centre admin moved down or deactivated (409). `active: false` is 409
 `{ "held": { "sessions", "marking" } }` while they still tutor upcoming or live sessions or hold opened (draft) marks.
+
+#### POST /api/v1/people/{id}/reset
+`SUPER_ADMIN` only (403 for everyone else, before the person is looked up). The super admin's password reset
+(AUD-security-10): for a person in any centre who has their own password, issues a set-password link in the same
+`Invitation` table as invites (sha256 only, 7 days), cancels any older unused link, and returns it once, whether or not
+email is configured: 201 `{ "data": { "id", "expiresAt", "link" } }`. Audited (`Invitation`, `superAdminReset: true`,
+client IP; never the token). The person gets a `PASSWORD_RESET_ISSUED` notification (link `/dashboard/profile`). 404 unknown
+person; 403 a super admin's account (your own included); 409 deactivated, or never set a password (send an invitation).
 
 #### POST /api/v1/people/{id}/handover
 Body `{ "sessionsTo"?, "markingTo"? }`: an active colleague in your centre (sessions: tutor, supervisor or centre admin;
