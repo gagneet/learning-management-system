@@ -25,6 +25,7 @@ import { centreTimezone } from "@/lib/academic/route-helpers";
 import { formatInZone } from "@/lib/academic/timezone";
 import { parseLessonPlan, passageOf } from "@/lib/curriculum/lesson-plan";
 import LessonPlanView from "@/components/curriculum/LessonPlanView";
+import { canDecideSuggestion } from "@/lib/curriculum/lesson-suggestions";
 
 const TABS = ["PENDING", "APPROVED", "REJECTED", "EXPIRED"] as const satisfies readonly ApprovalStatus[];
 const STATUS_BADGE: Record<ApprovalStatus, string> = {
@@ -86,7 +87,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   const expired = a ? a.status === "PENDING" && a.expiresAt < now : false;
   const own = a ? a.requestedById === user.id : false;
-  const viewer = { id: user.id, role: user.role, canApproveRefunds };
+  // LP-15: a lesson suggestion waits for a supervisor or centre admin (the routes ask the same rule).
+  const viewer = { id: user.id, role: user.role, canApproveRefunds, canDecideSuggestions: canDecideSuggestion(session, user.centerId ?? "") };
   const waitingFor = a ? approvalWaitingFor(viewer, a) : null;
   const canDecide = Boolean(a && a.status === "PENDING" && !expired && !own && waitingFor === null && (canApprove || canReject));
   const metadata = a?.metadata && typeof a.metadata === "object" && !Array.isArray(a.metadata) ? a.metadata : {};

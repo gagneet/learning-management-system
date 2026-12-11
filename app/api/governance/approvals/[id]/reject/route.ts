@@ -13,6 +13,7 @@ import { validateCentreAccess } from "@/lib/tenancy";
 import { auditReject } from "@/lib/audit";
 import { parseRequestBody } from "@/lib/api-utils";
 import { Role } from "@prisma/client";
+import { canDecideSuggestion, notifySuggestionDecided } from "@/lib/curriculum/lesson-suggestions";
 import { clientIp, errorToResponse } from "@/app/api/finance/_lib/shared";
 
 /**
@@ -58,6 +59,11 @@ export async function POST(
 
     if (approval.type === "REFUND" && !hasPermission(session, Permissions.FINANCE_REFUND_APPROVE)) {
       return NextResponse.json({ error: "Forbidden - Missing refund approval permission" }, { status: 403 });
+    }
+
+    // LP-15: a lesson suggestion is declined only by someone who may edit that centre's lessons.
+    if (approval.type === "LESSON_SUGGESTION" && !canDecideSuggestion(session, approval.centreId)) {
+      return NextResponse.json({ error: "Only a supervisor or centre admin can decide a lesson suggestion" }, { status: 403 });
     }
 
     // R2-5b: a role change is turned down by whoever may approve it, or withdrawn by the person who asked.
@@ -106,6 +112,8 @@ export async function POST(
       approval.centreId,
       clientIp(request)
     );
+    // LP-15: the tutor hears once (only this request flipped it from PENDING).
+    if (approval.type === "LESSON_SUGGESTION") await notifySuggestionDecided(approval, "declined", session.user.name || session.user.email || "Your centre", body.comments);
 
     const updatedApproval = await prisma.approvalRequest.findUnique({
       where: { id },

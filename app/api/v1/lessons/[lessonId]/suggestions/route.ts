@@ -1,6 +1,6 @@
 // @featuretrace:lesson-plans — LP-5c: a tutor sends a suggested change to a lesson; it waits in Approvals for a leader.
 // Layer: router
-// Data flow: auth() (tutor) → suggestableLesson (platform or own centre) → parseCentreLessonInput → ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit (centre-scoped)
+// Data flow: auth() (tutor) → suggestableLesson (platform or own centre) → parseCentreLessonInput → ApprovalRequest LESSON_SUGGESTION (centreId from the session) → audit → notifySuggestionArrived (deciders in the same centre) (centre-scoped)
 // Related: lib/curriculum/lesson-suggestions.ts
 //          app/dashboard/tutor/lessons/[lessonId]/suggest/page.tsx
 // Tests: tests/api/lesson-suggestions.test.ts
@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { auditCreate } from "@/lib/audit";
 import { clientIp } from "@/lib/request-ip";
 import { parseCentreLessonInput } from "@/lib/curriculum/centre-lessons";
-import { parseNote, SUGGESTERS, SUGGESTION_DAYS, suggestableLesson } from "@/lib/curriculum/lesson-suggestions";
+import { notifySuggestionArrived, parseNote, SUGGESTERS, SUGGESTION_DAYS, suggestableLesson } from "@/lib/curriculum/lesson-suggestions";
 
 // POST /api/v1/lessons/:lessonId/suggestions — body { title, plan, quickCheck?, note? }
 export async function POST(request: Request, { params }: { params: Promise<{ lessonId: string }> }) {
@@ -54,5 +54,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ les
     select: { id: true },
   });
   await auditCreate(u.id, u.name ?? "", u.role as Role, "ApprovalRequest", approval.id, { type: "LESSON_SUGGESTION", lessonId: lesson.id, title: parsed.input.title }, centreId, clientIp(request));
+  await notifySuggestionArrived({ approvalId: approval.id, centreId, tutorId: u.id, tutorName: u.name ?? u.email ?? "A tutor", lessonTitle: lesson.title });
   return NextResponse.json({ approvalId: approval.id }, { status: 201 });
 }

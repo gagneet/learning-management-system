@@ -159,6 +159,7 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/supervisor/assessment-risk": { label: "Students at Risk" },
 
   "/dashboard/tutor/lessons/[lessonId]/suggest": { label: "Suggest a change" },
+  "/dashboard/tutor/suggestions": { label: "My suggestions" },
 
   // Admin
   "/admin/users": { label: "Users" },

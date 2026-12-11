@@ -16,6 +16,7 @@ import { SUGGESTERS } from "@/lib/curriculum/lesson-suggestions";
 import { editorCentre } from "@/lib/curriculum/centre-lessons-db";
 import LessonPlanEditor from "@/components/curriculum/LessonPlanEditor";
 import PageCrumb from "@/components/navigation/PageCrumb";
+import Link from "next/link";
 
 const SELECT = {
   ...PLAN_LESSON_SELECT,
@@ -52,7 +53,7 @@ export default async function SuggestLessonChangePage({ params }: { params: Prom
       </header>
       <p className="text-sm text-ink-2 dark:text-gray-300">
         Change what you would teach differently and say why. Your supervisor or centre admin accepts or declines it under Approvals; nothing
-        changes for your students until then.
+        changes for your students until then. <Link href="/dashboard/tutor/suggestions" className="font-semibold underline underline-offset-4">See my suggestions</Link>
       </p>
       <LessonPlanEditor
         action={`/api/v1/lessons/${target.id}/suggestions`}

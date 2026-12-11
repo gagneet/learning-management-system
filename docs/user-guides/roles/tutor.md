@@ -232,6 +232,11 @@ yourself, but you can suggest a change:
 Your supervisor or centre admin accepts or declines it under **Approvals**. Nothing changes for your students until it
 is accepted.
 
+When it is decided you get a **Lesson suggestion decided** notification with the decision and the reason. **My
+suggestions** (a link in the lesson's **Plan** and on the suggestion page) lists every suggestion you sent at your centre:
+**Waiting**, **Accepted**, **Declined** or **Expired**, who decided it, when, and what they said. Only you see your
+suggestions.
+
 #### Print a lesson pack
 
 A step with a lesson plan also has **Lesson pack to print** (open the step's **Lesson plan** to find it). The pack is a
