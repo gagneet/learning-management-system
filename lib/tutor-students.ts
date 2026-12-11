@@ -27,6 +27,18 @@ export function tutorStudentWhere(tutorId: string, centreId: string): Prisma.Use
   };
 }
 
+/** The inverse of tutorStudentWhere: the student's own tutors (they teach a course the student is in, or run a session they are booked into). */
+export function studentTutorWhere(studentId: string, centreId: string): Prisma.UserWhereInput {
+  return {
+    role: "TEACHER",
+    centerId: centreId,
+    OR: [
+      { taughtCourses: { some: { enrollments: { some: { userId: studentId } } } } },
+      { tutorSessions: { some: { status: { not: "CANCELLED" }, studentEnrollments: { some: { studentId } } } } },
+    ],
+  };
+}
+
 // The same maths as lib/supervisor-analytics.ts (chronoAge, levelGap), kept here because that module
 // imports the database helpers and this one is also used by client components.
 const YEAR_MS = 365.25 * 86_400_000;

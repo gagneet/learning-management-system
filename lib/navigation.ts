@@ -123,6 +123,7 @@ const ROUTES: Record<string, Route> = {
   "/dashboard/tutor/catchups": { label: "Catch-up Packages" },
   "/dashboard/tutor/catchups/[id]": { label: "Catch-up" },
   "/dashboard/tutor/tickets": { label: "Support Tickets" },
+  "/dashboard/tutor/rewards": { label: "Rewards to hand out" },
   "/dashboard/tutor/tickets/[id]": { label: "Ticket" },
 
   // Assessor (home: the marking queue)

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Tutors hand out prizes too (AUD-ui-2b, owner 2026-12-11): **Rewards to hand out** at `/dashboard/tutor/rewards` (tutor
+  menu), the same screen as the centre's, for any student in the centre. The student's own tutors (a course they teach, a
+  session they run) get the **Prize to hand out** notice; other tutors don't. Same rules: one decision, a reason to turn
+  down, points back once, audited, student and parent told.
+
 ## [2.9.0] - 2026-12-11
 
 Fixes from the 2.8.0 audit, and two new screens. Security: set-password links and email changes can't take over an account, and the super admin can issue a reset (AUD-security-2, -10); a finished session keeps its students and their work (AUD-security-5); the Level Test can't be gamed (AUD-security-6). Accessibility: a focus ring you can see, focus never hidden under the top bar, and the phone menu as a proper dialog (AUD-wcag-1, -3). Speed: the live screens no longer download the curriculum, and polls pause in background tabs (AUD-performance-1, -3). New screens: tutors assign homework (AUD-ui-1); centre staff hand out or turn down prizes (AUD-ui-2). No migration. Re-seed: yes (fresh live rooms).

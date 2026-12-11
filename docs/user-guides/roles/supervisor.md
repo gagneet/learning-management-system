@@ -72,7 +72,7 @@ When a student chooses a prize with their Mastery points, you get a **Prize to h
 3. Or choose **Turn down**, write why under **Why? [name] and their parent will see this.**, and choose **Turn down and give back [n] points**. The student gets the points back, and the prize goes back on the shelf.
 4. **Done** shows the latest decisions. A prize marked **No longer on the shelf** was archived after the student asked; you can still hand it out or turn it down.
 
-Each prize is decided once. If someone else decided it first, the page says so; reload to see it under **Done**. The notice shows **Done** for everyone told.
+Tutors can hand out prizes too, and the student's own tutors get the notice. Each prize is decided once. If someone else decided it first, the page says so; reload to see it under **Done**. The notice shows **Done** for everyone told.
 
 ### Add a family
 

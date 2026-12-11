@@ -1,17 +1,19 @@
-// @featuretrace:reward-redemptions — AUD-ui-2: a prize chosen tells the front desk; handed out or turned down tells the student and parent.
+// @featuretrace:reward-redemptions — AUD-ui-2 (+2b tutors): a prize chosen tells the desk and the student's tutors; handed out or turned down tells the student and parent.
 // Layer: service
-// Data flow: POST /api/v1/awards/[id]/redeem → tellDesk: REDEMPTION_WAITING to the centre's deciders (centre-scoped)
-//            PATCH /api/v1/award-redemptions/[id] → parseDecision → flip + settle → tellFamily (student, parent; centre-scoped)
+// Data flow: POST /api/v1/awards/[id]/redeem → tellDesk: REDEMPTION_WAITING to the centre's admins and supervisors + the student's own tutors (centre-scoped)
+//            PATCH /api/v1/award-redemptions/[id] → redemptionWhere → parseDecision → flip + settle → tellFamily (student, parent; centre-scoped)
 // Related: app/api/v1/award-redemptions/[id]/route.ts
 //          app/api/v1/awards/[id]/redeem/route.ts
-//          app/dashboard/supervisor/rewards/page.tsx
+//          components/rewards/RewardsToHandOut.tsx (supervisor and tutor screens)
+//          lib/tutor-students.ts (studentTutorWhere)
 //          lib/notifications.ts (templates)
 // Tests: tests/api/award-redemptions.test.ts
-import type { RedemptionStatus } from "@prisma/client";
+import type { Prisma, RedemptionStatus, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { Permissions, rolesWith } from "@/lib/rbac";
 import { createNotification } from "@/lib/notifications";
 import { notifyAll } from "@/lib/notifications-db";
+import { studentTutorWhere } from "@/lib/tutor-students";
 
 export const REASON_MAX = 500;
 
@@ -28,19 +30,35 @@ export function parseDecision(body: unknown): { ok: true; value: Decision } | { 
   return { ok: true, value: { status: b.status, notes } };
 }
 
-/** The centre's staff who decide redemptions (SUPER_ADMIN is not told: it belongs to no front desk). */
-const DESK_ROLES = rolesWith(Permissions.REWARD_REDEMPTION_DECIDE).filter((r) => r !== "SUPER_ADMIN");
+/**
+ * The redemptions a decider may see and decide. The ONE place the student filter lives: the screens and PATCH all use it.
+ * TEACHER: every student in the centre for now (owner, AUD-ui-2b), as tutors see every student by default.
+ * AUD-logic-3's per-centre switch plugs in here: `{ student: tutorStudentWhere(user.id, user.centerId) }` when it is on.
+ */
+export function redemptionWhere(user: { id: string; role: Role | string; centerId: string }): Prisma.AwardRedemptionWhereInput {
+  if (user.role === "SUPER_ADMIN") return {};
+  return { student: { centerId: user.centerId } };
+}
 
-/** A student chose a prize: tell the centre's active deciders. Settled when it is decided. Never throws (the redemption is already saved). */
-export async function tellDesk(r: { id: string; centreId: string; studentName: string; awardName: string; points: number }): Promise<number> {
+/** The centre's desk roles told about every prize (SUPER_ADMIN belongs to no front desk; tutors are told only for their own students). */
+const DESK_ROLES = rolesWith(Permissions.REWARD_REDEMPTION_DECIDE).filter((r) => r !== "SUPER_ADMIN" && r !== "TEACHER");
+
+/**
+ * A student chose a prize: tell the centre's active admins and supervisors, and the student's own tutors (not every tutor).
+ * Settled for everyone told when it is decided. Never throws (the redemption is already saved).
+ */
+export async function tellDesk(r: { id: string; centreId: string; studentId: string; studentName: string; awardName: string; points: number }): Promise<number> {
   const staff = await prisma.user
-    .findMany({ where: { centerId: r.centreId, role: { in: DESK_ROLES }, deactivatedAt: null }, select: { id: true } })
+    .findMany({
+      where: { centerId: r.centreId, deactivatedAt: null, OR: [{ role: { in: DESK_ROLES } }, studentTutorWhere(r.studentId, r.centreId)] },
+      select: { id: true, role: true },
+    })
     .catch((e: unknown) => {
       console.error("Redemption desk lookup failed:", e);
       return [];
     });
   const data = { redemptionId: r.id, studentName: r.studentName, awardName: r.awardName, points: r.points };
-  return notifyAll(staff.map((s) => createNotification("REDEMPTION_WAITING", s.id, data)));
+  return notifyAll(staff.map((s) => createNotification("REDEMPTION_WAITING", s.id, { ...data, tutor: s.role === "TEACHER" })));
 }
 
 /** A redemption was decided: tell the student and their parent once. */

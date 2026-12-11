@@ -213,6 +213,21 @@ Open **Homework** (in the menu, or **Set homework** on a student's page). It lis
 
 Exercises that are switched off, or that belong to another centre, aren't offered.
 
+### Hand out a prize, or turn it down
+
+When one of your students chooses a prize with their Mastery points, you get a **Prize to hand out** notice. (Your
+students: in one of your courses, or booked into one of your sessions.)
+
+1. Open **Rewards to hand out** (in the menu). **Waiting** lists every prize waiting in your centre: the student, the
+   prize, the points and when they asked (centre time).
+2. Choose **Hand out**, then **Yes, handed out**, when the student has the prize. The student and their parent are told.
+3. Or choose **Turn down**, write why under **Why? [name] and their parent will see this.**, and choose **Turn down and
+   give back [n] points**. The student gets the points back, and the prize goes back on the shelf.
+4. **Done** shows the latest decisions.
+
+Each prize is decided once. If someone else (another tutor or the front desk) decided it first, the page says so; reload
+to see it under **Done**. The notice shows **Done** for everyone told.
+
 ### Upload paper work away from the console
 
 Open **Paper labels** for the session. Under **Photograph a sheet**, scan the sheet's QR code into

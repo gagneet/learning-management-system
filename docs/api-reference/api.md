@@ -56,7 +56,8 @@ never taken back when a mark is moderated. Archived (course-era) badges are no l
 
 #### POST /api/v1/awards/[id]/redeem
 Spend points on a centre prize. Takes one from stock, writes a PENDING `AwardRedemption` and deducts the points in one
-transaction; audited. Tells the centre's active admins and supervisors (`REDEMPTION_WAITING`, settled on the decision).
+transaction; audited. Tells the centre's active admins and supervisors, and the student's own tutors (a course they teach or
+a session they run; AUD-ui-2b) (`REDEMPTION_WAITING`, settled for everyone told on the decision).
 `404` while the centre's prize shop is closed; `400` for an archived prize, too few points or no stock.
 
 **Authorization:** permission `REWARD_REDEEM`: STUDENT (themselves), CENTER_ADMIN (body `{ "studentId": "…" }`, same centre), SUPER_ADMIN.
@@ -65,9 +66,11 @@ transaction; audited. Tells the centre's active admins and supervisors (`REDEMPT
 Students see their own, parents their children's, staff their centre's (another centre's id: `404`). List filters: `studentId`, `awardId`, `fulfilled`.
 
 #### PATCH /api/v1/award-redemptions/[id]
-Decide a PENDING redemption (AUD-ui-2, screen **Rewards to hand out** at `/dashboard/supervisor/rewards`).
+Decide a PENDING redemption (AUD-ui-2, screen **Rewards to hand out** at `/dashboard/supervisor/rewards`, and for tutors at
+`/dashboard/tutor/rewards`, AUD-ui-2b).
 
-**Authorization:** permission `REWARD_REDEMPTION_DECIDE`: CENTER_ADMIN, CENTER_SUPERVISOR (own centre), SUPER_ADMIN.
+**Authorization:** permission `REWARD_REDEMPTION_DECIDE`: CENTER_ADMIN, CENTER_SUPERVISOR, TEACHER (any student in their
+centre; `redemptionWhere` in `lib/rewards/redemptions.ts`), SUPER_ADMIN.
 
 **Request Body:** `{ "status": "FULFILLED", "notes": "optional" }` or `{ "status": "REJECTED", "notes": "reason (required, ≤ 500)" }`
 
