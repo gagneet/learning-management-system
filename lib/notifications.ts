@@ -213,7 +213,7 @@ export const NOTIFICATION_TEMPLATES: Record<NotificationType, NotificationTempla
     type: 'REDEMPTION_WAITING',
     title: 'Prize to hand out',
     getMessage: (data) => `${data.studentName} chose "${data.awardName}" for ${data.points} Mastery points.`,
-    getLink: () => '/dashboard/supervisor/rewards',
+    getLink: (data) => (data.tutor ? '/dashboard/tutor/rewards' : '/dashboard/supervisor/rewards'),
     priority: 'MEDIUM',
   },
   REDEMPTION_DECIDED: {

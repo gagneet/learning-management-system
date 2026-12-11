@@ -1,10 +1,10 @@
 // @featuretrace:reward-redemptions — AUD-ui-2: the desk hands a prize out or turns it down (reject refunds the points once).
 // Layer: router
-// Data flow: PATCH → rbac REWARD_REDEMPTION_DECIDE → redemption in the caller's centre (else 404) → conditional PENDING flip
+// Data flow: PATCH → rbac REWARD_REDEMPTION_DECIDE (admins, supervisors, tutors) → redemptionWhere (else 404) → conditional PENDING flip
 //            (+ refundXP, stock back on reject) + settle REDEMPTION_WAITING in one transaction → audit → tellFamily (centre-scoped)
 // Related: lib/rewards/redemptions.ts
 //          lib/gamification-utils.ts
-//          app/dashboard/supervisor/rewards/page.tsx
+//          components/rewards/RewardsToHandOut.tsx
 // Tests: tests/api/award-redemptions.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
@@ -15,7 +15,7 @@ import { auditApprove, auditReject } from "@/lib/audit";
 import { refundXP } from "@/lib/gamification-utils";
 import { hasPermission, Permissions } from "@/lib/rbac";
 import { settleNotifications } from "@/lib/notifications-db";
-import { parseDecision, tellFamily } from "@/lib/rewards/redemptions";
+import { parseDecision, redemptionWhere, tellFamily } from "@/lib/rewards/redemptions";
 
 // GET /api/v1/award-redemptions/:id - Get specific redemption
 export async function GET(
@@ -113,16 +113,16 @@ export async function PATCH(
   if (!parsed.ok) return NextResponse.json({ success: false, error: parsed.error }, { status: 400 });
   const decision = parsed.value;
 
-  const existing = await prisma.awardRedemption.findUnique({
-    where: { id: redemptionId },
+  // Outside the caller's reach (another centre) is "not found": its existence is not told.
+  const existing = await prisma.awardRedemption.findFirst({
+    where: { id: redemptionId, ...redemptionWhere(user) },
     select: {
       id: true, status: true, studentId: true, awardId: true, xpSpent: true,
       award: { select: { name: true } },
       student: { select: { name: true, centerId: true, parentId: true } },
     },
   });
-  // Another centre's redemption is "not found": its existence is not told.
-  if (!existing || (user.role !== "SUPER_ADMIN" && existing.student.centerId !== user.centerId)) {
+  if (!existing) {
     return NextResponse.json({ success: false, error: "Redemption not found" }, { status: 404 });
   }
   if (existing.status !== "PENDING") {

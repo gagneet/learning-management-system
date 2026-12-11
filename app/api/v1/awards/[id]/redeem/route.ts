@@ -1,7 +1,7 @@
 // @featuretrace:reward-redemptions — A student spends points on a prize (deductXP, keyed by the redemption); the desk is told.
 // Layer: router
 // Data flow: POST → rbac REWARD_REDEEM → prize shop open, student and prize in the caller's centre → stock + redemption + deductXP
-//            in one transaction → audit → tellDesk, REDEMPTION_WAITING (centre-scoped)
+//            in one transaction → audit → tellDesk, REDEMPTION_WAITING to the desk and the student's tutors (centre-scoped)
 // Related: lib/gamification-utils.ts
 //          lib/rewards/redemptions.ts
 // Tests: tests/api/award-redemptions.test.ts
@@ -97,7 +97,7 @@ export async function POST(
       award.centreId,
       clientIp(request),
     );
-    await tellDesk({ id: redemption.id, centreId: award.centreId, studentName: student.name ?? "A student", awardName: award.name, points: award.xpCost });
+    await tellDesk({ id: redemption.id, centreId: award.centreId, studentId: actualStudentId, studentName: student.name ?? "A student", awardName: award.name, points: award.xpCost });
 
     return NextResponse.json(
       { success: true, data: redemption, message: `Successfully redeemed ${award.name}!` },

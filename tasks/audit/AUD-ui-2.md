@@ -19,7 +19,7 @@ M4 (`awards/[id]/redeem` on the parallel `lib/api-middleware.ts` stack).
 - **Who decides:** new permission `REWARD_REDEMPTION_DECIDE` for CENTER_ADMIN and CENTER_SUPERVISOR (SUPER_ADMIN has all).
   The student page says "collect it at the front desk", and a rejection gives points back: a desk decision, like a refund.
   Tutors no longer decide (no caller used it); "tutors for their own students" would need `tutorStudentWhere` scoping and
-  is left out until asked for. `REWARD_REDEEM`: STUDENT (self) and CENTER_ADMIN (for a student at the desk).
+  is left out until asked for. **Superseded by [AUD-ui-2b](AUD-ui-2b.md):** tutors decide too (owner, 2026-12-11). `REWARD_REDEEM`: STUDENT (self) and CENTER_ADMIN (for a student at the desk).
 - **Points on reject:** give back the spendable points spent, once (`refundXP`, `AWARD_REFUND` keyed by the redemption).
   Lifetime points were never reduced by redeeming, so nothing else changes. The prize's stock goes back up by one.
   Fulfil changes no points.

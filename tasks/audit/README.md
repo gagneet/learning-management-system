@@ -60,6 +60,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |
 | P1 | AUD-ui-1 | **Assign homework** (tutor): pick students or a group, one or more exercises, due date; one prefix: `v1/homework` (the `academic/homework` routes and `/batch` are gone) ([slice](AUD-ui-1.md)) | simplify M1 | Done (2.9.0, PR #230) |
 | P1 | AUD-ui-2 | **Reward redemptions** (centre staff): list pending, fulfil or reject with a reason; the student and parent are told (`v1/award-redemptions`) | simplify M1 | Done (2.9.0, PR #231) |
+| P1 | [AUD-ui-2b](AUD-ui-2b.md) | Tutors hand out prizes too (owner, 2026-12-11): `/dashboard/tutor/rewards`, centre-wide; the student's own tutors get the notice | AUD-ui-2 | In review: PR #236 |
 | P2 | AUD-ui-3 | **Awards catalogue** (centre admin): create, edit, archive the prizes students redeem points for (`v1/awards`, moved onto `lib/rbac` from `api-middleware`) | simplify M1, M4 | Todo |
 | P2 | AUD-ui-4 | **Edit or delete a tutor note** (author, within the session's centre; audited) (`v1/tutor-notes/[id]`) | simplify M1 | Todo |
 | P2 | AUD-ui-5 | **Edit a level test** (super admin for platform, leaders for centre copies, as `lib/academic/curriculum.ts` rules) (`v1/promotion-tests/[id]`) | simplify M1 | Todo |

@@ -182,6 +182,13 @@ export function getActionCardsForRole(
           href: "/dashboard/tutor/help",
         },
         {
+          // AUD-ui-2b: tutors hand out prizes too (owner, 2026-12-11)
+          title: "Rewards to hand out",
+          description: "Hand out the prizes students chose, or turn them down",
+          icon: createElement(Gift, { className: "w-6 h-6" }),
+          href: "/dashboard/tutor/rewards",
+        },
+        {
           title: "All Sessions",
           description: "View all scheduled sessions",
           icon: createElement(Calendar, { className: "w-6 h-6" }),
