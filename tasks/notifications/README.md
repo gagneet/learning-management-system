@@ -122,7 +122,7 @@ or icon with a text alternative, never colour alone.
 | [NOT-7](NOT-7-email.md) | Email goes through `notify()`; one plain-text layout | Todo (after OPS-1) |
 | [NOT-8](NOT-8-empty-states.md) | Empty-state wording sweep | Done (2.7.0) |
 | [NOT-9 = LP-15](../lessons/LP-15-suggestion-follow-ups.md) | Lesson suggestions: leaders notified when one arrives, the tutor told the decision (planned in lessons) | In review: PR #211 |
-| [NOT-10](NOT-10-from-the-data.md) | Notifications follow the data: seed raises events through the app, clears old rows; dealt-with items settle their notifications | In review: PR #TBD |
+| [NOT-10](NOT-10-from-the-data.md) | Notifications follow the data: seed raises events through the app, clears old rows; dealt-with items settle their notifications | In review: PR #215 |
 
 Every slice: tests first (negative → positive → edge), strict TS, function lens before editing shared helpers,
 `@featuretrace:notifications` on each file in the chain.

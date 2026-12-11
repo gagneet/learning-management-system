@@ -1,6 +1,6 @@
 # NOT-10 Notifications follow the data
 
-**Status (2026-12-11):** In review: PR #TBD. Reported by the owner: the teacher's bell showed 3 "Help requested" notifications while the
+**Status (2026-12-11):** In review: PR #215. Reported by the owner: the teacher's bell showed 3 "Help requested" notifications while the
 live room showed 2 help requests. "The notifications and alerts should be generated from the data, and not be created as data in the seed."
 
 ## Found (database, 2026-12-11)
