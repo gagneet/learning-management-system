@@ -30,6 +30,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | AUD-performance-1 | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | Todo |
 | P1 | AUD-performance-3 | Polls pause when the tab is hidden (P-M4) | performance | Todo |
 | P1 | AUD-logic-1 | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9) | performance "outside this area", P-L8 | Todo |
+| P0 | AUD-security-10 | Email change can't take over an account: a manager changes someone's email (`PATCH /api/v1/people/[id]`) to their own, then sends a link or uses Forgot password. Refuse an email change by staff for anyone who has a password (they change it themselves), or confirm via the old address; tell the person in the app either way. Also decide a reset path while email is off (owner) | AUD-security-2 report (PR #221) | Todo |
 | P1 | AUD-security-4 | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | Todo |
 | P1 | AUD-security-7 | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | Todo |
 | P1 | AUD-security-3 | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | Todo |
