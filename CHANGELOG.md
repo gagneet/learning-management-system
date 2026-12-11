@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The live console, the student session page and the student help page no longer ship the Skill Map curriculum to the
   browser (audit P-M1): about 494 KB less JavaScript each (152 KB gzip). `currentPlanItem` moved to
   `lib/tutoring/plan-item.ts`, and a test stops any client file reaching the curriculum data again.
+- Polls pause in a background tab (audit P-M4): the bell, Tutor Home, the live console, Supervisor Today, Today's
+  Sessions and the student session page skip their refresh while the tab is hidden, and refresh once when it is
+  shown again (`everyVisible` in `lib/visible-interval.ts`). A 401 still stops the bell.
 
 ## [2.8.1] - 2026-12-11
 

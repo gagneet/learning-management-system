@@ -28,7 +28,7 @@ here (`AUD-<area>-<n>.md`) when they start.
 | P1 | AUD-wcag-1 | Focus you can see and find: solid focus ring, `scroll-padding-top`, bell item focus (M1, M5, M7) | wcag | Todo |
 | P1 | AUD-wcag-3 | Phone/zoom nav drawer as a modal dialog: focus moves in, Escape closes, nothing behind is reachable (M2) | wcag | Todo |
 | P1 | [AUD-performance-1](AUD-performance-1.md) | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | In review: PR #220 |
-| P1 | AUD-performance-3 | Polls pause when the tab is hidden (P-M4) | performance | Todo |
+| P1 | [AUD-performance-3](AUD-performance-3.md) | Polls pause when the tab is hidden (P-M4) | performance | In review: PR #227 |
 | P1 | AUD-logic-1 | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9) | performance "outside this area", P-L8 | Todo |
 | P1 | AUD-security-4 | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | Todo |
 | P1 | AUD-security-7 | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | Todo |

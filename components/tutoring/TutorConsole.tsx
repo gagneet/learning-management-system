@@ -2,6 +2,7 @@
 // @featuretrace:tutoring-console — Tutor console: who needs you now, the room at a glance, every student as a tile (all, or In room / Online), focus panel.
 // @featuretrace:lesson-plans — Focus panel: "Plan" opens the lesson plan of each level lesson in the student's plan (LessonPlanButton); the work record names "Opened the lesson" and "Finished Try one" (LP-3).
 // @featuretrace:help-request — Focus panel: one-tap help steps + quick reply + link to the request's detail page.
+// @featuretrace:visible-polls — AUD-performance-3: the 15 s live refresh skips while the tab is hidden (everyVisible).
 // Layer: frontend
 // Data flow: console page props → POST visits, PATCH help-requests, POST tutor-notes, PUT session status, POST reopen,
 //            POST sessions/[sessionId]/attendance (one-tap presence, Mark late) → router.refresh (centre-scoped)
@@ -30,6 +31,7 @@ import {
 } from "@/lib/tutoring/console";
 import { EFFECTIVE_GROUP_SIZE, GROUP_SIZE_WARNING_TEXT, groupSizeWarnings } from "@/lib/tutoring/capacity";
 import { currentPlanItem } from "@/lib/tutoring/plan-item";
+import { everyVisible } from "@/lib/visible-interval";
 import PaperMarkForm, { type PaperView } from "@/components/tutoring/PaperMarkForm";
 import PaperUpload from "@/components/tutoring/PaperUpload";
 import HelpRequestActions from "@/components/help/HelpRequestActions";
@@ -150,11 +152,10 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
   const [confirmEndFor, setConfirmEndFor] = useState<string | null>(null);
   const focused = tiles.find((t) => t.enrollmentId === focusId) ?? null;
 
-  // Live view: re-read the server state while the session runs.
+  // Live view: re-read the server state while the session runs and the tab is visible (AUD-performance-3).
   useEffect(() => {
     if (session.status !== "LIVE") return;
-    const t = setInterval(() => router.refresh(), REFRESH_MS);
-    return () => clearInterval(t);
+    return everyVisible(() => router.refresh(), REFRESH_MS);
   }, [router, session.status]);
 
   async function call(url: string, method: string, body: object): Promise<boolean> {
