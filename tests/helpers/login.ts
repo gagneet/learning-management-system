@@ -39,7 +39,7 @@ async function attempt(page: Page, email: string, password: string): Promise<boo
  * resets it, so whether a spec meets it would depend on which spec ran first: mark it seen, then reload (the tour opens
  * after hydration, so it may not be open yet).
  */
-async function skipTour(page: Page): Promise<void> {
+export async function skipTour(page: Page): Promise<void> {
   if (!(await page.request.post("/api/users/tour")).ok()) return; // 403 for staff: no tour
   await page.reload({ waitUntil: "networkidle" });
 }
