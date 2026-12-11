@@ -1,0 +1,62 @@
+# Audit of 2.8.0 (2026-12-11): security, performance, WCAG 2.2 AA, simplification
+
+Four read-only audits of master at `v2.8.0` and the live site. Full reports, with evidence, tests per slice and what
+was checked and found fine: [reports/](reports/) (`security.md` with parts A–C, `performance.md`, `wcag.md`,
+`simplify.md`). Finding ids (C-H1, A-M1, P-M1, M3 …) refer to those reports.
+
+| Audit | High | Medium | Low |
+|---|---|---|---|
+| Security and logic flows | 1 (C-H1, fixed in 2.8.1) | 10 | 39 |
+| Performance | 0 | 9 | 9 |
+| WCAG 2.2 AA | 0 | 9 | 12 |
+| Simplification and dead code | 0 | 9 | 12 |
+
+No data leak across centres was found (all 134 API handlers and 35 `[id]` pages check the record's centre). Pages are
+fast today (server 46–136 ms, LCP 0.2–0.4 s); public pages have 0 axe violations.
+
+## Slices, in priority order
+
+One PR each; the slice's tests (negative, positive, edge) are in the report section named. Agents write the slice file
+here (`AUD-<area>-<n>.md`) when they start.
+
+| Priority | Slice | What | Report | Status |
+|---|---|---|---|---|
+| Done | AUD-security-1 | Lesson plans stay staff-only (C-H1) | security C1 | Done (2.8.1, PR #218); promotion test hint/explanation (C-L1) left for AUD-security-6 |
+| P0 | AUD-security-2 | Invite links can't take over an account that has a password (A-M1, A-L8) | security A | Todo |
+| P0 | AUD-security-5 | No removing a student or editing times/title once a session has ended (B-M2, B-M4, B-L9): removal deletes outcomes, notes and the released report | security B | Todo |
+| P0 | AUD-security-6 | Level test integrity: staff submit, no per-question right/wrong for students, one attempt at a time, cooldown (C-M1, C-L1, C-L2) | security C2 | Todo |
+| P1 | AUD-wcag-1 | Focus you can see and find: solid focus ring, `scroll-padding-top`, bell item focus (M1, M5, M7) | wcag | Todo |
+| P1 | AUD-wcag-3 | Phone/zoom nav drawer as a modal dialog: focus moves in, Escape closes, nothing behind is reachable (M2) | wcag | Todo |
+| P1 | AUD-performance-1 | Curriculum out of the live console's and student session pages' bundles (P-M1, 156 KB gzip) | performance | Todo |
+| P1 | AUD-performance-3 | Polls pause when the tab is hidden (P-M4) | performance | Todo |
+| P1 | AUD-logic-1 | Opening Assessor Home claims a marking item (`AssessorQueue.tsx:164`); student homework list keeps the 30 oldest (P-L8, = AUD-performance-9) | performance "outside this area", P-L8 | Todo |
+| P1 | AUD-security-4 | Conditional status writes for session PUT and help PATCH (B-M1, B-M3) | security B | Todo |
+| P1 | AUD-security-7 | Student writes can't undo marking or write after the session ended for them (C-M2, C-M3) | security C3, C4 | Todo |
+| P1 | AUD-security-3 | One path decides a linked refund (A-M2, A-L6, A-L7) | security A | Todo |
+| P1 | AUD-simplify-2 | Retire ~20 uncalled API routes (~5,400 lines), incl. `gamification/award-badge` (any tutor awards badges) and the unescaped search in assessment-grid | simplify | Todo |
+| P2 | AUD-wcag-2 | Reflow at 320 px (table `sr-only` overflow, supervisor cards, filters, revenue chart) (M3) | wcag | Todo |
+| P2 | AUD-wcag-4 | Contrast: chart labels, young band Help and Back (M4, M8) | wcag | Todo |
+| P2 | AUD-wcag-5 | Skip link target on every page (13 pages; assessor queue has no `<main>`) (M6) | wcag | Todo |
+| P2 | AUD-performance-2 | Fonts, logo, favicon, cache headers (P-M2, P-M3): ~293 KB on every page | performance | Todo |
+| P2 | AUD-performance-4 | Tutor Home query shape (P-M5, P-M6) | performance | Todo |
+| P2 | AUD-performance-5 | Supervisor overview counts with groupBy (P-M7) | performance | Todo |
+| P2 | AUD-performance-6 | Notifications `[userId, createdAt]` index and select (P-M9) | performance | Todo |
+| P2 | AUD-performance-8 | Dashboard `loading.tsx`; static vs dynamic public pages (P-M8) | performance | Todo |
+| P2 | AUD-simplify-4 | Remove the dead 1.x age-tier system (old `localStorage.ageTier` can enlarge the whole site) (M2) | simplify | Todo |
+| P2 | AUD-simplify-5 | One owner for dates and ages (11 age calculations, 3 rules) (M3) | simplify | Todo |
+| P2 | AUD-simplify-7 | `canReadStudent` owner (10 hand-written copies) (M5) | simplify | Todo |
+| P2 | AUD-simplify-9 | Test-suite health: tests that test themselves, 46 conditional E2E skips incl. tenancy (M8, M9) | simplify | Todo |
+| P2 | AUD-simplify-10 | Docs drift: CLAUDE.md paths and tree, video doc, transfer guide; `owners --check` green | simplify | Todo |
+| P3 | AUD-security-8 | Launch hardening: demo logins off once a real centre exists, CSP report-only, Permissions-Policy, duplicate/conflicting security headers (S-M1, S-L1, S-L2, A-L1–A-L3) | security | At go-live, with OPS-14 part 2 |
+| P3 | AUD-security-9 | Remaining validation and audit-log gaps (Lows) | security | Todo |
+| P3 | AUD-wcag-6 | Explainer video transcript and audio description; Pip loop; status announcements (M9) | wcag | Todo |
+| P3 | AUD-wcag-7 | Widen `tests/a11y.spec.ts` (widths, roles, themes) | wcag | Todo |
+| P3 | AUD-performance-7 | Per-render memoisation (P-L4) | performance | Todo |
+| P3 | AUD-simplify-1 | Delete dead files and exports (~23k lines, mostly docs) | simplify | Todo |
+| P3 | AUD-simplify-6 | One guard stack; 17 permissions never checked (M4) | simplify | Todo |
+| P3 | AUD-simplify-8 | One help queue (M6) | simplify | Todo |
+| Owner | AUD-simplify-3 | Features that exist only as API (homework assignment, awards catalogue, redemptions, group goals, tutor-note edit, promotion-test edit): build a screen or delete | simplify | Decision needed |
+
+## Owner decisions from the audit
+- AUD-simplify-3: which API-only features get a screen and which are deleted.
+- From NOT-10: `TICKET_ASKED`, `ASSESSMENT_READY_FOR_PROMOTION`, `ASSESSMENT_LESSON_SUBMITTED` ask for action but don't settle yet; seeded data without the notification the app would send (released report, ticket replies, promotion-ready, lessons to mark).
