@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which answers were right or the marks per question, and a student or parent reading a test gets no answer, hint or
   explanation. A new attempt is refused (409) while one at the level waits to be marked, and for 24 hours after a fail
   (`PROMOTION_RETRY_COOLDOWN_HOURS`). The attempt is written in the same transaction as the promotion, so a double
-  submit no longer leaves a waiting attempt in the marking queue. No migration, no re-seed.
+  submit no longer leaves a waiting attempt in the marking queue. The "moved up" notification now names the level the
+  student was on, not the level they first started at. No migration, no re-seed.
 
 ## [2.8.1] - 2026-12-11
 

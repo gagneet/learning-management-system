@@ -113,7 +113,7 @@ describe("POST attempts", () => {
       expect.objectContaining({ where: { id: "p1", readyForPromotion: true, currentAgeId: "age1" }, data: expect.objectContaining({ currentAgeId: "age2" }) }),
     );
     expect(awardXP).toHaveBeenCalledWith("s1", expect.any(Number), expect.any(String), "PROMOTION_PASSED", tx, "a1");
-    expect(notify).toHaveBeenCalledWith("ASSESSMENT_PROMOTED", "s1", expect.any(Object));
+    expect(notify).toHaveBeenCalledWith("ASSESSMENT_PROMOTED", "s1", { subject: "MATHEMATICS", fromLevel: "8.01", toLevel: "8.02" });
   });
 
   it("a fail records the attempt and pays nothing", async () => {

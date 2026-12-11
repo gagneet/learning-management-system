@@ -540,21 +540,13 @@ export async function POST(
     );
 
     // ── Notify student of promotion outcome ─────────────────────────────────
-    if (attempt.outcome === "PROMOTED" || attempt.outcome === "LEVEL_SKIPPED") {
+    // From the level the student was on (not the placement's first level) to the one they moved to.
+    if ((attempt.outcome === "PROMOTED" || attempt.outcome === "LEVEL_SKIPPED") && nextAge) {
       try {
-        // Fetch placement for fromLevel/toLevel info
-        const promotionPlacement = await prisma.studentAgeAssessment.findUnique({
-          where: { id: attempt.placementId },
-          select: {
-            subject: true,
-            currentAge: { select: { displayLabel: true } },
-            initialAge: { select: { displayLabel: true } },
-          },
-        });
         await notify('ASSESSMENT_PROMOTED', attempt.studentId, {
-          subject:   promotionPlacement?.subject ?? "",
-          fromLevel: attempt.outcome === "LEVEL_SKIPPED" ? "previous level" : (promotionPlacement?.initialAge?.displayLabel ?? "previous level"),
-          toLevel:   promotionPlacement?.currentAge?.displayLabel ?? "new level",
+          subject:   placement.subject,
+          fromLevel: placement.currentAge.displayLabel,
+          toLevel:   nextAge.displayLabel,
         });
       } catch {
         /* non-critical — swallow notification errors */
