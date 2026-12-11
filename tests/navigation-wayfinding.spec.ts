@@ -93,7 +93,8 @@ test("ages 5–8: icon rail with Help, one big Back on sub-pages, no trail, no f
   await login(page, "student4");
   await page.goto("/dashboard/student");
   const rail = page.getByRole("navigation", { name: "Main" });
-  await expect(rail.getByRole("link")).toHaveText(["Home", "Learn", "Stars", "Map"]);
+  // R2-9: student4 is enrolled in a course in the seed, so the rail also has Courses.
+  await expect(rail.getByRole("link")).toHaveText(["Home", "Learn", "Stars", "Map", "Courses"]);
   await expect(page.getByRole("link", { name: "Help", exact: true })).toBeVisible();
   await expect(page.getByTestId("wayfinding-back")).toHaveCount(0);
   await page.goto("/dashboard/student/goals");

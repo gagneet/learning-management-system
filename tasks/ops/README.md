@@ -6,7 +6,7 @@ Items carried from `tasks/archive/workflow/NEXT-SESSION.md` and from tasks/READM
 |---|---|---|---|
 | [OPS-1](OPS-1-nodemailer.md) | All 20 open Dependabot alerts (4 high) are in `nodemailer` 7.x: upgrade to ≥ 10.1.4 | P1 | Done (2.2.2, PR #148) |
 | [OPS-2](OPS-2-cron.md) | Scheduled jobs as systemd timers, `scripts/jobs.sh`, in `ubuntu-serverctl.sh` | P1 | Built; the owner runs `sudo scripts/jobs.sh install` |
-| [OPS-3](OPS-3-e2e-throwaway-db.md) | Playwright E2E against the demo database (owner, 2026-12-11), then keep it green | P1 | Todo |
+| [OPS-3](OPS-3-e2e-throwaway-db.md) | Playwright E2E against the demo database (owner, 2026-12-11), then keep it green | P1 | In review: PR #216 (E2E run: 527 passed) |
 | OPS-4 | Email: set `EMAIL_SERVER_HOST` (+ `_PORT`, `_USER`, `_PASSWORD`, `EMAIL_FROM`) in `.env.production` and in `ecosystem.config.cjs`, so session reports and invitations are emailed; send one test report | P2 | At the move to a proper domain and production (owner, 2026-12-11) |
 | [OPS-5](OPS-5-review-3.md) | Review 3: what reviews 1 and 2 did not cover | P2 | Todo |
 | OPS-6 | Repolens and featuretrace regenerated after the curriculum work (CUR-1 to CUR-15) | P3 | Done (2.2.1) |

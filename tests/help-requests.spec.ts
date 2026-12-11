@@ -17,7 +17,8 @@ async function openRequest(email: string, message: string): Promise<string | nul
     where: {
       student: { email },
       // The unique index is per student and session, and some seeded requests have no enrolment: check the session too.
-      session: { tutor: { email: USERS.teacher[0] }, helpRequests: { none: { status: { in: [...OPEN] }, student: { email } } } },
+      // closeHelpForEndedSessions cancels open requests on ended sessions (proxy.ts, once a minute): use one still to come.
+      session: { tutor: { email: USERS.teacher[0] }, status: { in: ["LIVE", "SCHEDULED"] }, endTime: { gt: new Date() }, helpRequests: { none: { status: { in: [...OPEN] }, student: { email } } } },
       helpRequests: { none: { status: { in: [...OPEN] } } },
     },
     select: { id: true, studentId: true, sessionId: true, session: { select: { centreId: true } } },
@@ -98,9 +99,10 @@ test("edge: the student cancels (with a confirm) and it moves under Closed", asy
   test.skip(!mine, "no seeded enrolment");
   await login(page, "student");
   await page.goto(`/dashboard/student/help/${mine}`);
-  page.once("dialog", (d) => d.accept());
+  // 2.7.0: an in-page confirm (ConfirmButton), not the browser's dialog.
   await page.getByRole("button", { name: "Cancel request" }).click();
-  await expect(page.getByRole("status")).toContainText("Cancelled");
+  await page.getByRole("button", { name: "Yes, cancel it" }).click();
+  await expect(page.getByRole("region", { name: "Don't need help any more?" }).getByRole("status")).toContainText("Cancelled");
   await page.goto("/dashboard/student/help");
   await expect(page.getByRole("region", { name: /Closed/ }).locator(`a[href="/dashboard/student/help/${mine}"]`)).toBeVisible();
 });

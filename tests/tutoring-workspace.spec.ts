@@ -76,12 +76,17 @@ test.describe("TC-6 student workspace", () => {
   test("finishing the current item moves the student on", async ({ page }) => {
     test.setTimeout(120_000);
     test.skip(!sessionId, "no seeded session");
+    // Only some items have "I've finished": the tutor finishes "with the tutor", and practice with an exercise finishes
+    // when it is handed in (WF-7). Mark the items before the first one the student can finish as done (afterAll
+    // restores them), so the test does not depend on where the seeded plan starts.
+    const items = await prisma.sessionPlanItem.findMany({ where: { enrollmentId, status: { not: "DONE" } }, orderBy: { order: "asc" }, select: { id: true, kind: true, exerciseId: true } });
+    const target = items.findIndex((i) => i.kind !== "TUTOR_LED" && !(i.kind === "COMPUTER" && i.exerciseId));
+    test.skip(target < 0, "no item in the plan that the student finishes themselves");
+    await prisma.sessionPlanItem.updateMany({ where: { id: { in: items.slice(0, target).map((i) => i.id) } }, data: { status: "DONE" } });
     await login(page, who);
     await page.goto(`/dashboard/student/session/${sessionId}`);
     const before = await page.locator('[aria-current="step"]').textContent();
     const finish = page.getByRole("button", { name: "I've finished" });
-    // WF-7: computer practice with an exercise has no "I've finished"; it finishes when the exercise is handed in.
-    test.skip((await finish.count()) === 0, "current item is computer practice with an exercise");
     await finish.click();
     // Either a different item is now current, or that was the last one and the plan is complete.
     await expect

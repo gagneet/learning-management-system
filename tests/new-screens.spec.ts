@@ -1,4 +1,5 @@
 import { test, expect, Page } from "@playwright/test";
+import { skipTour } from "./helpers/login";
 
 /**
  * Finance, tickets, governance, exercise player and catch-up screens.
@@ -14,6 +15,7 @@ async function login(page: Page, email: string, password: string) {
   await page.getByRole("textbox", { name: /Password/i }).fill(password);
   await page.getByRole("button", { name: "Sign In" }).click();
   await page.waitForURL("**/dashboard**", { timeout: 60000 }); // dev server compiles on first hit
+  await skipTour(page); // GD-3: the parent's first-visit tour is a modal that blocks clicks
 }
 
 async function expectRenders(page: Page, path: string) {
@@ -73,7 +75,7 @@ test.describe("Ticket screens", () => {
 });
 
 test.describe("Parent sessions", () => {
-  test("parent: sessions page, and the "Absent or late?" dialog opens on its first choice, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
+  test("parent: sessions page, and the 'Absent or late?' dialog opens on its first choice, keeps focus and closes on Escape (nothing is sent)", async ({ page }) => {
     await login(page, "parent1@lms.com", "admin123");
     await expectRenders(page, "/dashboard/parent/sessions");
     const main = page.getByRole("main");

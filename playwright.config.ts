@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
+  // OPS-3: refuse to run when the database holds any centre without settings.demo === true.
+  globalSetup: "./tests/helpers/demo-guard.ts",
   testDir: "./tests",
   testMatch: "**/*.spec.ts",
   fullyParallel: true,

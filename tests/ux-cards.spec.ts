@@ -59,6 +59,7 @@ test("parent dashboard: the progress card leads to Year levels & progress", asyn
 test("edge: a static figure is not a link", async ({ page }) => {
   await login(page, "parent1");
   await page.goto("/dashboard");
-  await expect(page.getByText("homework done", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /homework done/ })).toHaveCount(0);
+  // "sessions attended" (n / m): the homework figure is a sentence when no homework was set this term.
+  await expect(page.getByText("sessions attended", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /sessions attended/ })).toHaveCount(0);
 });

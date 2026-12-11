@@ -48,7 +48,7 @@ test.describe("TC-8 paper work", () => {
     if (consentId) await prisma.guardianConsent.delete({ where: { id: consentId } });
   });
 
-  test("tutor uploads a photo in focus mode and marks it", async ({ page }) => {
+  test("tutor uploads a photo in focus mode; the assessor marks it", async ({ page }) => {
     test.skip(!sessionId, "seed has no scheduled session for teacher@lms.com");
     await login(page, "teacher");
     await page.goto(`/dashboard/tutor/sessions/${sessionId}/live?focus=${enrollmentId}`);
@@ -60,15 +60,24 @@ test.describe("TC-8 paper work", () => {
     await expect(card).toBeVisible({ timeout: 15_000 });
     paperId = (await prisma.paperWork.findFirst({ where: { enrollmentId, createdAt: { gte: startedAt } }, select: { id: true } }))!.id;
 
-    await card.getByLabel("Score").fill("7");
-    await card.getByLabel("out of").fill("10");
-    await card.getByLabel(/Feedback/).fill("Neat working");
-    await card.getByRole("button", { name: "Save mark" }).click();
-    await expect(card).toContainText("Marked 7/10", { timeout: 15_000 });
+    // WF-11: Main Campus has an assessor, so paper work is theirs to mark ; the tutor's card says so.
+    await expect(card).toContainText("The assessor marks paper work at your centre.");
+    await expect(card.getByRole("button", { name: "Save mark" })).toHaveCount(0);
 
     const res = await page.request.get(`/api/academic/paper-work/${paperId}/file`);
     expect(res.status()).toBe(200);
     expect(res.headers()["cache-control"]).toBe("private, no-store");
+  });
+
+  test("the tutor's mark is refused; the assessor's is saved", async ({ page }) => {
+    test.skip(!paperId, "needs the upload from the previous test");
+    const mark = { data: { score: 7, maxScore: 10, feedback: "Neat working" } };
+    await login(page, "teacher");
+    expect((await page.request.patch(`/api/academic/paper-work/${paperId}`, mark)).status()).toBeGreaterThanOrEqual(400);
+    await page.context().clearCookies();
+    await login(page, "assessor");
+    expect((await page.request.patch(`/api/academic/paper-work/${paperId}`, mark)).status()).toBe(200);
+    await expect.poll(async () => (await prisma.paperWork.findUnique({ where: { id: paperId } }))?.score).toBe(7);
   });
 
   test("another tutor cannot open the file", async ({ page }) => {
