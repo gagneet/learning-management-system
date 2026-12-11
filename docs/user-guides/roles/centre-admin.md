@@ -156,6 +156,21 @@ in the **Audit Log**.
 Your students at that level now need to master one more lesson before the promotion test. To take the lesson out again,
 open it and choose **Remove this lesson**. A new lesson has no Quick Check of its own.
 
+### Edit a Level Test for your centre
+
+1. Open **Assessment Levels**, open a level and go to the **Promotion Tests** tab.
+2. Choose **Edit** on a test. Change the **Title**, **Description**, **Pass mark (%)** (1 to 100), **Excellence mark
+   (%)** (not under the pass mark), **Time limit (minutes)** (1 to 300) and **Marked automatically**.
+3. Under **Questions**, change each question's text, **Type**, **Answer** and **Marks**. A multiple-choice question
+   lists its **Options** one per line, and the answer must match one. Use **Add question** and **Remove** as needed.
+4. On the platform test, choose **Save as my centre's copy**. On your centre's own test (marked **Your centre's
+   copy**), choose **Save Level Test**; there you can also clear **Active**.
+
+Saving the platform test makes your centre's own copy, and your centre uses it from then on. The platform test and
+other centres are not changed. A question can't carry a hint or a worked answer, because students can read the test.
+Attempts already recorded keep their answers, score and result. While an attempt is waiting to be marked, you can't
+change the questions, the marks or the pass and excellence marks: mark it first. Every save is in the **Audit Log**.
+
 ### Accept or decline a tutor's lesson suggestion
 
 1. Open **Approvals**. A tutor's suggestion is listed as **Lesson suggestion**.
@@ -208,6 +223,7 @@ Open **Admin Login Logs**. Search by email, name or IP, and filter by result.
 - Supervisors don't see money unless you turn on **Supervisors can see the centre's money**. Even then they can only read invoices and payments.
 - Staff never set or see passwords. People choose their own from an invitation link.
 - Deactivating is never deleting. History stays.
+- On a student's record (**Notes** tab) you can **Delete** any note in your centre (it asks first; the parent no longer sees it). Only the tutor who wrote a note can **Edit** it. Both are recorded in the **Audit Log**.
 - Platform lessons and tests come from the super admin. Your centre's own lesson replaces the platform one for your centre only.
 
 ## Getting help

@@ -231,6 +231,23 @@ to see it under **Done**. The notice shows **Done** for everyone told.
 
 The prizes themselves (names, points, stock) are set by your centre admin or supervisor in the **Prize catalogue**.
 
+### Set a group goal
+
+A group goal is one number your class works towards together this week, such as "Master 12 lessons together". Nobody is
+ranked: every lesson a student in the class masters counts towards it.
+
+1. Open a session of the class (from **Today's Sessions** or **My Sessions**). The goal card, **Group goal: [class]**,
+   shows under **Plan summary**. It only shows for a session that belongs to a running class and isn't cancelled.
+2. Type the **Goal** and the **Lessons to master together this week** (1 to 500), and press **Set a group goal**.
+3. Each student in the class gets one notice and sees **Our group goal** and the group's progress on their Home. Parents
+   aren't told.
+
+The card shows how many lessons the class has mastered so far and the days left. To change this week's goal, edit it and
+press **Change the goal**; students aren't told again. Weeks run Monday to Sunday in your centre's time, and a new week
+starts with no goal. Students who have left the class or whose account is switched off don't count. If your centre has
+turned on **Tutors see only their own students** and the class has a student who isn't yours, you can't set its goal; ask
+a centre admin or supervisor.
+
 ### Upload paper work away from the console
 
 Open **Paper labels** for the session. Under **Photograph a sheet**, scan the sheet's QR code into
@@ -316,6 +333,11 @@ centre's value. Leave a box blank to use the centre's. Press **Save**.
 Open **My Students** and click a student. The tabs are **Overview**, **Plan**, **Notes**, **Recognition**,
 **Assessments**, **Goals**, **Strengths** and **Activity**. Notes can be parent visible or private. **Give a star**
 is at the top of the page.
+
+To change a note you wrote, press **Edit** under it, change the text or **Visible to parent**, and press **Save**. A note
+the parent can see shows them the new text; a session report already sent keeps its own copy. To remove a note you wrote,
+press **Delete**, then **Yes, delete**. This can't be undone. You can't edit or delete another tutor's note; a centre admin
+or supervisor can delete it. An edited note says "edited" next to its date.
 
 ### Which students you can see
 

@@ -108,6 +108,21 @@ A step's questions, year and order can't be changed here.
 
 Platform lessons and tests apply to every centre. A centre can add its own lesson, which replaces the platform one for that centre only.
 
+### Edit a Level Test
+
+1. Open **Assessment Levels**, open a level and go to the **Promotion Tests** tab.
+2. Choose **Edit** on a test. Change the **Title**, **Description**, **Pass mark (%)** (1 to 100), **Excellence mark
+   (%)** (not under the pass mark), **Time limit (minutes)** (1 to 300), **Marked automatically** and **Active**.
+3. Under **Questions**, change each question's text, **Type**, **Answer** and **Marks**. A multiple-choice question
+   lists its **Options** one per line, and the answer must match one. Use **Add question** and **Remove** as needed.
+   Total marks are the questions' marks added up.
+4. Choose **Save Level Test**.
+
+Students can read a Level Test, so a question can't carry a hint or a worked answer. Attempts already recorded keep
+their answers, score and result. While an attempt is waiting to be marked, you can't change the questions, the marks
+or the pass and excellence marks: mark it first. A centre that has its own copy of the test keeps its copy. Every
+save is in the **Audit Log**.
+
 ### Set the organisation defaults
 
 1. Open **Settings**.

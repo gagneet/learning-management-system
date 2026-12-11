@@ -120,6 +120,26 @@ another centre's; `409` already decided (including a lost race).
 
 **Response:** `{ "success": true, "data": { "id": "…", "status": "FULFILLED" } }`
 
+#### POST /api/v1/group-goals (changed, AUD-ui-6)
+Set this week's shared goal for a class (screen: the class card on the tutor's session page, `/dashboard/tutor/sessions/[id]`).
+One goal per class per week; a second POST in the same week changes the title and target. Weeks run Monday to Sunday in
+the centre's zone (`centreWeek` in `lib/rewards/weekly-run.ts`; `weekStart` stores that Monday's date).
+
+**Authorization:** permission `GROUP_GOAL_SET`: CENTER_ADMIN, CENTER_SUPERVISOR (any class in their centre), TEACHER (a class
+they teach, or one with a session they run that isn't cancelled), SUPER_ADMIN (the centre in their session). Centre from
+the session only.
+
+**Request Body:** `{ "classId": "…", "title": "Master 12 lessons together", "target": 12 }` (title ≤ 120, target 1 to 500)
+
+Only the class's active members with a switched-on account count. Every one of them must be readable by the caller
+(`studentReadWhere`). Audited (`CREATE` or `UPDATE` with the old title and target, client IP). On create, each student is
+told once (`GROUP_GOAL_SET`, link to their Home); an edit tells nobody, and parents aren't told.
+
+**Response:** `201` new, `200` changed: `{ "id": "…", "title": "…", "target": 12, "weekStart": "2026-12-14T00:00:00.000Z" }`.
+**Errors:** `400` bad fields, `centreId` in the body, or a class with no students; `401`; `403` another role, no centre, or a
+student in the class the caller may not read; `404` unknown class, another centre's, or (tutor) not their class; `409` the
+class has finished or was cancelled.
+
 ---
 
 ### Live Sessions
@@ -299,6 +319,30 @@ Record or update a subject-level assessment for a student.
 - Upserts based on `[studentId, courseId]` unique pair
 - Automatically creates an `AcademicProfileLog` entry on level changes
 - Multi-tenant: validates student belongs to caller's center
+
+---
+
+### Tutor notes: edit and delete (AUD-ui-4)
+
+#### PATCH /api/v1/tutor-notes/[id]
+The note's author changes its text and/or who sees it. Body: `{ "content"?: string, "visibility"?: "INTERNAL" | "EXTERNAL" }`
+(at least one). Text is trimmed, not empty, at most 5,000 characters (the same limit now applies to `POST /api/v1/tutor-notes`).
+
+**Authorization:** the author only (TEACHER, CENTER_ADMIN, CENTER_SUPERVISOR or SUPER_ADMIN who wrote it). Anyone else in
+the centre: 403. Student, parent, finance admin, assessor: 403. Another centre, or a student the caller may not read
+(`canReadStudent`, the "own students only" switch): 404.
+
+A shared note shows the new text to the family. A session report keeps its own copy (`SessionReport.familyNote`), so a
+released report never changes. Audited (`TutorNote` UPDATE, client IP): visibility and text length before and after, and
+whether the text changed; the note text is never copied into the audit trail.
+
+**Response (200):** `{ "success": true, "data": { …note } }`. **400:** "Write the note first", "A note can be at most 5000
+characters", bad visibility, or "Nothing to change".
+
+#### DELETE /api/v1/tutor-notes/[id]
+Deletes the note (the row goes; the family no longer sees it). **Authorization:** the author, or a CENTER_ADMIN,
+CENTER_SUPERVISOR or SUPER_ADMIN; same 403/404 rules as PATCH. Before, only admins could delete. Audited (`TutorNote`
+DELETE, client IP) with the student, author, visibility and date, not the text. **Response (200):** `{ "success": true }`.
 
 ---
 
@@ -840,6 +884,28 @@ it, staff confirming pays `GOAL_REACHED` once per goal. Students under 14 may on
 
 #### DELETE /api/v1/student-goals/:id
 Now also a student aged 14+ for their own goal (was admins only). Another student's goal → 404; under 14 → 403.
+
+---
+
+## Edit a Level Test (AUD-ui-5)
+
+#### PATCH /api/v1/promotion-tests/[id]
+`PROMOTION_TEST_CREATE` (`SUPER_ADMIN`, `CENTER_ADMIN`, `CENTER_SUPERVISOR`, `TEACHER`). Body, all optional and nothing
+else (any other key, such as `centreId` or `subject`, is 400): `title` (1–200), `description` (text or null),
+`questions`, `totalMarks` (must equal the questions' marks; it is recomputed when `questions` is sent),
+`passingScore` (whole number 1–100), `excellenceScore` (1–100, not under the pass mark), `timeLimit` (1–300 minutes),
+`isAutoGraded`, `isActive` (booleans). Each question needs a unique `id`, `text`, `marks` 1–100 if given, and two or more
+`options` for multiple choice with `correctAnswer` one of them; `hint`, `hints` and `explanation` are refused (students
+read the test). Rules: `lib/academic/level-test-edit.ts`.
+- Platform test (`centreId` null): `SUPER_ADMIN` edits it in place. A centre user editing it gets their centre's copy
+  (centre from the session): `201` with `copiedFrom` when the copy is new, `200` when a switched-off copy is brought
+  back; the copy starts from the platform test with the edit on top and is active. `isActive: false` here is 400. When
+  the centre already has an active copy: 409 with `copyId` (edit the copy).
+- A centre's own test: edited in place by its centre's staff. Another centre's test: 404.
+- `409` when `questions`, `totalMarks`, `passingScore` or `excellenceScore` would change while an attempt at the test
+  is `PENDING` and not graded. Recorded attempts are never changed.
+- Audited (`AgePromotionTest`, update or create of the copy) with the client IP; the questions and description are
+  never logged.
 
 ---
 

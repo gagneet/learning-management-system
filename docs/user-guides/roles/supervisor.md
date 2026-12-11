@@ -153,6 +153,9 @@ They can't sign in and they leave the pickers. Nothing is deleted and their hist
 1. Open **Assessment Levels** and open a level.
 2. Use the **Lessons**, **Promotion Tests** and **Students** tabs.
 3. To add a test, choose **Add Promotion Test**, fill it in and choose **Create Test**.
+4. To change a test, choose **Edit** on it. Editing the platform test and choosing **Save as my centre's copy** makes
+   your centre's own copy; the platform test stays as it is. The centre admin guide, "Edit a Level Test for your
+   centre", has the details.
 
 Platform lessons and tests apply to every centre and only a super admin can change them. You can change your own centre's lessons and tests. A centre's own lesson replaces the platform one for that centre.
 
@@ -203,6 +206,7 @@ comment or reason. A suggestion on a lesson your centre has since switched off c
 - Everything you change is recorded. **Audit Log** lists every privileged change in your centre, newest first. You can filter it.
 - Dates and times are shown in your centre's time zone, whatever device you use.
 - Tutors can open any student in the centre. To keep each tutor to their own students (their courses and sessions), open **Centre Settings**, go to **Staff access**, tick **Tutors see only their own students** and choose **Save tutor access**. You, the centre admin and the assessor always see every student. The change is recorded in the **Audit Log**.
+- On a student's record (**Notes** tab) you can **Delete** any note in your centre (it asks first; the parent no longer sees it). Only the tutor who wrote a note can **Edit** it. Both are recorded in the **Audit Log**.
 - You don't see the centre's money unless your centre admin turns on **Supervisors can see the centre's money** (Centre Settings, **Staff access**). When it is on, your Home shows revenue and **Outstanding** and the **Revenue & outstanding fees** chart. Those figures link to the invoice and payment pages, which you can read but not change.
 - **Approvals** shows requests waiting for a decision. You can read every request, but some aren't yours to decide. Those carry a grey **Waiting for a centre admin** label in the list (**Waiting for a super admin** for a move to centre admin, **Waiting for a finance admin or centre admin** for a refund), and the **Decision** panel has no buttons. Role changes are decided by a centre admin; refunds by a finance admin or centre admin.
 - Deactivating is never deleting. A deactivated person's history stays.

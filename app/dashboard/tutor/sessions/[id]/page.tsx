@@ -1,6 +1,7 @@
 // @featuretrace:tutoring-plan — Tutor's session page (template C): header with "Start session" into the console, attendance tiles,
 //                              the roster split in the room / online, the plan summary, every student's plan (PlanEditor) and attendance.
 //                              Roster rows show a parent's late / online notice; the register's place decides room or online (WF-14c).
+// @featuretrace:group-goals — AUD-ui-6: the session's class goal this week (progress) and "Set a group goal".
 // Layer: frontend
 // Data flow: auth() → prisma.session (own, with enrolments + planItems + attendance) + open video joins (hybrid)
 //            → rosterGroups / PlanEditor (centre-scoped)
@@ -8,6 +9,7 @@
 //          components/tutoring/SessionListParts.tsx
 //          lib/tutoring/session-views.ts (rosterGroups — same location rule as the live console)
 //          lib/tutoring/levels.ts
+//          lib/rewards/load.ts (groupGoalForClass), components/rewards/GroupGoalForm.tsx
 import { noticeLabel } from "@/lib/absences";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -30,6 +32,8 @@ import { PageBody, RecordHeader } from "@/components/templates";
 import { Card, StatTile } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { SeatBar } from "@/components/ui/SeatBar";
+import GroupGoalForm from "@/components/rewards/GroupGoalForm";
+import { groupGoalForClass } from "@/lib/rewards/load";
 
 const H2 = "text-base font-semibold text-ink dark:text-white";
 const ATTENDANCE_CHIP: Record<string, { bg: string; ink: string; label: string }> = {
@@ -68,7 +72,13 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
 
   // Level label (staff view) of the lesson each plan was built from
   const lessonIds = s.studentEnrollments.flatMap((e) => e.planItems.map((i) => i.ageLessonId)).filter((x): x is string => !!x);
-  const [planLessons, inCall, timeZone] = await Promise.all([
+  const timeZone = await centreTimezone(s.centreId);
+  // AUD-ui-6: a session of a running class can set the class's goal for this week (not from a cancelled session).
+  const cls =
+    s.classId && s.status !== "CANCELLED"
+      ? await prisma.classCohort.findFirst({ where: { id: s.classId, centreId: s.centreId, status: "ACTIVE", isActive: true }, select: { id: true, name: true } })
+      : null;
+  const [planLessons, inCall, goal] = await Promise.all([
     lessonIds.length
       ? prisma.ageAssessmentLesson.findMany({
           where: { id: { in: [...new Set(lessonIds)] } },
@@ -79,7 +89,7 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
     s.sessionMode === "HYBRID"
       ? prisma.videoParticipant.findMany({ where: { sessionId: s.id, leftAt: null }, select: { userId: true } })
       : Promise.resolve([]),
-    centreTimezone(s.centreId),
+    cls ? groupGoalForClass(cls.id, timeZone) : Promise.resolve(null),
   ]);
   const placementByLesson = new Map(planLessons.map((l) => [l.id, `${l.subject.toLowerCase()} ${levelLabel(l.assessmentAge, "STAFF")}`]));
   const levelOf = (items: { ageLessonId: string | null }[]) => {
@@ -290,6 +300,40 @@ export default async function SessionDetailsPage({ params }: { params: Promise<{
               )}
             </div>
           </Card>
+
+          {cls && (
+            <>
+              <h2 id="group-goal" className={H2}>Group goal: {cls.name}</h2>
+              <Card className="flex flex-col gap-4">
+                {goal ? (
+                  <div className="flex flex-col gap-2">
+                    <p className="text-sm text-ink dark:text-white">{goal.title}</p>
+                    <div
+                      role="meter"
+                      aria-label="Group goal this week"
+                      aria-valuemin={0}
+                      aria-valuemax={goal.target}
+                      aria-valuenow={Math.min(goal.done, goal.target)}
+                      aria-valuetext={`${goal.done} of ${goal.target} lessons`}
+                      className="h-3 overflow-hidden rounded-full bg-[#EEF2F1] dark:bg-gray-700"
+                    >
+                      <div className="h-full rounded-full bg-owl" style={{ width: `${goal.pct}%` }} />
+                    </div>
+                    <p className="flex justify-between text-xs text-ink-2 dark:text-gray-300">
+                      <span>
+                        <strong className="text-ink dark:text-white">{goal.done}</strong> of {goal.target} lessons mastered
+                        {goal.reached ? " · reached" : ""}
+                      </span>
+                      <span>{goal.daysLeft === 0 ? "Last day" : `${goal.daysLeft} ${goal.daysLeft === 1 ? "day" : "days"} left`}</span>
+                    </p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-ink-2 dark:text-gray-300">No goal this week. Students see the goal and the group&apos;s progress on their Home.</p>
+                )}
+                <GroupGoalForm classId={cls.id} current={goal ? { title: goal.title, target: goal.target } : null} />
+              </Card>
+            </>
+          )}
         </section>
       </div>
 

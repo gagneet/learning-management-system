@@ -386,6 +386,7 @@ export default async function StudentProfilePage({ params }: StudentProfilePageP
         goals={goals}
         awards={awards}
         notes={notes}
+        viewer={{ id: user.id, role: user.role }}
         sessions={sessions}
         homeworkAssignments={homeworkAssignments}
         attendance={attendance}
