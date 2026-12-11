@@ -104,6 +104,8 @@ export const Permissions = {
   // Rewards (AUD-ui-2): a student spends points on a centre prize; the front desk hands it out or turns it down
   REWARD_REDEEM: "gamification:redemption:create",
   REWARD_REDEMPTION_DECIDE: "gamification:redemption:decide",
+  // AUD-ui-3: add, edit, archive the centre's prizes (centre admins and supervisors; tutors don't set prices)
+  REWARD_CATALOGUE_MANAGE: "gamification:award:manage",
   // AUD-ui-6: this week's shared goal for a class (centre leaders any class in the centre; a tutor only their own)
   GROUP_GOAL_SET: "gamification:group_goal:set",
 } as const;
@@ -172,6 +174,7 @@ const RolePermissions: Record<Role, string[]> = {
     // Rewards: redeem for a student at the desk, hand prizes out or turn them down
     Permissions.REWARD_REDEEM,
     Permissions.REWARD_REDEMPTION_DECIDE,
+    Permissions.REWARD_CATALOGUE_MANAGE,
   ],
 
   CENTER_SUPERVISOR: [
@@ -220,6 +223,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.TICKET_CLOSE,
     // Rewards: hand prizes out or turn them down
     Permissions.REWARD_REDEMPTION_DECIDE,
+    Permissions.REWARD_CATALOGUE_MANAGE,
   ],
 
   FINANCE_ADMIN: [

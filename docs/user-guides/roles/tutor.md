@@ -229,6 +229,8 @@ students: in one of your courses, or booked into one of your sessions.)
 Each prize is decided once. If someone else (another tutor or the front desk) decided it first, the page says so; reload
 to see it under **Done**. The notice shows **Done** for everyone told.
 
+The prizes themselves (names, points, stock) are set by your centre admin or supervisor in the **Prize catalogue**.
+
 ### Set a group goal
 
 A group goal is one number your class works towards together this week, such as "Master 12 lessons together". Nobody is

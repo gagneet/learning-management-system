@@ -1,7 +1,10 @@
 // @featuretrace:tutor-student-scope — Award redemptions in the catalogue: staff see the students studentReadWhere allows (AUD-logic-3).
+// @featuretrace:awards-catalogue — AUD-ui-3: list (escaped search) and add prizes; rbac REWARD_CATALOGUE_MANAGE, centre from the session.
 // Layer: router
 // Data flow: GET /api/v1/awards?includeRedemptions=true → studentReadWhere → AwardRedemption (centre-scoped)
-// Tests: tests/api/tutor-student-scope.test.ts
+//            POST → rbac REWARD_CATALOGUE_MANAGE → parseAward → Award (session centre) → audit (centre-scoped)
+// Related: lib/rewards/catalogue.ts
+// Tests: tests/api/tutor-student-scope.test.ts, tests/api/awards-catalogue.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -10,6 +13,9 @@ import { AwardType, type Prisma, type Role } from "@prisma/client";
 import { studentReadWhere } from "@/lib/tutor-student-access";
 import { auditCreate } from "@/lib/audit";
 import { isOneOf } from "@/lib/academic/route-helpers";
+import { hasPermission, Permissions } from "@/lib/rbac";
+import { escapeLike } from "@/lib/list-params";
+import { catalogueWhere, parseAward } from "@/lib/rewards/catalogue";
 
 // GET /api/v1/awards - List awards (catalog + student redemptions)
 export async function GET(request: NextRequest) {
@@ -26,15 +32,12 @@ export async function GET(request: NextRequest) {
   const isActive = searchParams.get("isActive");
   const studentId = searchParams.get("studentId");
   const includeRedemptions = searchParams.get("includeRedemptions");
+  const q = (searchParams.get("q") ?? "").trim().slice(0, 100);
 
   try {
     // Build where clause
-    const where: Prisma.AwardWhereInput = {};
-
-    // Filter by centre (except SUPER_ADMIN)
-    if (user.role !== "SUPER_ADMIN") {
-      where.centreId = user.centerId;
-    }
+    const where: Prisma.AwardWhereInput = catalogueWhere(user);
+    if (q) where.name = { contains: escapeLike(q), mode: "insensitive" };
 
     // Apply filters
     if (awardType) {
@@ -60,17 +63,9 @@ export async function GET(request: NextRequest) {
       redemptionWhere = { student: await studentReadWhere(user), ...(studentId && { studentId }) };
     }
 
-    if (isActive !== null && isActive !== undefined) {
-      where.isActive = isActive === "true";
-    }
-
-    // Default to active awards only for students/parents
-    if (
-      ["STUDENT", "PARENT"].includes(user.role) &&
-      isActive === null
-    ) {
-      where.isActive = true;
-    }
+    // Students and parents only ever see prizes on the shelf (an isActive=false from them is ignored); staff may filter.
+    if (user.role === "STUDENT" || user.role === "PARENT") where.isActive = true;
+    else if (isActive !== null) where.isActive = isActive === "true";
 
     const awards = await prisma.award.findMany({
       where,
@@ -132,114 +127,31 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/v1/awards - Create a new award
+// POST /api/v1/awards - Add a prize to the caller's centre (AUD-ui-3)
 export async function POST(request: NextRequest) {
   const session = await auth();
-
-  if (!session) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!hasPermission(session, Permissions.REWARD_CATALOGUE_MANAGE)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const { user } = session;
+  // The centre comes from the session only; a super admin must be working in a centre.
+  if (!user.centerId) return NextResponse.json({ error: "Choose a centre first" }, { status: 400 });
 
-  // Only admins and teachers can create awards
-  if (
-    ![
-      "SUPER_ADMIN",
-      "CENTER_ADMIN",
-      "CENTER_SUPERVISOR",
-      "TEACHER",
-    ].includes(user.role)
-  ) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const parsed = parseAward(await request.json().catch(() => null), false);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
 
   try {
-    const body = await request.json();
-    const {
-      name,
-      description,
-      xpCost,
-      awardType,
-      imageUrl,
-      stockQuantity,
-      isActive,
-    } = body;
-
-    // Validation
-    if (!name || !xpCost || !awardType) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "name, xpCost, and awardType are required",
-        },
-        { status: 400 }
-      );
-    }
-
-    if (xpCost < 0) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "xpCost must be non-negative",
-        },
-        { status: 400 }
-      );
-    }
-
-    // Verify valid awardType
-    const validAwardTypes = ["GIFT", "STICKER", "COURSE_UNLOCK", "CUSTOM"];
-    if (!validAwardTypes.includes(awardType)) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `Invalid awardType. Must be one of: ${validAwardTypes.join(", ")}`,
-        },
-        { status: 400 }
-      );
-    }
-
-    // Create award
     const award = await prisma.award.create({
-      data: {
-        name,
-        description,
-        xpCost,
-        awardType,
-        imageUrl,
-        stockQuantity: stockQuantity !== undefined ? stockQuantity : null,
-        isActive: isActive !== undefined ? isActive : true,
-        centreId: user.centerId!,
-      },
-      include: {
-        centre: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-      },
+      data: { ...parsed.value, centreId: user.centerId },
     });
-
     await auditCreate(
       user.id, user.name ?? "", user.role as Role, "Award", award.id,
       { name: award.name, xpCost: award.xpCost, awardType: award.awardType, stockQuantity: award.stockQuantity },
       award.centreId,
       clientIp(request),
     );
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: award,
-      },
-      { status: 201 }
-    );
+    return NextResponse.json({ success: true, data: award }, { status: 201 });
   } catch (error) {
     console.error("Error creating award:", error);
-    return NextResponse.json(
-      { success: false, error: "Failed to create award" },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: "Failed to create award" }, { status: 500 });
   }
 }

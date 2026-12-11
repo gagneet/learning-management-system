@@ -54,6 +54,36 @@ wrap-up is saved (`POST /api/academic/sessions/[sessionId]/wrap-up`), a student 
 (`CHILD_BADGE_EARNED`) once. Responses are unchanged; nothing is awarded while the centre's rewards are off, and a badge is
 never taken back when a mark is moderated. Archived (course-era) badges are no longer offered by this route (`404`).
 
+#### GET /api/v1/awards
+The centre's prizes (a super admin: every centre). Students and parents get only prizes on the shelf (`isActive`), whatever
+they pass (AUD-ui-3); staff may filter by `isActive`. Filters: `awardType`, `isActive`, `q` (name, case-insensitive, `%` and `_` escaped; AUD-ui-3),
+`includeRedemptions=true` with `studentId` (see the scope rules under award-redemptions).
+
+#### POST /api/v1/awards (changed, AUD-ui-3)
+Add a prize to the caller's centre (screen **Prize catalogue**, `/dashboard/supervisor/rewards/catalogue`). The centre comes
+from the session; a `centreId` in the body is ignored, and a super admin with no centre gets `400`.
+
+**Authorization:** permission `REWARD_CATALOGUE_MANAGE`: CENTER_ADMIN, CENTER_SUPERVISOR, SUPER_ADMIN. Tutors no longer
+(`403`).
+
+**Request Body:** `{ "name": "≤ 80 chars", "xpCost": 1–100000, "awardType": "GIFT|STICKER|COURSE_UNLOCK|CUSTOM",
+"stockQuantity": null (unlimited) | 0–100000, "description": "≤ 500, optional", "imageUrl": "https://…, optional" }`.
+Whole numbers only. `400` with a plain message otherwise. Audited (create, client IP). **Response:** `201 { "success": true, "data": award }`
+
+#### GET /api/v1/awards/[id] (changed, AUD-ui-3)
+One prize in the caller's centre (`404` for another centre's). Students and parents: only while it is on the shelf (`404`
+once archived). Its latest 10 redemptions are included only for `REWARD_REDEMPTION_DECIDE` holders, scoped by
+`redemptionWhere`.
+
+#### PATCH /api/v1/awards/[id] (changed, AUD-ui-3)
+Change any of the fields above, or `{ "isActive": false }` to archive (off the shelf; chosen prizes can still be decided) and
+`{ "isActive": true }` to put it back. Same permission and rules as POST; `404` for another centre's; `400` for a bad field or
+an empty change. Audited with the old and new values.
+
+#### DELETE /api/v1/awards/[id] (changed, AUD-ui-3)
+Deletes a prize nobody has chosen (audited). Once a student has chosen it: `409`, nothing changes (archive it instead; it used to
+archive it silently). Same permission; `404` for another centre's.
+
 #### POST /api/v1/awards/[id]/redeem
 Spend points on a centre prize. Takes one from stock, writes a PENDING `AwardRedemption` and deducts the points in one
 transaction; audited. Tells the centre's active admins and supervisors, and the student's own tutors (a course they teach or

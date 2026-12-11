@@ -74,6 +74,18 @@ When a student chooses a prize with their Mastery points, you get a **Prize to h
 
 Tutors can hand out prizes too, and the student's own tutors get the notice. Each prize is decided once. If someone else decided it first, the page says so; reload to see it under **Done**. The notice shows **Done** for everyone told.
 
+### Set up the prizes
+
+Students spend their Mastery points on the prizes in your centre's **Prize catalogue** (in the menu, or the **Prize catalogue** link on **Rewards to hand out**).
+
+1. Under **Add a prize**, fill in **Name**, **Kind**, **Mastery points** and, if you like, **In stock**, **Description (optional)** and **Picture link (optional, https://)**. Leave **In stock** empty for unlimited; each prize chosen takes one. Choose **Add prize**.
+2. To change a prize, choose **Edit** on its row, change it and choose **Save changes** (or **Cancel**).
+3. To take a prize off the shelf, choose **Archive**, then **Yes, archive**. Students no longer see it. A prize already chosen can still be handed out or turned down.
+4. To bring it back, set **Show** to **Archived**, then choose **Put back on the shelf**.
+5. **Delete** appears only on a prize nobody has chosen yet. Once a student has chosen it, archive it instead: its history stays.
+
+Search finds a prize by name. **Chosen** counts how many times students chose it; **Updated** is in centre time. If the prize shop is off, a note at the top says students don't see the prizes; a centre admin turns it on in **Centre Settings**.
+
 ### Add a family
 
 1. Open **Manage Users**, then **Add family**.

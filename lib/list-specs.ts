@@ -244,3 +244,17 @@ export function contentExercisesWhere(centreId: string, p: ContentParams): Prism
     ...(p.q && { title: like(p.q) }),
   };
 }
+
+// AUD-ui-3: the prize catalogue. Shelf: on it (default), archived, or all.
+export const AWARDS_SPEC: ListSpec<"cost" | "name", "shelf"> = {
+  sorts: ["cost", "name"], defaultSort: "cost", defaultDir: "asc",
+  filters: { shelf: { allowed: ["archived", "all"] } },
+};
+
+export function awardsWhere(scope: Prisma.AwardWhereInput, p: ListParams<"cost" | "name", "shelf">): Prisma.AwardWhereInput {
+  return {
+    ...scope,
+    ...(p.filters.shelf !== "all" && { isActive: p.filters.shelf !== "archived" }),
+    ...(p.q && { name: like(p.q) }),
+  };
+}
