@@ -7,6 +7,8 @@ import { resolveLessons, resolvePromotionTests, visibleCurriculum } from "@/lib/
 import PageCrumb from "@/components/navigation/PageCrumb";
 import { centreTimezone } from "@/lib/academic/route-helpers";
 import { editorCentre } from "@/lib/curriculum/centre-lessons-db";
+import { canEditCurriculumRow } from "@/lib/academic/curriculum";
+import type { TestQuestion } from "./LevelTestEditForm";
 
 export default async function AssessmentLevelDetailPage({
   params,
@@ -68,6 +70,7 @@ export default async function AssessmentLevelDetailPage({
           isAutoGraded: true,
           isActive: true,
           createdAt: true,
+          questions: true,
           _count: { select: { attempts: true } },
         },
       },
@@ -173,6 +176,9 @@ export default async function AssessmentLevelDetailPage({
       isActive: t.isActive,
       createdAt: t.createdAt.toISOString(),
       attemptCount: t._count.attempts,
+      centreOwned: t.centreId !== null,
+      // Staff-only page (leaders and super admin): the answer key is theirs to edit.
+      questions: (Array.isArray(t.questions) ? t.questions : []) as TestQuestion[],
     })),
     placements: (await withLessonsRequired(level.currentPlacements)).map((p) => ({
       id: p.id,
@@ -195,7 +201,14 @@ export default async function AssessmentLevelDetailPage({
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <PageCrumb label={level.australianYear ? `${level.displayLabel} (${level.australianYear})` : level.displayLabel} />
       <main className="container mx-auto px-4 py-8">
-        <AssessmentLevelDetailClient level={levelData} canWriteLessons={user.role !== "SUPER_ADMIN" && editorCentre(session) !== null} timeZone={await centreTimezone(user.centerId)} />
+        <AssessmentLevelDetailClient
+          level={levelData}
+          canWriteLessons={user.role !== "SUPER_ADMIN" && editorCentre(session) !== null}
+          // AUD-ui-5: super admin edits platform tests; a leader edits the centre's copy (lib/academic/curriculum.ts).
+          canEditTests={canEditCurriculumRow(session, user.role === "SUPER_ADMIN" ? null : (user.centerId ?? null), "test")}
+          isSuperAdmin={user.role === "SUPER_ADMIN"}
+          timeZone={await centreTimezone(user.centerId)}
+        />
       </main>
     </div>
   );

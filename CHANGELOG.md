@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Edit a Level Test** (AUD-ui-5, Assessment Levels → a level → **Promotion Tests** → **Edit**): super admin edits the
+  platform test; a centre admin or supervisor editing it gets their centre's own copy (**Save as my centre's copy**),
+  which then supersedes it for that centre. Title, description, pass and excellence marks, time limit, marking, active,
+  and each question's text, type, answer, options and marks. `PATCH /api/v1/promotion-tests/[id]` now validates the
+  questions, refuses `hint`/`explanation` on them and any field it doesn't edit, keeps total marks equal to the
+  questions' marks, won't change the questions or marks while an attempt waits to be marked (409), and returns 404 for
+  another centre's test.
+
 - **Set a group goal** (AUD-ui-6): on a session of a running class, the tutor's session page shows **Group goal: [class]**
   with this week's progress and a form to set or change the goal. Each student is told once when it is set
   (`GROUP_GOAL_SET`); parents aren't told. `POST /api/v1/group-goals` now uses the `GROUP_GOAL_SET` permission, takes the
