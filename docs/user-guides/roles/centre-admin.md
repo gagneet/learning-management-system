@@ -211,6 +211,7 @@ Open **Admin Login Logs**. Search by email, name or IP, and filter by result.
 - Supervisors don't see money unless you turn on **Supervisors can see the centre's money**. Even then they can only read invoices and payments.
 - Staff never set or see passwords. People choose their own from an invitation link.
 - Deactivating is never deleting. History stays.
+- On a student's record (**Notes** tab) you can **Delete** any note in your centre (it asks first; the parent no longer sees it). Only the tutor who wrote a note can **Edit** it. Both are recorded in the **Audit Log**.
 - Platform lessons and tests come from the super admin. Your centre's own lesson replaces the platform one for your centre only.
 
 ## Getting help

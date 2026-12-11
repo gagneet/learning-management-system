@@ -2,6 +2,9 @@
 // @featuretrace:tutor-student-profile — Tabs of a student's record: overview (subject level cards), plan, notes timeline, recognition, assessments, goals, strengths, activity.
 // Layer: frontend
 // Data flow: page.tsx props → tab in ?tab= (useUrlParam) → POST /api/v1/tutor-notes · /api/v1/student-traits → router.refresh
+// @featuretrace:tutor-note-edit — Notes tab: Edit (the author) and Delete (the author or a centre leader) on each note (AUD-ui-4).
+// Layer: frontend
+// Data flow: canEditNote / canDeleteNote → PATCH / DELETE /api/v1/tutor-notes/[id] → router.refresh (centre-scoped)
 // Related: app/dashboard/tutor/students/[studentId]/page.tsx
 //          components/tutoring/GiveStar.tsx
 //          lib/tutor-students.ts
@@ -22,6 +25,9 @@ import { LevelProgress } from "@/components/ui/LevelProgress";
 import { LevelGapBar } from "@/components/tutoring/LevelGapBar";
 import { DataTable, TD, TH, inputClass, labelClass, primaryButton, secondaryButton } from "@/components/templates";
 import { FormMessage } from "@/components/ui/Banner";
+import { ConfirmButton } from "@/components/ui/ConfirmButton";
+import { canDeleteNote, canEditNote } from "@/lib/tutor-notes";
+import type { Role } from "@prisma/client";
 
 
 // Type definitions based on Prisma schema
@@ -275,6 +281,8 @@ interface StudentProfileClientProps {
   goals: StudentGoal[];
   awards: AwardRedemption[];
   notes: TutorNote[];
+  /** The signed-in staff member: which notes show Edit and Delete. */
+  viewer: { id: string; role: Role };
   sessions: StudentSessionEnrollment[];
   homeworkAssignments: HomeworkAssignment[];
   attendance: AttendanceRecord[];
@@ -334,7 +342,7 @@ const PLAN_ICON: Record<string, typeof BookOpen> = { TUTOR_LED: BookOpen, COMPUT
 const PLAN_KIND: Record<string, string> = { TUTOR_LED: "With tutor", COMPUTER: "On screen", WRITTEN: "Written" };
 
 export function StudentProfileClient({
-  student, academicProfile, gamificationProfile, enrollments, assessments, goals, awards, notes, sessions,
+  student, academicProfile, gamificationProfile, enrollments, assessments, goals, awards, notes, viewer, sessions,
   homeworkAssignments, attendance, traits, levels, stars, plans, stats, timeZone,
 }: StudentProfileClientProps) {
   const formatDate = (date: Date | null): string => formatInZone(date, timeZone, "date");
@@ -612,23 +620,9 @@ export function StudentProfileClient({
             <Empty>No notes yet.</Empty>
           ) : (
             <ol className="relative flex flex-col gap-4 border-l-2 border-line-soft pl-5 dark:border-gray-700">
-              {filteredNotes.map((note) => {
-                const external = note.visibility === "EXTERNAL";
-                return (
-                  <li key={note.id} className="relative">
-                    <span className={`absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white dark:border-gray-900 ${external ? "bg-need-ok" : "bg-mute"}`} aria-hidden="true" />
-                    <p className="flex flex-wrap items-center gap-2 text-xs text-ink-2 dark:text-gray-300">
-                      <time dateTime={new Date(note.createdAt).toISOString()}>{formatDateTime(note.createdAt)}</time>
-                      <span>· {note.tutor.name}</span>
-                      <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${external ? GOOD : NEUTRAL}`}>
-                        {external ? <Eye className="h-3 w-3" aria-hidden="true" /> : <EyeOff className="h-3 w-3" aria-hidden="true" />}
-                        {external ? "Visible to parent" : "Private"}
-                      </span>
-                    </p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-ink dark:text-gray-100">{note.content}</p>
-                  </li>
-                );
-              })}
+              {filteredNotes.map((note) => (
+                <NoteItem key={note.id} note={note} viewer={viewer} when={formatDateTime(note.createdAt)} />
+              ))}
             </ol>
           )}
         </section>
@@ -998,5 +992,97 @@ export function StudentProfileClient({
         </div>
       )}
     </div>
+  );
+}
+
+/** One note on the timeline, with Edit (its author) and Delete (its author or a centre leader). */
+function NoteItem({ note, viewer, when }: { note: TutorNote; viewer: { id: string; role: Role }; when: string }) {
+  const router = useRouter();
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(note.content);
+  const [shared, setShared] = useState(note.visibility === "EXTERNAL");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const external = note.visibility === "EXTERNAL";
+  const edited = new Date(note.updatedAt).getTime() - new Date(note.createdAt).getTime() > 1000;
+
+  async function send(method: "PATCH" | "DELETE") {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/v1/tutor-notes/${note.id}`, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: method === "PATCH" ? JSON.stringify({ content: text, visibility: shared ? "EXTERNAL" : "INTERNAL" }) : undefined,
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { error?: string } | null;
+        setError(body?.error ?? (method === "PATCH" ? "Couldn't save the note. Try again." : "Couldn't delete the note. Try again."));
+        return;
+      }
+      setEditing(false);
+      router.refresh();
+    } catch {
+      setError("Couldn't reach the server. Check your connection.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className="relative">
+      <span className={`absolute -left-[27px] top-1.5 h-3 w-3 rounded-full border-2 border-white dark:border-gray-900 ${external ? "bg-need-ok" : "bg-mute"}`} aria-hidden="true" />
+      <p className="flex flex-wrap items-center gap-2 text-xs text-ink-2 dark:text-gray-300">
+        <time dateTime={new Date(note.createdAt).toISOString()}>{when}</time>
+        <span>· {note.tutor.name}</span>
+        {edited && <span>· edited</span>}
+        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${external ? GOOD : NEUTRAL}`}>
+          {external ? <Eye className="h-3 w-3" aria-hidden="true" /> : <EyeOff className="h-3 w-3" aria-hidden="true" />}
+          {external ? "Visible to parent" : "Private"}
+        </span>
+      </p>
+      {editing ? (
+        <div className="mt-2 flex flex-col gap-2">
+          <label htmlFor={`note-edit-${note.id}`} className={labelClass}>Edit note</label>
+          <textarea id={`note-edit-${note.id}`} value={text} onChange={(e) => setText(e.target.value)} rows={3} className={inputClass} />
+          {external && <p className="text-xs text-ink-2 dark:text-gray-300">The parent sees the new text. Session reports already sent keep their own copy.</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex min-h-11 items-center gap-2 text-sm text-ink-2 dark:text-gray-300">
+              <input type="checkbox" checked={shared} onChange={(e) => setShared(e.target.checked)} className="h-[18px] w-[18px]" />
+              Visible to parent
+            </label>
+            <button type="button" onClick={() => send("PATCH")} disabled={busy || !text.trim()} className={primaryButton}>
+              {busy ? "Saving…" : "Save"}
+            </button>
+            <button type="button" onClick={() => { setEditing(false); setText(note.content); setShared(external); setError(null); }} disabled={busy} className={secondaryButton}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-1 whitespace-pre-wrap text-sm text-ink dark:text-gray-100">{note.content}</p>
+      )}
+      {!editing && (canEditNote(viewer, note) || canDeleteNote(viewer, note)) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          {canEditNote(viewer, note) && (
+            <button type="button" onClick={() => setEditing(true)} disabled={busy} className={secondaryButton}>
+              Edit
+            </button>
+          )}
+          {canDeleteNote(viewer, note) && (
+            <ConfirmButton
+              question={external ? "Delete this note? The parent will no longer see it. This can't be undone." : "Delete this note? This can't be undone."}
+              confirmLabel="Yes, delete"
+              onConfirm={() => send("DELETE")}
+              disabled={busy}
+              className={secondaryButton}
+            >
+              Delete
+            </ConfirmButton>
+          )}
+        </div>
+      )}
+      <FormMessage className="mt-1">{error}</FormMessage>
+    </li>
   );
 }

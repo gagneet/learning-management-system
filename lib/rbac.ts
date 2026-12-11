@@ -104,6 +104,8 @@ export const Permissions = {
   // Rewards (AUD-ui-2): a student spends points on a centre prize; the front desk hands it out or turns it down
   REWARD_REDEEM: "gamification:redemption:create",
   REWARD_REDEMPTION_DECIDE: "gamification:redemption:decide",
+  // AUD-ui-6: this week's shared goal for a class (centre leaders any class in the centre; a tutor only their own)
+  GROUP_GOAL_SET: "gamification:group_goal:set",
 } as const;
 
 /**
@@ -137,6 +139,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
     Permissions.HOMEWORK_MANAGE,
+    Permissions.GROUP_GOAL_SET,
     Permissions.ATTENDANCE_MARK,
     Permissions.ATTENDANCE_VIEW_ALL,
     Permissions.CATCHUP_VIEW_ALL,
@@ -192,6 +195,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
     Permissions.HOMEWORK_MANAGE,
+    Permissions.GROUP_GOAL_SET,
     Permissions.ATTENDANCE_MARK,
     Permissions.ATTENDANCE_VIEW_ALL,
     Permissions.ASSESSMENT_VIEW,
@@ -248,6 +252,7 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.SESSION_VIEW,
     Permissions.SESSION_MANAGE_STUDENTS,
     Permissions.HOMEWORK_MANAGE,
+    Permissions.GROUP_GOAL_SET,
     Permissions.ATTENDANCE_MARK,
     Permissions.ATTENDANCE_VIEW_OWN,
     Permissions.ASSESSMENT_VIEW,

@@ -1,7 +1,6 @@
-// @featuretrace:rewards — Tutor star and group goal routes: who may give/read, centre isolation, capped XP only when rewards are on.
+// @featuretrace:rewards — Tutor star routes: who may give/read, centre isolation, capped XP only when rewards are on (group goals: group-goals.test.ts).
 // Layer: test
 // Related: app/api/v1/tutor-stars/route.ts
-//          app/api/v1/group-goals/route.ts
 import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
@@ -10,7 +9,6 @@ import { awardXP } from "@/lib/gamification-utils";
 import { gamificationFor } from "@/lib/gamification-settings";
 import { createAuditLog } from "@/lib/audit";
 import { GET, POST } from "@/app/api/v1/tutor-stars/route";
-import { POST as setGoal } from "@/app/api/v1/group-goals/route";
 
 // AUD-logic-3: the tutor read guard has its own tests (tutor-student-scope.test.ts); here the centre switch is off.
 vi.mock("@/lib/tutor-student-access", async (orig) => ({
@@ -27,8 +25,6 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     user: { findUnique: vi.fn() },
     tutorStar: { create: vi.fn(async ({ data }: { data: { reason: string; note: string | null } }) => ({ id: "st1", reason: data.reason, note: data.note, createdAt: new Date() })) },
-    classCohort: { findUnique: vi.fn() },
-    groupGoal: { upsert: vi.fn(async () => ({ id: "g1", title: "Master 12 lessons", target: 12, weekStart: new Date() })) },
   },
 }));
 
@@ -96,23 +92,5 @@ describe("GET /api/v1/tutor-stars", () => {
     as("TEACHER", "t1", "c2");
     student();
     expect((await GET(req("/api/v1/tutor-stars?studentId=s1"))).status).toBe(404);
-  });
-});
-
-describe("POST /api/v1/group-goals", () => {
-  it("staff set this week's goal for a class in their centre", async () => {
-    as("TEACHER");
-    m(prisma.classCohort.findUnique).mockResolvedValueOnce({ id: "k1", centreId: "c1" });
-    expect((await setGoal(req("/api/v1/group-goals", { classId: "k1", title: "Master 12 lessons", target: 12 }))).status).toBe(200);
-    expect(m(prisma.groupGoal.upsert).mock.calls[0][0].create).toMatchObject({ centreId: "c1", classId: "k1", target: 12 });
-  });
-  it("negative: students can't; other centres' classes are not found; silly targets are refused", async () => {
-    as("STUDENT");
-    expect((await setGoal(req("/api/v1/group-goals", { classId: "k1", title: "x", target: 3 }))).status).toBe(403);
-    as("TEACHER");
-    m(prisma.classCohort.findUnique).mockResolvedValueOnce({ id: "k1", centreId: "c2" });
-    expect((await setGoal(req("/api/v1/group-goals", { classId: "k1", title: "x", target: 3 }))).status).toBe(404);
-    as("TEACHER");
-    expect((await setGoal(req("/api/v1/group-goals", { classId: "k1", title: "x", target: 0 }))).status).toBe(400);
   });
 });

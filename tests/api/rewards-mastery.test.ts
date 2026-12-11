@@ -8,7 +8,7 @@
 //          docs/research/gamification-young-learners.md §4
 import { XP_AWARDS, MASTERY_THRESHOLD, homeworkXp, lessonMasteryXp, promotionXp } from "@/lib/config/gamification";
 import { STAR_REASONS, validateStar } from "@/lib/rewards/stars";
-import { weekStart } from "@/lib/rewards/weekly-run";
+import { centreWeek } from "@/lib/rewards/weekly-run";
 import { groupGoalProgress } from "@/lib/rewards/group-goal";
 
 describe("XP only for mastery events (rule 1, 3)", () => {
@@ -49,9 +49,10 @@ describe("tutor stars (rules 4, 7, 13)", () => {
 
 describe("weeks (group goals run Monday to Sunday)", () => {
   it("weeks start on Monday", () => {
-    expect(weekStart(new Date("2026-12-02T10:00:00Z")).toISOString()).toBe("2026-11-30T00:00:00.000Z");
-    expect(weekStart(new Date("2026-11-30T00:00:00Z")).toISOString()).toBe("2026-11-30T00:00:00.000Z");
-    expect(weekStart(new Date("2026-12-06T23:59:00Z")).toISOString()).toBe("2026-11-30T00:00:00.000Z");
+    const key = (iso: string) => centreWeek(new Date(iso), "UTC").key.toISOString();
+    expect(key("2026-12-02T10:00:00Z")).toBe("2026-11-30T00:00:00.000Z");
+    expect(key("2026-11-30T00:00:00Z")).toBe("2026-11-30T00:00:00.000Z");
+    expect(key("2026-12-06T23:59:00Z")).toBe("2026-11-30T00:00:00.000Z");
   });
 });
 
