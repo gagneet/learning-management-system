@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   record, homework, goals, notes, traits, stars, assessments, Level Test attempts, prize redemptions and sessions answer
   404 or drop out of lists. Leaders and the assessor always see every student. One guard (`studentReadWhere` /
   `canReadStudent`, `lib/tutor-student-access.ts`); the change is audited. No migration (`Center.settings`).
+  Rewards to hand out follows the switch (`redemptionWhere` is now async). `GET /api/v1/award-redemptions/[id]` is for
+  prize deciders and the student only: assessors, finance admins and parents get 403 (it carried the student's email).
 - Tutors hand out prizes too (AUD-ui-2b, owner 2026-12-11): **Rewards to hand out** at `/dashboard/tutor/rewards` (tutor
   menu), the same screen as the centre's, for any student in the centre. The student's own tutors (a course they teach, a
   session they run) get the **Prize to hand out** notice; other tutors don't. Same rules: one decision, a reason to turn

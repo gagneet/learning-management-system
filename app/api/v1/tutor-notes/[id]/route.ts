@@ -5,7 +5,7 @@
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auditUpdate, auditDelete } from "@/lib/audit";
-import type { Role } from "@prisma/client";
+import type { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { canReadStudent } from "@/lib/tutor-student-access";
@@ -181,7 +181,7 @@ export async function PATCH(
     }
 
     // Build update data
-    const updateData: any = {
+    const updateData: Prisma.TutorNoteUpdateInput = {
       updatedAt: new Date(),
     };
 

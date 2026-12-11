@@ -1,8 +1,34 @@
-# AUD-logic-3 Tutors read only their own students (deferred)
+# AUD-logic-3 Tutors read only their own students, when the centre says so
 
-**Status (2026-12-11):** Deferred by the owner. "Keep it centre-wide" for now; do it later as one app-wide change.
-Raised by AUD-ui-1 (PR #230): Amazon Q flagged that any tutor can list every homework in the centre through
+**Status (2026-12-11):** In review (branch `aud/logic-3-tutor-scope`). Was deferred; built after the owner's decision.
+
+**Owner decision (2026-12-11):** "Tutor can see every student's homework and profile, but this can be restricted per
+centre by the Supervisor to see only their own." So: a per-centre switch, `Center.settings.tutorsSeeOwnStudentsOnly`,
+**off by default** (tutors read every student in the centre, today's behaviour, and now the record page too). On: a
+TEACHER reads only their own students. Centre admins and supervisors change it (Centre Settings → **Staff access**,
+permission `TUTOR_STUDENT_SCOPE_MANAGE`), audited with the client IP. No migration.
+
+Answers to the questions below: (1) a past session counts for ever and (2) a cover tutor booked into one session gets
+the student: the current `tutorStudentWhere` rule, unchanged. (3) The assessor stays centre-wide, as do centre admins,
+supervisors and super admin.
+
+Originally raised by AUD-ui-1 (PR #230): Amazon Q flagged that any tutor can list every homework in the centre through
 `GET /api/v1/homework`.
+
+## What was built
+- Guard in `lib/tutor-student-access.ts`: `studentReadWhere(user)` (lists) and `canReadStudent(user, studentId)` (one
+  student, false → 404), reading the switch once (`tutorsOwnOnlyFor`). Also covers students (self) and parents (children).
+- Routes: homework list, student goals (+`[id]` GET/PATCH), tutor notes (+`[id]` GET), student traits, tutor stars,
+  `/api/v1/assessments`, `/api/v1/students/[id]/assessments`, awards (redemptions), award redemptions (list, `[id]` GET and
+  PATCH via `redemptionWhere`), promotion test attempts, bulk placements, `GET /api/academic/sessions/[sessionId]` (another
+  tutor's session → 404 while on).
+- Pages: student record (open to the centre while off; Checks, Set homework and Advance or repeat only for own students),
+  assessment, report, promote, Assessment Grid, My Students search (whole centre while off), Rewards to hand out.
+- Left as is (already own-only): session routes that check the session's tutor, `PATCH /api/catchups/[id]`, the marking
+  queue, homework assign / Starting Point checks / a student's pass mark (`isTutorsStudent`). The planner's student picker
+  stays centre-wide (booking a student is how they become the tutor's).
+- `GET /api/v1/award-redemptions/[id]` tightened (gap from the #236 review): deciders and the student only.
+- Tests: `tests/api/tutor-student-scope.test.ts`.
 
 ## Why
 - Least privilege: a tutor needs the students they teach, not the whole centre. Today a tutor who opens the API (or
