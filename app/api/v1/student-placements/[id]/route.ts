@@ -1,3 +1,8 @@
+// @featuretrace:level-test-integrity — Families never see a Level Test's answer key or per-question marking.
+// Layer: router
+// Data flow: GET placement → promotionAttempts through publicAttempt for students and parents (centre-scoped)
+// Related: lib/academic/promotion-attempt.ts
+// Tests: tests/api/level-test-integrity.test.ts
 import { clientIp } from "@/lib/request-ip";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -5,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { hasPermission, hasAnyPermission, Permissions } from "@/lib/rbac";
 import type { Role } from "@prisma/client";
 import { auditUpdate } from "@/lib/audit";
+import { publicAttempt } from "@/lib/academic/promotion-attempt";
 
 // GET /api/v1/student-placements/:id - Get single placement with full details
 export async function GET(
@@ -179,7 +185,9 @@ export async function GET(
       }
     }
 
-    return NextResponse.json({ success: true, data: placement });
+    // Students and parents never see per-question marking of a Level Test (audit C-M1).
+    const data = canViewAll ? placement : { ...placement, promotionAttempts: placement.promotionAttempts.map(publicAttempt) };
+    return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error("Error fetching student placement:", error);
     return NextResponse.json(

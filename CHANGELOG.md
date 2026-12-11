@@ -8,6 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Level Test can't be brute-forced (audit C-M1, C-L1, C-L2, AUD-security-6). Only staff record a Level Test attempt
+  (`POST /api/v1/promotion-tests/[id]/attempts`); a student's own submit gets 403. Students and parents no longer see
+  which answers were right or the marks per question, and a student or parent reading a test gets no answer, hint or
+  explanation. A new attempt is refused (409) while one at the level waits to be marked, and for 24 hours after a fail
+  (`PROMOTION_RETRY_COOLDOWN_HOURS`). The attempt is written in the same transaction as the promotion, so a double
+  submit no longer leaves a waiting attempt in the marking queue. The "moved up" notification now names the level the
+  student was on, not the level they first started at. No migration, no re-seed.
+
 - A session that has ended keeps its students and its times (audit B-M2, B-M4, B-L9, AUD-security-5). Removing a student
   (`DELETE /api/academic/sessions/[sessionId]/students/[studentId]`) deleted the enrolment with its outcomes, notes, work,
   papers and the family's released report, even on a completed session. It now only undoes a booking: the session is
