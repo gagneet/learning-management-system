@@ -476,10 +476,12 @@ export default function TutorConsole({ session, tiles, focusId, focus }: Props) 
             <div className="flex flex-col gap-2">
               <h3 className={H3}>Today&apos;s plan</h3>
               {focus.lessonPlans?.map((l) => (
-                <p key={l.lessonId} className="flex items-center gap-2 text-[13px] text-ink-2 dark:text-gray-300">
+                // A <div>, not a <p>: LessonPlanButton renders a <dialog>, which the HTML parser moves out of a <p>,
+                // so the server HTML and the client tree differ and React re-renders the panel (losing a chosen photo).
+                <div key={l.lessonId} className="flex items-center gap-2 text-[13px] text-ink-2 dark:text-gray-300">
                   <LessonPlanButton lessonId={l.lessonId} lessonTitle={l.title} />
                   <span className="min-w-0 truncate">{l.title}</span>
-                </p>
+                </div>
               ))}
               {focus.plan.items.length === 0 ? (
                 <p className="text-sm text-ink-3 dark:text-gray-400">No plan for this session yet.</p>
