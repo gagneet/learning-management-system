@@ -5,6 +5,7 @@
 //          lib/rewards/weekly-run.ts
 import type { Mock } from "vitest";
 import { NextRequest } from "next/server";
+import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
@@ -148,5 +149,12 @@ describe("POST /api/v1/group-goals", () => {
     as("CENTER_SUPERVISOR", "sv1");
     expect((await POST(req(body()))).status).toBe(201);
     expect(m(prisma.classCohort.findFirst).mock.calls[0][0].where).not.toHaveProperty("OR");
+  });
+
+  it("edge: two first saves at once: the loser gets 409, no audit, nobody told twice", async () => {
+    m(prisma.groupGoal.create).mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError("dup", { code: "P2002", clientVersion: "7" }));
+    expect((await POST(req(body()))).status).toBe(409);
+    expect(createAuditLog).not.toHaveBeenCalled();
+    expect(notifyAll).not.toHaveBeenCalled();
   });
 });

@@ -51,7 +51,7 @@ A tutor sets this week's shared goal for one of their classes from the app and s
   another tutor's class (or another centre's) → `404`, and the lookup is centre + (teaches it or a non-cancelled session of
   it); a finished or cancelled class → `409`; a member the tutor may not read → `403`. Nothing written in each case.
 - Pos: new goal for the centre's Monday (Sydney Monday 08:00 = Sunday UTC), audit `CREATE` with the IP, one notice per student.
-- Edge: a second POST in the week updates, audits before/after, tells nobody; dropped and switched-off members are filtered
+- Edge: a second POST in the week updates, audits before/after, tells nobody; two first saves at once → the loser gets `409` (unique key, P2002), no audit or notice; dropped and switched-off members are filtered
   out; an empty class → `400`; a supervisor isn't limited to own classes; `centreWeek` days left and zones.
 
 ## Not done

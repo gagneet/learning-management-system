@@ -9,7 +9,7 @@
 //          app/dashboard/tutor/sessions/[id]/page.tsx
 // Tests: tests/api/group-goals.test.ts
 import { NextRequest, NextResponse } from "next/server";
-import type { Prisma, Role } from "@prisma/client";
+import { Prisma, type Role } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
@@ -66,9 +66,16 @@ export async function POST(request: NextRequest) {
     select: { id: true, title: true, target: true },
   });
   const select = { id: true, title: true, target: true, weekStart: true } as const;
+  // Two first saves at once: the unique (class, week) key lets one win; the other is told to reload, nothing doubled.
   const goal = before
     ? await prisma.groupGoal.update({ where: { id: before.id }, data: { title, target }, select })
-    : await prisma.groupGoal.create({ data: { centreId, classId, title, target, weekStart: week.key, createdById: user.id }, select });
+    : await prisma.groupGoal
+        .create({ data: { centreId, classId, title, target, weekStart: week.key, createdById: user.id }, select })
+        .catch((e: unknown) => {
+          if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return null;
+          throw e;
+        });
+  if (!goal) return err("Someone set this week's goal just now. Reload to see it.", 409);
 
   await createAuditLog({
     userId: user.id,
