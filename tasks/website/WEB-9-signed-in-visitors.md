@@ -1,6 +1,6 @@
 # WEB-9 Signed-in visitors on the public site
 
-**Status (2026-12-11):** In review: PR #TBD. Labels ux, accessibility; milestone 7.
+**Status (2026-12-11):** In review: PR #212. Labels ux, accessibility; milestone 7.
 
 ## Found (code at 2.7.0)
 - Signed-in people can open every public page. The pages are the same for everyone; only the header changes:
