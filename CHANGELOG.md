@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Rewards to hand out** (AUD-ui-2, `/dashboard/supervisor/rewards`, card on the centre admin and supervisor Home): the prizes
+  students chose, with **Hand out** or **Turn down** (with a reason; the points go back). A **Done** tab shows the latest decisions.
+- Notifications: **Prize to hand out** for the centre's admins and supervisors when a student chooses a prize (settles when
+  decided), and the decision for the student and their parent.
+
+### Changed
+- `PATCH /api/v1/award-redemptions/[id]` and `POST /api/v1/awards/[id]/redeem` use `lib/rbac` (`REWARD_REDEMPTION_DECIDE`,
+  `REWARD_REDEEM`) instead of `lib/api-middleware`. Tutors can no longer decide redemptions (the front desk does). Another
+  centre's redemption is `404`, not `403`. A rejection needs a reason; the "add notes only" update is gone.
+
 ## [2.8.1] - 2026-12-11
 
 Security fix from the 2.8.0 audit: lesson plans no longer reach students or parents through the general lesson routes. No migration, no re-seed.

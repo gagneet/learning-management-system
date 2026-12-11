@@ -209,7 +209,7 @@ This page only shows if your centre uses rewards.
 2. **Mastery points** shows your points and how you earn them: mastering a lesson or homework, reaching a goal, passing a Level Test, and getting a star from your tutor. You earn points by mastering lessons and reaching goals, not by doing more questions.
 3. **Badges** shows the badges you have earned and the ones still to come. Badges are given automatically and never taken away.
 4. **Stars from tutors** shows the stars your tutor gave you and why.
-5. If your centre has a **Prize shelf**, press **Choose** next to a prize you have enough points for. **My prizes** shows what you chose and whether the front desk has it ready.
+5. If your centre has a **Prize shelf**, press **Choose** next to a prize you have enough points for. **Prizes I chose** shows what you chose: **Waiting for desk**, **Collected**, or **Not approved**. You get a notice when the front desk decides. If a prize is not approved, the notice says why and your points come back.
 
 ## Things to know
 

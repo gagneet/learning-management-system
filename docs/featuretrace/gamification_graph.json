@@ -1,7 +1,7 @@
 {
   "tag": "gamification",
   "generated_by": "repolens featuretrace map",
-  "node_count": 16,
+  "node_count": 14,
   "nodes": [
     {
       "file": "app/api/academic/centre-settings/gamification/route.ts",
@@ -58,36 +58,6 @@
       "tag": "gamification",
       "layer": "router",
       "description": "Staff manual XP award (TUTOR_RECOGNITION), audited.",
-      "data_flow": "",
-      "related": [
-        "lib/gamification-utils.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
-      "file": "app/api/v1/award-redemptions/[id]/route.ts",
-      "tag": "gamification",
-      "layer": "router",
-      "description": "Rejected redemption refunds XP via refundXP (once per redemption).",
-      "data_flow": "",
-      "related": [
-        "lib/gamification-utils.ts"
-      ],
-      "toggle": null,
-      "collections": [],
-      "tables": [],
-      "tests": [],
-      "line_no": 1
-    },
-    {
-      "file": "app/api/v1/awards/[id]/redeem/route.ts",
-      "tag": "gamification",
-      "layer": "router",
-      "description": "Redeeming spends XP via deductXP, keyed by the redemption.",
       "data_flow": "",
       "related": [
         "lib/gamification-utils.ts"
@@ -314,18 +284,6 @@
     },
     {
       "from": "app/api/gamification/award-xp/route.ts",
-      "to": "lib/gamification-utils.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/api/v1/award-redemptions/[id]/route.ts",
-      "to": "lib/gamification-utils.ts",
-      "type": "related",
-      "label": ""
-    },
-    {
-      "from": "app/api/v1/awards/[id]/redeem/route.ts",
       "to": "lib/gamification-utils.ts",
       "type": "related",
       "label": ""

@@ -61,6 +61,7 @@ Sessions `?gone=1`).
 | `HELP_REQUEST` | Actionable | The request leaves Waiting: on my way, helping, helped, cancelled, closed with its session | `moveHelpRequests` (`lib/help-requests-db.ts`), the only writer of help-request changes |
 | `LESSON_SUGGESTION_RECEIVED` | Actionable | The suggestion is accepted or declined (read for every decider) | `notifySuggestionDecided` (`lib/curriculum/lesson-suggestions.ts`) |
 | `SESSION_UNRESOLVED` | Actionable | The session leaves Scheduled (started, or resolved as ran / did not run) | `PUT /api/academic/sessions/[sessionId]` |
+| `REDEMPTION_WAITING` | Actionable | The prize is handed out or turned down (read for every admin and supervisor told) | `PATCH /api/v1/award-redemptions/[id]` |
 | `SESSIONS_UNRESOLVED_CENTRE` | Actionable | Not settled: it counts several sessions; the next day's run tells again only while some are left | Follow-up |
 | `TICKET_ASKED` | Actionable | Not settled yet (could settle on the first staff reply or on close) | Follow-up |
 | `ASSESSMENT_READY_FOR_PROMOTION` | Actionable | Not settled yet (could settle when the promotion test is set or sat) | Follow-up |
@@ -68,6 +69,7 @@ Sessions `?gone=1`).
 | `ABSENCE_REPORTED`, `ABSENCE_WITHDRAWN`, `ATTENDANCE_NOTICE` | Informational | — | |
 | `TICKET_REPLY`, `SESSION_REPORT_READY`, `LESSON_SUGGESTION_DECIDED` | Informational | — | |
 | `ACHIEVEMENT_EARNED`, `CHILD_BADGE_EARNED`, `ASSESSMENT_PROMOTED` | Informational | — | |
+| `REDEMPTION_DECIDED`, `CHILD_REDEMPTION_DECIDED` | Informational | — | |
 
 Refunds and role changes send no notification today (they wait in **Approvals**), so there is nothing to settle; a
 "waiting for you" notice added for them must settle in the approve and reject routes the same way. An expired lesson

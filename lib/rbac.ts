@@ -95,6 +95,10 @@ export const Permissions = {
   FINANCE_REFUND_REQUEST: "finance:refund:request",
   FINANCE_REFUND_APPROVE: "finance:refund:approve",
   FINANCE_REFUND_VIEW: "finance:refund:view",
+
+  // Rewards (AUD-ui-2): a student spends points on a centre prize; the front desk hands it out or turns it down
+  REWARD_REDEEM: "gamification:redemption:create",
+  REWARD_REDEMPTION_DECIDE: "gamification:redemption:decide",
 } as const;
 
 /**
@@ -155,6 +159,9 @@ const RolePermissions: Record<Role, string[]> = {
     // OPS-13: decides refunds too (never their own request: the routes refuse it).
     Permissions.FINANCE_REFUND_APPROVE,
     Permissions.FINANCE_REFUND_VIEW,
+    // Rewards: redeem for a student at the desk, hand prizes out or turn them down
+    Permissions.REWARD_REDEEM,
+    Permissions.REWARD_REDEMPTION_DECIDE,
   ],
 
   CENTER_SUPERVISOR: [
@@ -198,6 +205,8 @@ const RolePermissions: Record<Role, string[]> = {
     Permissions.TICKET_ASSIGN,
     Permissions.TICKET_UPDATE,
     Permissions.TICKET_CLOSE,
+    // Rewards: hand prizes out or turn them down
+    Permissions.REWARD_REDEMPTION_DECIDE,
   ],
 
   FINANCE_ADMIN: [
@@ -290,8 +299,15 @@ const RolePermissions: Record<Role, string[]> = {
     // Operations
     Permissions.TICKET_CREATE,
     Permissions.TICKET_VIEW_OWN,
+    // Rewards: spend own points on a prize
+    Permissions.REWARD_REDEEM,
   ],
 };
+
+/** Roles granted a permission (SUPER_ADMIN included: it holds every permission). For "who to tell" queries. */
+export function rolesWith(permission: string): Role[] {
+  return (Object.keys(RolePermissions) as Role[]).filter((r) => RolePermissions[r].includes(permission));
+}
 
 /**
  * Check if a user has a specific permission

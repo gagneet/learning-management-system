@@ -38,6 +38,7 @@ import {
   Scale,
   Timer,
   Map as MapIcon,
+  Gift,
 } from "lucide-react";
 import { Role } from "@prisma/client";
 import { ActionCard } from "../ActionCardsSection";
@@ -244,6 +245,13 @@ export function getActionCardsForRole(
           description: "Read wrap-up reports and send them to families",
           icon: createElement(FileText, { className: "w-6 h-6" }),
           href: "/dashboard/supervisor/reports",
+        },
+        {
+          // AUD-ui-2: prizes students chose with their points, waiting for the desk
+          title: "Rewards to hand out",
+          description: "Hand out the prizes students chose, or turn them down",
+          icon: createElement(Gift, { className: "w-6 h-6" }),
+          href: "/dashboard/supervisor/rewards",
         },
         {
           title: "Manage Users",
